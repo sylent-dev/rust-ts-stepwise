@@ -1,7 +1,7 @@
 // The page of the levels: its open decisions in tabs, the overview of the chapters in the order of
 // the game, then one section per chapter, the newest first, and in each section its levels the
-// newest first, so that the level being designed is always at the top of the page (asked on
-// 2026-11-28). The address keeps the choices (?name=value).
+// newest first, the level still open (`open`) before them, so that the level being designed is
+// always at the top of the page (asked on 2026-11-28). The address keeps the choices (?name=value).
 
 // The chapters in the order of the game, from the plan of Levels and progression in specs.md:
 // their stable name, their title and their idea, as the bands of the home screen will say them,
@@ -15,6 +15,8 @@ const CHAPTERS = [
   { name: "loop-until", title: "Loop until", idea: "while, break", planned: 2 },
   { name: "carry", title: "Carry", idea: "pick_up, drop, is_carrying", planned: 2 },
   { name: "remember", title: "Remember", idea: "let, variables, print", planned: 2 },
+  // A chapter added at step 21d, its title to find with the names of the levels.
+  { name: "calculate", title: "Calculate", idea: "+, -, *, /, % and the multiples", planned: 4 },
   { name: "functions", title: "Functions", idea: "function, parameters, return", planned: 3 },
   // A chapter added at step 21d, its title to find with the names of the levels.
   { name: "challenges", title: "Challenges", idea: "every idea mixed, rules for any map", planned: 3 },
@@ -23,7 +25,7 @@ const CHAPTERS = [
 // The chapters in the order they were drawn, the one in progress last: the page shows them the
 // other way round. Challenges, the ideas kept for the end of the game, comes first, so that it
 // stays at the bottom of the page while the chapters before it are drawn.
-const DRAWN = ["challenges", "first-steps", "repeat", "paint", "decide", "combine", "loop-until", "carry", "remember"];
+const DRAWN = ["challenges", "first-steps", "repeat", "paint", "decide", "combine", "loop-until", "carry", "remember", "calculate"];
 
 // Each section script adds its levels, in their order: see block-card.js for their shape.
 const LEVELS = [];
@@ -32,9 +34,9 @@ const LEVELS = [];
 // leaves the page: the column New lists the words and the commands, level 13 erases the red path,
 // or has two levels, the turnings and the path in two colors, the first while goes to the far
 // corner, then the border of a room and the waves, break has three levels, and the bolder ideas
-// go to the last chapter, Carry delivers four times, then is_carrying() has two levels, Remember three first variables (all decided on 2026-11-28).
+// go to the last chapter, Carry delivers four times, then is_carrying() has two levels, Remember two first variables and the third door, the growing spiral goes to Challenges, a chapter Calculate comes before Functions (all decided on 2026-11-28).
 const VARIANTS = {
-  compare: { label: "Level 32", options: { door: "The third door", vote: "The majority", stripes: "Stripes" }, fallback: "door" },
+  operation: { label: "Level 32", options: { half: "Halfway", twice: "Twice as high", center: "The center of the room" }, fallback: "half" },
 };
 
 const params = new URLSearchParams(location.search);
@@ -73,7 +75,7 @@ function renderSheet() {
     <nav class="page-contents" aria-label="Chapters">${overview()}</nav>
     ${[...DRAWN].reverse().map(name => CHAPTERS.findIndex(chapter => chapter.name === name)).map(index =>
       `<section class="page-section" id="section-${index + 1}"><h2>${index + 1}. ${CHAPTERS[index].title} <span class="chapter-idea">· ${CHAPTERS[index].idea}</span></h2>
-        ${levelsOf(CHAPTERS[index]).reverse().map(level => levelCard(level, numberOf(level))).join("")}</section>`).join("")}`;
+        ${levelsOf(CHAPTERS[index]).reverse().sort((a, b) => Boolean(b.open) - Boolean(a.open)).map(level => levelCard(level, numberOf(level))).join("")}</section>`).join("")}`;
 }
 
 function render() {

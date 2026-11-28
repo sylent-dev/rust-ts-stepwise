@@ -2,7 +2,8 @@
 // ideas found for break (asked by the owner on 2026-11-28, "en faisant monter la température"),
 // kept for the end of the game, after Functions: there they block no level, and a difficulty that
 // Loop until would have made a gap too large becomes the finale (decided on 2026-11-28). From the
-// closest to what the learner knows to the boldest: the signs, the snail, the maze.
+// closest to what the learner knows to the boldest: the signs, the spiral that grows (moved from
+// Remember), the snail, the maze.
 
 // The cells that the snail paints, from the top left corner of its room, found by running its rule:
 // walk to the wall or to the paint, turn right, and stop when a turn faces a wall or the paint.
@@ -139,6 +140,54 @@ while true:
       forward()
 `,
   notes: "The floor is a program and the robot its interpreter: each color an instruction, red the end of the program, which <code>break</code> says as the first case of the round. The robot reads the sign in front and never steps on it, so the square where it stops leaves the red sign in view. A program of the learner that runs a program of paint, the idea of the whole game seen from inside. The route stays hidden until the run, and crosses itself on map 3. Bold: the learner reads the map as code, which a teacher can take further (draw your own signs).",
+});
+
+// A spiral of `sides` sides from its middle, facing east, each side one cell longer and a turn to
+// the right after it, then a wall where its next side would start; the map is as large as the
+// spiral and its wall.
+function growingSpiral(sides) {
+  const steps = [[1, 0], [0, 1], [-1, 0], [0, -1]];
+  const path = [[0, 0]];
+  let [x, y] = [0, 0];
+  for (let side = 1; side <= sides; side++) {
+    const [dx, dy] = steps[(side - 1) % 4];
+    for (let step = 0; step < side; step++) path.push([x += dx, y += dy]);
+  }
+  const [dx, dy] = steps[sides % 4];
+  const wall = [x + dx, y + dy];
+  const cells = [...path, wall];
+  const [left, top] = [Math.min(...cells.map(([cx]) => cx)), Math.min(...cells.map(([, cy]) => cy))];
+  const [width, height] = [Math.max(...cells.map(([cx]) => cx)) - left + 1, Math.max(...cells.map(([, cy]) => cy)) - top + 1];
+  const shift = ([cx, cy]) => [cx - left, cy - top];
+  const [wx, wy] = shift(wall);
+  return {
+    terrain: [...Array(height)].map((_, row) => [...Array(width)].map((_, column) => column === wx && row === wy ? "#" : ".").join("")).join("\n"),
+    robot: { at: shift([0, 0]), facing: "east" },
+    goals: { paints: [{ color: "yellow", path: path.map(shift) }], nothing_else_painted: true },
+  };
+}
+
+LEVELS.push({
+  chapter: "challenges",
+  name: "the-growing-spiral",
+  title: "The growing spiral",
+  goal: "Paint the yellow spiral, each side one cell longer than the one before, until the robot faces the wall: the spiral is never as large.",
+  hint: "Each round of the loop: a side of as many cells as a variable says, a turn to the right, and one more cell for the next side.",
+  brings: { words: [], commands: [], elements: [] },
+  starting_code: `
+# Paint the spiral up to the wall, on every map
+`,
+  maps: [5, 9, 7].map(growingSpiral),
+  solution: `
+let side = 1
+start_painting(yellow)
+while front_is_clear():
+    repeat side:
+        forward()
+    turn_right()
+    side = side + 1
+`,
+  notes: "A variable that changes at each round and counts the inner loop, in a <code>while</code>: three ideas at once, a step too large for the first variables of Remember, where it was drawn first (moved here by the owner on 2026-11-28). Three spirals of 5, 9 and 7 sides, each stopping where a wall faces the robot after its last turn: on one map, a program that wrote each side by hand passed without a variable (seen by the owner). The spiral outward, counting, before the snail inward, reading its own paint.",
 });
 
 LEVELS.push({
