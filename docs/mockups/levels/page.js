@@ -23,7 +23,9 @@ const LEVELS = [];
 // One group of tabs per open decision; `fallback` is the choice shown by default. A decision made
 // leaves the page: the column New lists the words and the commands, level 13 erases the red path,
 // or has two levels, the turnings and the path in two colors (all decided on 2026-11-28).
-const VARIANTS = {};
+const VARIANTS = {
+  walk: { label: "Level 17", options: { wall: "All the way to the wall", corner: "The far corner" }, fallback: "wall" },
+};
 
 const params = new URLSearchParams(location.search);
 const chosen = Object.fromEntries(Object.entries(VARIANTS).map(([key, variant]) =>
