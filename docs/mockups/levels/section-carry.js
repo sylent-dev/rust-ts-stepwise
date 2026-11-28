@@ -189,7 +189,7 @@ drop()
   conveyor: {
     name: "the-conveyor-belt",
     title: "The conveyor belt",
-    goal: "Move every item one cell to the right, into the slot beside it, the items never the same. <code>is_carrying()</code> is true when the robot carries an item.",
+    goal: "Move every item one cell to the right, into the slot beside it, the items never the same, then stop on the square at the end of the hall. <code>is_carrying()</code> is true when the robot carries an item.",
     hint: "One loop along the hall: drop when the robot carries an item, pick up when it stands on one, then a step forward.",
     words: ["is_carrying()"],
     task: "# Move every item one cell to the right, on every map",
@@ -197,7 +197,7 @@ drop()
       terrain: carryHall(14),
       robot: { at: [0, 1], facing: "east" },
       items: items.map(x => [x, 1]),
-      goals: { items_at: items.map(x => [x + 1, 1]) },
+      goals: { items_at: items.map(x => [x + 1, 1]), robot_at: [13, 1] },
     })),
     solution: `
 while front_is_clear():
@@ -207,7 +207,7 @@ while front_is_clear():
         pick_up()
     forward()
 `,
-    notes: "One loop that does two things, picking up and dropping, and what the robot carries says which: its first memory, before the variables of Remember. Its trap, met on the way: picking up, stepping and dropping in one round leaves the item under the robot, which picks it up again at the next round and carries it to the wall. The items never side by side, with a free cell between them, so that a drop always finds an empty cell.",
+    notes: "One loop that does two things, picking up and dropping, and what the robot carries says which: its first memory, before the variables of Remember. Its trap, met on the way: picking up, stepping and dropping in one round leaves the item under the robot, which picks it up again at the next round and carries it to the wall. The items never side by side, with a free cell between them, so that a drop always finds an empty cell. The square at the end of the hall (asked by the owner on 2026-11-28) shows where the belt ends: the robot runs it whole, and a program that stops after the last item does not pass.",
   },
   queue: {
     name: "join-the-queue",
