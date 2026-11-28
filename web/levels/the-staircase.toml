@@ -1,5 +1,5 @@
 # A draft level (step 21b), so that the level screen has more than one level to move between:
-# a staircase to climb to its top, on two maps. The levels of the game are designed at steps 23
+# a staircase to climb to its top, on two maps. The levels of the game are written at steps 23
 # and 24, which replace it.
 version = 1
 

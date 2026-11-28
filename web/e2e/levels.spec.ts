@@ -1,8 +1,8 @@
 // The levels in their order (see Levels and progression in specs.md): the header of a level, its
 // chapter, its number and the bar of the progress; the levels opening in order, a level still
 // locked opened by its address; **Previous level** and **Next level**. On the draft levels of the
-// website and their order (`web/levels/chapters.toml`): the steps that design the levels replace
-// them, and these tests with them.
+// website and their order (`web/levels/chapters.toml`): the steps that write the levels (23 and
+// 24) replace them, and these tests with them.
 import type { Page } from '@playwright/test';
 import { codeOf, control, expect, menuName, stateOf, test, writeCode } from './test-support.ts';
 

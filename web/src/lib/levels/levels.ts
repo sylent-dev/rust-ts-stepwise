@@ -109,7 +109,7 @@ export function sandboxIn(files: LevelFiles): () => Promise<string> {
 
 /**
  * What every level says, each part in a message of its own. The goal joins the title with the
- * bubble of the goal (step 21c), which also settles how a part that a level may leave out, as its
+ * bubble of the goal (step 21e), which also settles how a part that a level may leave out, as its
  * hint, is named and checked.
  */
 export const LEVEL_PARTS = ['title'] as const;
@@ -124,7 +124,7 @@ export function levelMessage(name: string, part: LevelPart): string {
 
 /**
  * What every chapter says, each part in a message of its own: its title, in the header of its
- * levels. Its idea joins it with the home screen (step 21f).
+ * levels. Its idea joins it with the home screen (step 21h).
  */
 export const CHAPTER_PARTS = ['title'] as const;
 

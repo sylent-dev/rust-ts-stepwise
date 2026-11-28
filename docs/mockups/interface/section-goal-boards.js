@@ -1,5 +1,18 @@
 // Section: the bubble of the goal, alone, then in the first visit of a level, over the starting code.
-const goalBoard = title => `<div><span class="goal-board-title">${title}</span><div class="app-window goal-board">${appGoal()}</div></div>`;
+// Alone, three levels: one that brings words, one that brings a command of the screen, one that
+// brings nothing new and has no column (their texts from docs/mockups/levels.html).
+const goalBoard = (title, level) => `<div><span class="goal-board-title">${title}</span><div class="app-window goal-board">${appGoal(level)}</div></div>`;
+
+const THREE_STEPS_FORWARD = {
+  title: "Three steps forward",
+  goal: "Bring the robot onto the square, three cells ahead. The robot moves on the floor and bumps into the walls. Each line forward() moves it one cell: write the lines it needs, then press Run to watch your program.",
+  words: ["forward()"],
+  commands: [["Run", "Ctrl+Enter"]],
+};
+const BIG_WAVES = {
+  title: "Big waves",
+  goal: "Ride the waves, then go along the hall to the square. Each wave is the same moves: write them once, in the block of a repeat, and what comes after the last wave after the block, back to the left.",
+};
 
 const firstVisitWindow = () => appWindow({
   header: { goalOpen: true },
@@ -10,5 +23,9 @@ const firstVisitWindow = () => appWindow({
 });
 
 SECTIONS.push(["The bubble of the goal", () => `
-  ${goalBoard("Alone")}
+  <div class="goal-boards">
+    ${goalBoard("Alone: words of the language")}
+    ${goalBoard("A command of the screen and its keys: 1. Three steps forward", THREE_STEPS_FORWARD)}
+    ${goalBoard("Nothing new, no column: 6. Big waves", BIG_WAVES)}
+  </div>
   <div class="goal-real"><span class="goal-board-title">With the interface behind: the first visit of a level, 1280 × 720</span>${firstVisitWindow()}</div>`]);
