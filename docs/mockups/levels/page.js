@@ -20,10 +20,9 @@ const CHAPTERS = [
 const LEVELS = [];
 
 // One group of tabs per open decision; `fallback` is the choice shown by default. A decision made
-// leaves the page: the column New lists the words and the commands (decided on 2026-11-28).
-const VARIANTS = {
-  follow: { label: "Level 13", options: { yellow: "Paint it yellow", square: "Follow it to the square", erase: "Erase it" }, fallback: "square" },
-};
+// leaves the page: the column New lists the words and the commands, level 13 erases the red path
+// (both decided on 2026-11-28).
+const VARIANTS = {};
 
 const params = new URLSearchParams(location.search);
 const chosen = Object.fromEntries(Object.entries(VARIANTS).map(([key, variant]) =>

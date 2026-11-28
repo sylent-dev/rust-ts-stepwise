@@ -102,15 +102,39 @@ repeat 13:
   notes: "The starting code is the solution of the level before: it walks to the first corner and stops there. Each map takes thirteen rounds exactly, a move or a turn each, so that one count fits them all; a corridor that turned right would need the next level. The corridors guide, as in First steps: the walls are what the robot reads.",
 });
 
-// The red path of the owner's idea, three tasks to compare (the tabs Level 13): paint it yellow,
-// follow it to the square, or erase it. Painted over, the red shows the yellow goal at 35 % through
-// it, and the path reads orange.
+// The red path of the owner's idea, erased as the robot follows it (chosen by the owner on
+// 2026-11-28, over painting it yellow or only reaching its end).
 const RED_PATHS = [
   { at: [0, 4], path: [[0, 4], [1, 4], [2, 4], [2, 3], [2, 2], [3, 2], [4, 2], [5, 2], [5, 1], [5, 0]] },
   { at: [0, 1], path: [[0, 1], [1, 1], [2, 1], [3, 1], [3, 2], [3, 3], [3, 4], [4, 4], [5, 4], [6, 4]] },
   { at: [0, 2], path: [[0, 2], [1, 2], [1, 1], [2, 1], [3, 1], [3, 2], [3, 3], [4, 3], [5, 3], [5, 2]] },
 ];
-const FOLLOW_LOOP = `repeat 9:
+
+LEVELS.push({
+  chapter: "decide",
+  name: "erase-the-red-path",
+  title: "Erase the red path",
+  goal: "A red path, different on each map: erase it as you follow it, to the square at its end. <code>front_is(red)</code> is true when the cell in front of the robot is red, and <code>left_is(red)</code> when the cell on its left is. <code>else if</code> tries another condition when the one before is false.",
+  hint: "Each round, the robot moves one cell: straight on when the red goes on in front, after a turn otherwise. Every path has nine moves.",
+  brings: { words: ["else if", "front_is()", "left_is()"], commands: [], elements: [] },
+  starting_code: `
+# Erase the red path to the square, on every map
+start_erasing()
+`,
+  maps: RED_PATHS.map(({ at, path }) => ({
+    terrain: `
+      .......
+      .......
+      .......
+      .......
+      .......`,
+    robot: { at, facing: "east" },
+    paints: [{ color: "red", path }],
+    goals: { robot_at: path.at(-1), nothing_else_painted: true },
+  })),
+  solution: `
+start_erasing()
+repeat 9:
     if front_is(red):
         forward()
     else if left_is(red):
@@ -118,50 +142,7 @@ const FOLLOW_LOOP = `repeat 9:
         forward()
     else:
         turn_right()
-        forward()`;
-const FOLLOW = {
-  yellow: {
-    name: "yellow-over-red", title: "Yellow over red",
-    goal: "A red path, different on each map: paint it yellow from end to end.",
-    first: "start_painting(yellow)",
-    goals: path => ({ paints: [{ color: "yellow", path }], nothing_else_painted: true }),
-  },
-  square: {
-    name: "follow-the-red-path", title: "Follow the red path",
-    goal: "A red path, different on each map: follow it to the square at its end.",
-    first: "",
-    goals: path => ({ robot_at: path.at(-1) }),
-  },
-  erase: {
-    name: "erase-the-red-path", title: "Erase the red path",
-    goal: "A red path, different on each map: erase it from end to end, following it.",
-    first: "start_erasing()",
-    goals: () => ({ nothing_else_painted: true }),
-  },
-};
-const follow = () => FOLLOW[chosen.follow];
-
-LEVELS.push({
-  chapter: "decide",
-  get name() { return follow().name; },
-  get title() { return follow().title; },
-  get goal() { return `${follow().goal} <code>front_is(red)</code> is true when the cell in front of the robot is red, and <code>left_is(red)</code> when the cell on its left is. <code>else if</code> tries another condition when the one before is false.`; },
-  hint: "Each round, the robot moves one cell: straight on when the red goes on in front, after a turn otherwise. Every path has nine moves.",
-  brings: { words: ["else if", "front_is()", "left_is()"], commands: [], elements: [] },
-  get starting_code() { return [`# ${follow().title}, on every map`, follow().first].filter(Boolean).join("\n"); },
-  get maps() {
-    return RED_PATHS.map(({ at, path }) => ({
-      terrain: `
-        .......
-        .......
-        .......
-        .......
-        .......`,
-      robot: { at, facing: "east" },
-      paints: [{ color: "red", path }],
-      goals: follow().goals(path),
-    }));
-  },
-  get solution() { return [follow().first, FOLLOW_LOOP].filter(Boolean).join("\n"); },
-  notes: "The owner's idea (2026-11-28): follow a line by its color, the robot reading where to go. One move per round, so that one count fits every map: each path has ten cells. The robot never looks behind it, so it never turns back. The paths turn both ways, which <code>else if</code> and <code>else</code> sort out. The chapter Loop until brings it back with <code>while</code>, for a path of any length. Painted yellow, the red shows the yellow goal through it and reads orange: the reason for the other two tasks.",
+        forward()
+`,
+  notes: "The owner's idea (2026-11-28): follow a line by its color, the robot reading where to go. Erased as it is followed (chosen by the owner on 2026-11-28): the goal is met only once no red is left, so a program must pass over every red cell, which the square alone would not check; painted yellow, the red would show the yellow goal through it and read orange. The eraser of The wrong row comes back, given in the starting code so that the level is about the conditions, and an erased cell no longer reads red: the robot never turns back. One move per round, so that one count fits every map: each path has ten cells. The paths turn both ways, which <code>else if</code> and <code>else</code> sort out. The chapter Loop until brings it back with <code>while</code>, for a path of any length.",
 });

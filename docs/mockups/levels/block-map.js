@@ -49,7 +49,7 @@ function levelMap(map, size = 40) {
 function levelMapNotes(map) {
   const goals = map.goals ?? {};
   return [
-    goals.nothing_else_painted && "No other cell painted",
+    goals.nothing_else_painted && (goals.paints?.length ? "No other cell painted" : "No cell left painted"),
     goals.carrying === true && "Carrying an item",
     goals.carrying === false && "Carrying nothing",
     map.robot.carrying && "Starts carrying an item",
