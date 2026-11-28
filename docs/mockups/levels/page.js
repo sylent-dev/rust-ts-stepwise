@@ -20,9 +20,7 @@ const LEVELS = [];
 
 // One group of tabs per open decision; `fallback` is the choice shown by default. A decision made
 // leaves the page: the column New lists the words and the commands (decided on 2026-11-28).
-const VARIANTS = {
-  meander: { label: "Level 6", options: { tall: "Tall U's", low: "Low wave" }, fallback: "tall" },
-};
+const VARIANTS = {};
 
 const params = new URLSearchParams(location.search);
 const chosen = Object.fromEntries(Object.entries(VARIANTS).map(([key, variant]) =>
