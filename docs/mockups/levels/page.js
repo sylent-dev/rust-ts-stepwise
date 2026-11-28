@@ -26,9 +26,9 @@ const LEVELS = [];
 // leaves the page: the column New lists the words and the commands, level 13 erases the red path,
 // or has two levels, the turnings and the path in two colors, the first while goes to the far
 // corner, then the border of a room and the waves, break has three levels, and the bolder ideas
-// go to the last chapter, the first level of Carry is One delivery (all decided on 2026-11-28).
+// go to the last chapter, Carry delivers four times (all decided on 2026-11-28).
 const VARIANTS = {
-  delivery: { label: "Level 24", options: { side: "The side corridor", path: "Carry it along", back: "Bring it back" }, fallback: "side" },
+  carrying: { label: "Level 27", options: { ready: "Ready or not", conveyor: "The conveyor belt", queue: "Join the queue" }, fallback: "ready" },
 };
 
 const params = new URLSearchParams(location.search);
