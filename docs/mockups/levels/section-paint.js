@@ -10,8 +10,6 @@ LEVELS.push({
   brings: { words: ["start_painting()", "stop_painting()", "red"], commands: [], elements: [] },
   starting_code: `
 # Paint the red line, then go to the square
-start_painting(red)
-forward()
 `,
   maps: [{
     terrain: `
@@ -33,7 +31,7 @@ stop_painting()
 repeat 3:
     forward()
 `,
-  notes: "The brush is a mode: once down, it paints every cell until it is lifted, which a learner used to one action per line does not expect. The starting code shows the first function that takes a value, a color. Forgetting <code>stop_painting()</code> paints the three cells on the way to the square: the goal <i>no other cell painted</i> is not met, and the map flags each cell painted in excess.",
+  notes: "The brush is a mode: once down, it paints every cell until it is lifted, which a learner used to one action per line does not expect. The goal shows the first function that takes a value, a color. Forgetting <code>stop_painting()</code> paints the three cells on the way to the square: the goal <i>no other cell painted</i> is not met, and the map flags each cell painted in excess.",
 });
 
 LEVELS.push({

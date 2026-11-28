@@ -5,12 +5,11 @@ LEVELS.push({
   chapter: "first-steps",
   name: "three-steps-forward",
   title: "Three steps forward",
-  goal: "Bring the robot onto the square, three cells ahead. Each line <code>forward()</code> moves it one cell: press <b>Run</b> to watch your program, then add the lines it needs.",
+  goal: "Bring the robot onto the square, three cells ahead. Each line <code>forward()</code> moves it one cell: write the lines it needs, then press <b>Run</b> to watch your program.",
   hint: "One line, one step: the robot needs three <code>forward()</code>, one under the other.",
   brings: { words: ["forward()"], commands: [["Run", "Ctrl+Enter"]], elements: ["robot", "wall", "goal-stand"] },
   starting_code: `
-# Press Run to watch the robot
-forward()
+# Bring the robot onto the square
 `,
   maps: [{
     terrain: `
@@ -25,7 +24,7 @@ forward()
 forward()
 forward()
 `,
-  notes: "The first gesture of the learner is <b>Run</b>, not an empty editor: the robot moves one cell and stops short of the square, and the console says that the goal is not met. A free cell after the square, then the wall: a program that goes too far meets the goal not met again, then the first error, <i>The robot bumped into a wall.</i>",
+  notes: "The editor holds a comment only, as at every level whose program the learner writes (decided by the owner on 2026-11-28): the goal names <code>forward()</code>, the learner writes the first line, then presses <b>Run</b>, the first command. A free cell after the square, then the wall: a program that goes too far meets the goal not met again, then the first error, <i>The robot bumped into a wall.</i>",
 });
 
 LEVELS.push({
@@ -37,9 +36,6 @@ LEVELS.push({
   brings: { words: ["turn_left()", "turn_right()"], commands: [], elements: [] },
   starting_code: `
 # Go around the corners to the square
-forward()
-forward()
-forward()
 `,
   maps: [{
     terrain: `
@@ -61,7 +57,7 @@ forward()
 turn_right()
 forward()
 `,
-  notes: "The straight part is written, so that the level is about the turns alone. The robot faces right, then up: its left is still the left of the screen, which the next level takes away.",
+  notes: "The whole path is the learner's to write, the straight parts as the turns. The robot faces right, then up: its left is still the left of the screen, which the next level takes away.",
 });
 
 LEVELS.push({
@@ -108,5 +104,5 @@ forward()
 turn_right()
 forward()
 `,
-  notes: "A Parsons problem: the lines are given, their order is the task, the idea of the chapter. As it is, the program bumps into a wall at its second instruction: the first error to read, and the line it stops on shows where the order goes wrong. The robot faces down, then right, then up: its first turn to the left goes to the right of the screen. The first use of <b>Move line up</b> and <b>Move line down</b>, the shortcuts of a code editor.",
+  notes: "A Parsons problem: the lines are given, their order is the task, the idea of the chapter. One of the two levels that start with code, the code being the task (decided on 2026-11-28). As it is, the program bumps into a wall at its second instruction: the first error to read, and the line it stops on shows where the order goes wrong. The robot faces down, then right, then up: its first turn to the left goes to the right of the screen. The first use of <b>Move line up</b> and <b>Move line down</b>, the shortcuts of a code editor.",
 });

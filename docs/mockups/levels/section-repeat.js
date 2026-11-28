@@ -4,13 +4,11 @@ LEVELS.push({
   chapter: "repeat",
   name: "the-long-hall",
   title: "The long hall",
-  goal: "The square is thirteen cells away. Rather than writing <code>forward()</code> thirteen times, <code>repeat</code> runs the lines of its block as many times as you say. Press <b>Run</b>, then change the number.",
+  goal: "The square is thirteen cells away. Rather than writing <code>forward()</code> thirteen times, write a <code>repeat</code>: <code>repeat 3:</code> runs three times the lines of its block, the lines under it indented by four spaces.",
   hint: "Count the cells between the robot and the square: that is the number after <code>repeat</code>.",
   brings: { words: ["repeat"], commands: [], elements: [] },
   starting_code: `
 # Reach the square at the end of the hall
-repeat 3:
-    forward()
 `,
   maps: [{
     terrain: `
@@ -24,7 +22,7 @@ repeat 3:
 repeat 13:
     forward()
 `,
-  notes: "<code>repeat</code> is met by example: the starting code runs, the robot stops short, and the number is the one thing to change. The block of one line, indented by four spaces, is seen before it is written. Open floor: a straight line is the obvious way, and no wall is needed to guide it.",
+  notes: "<code>repeat</code> is written from the goal, which shows it with another number: after the <code>:</code>, the editor indents the next line by itself, and the block of one line is there. Open floor: a straight line is the obvious way, and no wall is needed to guide it.",
 });
 
 LEVELS.push({
@@ -90,7 +88,7 @@ LEVELS.push({
     goals: { robot_at: [11, 2] },
   }],
   solution: waveCode(BIG_WAVES, false),
-  notes: "A program to fix, as the third level of First steps: the indentation decides what is repeated, the idea of the chapter. As it is, the robot bumps at the end of the first round, at the line the console names. A winding path, unlike the staircase of the level before (asked by the owner on 2026-11-28), a common shape of the robot games.",
+  notes: "A program to fix, as the third level of First steps, the other level that starts with code: the indentation decides what is repeated, the idea of the chapter. As it is, the robot bumps at the end of the first round, at the line the console names. A winding path, unlike the staircase of the level before (asked by the owner on 2026-11-28), a common shape of the robot games.",
 });
 
 const SMALL_WAVES = {

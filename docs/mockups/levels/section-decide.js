@@ -10,8 +10,6 @@ LEVELS.push({
   brings: { words: ["if", "front_is_clear()"], commands: [], elements: [] },
   starting_code: `
 # One program for every map
-repeat 9:
-    forward()
 `,
   maps: [
     {
@@ -44,7 +42,7 @@ repeat 9:
     if front_is_clear():
         forward()
 `,
-  notes: "The first level with several maps (decided on 2026-11-28): the starting code passes map 1 and bumps on map 2, which shows why one program for every map has to look before it moves. Nine rounds, more than maps 2 and 3 need: the rounds left do nothing. The chapter Loop until brings this walk back with <code>while</code>, which needs no count.",
+  notes: "The first level with several maps (decided on 2026-11-28): a program that only counts, the habit of Repeat, passes map 1 and bumps on map 2, which shows the learner why one program for every map has to look before it moves. Nine rounds, more than maps 2 and 3 need: the rounds left do nothing. The chapter Loop until brings this walk back with <code>while</code>, which needs no count.",
 });
 
 LEVELS.push({
@@ -56,9 +54,6 @@ LEVELS.push({
   brings: { words: ["else"], commands: [], elements: [] },
   starting_code: `
 # Follow the corridor on every map
-repeat 13:
-    if front_is_clear():
-        forward()
 `,
   maps: [
     {
@@ -99,7 +94,7 @@ repeat 13:
     else:
         turn_left()
 `,
-  notes: "The starting code is the solution of the level before: it walks to the first corner and stops there. Each map takes thirteen rounds exactly, a move or a turn each, so that one count fits them all; a corridor that turned right would need the next level. The corridors guide, as in First steps: the walls are what the robot reads.",
+  notes: "The solution of the level before walks to the first corner and stops there: <code>else</code> is what it lacks. Each map takes thirteen rounds exactly, a move or a turn each, so that one count fits them all; a corridor that turned right would need the next level. The corridors guide, as in First steps: the walls are what the robot reads.",
 });
 
 // The red path of the owner's idea, erased as the robot follows it (chosen by the owner on
@@ -114,12 +109,11 @@ LEVELS.push({
   chapter: "decide",
   name: "erase-the-red-path",
   title: "Erase the red path",
-  goal: "A red path, different on each map: erase it as you follow it, to the square at its end. <code>front_is(red)</code> is true when the cell in front of the robot is red, and <code>left_is(red)</code> when the cell on its left is. <code>else if</code> tries another condition when the one before is false.",
+  goal: "A red path, different on each map: put the eraser down and follow the path to the square at its end, so that no red is left. <code>front_is(red)</code> is true when the cell in front of the robot is red, and <code>left_is(red)</code> when the cell on its left is. <code>else if</code> tries another condition when the one before is false.",
   hint: "Each round, the robot moves one cell: straight on when the red goes on in front, after a turn otherwise. Every path has nine moves.",
   brings: { words: ["else if", "front_is()", "left_is()"], commands: [], elements: [] },
   starting_code: `
 # Erase the red path to the square, on every map
-start_erasing()
 `,
   maps: RED_PATHS.map(({ at, path }) => ({
     terrain: `
@@ -144,5 +138,5 @@ repeat 9:
         turn_right()
         forward()
 `,
-  notes: "The owner's idea (2026-11-28): follow a line by its color, the robot reading where to go. Erased as it is followed (chosen by the owner on 2026-11-28): the goal is met only once no red is left, so a program must pass over every red cell, which the square alone would not check; painted yellow, the red would show the yellow goal through it and read orange. The eraser of The wrong row comes back, given in the starting code so that the level is about the conditions, and an erased cell no longer reads red: the robot never turns back. One move per round, so that one count fits every map: each path has ten cells. The paths turn both ways, which <code>else if</code> and <code>else</code> sort out. The chapter Loop until brings it back with <code>while</code>, for a path of any length.",
+  notes: "The owner's idea (2026-11-28): follow a line by its color, the robot reading where to go. Erased as it is followed (chosen by the owner on 2026-11-28): the goal is met only once no red is left, so a program must pass over every red cell, which the square alone would not check; painted yellow, the red would show the yellow goal through it and read orange. The eraser of The wrong row comes back, for the learner to remember, and an erased cell no longer reads red: the robot never turns back. One move per round, so that one count fits every map: each path has ten cells. The paths turn both ways, which <code>else if</code> and <code>else</code> sort out. The chapter Loop until brings it back with <code>while</code>, for a path of any length.",
 });
