@@ -32,9 +32,7 @@ const LEVELS = [];
 
 // One group of tabs per open decision; `fallback` is the choice shown by default. A decision made
 // leaves the page, and the note Why of its card says what was chosen and when.
-const VARIANTS = {
-  function: { label: "Level 41", options: { corners: "The four corners", hill: "Over the hill" }, fallback: "corners" },
-};
+const VARIANTS = {};
 
 const params = new URLSearchParams(location.search);
 const chosen = Object.fromEntries(Object.entries(VARIANTS).map(([key, variant]) =>
