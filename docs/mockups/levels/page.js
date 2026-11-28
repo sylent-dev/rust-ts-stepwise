@@ -27,7 +27,9 @@ const LEVELS = [];
 // or has two levels, the turnings and the path in two colors, the first while goes to the far
 // corner, then the border of a room and the waves, break has three levels, and the bolder ideas
 // go to the last chapter (all decided on 2026-11-28).
-const VARIANTS = {};
+const VARIANTS = {
+  carry: { label: "Level 23", options: { hall: "One delivery", first: "First delivery", path: "Carry it along" }, fallback: "hall" },
+};
 
 const params = new URLSearchParams(location.search);
 const chosen = Object.fromEntries(Object.entries(VARIANTS).map(([key, variant]) =>
