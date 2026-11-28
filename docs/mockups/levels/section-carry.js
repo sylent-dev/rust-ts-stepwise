@@ -65,11 +65,11 @@ LEVELS.push({
   })),
   solution: `
 while not item_here():
-  forward()
+    forward()
 pick_up()
 turn_left()
 while front_is_clear():
-  forward()
+    forward()
 drop()
 `,
   notes: "The owner's idea (2026-11-28): the first delivery on several maps, so that a <code>while</code> brings the robot to the item and another one to the slot. One delivery again with one change, a turn after the item, the side corridor never the same length: the repetition that settles the new words.",
@@ -96,12 +96,12 @@ LEVELS.push({
   })),
   solution: `
 while not item_here():
-  forward()
+    forward()
 pick_up()
 turn_left()
 turn_left()
 while front_is_clear():
-  forward()
+    forward()
 drop()
 `,
   notes: "One delivery the other way: the robot fetches the item, makes a half-turn and comes back past its start to the slot behind it, which a learner tends to forget (the robot started one cell in front of it). The same words, a known move, a new place to stop.",
@@ -133,16 +133,16 @@ LEVELS.push({
 forward()
 pick_up()
 while true:
-  if front_is(red):
-      forward()
-  else if left_is(red):
-      turn_left()
-      forward()
-  else if right_is(red):
-      turn_right()
-      forward()
-  else:
-      break
+    if front_is(red):
+        forward()
+    else if left_is(red):
+        turn_left()
+        forward()
+    else if right_is(red):
+        turn_right()
+        forward()
+    else:
+        break
 drop()
 `,
   notes: "The loop of level 21 again, without the eraser, between the new words: the learner reuses a program they wrote, the habit that the chapter Functions makes a word of. A long but known program, on the paths of level 13. The path is not erased: the robot never looks behind it. The item lies on the second cell of the path, the robot covering the cell it stands on.",
@@ -179,11 +179,11 @@ LEVELS.push({
   })),
   solution: `
 if not is_carrying():
-  while not item_here():
-      forward()
-  pick_up()
+    while not item_here():
+        forward()
+    pick_up()
 while front_is_clear():
-  forward()
+    forward()
 drop()
 `,
   notes: "The program of One delivery, its first half put under an <code>if</code>: the robot reads what it carries as it reads the map. Without the sensor, the map where it already carries an item fails, the robot walking to the wall in search of an item it holds, or picking up while it carries, an error. The smallest step to the new word, a mix of Decide and of the deliveries.",
@@ -207,11 +207,11 @@ LEVELS.push({
   })),
   solution: `
 while front_is_clear():
-  if is_carrying():
-      drop()
-  else if item_here():
-      pick_up()
-  forward()
+    if is_carrying():
+        drop()
+    else if item_here():
+        pick_up()
+    forward()
 `,
   notes: "The last level of Carry: one loop that does two things, picking up and dropping, and what the robot carries says which: its first memory, before the variables of Remember. Its trap, met on the way: picking up, stepping and dropping in one round leaves the item under the robot, which picks it up again at the next round and carries it to the wall. The items never side by side, with a free cell between them, so that a drop always finds an empty cell. The square at the end of the hall (asked by the owner on 2026-11-28) shows where the belt ends: the robot runs it whole, and a program that stops after the last item does not pass.",
 });

@@ -98,9 +98,9 @@ LEVELS.push({
   solution: `
 let doors = 0
 while doors < 3:
-  forward()
-  if not left_is_clear() and not right_is_clear():
-      doors = doors + 1
+    forward()
+    if not left_is_clear() and not right_is_clear():
+        doors = doors + 1
 `,
   notes: "The doors of Combine come back, counted: the condition of the <code>while</code> reads a variable rather than a sensor, the first comparison, <code>&lt;</code>, the one of the example of the language (<code>while sides &lt; 4</code>). More doors after the third, so a walk to the wall fails; the walls that stop half way still catch a program that reads one sensor. <code>==</code> and a <code>break</code> pass too.",
 });

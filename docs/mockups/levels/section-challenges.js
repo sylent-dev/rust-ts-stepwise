@@ -131,14 +131,14 @@ LEVELS.push({
   })),
   solution: `
 while true:
-  if front_is(red):
-      break
-  else if front_is(yellow):
-      turn_left()
-  else if front_is(blue):
-      turn_right()
-  else:
-      forward()
+    if front_is(red):
+        break
+    else if front_is(yellow):
+        turn_left()
+    else if front_is(blue):
+        turn_right()
+    else:
+        forward()
 `,
   notes: "The floor is a program and the robot its interpreter: each color an instruction, red the end of the program, which <code>break</code> says as the first case of the round. The robot reads the sign in front and never steps on it, so the square where it stops leaves the red sign in view. A program of the learner that runs a program of paint, the idea of the whole game seen from inside. The route stays hidden until the run, and crosses itself on map 3. Bold: the learner reads the map as code, which a teacher can take further (draw your own signs).",
 });
@@ -212,13 +212,13 @@ LEVELS.push({
   solution: `
 let step = 0
 repeat 4:
-  while front_is_clear():
-      forward()
-      step = step + 1
-      if step % 3 == 0:
-          start_painting(blue)
-          stop_painting()
-  turn_right()
+    while front_is_clear():
+        forward()
+        step = step + 1
+        if step % 3 == 0:
+            start_painting(blue)
+            stop_painting()
+    turn_right()
 `,
   notes: "Every third cell with the turns of Paint the border (the owner's idea of a turn, 2026-11-28): the count goes on across the corners, so a count started again at each side breaks the rhythm. The rooms of level 18.",
 });
@@ -245,12 +245,12 @@ LEVELS.push({
 start_painting(blue)
 let step = 0
 while front_is_clear():
-  if step % 3 == 1:
-      stop_painting()
-  forward()
-  step = step + 1
-  if step % 3 == 0:
-      start_painting(blue)
+    if step % 3 == 1:
+        stop_painting()
+    forward()
+    step = step + 1
+    if step % 3 == 0:
+        start_painting(blue)
 `,
   notes: "The owner's idea of dashes rather than dots (2026-11-28): the brush as a mode, a dash a real stroke of two cells. Two tests of the remainder, since <code>start_painting()</code> paints its own cell: lift before the bare cell, put down after it. Subtle; stamping each painted cell passes too, as dots side by side rather than strokes.",
 });
@@ -273,11 +273,11 @@ LEVELS.push({
   solution: `
 start_painting(blue)
 while true:
-  while front_is_clear() and not front_is(blue):
-      forward()
-  turn_right()
-  if not front_is_clear() or front_is(blue):
-      break
+    while front_is_clear() and not front_is(blue):
+        forward()
+    turn_right()
+    if not front_is_clear() or front_is(blue):
+        break
 `,
   notes: "A spiral that fills a room of any size, the goal drawing it before the run. Its own paint becomes a wall for the robot, which reads it with the sensors of Decide. Every chapter in six lines: the brush, a <code>while</code> in a <code>while</code>, <code>and not</code> to go on, <code>or</code> to stop, the two faces of one condition as Combine showed them, and <code>break</code> after the turn, where the loop learns that it is done. Bold: two loops one in the other, and conditions that the learner must turn around.",
 });
@@ -304,15 +304,15 @@ LEVELS.push({
   }),
   solution: `
 while true:
-  if front_is(red):
-      break
-  if right_is_clear():
-      turn_right()
-      forward()
-  else if front_is_clear():
-      forward()
-  else:
-      turn_left()
+    if front_is(red):
+        break
+    if right_is_clear():
+        turn_right()
+        forward()
+    else if front_is_clear():
+        forward()
+    else:
+        turn_left()
 `,
   notes: "The rule of the hand on the wall, which finds the exit of any maze without a loop: a real algorithm, said in a sentence by the goal and written by the learner in eight lines, the finale of the game. The robot walks into the dead ends and out again, 40 to 50 moves a maze: the speeds and <b>Instant</b> earn their place. <code>while not front_is(red)</code> passes too, the check at the top of the round; <code>break</code> is one way here, not the only one. The robot stops in front of the door rather than on it: the square of the goal would hide a red cell under it. Bold: the learner trusts a rule rather than a path seen on the map.",
 });

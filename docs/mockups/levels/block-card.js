@@ -8,6 +8,8 @@
 //                  of LEGEND_ELEMENTS in interface/block-legend.js), which its goal names and
 //                  its legend marks as new
 //   starting_code  the code it starts with
+//   locked         the lines of the starting code that the learner can neither erase nor change,
+//                  numbered from 1, a padlock beside each (decided on 2026-11-29)
 //   maps           up to three maps, the same task on different ground (block-map.js)
 //   solution       a sketched solution, which passes every map
 //   notes          what the level is for, what the learner is expected to try and meet
@@ -33,7 +35,9 @@ const levelNewElements = ({ elements = [] }) => elements.length
   }).join("")}</div>`
   : "";
 
-const levelCode = (label, code) => `<figure class="level-code"><figcaption>${label}</figcaption><pre>${escape(code.trim())}</pre></figure>`;
+// A code, its locked lines marked with a padlock in the margin.
+const levelCode = (label, code, locked = []) => `<figure class="level-code"><figcaption>${label}</figcaption><pre>${code.trim().split("\n")
+  .map((line, index) => locked.includes(index + 1) ? `<span class="is-locked" title="Locked">${escape(line)}</span>` : escape(line)).join("\n")}</pre></figure>`;
 
 function levelCard(level, number) {
   const maps = level.maps.map((map, index) => `<figure class="level-map">
@@ -57,7 +61,7 @@ function levelCard(level, number) {
         ${levelNew(level.brings)}
       </div>
       <div class="level-codes">
-        ${levelCode("Starting code", level.starting_code)}
+        ${levelCode("Starting code", level.starting_code, level.locked)}
         ${levelCode("A solution", level.solution)}
       </div>
     </div>

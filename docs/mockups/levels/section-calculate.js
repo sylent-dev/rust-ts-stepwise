@@ -30,12 +30,12 @@ LEVELS.push({
   solution: `
 let steps = 0
 while front_is_clear():
-  forward()
-  steps = steps + 1
+    forward()
+    steps = steps + 1
 turn_left()
 turn_left()
 repeat steps / 2:
-  forward()
+    forward()
 `,
   notes: "As high as far again, a division in the count of the <code>repeat</code>: no other way finds the middle, which nothing on the map marks but the square. The halls have an even number of steps, so that the middle is a cell; the whole division of the language (<code>7 / 2</code> is <code>3</code>) waits for a level that needs it. The smallest step to the chapter, one new sign.",
 });
@@ -58,11 +58,11 @@ LEVELS.push({
   solution: `
 let steps = 0
 while front_is_clear():
-  forward()
-  steps = steps + 1
+    forward()
+    steps = steps + 1
 turn_left()
 repeat steps * 2:
-  forward()
+    forward()
 `,
   notes: "As high as far with one sign more: the repetition of a known level, the operation the most intuitive, after the division of Halfway. Its weakness: two <code>forward()</code> in the climb, or the climb written twice, pass without <code>*</code>.",
 });
@@ -85,19 +85,19 @@ LEVELS.push({
   solution: `
 let width = 0
 while front_is_clear():
-  forward()
-  width = width + 1
+    forward()
+    width = width + 1
 turn_right()
 let depth = 0
 while front_is_clear():
-  forward()
-  depth = depth + 1
+    forward()
+    depth = depth + 1
 turn_right()
 repeat width / 2:
-  forward()
+    forward()
 turn_right()
 repeat depth / 2:
-  forward()
+    forward()
 `,
   notes: "The far corner of Loop until, measured: two variables and two divisions, in a room whose both sides change. Rooms of an odd number of cells each way, so that the center is a cell. Fifteen lines, the last level of the division.",
 });
@@ -125,14 +125,14 @@ LEVELS.push({
   solution: `
 let step = 0
 while true:
-  if step % 2 == 0:
-      start_painting(yellow)
-  else:
-      start_painting(blue)
-  if not front_is_clear():
-      break
-  forward()
-  step = step + 1
+    if step % 2 == 0:
+        start_painting(yellow)
+    else:
+        start_painting(blue)
+    if not front_is_clear():
+        break
+    forward()
+    step = step + 1
 `,
   notes: "Every other cell, the classic use of the remainder: <code>%</code> and <code>==</code> at once. The brush paints the cell it moves into with the color it holds, and <code>start_painting()</code> paints its own cell again with the new color: the stripes come from changing the color before each step. The last cell, at the wall, takes its color before the <code>break</code>. The boldest of the three, two new signs and a subtle order.",
 });
@@ -168,11 +168,11 @@ LEVELS.push({
   solution: `
 let step = 0
 while front_is_clear():
-  forward()
-  step = step + 1
-  if step % 3 == 0:
-      start_painting(blue)
-      stop_painting()
+    forward()
+    step = step + 1
+    if step % 3 == 0:
+        start_painting(blue)
+        stop_painting()
 `,
   notes: "The remainder of Stripes with 3: an action every three cells, the multiples that the owner named (2026-11-28). The brush put down and lifted at once of Mark the doors, and the count after each step, so that no <code>break</code> is needed. The smallest step after Stripes.",
 });
@@ -199,15 +199,15 @@ LEVELS.push({
 let step = 0
 let dots = 0
 while front_is_clear():
-  forward()
-  step = step + 1
-  if step % 3 == 0:
-      if dots % 2 == 0:
-          start_painting(red)
-      else:
-          start_painting(yellow)
-      stop_painting()
-      dots = dots + 1
+    forward()
+    step = step + 1
+    if step % 3 == 0:
+        if dots % 2 == 0:
+            start_painting(red)
+        else:
+            start_painting(yellow)
+        stop_painting()
+        dots = dots + 1
 `,
   notes: "The owner's idea (2026-11-28): every third cell, the colors taking turns, a remainder in a remainder. Two counts, or one with the division of Halfway, <code>(step / 3) % 2</code>, which the learner may find. The red back after a long while. Every third cell and Stripes in one program.",
 });
@@ -235,15 +235,15 @@ LEVELS.push({
   solution: `
 let reds = 0
 while front_is_clear():
-  forward()
-  if here_is(red):
-      reds = reds + 1
+    forward()
+    if here_is(red):
+        reds = reds + 1
 if reds % 2 == 0:
-  turn_left()
+    turn_left()
 else:
-  turn_right()
+    turn_right()
 while front_is_clear():
-  forward()
+    forward()
 `,
   notes: "The remainder as a test on a count rather than on the steps: even or odd decides the way, a mix of Decide, Loop until and Remember. The blue cells catch a program that counts every painted cell, on maps 1 and 2. It brings <code>here_is()</code>, the color of the robot's own cell, which no level had needed since the majority was set aside.",
 });
@@ -276,17 +276,17 @@ LEVELS.push({
   solution: `
 let number = 0
 while front_is_clear():
-  forward()
-  number = number + 1
-  if number % 3 == 0 and number % 5 == 0:
-      start_painting(red)
-      stop_painting()
-  else if number % 3 == 0:
-      start_painting(yellow)
-      stop_painting()
-  else if number % 5 == 0:
-      start_painting(blue)
-      stop_painting()
+    forward()
+    number = number + 1
+    if number % 3 == 0 and number % 5 == 0:
+        start_painting(red)
+        stop_painting()
+    else if number % 3 == 0:
+        start_painting(yellow)
+        stop_painting()
+    else if number % 5 == 0:
+        start_painting(blue)
+        stop_painting()
 `,
   notes: "The classic of the programming lessons, in paint: two remainders, <code>and</code>, and the order of the cases of <code>else if</code>, the multiple of both tested first, or it is painted yellow. The red cell, 15, only on map 1. Thirteen lines, a mix of Combine, Decide and the chapter: its last level, the showcase of the free game and its teaser, a test of the job interviews that the robot paints cell after cell (chosen by the owner on 2026-11-28).",
 });

@@ -228,9 +228,9 @@ LEVELS.push({
   solution: `
 start_painting(yellow)
 while front_is_clear():
-  if front_is(blue):
-      break
-  forward()
+    if front_is(blue):
+        break
+    forward()
 `,
   notes: "Two reasons to stop: the wall, which the condition of the <code>while</code> says, and the blue mark, which a <code>break</code> says in the middle of the block. The brush paints the cell it moves into, so the robot looks before each step: the order of the lines matters, as in Paint. A <code>while</code> whose condition says both, with <code>and not</code>, passes too: <code>break</code> is one way, not the only one. The first <code>break</code> and the simplest of the chapter, a loop of four lines without <code>while true</code>, which the next level brings.",
 });
@@ -260,16 +260,16 @@ LEVELS.push({
   solution: `
 start_erasing()
 while true:
-  if front_is(red):
-      forward()
-  else if left_is(red):
-      turn_left()
-      forward()
-  else if right_is(red):
-      turn_right()
-      forward()
-  else:
-      break
+    if front_is(red):
+        forward()
+    else if left_is(red):
+        turn_left()
+        forward()
+    else if right_is(red):
+        turn_right()
+        forward()
+    else:
+        break
 `,
   notes: "Erase the red path of Decide, of any length: 8, 17 and 22 cells, as its card promised. The loop ends at a fourth case of its <code>if</code>, which <code>break</code> sorts out: there, <code>break</code> is the natural way, the condition of a <code>while</code> having to join the three sensors with <code>or</code> to say the same, a mix of Combine that passes too. The third path of the game, after levels 13 and 16, and the second <code>break</code>, now with <code>while true</code>.",
 });
@@ -291,14 +291,14 @@ LEVELS.push({
   })),
   solution: `
 while true:
-  forward()
-  if not left_is_clear():
-      break
-  turn_left()
-  forward()
-  turn_right()
+    forward()
+    if not left_is_clear():
+        break
+    turn_left()
+    forward()
+    turn_right()
 while front_is_clear():
-  forward()
+    forward()
 `,
   notes: "The staircase of Repeat, three, six or two steps, then a landing of another length: the loop and a half, the textbook case of <code>break</code>. The robot learns whether to go on only in the middle of a round, after its step forward: neither a count nor the condition of a <code>while</code>, read before the round, fits. A program can do without <code>break</code> by taking the first step before the loop, the step forward written twice, a way the learner may find. The last level of the chapter and the subtlest, its picture known and its hint carrying the idea, so that the step stays small (the order of the three chosen by the owner on 2026-11-28: no gap too large).",
 });
