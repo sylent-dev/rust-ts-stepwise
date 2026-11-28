@@ -1,6 +1,8 @@
 /* The page of the levels, over the neutral page of the sheet of the world elements
    (world-elements/page.css): the overview of the chapters and the titles of the sections. */
 body { font-family: "Manrope", system-ui, sans-serif; }
+/* The bar of the tabs is hidden while no decision is open. */
+.page-tabs[hidden] { display: none; }
 .page-section h2 { font-size: 18px; color: #e9ecef; }
 .chapter-idea { color: #868e96; font-weight: 500; }
 
