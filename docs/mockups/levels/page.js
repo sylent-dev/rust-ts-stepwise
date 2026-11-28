@@ -34,9 +34,9 @@ const numberOf = level => CHAPTERS.flatMap(levelsOf).indexOf(level) + 1;
 
 function renderTabs() {
   // A group with a single option is decided: it isn't shown, nor the bar without a group.
-  document.getElementById("tabs").hidden = Object.keys(VARIANTS).length === 0;
-  document.getElementById("tabs").innerHTML = Object.entries(VARIANTS)
-    .filter(([, variant]) => Object.keys(variant.options).length > 1)
+  const groups = Object.entries(VARIANTS).filter(([, variant]) => Object.keys(variant.options).length > 1);
+  document.getElementById("tabs").hidden = groups.length === 0;
+  document.getElementById("tabs").innerHTML = groups
     .map(([key, variant]) => `<div class="group"><span>${variant.label}</span>${Object.entries(variant.options).map(([value, label]) =>
       `<button type="button" data-variant="${key}" data-value="${value}" aria-pressed="${chosen[key] === value}">${label}</button>`).join("")}</div>`).join("");
 }
@@ -66,7 +66,7 @@ function renderSheet() {
 function render() {
   renderTabs();
   renderSheet();
-  // The page is drawn again after a choice: the address still points at a section or a card.
+  // The browser looks for the section or the card of the address before the script draws them.
   if (location.hash) document.querySelector(location.hash)?.scrollIntoView();
 }
 

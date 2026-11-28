@@ -5,9 +5,9 @@ LEVELS.push({
   chapter: "first-steps",
   name: "three-steps-forward",
   title: "Three steps forward",
-  goal: "Bring the robot onto the square, three cells ahead. Each line <code>forward()</code> moves it one cell: write the lines it needs, then press <b>Run</b> to watch your program.",
+  goal: "Bring the robot onto the square, three cells ahead. The robot moves on the floor and bumps into the walls. Each line <code>forward()</code> moves it one cell: write the lines it needs, then press <b>Run</b> to watch your program.",
   hint: "One line, one step: the robot needs three <code>forward()</code>, one under the other.",
-  brings: { words: ["forward()"], commands: [["Run", "Ctrl+Enter"]], elements: ["robot", "wall", "goal-stand"] },
+  brings: { words: ["forward()"], commands: [["Run", "Ctrl+Enter"]], elements: ["floor", "wall", "robot", "stand"] },
   starting_code: `
 # Bring the robot onto the square
 `,

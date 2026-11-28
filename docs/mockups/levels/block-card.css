@@ -31,7 +31,7 @@
 .level-new-elements { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 0; color: #868e96; font-size: 11px; }
 .level-new-elements b { font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
 .new-element { display: flex; align-items: center; gap: 6px; color: #e9ecef; font-size: 12px; }
-.new-element img { width: 22px; height: 22px; }
+.new-element .app-cell { flex: none; }
 
 .level-codes { display: flex; flex-wrap: wrap; gap: 16px; }
 .level-code { margin: 0; }

@@ -1,8 +1,8 @@
 // The maps of a level and the progress (see Variants in specs.md): the tabs of the maps, the map
 // shown in the address, a map passed, the level done, the goals not met. On the draft level of the
 // website, level 1, a square to paint on two maps (`web/levels/paint-a-square.toml`): the steps
-// that design the levels replace it, and give these tests a level of more than one map and its
-// solution.
+// that write the levels (23 and 24) replace it, and give these tests a level of more than one map
+// and its solution.
 import type { Page } from '@playwright/test';
 import { codeOf, control, expect, panelOf, stateOf, test, writeCode } from './test-support.ts';
 

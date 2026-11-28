@@ -7,7 +7,7 @@ LEVELS.push({
   title: "First stroke",
   goal: "Paint the four red cells, then go to the square without painting the cells after them. <code>start_painting(red)</code> puts the brush down: it paints its cell, then every cell the robot moves into, until <code>stop_painting()</code> lifts it.",
   hint: "The brush stays down until you lift it: lift it before the first cell that is not red.",
-  brings: { words: ["start_painting()", "stop_painting()", "red"], commands: [], elements: [] },
+  brings: { words: ["start_painting()", "stop_painting()", "red"], commands: [], elements: ["goalPaint", "paint"] },
   starting_code: `
 # Paint the red line, then go to the square
 `,

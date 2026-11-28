@@ -4,22 +4,13 @@
 //   title, goal, hint   its texts (the goal and the hint may hold <code> and <b>)
 //   brings         what it brings: { words, commands, elements }, the words of the language and the
 //                  commands of the screen (a name and its keys) that it uses first, which its
-//                  column New lists, and the elements of the map that it shows first (ELEMENTS
-//                  below), which its goal names and its legend marks as new
+//                  column New lists, and the elements of the map that it shows first (the keys
+//                  of LEGEND_ELEMENTS in interface/block-legend.js), which its goal names and
+//                  its legend marks as new
 //   starting_code  the code it starts with
 //   maps           up to three maps, the same task on different ground (block-map.js)
 //   solution       a sketched solution, which passes every map
 //   notes          what the level is for, what the learner is expected to try and meet
-
-// The elements of the map, by the name of their drawing in world-elements/daylight/.
-const ELEMENTS = {
-  robot: "The robot",
-  floor: "Floor",
-  wall: "Wall",
-  "goal-stand": "Where to stand",
-  item: "Item",
-  "goal-item": "Where to put an item",
-};
 
 const escape = text => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
@@ -33,10 +24,13 @@ function levelNew({ words = [], commands = [] }) {
   return rows.length ? `<aside class="level-new"><h4>New</h4>${rows.join("")}</aside>` : "";
 }
 
-// The elements of the map that the level shows first, under its maps: the legend marks them New.
+// The elements of the map that the level shows first, under its maps, with the name and the
+// drawing of the legend, which marks them New.
 const levelNewElements = ({ elements = [] }) => elements.length
-  ? `<p class="level-new-elements"><b>New on the map</b>${elements.map(element =>
-    `<span class="new-element"><img src="world-elements/daylight/${element}.svg" alt="">${ELEMENTS[element]}</span>`).join("")}</p>`
+  ? `<div class="level-new-elements"><b>New on the map</b>${elements.map(key => {
+    const [name, , cell] = LEGEND_ELEMENTS[key];
+    return `<div class="new-element">${appCell(cell, 22)}${name}</div>`;
+  }).join("")}</div>`
   : "";
 
 const levelCode = (label, code) => `<figure class="level-code"><figcaption>${label}</figcaption><pre>${escape(code.trim())}</pre></figure>`;

@@ -97,12 +97,12 @@ repeat 13:
   notes: "The solution of the level before walks to the first corner and stops there: <code>else</code> is what it lacks. Each map takes thirteen rounds exactly, a move or a turn each, so that one count fits them all; a corridor that turned right would need the next level. The corridors guide, as in First steps: the walls are what the robot reads.",
 });
 
-// The red path of the owner's idea, erased as the robot follows it (chosen by the owner on
+// The red path of the owner's idea, the robot on its first cell, erased as the robot follows it (chosen by the owner on
 // 2026-11-28, over painting it yellow or only reaching its end).
 const RED_PATHS = [
-  { at: [0, 4], path: [[0, 4], [1, 4], [2, 4], [2, 3], [2, 2], [3, 2], [4, 2], [5, 2], [5, 1], [5, 0]] },
-  { at: [0, 1], path: [[0, 1], [1, 1], [2, 1], [3, 1], [3, 2], [3, 3], [3, 4], [4, 4], [5, 4], [6, 4]] },
-  { at: [0, 2], path: [[0, 2], [1, 2], [1, 1], [2, 1], [3, 1], [3, 2], [3, 3], [4, 3], [5, 3], [5, 2]] },
+  [[0, 4], [1, 4], [2, 4], [2, 3], [2, 2], [3, 2], [4, 2], [5, 2], [5, 1], [5, 0]],
+  [[0, 1], [1, 1], [2, 1], [3, 1], [3, 2], [3, 3], [3, 4], [4, 4], [5, 4], [6, 4]],
+  [[0, 2], [1, 2], [1, 1], [2, 1], [3, 1], [3, 2], [3, 3], [4, 3], [5, 3], [5, 2]],
 ];
 
 LEVELS.push({
@@ -115,14 +115,14 @@ LEVELS.push({
   starting_code: `
 # Erase the red path to the square, on every map
 `,
-  maps: RED_PATHS.map(({ at, path }) => ({
+  maps: RED_PATHS.map(path => ({
     terrain: `
       .......
       .......
       .......
       .......
       .......`,
-    robot: { at, facing: "east" },
+    robot: { at: path[0], facing: "east" },
     paints: [{ color: "red", path }],
     goals: { robot_at: path.at(-1), nothing_else_painted: true },
   })),
