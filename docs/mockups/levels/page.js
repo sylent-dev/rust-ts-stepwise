@@ -25,7 +25,7 @@ const LEVELS = [];
 // or has two levels, the turnings and the path in two colors, the first while goes to the far
 // corner, then the border of a room and the waves (all decided on 2026-11-28).
 const VARIANTS = {
-  brk: { label: "Level 20", options: { path: "The whole red path", blue: "Up to the blue mark", stairs: "Any staircase" }, fallback: "path" },
+  brk: { label: "Level 20", options: { path: "The whole red path", blue: "Up to the blue mark", stairs: "Any staircase", snail: "The snail", maze: "Escape the maze", signs: "Follow the signs" }, fallback: "path" },
 };
 
 const params = new URLSearchParams(location.search);
