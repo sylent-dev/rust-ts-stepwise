@@ -104,5 +104,5 @@ forward()
 turn_right()
 forward()
 `,
-  notes: "A Parsons problem: the lines are given, their order is the task, the idea of the chapter. One of the two levels that start with code, the code being the task (decided on 2026-11-28). As it is, the program bumps into a wall at its second instruction: the first error to read, and the line it stops on shows where the order goes wrong. The robot faces down, then right, then up: its first turn to the left goes to the right of the screen. The first use of <b>Move line up</b> and <b>Move line down</b>, the shortcuts of a code editor.",
+  notes: "A Parsons problem: the lines are given, their order is the task, the idea of the chapter. The one level that starts with code, the code being the task (decided on 2026-11-28). As it is, the program bumps into a wall at its second instruction: the first error to read, and the line it stops on shows where the order goes wrong. The robot faces down, then right, then up: its first turn to the left goes to the right of the screen. The first use of <b>Move line up</b> and <b>Move line down</b>, the shortcuts of a code editor.",
 });
