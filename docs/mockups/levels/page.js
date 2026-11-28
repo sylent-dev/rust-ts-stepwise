@@ -1,5 +1,6 @@
-// The page of the levels: its open decisions in tabs, the overview of the chapters, then one
-// section per chapter. The address keeps the choices (?new=…).
+// The page of the levels: its open decisions in tabs, the overview of the chapters in the order of
+// the game, then one section per chapter, the newest first, so that the owner finds it at once
+// (asked on 2026-11-28). The address keeps the choices (?name=value).
 
 // The chapters in the order of the game, from the plan of Levels and progression in specs.md:
 // their stable name, their title and their idea, as the bands of the home screen will say them,
@@ -20,7 +21,9 @@ const LEVELS = [];
 
 // One group of tabs per open decision; `fallback` is the choice shown by default. A decision made
 // leaves the page: the column New lists the words and the commands (decided on 2026-11-28).
-const VARIANTS = {};
+const VARIANTS = {
+  follow: { label: "Level 13", options: { yellow: "Paint it yellow", square: "Follow it to the square", erase: "Erase it" }, fallback: "square" },
+};
 
 const params = new URLSearchParams(location.search);
 const chosen = Object.fromEntries(Object.entries(VARIANTS).map(([key, variant]) =>
@@ -56,7 +59,7 @@ function renderSheet() {
   document.getElementById("sheet").innerHTML = `
     <header class="page-header"><h1>Levels</h1><p>The levels of the game, one card per level: its maps at the start, its texts, its starting code, what it brings and a sketched solution. Each level is written in the shape of a level file, so that steps 23 and 24 copy it; each variant is solved by a test there.</p></header>
     <nav class="page-contents" aria-label="Chapters">${overview()}</nav>
-    ${CHAPTERS.map((chapter, index) => [chapter, index]).filter(([chapter]) => levelsOf(chapter).length).map(([chapter, index]) =>
+    ${CHAPTERS.map((chapter, index) => [chapter, index]).filter(([chapter]) => levelsOf(chapter).length).reverse().map(([chapter, index]) =>
       `<section class="page-section" id="section-${index + 1}"><h2>${index + 1}. ${chapter.title} <span class="chapter-idea">· ${chapter.idea}</span></h2>
         ${levelsOf(chapter).map(level => levelCard(level, numberOf(level))).join("")}</section>`).join("")}`;
 }

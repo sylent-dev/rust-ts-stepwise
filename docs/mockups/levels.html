@@ -6,8 +6,8 @@
 <title>Levels</title>
 <link rel="icon" type="image/svg+xml" href="../../web/static/favicon.svg">
 <!--
-  The levels of the game (roadmap steps 21c and 21d): one section per chapter, in the order of the
-  game, one card per level with its maps at the start, its texts, its starting code, what it brings
+  The levels of the game (roadmap steps 21c and 21d): one section per chapter, the newest first,
+  one card per level with its maps at the start, its texts, its starting code, what it brings
   and a sketched solution. The reference of the levels until steps 23 and 24 write them in their
   files: each level is written in the shape of a level file (levels/section-*.js).
 
@@ -29,10 +29,11 @@
 <script src="levels/page.js"></script>
 <script src="levels/block-map.js"></script>
 <script src="levels/block-card.js"></script>
-<!-- One script per chapter, in the order of the game. -->
+<!-- One script per chapter; the page shows them the newest first, whatever their order here. -->
 <script src="levels/section-first-steps.js"></script>
 <script src="levels/section-repeat.js"></script>
 <script src="levels/section-paint.js"></script>
+<script src="levels/section-decide.js"></script>
 <script>render();</script>
 </body>
 </html>
