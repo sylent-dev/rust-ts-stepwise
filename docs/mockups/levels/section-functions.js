@@ -285,18 +285,19 @@ stripe(blue, 3)
   notes: "Two parameters, one of them a color given to <code>start_painting()</code>: a value of another type travels through a function. The function must leave the robot where the next call expects it, the start of the next row facing the same way: the contract of a function, met at its simplest. The boldest of the three, twelve lines.",
 });
 
-// Level 46, three first returns to compare (the tabs of the page), each program given and locked:
-// a sensor of the learner's own, a test of a number, a count brought back.
+// Three first returns, each kept as a level in this order (chosen by the owner on 2026-11-29),
+// each program given and locked: a sensor of the learner's own, a test of a number, a count
+// brought back by a function that walks.
 
-const RETURNS = {
-  door: {
-    name: "your-own-sensor",
-    title: "Your own sensor",
-    goal: "The program is written, its lines locked: it paints every door blue to the end of the hall, and asks <code>is_door()</code> at each cell. Write the sensor above it: <code>return</code> leaves the function with a value, here <code>true</code> when the robot stands in a door, a wall on its left and a wall on its right.",
-    hint: "The condition of Mark the doors, after <code>return</code>.",
-    words: ["return"],
-    locked: [2, 3, 4, 5, 6, 7],
-    starting: `
+LEVELS.push({
+  chapter: "functions",
+  name: "your-own-sensor",
+  title: "Your own sensor",
+  goal: "The program is written, its lines locked: it paints every door blue to the end of the hall, and asks <code>is_door()</code> at each cell. Write the sensor above it: <code>return</code> leaves the function with a value, here <code>true</code> when the robot stands in a door, a wall on its left and a wall on its right.",
+  hint: "The condition of Mark the doors, after <code>return</code>.",
+  brings: { words: ["return"], commands: [], elements: [] },
+  locked: [2, 3, 4, 5, 6, 7],
+  starting_code: `
 # Write the function is_door() above these lines
 while front_is_clear():
     forward()
@@ -304,12 +305,12 @@ while front_is_clear():
         start_painting(blue)
         stop_painting()
 `,
-    maps: DOOR_ROOMS.map(({ terrain, doors }) => ({
-      terrain,
-      robot: { at: [0, 2], facing: "east" },
-      goals: { paints: dotsOnRow("blue", doors), nothing_else_painted: true },
-    })),
-    solution: `
+  maps: DOOR_ROOMS.map(({ terrain, doors }) => ({
+    terrain,
+    robot: { at: [0, 2], facing: "east" },
+    goals: { paints: dotsOnRow("blue", doors), nothing_else_painted: true },
+  })),
+  solution: `
 function is_door():
     return not left_is_clear() and not right_is_clear()
 
@@ -319,16 +320,18 @@ while front_is_clear():
         start_painting(blue)
         stop_painting()
 `,
-    notes: "The doors of Combine come back a last time, their condition named: the learner adds a sensor to the language, as <code>walk()</code> added a move. The function is one line, the <code>return</code> of the condition the learner wrote at level 14: a function that answers a question rather than one that moves the robot.",
-  },
-  even: {
-    name: "is-it-even",
-    title: "Is it even?",
-    goal: "The program is written, its lines locked: it paints the stripes of Stripes and asks <code>is_even(step)</code> before each cell. Write the function above it: <code>return</code> leaves the function with a value, here <code>true</code> when its number is even.",
-    hint: "A number is even when its remainder by 2 is 0: return that comparison.",
-    words: ["return"],
-    locked: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
-    starting: `
+  notes: "The doors of Combine come back a last time, their condition named: the learner adds a sensor to the language, as <code>walk()</code> added a move. The function is one line, the <code>return</code> of the condition the learner wrote at level 14: a function that answers a question rather than one that moves the robot.",
+});
+
+LEVELS.push({
+  chapter: "functions",
+  name: "is-it-even",
+  title: "Is it even?",
+  goal: "The program is written, its lines locked: it paints the stripes of Stripes and asks <code>is_even(step)</code> before each cell. Write the function above it: <code>return</code> leaves the function with a value, here <code>true</code> when its number is even.",
+  hint: "A number is even when its remainder by 2 is 0: return that comparison.",
+  brings: { words: [], commands: [], elements: [] },
+  locked: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+  starting_code: `
 # Write the function is_even(number) above these lines
 let step = 0
 while true:
@@ -341,15 +344,15 @@ while true:
     forward()
     step = step + 1
 `,
-    maps: [undefined, 9, 12].map(wall => {
-      const row = [...Array(16)].map((_, x) => wall !== undefined && x >= wall ? "#" : ".").join("");
-      return {
-        terrain: [row, row, row].join("\n"),
-        robot: { at: [0, 1], facing: "east" },
-        goals: { paints: [...Array(wall ?? 16)].map((_, x) => ({ color: x % 2 === 0 ? "yellow" : "blue", path: [[x, 1]] })), nothing_else_painted: true },
-      };
-    }),
-    solution: `
+  maps: [undefined, 9, 12].map(wall => {
+    const row = [...Array(16)].map((_, x) => wall !== undefined && x >= wall ? "#" : ".").join("");
+    return {
+      terrain: [row, row, row].join("\n"),
+      robot: { at: [0, 1], facing: "east" },
+      goals: { paints: [...Array(wall ?? 16)].map((_, x) => ({ color: x % 2 === 0 ? "yellow" : "blue", path: [[x, 1]] })), nothing_else_painted: true },
+    };
+  }),
+  solution: `
 function is_even(number):
     return number % 2 == 0
 
@@ -364,28 +367,30 @@ while true:
     forward()
     step = step + 1
 `,
-    notes: "Stripes of Calculate, its test named: a function of a number, with a parameter and a <code>return</code>, which moves nothing. The comparison itself is the value returned, rather than an <code>if</code> that returns <code>true</code> or <code>false</code>, a habit worth taking early.",
-  },
-  count: {
-    name: "bring-back-the-count",
-    title: "Bring back the count",
-    goal: "The program is written, its lines locked: it calls <code>walk_to_wall()</code>, then climbs as many cells as the function says. Write the function above it: it walks to the wall, counting its steps, then <code>return</code> leaves it with the count.",
-    hint: "The walk and the count of As high as far, in the function, and <code>return</code> the count at its end. The variables of a function are its own.",
-    words: ["return"],
-    locked: [2, 3, 4, 5],
-    starting: `
+  notes: "Stripes of Calculate, its test named: a function of a number, with a parameter and a <code>return</code>, which moves nothing. The comparison itself is the value returned, rather than an <code>if</code> that returns <code>true</code> or <code>false</code>, a habit worth taking early.",
+});
+
+LEVELS.push({
+  chapter: "functions",
+  name: "measure-the-distance",
+  title: "Measure the distance",
+  goal: "The program is written, its lines locked: it calls <code>walk_to_wall()</code>, then climbs as many cells as the function says. Write the function above it: it walks to the wall, counting its steps, then <code>return</code> leaves it with the count.",
+  hint: "The walk and the count of As high as far, in the function, and <code>return</code> the count at its end. The variables of a function are its own.",
+  brings: { words: [], commands: [], elements: [] },
+  locked: [2, 3, 4, 5],
+  starting_code: `
 # Write the function walk_to_wall() above these lines
 let steps = walk_to_wall()
 turn_left()
 repeat steps:
     forward()
 `,
-    maps: [3, 7, 5].map(far => ({
-      terrain: [...Array(9)].map(() => [...Array(10)].map((_, x) => x <= far ? "." : "#").join("")).join("\n"),
-      robot: { at: [0, 8], facing: "east" },
-      goals: { robot_at: [far, 8 - far] },
-    })),
-    solution: `
+  maps: [3, 7, 5].map(far => ({
+    terrain: [...Array(9)].map(() => [...Array(10)].map((_, x) => x <= far ? "." : "#").join("")).join("\n"),
+    robot: { at: [0, 8], facing: "east" },
+    goals: { robot_at: [far, 8 - far] },
+  })),
+  solution: `
 function walk_to_wall():
     let count = 0
     while front_is_clear():
@@ -398,22 +403,5 @@ turn_left()
 repeat steps:
     forward()
 `,
-    notes: "As high as far, its walk in a function that moves the robot and brings back a number: a function that does and answers. Its variable is its own, which the rule of the language says: a function sees only its parameters and its variables, and gives back what the program needs with <code>return</code>.",
-  },
-};
-const returnLevel = () => RETURNS[chosen.returns];
-
-LEVELS.push({
-  chapter: "functions",
-  open: true,
-  get name() { return returnLevel().name; },
-  get title() { return returnLevel().title; },
-  get goal() { return returnLevel().goal; },
-  get hint() { return returnLevel().hint; },
-  get brings() { return { words: returnLevel().words, commands: [], elements: [] }; },
-  get locked() { return returnLevel().locked; },
-  get starting_code() { return returnLevel().starting; },
-  get maps() { return returnLevel().maps; },
-  get solution() { return returnLevel().solution; },
-  get notes() { return returnLevel().notes; },
+  notes: "As high as far, its walk in a function that moves the robot and brings back a number: a function that does and answers. Its variable is its own, which the rule of the language says: a function sees only its parameters and its variables, and gives back what the program needs with <code>return</code>. Its title from the owner (2026-11-29); the function keeps the name <code>walk_to_wall()</code>, since it moves the robot and a name says what a function does.",
 });
