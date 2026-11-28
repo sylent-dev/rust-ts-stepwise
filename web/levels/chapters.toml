@@ -4,7 +4,7 @@
 # chapter are messages named after it (`chapter-paint-title`, in `locales/en/levels.ftl`).
 #
 # Draft chapters and levels, so that the level screen has a list to read while it is built
-# (step 21): the levels of the game are designed at steps 23 and 24, which replace them.
+# (step 21): the levels of the game are written at steps 23 and 24, which replace them.
 version = 1
 
 [[chapters]]

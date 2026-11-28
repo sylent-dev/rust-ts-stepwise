@@ -1,4 +1,4 @@
-<!-- The home screen. Until the path through the levels is drawn (step 21f), it lists them under
+<!-- The home screen. Until the path through the levels is drawn (step 21h), it lists them under
      their chapters, a level still locked without its link; its header says how many are done and
      draws the bar of the progress. -->
 <script lang="ts">

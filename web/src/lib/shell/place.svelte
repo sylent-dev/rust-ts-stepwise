@@ -3,7 +3,7 @@
      title of the page. The number of a level stands in an amber circle on the crossing of the
      header and the two columns, beside the place rather than in it: the place keeps its own
      stacking order (its `transform`), under which the circle couldn't take its layer. The bubble
-     of the goal, which both will open, comes with step 21c. -->
+     of the goal, which both will open, comes with step 21e. -->
 <script lang="ts">
 	import type { IconName } from '#lib/icon-name.ts';
 	import Icon from '#lib/icon.svelte';
