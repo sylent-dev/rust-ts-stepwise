@@ -58,46 +58,52 @@ forward()
   notes: "A block of several lines, written by the learner for the first time, with Tab for the indentation. The last <code>forward()</code> comes after the block: indented by mistake, it runs at each step and the robot bumps into the staircase at the second one, the difference between inside and outside met on the way.",
 });
 
+// The winding path, in two shapes to compare (the tabs Level 6): tall U's, legs of two cells, or a
+// low wave, legs of one. The walls between the legs leave no shorter way.
+const MEANDERS = {
+  tall: {
+    hint: "One round of the block climbs two cells, goes along two, comes down two and goes along two. What comes after the last round happens once.",
+    terrain: `
+      ...#...#####
+      .#.#.#.#####
+      .#...#......`,
+    robot: { at: [0, 2], facing: "east" },
+    goal: [11, 2],
+    rounds: 2,
+    block: ["turn_left()", "forward()", "forward()", "turn_right()", "forward()", "forward()", "turn_right()", "forward()", "forward()", "turn_left()", "forward()", "forward()"],
+    after: 3,
+  },
+  low: {
+    hint: "One round of the block climbs one cell, goes along two, comes down one and goes along two. What comes after the last round happens once.",
+    terrain: `
+      ...#...#...####
+      .#...#...#.....`,
+    robot: { at: [0, 1], facing: "east" },
+    goal: [14, 1],
+    rounds: 3,
+    block: ["turn_left()", "forward()", "turn_right()", "forward()", "forward()", "turn_right()", "forward()", "turn_left()", "forward()", "forward()"],
+    after: 2,
+  },
+};
+const meander = () => MEANDERS[chosen.meander];
+const meanderCode = inside => {
+  const { rounds, block, after } = meander();
+  const tail = Array(after).fill("forward()");
+  return [`repeat ${rounds}:`, ...block.map(line => `    ${line}`), ...tail.map(line => (inside ? "    " : "") + line)].join("\n");
+};
+
 LEVELS.push({
   chapter: "repeat",
-  name: "down-the-stairs",
-  title: "Down the stairs",
-  goal: "The program is written, but some of its lines are in the block when they should come after it: the robot repeats them and bumps. Take them out of the block: <b>Shift+Tab</b> moves the selected lines back by four spaces.",
-  hint: "A step is two cells forward, a turn to the right, one cell down and a turn to the left. What comes after the last step happens once.",
+  name: "up-and-down",
+  title: "Up and down",
+  goal: "The program is written, but its last lines are in the block when they should come after it: the robot repeats them and bumps. Take them out of the block: <b>Shift+Tab</b> moves the selected lines back by four spaces.",
+  get hint() { return meander().hint; },
   brings: { words: [], commands: [["Unindent lines", "Shift+Tab"]], elements: [] },
-  starting_code: `
-# Down the stairs, then along the hall
-repeat 3:
-    forward()
-    forward()
-    turn_right()
-    forward()
-    turn_left()
-    forward()
-    forward()
-    forward()
-    forward()
-`,
-  maps: [{
-    terrain: `
-      ...########
-      ##...######
-      ####...####
-      ######.....`,
-    robot: { at: [0, 0], facing: "east" },
-    goals: { robot_at: [10, 3] },
-  }],
-  solution: `
-repeat 3:
-    forward()
-    forward()
-    turn_right()
-    forward()
-    turn_left()
-forward()
-forward()
-forward()
-forward()
-`,
-  notes: "A program to fix, as the third level of First steps: the indentation decides what is repeated, the idea of the chapter. As it is, the robot bumps in the first round of the block, at the line the console names. Steps two cells wide and going down: not the staircase of the level before.",
+  get starting_code() { return `# Up and down, then along the hall\n${meanderCode(true)}`; },
+  get maps() {
+    const { terrain, robot, goal } = meander();
+    return [{ terrain, robot, goals: { robot_at: goal } }];
+  },
+  get solution() { return meanderCode(false); },
+  notes: "A program to fix, as the third level of First steps: the indentation decides what is repeated, the idea of the chapter. As it is, the robot bumps at the end of the first round, at the line the console names. A winding path, unlike the staircase of the level before (asked by the owner on 2026-11-28): a common shape of the robot games, its walls between the legs leaving no shorter way.",
 });
