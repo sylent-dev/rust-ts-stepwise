@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Levels</title>
+<link rel="icon" type="image/svg+xml" href="../../web/static/favicon.svg">
+<!--
+  The levels of the game (roadmap steps 21c and 21d): one section per chapter, in the order of the
+  game, one card per level with its maps at the start, its texts, its starting code, what it brings
+  and a sketched solution. The reference of the levels until steps 23 and 24 write them in their
+  files: each level is written in the shape of a level file (levels/section-*.js).
+
+  Serve the repository root, then open http://127.0.0.1:<port>/docs/mockups/levels.html:
+    python3 docs/mockups/serve.py 8765
+-->
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="world-elements/page.css">
+<link rel="stylesheet" href="world-elements/map.css">
+<link rel="stylesheet" href="levels/page.css">
+<link rel="stylesheet" href="levels/block-card.css">
+</head>
+<body>
+<p class="page-warning" id="file-warning" hidden>Opened as a file: serve the repository root (see the comment at the top of this page) so that the SVG files load.</p>
+<nav class="page-tabs" id="tabs" aria-label="Open decisions"></nav>
+<main id="sheet"></main>
+<script src="world-elements/themes.js"></script>
+<script src="world-elements/map.js"></script>
+<script src="levels/page.js"></script>
+<script src="levels/block-map.js"></script>
+<script src="levels/block-card.js"></script>
+<!-- One script per chapter, in the order of the game. -->
+<script src="levels/section-first-steps.js"></script>
+<script>render();</script>
+</body>
+</html>

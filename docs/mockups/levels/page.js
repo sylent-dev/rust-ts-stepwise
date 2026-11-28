@@ -1,0 +1,83 @@
+// The page of the levels: its open decisions in tabs, the overview of the chapters, then one
+// section per chapter. The address keeps the choices (?new=…).
+
+// The chapters in the order of the game, from the plan of Levels and progression in specs.md:
+// their stable name, their title and their idea, as the bands of the home screen will say them,
+// and the number of levels the plan gives them.
+const CHAPTERS = [
+  { name: "first-steps", title: "First steps", idea: "forward, turn_left, turn_right", planned: 3 },
+  { name: "repeat", title: "Repeat", idea: "repeat, blocks, indentation", planned: 3 },
+  { name: "paint", title: "Paint", idea: "the brush, the eraser, the colors", planned: 2 },
+  { name: "decide", title: "Decide", idea: "if, else if, else, the sensors", planned: 3 },
+  { name: "loop-until", title: "Loop until", idea: "while, not, break", planned: 2 },
+  { name: "carry", title: "Carry", idea: "pick_up, drop, is_carrying", planned: 2 },
+  { name: "remember", title: "Remember", idea: "let, variables, print", planned: 2 },
+  { name: "functions", title: "Functions", idea: "function, parameters, return", planned: 3 },
+];
+
+// Each section script adds its levels, in their order: see block-card.js for their shape.
+const LEVELS = [];
+
+// One group of tabs per open decision; `fallback` is the choice shown by default.
+const VARIANTS = {
+  new: {
+    label: "Column New",
+    options: { words: "Words of the language", commands: "Words and commands", everything: "Words, commands and map elements" },
+    fallback: "commands",
+  },
+};
+
+const params = new URLSearchParams(location.search);
+const chosen = Object.fromEntries(Object.entries(VARIANTS).map(([key, variant]) =>
+  [key, params.get(key) in variant.options ? params.get(key) : variant.fallback]));
+
+// The levels are numbered from the first to the last, across the chapters, as in the game.
+const levelsOf = chapter => LEVELS.filter(level => level.chapter === chapter.name);
+const numberOf = level => CHAPTERS.flatMap(levelsOf).indexOf(level) + 1;
+
+function renderTabs() {
+  // A group with a single option is decided: it isn't shown.
+  document.getElementById("tabs").innerHTML = Object.entries(VARIANTS)
+    .filter(([, variant]) => Object.keys(variant.options).length > 1)
+    .map(([key, variant]) => `<div class="group"><span>${variant.label}</span>${Object.entries(variant.options).map(([value, label]) =>
+      `<button type="button" data-variant="${key}" data-value="${value}" aria-pressed="${chosen[key] === value}">${label}</button>`).join("")}</div>`).join("");
+}
+
+// The overview: every chapter with its idea and its levels, those drawn linked to their card.
+const overview = () => `<table class="levels-overview">
+  <thead><tr><th>Chapter</th><th>Idea</th><th>Levels</th></tr></thead>
+  <tbody>${CHAPTERS.map((chapter, index) => {
+    const levels = levelsOf(chapter);
+    const title = levels.length ? `<a href="#section-${index + 1}">${chapter.title}</a>` : chapter.title;
+    const list = levels.length
+      ? levels.map(level => `<a href="#level-${numberOf(level)}">${numberOf(level)}. ${level.title}</a>`).join("")
+      : `<span class="is-planned">about ${chapter.planned}, to draw</span>`;
+    return `<tr><td>${title}</td><td>${chapter.idea}</td><td class="levels-list">${list}</td></tr>`;
+  }).join("")}</tbody>
+</table>`;
+
+function renderSheet() {
+  document.getElementById("sheet").innerHTML = `
+    <header class="page-header"><h1>Levels</h1><p>The levels of the game, one card per level: its maps at the start, its texts, its starting code, what it brings and a sketched solution. Each level is written in the shape of a level file, so that steps 23 and 24 copy it; each variant is solved by a test there.</p></header>
+    <nav class="page-contents" aria-label="Chapters">${overview()}</nav>
+    ${CHAPTERS.map((chapter, index) => [chapter, index]).filter(([chapter]) => levelsOf(chapter).length).map(([chapter, index]) =>
+      `<section class="page-section" id="section-${index + 1}"><h2>${index + 1}. ${chapter.title} <span class="chapter-idea">· ${chapter.idea}</span></h2>
+        ${levelsOf(chapter).map(level => levelCard(level, numberOf(level))).join("")}</section>`).join("")}`;
+}
+
+function render() {
+  renderTabs();
+  renderSheet();
+  // The page is drawn again after a choice: the address still points at a section or a card.
+  if (location.hash) document.querySelector(location.hash)?.scrollIntoView();
+}
+
+document.getElementById("tabs").addEventListener("click", event => {
+  const { variant, value } = event.target.dataset;
+  if (!variant || value === undefined) return;
+  chosen[variant] = value;
+  history.replaceState(null, "", "?" + new URLSearchParams(chosen) + location.hash);
+  renderTabs();
+  renderSheet();
+});
+document.getElementById("file-warning").hidden = location.protocol !== "file:";

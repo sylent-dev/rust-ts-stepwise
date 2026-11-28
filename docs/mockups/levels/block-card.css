@@ -1,0 +1,38 @@
+/* The card of a level: its number, title and stable name, then its maps, its goal with the column
+   New, its starting code and a solution, and why it is there. */
+.level-card { margin: 0 0 20px; padding: 16px 18px; background: #24272b; border-radius: 8px; scroll-margin-top: 60px; }
+.level-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.level-head h3 { margin: 0; font: 600 21px/1.2 "Fredoka", sans-serif; color: #f8f9fa; text-transform: none; letter-spacing: normal; }
+/* The number in its amber circle, as in the header of the level screen. */
+.level-number { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: #ffb300; color: #222935; font: 600 17px "Fredoka", sans-serif; }
+.level-name { color: #868e96; font: 500 12px "Source Code Pro", monospace; }
+
+.level-body { display: flex; flex-wrap: wrap; gap: 20px 28px; align-items: flex-start; }
+.level-maps { display: flex; flex-wrap: wrap; gap: 16px; }
+.level-map { margin: 0; }
+.level-map figcaption, .level-code figcaption { margin-bottom: 6px; color: #868e96; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
+.level-map .app-map { box-shadow: 0 4px 16px #0005; }
+.level-map-note { margin: 8px 0 0; color: #adb5bd; font-size: 12px; }
+
+/* The goal as the bubble will say it, the column New on its right. */
+.level-goal { display: flex; width: 460px; border-radius: 6px; overflow: hidden; background: #31353a; }
+.level-says { flex: 1; padding: 12px 14px; }
+.level-text { margin: 0; color: #e9ecef; font-size: 14px; line-height: 1.5; }
+.level-hint { margin: 10px 0 0; padding: 8px 10px; background: #3a3f45; border-radius: 4px; color: #ced4da; font-size: 13px; line-height: 1.45; }
+.level-hint b { color: #e9ecef; }
+.level-goal code, .level-notes code { font: 600 .92em "Source Code Pro", monospace; color: #f8f9fa; }
+.level-new { display: flex; flex-direction: column; gap: 6px; width: 150px; padding: 12px; background: #1b1d20; }
+.level-new h4 { margin: 0 0 2px; color: #3fc3ff; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
+.new-word { color: #f8f9fa; font: 600 13px "Source Code Pro", monospace; }
+.new-command { display: flex; flex-direction: column; color: #e9ecef; font-size: 12px; }
+.new-command kbd { color: #adb5bd; font: 500 11px "Manrope", sans-serif; }
+.new-element { display: flex; align-items: center; gap: 6px; color: #e9ecef; font-size: 12px; }
+.new-element img { width: 22px; height: 22px; }
+.level-new .is-empty { color: #6c757d; font-size: 12px; font-style: italic; }
+
+.level-codes { display: flex; flex-wrap: wrap; gap: 16px; }
+.level-code { margin: 0; }
+.level-code pre { margin: 0; min-width: 180px; padding: 10px 14px; background: #1b1d20; border-radius: 4px; color: #dee2e6; font: 600 13px/1.55 "Source Code Pro", monospace; }
+
+.level-notes { max-width: 980px; margin: 14px 0 0; color: #adb5bd; font-size: 13px; line-height: 1.5; }
+.level-notes b { color: #ced4da; }

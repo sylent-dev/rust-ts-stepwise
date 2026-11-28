@@ -1,0 +1,13 @@
+/* The page of the levels, over the neutral page of the sheet of the world elements
+   (world-elements/page.css): the overview of the chapters and the titles of the sections. */
+body { font-family: "Manrope", system-ui, sans-serif; }
+.page-section h2 { font-size: 18px; color: #e9ecef; }
+.chapter-idea { color: #868e96; font-weight: 500; }
+
+/* The overview: one row per chapter, its levels as links to their cards. */
+.levels-overview { border-collapse: collapse; font-size: 13px; }
+.levels-overview th { padding: 4px 16px 4px 0; color: #868e96; font-weight: 600; text-align: left; text-transform: uppercase; letter-spacing: .06em; font-size: 11px; }
+.levels-overview td { padding: 5px 16px 5px 0; border-top: 1px solid #3a3f45; color: #adb5bd; vertical-align: top; }
+.levels-overview td:first-child a, .levels-overview td:first-child { color: #e9ecef; font-weight: 600; }
+.levels-list { display: flex; flex-wrap: wrap; gap: 2px 14px; }
+.levels-overview .is-planned { color: #6c757d; font-style: italic; }

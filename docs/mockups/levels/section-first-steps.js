@@ -1,0 +1,112 @@
+// Chapter First steps: forward(), turn_left(), turn_right(), the order of the instructions.
+// No sensor yet: a program does the same moves on every map, so each level has one map.
+
+LEVELS.push({
+  chapter: "first-steps",
+  name: "three-steps-forward",
+  title: "Three steps forward",
+  goal: "Bring the robot onto the square, three cells ahead. Each line <code>forward()</code> moves it one cell: press <b>Run</b> to watch your program, then add the lines it needs.",
+  hint: "One line, one step: the robot needs three <code>forward()</code>, one under the other.",
+  brings: { words: ["forward()"], commands: [["Run", "Ctrl+Enter"]], elements: ["robot", "wall", "goal-stand"] },
+  starting_code: `
+# Press Run to watch the robot
+forward()
+`,
+  maps: [{
+    terrain: `
+      #######
+      #.....#
+      #######`,
+    robot: { at: [1, 1], facing: "east" },
+    goals: { robot_at: [4, 1] },
+  }],
+  solution: `
+forward()
+forward()
+forward()
+`,
+  notes: "The first gesture of the learner is <b>Run</b>, not an empty editor: the robot moves one cell and stops short of the square, and the console says that the goal is not met. A free cell after the square, then the wall: a program that goes too far meets the goal not met again, then the first error, <i>The robot bumped into a wall.</i>",
+});
+
+LEVELS.push({
+  chapter: "first-steps",
+  name: "around-the-corner",
+  title: "Around the corner",
+  goal: "Take the robot around both corners to the square. <code>turn_left()</code> and <code>turn_right()</code> turn it a quarter turn on its cell, without moving it.",
+  hint: "Follow the path with your finger from the robot: count the cells straight ahead, then say which way it turns, to its own left or right.",
+  brings: { words: ["turn_left()", "turn_right()"], commands: [], elements: [] },
+  starting_code: `
+# Go around the corners to the square
+forward()
+forward()
+forward()
+`,
+  maps: [{
+    terrain: `
+      #######
+      ####..#
+      ####.##
+      #....##
+      #######`,
+    robot: { at: [1, 3], facing: "east" },
+    goals: { robot_at: [5, 1] },
+  }],
+  solution: `
+forward()
+forward()
+forward()
+turn_left()
+forward()
+forward()
+turn_right()
+forward()
+`,
+  notes: "The straight part is written, so that the level is about the turns alone. The robot faces right, then up: its left is still the left of the screen, which the next level takes away.",
+});
+
+LEVELS.push({
+  chapter: "first-steps",
+  name: "in-the-right-order",
+  title: "In the right order",
+  goal: "Every line the robot needs is already written, in the wrong order. Put them back in order to bring it to the square: <b>Alt+↑</b> and <b>Alt+↓</b> move the line of the cursor.",
+  hint: "The robot starts facing down: its left is on your right. Run the program as it is, and look at the line where it bumps.",
+  brings: { words: [], commands: [["Move line up", "Alt+↑"], ["Move line down", "Alt+↓"]], elements: [] },
+  starting_code: `
+# The right lines, in the wrong order
+turn_left()
+forward()
+forward()
+turn_right()
+forward()
+forward()
+forward()
+turn_left()
+forward()
+forward()
+forward()
+`,
+  maps: [{
+    terrain: `
+      #######
+      #.##..#
+      #.##.##
+      #....##
+      #######`,
+    robot: { at: [1, 1], facing: "south" },
+    goals: { robot_at: [5, 1] },
+  }],
+  solution: `
+forward()
+forward()
+turn_left()
+forward()
+forward()
+forward()
+turn_left()
+forward()
+forward()
+turn_right()
+forward()
+`,
+  notes: "A Parsons problem: the lines are given, their order is the task, the idea of the chapter. As it is, the program bumps into a wall at its second instruction: the first error to read, and the line it stops on shows where the order goes wrong. The robot faces down, then right, then up: its first turn to the left goes to the right of the screen. The first use of <b>Move line up</b> and <b>Move line down</b>, the shortcuts of a code editor.",
+});
