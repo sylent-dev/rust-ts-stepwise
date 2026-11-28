@@ -34,10 +34,9 @@ const LEVELS = [];
 // leaves the page: the column New lists the words and the commands, level 13 erases the red path,
 // or has two levels, the turnings and the path in two colors, the first while goes to the far
 // corner, then the border of a room and the waves, break has three levels, and the bolder ideas
-// go to the last chapter, Carry delivers four times, then is_carrying() has two levels, Remember two first variables and the third door, the growing spiral goes to Challenges, a chapter Calculate comes before Functions, with three first operations (all decided on 2026-11-28).
-const VARIANTS = {
-  remainder: { label: "Level 36", options: { third: "Every third cell", alternate: "Red, then yellow", around: "Dots around the room", dashes: "Dashes", parity: "Odd or even", fizz: "Fizz buzz" }, fallback: "third" },
-};
+// go to the last chapter, Carry delivers four times, then is_carrying() has two levels, Remember two first variables and the third door, the growing spiral goes to Challenges, a chapter Calculate comes before Functions, with three first operations, then four levels of the remainder, fizz buzz last (all decided on
+// 2026-11-28).
+const VARIANTS = {};
 
 const params = new URLSearchParams(location.search);
 const chosen = Object.fromEntries(Object.entries(VARIANTS).map(([key, variant]) =>

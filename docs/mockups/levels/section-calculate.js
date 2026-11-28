@@ -137,8 +137,9 @@ while true:
   notes: "Every other cell, the classic use of the remainder: <code>%</code> and <code>==</code> at once. The brush paints the cell it moves into with the color it holds, and <code>start_painting()</code> paints its own cell again with the new color: the stripes come from changing the color before each step. The last cell, at the wall, takes its color before the <code>break</code>. The boldest of the three, two new signs and a subtle order.",
 });
 
-// Level 36, three ideas for the remainder after the stripes, to compare (the tabs of the page): an
-// action every three cells, the parity of a count, and the classic fizz buzz.
+// Four more levels of the remainder (chosen by the owner on 2026-11-28): an action every three
+// cells, the colors taking turns, the parity of a count, and fizz buzz, the showcase and the teaser
+// of the game. The dots around a room and the dashes went to Challenges.
 
 // A hall of painted cells that ends on a corridor across it, up and down.
 const voteHall = () => {
@@ -149,198 +150,143 @@ const voteHall = () => {
 // One dot of each color on the cells of the middle row given for it.
 const dotsOf = colors => Object.entries(colors).flatMap(([color, cells]) => cells.map(x => ({ color, path: [[x, 1]] })));
 
-const REMAINDERS = {
-  third: {
-    name: "every-third-cell",
-    title: "Every third cell",
-    goal: "Walk to the wall and paint every third cell blue, counting from the robot: the hall is never as long.",
-    hint: "Count the steps in a variable: a step whose count divides by 3, its remainder 0, paints its cell.",
-    words: [],
-    task: "# Paint every third cell blue, on every map",
-    maps: [15, 10, 13].map(last => ({
-      terrain: hallTo(last),
-      robot: { at: [0, 1], facing: "east" },
-      goals: { paints: dotsOf({ blue: [...Array(Math.floor(last / 3))].map((_, index) => 3 * (index + 1)) }), nothing_else_painted: true },
-    })),
-    solution: `
+LEVELS.push({
+  chapter: "calculate",
+  name: "every-third-cell",
+  title: "Every third cell",
+  goal: "Walk to the wall and paint every third cell blue, counting from the robot: the hall is never as long.",
+  hint: "Count the steps in a variable: a step whose count divides by 3, its remainder 0, paints its cell.",
+  brings: { words: [], commands: [], elements: [] },
+  starting_code: `
+# Paint every third cell blue, on every map
+`,
+  maps: [15, 10, 13].map(last => ({
+    terrain: hallTo(last),
+    robot: { at: [0, 1], facing: "east" },
+    goals: { paints: dotsOf({ blue: [...Array(Math.floor(last / 3))].map((_, index) => 3 * (index + 1)) }), nothing_else_painted: true },
+  })),
+  solution: `
 let step = 0
 while front_is_clear():
-    forward()
-    step = step + 1
-    if step % 3 == 0:
-        start_painting(blue)
-        stop_painting()
+  forward()
+  step = step + 1
+  if step % 3 == 0:
+      start_painting(blue)
+      stop_painting()
 `,
-    notes: "The remainder of Stripes with 3: an action every three cells, the multiples that the owner named (2026-11-28). The brush put down and lifted at once of Mark the doors, and the count after each step, so that no <code>break</code> is needed. The smallest step after Stripes.",
-  },
-  alternate: {
-    name: "red-then-yellow",
-    title: "Red, then yellow",
-    goal: "Walk to the wall and paint every third cell, counting from the robot: the first red, the next yellow, then red again, and so on. The hall is never as long.",
-    hint: "Two counts: the steps, whose remainder by 3 says where to paint, and the dots painted, whose remainder by 2 says the color.",
-    words: [],
-    task: "# Every third cell, red then yellow, on every map",
-    maps: [15, 10, 13].map(last => {
-      const thirds = [...Array(Math.floor(last / 3))].map((_, index) => 3 * (index + 1));
-      return {
-        terrain: hallTo(last),
-        robot: { at: [0, 1], facing: "east" },
-        goals: { paints: dotsOf({ red: thirds.filter((_, index) => index % 2 === 0), yellow: thirds.filter((_, index) => index % 2 === 1) }), nothing_else_painted: true },
-      };
-    }),
-    solution: `
-let step = 0
-let dots = 0
-while front_is_clear():
-    forward()
-    step = step + 1
-    if step % 3 == 0:
-        if dots % 2 == 0:
-            start_painting(red)
-        else:
-            start_painting(yellow)
-        stop_painting()
-        dots = dots + 1
-`,
-    notes: "The owner's idea (2026-11-28): every third cell, the colors taking turns, a remainder in a remainder. Two counts, or one with the division of Halfway, <code>(step / 3) % 2</code>, which the learner may find. The red back after a long while. Every third cell and Stripes in one program.",
-  },
-  around: {
-    name: "dots-around-the-room",
-    title: "Dots around the room",
-    goal: "Walk around the room along its walls, back to your corner, and paint every third cell blue, counting from the robot: the dots keep their rhythm past the corners. The room is never the same size.",
-    hint: "The loops of Paint the border, and one count of the steps for the whole walk, never started again at a corner.",
-    words: [],
-    task: "# Every third cell around the room, on every map",
-    maps: ROOMS.map(({ terrain, corners }) => ({
-      terrain,
-      robot: { at: corners[0], facing: "east" },
-      goals: { paints: ringPath(...corners).filter((_, index) => index > 0 && index % 3 === 0).map(cell => ({ color: "blue", path: [cell] })), nothing_else_painted: true },
-    })),
-    solution: `
-let step = 0
-repeat 4:
-    while front_is_clear():
-        forward()
-        step = step + 1
-        if step % 3 == 0:
-            start_painting(blue)
-            stop_painting()
-    turn_right()
-`,
-    notes: "Every third cell with the turns of Paint the border (the owner's idea of a turn, 2026-11-28): the count goes on across the corners, so a count started again at each side breaks the rhythm. The rooms of level 18.",
-  },
-  dashes: {
-    name: "dashes",
-    title: "Dashes",
-    goal: "Paint a dashed blue line to the wall, two cells painted and one left bare, from the robot's cell on: the hall is never as long.",
-    hint: "The brush paints its own cell as soon as it is down: lift it before stepping onto a bare cell, and put it down once the robot stands on the next dash.",
-    words: [],
-    task: "# A dashed line to the wall, on every map",
-    maps: [15, 10, 13].map(last => ({
-      terrain: hallTo(last),
-      robot: { at: [0, 1], facing: "east" },
-      goals: {
-        paints: [...Array(Math.floor(last / 3) + 1)].map((_, index) => 3 * index).map(x => ({ color: "blue", path: x + 1 <= last ? [[x, 1], [x + 1, 1]] : [[x, 1]] })),
-        nothing_else_painted: true,
-      },
-    })),
-    solution: `
-start_painting(blue)
-let step = 0
-while front_is_clear():
-    if step % 3 == 1:
-        stop_painting()
-    forward()
-    step = step + 1
-    if step % 3 == 0:
-        start_painting(blue)
-`,
-    notes: "The owner's idea of dashes rather than dots (2026-11-28): the brush as a mode, a dash a real stroke of two cells. Two tests of the remainder, since <code>start_painting()</code> paints its own cell: lift before the bare cell, put down after it. Subtle; stamping each painted cell passes too, as dots side by side rather than strokes.",
-  },
-  parity: {
-    name: "odd-or-even",
-    title: "Odd or even",
-    goal: "Count the red cells of the hall, never as many, then go up the corridor at its end when the count is even, down when it is odd. <code>here_is(red)</code> is true when the cell of the robot is red.",
-    hint: "Count the red cells as the robot steps onto them; at the end of the hall, a count is even when its remainder by 2 is 0.",
-    words: ["here_is()"],
-    task: "# Up when the red cells are even, down when odd, on every map",
-    maps: [
-      { reds: [2, 5, 8], blues: [4], up: false },
-      { reds: [1, 4, 6, 9], blues: [2], up: true },
-      { reds: [3, 7], blues: [5, 9], up: true },
-    ].map(({ reds, blues, up }) => ({
-      terrain: voteHall(),
-      robot: { at: [0, 2], facing: "east" },
-      paints: [...reds.map(x => ({ color: "red", path: [[x, 2]] })), ...blues.map(x => ({ color: "blue", path: [[x, 2]] }))],
-      goals: { robot_at: [11, up ? 0 : 4] },
-    })),
-    solution: `
-let reds = 0
-while front_is_clear():
-    forward()
-    if here_is(red):
-        reds = reds + 1
-if reds % 2 == 0:
-    turn_left()
-else:
-    turn_right()
-while front_is_clear():
-    forward()
-`,
-    notes: "The remainder as a test on a count rather than on the steps: even or odd decides the way, a mix of Decide, Loop until and Remember. The blue cells catch a program that counts every painted cell, on maps 1 and 2. It brings <code>here_is()</code>, the color of the robot's own cell, which no level had needed since the majority was set aside.",
-  },
-  fizz: {
-    name: "fizz-buzz",
-    title: "Fizz buzz",
-    goal: "Number the cells from the robot, and paint a multiple of 3 yellow, a multiple of 5 blue, and a multiple of both red: the hall is never as long.",
-    hint: "Test the multiple of both first: it is a multiple of 3 too.",
-    words: [],
-    task: "# Fizz buzz in paint, on every map",
-    maps: [15, 10, 12].map(last => {
-      const multiples = factor => [...Array(last)].map((_, index) => index + 1).filter(number => number % factor === 0);
-      return {
-        terrain: hallTo(last),
-        robot: { at: [0, 1], facing: "east" },
-        goals: {
-          paints: dotsOf({
-            red: multiples(15),
-            yellow: multiples(3).filter(number => number % 5 !== 0),
-            blue: multiples(5).filter(number => number % 3 !== 0),
-          }),
-          nothing_else_painted: true,
-        },
-      };
-    }),
-    solution: `
-let number = 0
-while front_is_clear():
-    forward()
-    number = number + 1
-    if number % 3 == 0 and number % 5 == 0:
-        start_painting(red)
-        stop_painting()
-    else if number % 3 == 0:
-        start_painting(yellow)
-        stop_painting()
-    else if number % 5 == 0:
-        start_painting(blue)
-        stop_painting()
-`,
-    notes: "The classic of the programming lessons, in paint: two remainders, <code>and</code>, and the order of the cases of <code>else if</code>, the multiple of both tested first, or it is painted yellow. The red cell, 15, only on map 1. Bold: thirteen lines, a mix of Combine, Decide and the chapter.",
-  },
-};
-const remainder = () => REMAINDERS[chosen.remainder];
+  notes: "The remainder of Stripes with 3: an action every three cells, the multiples that the owner named (2026-11-28). The brush put down and lifted at once of Mark the doors, and the count after each step, so that no <code>break</code> is needed. The smallest step after Stripes.",
+});
 
 LEVELS.push({
   chapter: "calculate",
-  open: true,
-  get name() { return remainder().name; },
-  get title() { return remainder().title; },
-  get goal() { return remainder().goal; },
-  get hint() { return remainder().hint; },
-  get brings() { return { words: remainder().words, commands: [], elements: [] }; },
-  get starting_code() { return `\n${remainder().task}\n`; },
-  get maps() { return remainder().maps; },
-  get solution() { return remainder().solution; },
-  get notes() { return remainder().notes; },
+  name: "red-then-yellow",
+  title: "Red, then yellow",
+  goal: "Walk to the wall and paint every third cell, counting from the robot: the first red, the next yellow, then red again, and so on. The hall is never as long.",
+  hint: "Two counts: the steps, whose remainder by 3 says where to paint, and the dots painted, whose remainder by 2 says the color.",
+  brings: { words: [], commands: [], elements: [] },
+  starting_code: `
+# Every third cell, red then yellow, on every map
+`,
+  maps: [15, 10, 13].map(last => {
+    const thirds = [...Array(Math.floor(last / 3))].map((_, index) => 3 * (index + 1));
+    return {
+      terrain: hallTo(last),
+      robot: { at: [0, 1], facing: "east" },
+      goals: { paints: dotsOf({ red: thirds.filter((_, index) => index % 2 === 0), yellow: thirds.filter((_, index) => index % 2 === 1) }), nothing_else_painted: true },
+    };
+  }),
+  solution: `
+let step = 0
+let dots = 0
+while front_is_clear():
+  forward()
+  step = step + 1
+  if step % 3 == 0:
+      if dots % 2 == 0:
+          start_painting(red)
+      else:
+          start_painting(yellow)
+      stop_painting()
+      dots = dots + 1
+`,
+  notes: "The owner's idea (2026-11-28): every third cell, the colors taking turns, a remainder in a remainder. Two counts, or one with the division of Halfway, <code>(step / 3) % 2</code>, which the learner may find. The red back after a long while. Every third cell and Stripes in one program.",
+});
+
+LEVELS.push({
+  chapter: "calculate",
+  name: "odd-or-even",
+  title: "Odd or even",
+  goal: "Count the red cells of the hall, never as many, then go up the corridor at its end when the count is even, down when it is odd. <code>here_is(red)</code> is true when the cell of the robot is red.",
+  hint: "Count the red cells as the robot steps onto them; at the end of the hall, a count is even when its remainder by 2 is 0.",
+  brings: { words: ["here_is()"], commands: [], elements: [] },
+  starting_code: `
+# Up when the red cells are even, down when odd, on every map
+`,
+  maps: [
+    { reds: [2, 5, 8], blues: [4], up: false },
+    { reds: [1, 4, 6, 9], blues: [2], up: true },
+    { reds: [3, 7], blues: [5, 9], up: true },
+  ].map(({ reds, blues, up }) => ({
+    terrain: voteHall(),
+    robot: { at: [0, 2], facing: "east" },
+    paints: [...reds.map(x => ({ color: "red", path: [[x, 2]] })), ...blues.map(x => ({ color: "blue", path: [[x, 2]] }))],
+    goals: { robot_at: [11, up ? 0 : 4] },
+  })),
+  solution: `
+let reds = 0
+while front_is_clear():
+  forward()
+  if here_is(red):
+      reds = reds + 1
+if reds % 2 == 0:
+  turn_left()
+else:
+  turn_right()
+while front_is_clear():
+  forward()
+`,
+  notes: "The remainder as a test on a count rather than on the steps: even or odd decides the way, a mix of Decide, Loop until and Remember. The blue cells catch a program that counts every painted cell, on maps 1 and 2. It brings <code>here_is()</code>, the color of the robot's own cell, which no level had needed since the majority was set aside.",
+});
+
+LEVELS.push({
+  chapter: "calculate",
+  name: "fizz-buzz",
+  title: "Fizz buzz",
+  goal: "Number the cells from the robot, and paint a multiple of 3 yellow, a multiple of 5 blue, and a multiple of both red: the hall is never as long.",
+  hint: "Test the multiple of both first: it is a multiple of 3 too.",
+  brings: { words: [], commands: [], elements: [] },
+  starting_code: `
+# Fizz buzz in paint, on every map
+`,
+  maps: [15, 10, 12].map(last => {
+    const multiples = factor => [...Array(last)].map((_, index) => index + 1).filter(number => number % factor === 0);
+    return {
+      terrain: hallTo(last),
+      robot: { at: [0, 1], facing: "east" },
+      goals: {
+        paints: dotsOf({
+          red: multiples(15),
+          yellow: multiples(3).filter(number => number % 5 !== 0),
+          blue: multiples(5).filter(number => number % 3 !== 0),
+        }),
+        nothing_else_painted: true,
+      },
+    };
+  }),
+  solution: `
+let number = 0
+while front_is_clear():
+  forward()
+  number = number + 1
+  if number % 3 == 0 and number % 5 == 0:
+      start_painting(red)
+      stop_painting()
+  else if number % 3 == 0:
+      start_painting(yellow)
+      stop_painting()
+  else if number % 5 == 0:
+      start_painting(blue)
+      stop_painting()
+`,
+  notes: "The classic of the programming lessons, in paint: two remainders, <code>and</code>, and the order of the cases of <code>else if</code>, the multiple of both tested first, or it is painted yellow. The red cell, 15, only on map 1. Thirteen lines, a mix of Combine, Decide and the chapter: its last level, the showcase of the free game and its teaser, a test of the job interviews that the robot paints cell after cell (chosen by the owner on 2026-11-28).",
 });

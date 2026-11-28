@@ -3,7 +3,8 @@
 // kept for the end of the game, after Functions: there they block no level, and a difficulty that
 // Loop until would have made a gap too large becomes the finale (decided on 2026-11-28). From the
 // closest to what the learner knows to the boldest: the signs, the spiral that grows (moved from
-// Remember), the snail, the maze.
+// Remember), the dots around a room and the dashes (moved from Calculate), the snail, the maze.
+// To sort again once every chapter is drawn (the owner, 2026-11-28).
 
 // The cells that the snail paints, from the top left corner of its room, found by running its rule:
 // walk to the wall or to the paint, turn right, and stop when a turn faces a wall or the paint.
@@ -188,6 +189,70 @@ while front_is_clear():
     side = side + 1
 `,
   notes: "A variable that changes at each round and counts the inner loop, in a <code>while</code>: three ideas at once, a step too large for the first variables of Remember, where it was drawn first (moved here by the owner on 2026-11-28). Three spirals of 5, 9 and 7 sides, each stopping where a wall faces the robot after its last turn: on one map, a program that wrote each side by hand passed without a variable (seen by the owner). The spiral outward, counting, before the snail inward, reading its own paint.",
+});
+
+// Two more uses of the remainder, drawn for Calculate and moved here by the owner on 2026-11-28, so
+// that the chapter keeps its length: every third cell around a room, and the dashes.
+
+LEVELS.push({
+  chapter: "challenges",
+  name: "dots-around-the-room",
+  title: "Dots around the room",
+  goal: "Walk around the room along its walls, back to your corner, and paint every third cell blue, counting from the robot: the dots keep their rhythm past the corners. The room is never the same size.",
+  hint: "The loops of Paint the border, and one count of the steps for the whole walk, never started again at a corner.",
+  brings: { words: [], commands: [], elements: [] },
+  starting_code: `
+# Every third cell around the room, on every map
+`,
+  maps: ROOMS.map(({ terrain, corners }) => ({
+    terrain,
+    robot: { at: corners[0], facing: "east" },
+    goals: { paints: ringPath(...corners).filter((_, index) => index > 0 && index % 3 === 0).map(cell => ({ color: "blue", path: [cell] })), nothing_else_painted: true },
+  })),
+  solution: `
+let step = 0
+repeat 4:
+  while front_is_clear():
+      forward()
+      step = step + 1
+      if step % 3 == 0:
+          start_painting(blue)
+          stop_painting()
+  turn_right()
+`,
+  notes: "Every third cell with the turns of Paint the border (the owner's idea of a turn, 2026-11-28): the count goes on across the corners, so a count started again at each side breaks the rhythm. The rooms of level 18.",
+});
+
+LEVELS.push({
+  chapter: "challenges",
+  name: "dashes",
+  title: "Dashes",
+  goal: "Paint a dashed blue line to the wall, two cells painted and one left bare, from the robot's cell on: the hall is never as long.",
+  hint: "The brush paints its own cell as soon as it is down: lift it before stepping onto a bare cell, and put it down once the robot stands on the next dash.",
+  brings: { words: [], commands: [], elements: [] },
+  starting_code: `
+# A dashed line to the wall, on every map
+`,
+  maps: [15, 10, 13].map(last => ({
+    terrain: hallTo(last),
+    robot: { at: [0, 1], facing: "east" },
+    goals: {
+      paints: [...Array(Math.floor(last / 3) + 1)].map((_, index) => 3 * index).map(x => ({ color: "blue", path: x + 1 <= last ? [[x, 1], [x + 1, 1]] : [[x, 1]] })),
+      nothing_else_painted: true,
+    },
+  })),
+  solution: `
+start_painting(blue)
+let step = 0
+while front_is_clear():
+  if step % 3 == 1:
+      stop_painting()
+  forward()
+  step = step + 1
+  if step % 3 == 0:
+      start_painting(blue)
+`,
+  notes: "The owner's idea of dashes rather than dots (2026-11-28): the brush as a mode, a dash a real stroke of two cells. Two tests of the remainder, since <code>start_painting()</code> paints its own cell: lift before the bare cell, put down after it. Subtle; stamping each painted cell passes too, as dots side by side rather than strokes.",
 });
 
 LEVELS.push({
