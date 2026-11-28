@@ -1,6 +1,7 @@
 // The page of the levels: its open decisions in tabs, the overview of the chapters in the order of
-// the game, then one section per chapter, the newest first, so that the owner finds it at once
-// (asked on 2026-11-28). The address keeps the choices (?name=value).
+// the game, then one section per chapter, the newest first, and in each section its levels the
+// newest first, so that the level being designed is always at the top of the page (asked on
+// 2026-11-28). The address keeps the choices (?name=value).
 
 // The chapters in the order of the game, from the plan of Levels and progression in specs.md:
 // their stable name, their title and their idea, as the bands of the home screen will say them,
@@ -18,6 +19,11 @@ const CHAPTERS = [
   // A chapter added at step 21d, its title to find with the names of the levels.
   { name: "challenges", title: "Challenges", idea: "every idea mixed, rules for any map", planned: 3 },
 ];
+
+// The chapters in the order they were drawn, the one in progress last: the page shows them the
+// other way round. Challenges, the ideas kept for the end of the game, comes first, so that it
+// stays at the bottom of the page while the chapters before it are drawn.
+const DRAWN = ["challenges", "first-steps", "repeat", "paint", "decide", "combine", "loop-until", "carry"];
 
 // Each section script adds its levels, in their order: see block-card.js for their shape.
 const LEVELS = [];
@@ -65,9 +71,9 @@ function renderSheet() {
   document.getElementById("sheet").innerHTML = `
     <header class="page-header"><h1>Levels</h1><p>The levels of the game, one card per level: its maps at the start, its texts, its starting code, what it brings and a sketched solution. Each level is written in the shape of a level file, so that steps 23 and 24 copy it; each variant is solved by a test there.</p></header>
     <nav class="page-contents" aria-label="Chapters">${overview()}</nav>
-    ${CHAPTERS.map((chapter, index) => [chapter, index]).filter(([chapter]) => levelsOf(chapter).length).reverse().map(([chapter, index]) =>
-      `<section class="page-section" id="section-${index + 1}"><h2>${index + 1}. ${chapter.title} <span class="chapter-idea">· ${chapter.idea}</span></h2>
-        ${levelsOf(chapter).map(level => levelCard(level, numberOf(level))).join("")}</section>`).join("")}`;
+    ${[...DRAWN].reverse().map(name => CHAPTERS.findIndex(chapter => chapter.name === name)).map(index =>
+      `<section class="page-section" id="section-${index + 1}"><h2>${index + 1}. ${CHAPTERS[index].title} <span class="chapter-idea">· ${CHAPTERS[index].idea}</span></h2>
+        ${levelsOf(CHAPTERS[index]).reverse().map(level => levelCard(level, numberOf(level))).join("")}</section>`).join("")}`;
 }
 
 function render() {
