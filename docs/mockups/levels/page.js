@@ -36,7 +36,7 @@ const LEVELS = [];
 // corner, then the border of a room and the waves, break has three levels, and the bolder ideas
 // go to the last chapter, Carry delivers four times, then is_carrying() has two levels, Remember two first variables and the third door, the growing spiral goes to Challenges, a chapter Calculate comes before Functions, with three first operations (all decided on 2026-11-28).
 const VARIANTS = {
-  remainder: { label: "Level 36", options: { third: "Every third cell", parity: "Odd or even", fizz: "Fizz buzz" }, fallback: "third" },
+  remainder: { label: "Level 36", options: { third: "Every third cell", alternate: "Red, then yellow", around: "Dots around the room", dashes: "Dashes", parity: "Odd or even", fizz: "Fizz buzz" }, fallback: "third" },
 };
 
 const params = new URLSearchParams(location.search);
