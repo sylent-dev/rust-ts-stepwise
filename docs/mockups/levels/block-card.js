@@ -2,9 +2,10 @@
 //   chapter        the stable name of its chapter (CHAPTERS in page.js)
 //   name           its stable name, the name of its file in web/levels/
 //   title, goal, hint   its texts (the goal and the hint may hold <code> and <b>)
-//   brings         what it brings: { words, commands, elements }, the words of the language, the
-//                  commands of the screen (a name and its keys) and the elements of the map that
-//                  it uses first (ELEMENTS below)
+//   brings         what it brings: { words, commands, elements }, the words of the language and the
+//                  commands of the screen (a name and its keys) that it uses first, which its
+//                  column New lists, and the elements of the map that it shows first (ELEMENTS
+//                  below), which its goal names and its legend marks as new
 //   starting_code  the code it starts with
 //   maps           up to three maps, the same task on different ground (block-map.js)
 //   solution       a sketched solution, which passes every map
@@ -22,17 +23,21 @@ const ELEMENTS = {
 
 const escape = text => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
-// The column New, as the bubble of the goal will show it: what the level brings, as the open
-// decision of the tabs says.
-function levelNew({ words = [], commands = [], elements = [] }) {
+// The column New, as the bubble of the goal will show it: the words of the language and the
+// commands of the screen that the level uses first (decided on 2026-11-28).
+function levelNew({ words = [], commands = [] }) {
   const rows = [
     ...words.map(word => `<span class="new-word">${escape(word)}</span>`),
-    ...(chosen.new === "words" ? [] : commands.map(([name, keys]) => `<span class="new-command">${name}<kbd>${keys}</kbd></span>`)),
-    ...(chosen.new === "everything" ? elements.map(element =>
-      `<span class="new-element"><img src="world-elements/daylight/${element}.svg" alt="">${ELEMENTS[element]}</span>`) : []),
+    ...commands.map(([name, keys]) => `<span class="new-command">${name}<kbd>${keys}</kbd></span>`),
   ];
-  return `<aside class="level-new"><h4>New</h4>${rows.join("") || `<span class="is-empty">Nothing: the column is hidden</span>`}</aside>`;
+  return rows.length ? `<aside class="level-new"><h4>New</h4>${rows.join("")}</aside>` : "";
 }
+
+// The elements of the map that the level shows first, under its maps: the legend marks them New.
+const levelNewElements = ({ elements = [] }) => elements.length
+  ? `<p class="level-new-elements"><b>New on the map</b>${elements.map(element =>
+    `<span class="new-element"><img src="world-elements/daylight/${element}.svg" alt="">${ELEMENTS[element]}</span>`).join("")}</p>`
+  : "";
 
 const levelCode = (label, code) => `<figure class="level-code"><figcaption>${label}</figcaption><pre>${escape(code.trim())}</pre></figure>`;
 
@@ -49,7 +54,7 @@ function levelCard(level, number) {
       <code class="level-name">${level.name}</code>
     </header>
     <div class="level-body">
-      <div class="level-maps">${maps}</div>
+      <div class="level-maps">${maps}${levelNewElements(level.brings)}</div>
       <div class="level-goal">
         <div class="level-says">
           <p class="level-text">${level.goal}</p>

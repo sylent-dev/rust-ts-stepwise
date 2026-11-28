@@ -26,9 +26,12 @@
 .new-word { color: #f8f9fa; font: 600 13px "Source Code Pro", monospace; }
 .new-command { display: flex; flex-direction: column; color: #e9ecef; font-size: 12px; }
 .new-command kbd { color: #adb5bd; font: 500 11px "Manrope", sans-serif; }
+
+/* The elements of the map that the level shows first, under its maps. */
+.level-new-elements { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 0; color: #868e96; font-size: 11px; }
+.level-new-elements b { font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
 .new-element { display: flex; align-items: center; gap: 6px; color: #e9ecef; font-size: 12px; }
 .new-element img { width: 22px; height: 22px; }
-.level-new .is-empty { color: #6c757d; font-size: 12px; font-style: italic; }
 
 .level-codes { display: flex; flex-wrap: wrap; gap: 16px; }
 .level-code { margin: 0; }

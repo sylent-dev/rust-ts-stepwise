@@ -18,14 +18,9 @@ const CHAPTERS = [
 // Each section script adds its levels, in their order: see block-card.js for their shape.
 const LEVELS = [];
 
-// One group of tabs per open decision; `fallback` is the choice shown by default.
-const VARIANTS = {
-  new: {
-    label: "Column New",
-    options: { words: "Words of the language", commands: "Words and commands", everything: "Words, commands and map elements" },
-    fallback: "commands",
-  },
-};
+// One group of tabs per open decision; `fallback` is the choice shown by default. A decision made
+// leaves the page: the column New lists the words and the commands (decided on 2026-11-28).
+const VARIANTS = {};
 
 const params = new URLSearchParams(location.search);
 const chosen = Object.fromEntries(Object.entries(VARIANTS).map(([key, variant]) =>
@@ -36,7 +31,8 @@ const levelsOf = chapter => LEVELS.filter(level => level.chapter === chapter.nam
 const numberOf = level => CHAPTERS.flatMap(levelsOf).indexOf(level) + 1;
 
 function renderTabs() {
-  // A group with a single option is decided: it isn't shown.
+  // A group with a single option is decided: it isn't shown, nor the bar without a group.
+  document.getElementById("tabs").hidden = Object.keys(VARIANTS).length === 0;
   document.getElementById("tabs").innerHTML = Object.entries(VARIANTS)
     .filter(([, variant]) => Object.keys(variant.options).length > 1)
     .map(([key, variant]) => `<div class="group"><span>${variant.label}</span>${Object.entries(variant.options).map(([value, label]) =>
