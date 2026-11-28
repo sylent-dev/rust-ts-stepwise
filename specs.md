@@ -225,7 +225,7 @@ The window needs at least 1280 × 720 pixels: below, a message replaces the scre
 
 ### Levels and progression
 
-- The levels are grouped in chapters, each introducing one idea. The plan below is a starting point; the levels are designed in a mock-up of their own, [`docs/mockups/levels.html`](docs/mockups/levels.html), which is their reference until they are written in their files. About 20 levels in 8 chapters for the first version: a range rather than a fixed number, which follows the ideas found while designing the levels.
+- The levels are grouped in chapters, each introducing one idea. The plan below is a starting point; the levels are designed in a mock-up of their own, [`docs/mockups/levels.html`](docs/mockups/levels.html), which is their reference until they are written in their files. About 25 levels in 9 chapters for the first version: a range rather than a fixed number, which follows the ideas found while designing the levels. The logical operators have a chapter of their own, Combine, between Decide and Loop until (decided on 2026-11-28, Loop until holding too much with them).
 
   | Chapter | Idea | Levels (about) |
   |---|---|---|
@@ -233,7 +233,8 @@ The window needs at least 1280 × 720 pixels: below, a message replaces the scre
   | Repeat | `repeat` and its block, the indentation | 3 |
   | Paint | the brush and the eraser as modes (`start_painting()`, `stop_painting()`, `start_erasing()`, `stop_erasing()`), the colors | 2 |
   | Decide | `if`, `else if`, `else`, the sensors | 3 |
-  | Loop until | `while`, `not`, `break` | 2 |
+  | Combine | `not`, `and`, `or`, the conditions combined | 2 |
+  | Loop until | `while`, `break` | 2 |
   | Carry | `pick_up()`, `drop()`, `is_carrying()` | 2 |
   | Remember | `let`, changing a variable, `print` | 2 |
   | Functions | `function`, parameters, `return` | 3 |
