@@ -32,9 +32,9 @@ const LEVELS = [];
 // leaves the page: the column New lists the words and the commands, level 13 erases the red path,
 // or has two levels, the turnings and the path in two colors, the first while goes to the far
 // corner, then the border of a room and the waves, break has three levels, and the bolder ideas
-// go to the last chapter, Carry delivers four times, then is_carrying() has two levels (all decided on 2026-11-28).
+// go to the last chapter, Carry delivers four times, then is_carrying() has two levels, Remember three first variables (all decided on 2026-11-28).
 const VARIANTS = {
-  remember: { label: "Level 29", options: { high: "As high as far", copy: "Copy the length", spiral: "The growing spiral" }, fallback: "high" },
+  compare: { label: "Level 32", options: { door: "The third door", vote: "The majority", stripes: "Stripes" }, fallback: "door" },
 };
 
 const params = new URLSearchParams(location.search);
