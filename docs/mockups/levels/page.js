@@ -15,6 +15,8 @@ const CHAPTERS = [
   { name: "carry", title: "Carry", idea: "pick_up, drop, is_carrying", planned: 2 },
   { name: "remember", title: "Remember", idea: "let, variables, print", planned: 2 },
   { name: "functions", title: "Functions", idea: "function, parameters, return", planned: 3 },
+  // A chapter added at step 21d, its title to find with the names of the levels.
+  { name: "challenges", title: "Challenges", idea: "every idea mixed, rules for any map", planned: 3 },
 ];
 
 // Each section script adds its levels, in their order: see block-card.js for their shape.
@@ -23,10 +25,9 @@ const LEVELS = [];
 // One group of tabs per open decision; `fallback` is the choice shown by default. A decision made
 // leaves the page: the column New lists the words and the commands, level 13 erases the red path,
 // or has two levels, the turnings and the path in two colors, the first while goes to the far
-// corner, then the border of a room and the waves (all decided on 2026-11-28).
-const VARIANTS = {
-  brk: { label: "Level 20", options: { path: "The whole red path", blue: "Up to the blue mark", stairs: "Any staircase", snail: "The snail", maze: "Escape the maze", signs: "Follow the signs" }, fallback: "path" },
-};
+// corner, then the border of a room and the waves, break has three levels, and the bolder ideas
+// go to the last chapter (all decided on 2026-11-28).
+const VARIANTS = {};
 
 const params = new URLSearchParams(location.search);
 const chosen = Object.fromEntries(Object.entries(VARIANTS).map(([key, variant]) =>
