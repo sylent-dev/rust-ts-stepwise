@@ -148,8 +148,8 @@ drop()
   notes: "The loop of level 21 again, without the eraser, between the new words: the learner reuses a program they wrote, the habit that the chapter Functions makes a word of. A long but known program, on the paths of level 13. The path is not erased: the robot never looks behind it. The item lies on the second cell of the path, the robot covering the cell it stands on.",
 });
 
-// Level 27, three ideas to compare (the tabs of the page) for the last sensors of the items:
-// is_carrying() in two of them, item_in_front() in the third.
+// Two levels of is_carrying() (chosen by the owner on 2026-11-28, join the queue and its
+// item_in_front() set aside): the robot that may carry an item already, then the conveyor belt.
 
 // A hall of three rows, its middle row the robot's, closed by a wall from `wall` on when given.
 const carryHall = (width, wall) => {
@@ -157,94 +157,61 @@ const carryHall = (width, wall) => {
   return [row, row, row].join("\n");
 };
 
-const ITEM_SENSES = {
-  ready: {
-    name: "ready-or-not",
-    title: "Ready or not",
-    goal: "On some maps the robot already carries an item, on others it must fetch one in the hall: drop an item in the slot by the wall, on every map. <code>is_carrying()</code> is true when the robot carries an item.",
-    hint: "Fetch an item only when the robot carries none, then go on as in One delivery.",
-    words: ["is_carrying()"],
-    task: "# Drop an item in the slot by the wall, on every map",
-    maps: [
-      { carrying: true, slot: 15 },
-      { item: 6, wall: 12, slot: 11 },
-      { item: 10, wall: 14, slot: 13 },
-    ].map(({ carrying = false, item, wall, slot }) => ({
-      terrain: carryHall(16, wall),
-      robot: { at: [0, 1], facing: "east", carrying },
-      items: item === undefined ? [] : [[item, 1]],
-      goals: { items_at: [[slot, 1]] },
-    })),
-    solution: `
+LEVELS.push({
+  chapter: "carry",
+  name: "ready-or-not",
+  title: "Ready or not",
+  goal: "On some maps the robot already carries an item, on others it must fetch one in the hall: drop an item in the slot by the wall, on every map. <code>is_carrying()</code> is true when the robot carries an item.",
+  hint: "Fetch an item only when the robot carries none, then go on as in One delivery.",
+  brings: { words: ["is_carrying()"], commands: [], elements: [] },
+  starting_code: `
+# Drop an item in the slot by the wall, on every map
+`,
+  maps: [
+    { carrying: true, slot: 15 },
+    { item: 6, wall: 12, slot: 11 },
+    { item: 10, wall: 14, slot: 13 },
+  ].map(({ carrying = false, item, wall, slot }) => ({
+    terrain: carryHall(16, wall),
+    robot: { at: [0, 1], facing: "east", carrying },
+    items: item === undefined ? [] : [[item, 1]],
+    goals: { items_at: [[slot, 1]] },
+  })),
+  solution: `
 if not is_carrying():
-    while not item_here():
-        forward()
-    pick_up()
+  while not item_here():
+      forward()
+  pick_up()
 while front_is_clear():
-    forward()
+  forward()
 drop()
 `,
-    notes: "The program of One delivery, its first half put under an <code>if</code>: the robot reads what it carries as it reads the map. Without the sensor, the map where it already carries an item fails, the robot walking to the wall in search of an item it holds, or picking up while it carries, an error. The smallest step to the new word, a mix of Decide and of the deliveries.",
-  },
-  conveyor: {
-    name: "the-conveyor-belt",
-    title: "The conveyor belt",
-    goal: "Move every item one cell to the right, into the slot beside it, the items never the same, then stop on the square at the end of the hall. <code>is_carrying()</code> is true when the robot carries an item.",
-    hint: "One loop along the hall: drop when the robot carries an item, pick up when it stands on one, then a step forward.",
-    words: ["is_carrying()"],
-    task: "# Move every item one cell to the right, on every map",
-    maps: [[2, 5, 9], [1, 3, 7, 10], [4, 11]].map(items => ({
-      terrain: carryHall(14),
-      robot: { at: [0, 1], facing: "east" },
-      items: items.map(x => [x, 1]),
-      goals: { items_at: items.map(x => [x + 1, 1]), robot_at: [13, 1] },
-    })),
-    solution: `
-while front_is_clear():
-    if is_carrying():
-        drop()
-    else if item_here():
-        pick_up()
-    forward()
-`,
-    notes: "One loop that does two things, picking up and dropping, and what the robot carries says which: its first memory, before the variables of Remember. Its trap, met on the way: picking up, stepping and dropping in one round leaves the item under the robot, which picks it up again at the next round and carries it to the wall. The items never side by side, with a free cell between them, so that a drop always finds an empty cell. The square at the end of the hall (asked by the owner on 2026-11-28) shows where the belt ends: the robot runs it whole, and a program that stops after the last item does not pass.",
-  },
-  queue: {
-    name: "join-the-queue",
-    title: "Join the queue",
-    goal: "The robot carries an item: drop it at the end of the queue of items by the wall, the queue never as long, or by the wall when there is none. <code>item_in_front()</code> is true when the cell in front of the robot holds an item.",
-    hint: "Walk as long as the cell in front is free and holds no item.",
-    words: ["item_in_front()"],
-    task: "# Drop the item at the end of the queue, on every map",
-    maps: [
-      { queue: [13, 14, 15], slot: 12 },
-      { queue: [], wall: 10, slot: 9 },
-      { queue: [6, 7], wall: 8, slot: 5 },
-    ].map(({ queue, wall, slot }) => ({
-      terrain: carryHall(16, wall),
-      robot: { at: [0, 1], facing: "east", carrying: true },
-      items: queue.map(x => [x, 1]),
-      goals: { items_at: [[slot, 1]] },
-    })),
-    solution: `
-while front_is_clear() and not item_in_front():
-    forward()
-drop()
-`,
-    notes: "Two reasons to stop in one condition, a wall or an item ahead, the <code>and not</code> of Combine: the first sensor of the items that looks ahead, as <code>front_is_clear()</code> does. Short and mixed; it brings <code>item_in_front()</code> rather than <code>is_carrying()</code>, which another level would bring.",
-  },
-};
-const itemSense = () => ITEM_SENSES[chosen.carrying];
+  notes: "The program of One delivery, its first half put under an <code>if</code>: the robot reads what it carries as it reads the map. Without the sensor, the map where it already carries an item fails, the robot walking to the wall in search of an item it holds, or picking up while it carries, an error. The smallest step to the new word, a mix of Decide and of the deliveries.",
+});
 
 LEVELS.push({
   chapter: "carry",
-  get name() { return itemSense().name; },
-  get title() { return itemSense().title; },
-  get goal() { return itemSense().goal; },
-  get hint() { return itemSense().hint; },
-  get brings() { return { words: itemSense().words, commands: [], elements: [] }; },
-  get starting_code() { return `\n${itemSense().task}\n`; },
-  get maps() { return itemSense().maps; },
-  get solution() { return itemSense().solution; },
-  get notes() { return itemSense().notes; },
+  name: "the-conveyor-belt",
+  title: "The conveyor belt",
+  goal: "Move every item one cell to the right, into the slot beside it, the items never the same, then stop on the square at the end of the hall. <code>is_carrying()</code> is true when the robot carries an item.",
+  hint: "One loop along the hall: drop when the robot carries an item, pick up when it stands on one, then a step forward.",
+  brings: { words: [], commands: [], elements: [] },
+  starting_code: `
+# Move every item one cell to the right, on every map
+`,
+  maps: [[2, 5, 9], [1, 3, 7, 10], [4, 11]].map(items => ({
+    terrain: carryHall(14),
+    robot: { at: [0, 1], facing: "east" },
+    items: items.map(x => [x, 1]),
+    goals: { items_at: items.map(x => [x + 1, 1]), robot_at: [13, 1] },
+  })),
+  solution: `
+while front_is_clear():
+  if is_carrying():
+      drop()
+  else if item_here():
+      pick_up()
+  forward()
+`,
+  notes: "The last level of Carry: one loop that does two things, picking up and dropping, and what the robot carries says which: its first memory, before the variables of Remember. Its trap, met on the way: picking up, stepping and dropping in one round leaves the item under the robot, which picks it up again at the next round and carries it to the wall. The items never side by side, with a free cell between them, so that a drop always finds an empty cell. The square at the end of the hall (asked by the owner on 2026-11-28) shows where the belt ends: the robot runs it whole, and a program that stops after the last item does not pass.",
 });

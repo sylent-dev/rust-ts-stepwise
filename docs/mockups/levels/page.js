@@ -23,7 +23,7 @@ const CHAPTERS = [
 // The chapters in the order they were drawn, the one in progress last: the page shows them the
 // other way round. Challenges, the ideas kept for the end of the game, comes first, so that it
 // stays at the bottom of the page while the chapters before it are drawn.
-const DRAWN = ["challenges", "first-steps", "repeat", "paint", "decide", "combine", "loop-until", "carry"];
+const DRAWN = ["challenges", "first-steps", "repeat", "paint", "decide", "combine", "loop-until", "carry", "remember"];
 
 // Each section script adds its levels, in their order: see block-card.js for their shape.
 const LEVELS = [];
@@ -32,9 +32,9 @@ const LEVELS = [];
 // leaves the page: the column New lists the words and the commands, level 13 erases the red path,
 // or has two levels, the turnings and the path in two colors, the first while goes to the far
 // corner, then the border of a room and the waves, break has three levels, and the bolder ideas
-// go to the last chapter, Carry delivers four times (all decided on 2026-11-28).
+// go to the last chapter, Carry delivers four times, then is_carrying() has two levels (all decided on 2026-11-28).
 const VARIANTS = {
-  carrying: { label: "Level 27", options: { ready: "Ready or not", conveyor: "The conveyor belt", queue: "Join the queue" }, fallback: "ready" },
+  remember: { label: "Level 29", options: { high: "As high as far", copy: "Copy the length", spiral: "The growing spiral" }, fallback: "high" },
 };
 
 const params = new URLSearchParams(location.search);
