@@ -1,10 +1,11 @@
-// Chapter First steps: forward(), turn_left(), turn_right(), the order of the instructions.
+// The first chapter, Hello, robot (First steps until the names round of 2026-11-29): forward(),
+// turn_left(), turn_right(), the order of the instructions. Its levels named the same day.
 // No sensor yet: a program does the same moves on every map, so each level has one map.
 
 LEVELS.push({
   chapter: "first-steps",
-  name: "three-steps-forward",
-  title: "Three steps forward",
+  name: "first-steps",
+  title: "First steps",
   goal: "Bring the robot onto the square, three cells ahead. The robot moves on the floor and bumps into the walls. Each line <code>forward()</code> moves it one cell: write the lines it needs, then press <b>Run</b> to watch your program.",
   hint: "One line, one step: the robot needs three <code>forward()</code>, one under the other.",
   brings: { words: ["#", "forward()"], commands: [["Run", "Ctrl+Enter"]], elements: ["floor", "wall", "robot", "stand"] },
@@ -25,7 +26,7 @@ forward()
 forward()
 forward()
 `,
-  notes: "The editor holds a comment only, as at every level whose program the learner writes (decided by the owner on 2026-11-28): the goal names <code>forward()</code>, the learner writes the first line, then presses <b>Run</b>, the first command. A free cell after the square, then the wall: a program that goes too far meets the goal not met again, then the first error, <i>The robot bumped into a wall.</i> The comment says what it is in a second comment, where the learner reads it, in the color that the editor gives the comments: shown rather than told, and the goal keeps its four sentences. A learner who types at the end of the first line writes into the comment, and the robot doesn't move: the second line says why. <code>#</code> in the column New, with its link to the manual, whose first section says it too. Chosen by the owner on 2026-11-29 (the review had found that no text presented the comment), over a sentence in the goal and over the level In the right order.",
+  notes: "The editor holds a comment only, as at every level whose program the learner writes (decided by the owner on 2026-11-28): the goal names <code>forward()</code>, the learner writes the first line, then presses <b>Run</b>, the first command. A free cell after the square, then the wall: a program that goes too far meets the goal not met again, then the first error, <i>The robot bumped into a wall.</i> The comment says what it is in a second comment, where the learner reads it, in the color that the editor gives the comments: shown rather than told, and the goal keeps its four sentences. A learner who types at the end of the first line writes into the comment, and the robot doesn't move: the second line says why. <code>#</code> in the column New, with its link to the manual, whose first section says it too. Chosen by the owner on 2026-11-29 (the review had found that no text presented the comment), over a sentence in the goal and over the level Mixed-up lines.",
 });
 
 LEVELS.push({
@@ -63,8 +64,8 @@ forward()
 
 LEVELS.push({
   chapter: "first-steps",
-  name: "in-the-right-order",
-  title: "In the right order",
+  name: "mixed-up-lines",
+  title: "Mixed-up lines",
   goal: "Every line the robot needs is already written, in the wrong order. Put them back in order to bring it to the square: <b>Alt+↑</b> and <b>Alt+↓</b> move the line of the cursor.",
   hint: "The robot starts facing down: its left is on your right. Run the program as it is, and look at the line where it bumps.",
   brings: { words: [], commands: [["Move line up", "Alt+↑"], ["Move line down", "Alt+↓"]], elements: [] },

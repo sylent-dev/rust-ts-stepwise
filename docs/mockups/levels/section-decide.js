@@ -94,7 +94,7 @@ repeat 13:
     else:
         turn_left()
 `,
-  notes: "The solution of the level before walks to the first corner and stops there: <code>else</code> is what it lacks. Each map takes thirteen rounds, a move or a turn each, so that one count fits them all (one or two more only turn the robot on its square); a corridor that turned right would need the next level. The corridors guide, as in First steps: the walls are what the robot reads.",
+  notes: "The solution of the level before walks to the first corner and stops there: <code>else</code> is what it lacks. Each map takes thirteen rounds, a move or a turn each, so that one count fits them all (one or two more only turn the robot on its square); a corridor that turned right would need the next level. The corridors guide, as in the first chapter: the walls are what the robot reads.",
 });
 
 // A level between Left turns and Erase the red path, which brings front_is() alone (the review of

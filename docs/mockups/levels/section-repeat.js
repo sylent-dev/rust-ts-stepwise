@@ -57,7 +57,7 @@ forward()
 });
 
 // A short program to fix (the review of 2026-11-29: reading an error and fixing it is a goal of
-// the specs, which only In the right order and Two yellow squares met on purpose), chosen by the
+// the specs, which only Mixed-up lines and Two yellow squares met on purpose), chosen by the
 // owner on 2026-11-29.
 LEVELS.push({
   chapter: "repeat",
@@ -89,7 +89,7 @@ repeat 3:
     forward()
     turn_right()
 `,
-  notes: "A short program to fix, four lines, the code being the task as at In the right order. Two kinds of mistakes, at the chapter that brings the block: a name mistyped, which the editor underlines before the run and the console lists, its message read on hover; then a line left out of the block, which runs without error until the robot goes straight on and bumps, the run alone showing it. The robot bumps on line 3, the line to fix being line 5: an error shows where the program stopped, not always where it went wrong. After The staircase, whose last line goes back to the left, the same difference between inside and outside, the other way round. Chosen by the owner on 2026-11-29 over As high as far with a variable mistyped and a count from 1, in Remember, and over a program written in Python to translate, in Functions.",
+  notes: "A short program to fix, four lines, the code being the task as at Mixed-up lines. Two kinds of mistakes, at the chapter that brings the block: a name mistyped, which the editor underlines before the run and the console lists, its message read on hover; then a line left out of the block, which runs without error until the robot goes straight on and bumps, the run alone showing it. The robot bumps on line 3, the line to fix being line 5: an error shows where the program stopped, not always where it went wrong. After The staircase, whose last line goes back to the left, the same difference between inside and outside, the other way round. Chosen by the owner on 2026-11-29 over As high as far with a variable mistyped and a count from 1, in Remember, and over a program written in Python to translate, in Functions.",
 });
 
 // The winding paths: big waves, legs of two cells, then small waves, legs of one, each the same

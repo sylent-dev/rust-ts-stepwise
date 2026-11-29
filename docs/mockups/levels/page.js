@@ -7,7 +7,7 @@
 // their stable name, their title and their idea, as the bands of the home screen will say them,
 // and the number of levels the plan gives them.
 const CHAPTERS = [
-  { name: "first-steps", title: "First steps", idea: "forward, turn_left, turn_right", planned: 3 },
+  { name: "first-steps", title: "Hello, robot", idea: "forward, turn_left, turn_right", planned: 3 },
   { name: "repeat", title: "Repeat", idea: "repeat, blocks, indentation", planned: 3 },
   { name: "paint", title: "Paint", idea: "the brush, the eraser, the colors", planned: 2 },
   { name: "decide", title: "Decide", idea: "if, else if, else, the sensors", planned: 3 },
