@@ -12,7 +12,7 @@ const CHAPTERS = [
   { name: "repeat", title: "Again and again", title_fr: "Encore et encore", idea: "repeat, blocks, indentation", planned: 3 },
   { name: "paint", title: "Colors", title_fr: "De toutes les couleurs", idea: "the brush, the eraser, the colors", planned: 2 },
   { name: "decide", title: "Look and decide", title_fr: "Regarde et décide", idea: "if, else if, else, the sensors", planned: 3 },
-  { name: "combine", title: "And, or, not", idea: "not, and, or, the conditions combined", planned: 2 },
+  { name: "combine", title: "And, or, not", title_fr: "Et, ou, non", idea: "not, and, or, the conditions combined", planned: 2 },
   { name: "loop-until", title: "Keep going", idea: "while, break", planned: 2 },
   { name: "carry", title: "Special delivery", idea: "pick_up, drop, is_carrying", planned: 2 },
   { name: "remember", title: "Count and remember", idea: "let, variables, print, the comparisons", planned: 2 },
