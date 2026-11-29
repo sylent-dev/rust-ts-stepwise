@@ -14,7 +14,7 @@ const CHAPTERS = [
   { name: "decide", title: "Look and decide", title_fr: "Regarde et décide", idea: "if, else if, else, the sensors", planned: 3 },
   { name: "combine", title: "And, or, not", title_fr: "Et, ou, non", idea: "not, and, or, the conditions combined", planned: 2 },
   { name: "loop-until", title: "Keep going", title_fr: "Jusqu'au bout", idea: "while, break", planned: 2 },
-  { name: "carry", title: "Special delivery", idea: "pick_up, drop, is_carrying", planned: 2 },
+  { name: "carry", title: "Special delivery", title_fr: "Livraison spéciale", idea: "pick_up, drop, is_carrying", planned: 2 },
   { name: "remember", title: "Count and remember", idea: "let, variables, print, the comparisons", planned: 2 },
   // A chapter added at step 21d, named in the names round of 2026-11-29.
   { name: "calculate", title: "Do the math", idea: "*, /, %, the multiples, >", planned: 4 },
