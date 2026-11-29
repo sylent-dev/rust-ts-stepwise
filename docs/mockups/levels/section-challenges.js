@@ -205,8 +205,8 @@ else if left == right:
 // (chosen by the owner on 2026-11-29, after the review).
 LEVELS.push({
   chapter: "challenges",
-  name: "the-tight-spiral",
-  title: "The tight spiral",
+  name: "cinnamon-roll",
+  title: "Cinnamon roll",
   goal: "Paint the yellow spiral, each length twice, one cell longer every second side, until the robot faces the wall. The spiral has a different size on each map.",
   hint: "The spiral of Bigger and bigger, with a count of the turns: the side grows only when that count is even.",
   brings: { words: [], commands: [], elements: [] },
