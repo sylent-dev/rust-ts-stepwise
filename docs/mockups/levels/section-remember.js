@@ -175,9 +175,10 @@ function spiralOf(lengths) {
 // A spiral of `sides` sides, each one cell longer than the one before.
 const growingSpiral = sides => spiralOf([...Array(sides)].map((_, index) => index + 1));
 
-// The growing spiral, drawn here first, moved to Challenges on 2026-11-28, and back to the end of
-// this chapter in the review of 2026-11-29: three places to compare (the tabs of the page).
-const GROWING_SPIRAL = {
+// The growing spiral, drawn here first, moved to Challenges on 2026-11-28, and back at the end of
+// this chapter (chosen by the owner on 2026-11-29, after the review), a tighter spiral in Challenges.
+LEVELS.push({
+  chapter: "remember",
   name: "the-growing-spiral",
   title: "The growing spiral",
   goal: "Paint the yellow spiral, each side one cell longer than the one before, until the robot faces the wall. The spiral has a different size on each map.",
@@ -196,12 +197,5 @@ while front_is_clear():
     turn_right()
     side = side + 1
 `,
-  get notes() {
-    const first = "A variable that changes at each round and counts the inner loop, in a <code>while</code>. Three spirals of 5, 9 and 7 sides, each stopping where a wall faces the robot after its last turn: on one map, a program that wrote each side by hand passed without a variable (seen by the owner).";
-    return chosen.spiral === "challenges"
-      ? `${first} Three ideas at once, a step too large for the first variables of Remember, where it was drawn first (moved here by the owner on 2026-11-28). The spiral outward, counting, before the snail inward, reading its own paint. Its weakness, seen in the review of 2026-11-29: Remember keeps four levels, and the variable that is truly needed waits for the challenges.`
-      : `${first} Back at the end of Remember, the proposal of the review of 2026-11-29: moved to Challenges on 2026-11-28 when it followed one level of variables only, it now comes after four, and each of its pieces is known, a variable raised in a loop, a <code>repeat</code> of a variable's count, a <code>while</code> to the wall. One idea is new: a variable that sets the length of the next side. The finale of Remember, a drawing rather than a count, and a variable that no program written by hand replaces.${chosen.spiral === "both" ? " The tight spiral takes its place in Challenges, before the snail." : " Its weakness: Challenges loses its spiral outward, before the snail inward."}${chosen.spiral === "both" ? " The recommendation." : ""}`;
-  },
-};
-
-if (chosen.spiral !== "challenges") LEVELS.push({ ...GROWING_SPIRAL, chapter: "remember", open: true });
+  notes: "A variable that changes at each round and counts the inner loop, in a <code>while</code>. Three spirals of 5, 9 and 7 sides, each stopping where a wall faces the robot after its last turn: on one map, a program that wrote each side by hand passed without a variable (seen by the owner). Back at the end of Remember, the proposal of the review of 2026-11-29: moved to Challenges on 2026-11-28 when it followed one level of variables only, it now comes after four, and each of its pieces is known, a variable raised in a loop, a <code>repeat</code> of a variable's count, a <code>while</code> to the wall. One idea is new: a variable that sets the length of the next side. The finale of Remember, a drawing rather than a count, and a variable that no program written by hand replaces. Chosen by the owner on 2026-11-29, The tight spiral taking its place in Challenges, before the snail.",
+});

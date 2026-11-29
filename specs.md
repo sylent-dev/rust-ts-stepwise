@@ -225,7 +225,7 @@ The window needs at least 1280 × 720 pixels: below, a message replaces the scre
 
 ### Levels and progression
 
-- The levels are grouped in chapters, each introducing one idea. The plan below is a starting point; the levels are designed in a mock-up of their own, [`docs/mockups/levels.html`](docs/mockups/levels.html), which is their reference until they are written in their files. About 50 levels in 11 chapters for the first version: a range rather than a fixed number, which follows the ideas found while designing the levels (62 on the mock-up on 2026-11-29). The logical operators have a chapter of their own, Combine, between Decide and Loop until (decided on 2026-11-28, Loop until holding too much with them); the operations too, Calculate, between Remember and Functions, and the levels that mix every idea close the game, Challenges (both decided on 2026-11-28, their titles still to find).
+- The levels are grouped in chapters, each introducing one idea. The plan below is a starting point; the levels are designed in a mock-up of their own, [`docs/mockups/levels.html`](docs/mockups/levels.html), which is their reference until they are written in their files. About 50 levels in 11 chapters for the first version: a range rather than a fixed number, which follows the ideas found while designing the levels (63 on the mock-up on 2026-11-29). The logical operators have a chapter of their own, Combine, between Decide and Loop until (decided on 2026-11-28, Loop until holding too much with them); the operations too, Calculate, between Remember and Functions, and the levels that mix every idea close the game, Challenges (both decided on 2026-11-28, their titles still to find).
 
   | Chapter | Idea | Levels (about) |
   |---|---|---|
@@ -236,7 +236,7 @@ The window needs at least 1280 × 720 pixels: below, a message replaces the scre
   | Combine | `not`, `and`, `or`, the conditions combined | 3 |
   | Loop until | `while`, `break` | 6 |
   | Carry | `pick_up()`, `drop()`, `item_here()`, `is_carrying()` | 6 |
-  | Remember | `let`, changing a variable, `print`, the first comparison | 4 |
+  | Remember | `let`, changing a variable, `print`, the first comparison | 5 |
   | Calculate | `/`, `*`, `%`, `==`, the multiples, `>` between two counts | 9 |
   | Functions | `function`, parameters, `return` | 12 |
   | Challenges | every idea mixed, in rules for any map | 8 |

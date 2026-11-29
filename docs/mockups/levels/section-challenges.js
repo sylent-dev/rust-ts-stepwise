@@ -3,8 +3,8 @@
 // kept for the end of the game, after Functions: there they block no level, and a difficulty that
 // Loop until would have made a gap too large becomes the finale (decided on 2026-11-28). From the
 // closest to what the learner knows to the boldest: the signs, the longer side (drawn for Calculate),
-// the spiral that grows (moved from Remember), the dots around a room and the dashes (moved from
-// Calculate), the longest stripe (drawn for Calculate), the snail, the maze. To sort again once
+// the tight spiral (the growing spiral of Remember, tighter), the dots around a room and the dashes
+// (moved from Calculate), the longest stripe (drawn for Calculate), the snail, the maze. To sort again once
 // every chapter is drawn (the owner, 2026-11-28).
 
 // The cells that the snail paints, from the top left corner of its room, found by running its rule:
@@ -199,14 +199,10 @@ else if left == right:
   notes: "Two measures of Loop until, the way back of Copy the length between them, and the comparison of two lengths that the robot walks. Drawn for the comparison of Calculate, where <code>&gt;=</code> passed, sixteen lines walked back for half of them, and a robot that tries one step on each side, then two, found the shorter side without a comparison; moved here by the owner on 2026-11-29. With the functions of Functions, the measure that returns its count and the walk of a number of steps, the program itself is ten lines under them. Map 3 has two sides alike, three cases as in The majority: <code>&gt;=</code> fails there, and the robot, back on its start, paints it, since a goal of standing there alone would be met before the run. No cell painted on the two other maps, so that painting the start at once fails them. The robot that tries both sides step by step is now a clever program, welcome in a challenge.",
 });
 
-// The growing spiral: at the end of Remember, or here, or at the end of Remember with a tighter
-// spiral here (the review of 2026-11-29; the tabs of the page). The level is written in
-// section-remember.js, which comes first.
-if (chosen.spiral === "challenges") LEVELS.push({ ...GROWING_SPIRAL, chapter: "challenges", open: true });
-
-if (chosen.spiral === "both") LEVELS.push({
+// The growing spiral went back to the end of Remember, and a tighter spiral takes its place here
+// (chosen by the owner on 2026-11-29, after the review).
+LEVELS.push({
   chapter: "challenges",
-  open: true,
   name: "the-tight-spiral",
   title: "The tight spiral",
   goal: "Paint the yellow spiral, each length twice, one cell longer every second side, until the robot faces the wall. The spiral has a different size on each map.",
@@ -228,7 +224,7 @@ while front_is_clear():
     if turns % 2 == 0:
         side = side + 1
 `,
-  notes: "The growing spiral of Remember again, tighter: each length twice, 1, 1, 2, 2, 3, 3, so that the rings touch. The side grows every second turn: a count of the turns and its remainder by 2, a mix of Remember and Calculate. Maps of 8, 11 and 9 sides, two of them ending after the first side of a length, so that a round of two sides bumps into the wall there. The spiral outward, before the snail inward. Its weaknesses: a drawing the learner has painted already, its rule only changed; and a round of two sides that checks the wall between them passes without <code>%</code>.",
+  notes: "The growing spiral of Remember again, tighter: each length twice, 1, 1, 2, 2, 3, 3, so that the rings touch. The side grows every second turn: a count of the turns and its remainder by 2, a mix of Remember and Calculate. Maps of 8, 11 and 9 sides, two of them ending after the first side of a length, so that a round of two sides bumps into the wall there. The spiral outward, before the snail inward. Its weaknesses: a drawing the learner has painted already, its rule only changed; and a round of two sides that checks the wall between them passes without <code>%</code>, a clever program, welcome in a challenge. Chosen by the owner on 2026-11-29, with The growing spiral back in Remember, over that move alone and over the spiral staying here.",
 });
 
 
