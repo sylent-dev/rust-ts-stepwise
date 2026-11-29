@@ -3,7 +3,6 @@
 
 LEVELS.push({
   chapter: "first-steps",
-  open: true,
   name: "three-steps-forward",
   title: "Three steps forward",
   goal: "Bring the robot onto the square, three cells ahead. The robot moves on the floor and bumps into the walls. Each line <code>forward()</code> moves it one cell: write the lines it needs, then press <b>Run</b> to watch your program.",
