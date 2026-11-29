@@ -199,53 +199,38 @@ else if left == right:
   notes: "Two measures of Loop until, the way back of Copy the length between them, and the comparison of two lengths that the robot walks. Drawn for the comparison of Calculate, where <code>&gt;=</code> passed, sixteen lines walked back for half of them, and a robot that tries one step on each side, then two, found the shorter side without a comparison; moved here by the owner on 2026-11-29. With the functions of Functions, the measure that returns its count and the walk of a number of steps, the program itself is ten lines under them. Map 3 has two sides alike, three cases as in The majority: <code>&gt;=</code> fails there, and the robot, back on its start, paints it, since a goal of standing there alone would be met before the run. No cell painted on the two other maps, so that painting the start at once fails them. The robot that tries both sides step by step is now a clever program, welcome in a challenge.",
 });
 
-// A spiral of `sides` sides from its middle, facing east, each side one cell longer and a turn to
-// the right after it, then a wall where its next side would start; the map is as large as the
-// spiral and its wall.
-function growingSpiral(sides) {
-  const steps = [[1, 0], [0, 1], [-1, 0], [0, -1]];
-  const path = [[0, 0]];
-  let [x, y] = [0, 0];
-  for (let side = 1; side <= sides; side++) {
-    const [dx, dy] = steps[(side - 1) % 4];
-    for (let step = 0; step < side; step++) path.push([x += dx, y += dy]);
-  }
-  const [dx, dy] = steps[sides % 4];
-  const wall = [x + dx, y + dy];
-  const cells = [...path, wall];
-  const [left, top] = [Math.min(...cells.map(([cx]) => cx)), Math.min(...cells.map(([, cy]) => cy))];
-  const [width, height] = [Math.max(...cells.map(([cx]) => cx)) - left + 1, Math.max(...cells.map(([, cy]) => cy)) - top + 1];
-  const shift = ([cx, cy]) => [cx - left, cy - top];
-  const [wx, wy] = shift(wall);
-  return {
-    terrain: [...Array(height)].map((_, row) => [...Array(width)].map((_, column) => column === wx && row === wy ? "#" : ".").join("")).join("\n"),
-    robot: { at: shift([0, 0]), facing: "east" },
-    goals: { paints: [{ color: "yellow", path: path.map(shift) }], nothing_else_painted: true },
-  };
-}
+// The growing spiral: at the end of Remember, or here, or at the end of Remember with a tighter
+// spiral here (the review of 2026-11-29; the tabs of the page). The level is written in
+// section-remember.js, which comes first.
+if (chosen.spiral === "challenges") LEVELS.push({ ...GROWING_SPIRAL, chapter: "challenges", open: true });
 
-LEVELS.push({
+if (chosen.spiral === "both") LEVELS.push({
   chapter: "challenges",
-  name: "the-growing-spiral",
-  title: "The growing spiral",
-  goal: "Paint the yellow spiral, each side one cell longer than the one before, until the robot faces the wall. The spiral has a different size on each map.",
-  hint: "Each round of the loop: a side of as many cells as a variable says, a turn to the right, and one more cell for the next side.",
+  open: true,
+  name: "the-tight-spiral",
+  title: "The tight spiral",
+  goal: "Paint the yellow spiral, each length twice, one cell longer every second side, until the robot faces the wall. The spiral has a different size on each map.",
+  hint: "The spiral of Remember, with a count of the turns: the side grows only when that count is even.",
   brings: { words: [], commands: [], elements: [] },
   starting_code: `
-# Paint the spiral up to the wall, on every map
+# Paint the tight spiral up to the wall, on every map
 `,
-  maps: [5, 9, 7].map(growingSpiral),
+  maps: [8, 11, 9].map(sides => spiralOf([...Array(sides)].map((_, index) => Math.floor(index / 2) + 1))),
   solution: `
 let side = 1
+let turns = 0
 start_painting(yellow)
 while front_is_clear():
     repeat side:
         forward()
     turn_right()
-    side = side + 1
+    turns = turns + 1
+    if turns % 2 == 0:
+        side = side + 1
 `,
-  notes: "A variable that changes at each round and counts the inner loop, in a <code>while</code>: three ideas at once, a step too large for the first variables of Remember, where it was drawn first (moved here by the owner on 2026-11-28). Three spirals of 5, 9 and 7 sides, each stopping where a wall faces the robot after its last turn: on one map, a program that wrote each side by hand passed without a variable (seen by the owner). The spiral outward, counting, before the snail inward, reading its own paint.",
+  notes: "The growing spiral of Remember again, tighter: each length twice, 1, 1, 2, 2, 3, 3, so that the rings touch. The side grows every second turn: a count of the turns and its remainder by 2, a mix of Remember and Calculate. Maps of 8, 11 and 9 sides, two of them ending after the first side of a length, so that a round of two sides bumps into the wall there. The spiral outward, before the snail inward. Its weaknesses: a drawing the learner has painted already, its rule only changed; and a round of two sides that checks the wall between them passes without <code>%</code>.",
 });
+
 
 // Two more uses of the remainder, drawn for Calculate and moved here by the owner on 2026-11-28, so
 // that the chapter keeps its length: every third cell around a room, and the dashes.

@@ -167,7 +167,6 @@ function deliveryHall(places, width = 12, height = 5) {
 
 LEVELS.push({
   chapter: "functions",
-  open: true,
   name: "deliveries",
   title: "Deliveries",
   goal: "The program is written, its lines locked: it walks the hall and calls <code>deliver()</code> on each item. Write the function above it: it carries the item of the robot's cell up its side corridor to the slot, then comes back down to the hall. The items change on each map.",

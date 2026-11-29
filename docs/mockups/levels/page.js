@@ -32,7 +32,9 @@ const LEVELS = [];
 
 // One group of tabs per open decision; `fallback` is the choice shown by default. A decision made
 // leaves the page, and the note Why of its card says what was chosen and when.
-const VARIANTS = {};
+const VARIANTS = {
+  spiral: { label: "The growing spiral", options: { remember: "End of Remember", challenges: "Stays in Challenges", both: "Remember, and a tight spiral in Challenges" }, fallback: "remember" },
+};
 
 const params = new URLSearchParams(location.search);
 const chosen = Object.fromEntries(Object.entries(VARIANTS).map(([key, variant]) =>
@@ -86,8 +88,7 @@ document.getElementById("tabs").addEventListener("click", event => {
   const { variant, value } = event.target.dataset;
   if (!variant || value === undefined) return;
   chosen[variant] = value;
-  history.replaceState(null, "", "?" + new URLSearchParams(chosen) + location.hash);
-  renderTabs();
-  renderSheet();
+  // A section may add a level for one choice only, as the page loads: load it again.
+  location.replace("?" + new URLSearchParams(chosen) + location.hash);
 });
 document.getElementById("file-warning").hidden = location.protocol !== "file:";

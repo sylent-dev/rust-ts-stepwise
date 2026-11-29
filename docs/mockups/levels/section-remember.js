@@ -82,7 +82,6 @@ const itemHall = width => { const row = ".".repeat(width); return [row, row, row
 
 LEVELS.push({
   chapter: "remember",
-  open: true,
   name: "as-far-again",
   title: "As far again",
   goal: "An item lies in the hall, never at the same place: pick it up and carry it as many cells further as the robot walked to reach it, to the slot.",
@@ -148,3 +147,61 @@ while doors < 3:
 `,
   notes: "The doors of Combine come back, counted: the condition of the <code>while</code> reads a variable rather than a sensor, the first comparison, <code>&lt;</code>, the one of the example of the language (<code>while sides &lt; 4</code>). More doors after the third, so a walk to the wall fails; the walls that stop half way still catch a program that reads one sensor. <code>==</code> and a <code>break</code> pass too.",
 });
+
+// A spiral from its middle, facing east, a side of each length given and a turn to the right after
+// it, then a wall where its next side would start; the map is as large as the spiral and its wall.
+function spiralOf(lengths) {
+  const steps = [[1, 0], [0, 1], [-1, 0], [0, -1]];
+  const path = [[0, 0]];
+  let [x, y] = [0, 0];
+  lengths.forEach((length, side) => {
+    const [dx, dy] = steps[side % 4];
+    for (let step = 0; step < length; step++) path.push([x += dx, y += dy]);
+  });
+  const [dx, dy] = steps[lengths.length % 4];
+  const wall = [x + dx, y + dy];
+  const cells = [...path, wall];
+  const [left, top] = [Math.min(...cells.map(([cx]) => cx)), Math.min(...cells.map(([, cy]) => cy))];
+  const [width, height] = [Math.max(...cells.map(([cx]) => cx)) - left + 1, Math.max(...cells.map(([, cy]) => cy)) - top + 1];
+  const shift = ([cx, cy]) => [cx - left, cy - top];
+  const [wx, wy] = shift(wall);
+  return {
+    terrain: [...Array(height)].map((_, row) => [...Array(width)].map((_, column) => column === wx && row === wy ? "#" : ".").join("")).join("\n"),
+    robot: { at: shift([0, 0]), facing: "east" },
+    goals: { paints: [{ color: "yellow", path: path.map(shift) }], nothing_else_painted: true },
+  };
+}
+
+// A spiral of `sides` sides, each one cell longer than the one before.
+const growingSpiral = sides => spiralOf([...Array(sides)].map((_, index) => index + 1));
+
+// The growing spiral, drawn here first, moved to Challenges on 2026-11-28, and back to the end of
+// this chapter in the review of 2026-11-29: three places to compare (the tabs of the page).
+const GROWING_SPIRAL = {
+  name: "the-growing-spiral",
+  title: "The growing spiral",
+  goal: "Paint the yellow spiral, each side one cell longer than the one before, until the robot faces the wall. The spiral has a different size on each map.",
+  hint: "Each round of the loop: a side of as many cells as a variable says, a turn to the right, and one more cell for the next side.",
+  brings: { words: [], commands: [], elements: [] },
+  starting_code: `
+# Paint the spiral up to the wall, on every map
+`,
+  maps: [5, 9, 7].map(growingSpiral),
+  solution: `
+let side = 1
+start_painting(yellow)
+while front_is_clear():
+    repeat side:
+        forward()
+    turn_right()
+    side = side + 1
+`,
+  get notes() {
+    const first = "A variable that changes at each round and counts the inner loop, in a <code>while</code>. Three spirals of 5, 9 and 7 sides, each stopping where a wall faces the robot after its last turn: on one map, a program that wrote each side by hand passed without a variable (seen by the owner).";
+    return chosen.spiral === "challenges"
+      ? `${first} Three ideas at once, a step too large for the first variables of Remember, where it was drawn first (moved here by the owner on 2026-11-28). The spiral outward, counting, before the snail inward, reading its own paint. Its weakness, seen in the review of 2026-11-29: Remember keeps four levels, and the variable that is truly needed waits for the challenges.`
+      : `${first} Back at the end of Remember, the proposal of the review of 2026-11-29: moved to Challenges on 2026-11-28 when it followed one level of variables only, it now comes after four, and each of its pieces is known, a variable raised in a loop, a <code>repeat</code> of a variable's count, a <code>while</code> to the wall. One idea is new: a variable that sets the length of the next side. The finale of Remember, a drawing rather than a count, and a variable that no program written by hand replaces.${chosen.spiral === "both" ? " The tight spiral takes its place in Challenges, before the snail." : " Its weakness: Challenges loses its spiral outward, before the snail inward."}${chosen.spiral === "remember" ? " The recommendation." : ""}`;
+  },
+};
+
+if (chosen.spiral !== "challenges") LEVELS.push({ ...GROWING_SPIRAL, chapter: "remember", open: true });
