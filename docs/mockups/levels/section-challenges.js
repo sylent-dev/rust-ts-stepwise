@@ -2,9 +2,10 @@
 // ideas found for break (asked by the owner on 2026-11-28, "en faisant monter la température"),
 // kept for the end of the game, after Functions: there they block no level, and a difficulty that
 // Loop until would have made a gap too large becomes the finale (decided on 2026-11-28). From the
-// closest to what the learner knows to the boldest: the signs, the spiral that grows (moved from
-// Remember), the dots around a room and the dashes (moved from Calculate), the snail, the maze.
-// To sort again once every chapter is drawn (the owner, 2026-11-28).
+// closest to what the learner knows to the boldest: the signs, the longer side (drawn for Calculate),
+// the spiral that grows (moved from Remember), the dots around a room and the dashes (moved from
+// Calculate), the longest stripe (drawn for Calculate), the snail, the maze. To sort again once
+// every chapter is drawn (the owner, 2026-11-28).
 
 // The cells that the snail paints, from the top left corner of its room, found by running its rule:
 // walk to the wall or to the paint, turn right, and stop when a turn faces a wall or the paint.
@@ -143,6 +144,62 @@ while true:
   notes: "The floor is a program and the robot its interpreter: each color an instruction, red the end of the program, which <code>break</code> says as the first case of the round. The robot reads the sign in front and never steps on it, so the square where it stops leaves the red sign in view. A program of the learner that runs a program of paint, the idea of the whole game seen from inside. The route stays hidden until the run, and crosses itself on map 3. Bold: the learner reads the map as code, which a teacher can take further (draw your own signs).",
 });
 
+// The two levels drawn for the comparison of Calculate that it didn't keep, moved here by the owner
+// on 2026-11-29: their thinking is a challenge's, however short their goal.
+
+LEVELS.push({
+  chapter: "challenges",
+  open: true,
+  name: "the-longer-side",
+  title: "The longer side",
+  goal: "Go to the end of the longer side of the hall; when both sides are as long, come back to the cell where the robot started and paint it red. The robot stands at a different place on each map.",
+  hint: "Measure the side in front, come back by as many steps, measure the other: the robot then stands at the end of the second side, and turns around in the two other cases only.",
+  brings: { words: [], commands: [], elements: [] },
+  starting_code: `
+# Go to the end of the longer side, or mark the start when both are as long, on every map
+`,
+  maps: [[13, 4], [12, 8], [11, 5]].map(([length, at]) => {
+    const [left, right] = [at, length - 1 - at];
+    return {
+      terrain: ".".repeat(length),
+      robot: { at: [at, 0], facing: "west" },
+      goals: left === right
+        ? { robot_at: [at, 0], paints: [{ color: "red", path: [[at, 0]] }], nothing_else_painted: true }
+        : { robot_at: [left > right ? 0 : length - 1, 0], nothing_else_painted: true },
+    };
+  }),
+  solution: `
+function walk_to_wall():
+    let count = 0
+    while front_is_clear():
+        forward()
+        count = count + 1
+    return count
+
+function turn_around():
+    turn_left()
+    turn_left()
+
+function walk(steps):
+    repeat steps:
+        forward()
+
+let left = walk_to_wall()
+turn_around()
+walk(left)
+let right = walk_to_wall()
+if left > right:
+    turn_around()
+    walk_to_wall()
+else if left == right:
+    turn_around()
+    walk(right)
+    start_painting(red)
+    stop_painting()
+`,
+  notes: "Two measures of Loop until, the way back of Copy the length between them, and the comparison of two lengths that the robot walks. Drawn for the comparison of Calculate, where <code>&gt;=</code> passed, sixteen lines walked back for half of them, and a robot that tries one step on each side, then two, found the shorter side without a comparison; moved here by the owner on 2026-11-29. With the functions of Functions, the measure that returns its count and the walk of a number of steps, the program itself is ten lines under them. Map 3 has two sides alike, three cases as in The majority: <code>&gt;=</code> fails there, and the robot, back on its start, paints it, since a goal of standing there alone would be met before the run. No cell painted on the two other maps, so that painting the start at once fails them. The robot that tries both sides step by step is now a clever program, welcome in a challenge.",
+});
+
 // A spiral of `sides` sides from its middle, facing east, each side one cell longer and a turn to
 // the right after it, then a wall where its next side would start; the map is as large as the
 // spiral and its wall.
@@ -253,6 +310,42 @@ while front_is_clear():
         start_painting(blue)
 `,
   notes: "The owner's idea of dashes rather than dots (2026-11-28): the brush as a mode, a dash a real stroke of two cells. Two tests of the remainder, since <code>start_painting()</code> paints its own cell: lift before the bare cell, put down after it. Subtle; stamping each painted cell passes too, as dots side by side rather than strokes.",
+});
+
+LEVELS.push({
+  chapter: "challenges",
+  name: "the-longest-stripe",
+  title: "The longest stripe",
+  goal: "Walk to the wall, then print the length of the longest red stripe of the hall: the stripes change on each map.",
+  hint: "Two counts: the stripe under way, back to 0 off the red, and the longest so far, which the stripe replaces once it is greater.",
+  brings: { words: [], commands: [], elements: [] },
+  starting_code: `
+# Print the length of the longest red stripe, on every map
+`,
+  maps: [
+    { last: 13, stripes: [[1, 2], [4, 7], [9, 9]], longest: 4 },
+    { last: 11, stripes: [[2, 4], [6, 6], [8, 10]], longest: 3 },
+    { last: 15, stripes: [[1, 1], [3, 4], [6, 8], [11, 15]], longest: 5 },
+  ].map(({ last, stripes, longest }) => ({
+    terrain: hallTo(last),
+    robot: { at: [0, 1], facing: "east" },
+    paints: stripes.map(([from, to]) => ({ color: "red", path: [...Array(to - from + 1)].map((_, index) => [from + index, 1]) })),
+    goals: { robot_at: [last, 1], last_printed: `${longest}` },
+  })),
+  solution: `
+let stripe = 0
+let longest = 0
+while front_is_clear():
+    forward()
+    if here_is(red):
+        stripe = stripe + 1
+        if stripe > longest:
+            longest = stripe
+    else:
+        stripe = 0
+print(longest)
+`,
+  notes: "The record, the classic of the programming lessons after the count: the longest so far, replaced by a greater one, here in paint, and printed, the goal of the console met at The center, measured. Drawn for the comparison of Calculate, where a count back to 0 and a record were two ideas at once and the console a goal before Functions; moved here by the owner on 2026-11-29. The longest stripe stands in the middle on map 1; map 2 has two of the same length, the first and the last; on map 3 it touches the wall, the classic bug of a record kept only when a stripe ends, which forgets the last one: a program that updates it off the red prints 3 there. Neither the first stripe, nor the last, nor all the red cells give the answer on every map.",
 });
 
 LEVELS.push({

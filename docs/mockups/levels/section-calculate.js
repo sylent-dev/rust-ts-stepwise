@@ -260,7 +260,6 @@ while front_is_clear():
 
 LEVELS.push({
   chapter: "calculate",
-  open: true,
   name: "the-majority",
   title: "The majority",
   goal: "Count the red cells and the blue cells of the hall, then go up the corridor at its end when there are more red cells, down when there are more blue ones, and stay between the two when there are as many of each: a different number of each on every map. <code>reds &gt; blues</code> is true when <code>reds</code> is greater than <code>blues</code>.",
