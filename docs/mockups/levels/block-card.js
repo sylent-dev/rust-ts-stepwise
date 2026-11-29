@@ -2,15 +2,22 @@
 //   chapter        the stable name of its chapter (CHAPTERS in page.js)
 //   name           its stable name, the name of its file in web/levels/
 //   title, goal, hint   its texts (the goal and the hint may hold <code> and <b>)
+//   title_fr       its French title, for the translation to come (asked by the owner on 2026-11-29):
+//                  a message of locales/fr/ then, not a field of the level file
 //   brings         what it brings: { words, commands, elements }, the words of the language and the
-//                  commands of the screen (a name and its keys) that it uses first, which its
+//                  commands of the screen (a name and its keys, when it has some) that it uses first, which its
 //                  column New lists, and the elements of the map that it shows first (the keys
 //                  of LEGEND_ELEMENTS in interface/block-legend.js), which its goal names and
 //                  its legend marks as new
 //   starting_code  the code it starts with
+//   locked         the lines of the starting code that the learner can neither erase nor change,
+//                  numbered from 1, a padlock beside each (decided on 2026-11-29)
 //   maps           up to three maps, the same task on different ground (block-map.js)
 //   solution       a sketched solution, which passes every map
 //   notes          what the level is for, what the learner is expected to try and meet
+
+// The French title beside the English one, small and grey, when it is chosen.
+const titleFr = ({ title_fr }) => title_fr ? ` <span class="title-fr" lang="fr">${title_fr}</span>` : "";
 
 const escape = text => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
@@ -19,7 +26,7 @@ const escape = text => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace
 function levelNew({ words = [], commands = [] }) {
   const rows = [
     ...words.map(word => `<span class="new-word">${escape(word)}</span>`),
-    ...commands.map(([name, keys]) => `<span class="new-command">${name}<kbd>${keys}</kbd></span>`),
+    ...commands.map(([name, keys]) => `<span class="new-command">${name}${keys ? `<kbd>${keys}</kbd>` : ""}</span>`),
   ];
   return rows.length ? `<aside class="level-new"><h4>New</h4>${rows.join("")}</aside>` : "";
 }
@@ -33,7 +40,9 @@ const levelNewElements = ({ elements = [] }) => elements.length
   }).join("")}</div>`
   : "";
 
-const levelCode = (label, code) => `<figure class="level-code"><figcaption>${label}</figcaption><pre>${escape(code.trim())}</pre></figure>`;
+// A code, its locked lines marked with a padlock in the margin.
+const levelCode = (label, code, locked = []) => `<figure class="level-code"><figcaption>${label}</figcaption><pre>${code.trim().split("\n")
+  .map((line, index) => locked.includes(index + 1) ? `<span class="is-locked" title="Locked">${escape(line)}</span>` : escape(line)).join("\n")}</pre></figure>`;
 
 function levelCard(level, number) {
   const maps = level.maps.map((map, index) => `<figure class="level-map">
@@ -44,7 +53,7 @@ function levelCard(level, number) {
   return `<article class="level-card" id="level-${number}">
     <header class="level-head">
       <span class="level-number">${number}</span>
-      <h3>${level.title}</h3>
+      <h3>${level.title}</h3>${titleFr(level)}
       <code class="level-name">${level.name}</code>
     </header>
     <div class="level-body">
@@ -57,7 +66,7 @@ function levelCard(level, number) {
         ${levelNew(level.brings)}
       </div>
       <div class="level-codes">
-        ${levelCode("Starting code", level.starting_code)}
+        ${levelCode("Starting code", level.starting_code, level.locked)}
         ${levelCode("A solution", level.solution)}
       </div>
     </div>

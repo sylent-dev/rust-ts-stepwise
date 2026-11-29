@@ -399,13 +399,13 @@ A message that replaces the screen (see [Error handling](../specs.md#error-handl
 - What names has none: a title, a button, a menu, a tab, a label, a state of the status bar, a tip that only names its button (*Close*, *Show the goal*).
 - An exclamation mark for a level done, and nowhere else: *"Level 18 done!"*
 - An ellipsis is one character, `…`, and has one use: at the end of a command that asks a question before it acts, **Restore starting code…** in its menu. The button that answers the question has none, nor **Clear all progress**, which asks nothing. Never for a wait, nor for a sentence left open.
-- ` · ` separates the parts of a state or of a label (*"Running · Reset to edit"*, *"Loop until · while, not, break"*); ` › ` the steps of a path (**Level › Restore starting code…**, *Manual › 2. Commands › Move*).
+- ` · ` separates the parts of a state or of a label (*"Running · Reset to edit"*, *"Keep going · while, break"*); ` › ` the steps of a path (**Level › Restore starting code…**, *Manual › 2. Commands › Move*).
 - What the learner typed that isn't code, a search or the code of a level, is between typographic quotes: *"No command found with “pizza”."*
 - The apostrophe of a text is the typographic one, `’`, as its quotes: *Let’s go*, *“pizza”*. The straight one of the keyboard belongs to the code. The translation file holds the typographic one; the other documents, typed at the keyboard, may quote a text with the straight one (decided on 2026-11-17).
 
 ### Code in a message
 
 - Code is written as in the editor: a function with its parentheses, `forward()`; a keyword alone, `while`; a name of the learner as they typed it, `sids`. Never translated.
-- It is in the font of the code, at 0.92 em, where the text around it is in Manrope: a goal, the manual, the command menu. In the console and under the pointer in the editor, where every text is in that font already, nothing marks it.
-- A sign alone is between straight quotes, so that it is seen: *"Expected ':' at the end of the line."*
+- It is in the font of the code, at 0.92 em, on a chip of its own, a tinted background with rounded corners, where the text around it is in Manrope: a goal, the manual, the command menu. The chip shows even a sign alone, which the font alone lost in the sentence (`/ divides` read as a slash of the text; decided by the owner on 2026-11-29, on the mock-up of the levels, rather than the straight quotes, for every piece of code). Its colors in both themes are drawn in the mock-up of the interface at step 21e. In the console and under the pointer in the editor, where every text is in that font already, nothing marks it.
+- In the console and under the pointer, a sign alone is between straight quotes, so that it is seen: *"Expected ':' at the end of the line."* In a text in Manrope, its chip is enough.
 - A key is named as on the keyboard, the keys held together joined by `+`: **Ctrl+Space**, **Shift+Tab**.

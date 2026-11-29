@@ -2,7 +2,7 @@
 // crates/core/src/level/file.rs): `terrain` in rows of characters, `#` a wall and `.` a floor, the
 // rest by coordinates [x, y]: `robot` { at, facing, carrying }, `items`, `paints` (strokes, each a
 // color and a path of cells), and `goals` { robot_at, paints, nothing_else_painted, items_at,
-// carrying }. Drawn by the map of the sheet of the world elements (world-elements/map.js).
+// carrying, last_printed }, the last a goal that the core doesn't have yet (step 24). Drawn by the map of the sheet of the world elements (world-elements/map.js).
 
 const SIDE_TOWARD = { "1,0": "e", "-1,0": "w", "0,1": "s", "0,-1": "n" };
 
@@ -45,13 +45,15 @@ function levelMap(map, size = 40) {
   return appMap(grid.map(row => row.join("")), extras, size, links.length ? links : undefined);
 }
 
-// The goals that have no cell, said under the map: what the robot carries, no other paint.
+// The goals that have no cell, said under the map: what the robot carries, no other paint, the
+// last line printed.
 function levelMapNotes(map) {
   const goals = map.goals ?? {};
   return [
     goals.nothing_else_painted && (goals.paints?.length ? "No other cell painted" : "No cell left painted"),
     goals.carrying === true && "Carrying an item",
     goals.carrying === false && "Carrying nothing",
+    goals.last_printed && `Last line printed: <code>${goals.last_printed}</code>`,
     map.robot.carrying && "Starts carrying an item",
   ].filter(Boolean);
 }

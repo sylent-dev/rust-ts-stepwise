@@ -1,12 +1,14 @@
-// Chapter Paint: the brush and the eraser as modes, the colors. Still no sensor: one map per level.
+// Chapter Colors (Paint until the names round of 2026-11-29, which named its levels):
+// the brush and the eraser as modes, the colors. Still no sensor: one map per level.
 // The paint marks are the path to follow, so the maps open up: floor, and no wall to guide.
 
 LEVELS.push({
   chapter: "paint",
-  name: "first-stroke",
-  title: "First stroke",
-  goal: "Paint the four red cells, then go to the square without painting the cells after them. <code>start_painting(red)</code> puts the brush down: it paints its cell, then every cell the robot moves into, until <code>stop_painting()</code> lifts it.",
-  hint: "The brush stays down until you lift it: lift it before the first cell that is not red.",
+  name: "red-carpet",
+  title: "Red carpet",
+  title_fr: "Tapis rouge",
+  goal: "Paint the four marked cells red, the robot's cell first, then go to the square without painting the cells after them. <code>start_painting(red)</code> puts the brush down: it paints its cell, then every cell the robot moves into, until <code>stop_painting()</code> lifts it.",
+  hint: "The brush stays down until you lift it: lift it before the first cell without a mark.",
   brings: { words: ["start_painting()", "stop_painting()", "red"], commands: [], elements: ["goalPaint", "paint"] },
   starting_code: `
 # Paint the red line, then go to the square
@@ -36,10 +38,11 @@ repeat 3:
 
 LEVELS.push({
   chapter: "paint",
-  name: "a-yellow-square",
-  title: "A yellow square",
+  name: "sunny-square",
+  title: "Sunny square",
+  title_fr: "Le carré d'or",
   goal: "Paint a yellow square of side four. Each side is the same moves: a <code>repeat</code> can hold another <code>repeat</code>, its block indented four spaces further.",
-  hint: "One side: three cells forward, then a turn to the right. Four sides.",
+  hint: "A side of four cells is three steps, the robot standing on its first cell.",
   brings: { words: ["yellow"], commands: [], elements: [] },
   starting_code: `
 # Paint a yellow square of side 4
@@ -65,13 +68,14 @@ repeat 4:
         forward()
     turn_right()
 `,
-  notes: "A repeat in a repeat, where it is natural: the side of a square, four times. The brush paints the passages too, so the square closes as a ring. A program without the inner repeat passes as well: the goal and the hint lead to the nesting, and the success panel says what was used. The square comes back in the chapter Functions, two of them, with a function for a side.",
+  notes: "A repeat in a repeat, where it is natural: the side of a square, four times. The brush paints the passages too, so the square closes as a ring. A program without the inner repeat passes as well: the goal and the hint lead to the nesting, and the success panel says what was used. The square comes back in the chapter Teach the robot, two of them, with a function for a side.",
 });
 
 LEVELS.push({
   chapter: "paint",
-  name: "the-wrong-row",
-  title: "The wrong row",
+  name: "oops-wrong-row",
+  title: "Oops, wrong row",
+  title_fr: "Oups, mauvaise rangée",
   goal: "The red line was painted on the wrong row. Erase it, then paint it blue on the row below, where the marks are. <code>start_erasing()</code> puts the eraser down: it removes the paint of its cell, then of every cell the robot moves into, until <code>stop_erasing()</code> lifts it.",
   hint: "Erase along the red line, then go down one row and come back with the brush down, in blue.",
   brings: { words: ["start_erasing()", "stop_erasing()", "blue"], commands: [], elements: [] },
@@ -103,5 +107,5 @@ start_painting(blue)
 repeat 3:
     forward()
 `,
-  notes: "The eraser works as the brush does, a mode that stays until it is lifted; the first map that starts painted. Every cell painted at the start must end unpainted: the map has no mark for a cell to erase, so no goal keeps any red, and the whole red line reads as what goes. Forgetting <code>stop_erasing()</code> costs nothing here, the brush lifting the eraser: the modes were the lesson of First stroke. The last of the three colors.",
+  notes: "The eraser works as the brush does, a mode that stays until it is lifted; the first map that starts painted. Every cell painted at the start must end unpainted: the map has no mark for a cell to erase, so no goal keeps any red, and the whole red line reads as what goes. Forgetting <code>stop_erasing()</code> costs nothing here, the brush lifting the eraser: the modes were the lesson of Red carpet. The last of the three colors.",
 });
