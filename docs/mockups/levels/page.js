@@ -20,7 +20,7 @@ const CHAPTERS = [
   { name: "calculate", title: "Do the math", title_fr: "Fais le calcul", idea: "*, /, %, the multiples, >", planned: 4 },
   { name: "functions", title: "Teach the robot", title_fr: "Une fois pour toutes", idea: "function, parameters, return", planned: 3 },
   // A chapter added at step 21d, named in the names round of 2026-11-29.
-  { name: "challenges", title: "Challenges", idea: "every idea mixed, rules for any map", planned: 3 },
+  { name: "challenges", title: "Challenges", title_fr: "Relève le défi", idea: "every idea mixed, rules for any map", planned: 3 },
 ];
 
 // The chapters in the order they were drawn, the one in progress last: the page shows them the
