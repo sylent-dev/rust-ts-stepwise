@@ -4,8 +4,8 @@ LEVELS.push({
   chapter: "repeat",
   name: "the-long-hall",
   title: "The long hall",
-  goal: "The square is thirteen cells away. Rather than writing <code>forward()</code> thirteen times, write a <code>repeat</code>: <code>repeat 3:</code> runs three times the lines of its block, the lines under it indented by four spaces.",
-  hint: "Count the cells between the robot and the square: that is the number after <code>repeat</code>.",
+  goal: "The square is thirteen cells away. Rather than writing <code>forward()</code> thirteen times, write a <code>repeat</code>: <code>repeat 3:</code> runs the lines of its block three times, the lines under it indented by four spaces.",
+  hint: "Count the steps from the robot to the square: that is the number after <code>repeat</code>.",
   brings: { words: ["repeat"], commands: [], elements: [] },
   starting_code: `
 # Reach the square at the end of the hall
@@ -59,7 +59,7 @@ forward()
 // The winding paths: big waves, legs of two cells, then small waves, legs of one, each the same
 // task on its own map (asked by the owner on 2026-11-28: a program that senses nothing can't pass
 // both on two maps of one level). The walls between the legs leave no shorter way. Both are written
-// from scratch, and both come back in Loop until, a different number of waves on each map.
+// from scratch, and the small waves come back in Loop until, a different number on each map.
 const waveCode = ({ rounds, block, after }) => [
   `repeat ${rounds}:`,
   ...block.map(line => `    ${line}`),
@@ -76,7 +76,7 @@ LEVELS.push({
   chapter: "repeat",
   name: "big-waves",
   title: "Big waves",
-  goal: "Ride the waves, then go along the hall to the square. Each wave is the same moves: write them once, in the block of a <code>repeat</code>, and what comes after the last wave after the block, back to the left.",
+  goal: "Ride the waves, then go along the hall to the square. Each wave is the same moves: write them once, in the block of a <code>repeat</code>. The moves after the last wave go under the block, back to the left.",
   hint: "One round of the block climbs two cells, goes along two, comes down two and goes along two. What comes after the last round happens once.",
   brings: { words: [], commands: [], elements: [] },
   starting_code: `
@@ -91,7 +91,7 @@ LEVELS.push({
     goals: { robot_at: [11, 2] },
   }],
   solution: waveCode(BIG_WAVES),
-  notes: "Written from scratch, rather than a program to fix (decided by the owner on 2026-11-28: a long program given clutters the mind of a beginner). The indentation decides what is repeated, the idea of the chapter: a line after the block indented by mistake runs at each round, and the robot bumps at the end of the first one, at the line the console names, a mistake the learner makes and fixes alone. A winding path, unlike the staircase of the level before (asked by the owner on 2026-11-28), a common shape of the robot games. The chapter Loop until brings the waves back, two waves on one map and four on another: no <code>repeat</code> passes both, a <code>while</code> does.",
+  notes: "Written from scratch, rather than a program to fix (decided by the owner on 2026-11-28: a long program given clutters the mind of a beginner). The indentation decides what is repeated, the idea of the chapter: a line after the block indented by mistake runs at each round, and the robot bumps at the end of the first one, at the line the console names, a mistake the learner makes and fixes alone. A winding path, unlike the staircase of the level before (asked by the owner on 2026-11-28), a common shape of the robot games. The chapter Loop until brings the small waves back, a different number on each map: no <code>repeat</code> passes them all, a <code>while</code> does.",
 });
 
 const SMALL_WAVES = {
@@ -104,7 +104,7 @@ LEVELS.push({
   chapter: "repeat",
   name: "small-waves",
   title: "Small waves",
-  goal: "Smaller waves this time: one round of the block for each wave, then what comes after the last wave, back to the left.",
+  goal: "Smaller waves this time: ride them to the square, one round of the block for each wave, then the moves after the last wave, back to the left.",
   hint: "One round of the block climbs one cell, goes along two, comes down one and goes along two. Count the waves: that is the number after <code>repeat</code>.",
   brings: { words: [], commands: [], elements: [] },
   starting_code: `
@@ -118,5 +118,5 @@ LEVELS.push({
     goals: { robot_at: [14, 1] },
   }],
   solution: waveCode(SMALL_WAVES),
-  notes: "The same idea as the level before on another shape: the legs change, the block with them, so that the learner writes a block again rather than the same one. Three rounds of a block of ten lines, then two lines after it: a line indented by mistake bumps at the end of the first round, as in Big waves. The last level of the chapter, which the learner leaves knowing what a block repeats. As Big waves, it comes back in Loop until, a different number of waves on each map.",
+  notes: "The same idea as the level before on another shape: the legs change, the block with them, so that the learner writes a block again rather than the same one. Three rounds of a block of ten lines, then two lines after it: a line indented by mistake bumps at the end of the first round, as in Big waves. The last level of the chapter, which the learner leaves knowing what a block repeats. It comes back in Loop until, a different number of waves on each map.",
 });

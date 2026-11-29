@@ -5,34 +5,34 @@ LEVELS.push({
   chapter: "decide",
   name: "to-the-wall",
   title: "To the wall",
-  goal: "This level has three maps, in the tabs above the map, and one program must pass them all: the wall is never at the same place. <code>if</code> runs its block only when its condition is true, and <code>front_is_clear()</code> is true when the cell in front of the robot is free.",
+  goal: "Walk to the square by the wall. This level has three maps, in the tabs above the map, and one program must pass them all: the wall is never at the same place. <code>if</code> runs its block only when its condition is true, and <code>front_is_clear()</code> is true when the cell in front of the robot is free; the edge of the map is a wall too.",
   hint: "Run the program on each map. The robot must step forward only when the cell in front is free.",
   brings: { words: ["if", "front_is_clear()"], commands: [], elements: [] },
   starting_code: `
-# One program for every map
+# Walk to the square by the wall, on every map
 `,
   maps: [
     {
       terrain: `
-        ..........
-        ..........
-        ..........`,
+        ..........#
+        ..........#
+        ..........#`,
       robot: { at: [0, 1], facing: "east" },
       goals: { robot_at: [9, 1] },
     },
     {
       terrain: `
-        ......#...
-        ......#...
-        ......#...`,
+        ......#....
+        ......#....
+        ......#....`,
       robot: { at: [0, 1], facing: "east" },
       goals: { robot_at: [5, 1] },
     },
     {
       terrain: `
-        ...#......
-        ...#......
-        ...#......`,
+        ...#.......
+        ...#.......
+        ...#.......`,
       robot: { at: [0, 1], facing: "east" },
       goals: { robot_at: [2, 1] },
     },
@@ -42,7 +42,7 @@ repeat 9:
     if front_is_clear():
         forward()
 `,
-  notes: "The first level with several maps (decided on 2026-11-28): a program that only counts, the habit of Repeat, passes map 1 and bumps on map 2, which shows the learner why one program for every map has to look before it moves. Nine rounds, more than maps 2 and 3 need: the rounds left do nothing. The chapter Loop until brings this walk back with <code>while</code>, which needs no count.",
+  notes: "The first level with several maps (decided on 2026-11-28): a program that only counts, the habit of Repeat, passes map 1 and bumps on map 2, which shows the learner why one program for every map has to look before it moves. Nine rounds, more than maps 2 and 3 need: the rounds left do nothing. Map 1 ends on a wall too, and the goal says once that the edge of the map is one, which later levels use (seen in the review of 2026-11-29). The chapter Loop until brings this walk back with <code>while</code>, which needs no count.",
 });
 
 LEVELS.push({
@@ -94,7 +94,7 @@ repeat 13:
     else:
         turn_left()
 `,
-  notes: "The solution of the level before walks to the first corner and stops there: <code>else</code> is what it lacks. Each map takes thirteen rounds exactly, a move or a turn each, so that one count fits them all; a corridor that turned right would need the next level. The corridors guide, as in First steps: the walls are what the robot reads.",
+  notes: "The solution of the level before walks to the first corner and stops there: <code>else</code> is what it lacks. Each map takes thirteen rounds, a move or a turn each, so that one count fits them all (one or two more only turn the robot on its square); a corridor that turned right would need the next level. The corridors guide, as in First steps: the walls are what the robot reads.",
 });
 
 // The red path of the owner's idea, the robot on its first cell, erased as the robot follows it (chosen by the owner on

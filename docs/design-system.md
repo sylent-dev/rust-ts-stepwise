@@ -399,7 +399,7 @@ A message that replaces the screen (see [Error handling](../specs.md#error-handl
 - What names has none: a title, a button, a menu, a tab, a label, a state of the status bar, a tip that only names its button (*Close*, *Show the goal*).
 - An exclamation mark for a level done, and nowhere else: *"Level 18 done!"*
 - An ellipsis is one character, `…`, and has one use: at the end of a command that asks a question before it acts, **Restore starting code…** in its menu. The button that answers the question has none, nor **Clear all progress**, which asks nothing. Never for a wait, nor for a sentence left open.
-- ` · ` separates the parts of a state or of a label (*"Running · Reset to edit"*, *"Loop until · while, not, break"*); ` › ` the steps of a path (**Level › Restore starting code…**, *Manual › 2. Commands › Move*).
+- ` · ` separates the parts of a state or of a label (*"Running · Reset to edit"*, *"Loop until · while, break"*); ` › ` the steps of a path (**Level › Restore starting code…**, *Manual › 2. Commands › Move*).
 - What the learner typed that isn't code, a search or the code of a level, is between typographic quotes: *"No command found with “pizza”."*
 - The apostrophe of a text is the typographic one, `’`, as its quotes: *Let’s go*, *“pizza”*. The straight one of the keyboard belongs to the code. The translation file holds the typographic one; the other documents, typed at the keyboard, may quote a text with the straight one (decided on 2026-11-17).
 

@@ -5,8 +5,8 @@ LEVELS.push({
   chapter: "paint",
   name: "first-stroke",
   title: "First stroke",
-  goal: "Paint the four red cells, then go to the square without painting the cells after them. <code>start_painting(red)</code> puts the brush down: it paints its cell, then every cell the robot moves into, until <code>stop_painting()</code> lifts it.",
-  hint: "The brush stays down until you lift it: lift it before the first cell that is not red.",
+  goal: "Paint the four marked cells red, the robot's cell first, then go to the square without painting the cells after them. <code>start_painting(red)</code> puts the brush down: it paints its cell, then every cell the robot moves into, until <code>stop_painting()</code> lifts it.",
+  hint: "The brush stays down until you lift it: lift it before the first cell without a mark.",
   brings: { words: ["start_painting()", "stop_painting()", "red"], commands: [], elements: ["goalPaint", "paint"] },
   starting_code: `
 # Paint the red line, then go to the square
@@ -39,7 +39,7 @@ LEVELS.push({
   name: "a-yellow-square",
   title: "A yellow square",
   goal: "Paint a yellow square of side four. Each side is the same moves: a <code>repeat</code> can hold another <code>repeat</code>, its block indented four spaces further.",
-  hint: "One side: three cells forward, then a turn to the right. Four sides.",
+  hint: "A side of four cells is three steps, the robot standing on its first cell.",
   brings: { words: ["yellow"], commands: [], elements: [] },
   starting_code: `
 # Paint a yellow square of side 4

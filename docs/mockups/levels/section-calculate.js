@@ -16,7 +16,7 @@ LEVELS.push({
   chapter: "calculate",
   name: "halfway",
   title: "Halfway",
-  goal: "Walk to the wall, then come back to the square in the middle of the hall: the hall is never as long. <code>/</code> divides a whole number: <code>steps / 2</code> is half of <code>steps</code>.",
+  goal: "Walk to the wall, then come back to the square in the middle of the hall. The hall has a different length on each map. <code>/</code> divides a whole number: <code>steps / 2</code> is half of <code>steps</code>.",
   hint: "Count the steps to the wall, turn around, then walk back half of them.",
   brings: { words: ["/"], commands: [], elements: [] },
   starting_code: `
@@ -44,14 +44,14 @@ LEVELS.push({
   chapter: "calculate",
   name: "twice-as-high",
   title: "Twice as high",
-  goal: "Walk to the wall, then climb twice as many cells as you walked, to the square: the wall is never as far. <code>*</code> multiplies: <code>steps * 2</code> is twice <code>steps</code>.",
+  goal: "Walk to the wall, then climb twice as many cells as the robot walked, to the square. The wall is at a different distance on each map. <code>*</code> multiplies: <code>steps * 2</code> is twice <code>steps</code>.",
   hint: "The program of As high as far, the count of the climb multiplied.",
   brings: { words: ["*"], commands: [], elements: [] },
   starting_code: `
 # Climb twice as high as the wall is far, on every map
 `,
   maps: [2, 4, 3].map(far => ({
-    terrain: [...Array(11)].map(() => [...Array(10)].map((_, x) => x <= far ? "." : "#").join("")).join("\n"),
+    terrain: lCorridor(far, 11),
     robot: { at: [0, 10], facing: "east" },
     goals: { robot_at: [far, 10 - 2 * far] },
   })),
@@ -64,7 +64,7 @@ turn_left()
 repeat steps * 2:
     forward()
 `,
-  notes: "As high as far with one sign more: the repetition of a known level, the operation the most intuitive, after the division of Halfway. Its weakness: two <code>forward()</code> in the climb, or the climb written twice, pass without <code>*</code>.",
+  notes: "As high as far with one sign more: the repetition of a known level, the operation the most intuitive, after the division of Halfway. The L corridor of As high as far, so that a staircase bumps. Its weakness: two <code>forward()</code> in the climb, or the climb written twice, pass without <code>*</code>.",
 });
 
 LEVELS.push({
@@ -108,7 +108,7 @@ LEVELS.push({
   chapter: "calculate",
   name: "stripes",
   title: "Stripes",
-  goal: "Paint the hall in stripes to the wall, one cell yellow, the next blue, and so on: the hall is never as long. <code>%</code> gives the remainder of a division, and <code>==</code> compares two values: <code>step % 2 == 0</code> is true for every other step.",
+  goal: "Paint the hall in stripes to the wall, one cell yellow, the next blue, and so on. The hall has a different length on each map. <code>%</code> gives the remainder of a division, and <code>==</code> compares two values: <code>step % 2 == 0</code> is true for every other step.",
   hint: "Count the steps in a variable: an even step paints yellow, an odd step blue. Change the color before each step, and stop at the wall once the last cell has its color.",
   brings: { words: ["%", "=="], commands: [], elements: [] },
   starting_code: `
@@ -154,8 +154,8 @@ LEVELS.push({
   chapter: "calculate",
   name: "every-third-cell",
   title: "Every third cell",
-  goal: "Walk to the wall and paint every third cell blue, counting from the robot: the hall is never as long.",
-  hint: "Count the steps in a variable: a step whose count divides by 3, its remainder 0, paints its cell.",
+  goal: "Walk to the wall and paint every third cell blue, the cell in front of the robot being the first. The hall has a different length on each map.",
+  hint: "Count the steps in a variable, and paint the cell when the count is a multiple of 3: its remainder by 3 is 0.",
   brings: { words: [], commands: [], elements: [] },
   starting_code: `
 # Paint every third cell blue, on every map
@@ -181,7 +181,7 @@ LEVELS.push({
   chapter: "calculate",
   name: "red-then-yellow",
   title: "Red, then yellow",
-  goal: "Walk to the wall and paint every third cell, counting from the robot: the first red, the next yellow, then red again, and so on. The hall is never as long.",
+  goal: "Walk to the wall and paint every third cell, the cell in front of the robot being the first: the first dot red, the next yellow, then red again, and so on. The hall has a different length on each map.",
   hint: "Two counts: the steps, whose remainder by 3 says where to paint, and the dots painted, whose remainder by 2 says the color.",
   brings: { words: [], commands: [], elements: [] },
   starting_code: `
@@ -216,7 +216,7 @@ LEVELS.push({
   chapter: "calculate",
   name: "odd-or-even",
   title: "Odd or even",
-  goal: "Count the red cells of the hall, never as many, then go up the corridor at its end when the count is even, down when it is odd. <code>here_is(red)</code> is true when the cell of the robot is red.",
+  goal: "Count the red cells of the hall, then go up the corridor at its end when the count is even, down when it is odd: a different number of red cells on each map. <code>here_is(red)</code> is true when the cell of the robot is red.",
   hint: "Count the red cells as the robot steps onto them; at the end of the hall, a count is even when its remainder by 2 is 0.",
   brings: { words: ["here_is()"], commands: [], elements: [] },
   starting_code: `
@@ -252,11 +252,11 @@ LEVELS.push({
   chapter: "calculate",
   name: "fizz-buzz",
   title: "Fizz buzz",
-  goal: "Number the cells from the robot, and paint a multiple of 3 yellow, a multiple of 5 blue, and a multiple of both red: the hall is never as long.",
+  goal: "Number the cells of the hall, the cell in front of the robot being 1, and paint a multiple of 3 yellow, a multiple of 5 blue, and a multiple of both red. The hall has a different length on each map.",
   hint: "Test the multiple of both first: it is a multiple of 3 too.",
   brings: { words: [], commands: [], elements: [] },
   starting_code: `
-# Fizz buzz in paint, on every map
+# Paint the multiples of 3, of 5 and of both, on every map
 `,
   maps: [15, 10, 12].map(last => {
     const multiples = factor => [...Array(last)].map((_, index) => index + 1).filter(number => number % factor === 0);

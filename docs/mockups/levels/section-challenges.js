@@ -172,7 +172,7 @@ LEVELS.push({
   chapter: "challenges",
   name: "the-growing-spiral",
   title: "The growing spiral",
-  goal: "Paint the yellow spiral, each side one cell longer than the one before, until the robot faces the wall: the spiral is never as large.",
+  goal: "Paint the yellow spiral, each side one cell longer than the one before, until the robot faces the wall. The spiral has a different size on each map.",
   hint: "Each round of the loop: a side of as many cells as a variable says, a turn to the right, and one more cell for the next side.",
   brings: { words: [], commands: [], elements: [] },
   starting_code: `
@@ -198,7 +198,7 @@ LEVELS.push({
   chapter: "challenges",
   name: "dots-around-the-room",
   title: "Dots around the room",
-  goal: "Walk around the room along its walls, back to your corner, and paint every third cell blue, counting from the robot: the dots keep their rhythm past the corners. The room is never the same size.",
+  goal: "Walk around the room along its walls, back to the corner the robot started from, and paint every third cell blue, the cell in front of the robot being the first: the dots keep their rhythm past the corners. The room is never the same size.",
   hint: "The loops of Paint the border, and one count of the steps for the whole walk, never started again at a corner.",
   brings: { words: [], commands: [], elements: [] },
   starting_code: `
@@ -227,7 +227,7 @@ LEVELS.push({
   chapter: "challenges",
   name: "dashes",
   title: "Dashes",
-  goal: "Paint a dashed blue line to the wall, two cells painted and one left bare, from the robot's cell on: the hall is never as long.",
+  goal: "Paint a dashed blue line to the wall, two cells painted and one left bare, from the robot's cell on. The hall has a different length on each map.",
   hint: "The brush paints its own cell as soon as it is down: lift it before stepping onto a bare cell, and put it down once the robot stands on the next dash.",
   brings: { words: [], commands: [], elements: [] },
   starting_code: `
@@ -286,7 +286,7 @@ LEVELS.push({
   chapter: "challenges",
   name: "escape-the-maze",
   title: "Escape the maze",
-  goal: "Find the red door of the maze, never the same maze, and stop in front of it. Keep a hand on the wall on your right: turn right whenever you can, go forward otherwise, turn left at a dead end.",
+  goal: "Find the red door of the maze, never the same maze, and stop in front of it. The robot keeps a hand on the wall on its right: it turns right whenever it can, goes forward otherwise, and turns left when neither is free.",
   hint: "Each round, one choice: right if it is free, else forward, else a turn to the left. Before it, the red door ends the loop.",
   brings: { words: [], commands: [], elements: [] },
   starting_code: `

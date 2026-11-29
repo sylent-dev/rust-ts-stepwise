@@ -7,7 +7,7 @@ Stepwise teaches the first steps of programming. The learner writes a small prog
 - **Learners**: beginners from high school on (French *première* and *terminale*) and beyond, in class with a teacher or on their own.
 - **Goal**: the habits of a developer from the first line: indentation, clear names, small steps, reading an error message and fixing the program. The interface, the language and its messages are in English.
 - **Where**: a website, on a computer (no phone or tablet layout). Everything runs in the browser: no account, no server, the progress stays in the learner's browser.
-- **Content of version 1**: a series of about twenty levels, from the first `forward()` to functions, a sandbox to program freely, and the manual of the language.
+- **Content of version 1**: a series of about fifty levels, from the first `forward()` to functions, then challenges that mix every idea, a sandbox to program freely, and the manual of the language.
 - **Volume of data**: tiny. The levels ship with the website; the browser keeps the progress, the code of each level and a few settings.
 
 ## Design principles
@@ -225,19 +225,21 @@ The window needs at least 1280 × 720 pixels: below, a message replaces the scre
 
 ### Levels and progression
 
-- The levels are grouped in chapters, each introducing one idea. The plan below is a starting point; the levels are designed in a mock-up of their own, [`docs/mockups/levels.html`](docs/mockups/levels.html), which is their reference until they are written in their files. About 25 levels in 9 chapters for the first version: a range rather than a fixed number, which follows the ideas found while designing the levels. The logical operators have a chapter of their own, Combine, between Decide and Loop until (decided on 2026-11-28, Loop until holding too much with them).
+- The levels are grouped in chapters, each introducing one idea. The plan below is a starting point; the levels are designed in a mock-up of their own, [`docs/mockups/levels.html`](docs/mockups/levels.html), which is their reference until they are written in their files. About 50 levels in 11 chapters for the first version: a range rather than a fixed number, which follows the ideas found while designing the levels (54 on the mock-up on 2026-11-29). The logical operators have a chapter of their own, Combine, between Decide and Loop until (decided on 2026-11-28, Loop until holding too much with them); the operations too, Calculate, between Remember and Functions, and the levels that mix every idea close the game, Challenges (both decided on 2026-11-28, their titles still to find).
 
   | Chapter | Idea | Levels (about) |
   |---|---|---|
   | First steps | `forward()`, `turn_left()`, `turn_right()`, the order of the instructions | 3 |
-  | Repeat | `repeat` and its block, the indentation | 3 |
-  | Paint | the brush and the eraser as modes (`start_painting()`, `stop_painting()`, `start_erasing()`, `stop_erasing()`), the colors | 2 |
+  | Repeat | `repeat` and its block, the indentation | 4 |
+  | Paint | the brush and the eraser as modes (`start_painting()`, `stop_painting()`, `start_erasing()`, `stop_erasing()`), the colors | 3 |
   | Decide | `if`, `else if`, `else`, the sensors | 3 |
-  | Combine | `not`, `and`, `or`, the conditions combined | 2 |
-  | Loop until | `while`, `break` | 2 |
-  | Carry | `pick_up()`, `drop()`, `is_carrying()` | 2 |
-  | Remember | `let`, changing a variable, `print` | 2 |
-  | Functions | `function`, parameters, `return` | 3 |
+  | Combine | `not`, `and`, `or`, the conditions combined | 3 |
+  | Loop until | `while`, `break` | 6 |
+  | Carry | `pick_up()`, `drop()`, `item_here()`, `is_carrying()` | 6 |
+  | Remember | `let`, changing a variable, `print`, the first comparison | 3 |
+  | Calculate | `/`, `*`, `%`, `==`, the multiples | 8 |
+  | Functions | `function`, parameters, `return` | 9 |
+  | Challenges | every idea mixed, in rules for any map | 6 |
 
 - A level has a title, a goal written in a few sentences, its map, the code it starts with, and an optional hint, hidden until the learner asks for it. The code it starts with is a comment that says the task, and the learner writes the program: only a level whose task is the code itself starts with code, such as lines to put in order (decided on 2026-11-28, on the mock-up of the levels). Such a level may lock some of its lines, which the learner can neither erase nor change, a padlock in the margin beside each: the calls of a function to write above them, so that a level about functions cannot pass without one, since the goals read only the map (decided on 2026-11-29). The padlock is drawn first in the mock-up of the interface. Each level links to the sections of the manual it needs.
 - **Variants**: a level may have up to three maps, the same task on different ground (a wall further away, another number of items), so that a program written for one map only doesn't pass. The learner switches between them with the tabs on top of the block of the map, hidden when the level has one map; the tab of the shown map opens on the block. **Run** runs the shown variant. A tab takes a pale teal background once its variant has passed, a full teal when it is also the shown map; the level is done once every variant has passed with the same code. Changing the code takes these backgrounds away: a tab stays teal while the code is the very text that passed its map, so that **Undo** back to that text brings the teal back and a reload keeps it; a comment or a space is a change, a breakpoint isn't (decided on 2026-11-25). Choosing another tab stops the program as **Reset** does and shows that map at its start, the console kept: **Reset** loses nothing, and one run at a time keeps clear what **Run** plays (decided on 2026-11-25). The address holds the map shown after the first (`/levels/18?map=2`), changed without a new entry in the history of the browser, so that the back button of the browser leaves the level rather than going through its maps; an address with a map that the level doesn't have opens its first map, and loses that map (decided on 2026-11-25).

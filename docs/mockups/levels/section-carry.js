@@ -79,7 +79,7 @@ LEVELS.push({
   chapter: "carry",
   name: "bring-it-back",
   title: "Bring it back",
-  goal: "The item went too far, never at the same place: fetch it and bring it back to the slot by the wall behind the robot.",
+  goal: "The item lies further down the hall, never at the same place: fetch it and bring it back to the slot by the wall behind the robot.",
   hint: "Two turns make a half-turn.",
   brings: { words: [], commands: [], elements: [] },
   starting_code: `
@@ -161,14 +161,14 @@ LEVELS.push({
   chapter: "carry",
   name: "ready-or-not",
   title: "Ready or not",
-  goal: "On some maps the robot already carries an item, on others it must fetch one in the hall: drop an item in the slot by the wall, on every map. <code>is_carrying()</code> is true when the robot carries an item.",
+  goal: "On one map the robot already carries an item, on the others it must fetch one in the hall: drop an item in the slot by the wall, on every map. The robot carries one item at a time: carrying one, it walks past the others. <code>is_carrying()</code> is true when the robot carries an item.",
   hint: "Fetch an item only when the robot carries none, then go on as in One delivery.",
   brings: { words: ["is_carrying()"], commands: [], elements: [] },
   starting_code: `
 # Drop an item in the slot by the wall, on every map
 `,
   maps: [
-    { carrying: true, slot: 15 },
+    { carrying: true, item: 6, slot: 15 },
     { item: 6, wall: 12, slot: 11 },
     { item: 10, wall: 14, slot: 13 },
   ].map(({ carrying = false, item, wall, slot }) => ({
@@ -186,14 +186,14 @@ while front_is_clear():
     forward()
 drop()
 `,
-  notes: "The program of One delivery, its first half put under an <code>if</code>: the robot reads what it carries as it reads the map. Without the sensor, the map where it already carries an item fails, the robot walking to the wall in search of an item it holds, or picking up while it carries, an error. The smallest step to the new word, a mix of Decide and of the deliveries.",
+  notes: "The program of One delivery, its first half put under an <code>if</code>: the robot reads what it carries as it reads the map. Without the sensor, the map where it already carries an item fails: another item lies in its hall, and a program that picks up every item it meets picks up while the robot carries, an error (that item added after the review of 2026-11-29, which found such a program passing). The smallest step to the new word, a mix of Decide and of the deliveries.",
 });
 
 LEVELS.push({
   chapter: "carry",
   name: "the-conveyor-belt",
   title: "The conveyor belt",
-  goal: "Move every item one cell to the right, into the slot beside it, the items never the same, then stop on the square at the end of the hall. <code>is_carrying()</code> is true when the robot carries an item.",
+  goal: "Move every item one cell to the right, into the slot beside it, then stop on the square at the end of the hall. The items lie at different places on each map.",
   hint: "One loop along the hall: drop when the robot carries an item, pick up when it stands on one, then a step forward.",
   brings: { words: [], commands: [], elements: [] },
   starting_code: `
@@ -213,5 +213,5 @@ while front_is_clear():
         pick_up()
     forward()
 `,
-  notes: "The last level of Carry: one loop that does two things, picking up and dropping, and what the robot carries says which: its first memory, before the variables of Remember. Its trap, met on the way: picking up, stepping and dropping in one round leaves the item under the robot, which picks it up again at the next round and carries it to the wall. The items never side by side, with a free cell between them, so that a drop always finds an empty cell. The square at the end of the hall (asked by the owner on 2026-11-28) shows where the belt ends: the robot runs it whole, and a program that stops after the last item does not pass.",
+  notes: "The last level of Carry: one loop that does two things, picking up and dropping, and what the robot carries can say which: its first memory, before the variables of Remember. Its trap, met on the way: picking up, stepping and dropping in one round leaves the item under the robot, which picks it up again at the next round and carries it to the wall. A second step after the drop avoids it, and passes without <code>is_carrying()</code>: the robot's memory is one way here, not the only one (seen in the review of 2026-11-29). The items never side by side, with a free cell between them, so that a drop always finds an empty cell. The square at the end of the hall (asked by the owner on 2026-11-28) shows where the belt ends: the robot runs it whole, and a program that stops after the last item does not pass.",
 });

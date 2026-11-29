@@ -109,7 +109,7 @@ LEVELS.push({
   name: "paint-the-border",
   title: "Paint the border",
   goal: "Paint the border of the room blue, all around, and nothing else: the room is never the same size. A <code>while</code> can go in the block of a <code>repeat</code>, as a <code>repeat</code> went in another.",
-  hint: "One side: walk to the wall with the brush down, then turn right. Four sides.",
+  hint: "A yellow square of Paint, whose sides end at a wall rather than after a count.",
   brings: { words: [], commands: [], elements: [] },
   starting_code: `
 # Paint the border of the room, on every map
@@ -142,7 +142,7 @@ LEVELS.push({
   chapter: "loop-until",
   name: "as-many-waves",
   title: "As many waves",
-  goal: "Ride the waves, never as many, then go along the hall to the square. A wave starts where the way goes up on the robot's left.",
+  goal: "Ride the waves, then go along the hall to the square: a different number of waves on each map. A wave starts where the way goes up on the robot's left.",
   hint: "The block of Small waves, in a <code>while</code>: one round for each wave, as long as the robot can climb. Then a second <code>while</code> for the hall.",
   brings: { words: [], commands: [], elements: [] },
   starting_code: `
@@ -239,9 +239,9 @@ LEVELS.push({
   chapter: "loop-until",
   name: "the-whole-red-path",
   title: "The whole red path",
-  goal: "Erase the red path again, never the same length. <code>while true</code> runs its block until a <code>break</code> leaves it: the loop ends where the path ends, when no red is left in front of the robot, on its left nor on its right.",
+  goal: "Erase the red path again, never the same length. <code>while true</code> runs its block until a <code>break</code> leaves it: the loop ends where the path ends, when no red is left in front of the robot, on its left or on its right. <code>right_is(red)</code> is true when the cell on its right is red.",
   hint: "The rounds of Erase the red path, with a fourth case: no red around, the loop is done.",
-  brings: { words: ["true"], commands: [], elements: [] },
+  brings: { words: ["true", "right_is()"], commands: [], elements: [] },
   starting_code: `
 # Erase the red path to its end, on every map
 `,
@@ -278,7 +278,7 @@ LEVELS.push({
   chapter: "loop-until",
   name: "any-staircase",
   title: "Any staircase",
-  goal: "Climb the staircase, never as many steps, then go along the landing to the square. <code>while true</code> runs its block until a <code>break</code> leaves it, wherever the <code>break</code> stands in the block.",
+  goal: "Climb the staircase, then go along the landing to the square: a different number of steps on each map. <code>while true</code> runs its block until a <code>break</code> leaves it, wherever the <code>break</code> stands in the block.",
   hint: "Each round: a step forward, then the climb. When there is nothing to climb on the left after the step forward, the staircase is done.",
   brings: { words: [], commands: [], elements: [] },
   starting_code: `

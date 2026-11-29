@@ -47,9 +47,9 @@ LEVELS.push({
   chapter: "combine",
   name: "mark-the-doors",
   title: "Mark the doors",
-  goal: "Paint every door blue, and nothing else: a door has a wall on the robot's left <b>and</b> a wall on its right. <code>not</code> turns a condition around: <code>not left_is_clear()</code> is true when the cell on the left is a wall. <code>and</code> joins two conditions, and is true when both are.",
-  hint: "A wall on one side only is not a door. To paint one cell, put the brush down and lift it at once: the brush paints its cell as soon as it is down.",
-  brings: { words: ["not", "and"], commands: [], elements: [] },
+  goal: "Paint every door blue, and nothing else: a door has a wall on the robot's left <b>and</b> a wall on its right. <code>left_is_clear()</code> and <code>right_is_clear()</code> read the cells on either side, as <code>front_is_clear()</code> reads the one in front. <code>not</code> turns a condition around: <code>not left_is_clear()</code> is true when the cell on the left is a wall. <code>and</code> joins two conditions, and is true when both are. To paint one cell, put the brush down and lift it at once: it paints its cell as soon as it is down.",
+  hint: "A wall on one side only is not a door.",
+  brings: { words: ["left_is_clear()", "right_is_clear()", "not", "and"], commands: [], elements: [] },
   starting_code: `
 # Paint every door blue, on every map
 `,
@@ -59,7 +59,7 @@ LEVELS.push({
     goals: { paints: dotsOnRow("blue", doors), nothing_else_painted: true },
   })),
   solution: stampLoop("not left_is_clear() and not right_is_clear()", "blue"),
-  notes: "The first condition made of two sensors: a door is a wall on the left and a wall on the right, which neither sensor says alone. The walls that come from one side only stop half way: a program that reads one sensor paints the cell beside them, and so does one that joins the two with <code>or</code>, the next level; the map flags each cell painted in excess. <code>not</code> comes with <code>and</code>, since the sensors say <i>clear</i> and a door asks for a wall. The brush put down and lifted at once paints one cell, the modes of Paint used another way; in blue, which the levels before used once, the red three times (asked by the owner on 2026-11-28). Eleven rounds on every map, a move then a look each, as the counts of Decide.",
+  notes: "The first condition made of two sensors: a door is a wall on the left and a wall on the right, which neither sensor says alone; the sensors of the sides come with it, <code>front_is_clear()</code> turned to the left and to the right. The walls that come from one side only stop half way: a program that reads one sensor paints the cell beside them, and so does one that joins the two with <code>or</code>, the next level; the map flags each cell painted in excess. <code>not</code> comes with <code>and</code>, since the sensors say <i>clear</i> and a door asks for a wall. The brush put down and lifted at once paints one cell, the modes of Paint used another way; in blue, which the levels before used once, the red three times (asked by the owner on 2026-11-28). Eleven rounds on every map, a move then a look each, as the counts of Decide.",
 });
 
 // Two levels of or (chosen by the owner on 2026-11-28, out of three ideas): the turnings first, the

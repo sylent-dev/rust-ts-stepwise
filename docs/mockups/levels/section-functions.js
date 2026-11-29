@@ -72,7 +72,7 @@ LEVELS.push({
   name: "the-four-corners",
   title: "The four corners",
   goal: "The program is written, its lines locked: it walks around the room and calls <code>corner()</code> in each corner. Write the function above it, so that each call paints a small blue square of side two in its corner. The room is never the same size.",
-  hint: "From the corner, facing the wall: four times, a turn to the right and a step. Lift the brush at the end of the function.",
+  hint: "The function must end where it started, facing the same way, so that the walk goes on.",
   brings: { words: [], commands: [], elements: [] },
   locked: [2, 3, 4, 5, 6],
   starting_code: `
@@ -162,9 +162,9 @@ LEVELS.push({
   chapter: "functions",
   name: "your-own-walk",
   title: "Your own walk",
-  goal: "The program is written, its lines locked: it calls <code>walk(3)</code>, <code>walk(4)</code>… Write the function above it, so that <code>walk(steps)</code> moves the robot that many cells. <code>function walk(steps):</code> gives the function a parameter, <code>steps</code>, a variable that takes the value of each call.",
+  goal: "The program is written, its lines locked: it calls <code>walk(3)</code>, then <code>walk(4)</code>, <code>walk(5)</code> and <code>walk(2)</code>. Write the function above it, so that <code>walk(steps)</code> moves the robot that many cells. <code>function walk(steps):</code> gives the function a parameter, <code>steps</code>, a variable that takes the value of each call.",
   hint: "A <code>repeat</code> of <code>steps</code> rounds, in the block of the function.",
-  brings: { words: [], commands: [], elements: [] },
+  brings: { words: ["parameters"], commands: [], elements: [] },
   locked: [2, 3, 4, 5, 6, 7, 8],
   starting_code: `
 # Write the function walk(steps) above these lines
@@ -178,13 +178,14 @@ walk(2)
 `,
   maps: [{
     terrain: `
-        ###......
-        ###.####.
-        ###.####.
-        ###.#####
-        ....#####`,
-    robot: { at: [0, 4], facing: "east" },
-    goals: { robot_at: [8, 2] },
+        ###.######
+        ###.......
+        ###.####.#
+        ###.####.#
+        ###.####.#
+        .....#####`,
+    robot: { at: [0, 5], facing: "east" },
+    goals: { robot_at: [8, 3] },
   }],
   solution: `
 function walk(steps):
@@ -199,15 +200,15 @@ walk(5)
 turn_right()
 walk(2)
 `,
-  notes: "The idea of the backlog (2026-11-22): the learner writes the <code>forward()</code> with a number that the owner asked for and that the language kept without one, and makes the language richer themselves. The simplest parameter, the count of a <code>repeat</code>, on the corridors of Around the corner.",
+  notes: "The idea of the backlog (2026-11-22): the learner writes the <code>forward()</code> with a number that the owner asked for and that the language kept without one, and makes the language richer themselves. The simplest parameter, the count of a <code>repeat</code>, on the corridors of Around the corner. A cell left free after each walk, as after the square of level 1, so that a walk to the wall goes too far and the parameter counts (seen in the review of 2026-11-29).",
 });
 
 LEVELS.push({
   chapter: "functions",
   name: "squares-of-every-size",
   title: "Squares of every size",
-  goal: "The program is written, its lines locked: it calls <code>square(2)</code>, <code>square(3)</code> and <code>square(4)</code>. Write the function above it, so that each call paints a yellow square of that side. <code>function square(side):</code> gives the function a parameter, <code>side</code>; <code>-</code> subtracts: a side of 4 cells is 3 steps.",
-  hint: "The square of Two yellow squares, its count of steps on a side computed from <code>side</code>.",
+  goal: "The program is written, its lines locked: it calls <code>square(2)</code>, <code>square(3)</code> and <code>square(4)</code>. Write the function above it, so that each call paints a yellow square of that side. <code>function square(side):</code> gives the function a parameter, <code>side</code>, and <code>-</code> subtracts.",
+  hint: "The square of Two yellow squares. A side of 4 cells is 3 steps.",
   brings: { words: ["-"], commands: [], elements: [] },
   locked: [2, 3, 4, 5, 6, 7, 8],
   starting_code: `
@@ -221,7 +222,7 @@ repeat 4:
 square(4)
 `,
   maps: [{
-    terrain: [...Array(4)].map(() => "...........").join("\n"),
+    terrain: [...Array(5)].map(() => "............").join("\n"),
     robot: { at: [0, 0], facing: "east" },
     goals: { paints: [[[0, 0], 2], [[3, 0], 3], [[7, 0], 4]].map(([corner, side]) => ({ color: "yellow", path: ringStroke(corner, side) })), nothing_else_painted: true },
   }],
@@ -242,7 +243,7 @@ repeat 4:
     forward()
 square(4)
 `,
-  notes: "Two yellow squares with a parameter: the square of level 40, now of any size, a mix of Calculate (<code>-</code>, which no level had brought) and of the function. The count of steps is one less than the side, the trap: <code>repeat side</code> paints squares one cell too large, flagged on the map.",
+  notes: "Two yellow squares with a parameter: the square of level 40, now of any size, a mix of Calculate (<code>-</code>, which no level had brought) and of the function. The count of steps is one less than the side, the trap: <code>repeat side</code> paints squares one cell too large, flagged on the map, which has room for them (since the review of 2026-11-29).",
 });
 
 LEVELS.push({
@@ -296,7 +297,7 @@ LEVELS.push({
   goal: "The program is written, its lines locked: it paints every door blue to the end of the hall, and asks <code>is_door()</code> at each cell. Write the sensor above it: <code>return</code> leaves the function with a value, here <code>true</code> when the robot stands in a door, a wall on its left and a wall on its right.",
   hint: "The condition of Mark the doors, after <code>return</code>.",
   brings: { words: ["return"], commands: [], elements: [] },
-  locked: [2, 3, 4, 5, 6, 7],
+  locked: [2, 3, 4, 5, 6],
   starting_code: `
 # Write the function is_door() above these lines
 while front_is_clear():
@@ -386,7 +387,7 @@ repeat steps:
     forward()
 `,
   maps: [3, 7, 5].map(far => ({
-    terrain: [...Array(9)].map(() => [...Array(10)].map((_, x) => x <= far ? "." : "#").join("")).join("\n"),
+    terrain: lCorridor(far, 9),
     robot: { at: [0, 8], facing: "east" },
     goals: { robot_at: [far, 8 - far] },
   })),
@@ -403,5 +404,5 @@ turn_left()
 repeat steps:
     forward()
 `,
-  notes: "As high as far, its walk in a function that moves the robot and brings back a number: a function that does and answers. Its variable is its own, which the rule of the language says: a function sees only its parameters and its variables, and gives back what the program needs with <code>return</code>. Its title from the owner (2026-11-29); the function keeps the name <code>walk_to_wall()</code>, since it moves the robot and a name says what a function does.",
+  notes: "As high as far, on its L corridor, its walk in a function that moves the robot and brings back a number: a function that does and answers. Its variable is its own, which the rule of the language says: a function sees only its parameters and its variables, and gives back what the program needs with <code>return</code>. Its title from the owner (2026-11-29); the function keeps the name <code>walk_to_wall()</code>, since it moves the robot and a name says what a function does.",
 });

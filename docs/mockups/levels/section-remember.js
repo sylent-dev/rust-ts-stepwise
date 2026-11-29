@@ -3,18 +3,26 @@
 // it to the learner. Two first variables, each a count that a later loop uses: a count climbed,
 // a length copied (the spiral that grows went to Challenges, decided on 2026-11-28).
 
+// The L corridor of As high as far: the bottom row up to the wall after the cell `far`, then a
+// shaft up the column `far` to the top of the map. The shaft goes on above the square, so that a
+// walk to the wall overshoots it, and is one cell wide, so that a staircase bumps at once (the open
+// room before it let a staircase pass without a variable, seen in the review of 2026-11-29).
+const lCorridor = (far, height, width = 10) => [...Array(height)]
+  .map((_, y) => [...Array(width)].map((_, x) => (y === height - 1 ? x <= far : x === far) ? "." : "#").join(""))
+  .join("\n");
+
 LEVELS.push({
   chapter: "remember",
   name: "as-high-as-far",
   title: "As high as far",
-  goal: "Walk to the wall, then climb as many cells as you walked, to the square: the wall is never as far. <code>let steps = 0</code> makes a variable, a name that holds a value; <code>steps = steps + 1</code> changes it. <code>print(steps)</code> writes its value in the console.",
+  goal: "Walk to the wall, then climb as many cells as the robot walked, to the square. The wall is at a different distance on each map. <code>let steps = 0</code> declares a variable, a name that holds a value; <code>steps = steps + 1</code> changes it, <code>+</code> adding 1 to its value. <code>print(steps)</code> writes its value to the console.",
   hint: "Count each step of the walk in the variable, then climb with a <code>repeat</code> of that count.",
-  brings: { words: ["let", "print()"], commands: [], elements: [] },
+  brings: { words: ["let", "=", "+", "print()"], commands: [], elements: [] },
   starting_code: `
 # Climb as high as the wall is far, on every map
 `,
   maps: [3, 7, 5].map(far => ({
-    terrain: [...Array(9)].map(() => [...Array(10)].map((_, x) => x <= far ? "." : "#").join("")).join("\n"),
+    terrain: lCorridor(far, 9),
     robot: { at: [0, 8], facing: "east" },
     goals: { robot_at: [far, 8 - far] },
   })),
@@ -28,14 +36,14 @@ turn_left()
 repeat steps:
     forward()
 `,
-  notes: "The first variable, a count that a later loop uses: the walk to the wall of Loop until counts its steps, and the climb repeats as many, a <code>repeat</code> with a name rather than a number. The wall beside the climb goes on above the square, so a <code>while</code> overshoots it: only the count stops the robot there. <code>print</code> shows the count in the console, which no goal reads: a tool to look, as the panel of the variables, not a task. The smallest step to the new words, in eight lines.",
+  notes: "The first variable, a count that a later loop uses: the walk to the wall of Loop until counts its steps, and the climb repeats as many, a <code>repeat</code> with a name rather than a number. The corridor goes on above the square, so a <code>while</code> overshoots it, and climbs in a shaft one cell wide, so a staircase bumps at its first step: only the count stops the robot on the square (an L corridor since the review of 2026-11-29, the open room before it letting a staircase pass without a variable). <code>print</code> shows the count in the console, which no goal reads: a tool to look, as the panel of the variables, not a task. The smallest step to the new words, in eight lines.",
 });
 
 LEVELS.push({
   chapter: "remember",
   name: "copy-the-length",
   title: "Copy the length",
-  goal: "Measure the upper hall, never as long, then paint a blue line as long on the lower row, from the passage on.",
+  goal: "Measure the upper hall, then paint a blue line of the same length on the lower row, starting under the passage. The hall has a different length on each map.",
   hint: "Count the steps to the wall, go down the passage, then paint with a <code>repeat</code> of that count.",
   brings: { words: [], commands: [], elements: [] },
   starting_code: `
