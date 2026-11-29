@@ -2,10 +2,10 @@
 // ideas found for break (asked by the owner on 2026-11-28, "en faisant monter la température"),
 // kept for the end of the game, after Functions: there they block no level, and a difficulty that
 // Keep going would have made a gap too large becomes the finale (decided on 2026-11-28). From the
-// closest to what the learner knows to the boldest: the signs, the longer side (drawn for Calculate),
-// the tight spiral (Bigger and bigger, tighter), the dots around a room and the dashes
-// (moved from Calculate), the longest stripe (drawn for Calculate), the snail, the maze. To sort again once
-// every chapter is drawn (the owner, 2026-11-28).
+// closest to what the learner knows to the boldest: the signs, the longer side (drawn for
+// Do the math), the tight spiral (Bigger and bigger, tighter), the dots around a room and the
+// dashes (moved from Do the math), the longest stripe (drawn for Do the math), the snail, the
+// maze. To sort again once every chapter is drawn (the owner, 2026-11-28).
 
 // The cells that the snail paints, from the top left corner of its room, found by running its rule:
 // walk to the wall or to the paint, turn right, and stop when a turn faces a wall or the paint.
@@ -144,7 +144,7 @@ while true:
   notes: "The floor is a program and the robot its interpreter: each color an instruction, red the end of the program, which <code>break</code> says as the first case of the round. The robot reads the sign in front and never steps on it, so the square where it stops leaves the red sign in view. A program of the learner that runs a program of paint, the idea of the whole game seen from inside. The route stays hidden until the run, and crosses itself on map 3. Bold: the learner reads the map as code, which a teacher can take further (draw your own signs).",
 });
 
-// The two levels drawn for the comparison of Calculate that it didn't keep, moved here by the owner
+// The two levels drawn for the comparison of Do the math that it didn't keep, moved here by the owner
 // on 2026-11-29: their thinking is a challenge's, however short their goal.
 
 LEVELS.push({
@@ -196,7 +196,7 @@ else if left == right:
     start_painting(red)
     stop_painting()
 `,
-  notes: "Two measures of Keep going with the way back of Copy and paste between them, then the comparison of two lengths that the robot walks. Drawn for the comparison of Calculate, where <code>&gt;=</code> passed, sixteen lines walked back for half of them, and a robot that tries one step on each side, then two, found the shorter side without a comparison; moved here by the owner on 2026-11-29. With the functions of Functions, the measure that returns its count and the walk of a number of steps, the program itself is ten lines under them. Map 3 has two sides alike, three cases as in The majority: <code>&gt;=</code> fails there, and the robot, back on its start, paints it, since a goal of standing there alone would be met before the run. No cell painted on the two other maps, so that painting the start at once fails them. The robot that tries both sides step by step is now a clever program, welcome in a challenge.",
+  notes: "Two measures of Keep going with the way back of Copy and paste between them, then the comparison of two lengths that the robot walks. Drawn for the comparison of Do the math, where <code>&gt;=</code> passed, sixteen lines walked back for half of them, and a robot that tries one step on each side, then two, found the shorter side without a comparison; moved here by the owner on 2026-11-29. With the functions of Functions, the measure that returns its count and the walk of a number of steps, the program itself is ten lines under them. Map 3 has two sides alike, three cases as in The vote: <code>&gt;=</code> fails there, and the robot, back on its start, paints it, since a goal of standing there alone would be met before the run. No cell painted on the two other maps, so that painting the start at once fails them. The robot that tries both sides step by step is now a clever program, welcome in a challenge.",
 });
 
 // Bigger and bigger went back to the end of its chapter, and a tighter spiral takes its place here
@@ -228,7 +228,7 @@ while front_is_clear():
 });
 
 
-// Two more uses of the remainder, drawn for Calculate and moved here by the owner on 2026-11-28, so
+// Two more uses of the remainder, drawn for Do the math and moved here by the owner on 2026-11-28, so
 // that the chapter keeps its length: every third cell around a room, and the dashes.
 
 LEVELS.push({
@@ -257,7 +257,7 @@ repeat 4:
             stop_painting()
     turn_right()
 `,
-  notes: "Every third cell with the turns of Blue frame (the owner's idea of a turn, 2026-11-28): the count goes on across the corners, so a count started again at each side breaks the rhythm. The rooms of Blue frame.",
+  notes: "Blue dots with the turns of Blue frame (the owner's idea of a turn, 2026-11-28): the count goes on across the corners, so a count started again at each side breaks the rhythm. The rooms of Blue frame.",
 });
 
 LEVELS.push({
@@ -325,7 +325,7 @@ while front_is_clear():
         stripe = 0
 print(longest)
 `,
-  notes: "The record, the classic of the programming lessons after the count: the longest so far, replaced by a greater one, here in paint, and printed, the goal of the console met since Tell me how far. Drawn for the comparison of Calculate, where a count back to 0 and a record were two ideas at once and the console a goal before Functions; moved here by the owner on 2026-11-29. The longest stripe stands in the middle on map 1; map 2 has two of the same length, the first and the last; on map 3 it touches the wall, the classic bug of a record kept only when a stripe ends, which forgets the last one: a program that updates it off the red prints 3 there. Neither the first stripe, nor the last, nor all the red cells give the answer on every map.",
+  notes: "The record, the classic of the programming lessons after the count: the longest so far, replaced by a greater one, here in paint, and printed, the goal of the console met since Tell me how far. Drawn for the comparison of Do the math, where a count back to 0 and a record were two ideas at once and the console a goal before Functions; moved here by the owner on 2026-11-29. The longest stripe stands in the middle on map 1; map 2 has two of the same length, the first and the last; on map 3 it touches the wall, the classic bug of a record kept only when a stripe ends, which forgets the last one: a program that updates it off the red prints 3 there. Neither the first stripe, nor the last, nor all the red cells give the answer on every map.",
 });
 
 LEVELS.push({

@@ -300,7 +300,7 @@ repeat 4:
     forward()
 square(4)
 `,
-  notes: "Two yellow squares with a parameter: its square, now of any size, a mix of Calculate (<code>-</code>, which no level had brought) and of the function. The count of steps is one less than the side, the trap: <code>repeat side</code> paints squares one cell too large, flagged on the map, which has room for them (since the review of 2026-11-29).",
+  notes: "Two yellow squares with a parameter: its square, now of any size, a mix of Do the math (<code>-</code>, which no level had brought) and of the function. The count of steps is one less than the side, the trap: <code>repeat side</code> paints squares one cell too large, flagged on the map, which has room for them (since the review of 2026-11-29).",
 });
 
 LEVELS.push({
@@ -385,7 +385,7 @@ LEVELS.push({
   chapter: "functions",
   name: "is-it-even",
   title: "Is it even?",
-  goal: "The program is written, its lines locked: it paints the stripes of Stripes and asks <code>is_even(step)</code> at each cell. Write the function above it: <code>return</code> leaves the function with a value, here <code>true</code> when its number is even.",
+  goal: "The program is written, its lines locked: it paints the stripes of Garland and asks <code>is_even(step)</code> at each cell. Write the function above it: <code>return</code> leaves the function with a value, here <code>true</code> when its number is even.",
   hint: "A number is even when its remainder by 2 is 0: return that comparison.",
   brings: { words: [], commands: [], elements: [] },
   locked: [2, 3, 4, 5, 6, 7, 8, 9, 10],
@@ -416,7 +416,7 @@ while front_is_clear():
         start_painting(yellow)
     stop_painting()
 `,
-  notes: "Stripes of Calculate, its test named: a function of a number, with a parameter and a <code>return</code>, which moves nothing. The comparison itself is the value returned, rather than an <code>if</code> that returns <code>true</code> or <code>false</code>, a habit worth taking early.",
+  notes: "Garland again, its test named: a function of a number, with a parameter and a <code>return</code>, which moves nothing. The comparison itself is the value returned, rather than an <code>if</code> that returns <code>true</code> or <code>false</code>, a habit worth taking early.",
 });
 
 LEVELS.push({
@@ -505,7 +505,7 @@ LEVELS.push({
   name: "the-center-measured",
   title: "The center, measured",
   goal: `Find the square in the center of the room, never the same size, then print its coordinates with <code>print(x, y)</code>: <code>x</code> counts the steps from the left edge, <code>y</code> from the top, so that the corner where the robot starts is <code>0 0</code>. No program is given this time: write the measure of a side once, as a function of your own that returns its count, and choose its name. ${NAME_RULE}`,
-  hint: "The two measures of The center of the room are the same lines: a function, and <code>return</code> the count. The robot measures from the corner <code>0 0</code>: its counts are coordinates already.",
+  hint: "The two measures of Right in the middle are the same lines: a function, and <code>return</code> the count. The robot measures from the corner <code>0 0</code>: its counts are coordinates already.",
   brings: { words: [], commands: [], elements: [] },
   starting_code: `
 # Find the center of the room and print its coordinates, on every map
@@ -536,5 +536,5 @@ turn_right()
 walk(depth / 2)
 print(width / 2, depth / 2)
 `,
-  notes: `The center of the room of Calculate, its two measures written once, in a function that returns its count, and the walk of Your own walk with a parameter: the whole chapter in one program, the last of Functions, and of the free game if Challenges goes to the paid version. Its coordinates printed, the idea of the owner (2026-11-29): the goal of the console of Tell me how far, two values now, so that the program of The center of the room no longer passes, and each count serves twice, to walk and to print. The coordinates are new here: the room fills the map and the robot starts on its top left cell, <code>0 0</code>, so that a count of steps is a coordinate, which the lines every five cells help to check on the map. The goal reads the last line printed, so that the learner may print on the way, and a program that prints every pair still ends on the wrong one: a goal for the core to add in step 24 (<code>last_printed</code>). Rooms of an odd number of cells each way, so that the center is a cell, and two maps that tell <code>x</code> from <code>y</code>. A line typed by hand, <code>print(4, 2)</code>, passes one map at most (the guard asked by the owner, 2026-11-29): the same code passes three maps of three centers, the robot stands on the center, and no command gives its place; a program that tells the maps apart by their width must measure them, which is the algorithm already.`,
+  notes: `Right in the middle again, its two measures written once, in a function that returns its count, and the walk of Your own walk with a parameter: the whole chapter in one program, the last of Functions, and of the free game if Challenges goes to the paid version. Its coordinates printed, the idea of the owner (2026-11-29): the goal of the console of Tell me how far, two values now, so that the program of Right in the middle no longer passes, and each count serves twice, to walk and to print. The coordinates are new here: the room fills the map and the robot starts on its top left cell, <code>0 0</code>, so that a count of steps is a coordinate, which the lines every five cells help to check on the map. The goal reads the last line printed, so that the learner may print on the way, and a program that prints every pair still ends on the wrong one: a goal for the core to add in step 24 (<code>last_printed</code>). Rooms of an odd number of cells each way, so that the center is a cell, and two maps that tell <code>x</code> from <code>y</code>. A line typed by hand, <code>print(4, 2)</code>, passes one map at most (the guard asked by the owner, 2026-11-29): the same code passes three maps of three centers, the robot stands on the center, and no command gives its place; a program that tells the maps apart by their width must measure them, which is the algorithm already.`,
 });

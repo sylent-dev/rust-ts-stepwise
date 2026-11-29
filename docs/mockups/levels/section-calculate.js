@@ -1,7 +1,7 @@
-// Chapter Calculate (a name to find): +, -, *, /, and the remainder % at its center, which finds
-// the multiples, an action every two or every three cells. Between Count and remember, since it computes
-// with variables, and Functions, whose parameters and return need something to compute (decided
-// by the owner on 2026-11-28).
+// Chapter Do the math (Calculate until the names round of 2026-11-29, which named its levels):
+// +, -, *, /, and the remainder % at its center, which finds the multiples, an action every two or
+// every three cells. Between Count and remember, since it computes with variables, and Functions,
+// whose parameters and return need something to compute (decided by the owner on 2026-11-28).
 
 // Three first operations, each kept as a level (chosen by the owner on 2026-11-28): the middle
 // of a hall, a climb twice as high, the center of a room.
@@ -69,8 +69,8 @@ repeat steps * 2:
 
 LEVELS.push({
   chapter: "calculate",
-  name: "the-center-of-the-room",
-  title: "The center of the room",
+  name: "right-in-the-middle",
+  title: "Right in the middle",
   goal: "Find the square in the center of the room, never the same size: measure its width and its depth from the corner, then come back half of each. <code>/</code> divides a whole number: <code>width / 2</code> is half of <code>width</code>.",
   hint: "Two counts, one per side, as in Corner to corner; then half of each, on the way back.",
   brings: { words: [], commands: [], elements: [] },
@@ -102,12 +102,12 @@ repeat depth / 2:
   notes: "Corner to corner, measured: two variables and two divisions, in a room whose both sides change. Rooms of an odd number of cells each way, so that the center is a cell. Fifteen lines, the last level of the division.",
 });
 
-// The area of the room, the owner's idea (2026-11-29): the two measures of The center of the room,
+// Square meters, the owner's idea (2026-11-29): the two measures of Right in the middle,
 // multiplied rather than halved, and printed.
 LEVELS.push({
   chapter: "calculate",
-  name: "the-area-of-the-room",
-  title: "The area of the room",
+  name: "square-meters",
+  title: "Square meters",
   goal: "Measure the room on the way to its far corner, then print its area, the number of its cells: a room of 3 rows of 4 cells holds 12. The room has a different size on each map.",
   hint: "The robot takes one step fewer than a side has cells: the cell it starts on counts too.",
   brings: { words: [], commands: [], elements: [] },
@@ -131,19 +131,19 @@ while front_is_clear():
     depth = depth + 1
 print(width * depth)
 `,
-  notes: "The owner's idea (2026-11-29), after Tell me how far: the two measures of The center of the room, multiplied rather than halved, and printed. Its trap is the classic one of the developers, the fencepost, off by one: the robot counts steps, the area counts cells, one more on each side. A program that prints <code>width * depth</code> fails every map, and the console shows the number it printed; a count started at 1, the robot's own cell counted, or a <code>+ 1</code> on each side passes. Copy and paste met the same border, the cell of the passage included, without a goal that stopped a learner who missed it. A number typed by hand passes one map at most. The room fills the map, its sides never the same on two maps.",
+  notes: "The owner's idea (2026-11-29), after Tell me how far: the two measures of Right in the middle, multiplied rather than halved, and printed. Its trap is the classic one of the developers, the fencepost, off by one: the robot counts steps, the area counts cells, one more on each side. A program that prints <code>width * depth</code> fails every map, and the console shows the number it printed; a count started at 1, the robot's own cell counted, or a <code>+ 1</code> on each side passes. Copy and paste met the same border, the cell of the passage included, without a goal that stopped a learner who missed it. A number typed by hand passes one map at most. The room fills the map, its sides never the same on two maps.",
 });
 
 // The stripes, drawn for the first comparison of Count and remember, moved here with the remainder (decided
 // by the owner on 2026-11-28): every other cell, % 2.
 
-// The hall of Stripes: three rows, the robot's in the middle, closed by a wall from `wall` on.
+// The hall of Garland: three rows, the robot's in the middle, closed by a wall from `wall` on.
 const stripesHall = wall => {
   const row = [...Array(16)].map((_, x) => wall !== undefined && x >= wall ? "#" : ".").join("");
   return [row, row, row].join("\n");
 };
 
-// The maps of Stripes: the stripes from the cell in front of the robot, its own cell bare, the
+// The maps of Garland: the stripes from the cell in front of the robot, its own cell bare, the
 // odd cells yellow and the even ones blue.
 const STRIPES_MAPS = [undefined, 9, 12].map(wall => ({
   terrain: stripesHall(wall),
@@ -153,8 +153,8 @@ const STRIPES_MAPS = [undefined, 9, 12].map(wall => ({
 
 LEVELS.push({
   chapter: "calculate",
-  name: "stripes",
-  title: "Stripes",
+  name: "garland",
+  title: "Garland",
   goal: "Paint the hall in stripes to the wall, from the cell in front of the robot: that cell yellow, the next blue, and so on. The hall has a different length on each map. <code>%</code> gives the remainder of a division, and <code>==</code> compares two values: <code>step % 2 == 0</code> is true when <code>step</code> is even.",
   hint: "Count the steps in a variable, as in Halfway: a step is even when its remainder by 2 is 0, odd otherwise.",
   brings: { words: ["%", "=="], commands: [], elements: [] },
@@ -173,7 +173,7 @@ while front_is_clear():
         start_painting(yellow)
     stop_painting()
 `,
-  notes: "The loop of Every third cell, which comes next, its test on 2: a step, a count, a test, a stamp, the brush put down and lifted at once as in Blue doors. <code>% 2</code> first, since its two remainders are two colors that an <code>if</code> and its <code>else</code> cover, and every learner knows even and odd from school; <code>% 3</code> has three remainders of which one counts (the owner, 2026-11-29, who kept this order). The robot's cell stays bare, the stripes starting in front of it. No <code>while true</code> and no <code>break</code>: the remainder is the one difficulty. Chosen by the owner on 2026-11-29 over the brush kept down, which paints each cell the wrong color before the right one, and over the level as drawn first, whose <code>while true</code>, <code>break</code> and color changed before each step made it the biggest step of the chapter (the review of 2026-11-29). Stripes unrolled by hand, yellow, a step, blue, a step, pass too: no map can stop them, and the goal names <code>%</code>.",
+  notes: "The loop of Blue dots, which comes next, its test on 2: a step, a count, a test, a stamp, the brush put down and lifted at once as in Blue doors. <code>% 2</code> first, since its two remainders are two colors that an <code>if</code> and its <code>else</code> cover, and every learner knows even and odd from school; <code>% 3</code> has three remainders of which one counts (the owner, 2026-11-29, who kept this order). The robot's cell stays bare, the stripes starting in front of it. No <code>while true</code> and no <code>break</code>: the remainder is the one difficulty. Chosen by the owner on 2026-11-29 over the brush kept down, which paints each cell the wrong color before the right one, and over the level as drawn first, whose <code>while true</code>, <code>break</code> and color changed before each step made it the biggest step of the chapter (the review of 2026-11-29). The stripes unrolled by hand, yellow, a step, blue, a step, pass too: no map can stop them, and the goal names <code>%</code>.",
 });
 
 // Four more levels of the remainder (chosen by the owner on 2026-11-28): an action every three
@@ -191,8 +191,8 @@ const dotsOf = colors => Object.entries(colors).flatMap(([color, cells]) => cell
 
 LEVELS.push({
   chapter: "calculate",
-  name: "every-third-cell",
-  title: "Every third cell",
+  name: "blue-dots",
+  title: "Blue dots",
   goal: "Walk to the wall and paint every third cell blue, the cell in front of the robot being the first. The hall has a different length on each map. A click in the margin, left of a line number, sets a breakpoint there, and <b>F9</b> on the line of the cursor: the program pauses each time it reaches that line.",
   hint: "Count the steps in a variable, and paint the cell when the count is a multiple of 3: its remainder by 3 is 0.",
   brings: { words: [], commands: [["Toggle breakpoint", "F9"]], elements: [] },
@@ -213,13 +213,13 @@ while front_is_clear():
         start_painting(blue)
         stop_painting()
 `,
-  notes: "The loop of Stripes, its test on 3 and one case only: an action every three cells, the multiples that the owner named (2026-11-28). The smallest step after Stripes, the same lines but one. It brings the breakpoints: one on the line that paints pauses the program at each dot, the tab Variables showing <code>step</code>, a multiple of 3 each time (the commands of the screen spread where each becomes useful, decided by the owner on 2026-11-29).",
+  notes: "The loop of Garland, its test on 3 and one case only: an action every three cells, the multiples that the owner named (2026-11-28). The smallest step after Garland, the same lines but one. It brings the breakpoints: one on the line that paints pauses the program at each dot, the tab Variables showing <code>step</code>, a multiple of 3 each time (the commands of the screen spread where each becomes useful, decided by the owner on 2026-11-29).",
 });
 
 LEVELS.push({
   chapter: "calculate",
-  name: "red-then-yellow",
-  title: "Red, then yellow",
+  name: "red-and-yellow-dots",
+  title: "Red and yellow dots",
   goal: "Walk to the wall and paint every third cell, the cell in front of the robot being the first: the first dot red, the next yellow, then red again, and so on. The hall has a different length on each map.",
   hint: "Two counts: the steps, whose remainder by 3 says where to paint, and the dots painted, whose remainder by 2 says the color.",
   brings: { words: [], commands: [], elements: [] },
@@ -248,7 +248,7 @@ while front_is_clear():
         stop_painting()
         dots = dots + 1
 `,
-  notes: "The owner's idea (2026-11-28): every third cell, the colors taking turns, a remainder in a remainder. Two counts, or one with the division of Halfway, <code>(step / 3) % 2</code>, which the learner may find. The red back after a long while. Every third cell and Stripes in one program.",
+  notes: "The owner's idea (2026-11-28): every third cell, the colors taking turns, a remainder in a remainder. Two counts, or one with the division of Halfway, <code>(step / 3) % 2</code>, which the learner may find. The red back after a long while. Blue dots and Garland in one program.",
 });
 
 LEVELS.push({
@@ -292,8 +292,8 @@ while front_is_clear():
 
 LEVELS.push({
   chapter: "calculate",
-  name: "the-majority",
-  title: "The majority",
+  name: "the-vote",
+  title: "The vote",
   goal: "Count the red cells and the blue cells of the hall, then go up the corridor at its end when there are more red cells, down when there are more blue ones, and stay between the two when there are as many of each: a different number of each on every map. <code>reds &gt; blues</code> is true when <code>reds</code> is greater than <code>blues</code>.",
   hint: "Two counts, one per color, then three cases: more red, more blue, as many of each.",
   brings: { words: [">"], commands: [], elements: [] },
@@ -326,7 +326,7 @@ else if blues > reds:
 while front_is_clear():
     forward()
 `,
-  notes: "The majority set aside for the first comparison of Count and remember, back in the hall of Odd or even, <code>here_is()</code> being known: one idea more, a second count and <code>&gt;</code> between the two, never a number written in the program. Map 3 has as many red cells as blue ones, and the robot stays at the end of the hall, between the two corridors (the idea of the owner, 2026-11-29): three cases, so that the tie is a case of its own rather than a trap, and <code>&gt;=</code> sends the robot up there, the difference between greater and greater or equal, the bug that a developer meets at every border. The tie needs no line: the robot doesn't turn, and the edge of the map in front of it ends the last loop at once; an <code>else</code> that turns fails there. The maps catch a test on one count alone for the way up (<code>reds &gt; 2</code> on map 3, <code>blues &lt; 3</code> on map 2), the parity of Odd or even (map 2) and the color of the first or of the last dot (map 3); between down and the middle, one count against a number still passes (<code>blues &lt; 3</code>), which three maps, one for each end, cannot stop. Chosen by the owner on 2026-11-29 over The longer side, where <code>&gt;=</code> passed and half of the sixteen lines walked back, and over The longest stripe, a count back to 0 and a record at once, the console a goal before Functions.",
+  notes: "The vote, set aside for the first comparison of Count and remember, back in the hall of Odd or even, <code>here_is()</code> being known: one idea more, a second count and <code>&gt;</code> between the two, never a number written in the program. Map 3 has as many red cells as blue ones, and the robot stays at the end of the hall, between the two corridors (the idea of the owner, 2026-11-29): three cases, so that the tie is a case of its own rather than a trap, and <code>&gt;=</code> sends the robot up there, the difference between greater and greater or equal, the bug that a developer meets at every border. The tie needs no line: the robot doesn't turn, and the edge of the map in front of it ends the last loop at once; an <code>else</code> that turns fails there. The maps catch a test on one count alone for the way up (<code>reds &gt; 2</code> on map 3, <code>blues &lt; 3</code> on map 2), the parity of Odd or even (map 2) and the color of the first or of the last dot (map 3); between down and the middle, one count against a number still passes (<code>blues &lt; 3</code>), which three maps, one for each end, cannot stop. Chosen by the owner on 2026-11-29 over The longer side, where <code>&gt;=</code> passed and half of the sixteen lines walked back, and over The longest stripe, a count back to 0 and a record at once, the console a goal before Functions.",
 });
 
 LEVELS.push({

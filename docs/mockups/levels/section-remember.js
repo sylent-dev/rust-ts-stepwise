@@ -139,7 +139,7 @@ drop()
 
 // The first comparison: no level had brought one, though the example of the language in specs.md
 // counts its sides with one (seen on 2026-11-28). Door number three, chosen by the owner the same day
-// over the majority of two colors; the stripes went to the chapter Calculate, with the remainder.
+// over the majority of two colors; the stripes went to the chapter Do the math, with the remainder.
 
 // The rooms of Blue doors again, longer: the doors, and the walls that come from one side only.
 function doorRooms(width, doors, fromTop, fromBottom) {
