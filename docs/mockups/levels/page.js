@@ -16,7 +16,7 @@ const CHAPTERS = [
   { name: "carry", title: "Carry", idea: "pick_up, drop, is_carrying", planned: 2 },
   { name: "remember", title: "Remember", idea: "let, variables, print, the comparisons", planned: 2 },
   // A chapter added at step 21d, its title to find with the names of the levels.
-  { name: "calculate", title: "Calculate", idea: "*, /, % and the multiples", planned: 4 },
+  { name: "calculate", title: "Calculate", idea: "*, /, %, the multiples, >", planned: 4 },
   { name: "functions", title: "Functions", idea: "function, parameters, return", planned: 3 },
   // A chapter added at step 21d, its title to find with the names of the levels.
   { name: "challenges", title: "Challenges", idea: "every idea mixed, rules for any map", planned: 3 },
@@ -32,9 +32,7 @@ const LEVELS = [];
 
 // One group of tabs per open decision; `fallback` is the choice shown by default. A decision made
 // leaves the page, and the note Why of its card says what was chosen and when.
-const VARIANTS = {
-  compare: { label: "Level 40", options: { majority: "The majority", longer: "The longer side", longest: "The longest stripe" }, fallback: "majority" },
-};
+const VARIANTS = {};
 
 const params = new URLSearchParams(location.search);
 const chosen = Object.fromEntries(Object.entries(VARIANTS).map(([key, variant]) =>

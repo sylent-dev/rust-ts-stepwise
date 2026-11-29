@@ -256,32 +256,30 @@ while front_is_clear():
 });
 
 // A level of the comparisons between two counts (the review of 2026-11-29): until here, `<` came
-// once, at The third door, which passes without it, and `>`, `<=`, `>=` and `!=` nowhere. Three
-// ideas to compare (the tabs of the page), each of them comparing two numbers that the maps change.
+// once, at The third door, which passes without it, and `>`, `<=`, `>=` and `!=` nowhere.
 
-// A hall of one row, the map's edges its walls.
-const oneRow = length => ".".repeat(length);
-
-const COMPARE = {
-  majority: {
-    name: "the-majority",
-    title: "The majority",
-    goal: "Count the red cells and the blue cells of the hall, then go up the corridor at its end when there are more red cells than blue ones, down otherwise: a different number of each on every map. <code>reds &gt; blues</code> is true when <code>reds</code> is greater than <code>blues</code>.",
-    hint: "Two counts, one per color. As many red cells as blue ones is not more red.",
-    starting: `
-# Up when the red cells are more than the blue ones, down otherwise, on every map
+LEVELS.push({
+  chapter: "calculate",
+  open: true,
+  name: "the-majority",
+  title: "The majority",
+  goal: "Count the red cells and the blue cells of the hall, then go up the corridor at its end when there are more red cells, down when there are more blue ones, and stay between the two when there are as many of each: a different number of each on every map. <code>reds &gt; blues</code> is true when <code>reds</code> is greater than <code>blues</code>.",
+  hint: "Two counts, one per color, then three cases: more red, more blue, as many of each.",
+  brings: { words: [">"], commands: [], elements: [] },
+  starting_code: `
+# Up when more red, down when more blue, between the two when as many, on every map
 `,
-    maps: [
-      { reds: [2, 5, 9], blues: [3, 7], up: true },
-      { reds: [6], blues: [2, 9], up: false },
-      { reds: [1, 4, 10], blues: [3, 6, 8], up: false },
-    ].map(({ reds, blues, up }) => ({
-      terrain: voteHall(),
-      robot: { at: [0, 2], facing: "east" },
-      paints: [...reds.map(x => ({ color: "red", path: [[x, 2]] })), ...blues.map(x => ({ color: "blue", path: [[x, 2]] }))],
-      goals: { robot_at: [11, up ? 0 : 4] },
-    })),
-    solution: `
+  maps: [
+    { reds: [2, 5, 9], blues: [3, 7], end: 0 },
+    { reds: [6], blues: [2, 9], end: 4 },
+    { reds: [1, 4, 10], blues: [3, 6, 8], end: 2 },
+  ].map(({ reds, blues, end }) => ({
+    terrain: voteHall(),
+    robot: { at: [0, 2], facing: "east" },
+    paints: [...reds.map(x => ({ color: "red", path: [[x, 2]] })), ...blues.map(x => ({ color: "blue", path: [[x, 2]] }))],
+    goals: { robot_at: [11, end] },
+  })),
+  solution: `
 let reds = 0
 let blues = 0
 while front_is_clear():
@@ -292,95 +290,12 @@ while front_is_clear():
         blues = blues + 1
 if reds > blues:
     turn_left()
-else:
+else if blues > reds:
     turn_right()
 while front_is_clear():
     forward()
 `,
-    notes: "The majority set aside for the first comparison of Remember, back in the hall of Odd or even, <code>here_is()</code> being known: one idea more, a second count and <code>&gt;</code> between the two, never a number written in the program. Map 3 has as many red cells as blue ones, and goes down: <code>&gt;=</code> fails there, the difference between greater and greater or equal, the bug that a developer meets at every border. The maps catch a test on one count alone (<code>reds &gt; 2</code> on map 3, <code>blues &lt; 3</code> on map 2), the parity of Odd or even (map 2) and the color of the first or of the last dot (map 3). Its weakness: the hall and the corridors of the level before, the step between them one count. The recommendation.",
-  },
-  longer: {
-    name: "the-longer-side",
-    title: "The longer side",
-    goal: "Go to the end of the longer side of the hall: the robot stands at a different place on each map. Measure the side in front, come back, measure the other, then compare: <code>left &gt; right</code> is true when <code>left</code> is greater than <code>right</code>.",
-    hint: "Back by as many steps as the first side measured, the robot measures the second from where it started, and ends at its end.",
-    starting: `
-# Go to the end of the longer side, on every map
-`,
-    maps: [[13, 4], [12, 8], [15, 9]].map(([length, at]) => ({
-      terrain: oneRow(length),
-      robot: { at: [at, 0], facing: "west" },
-      goals: { robot_at: [at > length - 1 - at ? 0 : length - 1, 0] },
-    })),
-    solution: `
-let left = 0
-while front_is_clear():
-    forward()
-    left = left + 1
-turn_left()
-turn_left()
-repeat left:
-    forward()
-let right = 0
-while front_is_clear():
-    forward()
-    right = right + 1
-if left > right:
-    turn_left()
-    turn_left()
-    while front_is_clear():
-        forward()
-`,
-    notes: "Two measures of Loop until, the way back of Copy the length between them, and the comparison of two lengths that the robot walks: the most visible of the three, and a mix of three chapters. The robot ends at the end of the right side whatever it finds, and goes back only when the left is longer. Its weaknesses: no map has two sides alike, so <code>&gt;=</code> passes; sixteen lines, half of them for walking back; and a robot that tries one step on each side, then two, and so on, finds the shorter side first without a comparison, a harder program but one that passes.",
-  },
-  longest: {
-    name: "the-longest-stripe",
-    title: "The longest stripe",
-    goal: "Walk to the wall, then print the length of the longest red stripe of the hall: the stripes change on each map. <code>stripe &gt; longest</code> is true when <code>stripe</code> is greater than <code>longest</code>.",
-    hint: "Two counts: the stripe under way, back to 0 off the red, and the longest so far, which the stripe replaces once it is greater.",
-    starting: `
-# Print the length of the longest red stripe, on every map
-`,
-    maps: [
-      { last: 13, stripes: [[1, 2], [4, 7], [9, 9]], longest: 4 },
-      { last: 11, stripes: [[2, 4], [6, 6], [8, 10]], longest: 3 },
-      { last: 15, stripes: [[1, 1], [3, 4], [6, 10], [12, 13]], longest: 5 },
-    ].map(({ last, stripes, longest }) => ({
-      terrain: hallTo(last),
-      robot: { at: [0, 1], facing: "east" },
-      paints: stripes.map(([from, to]) => ({ color: "red", path: [...Array(to - from + 1)].map((_, index) => [from + index, 1]) })),
-      goals: { robot_at: [last, 1], last_printed: `${longest}` },
-    })),
-    solution: `
-let stripe = 0
-let longest = 0
-while front_is_clear():
-    forward()
-    if here_is(red):
-        stripe = stripe + 1
-        if stripe > longest:
-            longest = stripe
-    else:
-        stripe = 0
-print(longest)
-`,
-    notes: "The record, the classic of the programming lessons after the count: the longest so far, replaced by a greater one, here in paint, and printed, the goal of the console of The center, measured, met earlier. The longest stripe stands in the middle on maps 1 and 3, and map 2 has two of the same length, the first and the last: neither the first stripe nor the last one gives the answer on every map. Its weaknesses: two ideas at once, a count that goes back to 0 and a record; <code>&gt;=</code> passes too; and the console becomes the goal here, before the level of Functions which brings it.",
-  },
-};
-const compareLevel = () => COMPARE[chosen.compare];
-
-LEVELS.push({
-  chapter: "calculate",
-  open: true,
-  get name() { return compareLevel().name; },
-  get title() { return compareLevel().title; },
-  get goal() { return compareLevel().goal; },
-  get hint() { return compareLevel().hint; },
-  brings: { words: [">"], commands: [], elements: [] },
-  get starting_code() { return compareLevel().starting; },
-  get maps() { return compareLevel().maps; },
-  get solution() { return compareLevel().solution; },
-  get notes() { return compareLevel().notes; },
+  notes: "The majority set aside for the first comparison of Remember, back in the hall of Odd or even, <code>here_is()</code> being known: one idea more, a second count and <code>&gt;</code> between the two, never a number written in the program. Map 3 has as many red cells as blue ones, and the robot stays at the end of the hall, between the two corridors (the idea of the owner, 2026-11-29): three cases, so that the tie is a case of its own rather than a trap, and <code>&gt;=</code> sends the robot up there, the difference between greater and greater or equal, the bug that a developer meets at every border. The tie needs no line: the robot doesn't turn, and the edge of the map in front of it ends the last loop at once; an <code>else</code> that turns fails there. The maps catch a test on one count alone for the way up (<code>reds &gt; 2</code> on map 3, <code>blues &lt; 3</code> on map 2), the parity of Odd or even (map 2) and the color of the first or of the last dot (map 3); between down and the middle, one count against a number still passes (<code>blues &lt; 3</code>), which three maps, one for each end, cannot stop. Chosen by the owner on 2026-11-29 over The longer side, where <code>&gt;=</code> passed and half of the sixteen lines walked back, and over The longest stripe, a count back to 0 and a record at once, the console a goal before Functions.",
 });
 
 LEVELS.push({
