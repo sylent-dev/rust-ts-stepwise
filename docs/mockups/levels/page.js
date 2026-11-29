@@ -1,7 +1,8 @@
-// The page of the levels: its open decisions in tabs, the overview of the chapters in the order of
-// the game, then one section per chapter, the newest first, and in each section its levels the
-// newest first; a level still open (`open`) comes before them, and its section before the others,
-// so that the level being designed is always at the top of the page (asked on 2026-11-28). The address keeps the choices (?name=value).
+// The page of the levels: its open decisions in tabs, the overview of the chapters, then one section
+// per chapter, each with its levels, all in the order of the game. A level still open (`open`) comes
+// first in its section, and its section first on the page, so that the level being designed is at
+// the top of the page; once decided, it goes back to its place (decided on 2026-11-29). The address
+// keeps the choices (?name=value).
 
 // The chapters in the order of the game, from the plan of Levels and progression in specs.md:
 // their stable name, their title and their idea, as the bands of the home screen will say them,
@@ -23,11 +24,6 @@ const CHAPTERS = [
   { name: "challenges", title: "Challenges", title_fr: "Relève le défi", idea: "every idea mixed, rules for any map", planned: 3 },
 ];
 
-// The chapters in the order they were drawn, the one in progress last: the page shows them the
-// other way round. Challenges, the ideas kept for the end of the game, comes first, so that it
-// stays at the bottom of the page while the chapters before it are drawn.
-const DRAWN = ["challenges", "first-steps", "repeat", "paint", "decide", "combine", "loop-until", "carry", "remember", "calculate", "functions"];
-
 // Each section script adds its levels, in their order: see block-card.js for their shape.
 const LEVELS = [];
 
@@ -43,7 +39,7 @@ const chosen = Object.fromEntries(Object.entries(VARIANTS).map(([key, variant]) 
 const levelsOf = chapter => LEVELS.filter(level => level.chapter === chapter.name);
 const numberOf = level => CHAPTERS.flatMap(levelsOf).indexOf(level) + 1;
 // A chapter that holds a level still open, shown first on the page.
-const hasOpen = name => LEVELS.some(level => level.chapter === name && level.open);
+const hasOpen = chapter => levelsOf(chapter).some(level => level.open);
 
 function renderTabs() {
   // A group with a single option is decided: it isn't shown, nor the bar without a group.
@@ -71,9 +67,10 @@ function renderSheet() {
   document.getElementById("sheet").innerHTML = `
     <header class="page-header"><h1>Levels</h1><p>The levels of the game, one card per level: its maps at the start, its texts, its starting code, what it brings and a sketched solution. Each level is written in the shape of a level file, so that steps 23 and 24 copy it; each variant is solved by a test there.</p></header>
     <nav class="page-contents" aria-label="Chapters">${overview()}</nav>
-    ${[...DRAWN].reverse().sort((a, b) => hasOpen(b) - hasOpen(a)).map(name => CHAPTERS.findIndex(chapter => chapter.name === name)).map(index =>
-      `<section class="page-section" id="section-${index + 1}"><h2>${index + 1}. ${CHAPTERS[index].title}${titleFr(CHAPTERS[index])} <span class="chapter-idea">· ${CHAPTERS[index].idea}</span></h2>
-        ${levelsOf(CHAPTERS[index]).reverse().sort((a, b) => Boolean(b.open) - Boolean(a.open)).map(level => levelCard(level, numberOf(level))).join("")}</section>`).join("")}`;
+    ${CHAPTERS.map((chapter, index) => ({ chapter, index })).filter(({ chapter }) => levelsOf(chapter).length > 0)
+      .sort((a, b) => hasOpen(b.chapter) - hasOpen(a.chapter)).map(({ chapter, index }) =>
+      `<section class="page-section" id="section-${index + 1}"><h2>${index + 1}. ${chapter.title}${titleFr(chapter)} <span class="chapter-idea">· ${chapter.idea}</span></h2>
+        ${levelsOf(chapter).sort((a, b) => Boolean(b.open) - Boolean(a.open)).map(level => levelCard(level, numberOf(level))).join("")}</section>`).join("")}`;
 }
 
 function render() {
