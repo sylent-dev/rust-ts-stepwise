@@ -101,7 +101,7 @@ repeat length:
   notes: "A measure copied: the variable carries the length of one hall to a row that has no wall to stop the brush, a mix of Keep going, of Colors and of the new words. The line has as many cells as the hall, the cell of the passage included. As high as far again, with the brush and a walk down the passage.",
 });
 
-// The items after Carry (the review of 2026-11-29): a carry measured, here, and a delivery function
+// The items after Special delivery (the review of 2026-11-29): a carry measured, here, and a delivery function
 // in Functions, both kept by the owner on 2026-11-29.
 
 // A hall of three rows, its middle row the robot's.
@@ -133,7 +133,7 @@ repeat steps:
     forward()
 drop()
 `,
-  notes: "<code>pick_up()</code> and <code>drop()</code> back in Remember: One delivery measured, the variable carrying a distance from the walk to the carry, as Copy the length carries it from a hall to a row. The slot never against a wall, so that only the count finds it. Remember gets a fourth level, which the review of 2026-11-29 found short. Its weakness: Copy the length again with an item, the step between them the words of Carry. Kept by the owner on 2026-11-29, with Deliveries in Functions, over the items counted, which the robot walked over without picking one up.",
+  notes: "<code>pick_up()</code> and <code>drop()</code> back in Remember: First delivery measured, the variable carrying a distance from the walk to the carry, as Copy the length carries it from a hall to a row. The slot never against a wall, so that only the count finds it. Remember gets a fourth level, which the review of 2026-11-29 found short. Its weakness: Copy the length again with an item, the step between them the words of Special delivery. Kept by the owner on 2026-11-29, with Deliveries in Functions, over the items counted, which the robot walked over without picking one up.",
 });
 
 // The first comparison: no level had brought one, though the example of the language in specs.md

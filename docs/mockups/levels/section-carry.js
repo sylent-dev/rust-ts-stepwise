@@ -1,7 +1,8 @@
-// Chapter Carry: pick_up(), drop(), is_carrying(), the item sensors. The item and its slot appear
-// on the map for the first time; the loops of Keep going bring the robot where they lie.
+// Chapter Special delivery (Carry until the names round of 2026-11-29, which named its levels):
+// pick_up(), drop(), is_carrying(), the item sensors. The item and its slot appear on the map for
+// the first time; the loops of Keep going bring the robot where they lie.
 
-// The halls of One delivery: where the item lies, and the slot against the wall at the end.
+// The halls of First delivery: where the item lies, and the slot against the wall at the end.
 const DELIVERY_HALLS = [
   { terrain: "................", item: 5, slot: 15 },
   { terrain: ".........#######", item: 2, slot: 8 },
@@ -10,8 +11,8 @@ const DELIVERY_HALLS = [
 
 LEVELS.push({
   chapter: "carry",
-  name: "one-delivery",
-  title: "One delivery",
+  name: "first-delivery",
+  title: "First delivery",
   goal: "An item lies in the hall, never at the same place: pick it up, then drop it in the slot by the wall. <code>pick_up()</code> picks up the item of the robot's cell, <code>drop()</code> drops the item it carries, and <code>item_here()</code> is true when the cell of the robot holds an item.",
   hint: "Walk as long as there is no item here, then pick it up. Walk to the wall, then drop it.",
   brings: { words: ["pick_up()", "drop()", "item_here()"], commands: [], elements: ["item", "slot"] },
@@ -36,7 +37,7 @@ drop()
 });
 
 // Three more deliveries, each kept as a level (chosen by the owner on 2026-11-28), from the closest
-// to One delivery to the longest: up a side corridor, back behind the robot, along the red path.
+// to First delivery to the longest: up a side corridor, back behind the robot, along the red path.
 
 // A hall across the middle row and, where the item lies, a side corridor up or down to the slot.
 function corridorEitherSide({ item, slot }, width = 10, height = 9, hall = 4) {
@@ -47,10 +48,10 @@ function corridorEitherSide({ item, slot }, width = 10, height = 9, hall = 4) {
 
 LEVELS.push({
   chapter: "carry",
-  name: "the-side-corridor",
-  title: "The side corridor",
+  name: "which-side",
+  title: "Which side?",
   goal: "The item lies where a side corridor opens, on the left or on the right, never at the same place: pick it up and drop it in the slot at the end of the side corridor.",
-  hint: "The program of One delivery, with a turn after the item: which one, the walls say.",
+  hint: "The program of First delivery, with a turn after the item: which one, the walls say.",
   brings: { words: [], commands: [], elements: [] },
   starting_code: `
 # Bring the item to the end of the side corridor, on every map
@@ -73,13 +74,13 @@ while front_is_clear():
     forward()
 drop()
 `,
-  notes: "The owner's idea (2026-11-28) of the first delivery on several maps, the side corridor opening on the left on map 1 and on the right on maps 2 and 3: after the item, an <code>if</code> of Look and decide on a sensor of Blue doors, <code>left_is_clear()</code>, chooses the turn. The new words of One delivery again, mixed with a known idea rather than with one line more: a learner who copies One delivery and adds a <code>turn_left()</code> fails the maps on the right, and reads the map. The side corridor never the same length. Chosen by the owner on 2026-11-29 over the level as drawn first, a turn to the left only, which made it and Bring it back two levels in a row whose step was one line (the review of 2026-11-29), and over Bring it back alone.",
+  notes: "The owner's idea (2026-11-28) of the first delivery on several maps, the side corridor opening on the left on map 1 and on the right on maps 2 and 3: after the item, an <code>if</code> of Look and decide on a sensor of Blue doors, <code>left_is_clear()</code>, chooses the turn. The new words of First delivery again, mixed with a known idea rather than with one line more: a learner who copies First delivery and adds a <code>turn_left()</code> fails the maps on the right, and reads the map. The side corridor never the same length. Chosen by the owner on 2026-11-29 over the level as drawn first, a turn to the left only, which made it and the next level, Fetch!, two levels in a row whose step was one line (the review of 2026-11-29), and over keeping Fetch! alone.",
 });
 
 LEVELS.push({
   chapter: "carry",
-  name: "bring-it-back",
-  title: "Bring it back",
+  name: "fetch",
+  title: "Fetch!",
   goal: "The item lies further down the hall, never at the same place: fetch it and bring it back to the slot by the wall behind the robot.",
   hint: "Two turns make a half-turn.",
   brings: { words: [], commands: [], elements: [] },
@@ -105,13 +106,13 @@ while front_is_clear():
     forward()
 drop()
 `,
-  notes: "One delivery the other way: the robot fetches the item, makes a half-turn and comes back past its start to the slot behind it, which a learner tends to forget (the robot started one cell in front of it). The same words, a known move, a new place to stop.",
+  notes: "First delivery the other way: the robot fetches the item, makes a half-turn and comes back past its start to the slot behind it, which a learner tends to forget (the robot started one cell in front of it). The same words, a known move, a new place to stop.",
 });
 
 LEVELS.push({
   chapter: "carry",
-  name: "carry-it-along",
-  title: "Carry it along",
+  name: "take-the-red-path",
+  title: "Take the red path",
   goal: "An item lies at the start of the red path: carry it along the path to the slot at its end, the path different on each map.",
   hint: "Step onto the item and pick it up, follow the path with the loop that erased the long red path, then drop the item.",
   brings: { words: [], commands: [], elements: [] },
@@ -150,7 +151,7 @@ drop()
 });
 
 // Two levels of is_carrying() (chosen by the owner on 2026-11-28, join the queue and its
-// item_in_front() set aside): the robot that may carry an item already, then the conveyor belt.
+// item_in_front() set aside): the robot that may carry an item already, then the items moved one cell each.
 
 // A hall of three rows, its middle row the robot's, closed by a wall from `wall` on when given.
 const carryHall = (width, wall) => {
@@ -160,10 +161,10 @@ const carryHall = (width, wall) => {
 
 LEVELS.push({
   chapter: "carry",
-  name: "ready-or-not",
-  title: "Ready or not",
+  name: "empty-or-full",
+  title: "Empty or full?",
   goal: "On one map the robot already carries an item, on the others it must fetch one in the hall: drop an item in the slot by the wall, on every map. The robot carries one item at a time: carrying one, it walks past the others. <code>is_carrying()</code> is true when the robot carries an item.",
-  hint: "Fetch an item only when the robot carries none, then go on as in One delivery.",
+  hint: "Fetch an item only when the robot carries none, then go on as in First delivery.",
   brings: { words: ["is_carrying()"], commands: [], elements: [] },
   starting_code: `
 # Drop an item in the slot by the wall, on every map
@@ -187,13 +188,13 @@ while front_is_clear():
     forward()
 drop()
 `,
-  notes: "The program of One delivery, its first half put under an <code>if</code>: the robot reads what it carries as it reads the map. Without the sensor, the map where it already carries an item fails: another item lies in its hall, and a program that picks up every item it meets picks up while the robot carries, an error (that item added after the review of 2026-11-29, which found such a program passing). The smallest step to the new word, a mix of Look and decide and of the deliveries.",
+  notes: "The program of First delivery, its first half put under an <code>if</code>: the robot reads what it carries as it reads the map. Without the sensor, the map where it already carries an item fails: another item lies in its hall, and a program that picks up every item it meets picks up while the robot carries, an error (that item added after the review of 2026-11-29, which found such a program passing). The smallest step to the new word, a mix of Look and decide and of the deliveries.",
 });
 
 LEVELS.push({
   chapter: "carry",
-  name: "the-conveyor-belt",
-  title: "The conveyor belt",
+  name: "everything-in-its-place",
+  title: "Everything in its place",
   goal: "Move every item one cell to the right, into the slot beside it, then stop on the square at the end of the hall. The items lie at different places on each map.",
   hint: "One loop along the hall: drop when the robot carries an item, pick up when it stands on one, then a step forward.",
   brings: { words: [], commands: [], elements: [] },
@@ -214,5 +215,5 @@ while front_is_clear():
         pick_up()
     forward()
 `,
-  notes: "The last level of Carry: one loop that does two things, picking up and dropping, and what the robot carries can say which: its first memory, before the variables of Remember. Its trap, met on the way: picking up, stepping and dropping in one round leaves the item under the robot, which picks it up again at the next round and carries it to the wall. A second step after the drop avoids it, and passes without <code>is_carrying()</code>: the robot's memory is one way here, not the only one (seen in the review of 2026-11-29). The items never side by side, with a free cell between them, so that a drop always finds an empty cell. The square at the end of the hall (asked by the owner on 2026-11-28) shows where the belt ends: the robot runs it whole, and a program that stops after the last item does not pass.",
+  notes: "The last level of the chapter: one loop that does two things, picking up and dropping, and what the robot carries can say which: its first memory, before the variables of Remember. Its trap, met on the way: picking up, stepping and dropping in one round leaves the item under the robot, which picks it up again at the next round and carries it to the wall. A second step after the drop avoids it, and passes without <code>is_carrying()</code>: the robot's memory is one way here, not the only one (seen in the review of 2026-11-29). The items never side by side, with a free cell between them, so that a drop always finds an empty cell. The square at the end of the hall (asked by the owner on 2026-11-28) shows where the belt ends: the robot runs it whole, and a program that stops after the last item does not pass.",
 });

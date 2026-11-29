@@ -155,9 +155,10 @@ forward()
   notes: "The staircase of Step by step, up and down: two functions whose names say the moves, and a program that reads as the hill. Functions for reading rather than for writing less; the learner writes two at once, each defined above the lines that call it. Its calls locked as in Two yellow squares. One map, the program being given.",
 });
 
-// The items after Carry (the review of 2026-11-29: no solution used pick_up() or drop() after the
-// conveyor belt): a delivery function here, and a carry measured in Remember, As far again (both
-// kept by the owner on 2026-11-29, over the items counted in Remember, which never picked one up).
+// The items after Special delivery (the review of 2026-11-29: no solution used pick_up() or
+// drop() after Everything in its place): a delivery function here, and a carry measured in
+// Remember, As far again (both kept by the owner on 2026-11-29, over the items counted in Remember,
+// which never picked one up).
 
 // A hall along the bottom row and, at each item, a side corridor up to its slot.
 function deliveryHall(places, width = 12, height = 5) {
@@ -170,7 +171,7 @@ LEVELS.push({
   name: "deliveries",
   title: "Deliveries",
   goal: "The program is written, its lines locked: it walks the hall and calls <code>deliver()</code> on each item. Write the function above it: it carries the item of the robot's cell up its side corridor to the slot, then comes back down to the hall. The items change on each map.",
-  hint: "The side corridor of The side corridor, there and back: the function ends on the cell of the item, facing the end of the hall, so that the walk goes on.",
+  hint: "There and back in each side corridor, as in Which side? The function ends on the cell of the item, facing the end of the hall, so that the walk goes on.",
   brings: { words: [], commands: [], elements: [] },
   locked: [2, 3, 4, 5],
   starting_code: `
@@ -208,7 +209,7 @@ while front_is_clear():
     if item_here():
         deliver()
 `,
-  notes: "<code>pick_up()</code> and <code>drop()</code> back after Carry, in a function that a loop calls once per item, a number that changes on each map: a block written once and called as often as the map asks, the strongest reason for a function among the locked levels. The side corridor again, there and back, and the rule of The four corners: the function ends where it started, facing the same way. A function without parameter, after Over the hill and before the parameters of Your own walk; a mix of Carry, of Keep going and of Look and decide. Its weakness: ten lines in the function, the longest of the chapter so far. Kept by the owner on 2026-11-29, with As far again in Remember.",
+  notes: "<code>pick_up()</code> and <code>drop()</code> back after Special delivery, in a function that a loop calls once per item, a number that changes on each map: a block written once and called as often as the map asks, the strongest reason for a function among the locked levels. The side corridors again, walked there and back, and the rule of The four corners: the function ends where it started, facing the same way. A function without parameter, after Over the hill and before the parameters of Your own walk; a mix of Special delivery, of Keep going and of Look and decide. Its weakness: ten lines in the function, the longest of the chapter so far. Kept by the owner on 2026-11-29, with As far again in Remember.",
 });
 
 // Three first parameters, each kept as a level in this order (chosen by the owner on 2026-11-29),
