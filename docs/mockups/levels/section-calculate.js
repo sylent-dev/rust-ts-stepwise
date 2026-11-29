@@ -106,7 +106,6 @@ repeat depth / 2:
 // multiplied rather than halved, and printed.
 LEVELS.push({
   chapter: "calculate",
-  open: true,
   name: "the-area-of-the-room",
   title: "The area of the room",
   goal: "Measure the room on the way to its far corner, then print its area, the number of its cells: a room of 3 rows of 4 cells holds 12. The room has a different size on each map.",

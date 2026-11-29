@@ -56,6 +56,43 @@ forward()
   notes: "A block of several lines, written by the learner for the first time, with Tab and Shift+Tab for the indentation, the last line going back to the left. The last <code>forward()</code> comes after the block: indented by mistake, it runs at each step and the robot bumps into the staircase at the second one, the difference between inside and outside met on the way.",
 });
 
+// A short program to fix (the review of 2026-11-29: reading an error and fixing it is a goal of
+// the specs, which only In the right order and Two yellow squares met on purpose). Three places to
+// compare (the tabs of the page): here, in Remember, or a program written in Python in Functions.
+if (chosen.fix === "repeat") LEVELS.push({
+  chapter: "repeat",
+  open: true,
+  name: "two-mistakes",
+  title: "Two mistakes",
+  goal: "This program has two mistakes: fix them, so that the robot walks around the block to the square. The editor underlines the first one before the run: hold the mouse over it to read its message. Only the run shows the second one: watch where the robot goes.",
+  hint: "The line where the robot bumps is not always the line to fix: look at what the robot did before it.",
+  brings: { words: [], commands: [], elements: [] },
+  starting_code: `
+# Two mistakes: the editor underlines one, the run shows the other
+repeat 3:
+    foward()
+    forward()
+turn_right()
+`,
+  maps: [{
+    terrain: `
+      #####
+      #...#
+      #.#.#
+      #...#
+      #####`,
+    robot: { at: [1, 1], facing: "east" },
+    goals: { robot_at: [1, 3] },
+  }],
+  solution: `
+repeat 3:
+    forward()
+    forward()
+    turn_right()
+`,
+  notes: "A short program to fix, four lines, the code being the task as at In the right order. Two kinds of mistakes, at the chapter that brings the block: a name mistyped, which the editor underlines before the run and the console lists, its message read on hover; then a line left out of the block, which runs without error until the robot goes straight on and bumps, the run alone showing it. The robot bumps on line 3, the line to fix being line 5: an error shows where the program stopped, not always where it went wrong. After The staircase, whose last line goes back to the left, the same difference between inside and outside, the other way round. The recommendation.",
+});
+
 // The winding paths: big waves, legs of two cells, then small waves, legs of one, each the same
 // task on its own map (asked by the owner on 2026-11-28: a program that senses nothing can't pass
 // both on two maps of one level). The walls between the legs leave no shorter way. Both are written

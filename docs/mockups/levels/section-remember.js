@@ -66,6 +66,42 @@ print(steps)
   notes: "<code>print</code> in a level of its own, the review of 2026-11-29 having found it brought by As high as far and used by no solution before the end of Functions: the count of the level before, written to the console rather than climbed, and the goal of the console, met first in five lines. A number typed by hand passes one map at most, the three walls at three distances. The step after As high as far is one word, and the robot shows nothing new: the console does. Chosen by the owner on 2026-11-29 over <code>print</code> as a tool at Copy the length, which no goal read, over <code>print</code> brought by The center, measured, with the goal of the console at once in a large level, and over As high as far as drawn.",
 });
 
+// A short program to fix, in Remember (one of three places, the tabs of the page).
+if (chosen.fix === "remember") LEVELS.push({
+  chapter: "remember",
+  open: true,
+  name: "two-mistakes",
+  title: "Two mistakes",
+  goal: "This program of As high as far has two mistakes: fix them, on every map. The editor underlines the first one before the run: hold the mouse over it to read its message. Only the run shows the second one: watch where the robot stops.",
+  hint: "Count by hand on map 1: what does the count hold before the robot's first step?",
+  brings: { words: [], commands: [], elements: [] },
+  starting_code: `
+# Two mistakes: the editor underlines one, the run shows the other
+let steps = 1
+while front_is_clear():
+    forward()
+    steps = stpes + 1
+turn_left()
+repeat steps:
+    forward()
+`,
+  maps: [4, 6, 2].map(far => ({
+    terrain: lCorridor(far, 9),
+    robot: { at: [0, 8], facing: "east" },
+    goals: { robot_at: [far, 8 - far] },
+  })),
+  solution: `
+let steps = 0
+while front_is_clear():
+    forward()
+    steps = steps + 1
+turn_left()
+repeat steps:
+    forward()
+`,
+  notes: "A short program to fix, the code being the task: As high as far, which the learner wrote two levels before, with a variable mistyped, which the editor underlines (reading a name that is no variable, the error that catches the typos), and a count that starts at 1, which runs without error and stops the robot one cell above the square, the goal not met. The two errors that variables bring, before Copy the length. Its weakness: the program is known, so the learner may write it again rather than read it.",
+});
+
 LEVELS.push({
   chapter: "remember",
   name: "copy-the-length",
