@@ -105,7 +105,7 @@ repeat 4:
     corner()
     turn_right()
 `,
-  notes: "A function called in a loop, four times, on rooms of three sizes: the walk of Paint the border is given, and the learner writes the block of the corners. The function must end where it started, facing the wall, so that the walk goes on: its four turns to the right bring the robot back. Its calls locked as in Two yellow squares.",
+  notes: "A function called in a loop, four times, on rooms of three sizes: the walk of Blue frame is given, and the learner writes the block of the corners. The function must end where it started, facing the wall, so that the walk goes on: its four turns to the right bring the robot back. Its calls locked as in Two yellow squares.",
 });
 
 LEVELS.push({
@@ -208,7 +208,7 @@ while front_is_clear():
     if item_here():
         deliver()
 `,
-  notes: "<code>pick_up()</code> and <code>drop()</code> back after Carry, in a function that a loop calls once per item, a number that changes on each map: a block written once and called as often as the map asks, the strongest reason for a function among the locked levels. The side corridor again, there and back, and the rule of The four corners: the function ends where it started, facing the same way. A function without parameter, after Over the hill and before the parameters of Your own walk; a mix of Carry, of Loop until and of Look and decide. Its weakness: ten lines in the function, the longest of the chapter so far. Kept by the owner on 2026-11-29, with As far again in Remember.",
+  notes: "<code>pick_up()</code> and <code>drop()</code> back after Carry, in a function that a loop calls once per item, a number that changes on each map: a block written once and called as often as the map asks, the strongest reason for a function among the locked levels. The side corridor again, there and back, and the rule of The four corners: the function ends where it started, facing the same way. A function without parameter, after Over the hill and before the parameters of Your own walk; a mix of Carry, of Keep going and of Look and decide. Its weakness: ten lines in the function, the longest of the chapter so far. Kept by the owner on 2026-11-29, with As far again in Remember.",
 });
 
 // Three first parameters, each kept as a level in this order (chosen by the owner on 2026-11-29),
@@ -496,7 +496,7 @@ stripe(red)
 stripe(yellow)
 stripe(blue)
 `,
-  notes: "The flag again, free, each stripe now going to its wall, so that the loops of Loop until measure it: without a function, the same eleven lines three times; with one, a function and three calls, its color the parameter. The reason a developer has to write a function: a block written once rather than three times. A row under the flag, where the robot goes down after the last stripe. Kept by the owner on 2026-11-29, the first of the two free levels, with a parameter alone.",
+  notes: "The flag again, free, each stripe now going to its wall, so that the loops of Keep going measure it: without a function, the same eleven lines three times; with one, a function and three calls, its color the parameter. The reason a developer has to write a function: a block written once rather than three times. A row under the flag, where the robot goes down after the last stripe. Kept by the owner on 2026-11-29, the first of the two free levels, with a parameter alone.",
 });
 
 LEVELS.push({

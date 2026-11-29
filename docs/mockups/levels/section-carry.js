@@ -1,5 +1,5 @@
 // Chapter Carry: pick_up(), drop(), is_carrying(), the item sensors. The item and its slot appear
-// on the map for the first time; the loops of Loop until bring the robot where they lie.
+// on the map for the first time; the loops of Keep going bring the robot where they lie.
 
 // The halls of One delivery: where the item lies, and the slot against the wall at the end.
 const DELIVERY_HALLS = [
@@ -32,7 +32,7 @@ while front_is_clear():
     forward()
 drop()
 `,
-  notes: "The first item and the first slot, new on the map and in the legend; the first level of the chapter, chosen by the owner on 2026-11-28 over <code>pick_up()</code> and <code>drop()</code> alone on one map, a step back after Loop until. The <code>while</code> of Loop until and a <code>not</code> bring the robot to the item wherever it lies: the mix around the new words. Three new words, simple ones: an action, its opposite and a sensor. On the way, the first errors of the items: <code>pick_up()</code> on a cell without an item stops the program, and a <code>drop()</code> too early leaves the slot empty, the goal not met.",
+  notes: "The first item and the first slot, new on the map and in the legend; the first level of the chapter, chosen by the owner on 2026-11-28 over <code>pick_up()</code> and <code>drop()</code> alone on one map, a step back after Keep going. The <code>while</code> of Keep going and a <code>not</code> bring the robot to the item wherever it lies: the mix around the new words. Three new words, simple ones: an action, its opposite and a sensor. On the way, the first errors of the items: <code>pick_up()</code> on a cell without an item stops the program, and a <code>drop()</code> too early leaves the slot empty, the goal not met.",
 });
 
 // Three more deliveries, each kept as a level (chosen by the owner on 2026-11-28), from the closest
@@ -113,7 +113,7 @@ LEVELS.push({
   name: "carry-it-along",
   title: "Carry it along",
   goal: "An item lies at the start of the red path: carry it along the path to the slot at its end, the path different on each map.",
-  hint: "Step onto the item and pick it up, follow the path with your loop of The whole red path, then drop the item.",
+  hint: "Step onto the item and pick it up, follow the path with the loop that erased the long red path, then drop the item.",
   brings: { words: [], commands: [], elements: [] },
   starting_code: `
 # Carry the item along the red path to the slot, on every map
@@ -146,7 +146,7 @@ while true:
         break
 drop()
 `,
-  notes: "The loop of The whole red path again, without the eraser, between the new words: the learner reuses a program they wrote, the habit that the chapter Functions makes a word of. A long but known program, on the paths of No red left. The path is not erased: the robot never looks behind it. The item lies on the second cell of the path, the robot covering the cell it stands on.",
+  notes: "The loop that erased the red path of any length, back without the eraser, between the new words: the learner reuses a program they wrote, the habit that the chapter Functions makes a word of. A long but known program, on the paths of No red left. The path is not erased: the robot never looks behind it. The item lies on the second cell of the path, the robot covering the cell it stands on.",
 });
 
 // Two levels of is_carrying() (chosen by the owner on 2026-11-28, join the queue and its

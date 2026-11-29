@@ -1,10 +1,11 @@
-// Chapter Loop until: while, break. From this chapter on, a level mixes the ideas of the chapters
-// before into its task, around the one it brings (asked by the owner on 2026-11-28).
+// Chapter Keep going (Loop until before the names round of 2026-11-29, which named its levels):
+// while, break. From this chapter on, a level mixes the ideas of the chapters before into its
+// task, around the one it brings (asked by the owner on 2026-11-28).
 
 LEVELS.push({
   chapter: "loop-until",
-  name: "the-far-corner",
-  title: "The far corner",
+  name: "corner-to-corner",
+  title: "Corner to corner",
   goal: "Go to the far corner of the room, never the same size. <code>while</code> runs its block as long as its condition is true: it checks the condition before each round, and stops as soon as it is false. No count to find. A loop whose condition stays true never ends: <b>Pause</b> stops the robot where it is, and <b>Reset</b> puts the map back to its start.",
   hint: "Walk to the wall in front, turn, then walk to the next wall: the same loop twice.",
   brings: { words: ["while"], commands: [["Pause", "Ctrl+Enter"], ["Reset", "Ctrl+Shift+Enter"]], elements: [] },
@@ -67,7 +68,7 @@ function ringPath([left, top], [right, bottom]) {
   return path;
 }
 
-// The rooms of Paint the border, each with its top left and bottom right corners.
+// The rooms of Blue frame, each with its top left and bottom right corners.
 const ROOMS = [
   {
     terrain: `
@@ -106,8 +107,8 @@ const ROOMS = [
 
 LEVELS.push({
   chapter: "loop-until",
-  name: "paint-the-border",
-  title: "Paint the border",
+  name: "blue-frame",
+  title: "Blue frame",
   goal: "Paint the border of the room blue, all around, and nothing else: the room is never the same size. A <code>while</code> can go in the block of a <code>repeat</code>, as a <code>repeat</code> went in another.",
   hint: "The square of Sunny square, its sides ending at a wall rather than after a count.",
   brings: { words: [], commands: [], elements: [] },
@@ -126,7 +127,7 @@ repeat 4:
         forward()
     turn_right()
 `,
-  notes: "The square of Sunny square, in a room of any size: the inner <code>repeat</code> becomes a <code>while</code>, which walks each side to its wall. The far corner walked two sides; four sides are a <code>repeat 4</code>, the <code>while</code> in its block. The first level that mixes the chapters before around the new word (asked by the owner on 2026-11-28, chosen over the blue doors in a hall of any length, a mix of the chapter just before): the moves, a <code>repeat</code>, the brush, a <code>while</code>, in five lines. The square comes back again in the chapter Functions.",
+  notes: "The square of Sunny square, in a room of any size: the inner <code>repeat</code> becomes a <code>while</code>, which walks each side to its wall. Corner to corner walked two sides; four sides are a <code>repeat 4</code>, the <code>while</code> in its block. The first level that mixes the chapters before around the new word (asked by the owner on 2026-11-28, chosen over the blue doors in a hall of any length, a mix of the chapter just before): the moves, a <code>repeat</code>, the brush, a <code>while</code>, in five lines. The square comes back again in the chapter Functions.",
 });
 
 // The small waves of Again and again, as many as each map has, then a hall of another length.
@@ -140,8 +141,8 @@ const wavesTerrain = (waves, width = 16) => {
 
 LEVELS.push({
   chapter: "loop-until",
-  name: "as-many-waves",
-  title: "As many waves",
+  name: "wave-after-wave",
+  title: "Wave after wave",
   goal: "Ride the waves, then go along the hall to the square: a different number of waves on each map. A wave starts where the way goes up on the robot's left.",
   hint: "The block of Small waves, in a <code>while</code>: one round for each wave, as long as the robot can climb. Then a second <code>while</code> for the hall.",
   brings: { words: [], commands: [], elements: [] },
@@ -168,7 +169,7 @@ while left_is_clear():
 while front_is_clear():
     forward()
 `,
-  notes: "Small waves of Again and again, two, three or one, then a hall of another length: no count fits, a <code>while</code> does, as the cards of Again and again promised; a nod to them after Paint the border (chosen by the owner on 2026-11-28: the pedagogy is repetition). The condition is the learner's to find: at the foot of each wave, the way up is on the left, and the hall has a wall there. The block of Small waves inside, a second <code>while</code> after it.",
+  notes: "Small waves of Again and again, two, three or one, then a hall of another length: no count fits, a <code>while</code> does, as the cards of Again and again promised; a nod to them after Blue frame (chosen by the owner on 2026-11-28: the pedagogy is repetition). The condition is the learner's to find: at the foot of each wave, the way up is on the left, and the hall has a wall there. The block of Small waves inside, a second <code>while</code> after it.",
 });
 
 // Three places for break, each kept as a level (chosen by the owner on 2026-11-28), from the
@@ -183,7 +184,7 @@ const LONG_RED_PATHS = [
   [[0, 0], [1, 0], [2, 0], [3, 0], [4, 0], [5, 0], [6, 0], [6, 1], [6, 2], [6, 3], [5, 3], [4, 3], [3, 3], [3, 4], [3, 5], [4, 5], [5, 5], [6, 5], [7, 5], [8, 5], [8, 4], [8, 3]],
 ];
 
-// The halls of Up to the blue mark: where the mark is, or where the wall is when there is none.
+// The halls of Stop at blue: where the mark is, or where the wall is when there is none.
 const MARKED_HALLS = [
   { terrain: "................", mark: 9 },
   { terrain: "...........#....", wall: 11 },
@@ -202,8 +203,8 @@ function staircase(steps, width = 10) {
 
 LEVELS.push({
   chapter: "loop-until",
-  name: "up-to-the-blue-mark",
-  title: "Up to the blue mark",
+  name: "stop-at-blue",
+  title: "Stop at blue",
   goal: "Paint the hall yellow up to the blue mark, without painting over it; on a map without a mark, up to the wall. <code>break</code> leaves the loop at once, wherever it stands in the block.",
   hint: "The brush paints the cell the robot moves into: look in front before each step.",
   brings: { words: ["break"], commands: [], elements: [] },
@@ -237,8 +238,8 @@ while front_is_clear():
 
 LEVELS.push({
   chapter: "loop-until",
-  name: "the-whole-red-path",
-  title: "The whole red path",
+  name: "no-red-left-again",
+  title: "No red left, again",
   goal: "Erase the red path again, never the same length. <code>while true</code> runs its block until a <code>break</code> leaves it: the loop ends where the path ends, when no red is left in front of the robot, on its left or on its right. <code>right_is(red)</code> is true when the cell on its right is red. The path is long: <b>Speed</b>, in the status bar, makes the robot go faster.",
   hint: "The rounds of No red left, with a fourth case: no red around, the loop is done.",
   brings: { words: ["true", "right_is()"], commands: [["Speed", ""]], elements: [] },
@@ -276,8 +277,8 @@ while true:
 
 LEVELS.push({
   chapter: "loop-until",
-  name: "any-staircase",
-  title: "Any staircase",
+  name: "to-the-top",
+  title: "To the top",
   goal: "Climb the staircase, then go along the landing to the square: a different number of steps on each map. <code>while true</code> runs its block until a <code>break</code> leaves it, wherever the <code>break</code> stands in the block.",
   hint: "Each round: a step forward, then the climb. When there is nothing to climb on the left after the step forward, the staircase is done.",
   brings: { words: [], commands: [], elements: [] },

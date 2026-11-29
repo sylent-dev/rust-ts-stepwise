@@ -72,7 +72,7 @@ LEVELS.push({
   name: "the-center-of-the-room",
   title: "The center of the room",
   goal: "Find the square in the center of the room, never the same size: measure its width and its depth from the corner, then come back half of each. <code>/</code> divides a whole number: <code>width / 2</code> is half of <code>width</code>.",
-  hint: "Two counts, one per side, as in The far corner; then half of each, on the way back.",
+  hint: "Two counts, one per side, as in Corner to corner; then half of each, on the way back.",
   brings: { words: [], commands: [], elements: [] },
   starting_code: `
 # Find the center of the room, on every map
@@ -99,7 +99,7 @@ turn_right()
 repeat depth / 2:
     forward()
 `,
-  notes: "The far corner of Loop until, measured: two variables and two divisions, in a room whose both sides change. Rooms of an odd number of cells each way, so that the center is a cell. Fifteen lines, the last level of the division.",
+  notes: "Corner to corner, measured: two variables and two divisions, in a room whose both sides change. Rooms of an odd number of cells each way, so that the center is a cell. Fifteen lines, the last level of the division.",
 });
 
 // The area of the room, the owner's idea (2026-11-29): the two measures of The center of the room,
@@ -284,7 +284,7 @@ else:
 while front_is_clear():
     forward()
 `,
-  notes: "The remainder as a test on a count rather than on the steps: even or odd decides the way, a mix of Look and decide, of Loop until and of Remember. The blue cells catch a program that counts every painted cell, on maps 1 and 2. It brings <code>here_is()</code>, the color of the robot's own cell, which no level had needed since the majority was set aside.",
+  notes: "The remainder as a test on a count rather than on the steps: even or odd decides the way, a mix of Look and decide, of Keep going and of Remember. The blue cells catch a program that counts every painted cell, on maps 1 and 2. It brings <code>here_is()</code>, the color of the robot's own cell, which no level had needed since the majority was set aside.",
 });
 
 // A level of the comparisons between two counts (the review of 2026-11-29): until here, `<` came

@@ -12,7 +12,7 @@ const CHAPTERS = [
   { name: "paint", title: "Colors", idea: "the brush, the eraser, the colors", planned: 2 },
   { name: "decide", title: "Look and decide", idea: "if, else if, else, the sensors", planned: 3 },
   { name: "combine", title: "And, or, not", idea: "not, and, or, the conditions combined", planned: 2 },
-  { name: "loop-until", title: "Loop until", idea: "while, break", planned: 2 },
+  { name: "loop-until", title: "Keep going", idea: "while, break", planned: 2 },
   { name: "carry", title: "Carry", idea: "pick_up, drop, is_carrying", planned: 2 },
   { name: "remember", title: "Remember", idea: "let, variables, print, the comparisons", planned: 2 },
   // A chapter added at step 21d, its title to find with the names of the levels.

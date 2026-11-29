@@ -35,7 +35,7 @@ turn_left()
 repeat steps:
     forward()
 `,
-  notes: "The first variable, a count that a later loop uses: the walk to the wall of Loop until counts its steps, and the climb repeats as many, a <code>repeat</code> with a name rather than a number. The corridor goes on above the square, so a <code>while</code> overshoots it, and climbs in a shaft one cell wide, so a staircase bumps at its first step: only the count stops the robot on the square (an L corridor since the review of 2026-11-29, the open room before it letting a staircase pass without a variable). The smallest step to the new words, in eight lines. It brings the tab <b>Variables</b>, which opens by itself when <b>Step</b> pauses the program: the count seen rising (the commands of the screen spread where each becomes useful, decided by the owner on 2026-11-29). <code>print</code> left to the next level, whose goal reads it: three new words here and the tab <b>Variables</b>.",
+  notes: "The first variable, a count that a later loop uses: the walk to the wall of Keep going counts its steps, and the climb repeats as many, a <code>repeat</code> with a name rather than a number. The corridor goes on above the square, so a <code>while</code> overshoots it, and climbs in a shaft one cell wide, so a staircase bumps at its first step: only the count stops the robot on the square (an L corridor since the review of 2026-11-29, the open room before it letting a staircase pass without a variable). The smallest step to the new words, in eight lines. It brings the tab <b>Variables</b>, which opens by itself when <b>Step</b> pauses the program: the count seen rising (the commands of the screen spread where each becomes useful, decided by the owner on 2026-11-29). <code>print</code> left to the next level, whose goal reads it: three new words here and the tab <b>Variables</b>.",
 });
 
 // print, which As high as far brought beside let and no solution used before the end of Functions
@@ -98,7 +98,7 @@ start_painting(blue)
 repeat length:
     forward()
 `,
-  notes: "A measure copied: the variable carries the length of one hall to a row that has no wall to stop the brush, a mix of Loop until, Paint and the new words. The line has as many cells as the hall, the cell of the passage included. As high as far again, with the brush and a walk down the passage.",
+  notes: "A measure copied: the variable carries the length of one hall to a row that has no wall to stop the brush, a mix of Keep going, of Colors and of the new words. The line has as many cells as the hall, the cell of the passage included. As high as far again, with the brush and a walk down the passage.",
 });
 
 // The items after Carry (the review of 2026-11-29): a carry measured, here, and a delivery function

@@ -1,5 +1,5 @@
 // Chapter And, or, not (Combine until the names round of 2026-11-29, which named its levels):
-// not, and, or, the conditions combined. Before Loop until, which uses them: the loops are
+// not, and, or, the conditions combined. Before Keep going, which uses them: the loops are
 // still a repeat whose count fits every map, as in Look and decide.
 
 // The rooms of Blue doors: the robot walks the middle row, and a wall of a room comes down
@@ -157,5 +157,5 @@ repeat 9:
         turn_right()
         forward()
 `,
-  notes: "The second level of <code>or</code>, after the warming up of Street lights, on another picture (chosen by the owner on 2026-11-28, along the walls set aside: the rooms of the doors, the question turned). The red path of No red left, in two colors: a sensor asks for one color, so without <code>or</code> the program doubles its cases, <code>else if</code> after <code>else if</code>. Each path has ten cells, one move per round. Reaching the square is the goal, the path not erased: the program reads it all the way, and the chapter Loop until brings the red path back, erased.",
+  notes: "The second level of <code>or</code>, after the warming up of Street lights, on another picture (chosen by the owner on 2026-11-28, along the walls set aside: the rooms of the doors, the question turned). The red path of No red left, in two colors: a sensor asks for one color, so without <code>or</code> the program doubles its cases, <code>else if</code> after <code>else if</code>. Each path has ten cells, one move per round. Reaching the square is the goal, the path not erased: the program reads it all the way, and the chapter Keep going brings the red path back, erased.",
 });

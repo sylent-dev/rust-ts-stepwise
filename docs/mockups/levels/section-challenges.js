@@ -1,7 +1,7 @@
 // Chapter Challenges (a name to find): every idea mixed, in rules that work on any map. The bolder
 // ideas found for break (asked by the owner on 2026-11-28, "en faisant monter la température"),
 // kept for the end of the game, after Functions: there they block no level, and a difficulty that
-// Loop until would have made a gap too large becomes the finale (decided on 2026-11-28). From the
+// Keep going would have made a gap too large becomes the finale (decided on 2026-11-28). From the
 // closest to what the learner knows to the boldest: the signs, the longer side (drawn for Calculate),
 // the tight spiral (the growing spiral of Remember, tighter), the dots around a room and the dashes
 // (moved from Calculate), the longest stripe (drawn for Calculate), the snail, the maze. To sort again once
@@ -196,7 +196,7 @@ else if left == right:
     start_painting(red)
     stop_painting()
 `,
-  notes: "Two measures of Loop until, the way back of Copy the length between them, and the comparison of two lengths that the robot walks. Drawn for the comparison of Calculate, where <code>&gt;=</code> passed, sixteen lines walked back for half of them, and a robot that tries one step on each side, then two, found the shorter side without a comparison; moved here by the owner on 2026-11-29. With the functions of Functions, the measure that returns its count and the walk of a number of steps, the program itself is ten lines under them. Map 3 has two sides alike, three cases as in The majority: <code>&gt;=</code> fails there, and the robot, back on its start, paints it, since a goal of standing there alone would be met before the run. No cell painted on the two other maps, so that painting the start at once fails them. The robot that tries both sides step by step is now a clever program, welcome in a challenge.",
+  notes: "Two measures of Keep going, the way back of Copy the length between them, and the comparison of two lengths that the robot walks. Drawn for the comparison of Calculate, where <code>&gt;=</code> passed, sixteen lines walked back for half of them, and a robot that tries one step on each side, then two, found the shorter side without a comparison; moved here by the owner on 2026-11-29. With the functions of Functions, the measure that returns its count and the walk of a number of steps, the program itself is ten lines under them. Map 3 has two sides alike, three cases as in The majority: <code>&gt;=</code> fails there, and the robot, back on its start, paints it, since a goal of standing there alone would be met before the run. No cell painted on the two other maps, so that painting the start at once fails them. The robot that tries both sides step by step is now a clever program, welcome in a challenge.",
 });
 
 // The growing spiral went back to the end of Remember, and a tighter spiral takes its place here
@@ -236,7 +236,7 @@ LEVELS.push({
   name: "dots-around-the-room",
   title: "Dots around the room",
   goal: "Walk around the room along its walls, back to the corner the robot started from, and paint every third cell blue, the cell in front of the robot being the first: the dots keep their rhythm past the corners. The room is never the same size.",
-  hint: "The loops of Paint the border, and one count of the steps for the whole walk, never started again at a corner.",
+  hint: "The loops of Blue frame, and one count of the steps for the whole walk, never started again at a corner.",
   brings: { words: [], commands: [], elements: [] },
   starting_code: `
 # Every third cell around the room, on every map
@@ -257,7 +257,7 @@ repeat 4:
             stop_painting()
     turn_right()
 `,
-  notes: "Every third cell with the turns of Paint the border (the owner's idea of a turn, 2026-11-28): the count goes on across the corners, so a count started again at each side breaks the rhythm. The rooms of Paint the border.",
+  notes: "Every third cell with the turns of Blue frame (the owner's idea of a turn, 2026-11-28): the count goes on across the corners, so a count started again at each side breaks the rhythm. The rooms of Blue frame.",
 });
 
 LEVELS.push({
