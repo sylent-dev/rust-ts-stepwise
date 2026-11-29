@@ -14,7 +14,7 @@ const accepts = (variant, value) => variant.range
 const chosen = Object.fromEntries(Object.entries(VARIANTS).map(([key, variant]) =>
   [key, accepts(variant, params.get(key)) ? params.get(key) : variant.fallback]));
 
-// Each section script adds itself: [title, function returning its HTML]. The newest goes first.
+// Each section script adds itself: [title, function returning its HTML], in the order of the page.
 const SECTIONS = [];
 // What runs once the sheet is drawn again, such as the players of the animations (motion.js).
 const AFTER_RENDER = [];
