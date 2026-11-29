@@ -147,11 +147,12 @@ while true:
         break
 drop()
 `,
-  notes: "The loop that erased the red path of any length, back without the eraser, between the new words: the learner reuses a program they wrote, the habit that the chapter Functions makes a word of. A long but known program, on the paths of No red left. The path is not erased: the robot never looks behind it. The item lies on the second cell of the path, the robot covering the cell it stands on.",
+  notes: "The loop that erased the red path of any length, back without the eraser, between the new words: the learner reuses a program they wrote, the habit that the chapter Teach the robot makes a word of. A long but known program, on the paths of No red left. The path is not erased: the robot never looks behind it. The item lies on the second cell of the path, the robot covering the cell it stands on.",
 });
 
 // Two levels of is_carrying() (chosen by the owner on 2026-11-28, join the queue and its
-// item_in_front() set aside): the robot that may carry an item already, then the items moved one cell each.
+// item_in_front() set aside): the robot that may carry an item already, then the items moved one
+// cell each.
 
 // A hall of three rows, its middle row the robot's, closed by a wall from `wall` on when given.
 const carryHall = (width, wall) => {

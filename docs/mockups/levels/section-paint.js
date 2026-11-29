@@ -66,7 +66,7 @@ repeat 4:
         forward()
     turn_right()
 `,
-  notes: "A repeat in a repeat, where it is natural: the side of a square, four times. The brush paints the passages too, so the square closes as a ring. A program without the inner repeat passes as well: the goal and the hint lead to the nesting, and the success panel says what was used. The square comes back in the chapter Functions, two of them, with a function for a side.",
+  notes: "A repeat in a repeat, where it is natural: the side of a square, four times. The brush paints the passages too, so the square closes as a ring. A program without the inner repeat passes as well: the goal and the hint lead to the nesting, and the success panel says what was used. The square comes back in the chapter Teach the robot, two of them, with a function for a side.",
 });
 
 LEVELS.push({

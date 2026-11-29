@@ -1,7 +1,8 @@
 // Chapter Do the math (Calculate until the names round of 2026-11-29, which named its levels):
 // +, -, *, /, and the remainder % at its center, which finds the multiples, an action every two or
-// every three cells. Between Count and remember, since it computes with variables, and Functions,
-// whose parameters and return need something to compute (decided by the owner on 2026-11-28).
+// every three cells. Between Count and remember, since it computes with variables, and
+// Teach the robot, whose parameters and return need something to compute (decided by the owner
+// on 2026-11-28).
 
 // Three first operations, each kept as a level (chosen by the owner on 2026-11-28): the middle
 // of a hall, a climb twice as high, the center of a room.
@@ -134,8 +135,8 @@ print(width * depth)
   notes: "The owner's idea (2026-11-29), after Tell me how far: the two measures of Right in the middle, multiplied rather than halved, and printed. Its trap is the classic one of the developers, the fencepost, off by one: the robot counts steps, the area counts cells, one more on each side. A program that prints <code>width * depth</code> fails every map, and the console shows the number it printed; a count started at 1, the robot's own cell counted, or a <code>+ 1</code> on each side passes. Copy and paste met the same border, the cell of the passage included, without a goal that stopped a learner who missed it. A number typed by hand passes one map at most. The room fills the map, its sides never the same on two maps.",
 });
 
-// The stripes, drawn for the first comparison of Count and remember, moved here with the remainder (decided
-// by the owner on 2026-11-28): every other cell, % 2.
+// The stripes, drawn for the first comparison of Count and remember, moved here with the remainder
+// (decided by the owner on 2026-11-28): every other cell, % 2.
 
 // The hall of Garland: three rows, the robot's in the middle, closed by a wall from `wall` on.
 const stripesHall = wall => {
@@ -326,7 +327,7 @@ else if blues > reds:
 while front_is_clear():
     forward()
 `,
-  notes: "The vote, set aside for the first comparison of Count and remember, back in the hall of Odd or even, <code>here_is()</code> being known: one idea more, a second count and <code>&gt;</code> between the two, never a number written in the program. Map 3 has as many red cells as blue ones, and the robot stays at the end of the hall, between the two corridors (the idea of the owner, 2026-11-29): three cases, so that the tie is a case of its own rather than a trap, and <code>&gt;=</code> sends the robot up there, the difference between greater and greater or equal, the bug that a developer meets at every border. The tie needs no line: the robot doesn't turn, and the edge of the map in front of it ends the last loop at once; an <code>else</code> that turns fails there. The maps catch a test on one count alone for the way up (<code>reds &gt; 2</code> on map 3, <code>blues &lt; 3</code> on map 2), the parity of Odd or even (map 2) and the color of the first or of the last dot (map 3); between down and the middle, one count against a number still passes (<code>blues &lt; 3</code>), which three maps, one for each end, cannot stop. Chosen by the owner on 2026-11-29 over The longer side, where <code>&gt;=</code> passed and half of the sixteen lines walked back, and over The longest stripe, a count back to 0 and a record at once, the console a goal before Functions.",
+  notes: "The vote, set aside for the first comparison of Count and remember, back in the hall of Odd or even, <code>here_is()</code> being known: one idea more, a second count and <code>&gt;</code> between the two, never a number written in the program. Map 3 has as many red cells as blue ones, and the robot stays at the end of the hall, between the two corridors (the idea of the owner, 2026-11-29): three cases, so that the tie is a case of its own rather than a trap, and <code>&gt;=</code> sends the robot up there, the difference between greater and greater or equal, the bug that a developer meets at every border. The tie needs no line: the robot doesn't turn, and the edge of the map in front of it ends the last loop at once; an <code>else</code> that turns fails there. The maps catch a test on one count alone for the way up (<code>reds &gt; 2</code> on map 3, <code>blues &lt; 3</code> on map 2), the parity of Odd or even (map 2) and the color of the first or of the last dot (map 3); between down and the middle, one count against a number still passes (<code>blues &lt; 3</code>), which three maps, one for each end, cannot stop. Chosen by the owner on 2026-11-29 over The longer side, where <code>&gt;=</code> passed and half of the sixteen lines walked back, and over The longest stripe, a count back to 0 and a record at once, the console a goal before Teach the robot.",
 });
 
 LEVELS.push({

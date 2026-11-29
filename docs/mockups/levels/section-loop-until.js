@@ -127,7 +127,7 @@ repeat 4:
         forward()
     turn_right()
 `,
-  notes: "The square of Sunny square, in a room of any size: the inner <code>repeat</code> becomes a <code>while</code>, which walks each side to its wall. Corner to corner walked two sides; four sides are a <code>repeat 4</code>, the <code>while</code> in its block. The first level that mixes the chapters before around the new word (asked by the owner on 2026-11-28, chosen over the blue doors in a hall of any length, a mix of the chapter just before): the moves, a <code>repeat</code>, the brush, a <code>while</code>, in five lines. The square comes back again in the chapter Functions.",
+  notes: "The square of Sunny square, in a room of any size: the inner <code>repeat</code> becomes a <code>while</code>, which walks each side to its wall. Corner to corner walked two sides; four sides are a <code>repeat 4</code>, the <code>while</code> in its block. The first level that mixes the chapters before around the new word (asked by the owner on 2026-11-28, chosen over the blue doors in a hall of any length, a mix of the chapter just before): the moves, a <code>repeat</code>, the brush, a <code>while</code>, in five lines. The square comes back again in the chapter Teach the robot.",
 });
 
 // The small waves of Again and again, as many as each map has, then a hall of another length.

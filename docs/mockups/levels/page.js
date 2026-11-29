@@ -17,7 +17,7 @@ const CHAPTERS = [
   { name: "remember", title: "Count and remember", idea: "let, variables, print, the comparisons", planned: 2 },
   // A chapter added at step 21d, its title to find with the names of the levels.
   { name: "calculate", title: "Do the math", idea: "*, /, %, the multiples, >", planned: 4 },
-  { name: "functions", title: "Functions", idea: "function, parameters, return", planned: 3 },
+  { name: "functions", title: "Teach the robot", idea: "function, parameters, return", planned: 3 },
   // A chapter added at step 21d, its title to find with the names of the levels.
   { name: "challenges", title: "Challenges", idea: "every idea mixed, rules for any map", planned: 3 },
 ];

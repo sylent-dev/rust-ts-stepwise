@@ -1,6 +1,7 @@
-// Chapter Functions: function, parameters, return. A function never lets a program do what it
-// could not do without it: it names a block, so that the program reads as its task and a block is
-// written once. No map can ask for one; a starting code that calls it can.
+// Chapter Teach the robot (Functions until the names round of 2026-11-29, which named its levels):
+// function, parameters, return. A function never lets a program do what it could not do without it:
+// it names a block, so that the program reads as its task and a block is written once. No map can
+// ask for one; a starting code that calls it can.
 
 
 // The cells of the ring of a square of `side` cells, from its top left cell.
@@ -28,8 +29,8 @@ const HILL = `
 
 LEVELS.push({
   chapter: "functions",
-  name: "two-yellow-squares",
-  title: "Two yellow squares",
+  name: "two-sunny-squares",
+  title: "Two sunny squares",
   goal: "The program is written and calls <code>square()</code> twice, its lines locked: write the function above it, so that each call paints a yellow square of side four. <code>function square():</code> names the block under it; <code>square()</code> runs it, wherever it is called. A function is defined above the lines that call it.",
   hint: "The square of Sunny square, in the block of the function. Lift the brush at its end, or the walk between the squares is painted too.",
   brings: { words: ["function"], commands: [], elements: [] },
@@ -105,7 +106,7 @@ repeat 4:
     corner()
     turn_right()
 `,
-  notes: "A function called in a loop, four times, on rooms of three sizes: the walk of Blue frame is given, and the learner writes the block of the corners. The function must end where it started, facing the wall, so that the walk goes on: its four turns to the right bring the robot back. Its calls locked as in Two yellow squares.",
+  notes: "A function called in a loop, four times, on rooms of three sizes: the walk of Blue frame is given, and the learner writes the block of the corners. The function must end where it started, facing the wall, so that the walk goes on: its four turns to the right bring the robot back. Its calls locked as in Two sunny squares.",
 });
 
 LEVELS.push({
@@ -152,7 +153,7 @@ repeat 3:
     step_down()
 forward()
 `,
-  notes: "The staircase of Step by step, up and down: two functions whose names say the moves, and a program that reads as the hill. Functions for reading rather than for writing less; the learner writes two at once, each defined above the lines that call it. Its calls locked as in Two yellow squares. One map, the program being given.",
+  notes: "The staircase of Step by step, up and down: two functions whose names say the moves, and a program that reads as the hill. Functions for reading rather than for writing less; the learner writes two at once, each defined above the lines that call it. Its calls locked as in Two sunny squares. One map, the program being given.",
 });
 
 // The items after Special delivery (the review of 2026-11-29: no solution used pick_up() or
@@ -168,8 +169,8 @@ function deliveryHall(places, width = 12, height = 5) {
 
 LEVELS.push({
   chapter: "functions",
-  name: "deliveries",
-  title: "Deliveries",
+  name: "delivery-day",
+  title: "Delivery day",
   goal: "The program is written, its lines locked: it walks the hall and calls <code>deliver()</code> on each item. Write the function above it: it carries the item of the robot's cell up its side corridor to the slot, then comes back down to the hall. The items change on each map.",
   hint: "There and back in each side corridor, as in Which side? The function ends on the cell of the item, facing the end of the hall, so that the walk goes on.",
   brings: { words: [], commands: [], elements: [] },
@@ -209,7 +210,7 @@ while front_is_clear():
     if item_here():
         deliver()
 `,
-  notes: "<code>pick_up()</code> and <code>drop()</code> back after Special delivery, in a function that a loop calls once per item, a number that changes on each map: a block written once and called as often as the map asks, the strongest reason for a function among the locked levels. The side corridors again, walked there and back, and the rule of The four corners: the function ends where it started, facing the same way. A function without parameter, after Over the hill and before the parameters of Your own walk; a mix of Special delivery, of Keep going and of Look and decide. Its weakness: ten lines in the function, the longest of the chapter so far. Kept by the owner on 2026-11-29, with Just as far in Count and remember.",
+  notes: "<code>pick_up()</code> and <code>drop()</code> back after Special delivery, in a function that a loop calls once per item, a number that changes on each map: a block written once and called as often as the map asks, the strongest reason for a function among the locked levels. The side corridors again, walked there and back, and the rule of The four corners: the function ends where it started, facing the same way. A function without parameter, after Over the hill and before the parameters of the next level; a mix of Special delivery, of Keep going and of Look and decide. Its weakness: ten lines in the function, the longest of the chapter so far. Kept by the owner on 2026-11-29, with Just as far in Count and remember.",
 });
 
 // Three first parameters, each kept as a level in this order (chosen by the owner on 2026-11-29),
@@ -217,8 +218,8 @@ while front_is_clear():
 
 LEVELS.push({
   chapter: "functions",
-  name: "your-own-walk",
-  title: "Your own walk",
+  name: "parameterized-upgrade",
+  title: "Parameterized upgrade",
   goal: "The program is written, its lines locked: it calls <code>walk(3)</code>, then <code>walk(4)</code>, <code>walk(5)</code> and <code>walk(2)</code>. Write the function above it, so that <code>walk(steps)</code> moves the robot that many cells. <code>function walk(steps):</code> gives the function a parameter, <code>steps</code>, a variable that takes the value of each call.",
   hint: "A <code>repeat</code> of <code>steps</code> rounds, in the block of the function.",
   brings: { words: ["parameters"], commands: [], elements: [] },
@@ -262,10 +263,10 @@ walk(2)
 
 LEVELS.push({
   chapter: "functions",
-  name: "squares-of-every-size",
-  title: "Squares of every size",
+  name: "small-medium-large",
+  title: "Small, medium, large",
   goal: "The program is written, its lines locked: it calls <code>square(2)</code>, <code>square(3)</code> and <code>square(4)</code>. Write the function above it, so that each call paints a yellow square of that side. <code>function square(side):</code> gives the function a parameter, <code>side</code>, and <code>-</code> subtracts.",
-  hint: "The square of Two yellow squares. A side of 4 cells is 3 steps.",
+  hint: "The square of Two sunny squares. A side of 4 cells is 3 steps.",
   brings: { words: ["-"], commands: [], elements: [] },
   locked: [2, 3, 4, 5, 6, 7, 8],
   starting_code: `
@@ -300,7 +301,7 @@ repeat 4:
     forward()
 square(4)
 `,
-  notes: "Two yellow squares with a parameter: its square, now of any size, a mix of Do the math (<code>-</code>, which no level had brought) and of the function. The count of steps is one less than the side, the trap: <code>repeat side</code> paints squares one cell too large, flagged on the map, which has room for them (since the review of 2026-11-29).",
+  notes: "Two sunny squares with a parameter: its square, now of any size, a mix of Do the math (<code>-</code>, which no level had brought) and of the function. The count of steps is one less than the side, the trap: <code>repeat side</code> paints squares one cell too large, flagged on the map, which has room for them (since the review of 2026-11-29).",
 });
 
 LEVELS.push({
@@ -349,8 +350,8 @@ stripe(blue, 3)
 
 LEVELS.push({
   chapter: "functions",
-  name: "your-own-sensor",
-  title: "Your own sensor",
+  name: "is-it-a-door",
+  title: "Is it a door?",
   goal: "The program is written, its lines locked: it paints every door blue to the end of the hall, and asks <code>is_door()</code> at each cell. Write the sensor above it: <code>return</code> leaves the function with a value, here <code>true</code> when the robot stands in a door, a wall on its left and a wall on its right.",
   hint: "The condition of Blue doors, after <code>return</code>.",
   brings: { words: ["return"], commands: [], elements: [] },
@@ -421,8 +422,8 @@ while front_is_clear():
 
 LEVELS.push({
   chapter: "functions",
-  name: "measure-the-distance",
-  title: "Measure the distance",
+  name: "measuring-tape",
+  title: "Measuring tape",
   goal: "The program is written, its lines locked: it calls <code>walk_to_wall()</code>, then climbs as many cells as the function says. Write the function above it: it walks to the wall, counting its steps, then <code>return</code> leaves it with the count.",
   hint: "The walk and the count of As high as far, in the function, and <code>return</code> the count at its end. The variables of a function are its own.",
   brings: { words: [], commands: [], elements: [] },
@@ -455,19 +456,19 @@ repeat steps:
   notes: "As high as far, on its L corridor, its walk in a function that moves the robot and brings back a number: a function that does and answers. Its variable is its own, which the rule of the language says: a function sees only its parameters and its variables, and gives back what the program needs with <code>return</code>. Its title from the owner (2026-11-29); the function keeps the name <code>walk_to_wall()</code>, since it moves the robot and a name says what a function does.",
 });
 
-// The last two levels of Functions, free (the review of 2026-11-29): the editor holds a comment
+// The last two levels of the chapter, free (the review of 2026-11-29): the editor holds a comment
 // only, and the learner chooses to write a function and names it, which the locked levels never
 // asked. They pass without a function, as any level whose goals read the map and the console: the
 // success panel says what was used. Of the three ideas drawn, the owner kept two on 2026-11-29:
-// Flags of every size, then The center, measured, its coordinates printed; Over any hill was left
+// Your own flag, then Where am I? and its coordinates printed; Over any hill was left
 // out, each of its functions called in one loop only, its four lines in the loop as short.
 
 const NAME_RULE = "A name says what the function does, in lowercase words joined by <code>_</code>.";
 
 LEVELS.push({
   chapter: "functions",
-  name: "flags-of-every-size",
-  title: "Flags of every size",
+  name: "your-own-flag",
+  title: "Your own flag",
   goal: `Paint a flag of three stripes, red, yellow, then blue from the top, each from the left edge to its wall: the stripes have different lengths on each map. No program is given this time: write a function of your own, with a parameter, and choose its name. ${NAME_RULE}`,
   hint: "The same moves for each stripe, only its color changes: that is the parameter.",
   brings: { words: [], commands: [], elements: [] },
@@ -502,8 +503,8 @@ stripe(blue)
 
 LEVELS.push({
   chapter: "functions",
-  name: "the-center-measured",
-  title: "The center, measured",
+  name: "where-am-i",
+  title: "Where am I?",
   goal: `Find the square in the center of the room, never the same size, then print its coordinates with <code>print(x, y)</code>: <code>x</code> counts the steps from the left edge, <code>y</code> from the top, so that the corner where the robot starts is <code>0 0</code>. No program is given this time: write the measure of a side once, as a function of your own that returns its count, and choose its name. ${NAME_RULE}`,
   hint: "The two measures of Right in the middle are the same lines: a function, and <code>return</code> the count. The robot measures from the corner <code>0 0</code>: its counts are coordinates already.",
   brings: { words: [], commands: [], elements: [] },
@@ -536,5 +537,5 @@ turn_right()
 walk(depth / 2)
 print(width / 2, depth / 2)
 `,
-  notes: `Right in the middle again, its two measures written once, in a function that returns its count, and the walk of Your own walk with a parameter: the whole chapter in one program, the last of Functions, and of the free game if Challenges goes to the paid version. Its coordinates printed, the idea of the owner (2026-11-29): the goal of the console of Tell me how far, two values now, so that the program of Right in the middle no longer passes, and each count serves twice, to walk and to print. The coordinates are new here: the room fills the map and the robot starts on its top left cell, <code>0 0</code>, so that a count of steps is a coordinate, which the lines every five cells help to check on the map. The goal reads the last line printed, so that the learner may print on the way, and a program that prints every pair still ends on the wrong one: a goal for the core to add in step 24 (<code>last_printed</code>). Rooms of an odd number of cells each way, so that the center is a cell, and two maps that tell <code>x</code> from <code>y</code>. A line typed by hand, <code>print(4, 2)</code>, passes one map at most (the guard asked by the owner, 2026-11-29): the same code passes three maps of three centers, the robot stands on the center, and no command gives its place; a program that tells the maps apart by their width must measure them, which is the algorithm already.`,
+  notes: `Right in the middle again, its two measures written once, in a function that returns its count, and the walk of Parameterized upgrade: the whole chapter in one program, the last of the chapter, and of the free game if Challenges goes to the paid version. Its coordinates printed, the idea of the owner (2026-11-29): the goal of the console of Tell me how far, two values now, so that the program of Right in the middle no longer passes, and each count serves twice, to walk and to print. The coordinates are new here: the room fills the map and the robot starts on its top left cell, <code>0 0</code>, so that a count of steps is a coordinate, which the lines every five cells help to check on the map. The goal reads the last line printed, so that the learner may print on the way, and a program that prints every pair still ends on the wrong one: a goal for the core to add in step 24 (<code>last_printed</code>). Rooms of an odd number of cells each way, so that the center is a cell, and two maps that tell <code>x</code> from <code>y</code>. A line typed by hand, <code>print(4, 2)</code>, passes one map at most (the guard asked by the owner, 2026-11-29): the same code passes three maps of three centers, the robot stands on the center, and no command gives its place; a program that tells the maps apart by their width must measure them, which is the algorithm already.`,
 });

@@ -148,8 +148,8 @@ repeat 13:
   notes: "The idea of the review (2026-11-29): the turns of Always left drawn in paint on open floor, so that <code>front_is()</code> comes alone, before No red left adds <code>else if</code>, <code>left_is()</code> and the eraser. The program of Always left with one condition changed: the sensor reads a color as <code>front_is_clear()</code> read a wall. Thirteen rounds on every map, as in Always left, a move or a turn each; the lines turn left once, twice, three times, and the next level turns both ways. Chosen by the owner on 2026-11-29 over the red and blue dots of a hall, whose eraser was a lesson of Colors rather than of the sensor, and over red cells read as walls, a rule of one level that would spend the surprise of Follow the signs.",
 });
 
-// The red path of the owner's idea, the robot on its first cell, erased as the robot follows it (chosen by the owner on
-// 2026-11-28, over painting it yellow or only reaching its end).
+// The red path of the owner's idea, the robot on its first cell, erased as the robot follows it
+// (chosen by the owner on 2026-11-28, over painting it yellow or only reaching its end).
 const RED_PATHS = [
   [[0, 4], [1, 4], [2, 4], [2, 3], [2, 2], [3, 2], [4, 2], [5, 2], [5, 1], [5, 0]],
   [[0, 1], [1, 1], [2, 1], [3, 1], [3, 2], [3, 3], [3, 4], [4, 4], [5, 4], [6, 4]],

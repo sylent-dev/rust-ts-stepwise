@@ -39,9 +39,9 @@ repeat steps:
   notes: "The first variable, a count that a later loop uses: the walk to the wall of Keep going counts its steps, and the climb repeats as many, a <code>repeat</code> with a name rather than a number. The corridor goes on above the square, so a <code>while</code> overshoots it, and climbs in a shaft one cell wide, so a staircase bumps at its first step: only the count stops the robot on the square (an L corridor since the review of 2026-11-29, the open room before it letting a staircase pass without a variable). The smallest step to the new words, in eight lines. It brings the tab <b>Variables</b>, which opens by itself when <b>Step</b> pauses the program: the count seen rising (the commands of the screen spread where each becomes useful, decided by the owner on 2026-11-29). <code>print</code> left to the next level, whose goal reads it: three new words here and the tab <b>Variables</b>.",
 });
 
-// print, which As high as far brought beside let and no solution used before the end of Functions
-// (the review of 2026-11-29), in a level of its own whose goal reads the console (chosen by the
-// owner on 2026-11-29).
+// print, which As high as far brought beside let and no solution used before the end of
+// Teach the robot (the review of 2026-11-29), in a level of its own whose goal reads the console
+// (chosen by the owner on 2026-11-29).
 LEVELS.push({
   chapter: "remember",
   name: "tell-me-how-far",
@@ -64,7 +64,7 @@ while front_is_clear():
     steps = steps + 1
 print(steps)
 `,
-  notes: "<code>print</code> in a level of its own, the review of 2026-11-29 having found it brought by As high as far and used by no solution before the end of Functions: the count of the level before, written to the console rather than climbed, and the goal of the console, met first in five lines. A number typed by hand passes one map at most, the three walls at three distances. The step after As high as far is one word, and the robot shows nothing new: the console does. Chosen by the owner on 2026-11-29 over <code>print</code> as a tool at Copy and paste, which no goal read, over <code>print</code> brought by The center, measured, with the goal of the console at once in a large level, and over As high as far as drawn.",
+  notes: "<code>print</code> in a level of its own, the review of 2026-11-29 having found it brought by As high as far and used by no solution before the end of Teach the robot: the count of the level before, written to the console rather than climbed, and the goal of the console, met first in five lines. A number typed by hand passes one map at most, the three walls at three distances. The step after As high as far is one word, and the robot shows nothing new: the console does. Chosen by the owner on 2026-11-29 over <code>print</code> as a tool at Copy and paste, which no goal read, over <code>print</code> brought by the last level of Teach the robot, with the goal of the console at once in a large level, and over As high as far as drawn.",
 });
 
 LEVELS.push({
@@ -102,8 +102,8 @@ repeat length:
   notes: "A measure copied: the variable carries the length of one hall to a row that has no wall to stop the brush, a mix of Keep going, of Colors and of the new words. The line has as many cells as the hall, the cell of the passage included. As high as far again, with the brush and a walk down the passage.",
 });
 
-// The items after Special delivery (the review of 2026-11-29): a carry measured, here, and a delivery function
-// in Functions, both kept by the owner on 2026-11-29.
+// The items after Special delivery (the review of 2026-11-29): a carry measured, here, and a
+// delivery function in Teach the robot, both kept by the owner on 2026-11-29.
 
 // A hall of three rows, its middle row the robot's.
 const itemHall = width => { const row = ".".repeat(width); return [row, row, row].join("\n"); };
@@ -134,12 +134,13 @@ repeat steps:
     forward()
 drop()
 `,
-  notes: "<code>pick_up()</code> and <code>drop()</code> back in this chapter: First delivery measured, the variable carrying a distance from the walk to the carry, as Copy and paste carries it from a hall to a row. The slot never against a wall, so that only the count finds it. The chapter gets a fourth level, which the review of 2026-11-29 found short. Its weakness: Copy and paste again with an item, the step between them the words of Special delivery. Kept by the owner on 2026-11-29, with Deliveries in Functions, over the items counted, which the robot walked over without picking one up.",
+  notes: "<code>pick_up()</code> and <code>drop()</code> back in this chapter: First delivery measured, the variable carrying a distance from the walk to the carry, as Copy and paste carries it from a hall to a row. The slot never against a wall, so that only the count finds it. The chapter gets a fourth level, which the review of 2026-11-29 found short. Its weakness: Copy and paste again with an item, the step between them the words of Special delivery. Kept by the owner on 2026-11-29, with Delivery day in Teach the robot, over the items counted, which the robot walked over without picking one up.",
 });
 
 // The first comparison: no level had brought one, though the example of the language in specs.md
-// counts its sides with one (seen on 2026-11-28). Door number three, chosen by the owner the same day
-// over the majority of two colors; the stripes went to the chapter Do the math, with the remainder.
+// counts its sides with one (seen on 2026-11-28). Door number three, chosen by the owner the same
+// day over the majority of two colors; the stripes went to the chapter Do the math, with the
+// remainder.
 
 // The rooms of Blue doors again, longer: the doors, and the walls that come from one side only.
 function doorRooms(width, doors, fromTop, fromBottom) {
@@ -204,7 +205,8 @@ function spiralOf(lengths) {
 const growingSpiral = sides => spiralOf([...Array(sides)].map((_, index) => index + 1));
 
 // Bigger and bigger, drawn here first, moved to Challenges on 2026-11-28, and back at the end of
-// this chapter (chosen by the owner on 2026-11-29, after the review), a tighter spiral in Challenges.
+// this chapter (chosen by the owner on 2026-11-29, after the review), a tighter spiral in
+// Challenges.
 LEVELS.push({
   chapter: "remember",
   name: "bigger-and-bigger",
