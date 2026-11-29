@@ -126,7 +126,7 @@ repeat 4:
         forward()
     turn_right()
 `,
-  notes: "The square of Sunny square, in a room of any size: the inner <code>repeat</code> becomes a <code>while</code>, which walks each side to its wall. The far corner walked two sides; four sides are a <code>repeat 4</code>, the <code>while</code> in its block. The first level that mixes the chapters before around the new word (asked by the owner on 2026-11-28, chosen over the doors of Combine in a hall of any length, a mix of the chapter just before): the moves, a <code>repeat</code>, the brush, a <code>while</code>, in five lines. The square comes back again in the chapter Functions.",
+  notes: "The square of Sunny square, in a room of any size: the inner <code>repeat</code> becomes a <code>while</code>, which walks each side to its wall. The far corner walked two sides; four sides are a <code>repeat 4</code>, the <code>while</code> in its block. The first level that mixes the chapters before around the new word (asked by the owner on 2026-11-28, chosen over the blue doors in a hall of any length, a mix of the chapter just before): the moves, a <code>repeat</code>, the brush, a <code>while</code>, in five lines. The square comes back again in the chapter Functions.",
 });
 
 // The small waves of Again and again, as many as each map has, then a hall of another length.
@@ -271,7 +271,7 @@ while true:
     else:
         break
 `,
-  notes: "The path of No red left, of any length: 8, 17 and 22 cells, as its card promised. The loop ends at a fourth case of its <code>if</code>, which <code>break</code> sorts out: there, <code>break</code> is the natural way, the condition of a <code>while</code> having to join the three sensors with <code>or</code> to say the same, a mix of Combine that passes too. The fourth path of the game, after On the red line, No red left and The two-color path, and the second <code>break</code>, now with <code>while true</code>. It brings <b>Speed</b> with the longest program of the chapter, 22 cells on map 3 (the commands of the screen spread where each becomes useful, decided by the owner on 2026-11-29).",
+  notes: "The path of No red left, of any length: 8, 17 and 22 cells, as its card promised. The loop ends at a fourth case of its <code>if</code>, which <code>break</code> sorts out: there, <code>break</code> is the natural way, the condition of a <code>while</code> having to join the three sensors with <code>or</code> to say the same, which passes too. The fourth path of the game, after the two red paths of Look and decide and the one in yellow and blue; the second <code>break</code>, now with <code>while true</code>. It brings <b>Speed</b> with the longest program of the chapter, 22 cells on map 3 (the commands of the screen spread where each becomes useful, decided by the owner on 2026-11-29).",
 });
 
 LEVELS.push({

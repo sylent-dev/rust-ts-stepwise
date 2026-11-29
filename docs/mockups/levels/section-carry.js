@@ -32,7 +32,7 @@ while front_is_clear():
     forward()
 drop()
 `,
-  notes: "The first item and the first slot, new on the map and in the legend; the first level of the chapter, chosen by the owner on 2026-11-28 over <code>pick_up()</code> and <code>drop()</code> alone on one map, a step back after Loop until. The <code>while</code> of Loop until and the <code>not</code> of Combine bring the robot to the item wherever it lies: the mix around the new words. Three new words, simple ones: an action, its opposite and a sensor. On the way, the first errors of the items: <code>pick_up()</code> on a cell without an item stops the program, and a <code>drop()</code> too early leaves the slot empty, the goal not met.",
+  notes: "The first item and the first slot, new on the map and in the legend; the first level of the chapter, chosen by the owner on 2026-11-28 over <code>pick_up()</code> and <code>drop()</code> alone on one map, a step back after Loop until. The <code>while</code> of Loop until and a <code>not</code> bring the robot to the item wherever it lies: the mix around the new words. Three new words, simple ones: an action, its opposite and a sensor. On the way, the first errors of the items: <code>pick_up()</code> on a cell without an item stops the program, and a <code>drop()</code> too early leaves the slot empty, the goal not met.",
 });
 
 // Three more deliveries, each kept as a level (chosen by the owner on 2026-11-28), from the closest
@@ -73,7 +73,7 @@ while front_is_clear():
     forward()
 drop()
 `,
-  notes: "The owner's idea (2026-11-28) of the first delivery on several maps, the side corridor opening on the left on map 1 and on the right on maps 2 and 3: after the item, an <code>if</code> of Look and decide on a sensor of Combine, <code>left_is_clear()</code>, chooses the turn. The new words of One delivery again, mixed with a known idea rather than with one line more: a learner who copies One delivery and adds a <code>turn_left()</code> fails the maps on the right, and reads the map. The side corridor never the same length. Chosen by the owner on 2026-11-29 over the level as drawn first, a turn to the left only, which made it and Bring it back two levels in a row whose step was one line (the review of 2026-11-29), and over Bring it back alone.",
+  notes: "The owner's idea (2026-11-28) of the first delivery on several maps, the side corridor opening on the left on map 1 and on the right on maps 2 and 3: after the item, an <code>if</code> of Look and decide on a sensor of Blue doors, <code>left_is_clear()</code>, chooses the turn. The new words of One delivery again, mixed with a known idea rather than with one line more: a learner who copies One delivery and adds a <code>turn_left()</code> fails the maps on the right, and reads the map. The side corridor never the same length. Chosen by the owner on 2026-11-29 over the level as drawn first, a turn to the left only, which made it and Bring it back two levels in a row whose step was one line (the review of 2026-11-29), and over Bring it back alone.",
 });
 
 LEVELS.push({

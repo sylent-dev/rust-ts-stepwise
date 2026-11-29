@@ -1,7 +1,8 @@
-// Chapter Combine: not, and, or, the conditions combined. Before Loop until, which uses them: the
-// loops are still a repeat whose count fits every map, as in Look and decide.
+// Chapter And, or, not (Combine until the names round of 2026-11-29, which named its levels):
+// not, and, or, the conditions combined. Before Loop until, which uses them: the loops are
+// still a repeat whose count fits every map, as in Look and decide.
 
-// The rooms of Mark the doors: the robot walks the middle row, and a wall of a room comes down
+// The rooms of Blue doors: the robot walks the middle row, and a wall of a room comes down
 // from the top, up from the bottom, or both, its door between them.
 const DOOR_ROOMS = [
   {
@@ -36,7 +37,7 @@ const DOOR_ROOMS = [
 // One dot of paint on each cell of the middle row named by its column.
 const dotsOnRow = (color, columns) => columns.map(x => ({ color, path: [[x, 2]] }));
 
-// The levels of Combine paint one cell at a time: the brush put down, then lifted at once.
+// The levels of this chapter paint one cell at a time: the brush put down, then lifted at once.
 const stampLoop = (condition, color) => `repeat 11:
     forward()
     if ${condition}:
@@ -45,8 +46,8 @@ const stampLoop = (condition, color) => `repeat 11:
 
 LEVELS.push({
   chapter: "combine",
-  name: "mark-the-doors",
-  title: "Mark the doors",
+  name: "blue-doors",
+  title: "Blue doors",
   goal: "Paint every door blue, and nothing else: a door has a wall on the robot's left <b>and</b> a wall on its right. <code>left_is_clear()</code> and <code>right_is_clear()</code> read the cells on either side, as <code>front_is_clear()</code> reads the one in front. <code>not</code> turns a condition around: <code>not left_is_clear()</code> is true when the cell on the left is a wall. <code>and</code> joins two conditions, and is true when both are. To paint one cell, put the brush down and lift it at once: it paints its cell as soon as it is down.",
   hint: "A wall on one side only is not a door.",
   brings: { words: ["left_is_clear()", "right_is_clear()", "not", "and"], commands: [], elements: [] },
@@ -107,8 +108,8 @@ const TWO_COLOR_PATHS = [
 
 LEVELS.push({
   chapter: "combine",
-  name: "mark-the-turnings",
-  title: "Mark the turnings",
+  name: "street-lights",
+  title: "Street lights",
   goal: "Paint yellow every cell where a street opens on the robot's left <b>or</b> on its right, and nothing else. <code>or</code> joins two conditions, and is true when one of them is true, or both.",
   hint: "A crossroads opens on both sides: it is a turning too.",
   brings: { words: ["or"], commands: [], elements: [] },
@@ -121,13 +122,13 @@ LEVELS.push({
     goals: { paints: dotsOnRow("yellow", turnings), nothing_else_painted: true },
   })),
   solution: stampLoop("left_is_clear() or right_is_clear()", "yellow"),
-  notes: "The mirror of Mark the doors: the floor is now the streets in the walls, and a turning is a street open on the left or on the right. A program that joins the sensors with <code>and</code>, the habit of the level before, paints only the crossroads, open on both sides, and misses the other turnings, which the map flags as goals not met; one that reads one sensor misses the side streets of the other side. In everyday speech, <i>the streets on the left and on the right</i> is an <code>or</code>: the confusion this level meets, every map holding a crossroads and a side street on each side. No <code>not</code> this time: the sensors say <i>clear</i>, and a turning is clear. Yellow, after the blue of the doors. The next level brings <code>or</code> to the color sensors.",
+  notes: "The mirror of Blue doors: the floor is now the streets in the walls, and a turning is a street open on the left or on the right. A program that joins the sensors with <code>and</code>, the habit of the level before, paints only the crossroads, open on both sides, and misses the other turnings, which the map flags as goals not met; one that reads one sensor misses the side streets of the other side. In everyday speech, <i>the streets on the left and on the right</i> is an <code>or</code>: the confusion this level meets, every map holding a crossroads and a side street on each side. No <code>not</code> this time: the sensors say <i>clear</i>, and a turning is clear. Yellow, after the blue of the doors. The next level brings <code>or</code> to the color sensors.",
 });
 
 LEVELS.push({
   chapter: "combine",
-  name: "the-two-color-path",
-  title: "The two-color path",
+  name: "two-colors-one-path",
+  title: "Two colors, one path",
   goal: "A path in yellow and blue, different on each map: follow it to the square at its end. A sensor reads one color: join two of them with <code>or</code>, as in <code>front_is(yellow) or front_is(blue)</code>.",
   hint: "The robot follows the path as it followed the red one, whatever the color of the cell it reads.",
   brings: { words: [], commands: [], elements: [] },
@@ -156,5 +157,5 @@ repeat 9:
         turn_right()
         forward()
 `,
-  notes: "The second level of <code>or</code>, after the warming up of Mark the turnings, on another picture (chosen by the owner on 2026-11-28, along the walls set aside: the rooms of the doors, the question turned). The red path of No red left, in two colors: a sensor asks for one color, so without <code>or</code> the program doubles its cases, <code>else if</code> after <code>else if</code>. Each path has ten cells, one move per round. Reaching the square is the goal, the path not erased: the program reads it all the way, and the chapter Loop until brings the red path back, erased.",
+  notes: "The second level of <code>or</code>, after the warming up of Street lights, on another picture (chosen by the owner on 2026-11-28, along the walls set aside: the rooms of the doors, the question turned). The red path of No red left, in two colors: a sensor asks for one color, so without <code>or</code> the program doubles its cases, <code>else if</code> after <code>else if</code>. Each path has ten cells, one move per round. Reaching the square is the goal, the path not erased: the program reads it all the way, and the chapter Loop until brings the red path back, erased.",
 });

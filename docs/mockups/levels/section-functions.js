@@ -351,7 +351,7 @@ LEVELS.push({
   name: "your-own-sensor",
   title: "Your own sensor",
   goal: "The program is written, its lines locked: it paints every door blue to the end of the hall, and asks <code>is_door()</code> at each cell. Write the sensor above it: <code>return</code> leaves the function with a value, here <code>true</code> when the robot stands in a door, a wall on its left and a wall on its right.",
-  hint: "The condition of Mark the doors, after <code>return</code>.",
+  hint: "The condition of Blue doors, after <code>return</code>.",
   brings: { words: ["return"], commands: [], elements: [] },
   locked: [2, 3, 4, 5, 6],
   starting_code: `
@@ -377,7 +377,7 @@ while front_is_clear():
         start_painting(blue)
         stop_painting()
 `,
-  notes: "The doors of Combine come back a last time, their condition named: the learner adds a sensor to the language, as <code>walk()</code> added a move. The function is one line, the <code>return</code> of the condition the learner wrote at Mark the doors: a function that answers a question rather than one that moves the robot.",
+  notes: "The blue doors come back a last time, their condition named: the learner adds a sensor to the language, as <code>walk()</code> added a move. The function is one line, the <code>return</code> of the condition the learner wrote at Blue doors: a function that answers a question rather than one that moves the robot.",
 });
 
 LEVELS.push({

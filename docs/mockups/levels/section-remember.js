@@ -140,7 +140,7 @@ drop()
 // counts its sides with one (seen on 2026-11-28). The third door, chosen by the owner the same day
 // over the majority of two colors; the stripes went to the chapter Calculate, with the remainder.
 
-// The rooms of Mark the doors again, longer: the doors, and the walls that come from one side only.
+// The rooms of Blue doors again, longer: the doors, and the walls that come from one side only.
 function doorRooms(width, doors, fromTop, fromBottom) {
   const side = walls => [...Array(width)].map((_, x) => doors.includes(x) || walls.includes(x) ? "#" : ".").join("");
   return [side(fromTop), side(fromTop), ".".repeat(width), side(fromBottom), side(fromBottom)].join("\n");
@@ -172,7 +172,7 @@ while doors < 3:
     if not left_is_clear() and not right_is_clear():
         doors = doors + 1
 `,
-  notes: "The doors of Combine come back, counted: the condition of the <code>while</code> reads a variable rather than a sensor, the first comparison, <code>&lt;</code>, the one of the example of the language (<code>while sides &lt; 4</code>). More doors after the third, so a walk to the wall fails; the walls that stop half way still catch a program that reads one sensor. <code>==</code> and a <code>break</code> pass too.",
+  notes: "The blue doors come back, counted: the condition of the <code>while</code> reads a variable rather than a sensor, the first comparison, <code>&lt;</code>, the one of the example of the language (<code>while sides &lt; 4</code>). More doors after the third, so a walk to the wall fails; the walls that stop half way still catch a program that reads one sensor. <code>==</code> and a <code>break</code> pass too.",
 });
 
 // A spiral from its middle, facing east, a side of each length given and a turn to the right after
