@@ -1,4 +1,5 @@
-// Chapter Again and again (Repeat until the names round of 2026-11-29, which named its levels): repeat and its block, the indentation. Still no sensor: one map per level.
+// Chapter Again and again (Repeat until the names round of 2026-11-29, which named its levels):
+// repeat and its block, the indentation. Still no sensor: one map per level.
 
 LEVELS.push({
   chapter: "repeat",
