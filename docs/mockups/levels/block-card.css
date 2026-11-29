@@ -21,7 +21,9 @@
 .level-hint { margin: 10px 0 0; padding: 8px 10px; background: #3a3f45; border-radius: 4px; color: #ced4da; font-size: 13px; line-height: 1.45; }
 .level-hint b { color: #e9ecef; }
 .level-goal code, .level-notes code { font: 600 .92em "Source Code Pro", monospace; color: #f8f9fa; }
-.level-goal code.is-chip { padding: 1px 5px; border-radius: 4px; background: #1f2226; }
+/* The code of a goal or a hint on a chip, so that even a sign alone is seen (chosen by the owner on
+   2026-11-29); its colors in both themes come with the mock-up of the interface, at step 21e. */
+.level-goal code { padding: 1px 5px; border-radius: 4px; background: #1f2226; }
 .level-new { display: flex; flex-direction: column; gap: 6px; width: 150px; padding: 12px; background: #1b1d20; }
 .level-new h4 { margin: 0 0 2px; color: #3fc3ff; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
 .new-word { color: #f8f9fa; font: 600 13px "Source Code Pro", monospace; }

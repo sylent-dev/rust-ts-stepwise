@@ -14,7 +14,6 @@ const hallTo = (last, width = 16) => {
 
 LEVELS.push({
   chapter: "calculate",
-  open: true,
   name: "halfway",
   title: "Halfway",
   goal: "Walk to the wall, then come back to the square in the middle of the hall. The hall has a different length on each map. <code>/</code> divides a whole number: <code>steps / 2</code> is half of <code>steps</code>.",
