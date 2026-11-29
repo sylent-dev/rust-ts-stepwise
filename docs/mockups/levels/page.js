@@ -33,7 +33,7 @@ const LEVELS = [];
 // One group of tabs per open decision; `fallback` is the choice shown by default. A decision made
 // leaves the page, and the note Why of its card says what was chosen and when.
 const VARIANTS = {
-  spiral: { label: "The growing spiral", options: { remember: "End of Remember", challenges: "Stays in Challenges", both: "Remember, and a tight spiral in Challenges" }, fallback: "remember" },
+  spiral: { label: "The growing spiral", options: { both: "Remember, and a tight spiral in Challenges", remember: "End of Remember", challenges: "Stays in Challenges" }, fallback: "both" },
 };
 
 const params = new URLSearchParams(location.search);
