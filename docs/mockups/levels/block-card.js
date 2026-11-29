@@ -2,6 +2,8 @@
 //   chapter        the stable name of its chapter (CHAPTERS in page.js)
 //   name           its stable name, the name of its file in web/levels/
 //   title, goal, hint   its texts (the goal and the hint may hold <code> and <b>)
+//   title_fr       its French title, for the translation to come (asked by the owner on 2026-11-29):
+//                  a message of locales/fr/ then, not a field of the level file
 //   brings         what it brings: { words, commands, elements }, the words of the language and the
 //                  commands of the screen (a name and its keys, when it has some) that it uses first, which its
 //                  column New lists, and the elements of the map that it shows first (the keys
@@ -13,6 +15,9 @@
 //   maps           up to three maps, the same task on different ground (block-map.js)
 //   solution       a sketched solution, which passes every map
 //   notes          what the level is for, what the learner is expected to try and meet
+
+// The French title beside the English one, small and grey, when it is chosen.
+const titleFr = ({ title_fr }) => title_fr ? ` <span class="title-fr" lang="fr">${title_fr}</span>` : "";
 
 const escape = text => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
@@ -48,7 +53,7 @@ function levelCard(level, number) {
   return `<article class="level-card" id="level-${number}">
     <header class="level-head">
       <span class="level-number">${number}</span>
-      <h3>${level.title}</h3>
+      <h3>${level.title}</h3>${titleFr(level)}
       <code class="level-name">${level.name}</code>
     </header>
     <div class="level-body">

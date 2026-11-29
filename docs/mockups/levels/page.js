@@ -5,9 +5,10 @@
 
 // The chapters in the order of the game, from the plan of Levels and progression in specs.md:
 // their stable name, their title and their idea, as the bands of the home screen will say them,
-// and the number of levels the plan gives them.
+// their French title once chosen (title_fr, as on a level), and the number of levels the plan
+// gives them.
 const CHAPTERS = [
-  { name: "first-steps", title: "Hello, robot", idea: "forward, turn_left, turn_right", planned: 3 },
+  { name: "first-steps", title: "Hello, robot", title_fr: "Salut, robot", idea: "forward, turn_left, turn_right", planned: 3 },
   { name: "repeat", title: "Again and again", idea: "repeat, blocks, indentation", planned: 3 },
   { name: "paint", title: "Colors", idea: "the brush, the eraser, the colors", planned: 2 },
   { name: "decide", title: "Look and decide", idea: "if, else if, else, the sensors", planned: 3 },
@@ -15,10 +16,10 @@ const CHAPTERS = [
   { name: "loop-until", title: "Keep going", idea: "while, break", planned: 2 },
   { name: "carry", title: "Special delivery", idea: "pick_up, drop, is_carrying", planned: 2 },
   { name: "remember", title: "Count and remember", idea: "let, variables, print, the comparisons", planned: 2 },
-  // A chapter added at step 21d, its title to find with the names of the levels.
+  // A chapter added at step 21d, named in the names round of 2026-11-29.
   { name: "calculate", title: "Do the math", idea: "*, /, %, the multiples, >", planned: 4 },
   { name: "functions", title: "Teach the robot", idea: "function, parameters, return", planned: 3 },
-  // A chapter added at step 21d, its title to find with the names of the levels.
+  // A chapter added at step 21d, named in the names round of 2026-11-29.
   { name: "challenges", title: "Challenges", idea: "every idea mixed, rules for any map", planned: 3 },
 ];
 
@@ -71,7 +72,7 @@ function renderSheet() {
     <header class="page-header"><h1>Levels</h1><p>The levels of the game, one card per level: its maps at the start, its texts, its starting code, what it brings and a sketched solution. Each level is written in the shape of a level file, so that steps 23 and 24 copy it; each variant is solved by a test there.</p></header>
     <nav class="page-contents" aria-label="Chapters">${overview()}</nav>
     ${[...DRAWN].reverse().sort((a, b) => hasOpen(b) - hasOpen(a)).map(name => CHAPTERS.findIndex(chapter => chapter.name === name)).map(index =>
-      `<section class="page-section" id="section-${index + 1}"><h2>${index + 1}. ${CHAPTERS[index].title} <span class="chapter-idea">· ${CHAPTERS[index].idea}</span></h2>
+      `<section class="page-section" id="section-${index + 1}"><h2>${index + 1}. ${CHAPTERS[index].title}${titleFr(CHAPTERS[index])} <span class="chapter-idea">· ${CHAPTERS[index].idea}</span></h2>
         ${levelsOf(CHAPTERS[index]).reverse().sort((a, b) => Boolean(b.open) - Boolean(a.open)).map(level => levelCard(level, numberOf(level))).join("")}</section>`).join("")}`;
 }
 

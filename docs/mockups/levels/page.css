@@ -5,6 +5,9 @@ body { font-family: "Manrope", system-ui, sans-serif; }
 .page-tabs[hidden] { display: none; }
 .page-section h2 { font-size: 18px; color: #e9ecef; }
 .chapter-idea { color: #868e96; font-weight: 500; }
+/* The French title of a chapter or a level, beside the English one (block-card.js). */
+.title-fr { color: #adb5bd; font: italic 500 14px "Manrope", system-ui, sans-serif; }
+.page-section h2 .title-fr { font-size: inherit; }
 
 /* The overview: one row per chapter, its levels as links to their cards. */
 .levels-overview { border-collapse: collapse; font-size: 13px; }
