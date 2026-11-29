@@ -15,14 +15,9 @@ LEVELS.push({
   chapter: "remember",
   name: "as-high-as-far",
   title: "As high as far",
-  open: true,
-  get goal() {
-    return `Walk to the wall, then climb as many cells as the robot walked, to the square. The wall is at a different distance on each map. <code>let steps = 0</code> declares a variable, a name that holds a value; <code>steps = steps + 1</code> changes it, <code>+</code> adding 1 to its value.${chosen.print === "keep" ? " <code>print(steps)</code> writes its value to the console." : ""} Run the program with <b>Step</b>: the tab <b>Variables</b> opens and shows <code>steps</code> rising.`;
-  },
+  goal: "Walk to the wall, then climb as many cells as the robot walked, to the square. The wall is at a different distance on each map. <code>let steps = 0</code> declares a variable, a name that holds a value; <code>steps = steps + 1</code> changes it, <code>+</code> adding 1 to its value. Run the program with <b>Step</b>: the tab <b>Variables</b> opens and shows <code>steps</code> rising.",
   hint: "Count each step of the walk in the variable, then climb with a <code>repeat</code> of that count.",
-  get brings() {
-    return { words: ["let", "=", "+", ...(chosen.print === "keep" ? ["print()"] : [])], commands: [["Variables", ""]], elements: [] };
-  },
+  brings: { words: ["let", "=", "+"], commands: [["Variables", ""]], elements: [] },
   starting_code: `
 # Climb as high as the wall is far, on every map
 `,
@@ -31,31 +26,22 @@ LEVELS.push({
     robot: { at: [0, 8], facing: "east" },
     goals: { robot_at: [far, 8 - far] },
   })),
-  get solution() {
-    return `
+  solution: `
 let steps = 0
 while front_is_clear():
     forward()
     steps = steps + 1
-${chosen.print === "keep" ? "print(steps)\n" : ""}turn_left()
+turn_left()
 repeat steps:
     forward()
-`;
-  },
-  get notes() {
-    return "The first variable, a count that a later loop uses: the walk to the wall of Loop until counts its steps, and the climb repeats as many, a <code>repeat</code> with a name rather than a number. The corridor goes on above the square, so a <code>while</code> overshoots it, and climbs in a shaft one cell wide, so a staircase bumps at its first step: only the count stops the robot on the square (an L corridor since the review of 2026-11-29, the open room before it letting a staircase pass without a variable). The smallest step to the new words, in eight lines. It brings the tab <b>Variables</b>, which opens by itself when <b>Step</b> pauses the program: the count seen rising (the commands of the screen spread where each becomes useful, decided by the owner on 2026-11-29)." + {
-      keep: " <code>print</code> shows the count in the console, which no goal reads: a tool to look, as the panel of the variables, not a task. Its weakness, seen in the review of 2026-11-29: a fourth new word in the first level of variables, which no solution uses again before The center, measured.",
-      own: " <code>print</code> left to the next level, How long is the hall?, whose goal reads it: three new words here and the tab <b>Variables</b>.",
-      copy: " <code>print</code> left to Copy the length, which brought nothing: three new words here and the tab <b>Variables</b>.",
-      center: " <code>print</code> left to The center, measured, whose goal reads it: three new words here and the tab <b>Variables</b>.",
-    }[chosen.print];
-  },
+`,
+  notes: "The first variable, a count that a later loop uses: the walk to the wall of Loop until counts its steps, and the climb repeats as many, a <code>repeat</code> with a name rather than a number. The corridor goes on above the square, so a <code>while</code> overshoots it, and climbs in a shaft one cell wide, so a staircase bumps at its first step: only the count stops the robot on the square (an L corridor since the review of 2026-11-29, the open room before it letting a staircase pass without a variable). The smallest step to the new words, in eight lines. It brings the tab <b>Variables</b>, which opens by itself when <b>Step</b> pauses the program: the count seen rising (the commands of the screen spread where each becomes useful, decided by the owner on 2026-11-29). <code>print</code> left to the next level, whose goal reads it: three new words here and the tab <b>Variables</b>.",
 });
 
 // print, which As high as far brought beside let and no solution used before the end of Functions
-// (the review of 2026-11-29): four places to compare (the tabs of the page). Its own level here,
-// whose goal reads the console, the goal of The center, measured met first in a small program.
-if (chosen.print === "own") LEVELS.push({
+// (the review of 2026-11-29), in a level of its own whose goal reads the console (chosen by the
+// owner on 2026-11-29).
+LEVELS.push({
   chapter: "remember",
   open: true,
   name: "how-long-is-the-hall",
@@ -78,18 +64,16 @@ while front_is_clear():
     steps = steps + 1
 print(steps)
 `,
-  notes: "<code>print</code> in a level of its own, the review of 2026-11-29 having found it brought by As high as far and used by no solution before the end of Functions: the count of the level before, written to the console rather than climbed, and the goal of the console, met first in five lines. A number typed by hand passes one map at most, the three walls at three distances. The step after As high as far is one word, and the robot shows nothing new: the console does. The recommendation.",
+  notes: "<code>print</code> in a level of its own, the review of 2026-11-29 having found it brought by As high as far and used by no solution before the end of Functions: the count of the level before, written to the console rather than climbed, and the goal of the console, met first in five lines. A number typed by hand passes one map at most, the three walls at three distances. The step after As high as far is one word, and the robot shows nothing new: the console does. Chosen by the owner on 2026-11-29 over <code>print</code> as a tool at Copy the length, which no goal read, over <code>print</code> brought by The center, measured, with the goal of the console at once in a large level, and over As high as far as drawn.",
 });
 
 LEVELS.push({
   chapter: "remember",
   name: "copy-the-length",
   title: "Copy the length",
-  get goal() {
-    return "Measure the upper hall, then paint a blue line of the same length on the lower row, starting under the passage. The hall has a different length on each map." + (chosen.print === "copy" ? " <code>print(length)</code> writes the value of <code>length</code> to the console: check the measure before painting." : "");
-  },
+  goal: "Measure the upper hall, then paint a blue line of the same length on the lower row, starting under the passage. The hall has a different length on each map.",
   hint: "Count the steps to the wall, go down the passage, then paint with a <code>repeat</code> of that count.",
-  get brings() { return { words: chosen.print === "copy" ? ["print()"] : [], commands: [], elements: [] }; },
+  brings: { words: [], commands: [], elements: [] },
   starting_code: `
 # Paint a line as long as the upper hall, on every map
 `,
@@ -115,9 +99,7 @@ start_painting(blue)
 repeat length:
     forward()
 `,
-  get notes() { return "A measure copied: the variable carries the length of one hall to a row that has no wall to stop the brush, a mix of Loop until, Paint and the new words. The line has as many cells as the hall, the cell of the passage included. As high as far again, with the brush and a walk down the passage." + (chosen.print === "copy"
-    ? " It brings <code>print</code>, a tool to check the measure, the proposal of the review of 2026-11-29: this level brought nothing. Its weakness: no goal reads it, so the learner may never write it, as at As high as far."
-    : ""); },
+  notes: "A measure copied: the variable carries the length of one hall to a row that has no wall to stop the brush, a mix of Loop until, Paint and the new words. The line has as many cells as the hall, the cell of the passage included. As high as far again, with the brush and a walk down the passage.",
 });
 
 // The items after Carry (the review of 2026-11-29): a carry measured, here, and a delivery function

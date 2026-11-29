@@ -325,7 +325,7 @@ while front_is_clear():
         stripe = 0
 print(longest)
 `,
-  notes: "The record, the classic of the programming lessons after the count: the longest so far, replaced by a greater one, here in paint, and printed, the goal of the console met at The center, measured. Drawn for the comparison of Calculate, where a count back to 0 and a record were two ideas at once and the console a goal before Functions; moved here by the owner on 2026-11-29. The longest stripe stands in the middle on map 1; map 2 has two of the same length, the first and the last; on map 3 it touches the wall, the classic bug of a record kept only when a stripe ends, which forgets the last one: a program that updates it off the red prints 3 there. Neither the first stripe, nor the last, nor all the red cells give the answer on every map.",
+  notes: "The record, the classic of the programming lessons after the count: the longest so far, replaced by a greater one, here in paint, and printed, the goal of the console met since How long is the hall?. Drawn for the comparison of Calculate, where a count back to 0 and a record were two ideas at once and the console a goal before Functions; moved here by the owner on 2026-11-29. The longest stripe stands in the middle on map 1; map 2 has two of the same length, the first and the last; on map 3 it touches the wall, the classic bug of a record kept only when a stripe ends, which forgets the last one: a program that updates it off the red prints 3 there. Neither the first stripe, nor the last, nor all the red cells give the answer on every map.",
 });
 
 LEVELS.push({
