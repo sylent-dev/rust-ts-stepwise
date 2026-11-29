@@ -18,7 +18,7 @@ const CHAPTERS = [
   { name: "remember", title: "Count and remember", title_fr: "Compte et retiens", idea: "let, variables, print, the comparisons", planned: 2 },
   // A chapter added at step 21d, named in the names round of 2026-11-29.
   { name: "calculate", title: "Do the math", title_fr: "Fais le calcul", idea: "*, /, %, the multiples, >", planned: 4 },
-  { name: "functions", title: "Teach the robot", idea: "function, parameters, return", planned: 3 },
+  { name: "functions", title: "Teach the robot", title_fr: "Une fois pour toutes", idea: "function, parameters, return", planned: 3 },
   // A chapter added at step 21d, named in the names round of 2026-11-29.
   { name: "challenges", title: "Challenges", idea: "every idea mixed, rules for any map", planned: 3 },
 ];
