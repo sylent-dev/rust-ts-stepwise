@@ -113,7 +113,7 @@ LEVELS.push({
   name: "over-the-hill",
   title: "Over the hill",
   goal: "The program is written, its lines locked: it climbs over the hill with <code>step_up()</code> and <code>step_down()</code>. Write both functions above it: a step up is a step forward and a cell up, a step down a step forward and a cell down.",
-  hint: "The block of a step of The staircase, in <code>step_up()</code>; the same turned the other way in <code>step_down()</code>.",
+  hint: "The four moves of a stair in Step by step, in <code>step_up()</code>; the same turned the other way in <code>step_down()</code>.",
   brings: { words: [], commands: [], elements: [] },
   locked: [2, 3, 4, 5, 6, 7, 8],
   starting_code: `
@@ -152,7 +152,7 @@ repeat 3:
     step_down()
 forward()
 `,
-  notes: "The staircase of Repeat, up and down: two functions whose names say the moves, and a program that reads as the hill. Functions for reading rather than for writing less; the learner writes two at once, each defined above the lines that call it. Its calls locked as in Two yellow squares. One map, the program being given.",
+  notes: "The staircase of Step by step, up and down: two functions whose names say the moves, and a program that reads as the hill. Functions for reading rather than for writing less; the learner writes two at once, each defined above the lines that call it. Its calls locked as in Two yellow squares. One map, the program being given.",
 });
 
 // The items after Carry (the review of 2026-11-29: no solution used pick_up() or drop() after the

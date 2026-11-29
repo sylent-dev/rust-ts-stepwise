@@ -8,7 +8,7 @@
 // and the number of levels the plan gives them.
 const CHAPTERS = [
   { name: "first-steps", title: "Hello, robot", idea: "forward, turn_left, turn_right", planned: 3 },
-  { name: "repeat", title: "Repeat", idea: "repeat, blocks, indentation", planned: 3 },
+  { name: "repeat", title: "Again and again", idea: "repeat, blocks, indentation", planned: 3 },
   { name: "paint", title: "Paint", idea: "the brush, the eraser, the colors", planned: 2 },
   { name: "decide", title: "Decide", idea: "if, else if, else, the sensors", planned: 3 },
   { name: "combine", title: "Combine", idea: "not, and, or, the conditions combined", planned: 2 },

@@ -129,7 +129,7 @@ repeat 4:
   notes: "A yellow square of Paint, in a room of any size: the inner <code>repeat</code> becomes a <code>while</code>, which walks each side to its wall. The far corner walked two sides; four sides are a <code>repeat 4</code>, the <code>while</code> in its block. The first level that mixes the chapters before around the new word (asked by the owner on 2026-11-28, chosen over the doors of Combine in a hall of any length, a mix of the chapter just before): the moves, a <code>repeat</code>, the brush, a <code>while</code>, in five lines. The square comes back again in the chapter Functions.",
 });
 
-// The small waves of Repeat, as many as each map has, then a hall of another length.
+// The small waves of Again and again, as many as each map has, then a hall of another length.
 const WAVE = { top: "...#", bottom: ".#.." };
 const wavesTerrain = (waves, width = 16) => {
   const hall = width - 4 * waves;
@@ -168,7 +168,7 @@ while left_is_clear():
 while front_is_clear():
     forward()
 `,
-  notes: "Small waves of Repeat, two, three or one, then a hall of another length: no count fits, a <code>while</code> does, as the cards of Repeat promised; a nod to them after Paint the border (chosen by the owner on 2026-11-28: the pedagogy is repetition). The condition is the learner's to find: at the foot of each wave, the way up is on the left, and the hall has a wall there. The block of Repeat inside, a second <code>while</code> after it.",
+  notes: "Small waves of Again and again, two, three or one, then a hall of another length: no count fits, a <code>while</code> does, as the cards of Again and again promised; a nod to them after Paint the border (chosen by the owner on 2026-11-28: the pedagogy is repetition). The condition is the learner's to find: at the foot of each wave, the way up is on the left, and the hall has a wall there. The block of Small waves inside, a second <code>while</code> after it.",
 });
 
 // Three places for break, each kept as a level (chosen by the owner on 2026-11-28), from the
@@ -300,5 +300,5 @@ while true:
 while front_is_clear():
     forward()
 `,
-  notes: "The staircase of Repeat, three, six or two steps, then a landing of another length: the loop and a half, the textbook case of <code>break</code>. The robot learns whether to go on only in the middle of a round, after its step forward: neither a count nor the condition of a <code>while</code>, read before the round, fits. A program can do without <code>break</code> by taking the first step before the loop, the step forward written twice, a way the learner may find. The last level of the chapter and the subtlest, its picture known and its hint carrying the idea, so that the step stays small (the order of the three chosen by the owner on 2026-11-28: no gap too large).",
+  notes: "The staircase of Step by step, three, six or two steps, then a landing of another length: the loop and a half, the textbook case of <code>break</code>. The robot learns whether to go on only in the middle of a round, after its step forward: neither a count nor the condition of a <code>while</code>, read before the round, fits. A program can do without <code>break</code> by taking the first step before the loop, the step forward written twice, a way the learner may find. The last level of the chapter and the subtlest, its picture known and its hint carrying the idea, so that the step stays small (the order of the three chosen by the owner on 2026-11-28: no gap too large).",
 });

@@ -1,9 +1,9 @@
-// Chapter Repeat: repeat and its block, the indentation. Still no sensor: one map per level.
+// Chapter Again and again (Repeat until the names round of 2026-11-29, which named its levels): repeat and its block, the indentation. Still no sensor: one map per level.
 
 LEVELS.push({
   chapter: "repeat",
-  name: "the-long-hall",
-  title: "The long hall",
+  name: "a-long-way",
+  title: "A long way",
   goal: "The square is thirteen cells away. Rather than writing <code>forward()</code> thirteen times, write a <code>repeat</code>: <code>repeat 3:</code> runs the lines of its block three times, the lines under it indented by four spaces.",
   hint: "Count the steps from the robot to the square: that is the number after <code>repeat</code>.",
   brings: { words: ["repeat"], commands: [], elements: [] },
@@ -27,8 +27,8 @@ repeat 13:
 
 LEVELS.push({
   chapter: "repeat",
-  name: "the-staircase",
-  title: "The staircase",
+  name: "step-by-step",
+  title: "Step by step",
   goal: "Climb the staircase to the square. Each step is the same four moves: write them once, in the block of a <code>repeat</code>. The lines of a block are indented by four spaces, and the line after the block goes back to the left: <b>Tab</b> and <b>Shift+Tab</b> move a line by four spaces.",
   hint: "One step: forward, turn left, forward, turn right. Four steps, then one more cell to the square.",
   brings: { words: [], commands: [["Indent lines", "Tab"], ["Unindent lines", "Shift+Tab"]], elements: [] },
@@ -61,8 +61,8 @@ forward()
 // owner on 2026-11-29.
 LEVELS.push({
   chapter: "repeat",
-  name: "two-mistakes",
-  title: "Two mistakes",
+  name: "bug-hunt",
+  title: "Bug hunt",
   goal: "This program has two mistakes: fix them, so that the robot walks around the block to the square. The editor underlines the first one before the run: hold the mouse over it to read its message. Only the run shows the second one: watch where the robot goes.",
   hint: "The line where the robot bumps is not always the line to fix: look at what the robot did before it.",
   brings: { words: [], commands: [], elements: [] },
@@ -89,7 +89,7 @@ repeat 3:
     forward()
     turn_right()
 `,
-  notes: "A short program to fix, four lines, the code being the task as at Mixed-up lines. Two kinds of mistakes, at the chapter that brings the block: a name mistyped, which the editor underlines before the run and the console lists, its message read on hover; then a line left out of the block, which runs without error until the robot goes straight on and bumps, the run alone showing it. The robot bumps on line 3, the line to fix being line 5: an error shows where the program stopped, not always where it went wrong. After The staircase, whose last line goes back to the left, the same difference between inside and outside, the other way round. Chosen by the owner on 2026-11-29 over As high as far with a variable mistyped and a count from 1, in Remember, and over a program written in Python to translate, in Functions.",
+  notes: "A short program to fix, four lines, the code being the task as at Mixed-up lines. Two kinds of mistakes, at the chapter that brings the block: a name mistyped, which the editor underlines before the run and the console lists, its message read on hover; then a line left out of the block, which runs without error until the robot goes straight on and bumps, the run alone showing it. The robot bumps on line 3, the line to fix being line 5: an error shows where the program stopped, not always where it went wrong. After Step by step, whose last line goes back to the left, the same difference between inside and outside, the other way round. Chosen by the owner on 2026-11-29 over As high as far with a variable mistyped and a count from 1, in Remember, and over a program written in Python to translate, in Functions.",
 });
 
 // The winding paths: big waves, legs of two cells, then small waves, legs of one, each the same
