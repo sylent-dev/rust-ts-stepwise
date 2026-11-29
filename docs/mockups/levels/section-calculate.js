@@ -161,9 +161,9 @@ LEVELS.push({
   chapter: "calculate",
   name: "every-third-cell",
   title: "Every third cell",
-  goal: "Walk to the wall and paint every third cell blue, the cell in front of the robot being the first. The hall has a different length on each map.",
+  goal: "Walk to the wall and paint every third cell blue, the cell in front of the robot being the first. The hall has a different length on each map. A click in the margin, left of a line number, sets a breakpoint there, and <b>F9</b> on the line of the cursor: the program pauses each time it reaches that line.",
   hint: "Count the steps in a variable, and paint the cell when the count is a multiple of 3: its remainder by 3 is 0.",
-  brings: { words: [], commands: [], elements: [] },
+  brings: { words: [], commands: [["Toggle breakpoint", "F9"]], elements: [] },
   starting_code: `
 # Paint every third cell blue, on every map
 `,
@@ -181,7 +181,7 @@ while front_is_clear():
         start_painting(blue)
         stop_painting()
 `,
-  notes: "The loop of Stripes, its test on 3 and one case only: an action every three cells, the multiples that the owner named (2026-11-28). The smallest step after Stripes, the same lines but one.",
+  notes: "The loop of Stripes, its test on 3 and one case only: an action every three cells, the multiples that the owner named (2026-11-28). The smallest step after Stripes, the same lines but one. It brings the breakpoints: one on the line that paints pauses the program at each dot, the tab Variables showing <code>step</code>, a multiple of 3 each time (the commands of the screen spread where each becomes useful, decided by the owner on 2026-11-29).",
 });
 
 LEVELS.push({

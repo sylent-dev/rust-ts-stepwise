@@ -15,9 +15,9 @@ LEVELS.push({
   chapter: "remember",
   name: "as-high-as-far",
   title: "As high as far",
-  goal: "Walk to the wall, then climb as many cells as the robot walked, to the square. The wall is at a different distance on each map. <code>let steps = 0</code> declares a variable, a name that holds a value; <code>steps = steps + 1</code> changes it, <code>+</code> adding 1 to its value. <code>print(steps)</code> writes its value to the console.",
+  goal: "Walk to the wall, then climb as many cells as the robot walked, to the square. The wall is at a different distance on each map. <code>let steps = 0</code> declares a variable, a name that holds a value; <code>steps = steps + 1</code> changes it, <code>+</code> adding 1 to its value. <code>print(steps)</code> writes its value to the console. Run the program with <b>Step</b>: the tab <b>Variables</b> opens and shows <code>steps</code> rising.",
   hint: "Count each step of the walk in the variable, then climb with a <code>repeat</code> of that count.",
-  brings: { words: ["let", "=", "+", "print()"], commands: [], elements: [] },
+  brings: { words: ["let", "=", "+", "print()"], commands: [["Variables", ""]], elements: [] },
   starting_code: `
 # Climb as high as the wall is far, on every map
 `,
@@ -36,7 +36,7 @@ turn_left()
 repeat steps:
     forward()
 `,
-  notes: "The first variable, a count that a later loop uses: the walk to the wall of Loop until counts its steps, and the climb repeats as many, a <code>repeat</code> with a name rather than a number. The corridor goes on above the square, so a <code>while</code> overshoots it, and climbs in a shaft one cell wide, so a staircase bumps at its first step: only the count stops the robot on the square (an L corridor since the review of 2026-11-29, the open room before it letting a staircase pass without a variable). <code>print</code> shows the count in the console, which no goal reads: a tool to look, as the panel of the variables, not a task. The smallest step to the new words, in eight lines.",
+  notes: "The first variable, a count that a later loop uses: the walk to the wall of Loop until counts its steps, and the climb repeats as many, a <code>repeat</code> with a name rather than a number. The corridor goes on above the square, so a <code>while</code> overshoots it, and climbs in a shaft one cell wide, so a staircase bumps at its first step: only the count stops the robot on the square (an L corridor since the review of 2026-11-29, the open room before it letting a staircase pass without a variable). <code>print</code> shows the count in the console, which no goal reads: a tool to look, as the panel of the variables, not a task. The smallest step to the new words, in eight lines. It brings the tab <b>Variables</b>, which opens by itself when <b>Step</b> pauses the program: the count seen rising (the commands of the screen spread where each becomes useful, decided by the owner on 2026-11-29).",
 });
 
 LEVELS.push({

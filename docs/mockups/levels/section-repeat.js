@@ -76,9 +76,9 @@ LEVELS.push({
   chapter: "repeat",
   name: "big-waves",
   title: "Big waves",
-  goal: "Ride the waves, then go along the hall to the square. Each wave is the same moves: write them once, in the block of a <code>repeat</code>. The moves after the last wave go under the block, back to the left.",
+  goal: "Ride the waves, then go along the hall to the square. Each wave is the same moves: write them once, in the block of a <code>repeat</code>. The moves after the last wave go under the block, back to the left. Press <b>Step</b> to run the program one line at a time: each line of the block runs at each wave.",
   hint: "One round of the block climbs two cells, goes along two, comes down two and goes along two. What comes after the last round happens once.",
-  brings: { words: [], commands: [], elements: [] },
+  brings: { words: [], commands: [["Step", "F10"]], elements: [] },
   starting_code: `
 # Ride the waves, then along the hall
 `,
@@ -91,7 +91,7 @@ LEVELS.push({
     goals: { robot_at: [11, 2] },
   }],
   solution: waveCode(BIG_WAVES),
-  notes: "Written from scratch, rather than a program to fix (decided by the owner on 2026-11-28: a long program given clutters the mind of a beginner). The indentation decides what is repeated, the idea of the chapter: a line after the block indented by mistake runs at each round, and the robot bumps at the end of the first one, at the line the console names, a mistake the learner makes and fixes alone. A winding path, unlike the staircase of the level before (asked by the owner on 2026-11-28), a common shape of the robot games. The chapter Loop until brings the small waves back, a different number on each map: no <code>repeat</code> passes them all, a <code>while</code> does.",
+  notes: "Written from scratch, rather than a program to fix (decided by the owner on 2026-11-28: a long program given clutters the mind of a beginner). The indentation decides what is repeated, the idea of the chapter: a line after the block indented by mistake runs at each round, and the robot bumps at the end of the first one, at the line the console names, a mistake the learner makes and fixes alone. A winding path, unlike the staircase of the level before (asked by the owner on 2026-11-28), a common shape of the robot games. The chapter Loop until brings the small waves back, a different number on each map: no <code>repeat</code> passes them all, a <code>while</code> does. It brings <b>Step</b>, which shows each line of the block run at each round, and where a line indented by mistake runs (the commands of the screen spread where each becomes useful, decided by the owner on 2026-11-29).",
 });
 
 const SMALL_WAVES = {

@@ -3,7 +3,7 @@
 //   name           its stable name, the name of its file in web/levels/
 //   title, goal, hint   its texts (the goal and the hint may hold <code> and <b>)
 //   brings         what it brings: { words, commands, elements }, the words of the language and the
-//                  commands of the screen (a name and its keys) that it uses first, which its
+//                  commands of the screen (a name and its keys, when it has some) that it uses first, which its
 //                  column New lists, and the elements of the map that it shows first (the keys
 //                  of LEGEND_ELEMENTS in interface/block-legend.js), which its goal names and
 //                  its legend marks as new
@@ -21,7 +21,7 @@ const escape = text => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace
 function levelNew({ words = [], commands = [] }) {
   const rows = [
     ...words.map(word => `<span class="new-word">${escape(word)}</span>`),
-    ...commands.map(([name, keys]) => `<span class="new-command">${name}<kbd>${keys}</kbd></span>`),
+    ...commands.map(([name, keys]) => `<span class="new-command">${name}${keys ? `<kbd>${keys}</kbd>` : ""}</span>`),
   ];
   return rows.length ? `<aside class="level-new"><h4>New</h4>${rows.join("")}</aside>` : "";
 }

@@ -5,9 +5,9 @@ LEVELS.push({
   chapter: "decide",
   name: "to-the-wall",
   title: "To the wall",
-  goal: "Walk to the square by the wall. This level has three maps, in the tabs above the map, and one program must pass them all: the wall is never at the same place. <code>if</code> runs its block only when its condition is true, and <code>front_is_clear()</code> is true when the cell in front of the robot is free; the edge of the map is a wall too.",
+  goal: "Walk to the square by the wall. This level has three maps, in the tabs above the map, and one program must pass them all: the wall is never at the same place. <code>if</code> runs its block only when its condition is true, and <code>front_is_clear()</code> is true when the cell in front of the robot is free; the edge of the map is a wall too. <b>Ctrl+Space</b> in the code lists every word the robot knows, the sensors among them.",
   hint: "Run the program on each map. The robot must step forward only when the cell in front is free.",
-  brings: { words: ["if", "front_is_clear()"], commands: [], elements: [] },
+  brings: { words: ["if", "front_is_clear()"], commands: [["Commands", "Ctrl+Space"]], elements: [] },
   starting_code: `
 # Walk to the square by the wall, on every map
 `,
@@ -42,7 +42,7 @@ repeat 9:
     if front_is_clear():
         forward()
 `,
-  notes: "The first level with several maps (decided on 2026-11-28): a program that only counts, the habit of Repeat, passes map 1 and bumps on map 2, which shows the learner why one program for every map has to look before it moves. Nine rounds, more than maps 2 and 3 need: the rounds left do nothing. Map 1 ends on a wall too, and the goal says once that the edge of the map is one, which later levels use (seen in the review of 2026-11-29). The chapter Loop until brings this walk back with <code>while</code>, which needs no count.",
+  notes: "The first level with several maps (decided on 2026-11-28): a program that only counts, the habit of Repeat, passes map 1 and bumps on map 2, which shows the learner why one program for every map has to look before it moves. Nine rounds, more than maps 2 and 3 need: the rounds left do nothing. Map 1 ends on a wall too, and the goal says once that the edge of the map is one, which later levels use (seen in the review of 2026-11-29). The chapter Loop until brings this walk back with <code>while</code>, which needs no count. It brings the menu of the commands with the first sensor: the learner finds the others there, <code>left_is_clear()</code> at level 15 (the commands of the screen spread where each becomes useful, decided by the owner on 2026-11-29).",
 });
 
 LEVELS.push({
