@@ -177,7 +177,7 @@ Wireframe: [`docs/wireframes/home-screen.excalidraw`](docs/wireframes/home-scree
 
 - **Header**: the logo and the name; in the middle, *"17 of 20 levels done"*; on the right, **Sandbox**, **Manual** and **Settings**. The same thin bar as on the level screen fills along its bottom with the levels done.
 - **Path**, on the left: one stone per level, numbered, linked by a path that runs in rows, left to right then back, with a rounded half-turn at the end of each row. The ground under it is the grid of the map, with its thicker line every five cells, in the tones of the theme. The path is painted in yellow up to the last level open and drawn as a ghost after it. A stone is filled when its level is done, bold when it is open and not done yet (the level to play, or a level opened by a code), flat slate when it is locked, as its squares and its map tiles, without border. The robot stands on the level chosen, astride the top of its stone, and moves to the stone clicked; it stays on top of its stone, even on hover. Hovering a stone shows its title. On a level done, a thin ring also closes around the stone; the robot hops when the mouse is over the level done it stands on, so also when a click has just sent it there. On the level to play, the visor of the robot takes the place of the number, its eyes searching around. A locked stone only shows its title. For a learner who asked for less motion, the robot doesn't hop, and the visor and the head above a map tile appear at once, still. A click chooses its level and shows it on the right, and only **Play** opens it, so that the learner reads the goal first.
-- **Chapters**: a light band behind the stones of each chapter, with its name and its idea (*"Loop until · while, not, break"*). A chapter never wraps around a turn of the path.
+- **Chapters**: a light band behind the stones of each chapter, with its name and its idea (*"Keep going · while, break"*). A chapter never wraps around a turn of the path.
 - **Maps of a level**: under each stone, one small square per map, astride the bottom of the stone, teal once the map has passed, grey until then, with no mark for a map that failed. A done level keeps its squares teal, even when its code has changed since.
 - **Level chosen**, on the right: its chapter, its number and title, a scene of its map, its goal, its maps with their state, and one button. The screen opens with the first level not done chosen. The maps are tiles that speak as the tabs of the level screen: pale teal once passed, full teal when also shown. A level done shows its first map, the level to play its first map not passed. In a level open with more than one map, a click on a tile shows that map in the panel and **Play** opens the level on it; on hover, the head of the robot rises from behind the tile, its eyes searching around.
   - **Level to play**: the starting map with its goal marks and the robot waiting (it blinks, looks around), never the solution; **Play**.
@@ -225,20 +225,20 @@ The window needs at least 1280 × 720 pixels: below, a message replaces the scre
 
 ### Levels and progression
 
-- The levels are grouped in chapters, each introducing one idea. The plan below is a starting point; the levels are designed in a mock-up of their own, [`docs/mockups/levels.html`](docs/mockups/levels.html), which is their reference until they are written in their files. About 50 levels in 11 chapters for the first version: a range rather than a fixed number, which follows the ideas found while designing the levels (66 on the mock-up on 2026-11-29). The logical operators have a chapter of their own, Combine, between Decide and Loop until (decided on 2026-11-28, Loop until holding too much with them); the operations too, Calculate, between Remember and Functions, and the levels that mix every idea close the game, Challenges (both decided on 2026-11-28, their titles still to find).
+- The levels are grouped in chapters, each introducing one idea. The plan below is a starting point; the levels are designed in a mock-up of their own, [`docs/mockups/levels.html`](docs/mockups/levels.html), which is their reference until they are written in their files. About 50 levels in 11 chapters for the first version: a range rather than a fixed number, which follows the ideas found while designing the levels (66 on the mock-up on 2026-11-29). The logical operators have a chapter of their own, *And, or, not*, between *Look and decide* and *Keep going* (decided on 2026-11-28, the chapter of `while` holding too much with them); the operations too, *Do the math*, between *Count and remember* and *Teach the robot*, and the levels that mix every idea close this first draft, *Challenges* (both decided on 2026-11-28; more chapters will come after version 1, see the [backlog](docs/backlog.md)). The chapters and the levels were named with the owner on 2026-11-29, in a plain English that a French-speaking learner knows, without idioms; each also has its French title, on the mock-up, for the translation to come.
 
   | Chapter | Idea | Levels (about) |
   |---|---|---|
-  | First steps | `forward()`, `turn_left()`, `turn_right()`, the order of the instructions | 3 |
-  | Repeat | `repeat` and its block, the indentation | 5 |
-  | Paint | the brush and the eraser as modes (`start_painting()`, `stop_painting()`, `start_erasing()`, `stop_erasing()`), the colors | 3 |
-  | Decide | `if`, `else if`, `else`, the sensors | 4 |
-  | Combine | `not`, `and`, `or`, the conditions combined | 3 |
-  | Loop until | `while`, `break` | 6 |
-  | Carry | `pick_up()`, `drop()`, `item_here()`, `is_carrying()` | 6 |
-  | Remember | `let`, changing a variable, `print`, the first comparison | 6 |
-  | Calculate | `/`, `*`, `%`, `==`, the multiples, `>` between two counts | 10 |
-  | Functions | `function`, parameters, `return` | 12 |
+  | Hello, robot | `forward()`, `turn_left()`, `turn_right()`, the order of the instructions | 3 |
+  | Again and again | `repeat` and its block, the indentation | 5 |
+  | Colors | the brush and the eraser as modes (`start_painting()`, `stop_painting()`, `start_erasing()`, `stop_erasing()`), the colors | 3 |
+  | Look and decide | `if`, `else if`, `else`, the sensors | 4 |
+  | And, or, not | `not`, `and`, `or`, the conditions combined | 3 |
+  | Keep going | `while`, `break` | 6 |
+  | Special delivery | `pick_up()`, `drop()`, `item_here()`, `is_carrying()` | 6 |
+  | Count and remember | `let`, changing a variable, `print`, the first comparison | 6 |
+  | Do the math | `/`, `*`, `%`, `==`, the multiples, `>` between two counts | 10 |
+  | Teach the robot | `function`, parameters, `return` | 12 |
   | Challenges | every idea mixed, in rules for any map | 8 |
 
 - A level has a title, a goal written in a few sentences, its map, the code it starts with, and an optional hint, hidden until the learner asks for it. The code it starts with is a comment that says the task, and the learner writes the program: only a level whose task is the code itself starts with code, such as lines to put in order (decided on 2026-11-28, on the mock-up of the levels). Such a level may lock some of its lines, which the learner can neither erase nor change, a padlock in the margin beside each: the calls of a function to write above them, so that a level about functions cannot pass without one, since the goals read only the map (decided on 2026-11-29). The padlock is drawn first in the mock-up of the interface. Each level links to the sections of the manual it needs.
@@ -251,7 +251,7 @@ The window needs at least 1280 × 720 pixels: below, a message replaces the scre
   - given cells have given paints (and, when the level says so, no other cell is painted);
   - items lie on given cells;
   - the robot carries an item, or carries none;
-  - the last line printed is a given text, so that the learner may print on the way (decided on 2026-11-29, for *How long is the hall?*, which prints a count, *The area of the room*, *The center, measured*, which prints the coordinates of the cell it finds, and *The longest stripe*).
+  - the last line printed is a given text, so that the learner may print on the way (decided on 2026-11-29, for *Tell me how far*, which prints a count, *Square meters*, *Where am I?*, which prints the coordinates of the cell it finds, and *New record!*).
 - **New elements**: each element of the map (see [Map](#map)) is introduced by the first level that uses it: the goal of this level names it, links to the section **The map** of the manual, and the legend of the level marks it as new. There is no tutorial level showing every element at once: a chapter brings one idea, and an element waits for the chapter that needs it.
 - When the program ends and every goal is met, the variant passes; once every variant has, a success panel offers the next level. When a goal isn't met, the console says which one, and the cells concerned are marked on the map: for *no other cell is painted*, each cell painted in excess; what the robot carries and the last line printed have no cell, so only the console says them (decided on 2026-11-12).
 - A map of a level always has a goal, and its goals are never all met before the program runs, so that an empty program never passes it; some of them may be (the robot carries nothing at the start, for a goal of carrying none).

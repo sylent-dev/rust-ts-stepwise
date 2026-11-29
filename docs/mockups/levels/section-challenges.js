@@ -1,12 +1,12 @@
-// Chapter Challenges (a name to find): every idea mixed, in rules that work on any map. The bolder
-// ideas found for break (asked by the owner on 2026-11-28, "en faisant monter la température"),
-// kept for the end of the game, after Teach the robot: there they block no level, and a difficulty
-// that Keep going would have made a gap too large comes at the end of this first draft (decided on
-// 2026-11-28; more levels will follow, the owner, 2026-11-29). From the closest to what the learner
-// knows to the boldest: the signs, the longer side (drawn for Do the math), the tight spiral
-// (Bigger and bigger, tighter), the dots around a room and the dashes (moved from Do the math), the
-// longest stripe (drawn for Do the math), the snail, the maze. To sort again once every chapter is
-// drawn (the owner, 2026-11-28).
+// Chapter Challenges (its name kept in the names round of 2026-11-29): every idea mixed, in rules
+// that work on any map. The bolder ideas found for break (asked by the owner on 2026-11-28, "en
+// faisant monter la température"), kept for the end of the game, after Teach the robot: there they
+// block no level, and a difficulty that Keep going would have made a gap too large comes at the end
+// of this first draft (decided on 2026-11-28; more levels will follow, the owner, 2026-11-29). From
+// the closest to what the learner knows to the boldest: the signs, the longer side (drawn for
+// Do the math), the tight spiral (Bigger and bigger, tighter), the dots around a room and the
+// dashes (moved from Do the math), the longest stripe (drawn for Do the math), the snail, the maze.
+// To sort again once every chapter is drawn (the owner, 2026-11-28).
 
 // The cells that the snail paints, from the top left corner of its room, found by running its rule:
 // walk to the wall or to the paint, turn right, and stop when a turn faces a wall or the paint.
