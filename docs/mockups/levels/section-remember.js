@@ -148,6 +148,7 @@ function doorRooms(width, doors, fromTop, fromBottom) {
 
 LEVELS.push({
   chapter: "remember",
+  open: true,
   name: "the-third-door",
   title: "The third door",
   goal: "Stop on the third door, never at the same place. <code>&lt;</code> compares two numbers: <code>doors &lt; 3</code> is true while <code>doors</code> is less than 3.",

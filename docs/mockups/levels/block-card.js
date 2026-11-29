@@ -39,6 +39,15 @@ const levelNewElements = ({ elements = [] }) => elements.length
 const levelCode = (label, code, locked = []) => `<figure class="level-code"><figcaption>${label}</figcaption><pre>${code.trim().split("\n")
   .map((line, index) => locked.includes(index + 1) ? `<span class="is-locked" title="Locked">${escape(line)}</span>` : escape(line)).join("\n")}</pre></figure>`;
 
+// A sign alone in a goal or a hint, three ways to show it (the tabs of the page): the font of the
+// code alone, between straight quotes as in the console, or every piece of code on a chip.
+const SIGN_ALONE = /<code>((?:&lt;|&gt;|&amp;|[^\w<&])+)<\/code>/g;
+function markCode(html) {
+  if (chosen.signs === "quotes") return html.replace(SIGN_ALONE, "<code>'$1'</code>");
+  if (chosen.signs === "chip") return html.replaceAll("<code>", '<code class="is-chip">');
+  return html;
+}
+
 function levelCard(level, number) {
   const maps = level.maps.map((map, index) => `<figure class="level-map">
       ${level.maps.length > 1 ? `<figcaption>Map ${index + 1}</figcaption>` : ""}
@@ -55,8 +64,8 @@ function levelCard(level, number) {
       <div class="level-maps">${maps}${levelNewElements(level.brings)}</div>
       <div class="level-goal">
         <div class="level-says">
-          <p class="level-text">${level.goal}</p>
-          ${level.hint ? `<p class="level-hint"><b>Hint</b> ${level.hint}</p>` : ""}
+          <p class="level-text">${markCode(level.goal)}</p>
+          ${level.hint ? `<p class="level-hint"><b>Hint</b> ${markCode(level.hint)}</p>` : ""}
         </div>
         ${levelNew(level.brings)}
       </div>

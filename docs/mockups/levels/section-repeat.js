@@ -61,7 +61,6 @@ forward()
 // owner on 2026-11-29.
 LEVELS.push({
   chapter: "repeat",
-  open: true,
   name: "two-mistakes",
   title: "Two mistakes",
   goal: "This program has two mistakes: fix them, so that the robot walks around the block to the square. The editor underlines the first one before the run: hold the mouse over it to read its message. Only the run shows the second one: watch where the robot goes.",
