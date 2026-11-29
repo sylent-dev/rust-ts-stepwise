@@ -42,7 +42,7 @@ repeat 9:
     if front_is_clear():
         forward()
 `,
-  notes: "The first level with several maps (decided on 2026-11-28): a program that only counts, the habit of Repeat, passes map 1 and bumps on map 2, which shows the learner why one program for every map has to look before it moves. Nine rounds, more than maps 2 and 3 need: the rounds left do nothing. Map 1 ends on a wall too, and the goal says once that the edge of the map is one, which later levels use (seen in the review of 2026-11-29). The chapter Loop until brings this walk back with <code>while</code>, which needs no count. It brings the menu of the commands with the first sensor: the learner finds the others there, <code>left_is_clear()</code> at level 15 (the commands of the screen spread where each becomes useful, decided by the owner on 2026-11-29).",
+  notes: "The first level with several maps (decided on 2026-11-28): a program that only counts, the habit of Repeat, passes map 1 and bumps on map 2, which shows the learner why one program for every map has to look before it moves. Nine rounds, more than maps 2 and 3 need: the rounds left do nothing. Map 1 ends on a wall too, and the goal says once that the edge of the map is one, which later levels use (seen in the review of 2026-11-29). The chapter Loop until brings this walk back with <code>while</code>, which needs no count. It brings the menu of the commands with the first sensor: the learner finds the others there, <code>left_is_clear()</code> at Mark the doors (the commands of the screen spread where each becomes useful, decided by the owner on 2026-11-29).",
 });
 
 LEVELS.push({
@@ -144,7 +144,7 @@ repeat 13:
     else:
         turn_left()
 `,
-  notes: "The idea of the review (2026-11-29): the left turns of level 12 drawn in paint on open floor, so that <code>front_is()</code> comes alone, before Erase the red path adds <code>else if</code>, <code>left_is()</code> and the eraser. The program of Left turns with one condition changed: the sensor reads a color as <code>front_is_clear()</code> read a wall. Thirteen rounds on every map, as in Left turns, a move or a turn each; the lines turn left once, twice, three times, and the next level turns both ways. Chosen by the owner on 2026-11-29 over the red and blue dots of a hall, whose eraser was a lesson of Paint rather than of the sensor, and over red cells read as walls, a rule of one level that would spend the surprise of Follow the signs.",
+  notes: "The idea of the review (2026-11-29): the turns of Left turns drawn in paint on open floor, so that <code>front_is()</code> comes alone, before Erase the red path adds <code>else if</code>, <code>left_is()</code> and the eraser. The program of Left turns with one condition changed: the sensor reads a color as <code>front_is_clear()</code> read a wall. Thirteen rounds on every map, as in Left turns, a move or a turn each; the lines turn left once, twice, three times, and the next level turns both ways. Chosen by the owner on 2026-11-29 over the red and blue dots of a hall, whose eraser was a lesson of Paint rather than of the sensor, and over red cells read as walls, a rule of one level that would spend the surprise of Follow the signs.",
 });
 
 // The red path of the owner's idea, the robot on its first cell, erased as the robot follows it (chosen by the owner on

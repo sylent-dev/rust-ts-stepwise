@@ -146,7 +146,7 @@ while true:
         break
 drop()
 `,
-  notes: "The loop of level 22 again, without the eraser, between the new words: the learner reuses a program they wrote, the habit that the chapter Functions makes a word of. A long but known program, on the paths of level 14. The path is not erased: the robot never looks behind it. The item lies on the second cell of the path, the robot covering the cell it stands on.",
+  notes: "The loop of The whole red path again, without the eraser, between the new words: the learner reuses a program they wrote, the habit that the chapter Functions makes a word of. A long but known program, on the paths of Erase the red path. The path is not erased: the robot never looks behind it. The item lies on the second cell of the path, the robot covering the cell it stands on.",
 });
 
 // Two levels of is_carrying() (chosen by the owner on 2026-11-28, join the queue and its

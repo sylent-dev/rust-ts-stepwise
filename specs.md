@@ -225,12 +225,12 @@ The window needs at least 1280 × 720 pixels: below, a message replaces the scre
 
 ### Levels and progression
 
-- The levels are grouped in chapters, each introducing one idea. The plan below is a starting point; the levels are designed in a mock-up of their own, [`docs/mockups/levels.html`](docs/mockups/levels.html), which is their reference until they are written in their files. About 50 levels in 11 chapters for the first version: a range rather than a fixed number, which follows the ideas found while designing the levels (65 on the mock-up on 2026-11-29). The logical operators have a chapter of their own, Combine, between Decide and Loop until (decided on 2026-11-28, Loop until holding too much with them); the operations too, Calculate, between Remember and Functions, and the levels that mix every idea close the game, Challenges (both decided on 2026-11-28, their titles still to find).
+- The levels are grouped in chapters, each introducing one idea. The plan below is a starting point; the levels are designed in a mock-up of their own, [`docs/mockups/levels.html`](docs/mockups/levels.html), which is their reference until they are written in their files. About 50 levels in 11 chapters for the first version: a range rather than a fixed number, which follows the ideas found while designing the levels (66 on the mock-up on 2026-11-29). The logical operators have a chapter of their own, Combine, between Decide and Loop until (decided on 2026-11-28, Loop until holding too much with them); the operations too, Calculate, between Remember and Functions, and the levels that mix every idea close the game, Challenges (both decided on 2026-11-28, their titles still to find).
 
   | Chapter | Idea | Levels (about) |
   |---|---|---|
   | First steps | `forward()`, `turn_left()`, `turn_right()`, the order of the instructions | 3 |
-  | Repeat | `repeat` and its block, the indentation | 4 |
+  | Repeat | `repeat` and its block, the indentation | 5 |
   | Paint | the brush and the eraser as modes (`start_painting()`, `stop_painting()`, `start_erasing()`, `stop_erasing()`), the colors | 3 |
   | Decide | `if`, `else if`, `else`, the sensors | 4 |
   | Combine | `not`, `and`, `or`, the conditions combined | 3 |

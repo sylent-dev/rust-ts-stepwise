@@ -63,49 +63,6 @@ square()
   notes: "A yellow square comes back, twice, as its card promised. The program is given and calls a function that does not exist yet, so the learner writes the function, which no map could ask for: the one level of the chapter that starts with code, the code being the task. Written under the calls, the function meets the rule of the language, <i>defined on line 6 but called on line 2</i>. Forgetting <code>stop_painting()</code> in the function paints the walk between the squares. The calls are locked (decided by the owner on 2026-11-29): the goals read only the map, and without the lock a learner could erase them and paint both squares without a function. One map, the squares drawn by the calls.",
 });
 
-// A short program to fix, in Functions: a program written in Python (one of three places, the tabs
-// of the page).
-if (chosen.fix === "python") LEVELS.push({
-  chapter: "functions",
-  open: true,
-  name: "from-python",
-  title: "From Python",
-  goal: "This program was written in Python, the language that Stepwise looks like, and it doesn't run here. Read the messages of the console, one at a time, and make it a Stepwise program that paints the yellow square.",
-  hint: "Each message names the Stepwise word to write instead.",
-  brings: { words: [], commands: [], elements: [] },
-  starting_code: `
-# A program written in Python: make it a Stepwise program
-def square():
-    start_painting(yellow)
-    for side in range(4):
-        forward()
-        forward()
-        forward()
-        turn_right()
-    stop_painting()
-
-square()
-`,
-  maps: [{
-    terrain: [...Array(6)].map(() => "......").join("\n"),
-    robot: { at: [1, 1], facing: "east" },
-    goals: { paints: [{ color: "yellow", path: ringStroke([1, 1], 4) }], nothing_else_painted: true },
-  }],
-  solution: `
-function square():
-    start_painting(yellow)
-    repeat 4:
-        forward()
-        forward()
-        forward()
-        turn_right()
-    stop_painting()
-
-square()
-`,
-  notes: "A short program to fix, written in the language that Stepwise looks like: <code>def</code> and <code>for</code> are words of Python, reserved here, each with a message that shows the Stepwise way, the one kind of message that suggests a word (specs.md, Syntax). The learner reads the console as a developer reads a compiler, one message after the other, after Two yellow squares has brought <code>function</code>; and meets the language they will learn next. Its weaknesses: the mistakes are not the learner's own, and the map shows nothing of them, the program never running until it is fixed.",
-});
-
 // Two more levels whose program is given, its lines locked, and whose functions the learner
 // writes (chosen by the owner on 2026-11-29): a function called in a loop, then two functions that
 // name the moves of a step.
@@ -251,7 +208,7 @@ while front_is_clear():
     if item_here():
         deliver()
 `,
-  notes: "<code>pick_up()</code> and <code>drop()</code> back after Carry, in a function that a loop calls once per item, a number that changes on each map: a block written once and called as often as the map asks, the strongest reason for a function among the locked levels. The side corridor of level 25, there and back, and the rule of The four corners: the function ends where it started, facing the same way. A function without parameter, after Over the hill and before the parameters of Your own walk; a mix of Carry, Loop until and Decide. Its weakness: ten lines in the function, the longest of the chapter so far. Kept by the owner on 2026-11-29, with As far again in Remember.",
+  notes: "<code>pick_up()</code> and <code>drop()</code> back after Carry, in a function that a loop calls once per item, a number that changes on each map: a block written once and called as often as the map asks, the strongest reason for a function among the locked levels. The side corridor again, there and back, and the rule of The four corners: the function ends where it started, facing the same way. A function without parameter, after Over the hill and before the parameters of Your own walk; a mix of Carry, Loop until and Decide. Its weakness: ten lines in the function, the longest of the chapter so far. Kept by the owner on 2026-11-29, with As far again in Remember.",
 });
 
 // Three first parameters, each kept as a level in this order (chosen by the owner on 2026-11-29),
@@ -420,7 +377,7 @@ while front_is_clear():
         start_painting(blue)
         stop_painting()
 `,
-  notes: "The doors of Combine come back a last time, their condition named: the learner adds a sensor to the language, as <code>walk()</code> added a move. The function is one line, the <code>return</code> of the condition the learner wrote at level 15: a function that answers a question rather than one that moves the robot.",
+  notes: "The doors of Combine come back a last time, their condition named: the learner adds a sensor to the language, as <code>walk()</code> added a move. The function is one line, the <code>return</code> of the condition the learner wrote at Mark the doors: a function that answers a question rather than one that moves the robot.",
 });
 
 LEVELS.push({

@@ -53,7 +53,7 @@ turn_right()
 while front_is_clear():
     forward()
 `,
-  notes: "The walk of To the wall, twice, in a room whose width and depth change with the map: no count fits both sides of every room, and the learner writes the same loop twice, after a turn. Chosen by the owner on 2026-11-28 over the walk to the wall alone, a near copy of level 11. A count that is large enough still passes, guarded by an <code>if</code> as in Decide: <code>while</code> is the shorter way, not the only one. The first <code>while</code> alone, before the levels that mix it with the chapters before. It brings <b>Pause</b> and <b>Reset</b> with the first loop that may never end, <code>while front_is_clear(): turn_left()</code> for one (the commands of the screen spread where each becomes useful, decided by the owner on 2026-11-29).",
+  notes: "The walk of To the wall, twice, in a room whose width and depth change with the map: no count fits both sides of every room, and the learner writes the same loop twice, after a turn. Chosen by the owner on 2026-11-28 over the walk to the wall alone, a near copy of To the wall. A count that is large enough still passes, guarded by an <code>if</code> as in Decide: <code>while</code> is the shorter way, not the only one. The first <code>while</code> alone, before the levels that mix it with the chapters before. It brings <b>Pause</b> and <b>Reset</b> with the first loop that may never end, <code>while front_is_clear(): turn_left()</code> for one (the commands of the screen spread where each becomes useful, decided by the owner on 2026-11-29).",
 });
 
 
@@ -271,7 +271,7 @@ while true:
     else:
         break
 `,
-  notes: "Erase the red path of Decide, of any length: 8, 17 and 22 cells, as its card promised. The loop ends at a fourth case of its <code>if</code>, which <code>break</code> sorts out: there, <code>break</code> is the natural way, the condition of a <code>while</code> having to join the three sensors with <code>or</code> to say the same, a mix of Combine that passes too. The fourth path of the game, after levels 13, 14 and 17, and the second <code>break</code>, now with <code>while true</code>. It brings <b>Speed</b> with the longest program of the chapter, 22 cells on map 3 (the commands of the screen spread where each becomes useful, decided by the owner on 2026-11-29).",
+  notes: "Erase the red path of Decide, of any length: 8, 17 and 22 cells, as its card promised. The loop ends at a fourth case of its <code>if</code>, which <code>break</code> sorts out: there, <code>break</code> is the natural way, the condition of a <code>while</code> having to join the three sensors with <code>or</code> to say the same, a mix of Combine that passes too. The fourth path of the game, after Follow the red line, Erase the red path and The two-color path, and the second <code>break</code>, now with <code>while true</code>. It brings <b>Speed</b> with the longest program of the chapter, 22 cells on map 3 (the commands of the screen spread where each becomes useful, decided by the owner on 2026-11-29).",
 });
 
 LEVELS.push({

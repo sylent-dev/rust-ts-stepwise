@@ -257,7 +257,7 @@ repeat 4:
             stop_painting()
     turn_right()
 `,
-  notes: "Every third cell with the turns of Paint the border (the owner's idea of a turn, 2026-11-28): the count goes on across the corners, so a count started again at each side breaks the rhythm. The rooms of level 19.",
+  notes: "Every third cell with the turns of Paint the border (the owner's idea of a turn, 2026-11-28): the count goes on across the corners, so a count started again at each side breaks the rhythm. The rooms of Paint the border.",
 });
 
 LEVELS.push({
