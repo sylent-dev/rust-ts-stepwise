@@ -102,6 +102,39 @@ repeat depth / 2:
   notes: "The far corner of Loop until, measured: two variables and two divisions, in a room whose both sides change. Rooms of an odd number of cells each way, so that the center is a cell. Fifteen lines, the last level of the division.",
 });
 
+// The area of the room, the owner's idea (2026-11-29): the two measures of The center of the room,
+// multiplied rather than halved, and printed.
+LEVELS.push({
+  chapter: "calculate",
+  open: true,
+  name: "the-area-of-the-room",
+  title: "The area of the room",
+  goal: "Measure the room on the way to its far corner, then print its area, the number of its cells: a room of 3 rows of 4 cells holds 12. The room has a different size on each map.",
+  hint: "The robot takes one step fewer than a side has cells: the cell it starts on counts too.",
+  brings: { words: [], commands: [], elements: [] },
+  starting_code: `
+# Print the number of cells of the room, on every map
+`,
+  maps: [[5, 3], [4, 6], [8, 5]].map(([width, depth]) => ({
+    terrain: [...Array(depth)].map(() => ".".repeat(width)).join("\n"),
+    robot: { at: [0, 0], facing: "east" },
+    goals: { robot_at: [width - 1, depth - 1], last_printed: `${width * depth}` },
+  })),
+  solution: `
+let width = 1
+while front_is_clear():
+    forward()
+    width = width + 1
+turn_right()
+let depth = 1
+while front_is_clear():
+    forward()
+    depth = depth + 1
+print(width * depth)
+`,
+  notes: "The owner's idea (2026-11-29), after How long is the hall?: the two measures of The center of the room, multiplied rather than halved, and printed. Its trap is the classic one of the developers, the fencepost, off by one: the robot counts steps, the area counts cells, one more on each side. A program that prints <code>width * depth</code> fails every map, and the console shows the number it printed; a count started at 1, the robot's own cell counted, or a <code>+ 1</code> on each side passes. Copy the length met the same border, the cell of the passage included, without a goal that stopped a learner who missed it. A number typed by hand passes one map at most. The room fills the map, its sides never the same on two maps.",
+});
+
 // The stripes, drawn for the first comparison of Remember, moved here with the remainder (decided
 // by the owner on 2026-11-28): every other cell, % 2.
 

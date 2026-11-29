@@ -43,7 +43,6 @@ repeat steps:
 // owner on 2026-11-29).
 LEVELS.push({
   chapter: "remember",
-  open: true,
   name: "how-long-is-the-hall",
   title: "How long is the hall?",
   goal: "Walk to the wall, then print how many steps the robot took: the wall is at a different distance on each map. <code>print(steps)</code> writes the value of <code>steps</code> to the console.",

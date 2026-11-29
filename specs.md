@@ -225,7 +225,7 @@ The window needs at least 1280 × 720 pixels: below, a message replaces the scre
 
 ### Levels and progression
 
-- The levels are grouped in chapters, each introducing one idea. The plan below is a starting point; the levels are designed in a mock-up of their own, [`docs/mockups/levels.html`](docs/mockups/levels.html), which is their reference until they are written in their files. About 50 levels in 11 chapters for the first version: a range rather than a fixed number, which follows the ideas found while designing the levels (64 on the mock-up on 2026-11-29). The logical operators have a chapter of their own, Combine, between Decide and Loop until (decided on 2026-11-28, Loop until holding too much with them); the operations too, Calculate, between Remember and Functions, and the levels that mix every idea close the game, Challenges (both decided on 2026-11-28, their titles still to find).
+- The levels are grouped in chapters, each introducing one idea. The plan below is a starting point; the levels are designed in a mock-up of their own, [`docs/mockups/levels.html`](docs/mockups/levels.html), which is their reference until they are written in their files. About 50 levels in 11 chapters for the first version: a range rather than a fixed number, which follows the ideas found while designing the levels (65 on the mock-up on 2026-11-29). The logical operators have a chapter of their own, Combine, between Decide and Loop until (decided on 2026-11-28, Loop until holding too much with them); the operations too, Calculate, between Remember and Functions, and the levels that mix every idea close the game, Challenges (both decided on 2026-11-28, their titles still to find).
 
   | Chapter | Idea | Levels (about) |
   |---|---|---|
@@ -237,7 +237,7 @@ The window needs at least 1280 × 720 pixels: below, a message replaces the scre
   | Loop until | `while`, `break` | 6 |
   | Carry | `pick_up()`, `drop()`, `item_here()`, `is_carrying()` | 6 |
   | Remember | `let`, changing a variable, `print`, the first comparison | 6 |
-  | Calculate | `/`, `*`, `%`, `==`, the multiples, `>` between two counts | 9 |
+  | Calculate | `/`, `*`, `%`, `==`, the multiples, `>` between two counts | 10 |
   | Functions | `function`, parameters, `return` | 12 |
   | Challenges | every idea mixed, in rules for any map | 8 |
 
@@ -251,7 +251,7 @@ The window needs at least 1280 × 720 pixels: below, a message replaces the scre
   - given cells have given paints (and, when the level says so, no other cell is painted);
   - items lie on given cells;
   - the robot carries an item, or carries none;
-  - the last line printed is a given text, so that the learner may print on the way (decided on 2026-11-29, for *How long is the hall?*, which prints a count, *The center, measured*, which prints the coordinates of the cell it finds, and *The longest stripe*).
+  - the last line printed is a given text, so that the learner may print on the way (decided on 2026-11-29, for *How long is the hall?*, which prints a count, *The area of the room*, *The center, measured*, which prints the coordinates of the cell it finds, and *The longest stripe*).
 - **New elements**: each element of the map (see [Map](#map)) is introduced by the first level that uses it: the goal of this level names it, links to the section **The map** of the manual, and the legend of the level marks it as new. There is no tutorial level showing every element at once: a chapter brings one idea, and an element waits for the chapter that needs it.
 - When the program ends and every goal is met, the variant passes; once every variant has, a success panel offers the next level. When a goal isn't met, the console says which one, and the cells concerned are marked on the map: for *no other cell is painted*, each cell painted in excess; what the robot carries and the last line printed have no cell, so only the console says them (decided on 2026-11-12).
 - A map of a level always has a goal, and its goals are never all met before the program runs, so that an empty program never passes it; some of them may be (the robot carries nothing at the start, for a goal of carrying none).
