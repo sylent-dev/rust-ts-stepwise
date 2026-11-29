@@ -157,8 +157,8 @@ forward()
 
 // The items after Special delivery (the review of 2026-11-29: no solution used pick_up() or
 // drop() after Everything in its place): a delivery function here, and a carry measured in
-// Remember, As far again (both kept by the owner on 2026-11-29, over the items counted in Remember,
-// which never picked one up).
+// Count and remember, Just as far (both kept by the owner on 2026-11-29, over the items counted
+// in that chapter, which never picked one up).
 
 // A hall along the bottom row and, at each item, a side corridor up to its slot.
 function deliveryHall(places, width = 12, height = 5) {
@@ -209,7 +209,7 @@ while front_is_clear():
     if item_here():
         deliver()
 `,
-  notes: "<code>pick_up()</code> and <code>drop()</code> back after Special delivery, in a function that a loop calls once per item, a number that changes on each map: a block written once and called as often as the map asks, the strongest reason for a function among the locked levels. The side corridors again, walked there and back, and the rule of The four corners: the function ends where it started, facing the same way. A function without parameter, after Over the hill and before the parameters of Your own walk; a mix of Special delivery, of Keep going and of Look and decide. Its weakness: ten lines in the function, the longest of the chapter so far. Kept by the owner on 2026-11-29, with As far again in Remember.",
+  notes: "<code>pick_up()</code> and <code>drop()</code> back after Special delivery, in a function that a loop calls once per item, a number that changes on each map: a block written once and called as often as the map asks, the strongest reason for a function among the locked levels. The side corridors again, walked there and back, and the rule of The four corners: the function ends where it started, facing the same way. A function without parameter, after Over the hill and before the parameters of Your own walk; a mix of Special delivery, of Keep going and of Look and decide. Its weakness: ten lines in the function, the longest of the chapter so far. Kept by the owner on 2026-11-29, with Just as far in Count and remember.",
 });
 
 // Three first parameters, each kept as a level in this order (chosen by the owner on 2026-11-29),
@@ -536,5 +536,5 @@ turn_right()
 walk(depth / 2)
 print(width / 2, depth / 2)
 `,
-  notes: `The center of the room of Calculate, its two measures written once, in a function that returns its count, and the walk of Your own walk with a parameter: the whole chapter in one program, the last of Functions, and of the free game if Challenges goes to the paid version. Its coordinates printed, the idea of the owner (2026-11-29): the goal of the console of How long is the hall?, two values now, so that the program of The center of the room no longer passes, and each count serves twice, to walk and to print. The coordinates are new here: the room fills the map and the robot starts on its top left cell, <code>0 0</code>, so that a count of steps is a coordinate, which the lines every five cells help to check on the map. The goal reads the last line printed, so that the learner may print on the way, and a program that prints every pair still ends on the wrong one: a goal for the core to add in step 24 (<code>last_printed</code>). Rooms of an odd number of cells each way, so that the center is a cell, and two maps that tell <code>x</code> from <code>y</code>. A line typed by hand, <code>print(4, 2)</code>, passes one map at most (the guard asked by the owner, 2026-11-29): the same code passes three maps of three centers, the robot stands on the center, and no command gives its place; a program that tells the maps apart by their width must measure them, which is the algorithm already.`,
+  notes: `The center of the room of Calculate, its two measures written once, in a function that returns its count, and the walk of Your own walk with a parameter: the whole chapter in one program, the last of Functions, and of the free game if Challenges goes to the paid version. Its coordinates printed, the idea of the owner (2026-11-29): the goal of the console of Tell me how far, two values now, so that the program of The center of the room no longer passes, and each count serves twice, to walk and to print. The coordinates are new here: the room fills the map and the robot starts on its top left cell, <code>0 0</code>, so that a count of steps is a coordinate, which the lines every five cells help to check on the map. The goal reads the last line printed, so that the learner may print on the way, and a program that prints every pair still ends on the wrong one: a goal for the core to add in step 24 (<code>last_printed</code>). Rooms of an odd number of cells each way, so that the center is a cell, and two maps that tell <code>x</code> from <code>y</code>. A line typed by hand, <code>print(4, 2)</code>, passes one map at most (the guard asked by the owner, 2026-11-29): the same code passes three maps of three centers, the robot stands on the center, and no command gives its place; a program that tells the maps apart by their width must measure them, which is the algorithm already.`,
 });

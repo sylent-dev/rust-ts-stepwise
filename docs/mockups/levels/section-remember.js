@@ -1,7 +1,8 @@
-// Chapter Remember: let, changing a variable, print, then the comparisons. No goal reads the
-// console: a variable earns its place on the map, a count that a later loop uses, and print shows
-// it to the learner. Two first variables, each a count that a later loop uses: a count climbed,
-// a length copied (the spiral that grows went to Challenges, decided on 2026-11-28).
+// Chapter Count and remember (Remember until the names round of 2026-11-29, which named its
+// levels): let, changing a variable, print, then the comparisons. A variable earns its place on
+// the map, a count that a later loop uses, or in the console, which one goal reads (Tell me how
+// far). Six levels: a count climbed, printed, copied, carried, compared, then the spiral that grows
+// (back here from Challenges, chosen by the owner on 2026-11-29).
 
 // The L corridor of As high as far: the bottom row up to the wall after the cell `far`, then a
 // shaft up the column `far` to the top of the map. The shaft goes on above the square, so that a
@@ -43,8 +44,8 @@ repeat steps:
 // owner on 2026-11-29).
 LEVELS.push({
   chapter: "remember",
-  name: "how-long-is-the-hall",
-  title: "How long is the hall?",
+  name: "tell-me-how-far",
+  title: "Tell me how far",
   goal: "Walk to the wall, then print how many steps the robot took: the wall is at a different distance on each map. <code>print(steps)</code> writes the value of <code>steps</code> to the console.",
   hint: "The count of As high as far, then a <code>print</code> rather than a climb.",
   brings: { words: ["print()"], commands: [], elements: [] },
@@ -63,13 +64,13 @@ while front_is_clear():
     steps = steps + 1
 print(steps)
 `,
-  notes: "<code>print</code> in a level of its own, the review of 2026-11-29 having found it brought by As high as far and used by no solution before the end of Functions: the count of the level before, written to the console rather than climbed, and the goal of the console, met first in five lines. A number typed by hand passes one map at most, the three walls at three distances. The step after As high as far is one word, and the robot shows nothing new: the console does. Chosen by the owner on 2026-11-29 over <code>print</code> as a tool at Copy the length, which no goal read, over <code>print</code> brought by The center, measured, with the goal of the console at once in a large level, and over As high as far as drawn.",
+  notes: "<code>print</code> in a level of its own, the review of 2026-11-29 having found it brought by As high as far and used by no solution before the end of Functions: the count of the level before, written to the console rather than climbed, and the goal of the console, met first in five lines. A number typed by hand passes one map at most, the three walls at three distances. The step after As high as far is one word, and the robot shows nothing new: the console does. Chosen by the owner on 2026-11-29 over <code>print</code> as a tool at Copy and paste, which no goal read, over <code>print</code> brought by The center, measured, with the goal of the console at once in a large level, and over As high as far as drawn.",
 });
 
 LEVELS.push({
   chapter: "remember",
-  name: "copy-the-length",
-  title: "Copy the length",
+  name: "copy-and-paste",
+  title: "Copy and paste",
   goal: "Measure the upper hall, then paint a blue line of the same length on the lower row, starting under the passage. The hall has a different length on each map.",
   hint: "Count the steps to the wall, go down the passage, then paint with a <code>repeat</code> of that count.",
   brings: { words: [], commands: [], elements: [] },
@@ -109,8 +110,8 @@ const itemHall = width => { const row = ".".repeat(width); return [row, row, row
 
 LEVELS.push({
   chapter: "remember",
-  name: "as-far-again",
-  title: "As far again",
+  name: "just-as-far",
+  title: "Just as far",
   goal: "An item lies in the hall, never at the same place: pick it up and carry it as many cells further as the robot walked to reach it, to the slot.",
   hint: "Count the steps to the item, then carry it with a <code>repeat</code> of that count.",
   brings: { words: [], commands: [], elements: [] },
@@ -133,11 +134,11 @@ repeat steps:
     forward()
 drop()
 `,
-  notes: "<code>pick_up()</code> and <code>drop()</code> back in Remember: First delivery measured, the variable carrying a distance from the walk to the carry, as Copy the length carries it from a hall to a row. The slot never against a wall, so that only the count finds it. Remember gets a fourth level, which the review of 2026-11-29 found short. Its weakness: Copy the length again with an item, the step between them the words of Special delivery. Kept by the owner on 2026-11-29, with Deliveries in Functions, over the items counted, which the robot walked over without picking one up.",
+  notes: "<code>pick_up()</code> and <code>drop()</code> back in this chapter: First delivery measured, the variable carrying a distance from the walk to the carry, as Copy and paste carries it from a hall to a row. The slot never against a wall, so that only the count finds it. The chapter gets a fourth level, which the review of 2026-11-29 found short. Its weakness: Copy and paste again with an item, the step between them the words of Special delivery. Kept by the owner on 2026-11-29, with Deliveries in Functions, over the items counted, which the robot walked over without picking one up.",
 });
 
 // The first comparison: no level had brought one, though the example of the language in specs.md
-// counts its sides with one (seen on 2026-11-28). The third door, chosen by the owner the same day
+// counts its sides with one (seen on 2026-11-28). Door number three, chosen by the owner the same day
 // over the majority of two colors; the stripes went to the chapter Calculate, with the remainder.
 
 // The rooms of Blue doors again, longer: the doors, and the walls that come from one side only.
@@ -148,8 +149,8 @@ function doorRooms(width, doors, fromTop, fromBottom) {
 
 LEVELS.push({
   chapter: "remember",
-  name: "the-third-door",
-  title: "The third door",
+  name: "door-number-three",
+  title: "Door number three",
   goal: "Stop on the third door, never at the same place. <code>&lt;</code> compares two numbers: <code>doors &lt; 3</code> is true while <code>doors</code> is less than 3.",
   hint: "Count the doors in a variable, and walk as long as the count is less than 3.",
   brings: { words: ["<"], commands: [], elements: [] },
@@ -202,12 +203,12 @@ function spiralOf(lengths) {
 // A spiral of `sides` sides, each one cell longer than the one before.
 const growingSpiral = sides => spiralOf([...Array(sides)].map((_, index) => index + 1));
 
-// The growing spiral, drawn here first, moved to Challenges on 2026-11-28, and back at the end of
+// Bigger and bigger, drawn here first, moved to Challenges on 2026-11-28, and back at the end of
 // this chapter (chosen by the owner on 2026-11-29, after the review), a tighter spiral in Challenges.
 LEVELS.push({
   chapter: "remember",
-  name: "the-growing-spiral",
-  title: "The growing spiral",
+  name: "bigger-and-bigger",
+  title: "Bigger and bigger",
   goal: "Paint the yellow spiral, each side one cell longer than the one before, until the robot faces the wall. The spiral has a different size on each map.",
   hint: "Each round of the loop: a side of as many cells as a variable says, a turn to the right, and one more cell for the next side.",
   brings: { words: [], commands: [], elements: [] },
@@ -224,5 +225,5 @@ while front_is_clear():
     turn_right()
     side = side + 1
 `,
-  notes: "A variable that changes at each round and counts the inner loop, in a <code>while</code>. Three spirals of 5, 9 and 7 sides, each stopping where a wall faces the robot after its last turn: on one map, a program that wrote each side by hand passed without a variable (seen by the owner). Back at the end of Remember, the proposal of the review of 2026-11-29: moved to Challenges on 2026-11-28 when it followed one level of variables only, it now comes after four, and each of its pieces is known, a variable raised in a loop, a <code>repeat</code> of a variable's count, a <code>while</code> to the wall. One idea is new: a variable that sets the length of the next side. The finale of Remember, a drawing rather than a count, and a variable that no program written by hand replaces. Chosen by the owner on 2026-11-29, The tight spiral taking its place in Challenges, before the snail.",
+  notes: "A variable that changes at each round and counts the inner loop, in a <code>while</code>. Three spirals of 5, 9 and 7 sides, each stopping where a wall faces the robot after its last turn: on one map, a program that wrote each side by hand passed without a variable (seen by the owner). Back at the end of the chapter, the proposal of the review of 2026-11-29: moved to Challenges on 2026-11-28 when it followed one level of variables only, it now comes after four, and each of its pieces is known, a variable raised in a loop, a <code>repeat</code> of a variable's count, a <code>while</code> to the wall. One idea is new: a variable that sets the length of the next side. The finale of the chapter, a drawing rather than a count, and a variable that no program written by hand replaces. Chosen by the owner on 2026-11-29, The tight spiral taking its place in Challenges, before the snail.",
 });

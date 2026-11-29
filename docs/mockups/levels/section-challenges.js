@@ -3,7 +3,7 @@
 // kept for the end of the game, after Functions: there they block no level, and a difficulty that
 // Keep going would have made a gap too large becomes the finale (decided on 2026-11-28). From the
 // closest to what the learner knows to the boldest: the signs, the longer side (drawn for Calculate),
-// the tight spiral (the growing spiral of Remember, tighter), the dots around a room and the dashes
+// the tight spiral (Bigger and bigger, tighter), the dots around a room and the dashes
 // (moved from Calculate), the longest stripe (drawn for Calculate), the snail, the maze. To sort again once
 // every chapter is drawn (the owner, 2026-11-28).
 
@@ -196,17 +196,17 @@ else if left == right:
     start_painting(red)
     stop_painting()
 `,
-  notes: "Two measures of Keep going, the way back of Copy the length between them, and the comparison of two lengths that the robot walks. Drawn for the comparison of Calculate, where <code>&gt;=</code> passed, sixteen lines walked back for half of them, and a robot that tries one step on each side, then two, found the shorter side without a comparison; moved here by the owner on 2026-11-29. With the functions of Functions, the measure that returns its count and the walk of a number of steps, the program itself is ten lines under them. Map 3 has two sides alike, three cases as in The majority: <code>&gt;=</code> fails there, and the robot, back on its start, paints it, since a goal of standing there alone would be met before the run. No cell painted on the two other maps, so that painting the start at once fails them. The robot that tries both sides step by step is now a clever program, welcome in a challenge.",
+  notes: "Two measures of Keep going with the way back of Copy and paste between them, then the comparison of two lengths that the robot walks. Drawn for the comparison of Calculate, where <code>&gt;=</code> passed, sixteen lines walked back for half of them, and a robot that tries one step on each side, then two, found the shorter side without a comparison; moved here by the owner on 2026-11-29. With the functions of Functions, the measure that returns its count and the walk of a number of steps, the program itself is ten lines under them. Map 3 has two sides alike, three cases as in The majority: <code>&gt;=</code> fails there, and the robot, back on its start, paints it, since a goal of standing there alone would be met before the run. No cell painted on the two other maps, so that painting the start at once fails them. The robot that tries both sides step by step is now a clever program, welcome in a challenge.",
 });
 
-// The growing spiral went back to the end of Remember, and a tighter spiral takes its place here
+// Bigger and bigger went back to the end of its chapter, and a tighter spiral takes its place here
 // (chosen by the owner on 2026-11-29, after the review).
 LEVELS.push({
   chapter: "challenges",
   name: "the-tight-spiral",
   title: "The tight spiral",
   goal: "Paint the yellow spiral, each length twice, one cell longer every second side, until the robot faces the wall. The spiral has a different size on each map.",
-  hint: "The spiral of Remember, with a count of the turns: the side grows only when that count is even.",
+  hint: "The spiral of Bigger and bigger, with a count of the turns: the side grows only when that count is even.",
   brings: { words: [], commands: [], elements: [] },
   starting_code: `
 # Paint the tight spiral up to the wall, on every map
@@ -224,7 +224,7 @@ while front_is_clear():
     if turns % 2 == 0:
         side = side + 1
 `,
-  notes: "The growing spiral of Remember again, tighter: each length twice, 1, 1, 2, 2, 3, 3, so that the rings touch. The side grows every second turn: a count of the turns and its remainder by 2, a mix of Remember and Calculate. Maps of 8, 11 and 9 sides, two of them ending after the first side of a length, so that a round of two sides bumps into the wall there. The spiral outward, before the snail inward. Its weaknesses: a drawing the learner has painted already, its rule only changed; and a round of two sides that checks the wall between them passes without <code>%</code>, a clever program, welcome in a challenge. Chosen by the owner on 2026-11-29, with The growing spiral back in Remember, over that move alone and over the spiral staying here.",
+  notes: "Bigger and bigger again, tighter: each length twice, 1, 1, 2, 2, 3, 3, so that the rings touch. The side grows every second turn: a count of the turns and its remainder by 2, a mix of the variables and of <code>%</code>. Maps of 8, 11 and 9 sides, two of them ending after the first side of a length, so that a round of two sides bumps into the wall there. The spiral outward, before the snail inward. Its weaknesses: a drawing the learner has painted already, its rule only changed; and a round of two sides that checks the wall between them passes without <code>%</code>, a clever program, welcome in a challenge. Chosen by the owner on 2026-11-29, with Bigger and bigger back in its chapter, over that move alone and over the spiral staying here.",
 });
 
 
@@ -325,7 +325,7 @@ while front_is_clear():
         stripe = 0
 print(longest)
 `,
-  notes: "The record, the classic of the programming lessons after the count: the longest so far, replaced by a greater one, here in paint, and printed, the goal of the console met since How long is the hall?. Drawn for the comparison of Calculate, where a count back to 0 and a record were two ideas at once and the console a goal before Functions; moved here by the owner on 2026-11-29. The longest stripe stands in the middle on map 1; map 2 has two of the same length, the first and the last; on map 3 it touches the wall, the classic bug of a record kept only when a stripe ends, which forgets the last one: a program that updates it off the red prints 3 there. Neither the first stripe, nor the last, nor all the red cells give the answer on every map.",
+  notes: "The record, the classic of the programming lessons after the count: the longest so far, replaced by a greater one, here in paint, and printed, the goal of the console met since Tell me how far. Drawn for the comparison of Calculate, where a count back to 0 and a record were two ideas at once and the console a goal before Functions; moved here by the owner on 2026-11-29. The longest stripe stands in the middle on map 1; map 2 has two of the same length, the first and the last; on map 3 it touches the wall, the classic bug of a record kept only when a stripe ends, which forgets the last one: a program that updates it off the red prints 3 there. Neither the first stripe, nor the last, nor all the red cells give the answer on every map.",
 });
 
 LEVELS.push({
