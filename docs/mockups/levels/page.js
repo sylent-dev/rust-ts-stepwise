@@ -10,7 +10,7 @@
 const CHAPTERS = [
   { name: "first-steps", title: "Hello, robot", title_fr: "Salut, robot", idea: "forward, turn_left, turn_right", planned: 3 },
   { name: "repeat", title: "Again and again", title_fr: "Encore et encore", idea: "repeat, blocks, indentation", planned: 3 },
-  { name: "paint", title: "Colors", idea: "the brush, the eraser, the colors", planned: 2 },
+  { name: "paint", title: "Colors", title_fr: "De toutes les couleurs", idea: "the brush, the eraser, the colors", planned: 2 },
   { name: "decide", title: "Look and decide", idea: "if, else if, else, the sensors", planned: 3 },
   { name: "combine", title: "And, or, not", idea: "not, and, or, the conditions combined", planned: 2 },
   { name: "loop-until", title: "Keep going", idea: "while, break", planned: 2 },
