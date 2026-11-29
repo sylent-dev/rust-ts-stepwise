@@ -155,6 +155,63 @@ forward()
   notes: "The staircase of Repeat, up and down: two functions whose names say the moves, and a program that reads as the hill. Functions for reading rather than for writing less; the learner writes two at once, each defined above the lines that call it. Its calls locked as in Two yellow squares. One map, the program being given.",
 });
 
+// The items after Carry (the review of 2026-11-29: no solution used pick_up() or drop() after the
+// conveyor belt). Three ideas to compare (the tabs of the page): a delivery function here, a
+// carry measured or the items counted in Remember.
+
+// A hall along the bottom row and, at each item, a side corridor up to its slot.
+function deliveryHall(places, width = 12, height = 5) {
+  return [...Array(height)].map((_, y) => [...Array(width)].map((_, x) =>
+    y === height - 1 || places.some(place => place.item === x && y >= place.slot) ? "." : "#").join("")).join("\n");
+}
+
+if (chosen.items === "deliveries") LEVELS.push({
+  chapter: "functions",
+  open: true,
+  name: "deliveries",
+  title: "Deliveries",
+  goal: "The program is written, its lines locked: it walks the hall and calls <code>deliver()</code> on each item. Write the function above it: it carries the item of the robot's cell up its side corridor to the slot, then comes back down to the hall. The items change on each map.",
+  hint: "The side corridor of The side corridor, there and back: the function ends on the cell of the item, facing the end of the hall, so that the walk goes on.",
+  brings: { words: [], commands: [], elements: [] },
+  locked: [2, 3, 4, 5],
+  starting_code: `
+# Write the function deliver() above these lines
+while front_is_clear():
+    forward()
+    if item_here():
+        deliver()
+`,
+  maps: [
+    [{ item: 3, slot: 1 }, { item: 7, slot: 0 }],
+    [{ item: 2, slot: 2 }, { item: 5, slot: 0 }, { item: 9, slot: 1 }],
+    [{ item: 6, slot: 1 }],
+  ].map(places => ({
+    terrain: deliveryHall(places),
+    robot: { at: [0, 4], facing: "east" },
+    items: places.map(place => [place.item, 4]),
+    goals: { items_at: places.map(place => [place.item, place.slot]) },
+  })),
+  solution: `
+function deliver():
+    pick_up()
+    turn_left()
+    while front_is_clear():
+        forward()
+    drop()
+    turn_left()
+    turn_left()
+    while front_is_clear():
+        forward()
+    turn_left()
+
+while front_is_clear():
+    forward()
+    if item_here():
+        deliver()
+`,
+  notes: "<code>pick_up()</code> and <code>drop()</code> back after Carry, in a function that a loop calls once per item, a number that changes on each map: a block written once and called as often as the map asks, the strongest reason for a function among the locked levels. The side corridor of level 25, there and back, and the rule of The four corners: the function ends where it started, facing the same way. A function without parameter, after Over the hill and before the parameters of Your own walk; a mix of Carry, Loop until and Decide. Its weakness: ten lines in the function, the longest of the chapter so far. The recommendation.",
+});
+
 // Three first parameters, each kept as a level in this order (chosen by the owner on 2026-11-29),
 // each program given and locked: a walk, squares of every size, a flag.
 

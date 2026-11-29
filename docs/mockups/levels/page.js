@@ -33,7 +33,7 @@ const LEVELS = [];
 // One group of tabs per open decision; `fallback` is the choice shown by default. A decision made
 // leaves the page, and the note Why of its card says what was chosen and when.
 const VARIANTS = {
-  corridor: { label: "Level 25", options: { either: "Left or right", copy: "As drawn", drop: "Bring it back alone" }, fallback: "either" },
+  items: { label: "Items after Carry", options: { deliveries: "Deliveries (Functions)", farther: "As far again (Remember)", count: "Count the items (Remember)" }, fallback: "deliveries" },
 };
 
 const params = new URLSearchParams(location.search);

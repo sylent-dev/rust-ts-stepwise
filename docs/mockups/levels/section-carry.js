@@ -38,10 +38,6 @@ drop()
 // Three more deliveries, each kept as a level (chosen by the owner on 2026-11-28), from the closest
 // to One delivery to the longest: up a side corridor, back behind the robot, along the red path.
 
-// The levels after One delivery, near copies of it, a step of one line each (the review of
-// 2026-11-29). Three ideas for the side corridor (the tabs of the page): on either side, as drawn
-// first, or left out for Bring it back alone.
-
 // A hall across the middle row and, where the item lies, a side corridor up or down to the slot.
 function corridorEitherSide({ item, slot }, width = 10, height = 9, hall = 4) {
   const [top, bottom] = slot < hall ? [slot, hall] : [hall, slot];
@@ -49,17 +45,23 @@ function corridorEitherSide({ item, slot }, width = 10, height = 9, hall = 4) {
     y === hall || (x === item && y >= top && y <= bottom) ? "." : "#").join("")).join("\n");
 }
 
-const SIDE_CORRIDORS = {
-  either: {
-    goal: "The item lies where a side corridor opens, on the left or on the right, never at the same place: pick it up and drop it in the slot at the end of the side corridor.",
-    hint: "The program of One delivery, with a turn after the item: which one, the walls say.",
-    maps: [{ item: 6, slot: 1 }, { item: 3, slot: 8 }, { item: 8, slot: 6 }].map(place => ({
-      terrain: corridorEitherSide(place),
-      robot: { at: [0, 4], facing: "east" },
-      items: [[place.item, 4]],
-      goals: { items_at: [[place.item, place.slot]] },
-    })),
-    solution: `
+LEVELS.push({
+  chapter: "carry",
+  name: "the-side-corridor",
+  title: "The side corridor",
+  goal: "The item lies where a side corridor opens, on the left or on the right, never at the same place: pick it up and drop it in the slot at the end of the side corridor.",
+  hint: "The program of One delivery, with a turn after the item: which one, the walls say.",
+  brings: { words: [], commands: [], elements: [] },
+  starting_code: `
+# Bring the item to the end of the side corridor, on every map
+`,
+  maps: [{ item: 6, slot: 1 }, { item: 3, slot: 8 }, { item: 8, slot: 6 }].map(place => ({
+    terrain: corridorEitherSide(place),
+    robot: { at: [0, 4], facing: "east" },
+    items: [[place.item, 4]],
+    goals: { items_at: [[place.item, place.slot]] },
+  })),
+  solution: `
 while not item_here():
     forward()
 pick_up()
@@ -71,50 +73,11 @@ while front_is_clear():
     forward()
 drop()
 `,
-    notes: "The owner's idea (2026-11-28) of the first delivery on several maps, the side corridor now opening on the left on map 1 and on the right on maps 2 and 3: after the item, an <code>if</code> of Decide on a sensor of Combine, <code>left_is_clear()</code>, chooses the turn. The new words of One delivery again, mixed with a known idea rather than with one line more: a learner who copies One delivery and adds a <code>turn_left()</code> fails the maps on the right, and reads the map. The side corridor never the same length. Its weakness: the second level of a new chapter asks for two known ideas at once. The recommendation.",
-  },
-  copy: {
-    goal: "The item lies where a side corridor opens on the left, never at the same place: pick it up and drop it in the slot at the end of the side corridor.",
-    hint: "The program of One delivery, with a turn after the item.",
-    maps: [{ item: 6, slot: 0 }, { item: 3, slot: 2 }, { item: 8, slot: 1 }].map(place => ({
-      terrain: corridorEitherSide(place, 10, 5, 4),
-      robot: { at: [0, 4], facing: "east" },
-      items: [[place.item, 4]],
-      goals: { items_at: [[place.item, place.slot]] },
-    })),
-    solution: `
-while not item_here():
-    forward()
-pick_up()
-turn_left()
-while front_is_clear():
-    forward()
-drop()
-`,
-    notes: "As drawn first, the owner's idea (2026-11-28): the first delivery on several maps, so that a <code>while</code> brings the robot to the item and another one to the slot. One delivery again with one change, a turn after the item, the side corridor never the same length: the repetition that settles the new words. Its weakness, seen in the review of 2026-11-29: with Bring it back after it, two levels in a row whose step is one line, the program of One delivery copied and a line added.",
-  },
-};
-const sideCorridor = () => SIDE_CORRIDORS[chosen.corridor];
-
-if (chosen.corridor !== "drop") LEVELS.push({
-  chapter: "carry",
-  open: true,
-  name: "the-side-corridor",
-  title: "The side corridor",
-  get goal() { return sideCorridor().goal; },
-  get hint() { return sideCorridor().hint; },
-  brings: { words: [], commands: [], elements: [] },
-  starting_code: `
-# Bring the item to the end of the side corridor, on every map
-`,
-  get maps() { return sideCorridor().maps; },
-  get solution() { return sideCorridor().solution; },
-  get notes() { return sideCorridor().notes; },
+  notes: "The owner's idea (2026-11-28) of the first delivery on several maps, the side corridor opening on the left on map 1 and on the right on maps 2 and 3: after the item, an <code>if</code> of Decide on a sensor of Combine, <code>left_is_clear()</code>, chooses the turn. The new words of One delivery again, mixed with a known idea rather than with one line more: a learner who copies One delivery and adds a <code>turn_left()</code> fails the maps on the right, and reads the map. The side corridor never the same length. Chosen by the owner on 2026-11-29 over the level as drawn first, a turn to the left only, which made it and Bring it back two levels in a row whose step was one line (the review of 2026-11-29), and over Bring it back alone.",
 });
 
 LEVELS.push({
   chapter: "carry",
-  open: true,
   name: "bring-it-back",
   title: "Bring it back",
   goal: "The item lies further down the hall, never at the same place: fetch it and bring it back to the slot by the wall behind the robot.",
@@ -142,11 +105,7 @@ while front_is_clear():
     forward()
 drop()
 `,
-  get notes() {
-    return "One delivery the other way: the robot fetches the item, makes a half-turn and comes back past its start to the slot behind it, which a learner tends to forget (the robot started one cell in front of it). The same words, a known move, a new place to stop." + (chosen.corridor === "drop"
-      ? " Alone after One delivery, the proposal of the review of 2026-11-29: one level less, the half-turn and the slot behind the robot the most interesting trap of the two. Its weakness: the side corridor on several maps, the owner's idea, goes, against the repetition that the chapters welcome."
-      : "");
-  },
+  notes: "One delivery the other way: the robot fetches the item, makes a half-turn and comes back past its start to the slot behind it, which a learner tends to forget (the robot started one cell in front of it). The same words, a known move, a new place to stop.",
 });
 
 LEVELS.push({
