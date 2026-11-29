@@ -156,8 +156,8 @@ forward()
 });
 
 // The items after Carry (the review of 2026-11-29: no solution used pick_up() or drop() after the
-// conveyor belt). Three ideas to compare (the tabs of the page): a delivery function here, a
-// carry measured or the items counted in Remember.
+// conveyor belt): a delivery function here, and a carry measured in Remember, As far again (both
+// kept by the owner on 2026-11-29, over the items counted in Remember, which never picked one up).
 
 // A hall along the bottom row and, at each item, a side corridor up to its slot.
 function deliveryHall(places, width = 12, height = 5) {
@@ -165,7 +165,7 @@ function deliveryHall(places, width = 12, height = 5) {
     y === height - 1 || places.some(place => place.item === x && y >= place.slot) ? "." : "#").join("")).join("\n");
 }
 
-if (chosen.items === "deliveries") LEVELS.push({
+LEVELS.push({
   chapter: "functions",
   open: true,
   name: "deliveries",
@@ -209,7 +209,7 @@ while front_is_clear():
     if item_here():
         deliver()
 `,
-  notes: "<code>pick_up()</code> and <code>drop()</code> back after Carry, in a function that a loop calls once per item, a number that changes on each map: a block written once and called as often as the map asks, the strongest reason for a function among the locked levels. The side corridor of level 25, there and back, and the rule of The four corners: the function ends where it started, facing the same way. A function without parameter, after Over the hill and before the parameters of Your own walk; a mix of Carry, Loop until and Decide. Its weakness: ten lines in the function, the longest of the chapter so far. The recommendation.",
+  notes: "<code>pick_up()</code> and <code>drop()</code> back after Carry, in a function that a loop calls once per item, a number that changes on each map: a block written once and called as often as the map asks, the strongest reason for a function among the locked levels. The side corridor of level 25, there and back, and the rule of The four corners: the function ends where it started, facing the same way. A function without parameter, after Over the hill and before the parameters of Your own walk; a mix of Carry, Loop until and Decide. Its weakness: ten lines in the function, the longest of the chapter so far. Kept by the owner on 2026-11-29, with As far again in Remember.",
 });
 
 // Three first parameters, each kept as a level in this order (chosen by the owner on 2026-11-29),
@@ -300,7 +300,7 @@ repeat 4:
     forward()
 square(4)
 `,
-  notes: "Two yellow squares with a parameter: the square of level 41, now of any size, a mix of Calculate (<code>-</code>, which no level had brought) and of the function. The count of steps is one less than the side, the trap: <code>repeat side</code> paints squares one cell too large, flagged on the map, which has room for them (since the review of 2026-11-29).",
+  notes: "Two yellow squares with a parameter: its square, now of any size, a mix of Calculate (<code>-</code>, which no level had brought) and of the function. The count of steps is one less than the side, the trap: <code>repeat side</code> paints squares one cell too large, flagged on the map, which has room for them (since the review of 2026-11-29).",
 });
 
 LEVELS.push({
@@ -497,7 +497,7 @@ stripe(red)
 stripe(yellow)
 stripe(blue)
 `,
-  notes: "The Flag of level 46 again, free, each stripe now going to its wall, so that the loops of Loop until measure it: without a function, the same eleven lines three times; with one, a function and three calls, its color the parameter. The reason a developer has to write a function: a block written once rather than three times. A row under the flag, where the robot goes down after the last stripe. Kept by the owner on 2026-11-29, the first of the two free levels, with a parameter alone.",
+  notes: "The flag again, free, each stripe now going to its wall, so that the loops of Loop until measure it: without a function, the same eleven lines three times; with one, a function and three calls, its color the parameter. The reason a developer has to write a function: a block written once rather than three times. A row under the flag, where the robot goes down after the last stripe. Kept by the owner on 2026-11-29, the first of the two free levels, with a parameter alone.",
 });
 
 LEVELS.push({
@@ -536,5 +536,5 @@ turn_right()
 walk(depth / 2)
 print(width / 2, depth / 2)
 `,
-  notes: "The center of the room of level 35, its two measures written once, in a function that returns its count, and the walk of level 44 with a parameter: the whole chapter in one program, the last of Functions, and of the free game if Challenges goes to the paid version. Its coordinates printed, the idea of the owner (2026-11-29): the first goal that reads the console, so that the program of level 35 no longer passes, and each count serves twice, to walk and to print. The coordinates are new here: the room fills the map and the robot starts on its top left cell, <code>0 0</code>, so that a count of steps is a coordinate, which the lines every five cells help to check on the map. The goal reads the last line printed, so that the learner may print on the way, and a program that prints every pair still ends on the wrong one: a goal for the core to add in step 24 (<code>last_printed</code>). Rooms of an odd number of cells each way, so that the center is a cell, and two maps that tell <code>x</code> from <code>y</code>. A line typed by hand, <code>print(4, 2)</code>, passes one map at most (the guard asked by the owner, 2026-11-29): the same code passes three maps of three centers, the robot stands on the center, and no command gives its place; a program that tells the maps apart by their width must measure them, which is the algorithm already.",
+  notes: "The center of the room of Calculate, its two measures written once, in a function that returns its count, and the walk of Your own walk with a parameter: the whole chapter in one program, the last of Functions, and of the free game if Challenges goes to the paid version. Its coordinates printed, the idea of the owner (2026-11-29): the first goal that reads the console, so that the program of The center of the room no longer passes, and each count serves twice, to walk and to print. The coordinates are new here: the room fills the map and the robot starts on its top left cell, <code>0 0</code>, so that a count of steps is a coordinate, which the lines every five cells help to check on the map. The goal reads the last line printed, so that the learner may print on the way, and a program that prints every pair still ends on the wrong one: a goal for the core to add in step 24 (<code>last_printed</code>). Rooms of an odd number of cells each way, so that the center is a cell, and two maps that tell <code>x</code> from <code>y</code>. A line typed by hand, <code>print(4, 2)</code>, passes one map at most (the guard asked by the owner, 2026-11-29): the same code passes three maps of three centers, the robot stands on the center, and no command gives its place; a program that tells the maps apart by their width must measure them, which is the algorithm already.",
 });

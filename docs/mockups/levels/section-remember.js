@@ -74,12 +74,13 @@ repeat length:
   notes: "A measure copied: the variable carries the length of one hall to a row that has no wall to stop the brush, a mix of Loop until, Paint and the new words. The line has as many cells as the hall, the cell of the passage included. As high as far again, with the brush and a walk down the passage.",
 });
 
-// The items after Carry, two of the three ideas (the third, a delivery function, in Functions).
+// The items after Carry (the review of 2026-11-29): a carry measured, here, and a delivery function
+// in Functions, both kept by the owner on 2026-11-29.
 
 // A hall of three rows, its middle row the robot's.
 const itemHall = width => { const row = ".".repeat(width); return [row, row, row].join("\n"); };
 
-if (chosen.items === "farther") LEVELS.push({
+LEVELS.push({
   chapter: "remember",
   open: true,
   name: "as-far-again",
@@ -106,41 +107,7 @@ repeat steps:
     forward()
 drop()
 `,
-  notes: "<code>pick_up()</code> and <code>drop()</code> back in Remember: One delivery measured, the variable carrying a distance from the walk to the carry, as Copy the length carries it from a hall to a row. The slot never against a wall, so that only the count finds it. Remember gets a fourth level, which the review of 2026-11-29 found short. Its weakness: Copy the length again with an item, the step between them the words of Carry.",
-});
-
-if (chosen.items === "count") LEVELS.push({
-  chapter: "remember",
-  open: true,
-  name: "count-the-items",
-  title: "Count the items",
-  goal: "Count the items of the hall as the robot walks to the wall, then climb as many cells as there are items. The items change on each map.",
-  hint: "As high as far, the count going up on an item rather than at each step.",
-  brings: { words: [], commands: [], elements: [] },
-  starting_code: `
-# Climb as many cells as there are items, on every map
-`,
-  maps: [
-    { far: 7, items: [2, 5] },
-    { far: 8, items: [1, 3, 4, 7] },
-    { far: 6, items: [1, 3, 5] },
-  ].map(({ far, items }) => ({
-    terrain: lCorridor(far, 9),
-    robot: { at: [0, 8], facing: "east" },
-    items: items.map(x => [x, 8]),
-    goals: { robot_at: [far, 8 - items.length] },
-  })),
-  solution: `
-let items = 0
-while front_is_clear():
-    forward()
-    if item_here():
-        items = items + 1
-turn_left()
-repeat items:
-    forward()
-`,
-  notes: "As high as far, counting items rather than steps: the proposal of the review of 2026-11-29 as written, the items back on the map after Carry, read by <code>item_here()</code>. The count never the distance, and the shaft taller than any count, so that a climb to the wall fails. Its weakness: <code>pick_up()</code> and <code>drop()</code> still never come back, the robot walking over the items; and As high as far copied with an <code>if</code>.",
+  notes: "<code>pick_up()</code> and <code>drop()</code> back in Remember: One delivery measured, the variable carrying a distance from the walk to the carry, as Copy the length carries it from a hall to a row. The slot never against a wall, so that only the count finds it. Remember gets a fourth level, which the review of 2026-11-29 found short. Its weakness: Copy the length again with an item, the step between them the words of Carry. Kept by the owner on 2026-11-29, with Deliveries in Functions, over the items counted, which the robot walked over without picking one up.",
 });
 
 // The first comparison: no level had brought one, though the example of the language in specs.md

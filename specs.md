@@ -225,7 +225,7 @@ The window needs at least 1280 × 720 pixels: below, a message replaces the scre
 
 ### Levels and progression
 
-- The levels are grouped in chapters, each introducing one idea. The plan below is a starting point; the levels are designed in a mock-up of their own, [`docs/mockups/levels.html`](docs/mockups/levels.html), which is their reference until they are written in their files. About 50 levels in 11 chapters for the first version: a range rather than a fixed number, which follows the ideas found while designing the levels (60 on the mock-up on 2026-11-29). The logical operators have a chapter of their own, Combine, between Decide and Loop until (decided on 2026-11-28, Loop until holding too much with them); the operations too, Calculate, between Remember and Functions, and the levels that mix every idea close the game, Challenges (both decided on 2026-11-28, their titles still to find).
+- The levels are grouped in chapters, each introducing one idea. The plan below is a starting point; the levels are designed in a mock-up of their own, [`docs/mockups/levels.html`](docs/mockups/levels.html), which is their reference until they are written in their files. About 50 levels in 11 chapters for the first version: a range rather than a fixed number, which follows the ideas found while designing the levels (62 on the mock-up on 2026-11-29). The logical operators have a chapter of their own, Combine, between Decide and Loop until (decided on 2026-11-28, Loop until holding too much with them); the operations too, Calculate, between Remember and Functions, and the levels that mix every idea close the game, Challenges (both decided on 2026-11-28, their titles still to find).
 
   | Chapter | Idea | Levels (about) |
   |---|---|---|
@@ -236,9 +236,9 @@ The window needs at least 1280 × 720 pixels: below, a message replaces the scre
   | Combine | `not`, `and`, `or`, the conditions combined | 3 |
   | Loop until | `while`, `break` | 6 |
   | Carry | `pick_up()`, `drop()`, `item_here()`, `is_carrying()` | 6 |
-  | Remember | `let`, changing a variable, `print`, the first comparison | 3 |
+  | Remember | `let`, changing a variable, `print`, the first comparison | 4 |
   | Calculate | `/`, `*`, `%`, `==`, the multiples, `>` between two counts | 9 |
-  | Functions | `function`, parameters, `return` | 11 |
+  | Functions | `function`, parameters, `return` | 12 |
   | Challenges | every idea mixed, in rules for any map | 8 |
 
 - A level has a title, a goal written in a few sentences, its map, the code it starts with, and an optional hint, hidden until the learner asks for it. The code it starts with is a comment that says the task, and the learner writes the program: only a level whose task is the code itself starts with code, such as lines to put in order (decided on 2026-11-28, on the mock-up of the levels). Such a level may lock some of its lines, which the learner can neither erase nor change, a padlock in the margin beside each: the calls of a function to write above them, so that a level about functions cannot pass without one, since the goals read only the map (decided on 2026-11-29). The padlock is drawn first in the mock-up of the interface. Each level links to the sections of the manual it needs.
