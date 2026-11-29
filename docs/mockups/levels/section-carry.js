@@ -73,7 +73,7 @@ while front_is_clear():
     forward()
 drop()
 `,
-  notes: "The owner's idea (2026-11-28) of the first delivery on several maps, the side corridor opening on the left on map 1 and on the right on maps 2 and 3: after the item, an <code>if</code> of Decide on a sensor of Combine, <code>left_is_clear()</code>, chooses the turn. The new words of One delivery again, mixed with a known idea rather than with one line more: a learner who copies One delivery and adds a <code>turn_left()</code> fails the maps on the right, and reads the map. The side corridor never the same length. Chosen by the owner on 2026-11-29 over the level as drawn first, a turn to the left only, which made it and Bring it back two levels in a row whose step was one line (the review of 2026-11-29), and over Bring it back alone.",
+  notes: "The owner's idea (2026-11-28) of the first delivery on several maps, the side corridor opening on the left on map 1 and on the right on maps 2 and 3: after the item, an <code>if</code> of Look and decide on a sensor of Combine, <code>left_is_clear()</code>, chooses the turn. The new words of One delivery again, mixed with a known idea rather than with one line more: a learner who copies One delivery and adds a <code>turn_left()</code> fails the maps on the right, and reads the map. The side corridor never the same length. Chosen by the owner on 2026-11-29 over the level as drawn first, a turn to the left only, which made it and Bring it back two levels in a row whose step was one line (the review of 2026-11-29), and over Bring it back alone.",
 });
 
 LEVELS.push({
@@ -146,7 +146,7 @@ while true:
         break
 drop()
 `,
-  notes: "The loop of The whole red path again, without the eraser, between the new words: the learner reuses a program they wrote, the habit that the chapter Functions makes a word of. A long but known program, on the paths of Erase the red path. The path is not erased: the robot never looks behind it. The item lies on the second cell of the path, the robot covering the cell it stands on.",
+  notes: "The loop of The whole red path again, without the eraser, between the new words: the learner reuses a program they wrote, the habit that the chapter Functions makes a word of. A long but known program, on the paths of No red left. The path is not erased: the robot never looks behind it. The item lies on the second cell of the path, the robot covering the cell it stands on.",
 });
 
 // Two levels of is_carrying() (chosen by the owner on 2026-11-28, join the queue and its
@@ -187,7 +187,7 @@ while front_is_clear():
     forward()
 drop()
 `,
-  notes: "The program of One delivery, its first half put under an <code>if</code>: the robot reads what it carries as it reads the map. Without the sensor, the map where it already carries an item fails: another item lies in its hall, and a program that picks up every item it meets picks up while the robot carries, an error (that item added after the review of 2026-11-29, which found such a program passing). The smallest step to the new word, a mix of Decide and of the deliveries.",
+  notes: "The program of One delivery, its first half put under an <code>if</code>: the robot reads what it carries as it reads the map. Without the sensor, the map where it already carries an item fails: another item lies in its hall, and a program that picks up every item it meets picks up while the robot carries, an error (that item added after the review of 2026-11-29, which found such a program passing). The smallest step to the new word, a mix of Look and decide and of the deliveries.",
 });
 
 LEVELS.push({

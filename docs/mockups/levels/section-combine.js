@@ -1,5 +1,5 @@
 // Chapter Combine: not, and, or, the conditions combined. Before Loop until, which uses them: the
-// loops are still a repeat whose count fits every map, as in Decide.
+// loops are still a repeat whose count fits every map, as in Look and decide.
 
 // The rooms of Mark the doors: the robot walks the middle row, and a wall of a room comes down
 // from the top, up from the bottom, or both, its door between them.
@@ -59,7 +59,7 @@ LEVELS.push({
     goals: { paints: dotsOnRow("blue", doors), nothing_else_painted: true },
   })),
   solution: stampLoop("not left_is_clear() and not right_is_clear()", "blue"),
-  notes: "The first condition made of two sensors: a door is a wall on the left and a wall on the right, which neither sensor says alone; the sensors of the sides come with it, <code>front_is_clear()</code> turned to the left and to the right. The walls that come from one side only stop half way: a program that reads one sensor paints the cell beside them, and so does one that joins the two with <code>or</code>, the next level; the map flags each cell painted in excess. <code>not</code> comes with <code>and</code>, since the sensors say <i>clear</i> and a door asks for a wall. The brush put down and lifted at once paints one cell, the modes of Colors used another way; in blue, which the levels before used once, the red three times (asked by the owner on 2026-11-28). Eleven rounds on every map, a move then a look each, as the counts of Decide.",
+  notes: "The first condition made of two sensors: a door is a wall on the left and a wall on the right, which neither sensor says alone; the sensors of the sides come with it, <code>front_is_clear()</code> turned to the left and to the right. The walls that come from one side only stop half way: a program that reads one sensor paints the cell beside them, and so does one that joins the two with <code>or</code>, the next level; the map flags each cell painted in excess. <code>not</code> comes with <code>and</code>, since the sensors say <i>clear</i> and a door asks for a wall. The brush put down and lifted at once paints one cell, the modes of Colors used another way; in blue, which the levels before used once, the red three times (asked by the owner on 2026-11-28). Eleven rounds on every map, a move then a look each, as the counts of Look and decide.",
 });
 
 // Two levels of or (chosen by the owner on 2026-11-28, out of three ideas): the turnings first, the
@@ -156,5 +156,5 @@ repeat 9:
         turn_right()
         forward()
 `,
-  notes: "The second level of <code>or</code>, after the warming up of Mark the turnings, on another picture (chosen by the owner on 2026-11-28, along the walls set aside: the rooms of the doors, the question turned). The red path of Decide, in two colors: a sensor asks for one color, so without <code>or</code> the program doubles its cases, <code>else if</code> after <code>else if</code>. Each path has ten cells, one move per round. Reaching the square is the goal, the path not erased: the program reads it all the way, and the chapter Loop until brings the red path back, erased.",
+  notes: "The second level of <code>or</code>, after the warming up of Mark the turnings, on another picture (chosen by the owner on 2026-11-28, along the walls set aside: the rooms of the doors, the question turned). The red path of No red left, in two colors: a sensor asks for one color, so without <code>or</code> the program doubles its cases, <code>else if</code> after <code>else if</code>. Each path has ten cells, one move per round. Reaching the square is the goal, the path not erased: the program reads it all the way, and the chapter Loop until brings the red path back, erased.",
 });

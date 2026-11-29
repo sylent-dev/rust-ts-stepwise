@@ -53,7 +53,7 @@ turn_right()
 while front_is_clear():
     forward()
 `,
-  notes: "The walk of To the wall, twice, in a room whose width and depth change with the map: no count fits both sides of every room, and the learner writes the same loop twice, after a turn. Chosen by the owner on 2026-11-28 over the walk to the wall alone, a near copy of To the wall. A count that is large enough still passes, guarded by an <code>if</code> as in Decide: <code>while</code> is the shorter way, not the only one. The first <code>while</code> alone, before the levels that mix it with the chapters before. It brings <b>Pause</b> and <b>Reset</b> with the first loop that may never end, <code>while front_is_clear(): turn_left()</code> for one (the commands of the screen spread where each becomes useful, decided by the owner on 2026-11-29).",
+  notes: "The walk to the wall, twice, in a room whose width and depth change with the map: no count fits both sides of every room, and the learner writes the same loop twice, after a turn. Chosen by the owner on 2026-11-28 over the walk to the wall alone, a near copy of Where is the wall? A count that is large enough still passes, guarded by an <code>if</code> as in Look and decide: <code>while</code> is the shorter way, not the only one. The first <code>while</code> alone, before the levels that mix it with the chapters before. It brings <b>Pause</b> and <b>Reset</b> with the first loop that may never end, <code>while front_is_clear(): turn_left()</code> for one (the commands of the screen spread where each becomes useful, decided by the owner on 2026-11-29).",
 });
 
 
@@ -175,7 +175,7 @@ while front_is_clear():
 // simplest to the subtlest, so that no level is a gap too large: a blue mark to stop before, the
 // end of the red path, the top of a staircase.
 
-// The red paths of Erase the red path again, of three lengths, each turning both ways and never
+// The red paths of No red left again, of three lengths, each turning both ways and never
 // touching itself, so that the robot reads one way on at each cell.
 const LONG_RED_PATHS = [
   [[0, 1], [1, 1], [2, 1], [3, 1], [3, 2], [3, 3], [4, 3], [5, 3]],
@@ -240,7 +240,7 @@ LEVELS.push({
   name: "the-whole-red-path",
   title: "The whole red path",
   goal: "Erase the red path again, never the same length. <code>while true</code> runs its block until a <code>break</code> leaves it: the loop ends where the path ends, when no red is left in front of the robot, on its left or on its right. <code>right_is(red)</code> is true when the cell on its right is red. The path is long: <b>Speed</b>, in the status bar, makes the robot go faster.",
-  hint: "The rounds of Erase the red path, with a fourth case: no red around, the loop is done.",
+  hint: "The rounds of No red left, with a fourth case: no red around, the loop is done.",
   brings: { words: ["true", "right_is()"], commands: [["Speed", ""]], elements: [] },
   starting_code: `
 # Erase the red path to its end, on every map
@@ -271,7 +271,7 @@ while true:
     else:
         break
 `,
-  notes: "Erase the red path of Decide, of any length: 8, 17 and 22 cells, as its card promised. The loop ends at a fourth case of its <code>if</code>, which <code>break</code> sorts out: there, <code>break</code> is the natural way, the condition of a <code>while</code> having to join the three sensors with <code>or</code> to say the same, a mix of Combine that passes too. The fourth path of the game, after Follow the red line, Erase the red path and The two-color path, and the second <code>break</code>, now with <code>while true</code>. It brings <b>Speed</b> with the longest program of the chapter, 22 cells on map 3 (the commands of the screen spread where each becomes useful, decided by the owner on 2026-11-29).",
+  notes: "The path of No red left, of any length: 8, 17 and 22 cells, as its card promised. The loop ends at a fourth case of its <code>if</code>, which <code>break</code> sorts out: there, <code>break</code> is the natural way, the condition of a <code>while</code> having to join the three sensors with <code>or</code> to say the same, a mix of Combine that passes too. The fourth path of the game, after On the red line, No red left and The two-color path, and the second <code>break</code>, now with <code>while true</code>. It brings <b>Speed</b> with the longest program of the chapter, 22 cells on map 3 (the commands of the screen spread where each becomes useful, decided by the owner on 2026-11-29).",
 });
 
 LEVELS.push({

@@ -284,7 +284,7 @@ else:
 while front_is_clear():
     forward()
 `,
-  notes: "The remainder as a test on a count rather than on the steps: even or odd decides the way, a mix of Decide, Loop until and Remember. The blue cells catch a program that counts every painted cell, on maps 1 and 2. It brings <code>here_is()</code>, the color of the robot's own cell, which no level had needed since the majority was set aside.",
+  notes: "The remainder as a test on a count rather than on the steps: even or odd decides the way, a mix of Look and decide, of Loop until and of Remember. The blue cells catch a program that counts every painted cell, on maps 1 and 2. It brings <code>here_is()</code>, the color of the robot's own cell, which no level had needed since the majority was set aside.",
 });
 
 // A level of the comparisons between two counts (the review of 2026-11-29): until here, `<` came
@@ -369,5 +369,5 @@ while front_is_clear():
         start_painting(blue)
         stop_painting()
 `,
-  notes: "The classic of the programming lessons, in paint: two remainders, <code>and</code>, and the order of the cases of <code>else if</code>, the multiple of both tested first, or it is painted yellow. The red cell, 15, only on map 1. Thirteen lines, a mix of Combine, Decide and the chapter: its last level, the showcase of the free game and its teaser, a test of the job interviews that the robot paints cell after cell (chosen by the owner on 2026-11-28).",
+  notes: "The classic of the programming lessons, in paint: two remainders, <code>and</code>, and the order of the cases of <code>else if</code>, the multiple of both tested first, or it is painted yellow. The red cell, 15, only on map 1. Thirteen lines, a mix of Combine, of Look and decide and of the chapter: its last level, the showcase of the free game and its teaser, a test of the job interviews that the robot paints cell after cell (chosen by the owner on 2026-11-28).",
 });

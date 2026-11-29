@@ -10,7 +10,7 @@ const CHAPTERS = [
   { name: "first-steps", title: "Hello, robot", idea: "forward, turn_left, turn_right", planned: 3 },
   { name: "repeat", title: "Again and again", idea: "repeat, blocks, indentation", planned: 3 },
   { name: "paint", title: "Colors", idea: "the brush, the eraser, the colors", planned: 2 },
-  { name: "decide", title: "Decide", idea: "if, else if, else, the sensors", planned: 3 },
+  { name: "decide", title: "Look and decide", idea: "if, else if, else, the sensors", planned: 3 },
   { name: "combine", title: "Combine", idea: "not, and, or, the conditions combined", planned: 2 },
   { name: "loop-until", title: "Loop until", idea: "while, break", planned: 2 },
   { name: "carry", title: "Carry", idea: "pick_up, drop, is_carrying", planned: 2 },
