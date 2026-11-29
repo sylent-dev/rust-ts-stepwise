@@ -1,11 +1,12 @@
 // Chapter Challenges (a name to find): every idea mixed, in rules that work on any map. The bolder
 // ideas found for break (asked by the owner on 2026-11-28, "en faisant monter la température"),
 // kept for the end of the game, after Teach the robot: there they block no level, and a difficulty
-// that Keep going would have made a gap too large becomes the finale (decided on 2026-11-28). From
-// the closest to what the learner knows to the boldest: the signs, the longer side (drawn for
-// Do the math), the tight spiral (Bigger and bigger, tighter), the dots around a room and the
-// dashes (moved from Do the math), the longest stripe (drawn for Do the math), the snail, the
-// maze. To sort again once every chapter is drawn (the owner, 2026-11-28).
+// that Keep going would have made a gap too large comes at the end of this first draft (decided on
+// 2026-11-28; more levels will follow, the owner, 2026-11-29). From the closest to what the learner
+// knows to the boldest: the signs, the longer side (drawn for Do the math), the tight spiral
+// (Bigger and bigger, tighter), the dots around a room and the dashes (moved from Do the math), the
+// longest stripe (drawn for Do the math), the snail, the maze. To sort again once every chapter is
+// drawn (the owner, 2026-11-28).
 
 // The cells that the snail paints, from the top left corner of its room, found by running its rule:
 // walk to the wall or to the paint, turn right, and stop when a turn faces a wall or the paint.
@@ -234,8 +235,8 @@ while front_is_clear():
 
 LEVELS.push({
   chapter: "challenges",
-  name: "dots-around-the-room",
-  title: "Dots around the room",
+  name: "keep-the-rhythm",
+  title: "Keep the rhythm",
   goal: "Walk around the room along its walls, back to the corner the robot started from, and paint every third cell blue, the cell in front of the robot being the first: the dots keep their rhythm past the corners. The room is never the same size.",
   hint: "The loops of Blue frame, and one count of the steps for the whole walk, never started again at a corner.",
   brings: { words: [], commands: [], elements: [] },
@@ -263,8 +264,8 @@ repeat 4:
 
 LEVELS.push({
   chapter: "challenges",
-  name: "dashes",
-  title: "Dashes",
+  name: "dashed-line",
+  title: "Dashed line",
   goal: "Paint a dashed blue line to the wall, two cells painted and one left bare, from the robot's cell on. The hall has a different length on each map.",
   hint: "The brush paints its own cell as soon as it is down: lift it before stepping onto a bare cell, and put it down once the robot stands on the next dash.",
   brings: { words: [], commands: [], elements: [] },
@@ -295,8 +296,8 @@ while front_is_clear():
 
 LEVELS.push({
   chapter: "challenges",
-  name: "the-longest-stripe",
-  title: "The longest stripe",
+  name: "new-record",
+  title: "New record!",
   goal: "Walk to the wall, then print the length of the longest red stripe of the hall: the stripes change on each map.",
   hint: "Two counts: the stripe under way, back to 0 off the red, and the longest so far, which the stripe replaces once it is greater.",
   brings: { words: [], commands: [], elements: [] },
