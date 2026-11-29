@@ -271,7 +271,7 @@ while true:
     else:
         break
 `,
-  notes: "Erase the red path of Decide, of any length: 8, 17 and 22 cells, as its card promised. The loop ends at a fourth case of its <code>if</code>, which <code>break</code> sorts out: there, <code>break</code> is the natural way, the condition of a <code>while</code> having to join the three sensors with <code>or</code> to say the same, a mix of Combine that passes too. The third path of the game, after levels 13 and 16, and the second <code>break</code>, now with <code>while true</code>.",
+  notes: "Erase the red path of Decide, of any length: 8, 17 and 22 cells, as its card promised. The loop ends at a fourth case of its <code>if</code>, which <code>break</code> sorts out: there, <code>break</code> is the natural way, the condition of a <code>while</code> having to join the three sensors with <code>or</code> to say the same, a mix of Combine that passes too. The fourth path of the game, after levels 13, 14 and 17, and the second <code>break</code>, now with <code>while true</code>.",
 });
 
 LEVELS.push({

@@ -243,7 +243,7 @@ repeat 4:
     forward()
 square(4)
 `,
-  notes: "Two yellow squares with a parameter: the square of level 40, now of any size, a mix of Calculate (<code>-</code>, which no level had brought) and of the function. The count of steps is one less than the side, the trap: <code>repeat side</code> paints squares one cell too large, flagged on the map, which has room for them (since the review of 2026-11-29).",
+  notes: "Two yellow squares with a parameter: the square of level 41, now of any size, a mix of Calculate (<code>-</code>, which no level had brought) and of the function. The count of steps is one less than the side, the trap: <code>repeat side</code> paints squares one cell too large, flagged on the map, which has room for them (since the review of 2026-11-29).",
 });
 
 LEVELS.push({
@@ -321,7 +321,7 @@ while front_is_clear():
         start_painting(blue)
         stop_painting()
 `,
-  notes: "The doors of Combine come back a last time, their condition named: the learner adds a sensor to the language, as <code>walk()</code> added a move. The function is one line, the <code>return</code> of the condition the learner wrote at level 14: a function that answers a question rather than one that moves the robot.",
+  notes: "The doors of Combine come back a last time, their condition named: the learner adds a sensor to the language, as <code>walk()</code> added a move. The function is one line, the <code>return</code> of the condition the learner wrote at level 15: a function that answers a question rather than one that moves the robot.",
 });
 
 LEVELS.push({
