@@ -109,7 +109,7 @@ LEVELS.push({
   name: "paint-the-border",
   title: "Paint the border",
   goal: "Paint the border of the room blue, all around, and nothing else: the room is never the same size. A <code>while</code> can go in the block of a <code>repeat</code>, as a <code>repeat</code> went in another.",
-  hint: "A yellow square of Paint, whose sides end at a wall rather than after a count.",
+  hint: "The square of Sunny square, its sides ending at a wall rather than after a count.",
   brings: { words: [], commands: [], elements: [] },
   starting_code: `
 # Paint the border of the room, on every map
@@ -126,7 +126,7 @@ repeat 4:
         forward()
     turn_right()
 `,
-  notes: "A yellow square of Paint, in a room of any size: the inner <code>repeat</code> becomes a <code>while</code>, which walks each side to its wall. The far corner walked two sides; four sides are a <code>repeat 4</code>, the <code>while</code> in its block. The first level that mixes the chapters before around the new word (asked by the owner on 2026-11-28, chosen over the doors of Combine in a hall of any length, a mix of the chapter just before): the moves, a <code>repeat</code>, the brush, a <code>while</code>, in five lines. The square comes back again in the chapter Functions.",
+  notes: "The square of Sunny square, in a room of any size: the inner <code>repeat</code> becomes a <code>while</code>, which walks each side to its wall. The far corner walked two sides; four sides are a <code>repeat 4</code>, the <code>while</code> in its block. The first level that mixes the chapters before around the new word (asked by the owner on 2026-11-28, chosen over the doors of Combine in a hall of any length, a mix of the chapter just before): the moves, a <code>repeat</code>, the brush, a <code>while</code>, in five lines. The square comes back again in the chapter Functions.",
 });
 
 // The small waves of Again and again, as many as each map has, then a hall of another length.
@@ -232,7 +232,7 @@ while front_is_clear():
         break
     forward()
 `,
-  notes: "Two reasons to stop: the wall, which the condition of the <code>while</code> says, and the blue mark, which a <code>break</code> says in the middle of the block. The brush paints the cell it moves into, so the robot looks before each step: the order of the lines matters, as in Paint. A <code>while</code> whose condition says both, with <code>and not</code>, passes too: <code>break</code> is one way, not the only one. The first <code>break</code> and the simplest of the chapter, a loop of four lines without <code>while true</code>, which the next level brings.",
+  notes: "Two reasons to stop: the wall, which the condition of the <code>while</code> says, and the blue mark, which a <code>break</code> says in the middle of the block. The brush paints the cell it moves into, so the robot looks before each step: the order of the lines matters, as in Colors. A <code>while</code> whose condition says both, with <code>and not</code>, passes too: <code>break</code> is one way, not the only one. The first <code>break</code> and the simplest of the chapter, a loop of four lines without <code>while true</code>, which the next level brings.",
 });
 
 LEVELS.push({
