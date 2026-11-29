@@ -1,7 +1,7 @@
 // The page of the levels: its open decisions in tabs, the overview of the chapters in the order of
 // the game, then one section per chapter, the newest first, and in each section its levels the
-// newest first, the level still open (`open`) before them, so that the level being designed is
-// always at the top of the page (asked on 2026-11-28). The address keeps the choices (?name=value).
+// newest first; a level still open (`open`) comes before them, and its section before the others,
+// so that the level being designed is always at the top of the page (asked on 2026-11-28). The address keeps the choices (?name=value).
 
 // The chapters in the order of the game, from the plan of Levels and progression in specs.md:
 // their stable name, their title and their idea, as the bands of the home screen will say them,
@@ -32,7 +32,9 @@ const LEVELS = [];
 
 // One group of tabs per open decision; `fallback` is the choice shown by default. A decision made
 // leaves the page, and the note Why of its card says what was chosen and when.
-const VARIANTS = {};
+const VARIANTS = {
+  stripes: { label: "Level 35", options: { stamp: "A stamp per cell", brush: "The brush kept down", now: "As drawn first" }, fallback: "stamp" },
+};
 
 const params = new URLSearchParams(location.search);
 const chosen = Object.fromEntries(Object.entries(VARIANTS).map(([key, variant]) =>
@@ -41,6 +43,8 @@ const chosen = Object.fromEntries(Object.entries(VARIANTS).map(([key, variant]) 
 // The levels are numbered from the first to the last, across the chapters, as in the game.
 const levelsOf = chapter => LEVELS.filter(level => level.chapter === chapter.name);
 const numberOf = level => CHAPTERS.flatMap(levelsOf).indexOf(level) + 1;
+// A chapter that holds a level still open, shown first on the page.
+const hasOpen = name => LEVELS.some(level => level.chapter === name && level.open);
 
 function renderTabs() {
   // A group with a single option is decided: it isn't shown, nor the bar without a group.
@@ -68,7 +72,7 @@ function renderSheet() {
   document.getElementById("sheet").innerHTML = `
     <header class="page-header"><h1>Levels</h1><p>The levels of the game, one card per level: its maps at the start, its texts, its starting code, what it brings and a sketched solution. Each level is written in the shape of a level file, so that steps 23 and 24 copy it; each variant is solved by a test there.</p></header>
     <nav class="page-contents" aria-label="Chapters">${overview()}</nav>
-    ${[...DRAWN].reverse().map(name => CHAPTERS.findIndex(chapter => chapter.name === name)).map(index =>
+    ${[...DRAWN].reverse().sort((a, b) => hasOpen(b) - hasOpen(a)).map(name => CHAPTERS.findIndex(chapter => chapter.name === name)).map(index =>
       `<section class="page-section" id="section-${index + 1}"><h2>${index + 1}. ${CHAPTERS[index].title} <span class="chapter-idea">· ${CHAPTERS[index].idea}</span></h2>
         ${levelsOf(CHAPTERS[index]).reverse().sort((a, b) => Boolean(b.open) - Boolean(a.open)).map(level => levelCard(level, numberOf(level))).join("")}</section>`).join("")}`;
 }
