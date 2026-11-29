@@ -103,9 +103,7 @@ repeat depth / 2:
 });
 
 // The stripes, drawn for the first comparison of Remember, moved here with the remainder (decided
-// by the owner on 2026-11-28): every other cell, % 2. Kept before Every third cell (the owner,
-// 2026-11-29: % 3 is harder for a learner), its program lightened: three ways to compare (the
-// tabs of the page).
+// by the owner on 2026-11-28): every other cell, % 2.
 
 // The hall of Stripes: three rows, the robot's in the middle, closed by a wall from `wall` on.
 const stripesHall = wall => {
@@ -113,19 +111,26 @@ const stripesHall = wall => {
   return [row, row, row].join("\n");
 };
 
-// The stripes from the cell in front of the robot, its own cell bare: the odd cells yellow.
-const stripesFromFront = wall => ({
+// The maps of Stripes: the stripes from the cell in front of the robot, its own cell bare, the
+// odd cells yellow and the even ones blue.
+const STRIPES_MAPS = [undefined, 9, 12].map(wall => ({
   terrain: stripesHall(wall),
   robot: { at: [0, 1], facing: "east" },
   goals: { paints: [...Array((wall ?? 16) - 1)].map((_, index) => index + 1).map(x => ({ color: x % 2 === 1 ? "yellow" : "blue", path: [[x, 1]] })), nothing_else_painted: true },
-});
+}));
 
-const STRIPES = {
-  stamp: {
-    goal: "Paint the hall in stripes to the wall, from the cell in front of the robot: that cell yellow, the next blue, and so on. The hall has a different length on each map. <code>%</code> gives the remainder of a division, and <code>==</code> compares two values: <code>step % 2 == 0</code> is true when <code>step</code> is even.",
-    hint: "Count the steps in a variable, as in Halfway: a step is even when its remainder by 2 is 0, odd otherwise.",
-    maps: [undefined, 9, 12].map(stripesFromFront),
-    solution: `
+LEVELS.push({
+  chapter: "calculate",
+  name: "stripes",
+  title: "Stripes",
+  goal: "Paint the hall in stripes to the wall, from the cell in front of the robot: that cell yellow, the next blue, and so on. The hall has a different length on each map. <code>%</code> gives the remainder of a division, and <code>==</code> compares two values: <code>step % 2 == 0</code> is true when <code>step</code> is even.",
+  hint: "Count the steps in a variable, as in Halfway: a step is even when its remainder by 2 is 0, odd otherwise.",
+  brings: { words: ["%", "=="], commands: [], elements: [] },
+  starting_code: `
+# Paint the hall in yellow and blue stripes, on every map
+`,
+  maps: STRIPES_MAPS,
+  solution: `
 let step = 0
 while front_is_clear():
     forward()
@@ -136,63 +141,7 @@ while front_is_clear():
         start_painting(yellow)
     stop_painting()
 `,
-    notes: "The loop of Every third cell, which comes next, its test on 2: a step, a count, a test, a stamp, the brush put down and lifted at once as in Mark the doors. <code>% 2</code> first, since its two remainders are two colors that an <code>if</code> and its <code>else</code> cover, and every learner knows even and odd from school; <code>% 3</code> has three remainders of which one counts (the owner, 2026-11-29). The robot's cell stays bare, the stripes starting in front of it. No <code>while true</code> and no <code>break</code>: the remainder is the one difficulty. Stripes unrolled by hand, yellow, a step, blue, a step, pass too: no map can stop them, and the goal names <code>%</code>.",
-  },
-  brush: {
-    goal: "Paint the hall in stripes to the wall, from the cell in front of the robot: that cell yellow, the next blue, and so on. The hall has a different length on each map. <code>%</code> gives the remainder of a division, and <code>==</code> compares two values: <code>step % 2 == 0</code> is true when <code>step</code> is even.",
-    hint: "Count the steps in a variable: a step is even when its remainder by 2 is 0. Put the brush down with the right color once the robot stands on its cell.",
-    maps: [undefined, 9, 12].map(stripesFromFront),
-    solution: `
-let step = 0
-while front_is_clear():
-    forward()
-    step = step + 1
-    if step % 2 == 0:
-        start_painting(blue)
-    else:
-        start_painting(yellow)
-`,
-    notes: "The brush of Paint as a mode: once down, it paints each cell the robot moves into with the color it holds, and <code>start_painting()</code> paints that cell again with the right one. One line shorter than the stamp, no <code>stop_painting()</code>; but every cell after the first takes the wrong color for a moment, which the run shows, and the program is right only through that second coat, a subtle order for the first level of the remainder.",
-  },
-  now: {
-    goal: "Paint the hall in stripes to the wall, from the robot's cell: that cell yellow, the next blue, and so on. The hall has a different length on each map. <code>%</code> gives the remainder of a division, and <code>==</code> compares two values: <code>step % 2 == 0</code> is true for every other step.",
-    hint: "Count the steps in a variable: an even step paints yellow, an odd step blue. Change the color before each step, and stop at the wall once the last cell has its color.",
-    maps: [undefined, 9, 12].map(wall => ({
-      terrain: stripesHall(wall),
-      robot: { at: [0, 1], facing: "east" },
-      goals: { paints: [...Array(wall ?? 16)].map((_, x) => ({ color: x % 2 === 0 ? "yellow" : "blue", path: [[x, 1]] })), nothing_else_painted: true },
-    })),
-    solution: `
-let step = 0
-while true:
-    if step % 2 == 0:
-        start_painting(yellow)
-    else:
-        start_painting(blue)
-    if not front_is_clear():
-        break
-    forward()
-    step = step + 1
-`,
-    notes: "The level as drawn first. The brush paints the cell it moves into with the color it holds, and <code>start_painting()</code> paints its own cell again with the new color: the stripes come from changing the color before each step, and the last cell, at the wall, takes its color before the <code>break</code>. Two new signs, <code>while true</code> and a subtle order: the biggest step of the chapter (the review of 2026-11-29), whose difficulty is the brush rather than the remainder. The yellow of the robot's cell is under it on the map.",
-  },
-};
-const stripesLevel = () => STRIPES[chosen.stripes];
-
-LEVELS.push({
-  chapter: "calculate",
-  open: true,
-  name: "stripes",
-  title: "Stripes",
-  get goal() { return stripesLevel().goal; },
-  get hint() { return stripesLevel().hint; },
-  brings: { words: ["%", "=="], commands: [], elements: [] },
-  starting_code: `
-# Paint the hall in yellow and blue stripes, on every map
-`,
-  get maps() { return stripesLevel().maps; },
-  get solution() { return stripesLevel().solution; },
-  get notes() { return stripesLevel().notes; },
+  notes: "The loop of Every third cell, which comes next, its test on 2: a step, a count, a test, a stamp, the brush put down and lifted at once as in Mark the doors. <code>% 2</code> first, since its two remainders are two colors that an <code>if</code> and its <code>else</code> cover, and every learner knows even and odd from school; <code>% 3</code> has three remainders of which one counts (the owner, 2026-11-29, who kept this order). The robot's cell stays bare, the stripes starting in front of it. No <code>while true</code> and no <code>break</code>: the remainder is the one difficulty. Chosen by the owner on 2026-11-29 over the brush kept down, which paints each cell the wrong color before the right one, and over the level as drawn first, whose <code>while true</code>, <code>break</code> and color changed before each step made it the biggest step of the chapter (the review of 2026-11-29). Stripes unrolled by hand, yellow, a step, blue, a step, pass too: no map can stop them, and the goal names <code>%</code>.",
 });
 
 // Four more levels of the remainder (chosen by the owner on 2026-11-28): an action every three
@@ -232,7 +181,7 @@ while front_is_clear():
         start_painting(blue)
         stop_painting()
 `,
-  notes: "The remainder of Stripes with 3: an action every three cells, the multiples that the owner named (2026-11-28). The brush put down and lifted at once of Mark the doors, and the count after each step, so that no <code>break</code> is needed. The smallest step after Stripes.",
+  notes: "The loop of Stripes, its test on 3 and one case only: an action every three cells, the multiples that the owner named (2026-11-28). The smallest step after Stripes, the same lines but one.",
 });
 
 LEVELS.push({

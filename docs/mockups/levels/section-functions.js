@@ -328,45 +328,36 @@ LEVELS.push({
   chapter: "functions",
   name: "is-it-even",
   title: "Is it even?",
-  goal: "The program is written, its lines locked: it paints the stripes of Stripes and asks <code>is_even(step)</code> before each cell. Write the function above it: <code>return</code> leaves the function with a value, here <code>true</code> when its number is even.",
+  goal: "The program is written, its lines locked: it paints the stripes of Stripes and asks <code>is_even(step)</code> at each cell. Write the function above it: <code>return</code> leaves the function with a value, here <code>true</code> when its number is even.",
   hint: "A number is even when its remainder by 2 is 0: return that comparison.",
   brings: { words: [], commands: [], elements: [] },
-  locked: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+  locked: [2, 3, 4, 5, 6, 7, 8, 9, 10],
   starting_code: `
 # Write the function is_even(number) above these lines
 let step = 0
-while true:
-    if is_even(step):
-        start_painting(yellow)
-    else:
-        start_painting(blue)
-    if not front_is_clear():
-        break
+while front_is_clear():
     forward()
     step = step + 1
+    if is_even(step):
+        start_painting(blue)
+    else:
+        start_painting(yellow)
+    stop_painting()
 `,
-  maps: [undefined, 9, 12].map(wall => {
-    const row = [...Array(16)].map((_, x) => wall !== undefined && x >= wall ? "#" : ".").join("");
-    return {
-      terrain: [row, row, row].join("\n"),
-      robot: { at: [0, 1], facing: "east" },
-      goals: { paints: [...Array(wall ?? 16)].map((_, x) => ({ color: x % 2 === 0 ? "yellow" : "blue", path: [[x, 1]] })), nothing_else_painted: true },
-    };
-  }),
+  maps: STRIPES_MAPS,
   solution: `
 function is_even(number):
     return number % 2 == 0
 
 let step = 0
-while true:
-    if is_even(step):
-        start_painting(yellow)
-    else:
-        start_painting(blue)
-    if not front_is_clear():
-        break
+while front_is_clear():
     forward()
     step = step + 1
+    if is_even(step):
+        start_painting(blue)
+    else:
+        start_painting(yellow)
+    stop_painting()
 `,
   notes: "Stripes of Calculate, its test named: a function of a number, with a parameter and a <code>return</code>, which moves nothing. The comparison itself is the value returned, rather than an <code>if</code> that returns <code>true</code> or <code>false</code>, a habit worth taking early.",
 });
