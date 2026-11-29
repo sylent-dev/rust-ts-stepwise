@@ -20,7 +20,7 @@ const applyVariables = () => {
   }
 };
 
-// Each section script adds itself: [title, function returning its HTML]. The newest goes first.
+// Each section script adds itself: [title, function returning its HTML], in the order of the page.
 const SECTIONS = [];
 
 function render() {

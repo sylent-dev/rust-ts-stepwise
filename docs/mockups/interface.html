@@ -80,43 +80,44 @@
 <script src="interface/block-banner.js"></script>
 <script src="interface/window.js"></script>
 <script src="interface/block-messages.js"></script>
-<!-- One script per section, the newest first: it is shown at the top of the page. -->
-<script src="interface/section-locked.js"></script>
-<script src="interface/section-goal-notes.js"></script>
-<script src="interface/section-your-names.js"></script>
-<script src="interface/section-commands-fill.js"></script>
-<script src="interface/section-tab-icon.js"></script>
-<script src="interface/section-menu-keys.js"></script>
-<script src="interface/section-motion.js"></script>
-<script src="interface/section-space.js"></script>
-<script src="interface/section-type.js"></script>
-<script src="interface/section-focus.js"></script>
-<script src="interface/section-settings.js"></script>
-<script src="interface/section-messages.js"></script>
-<script src="interface/section-manual.js"></script>
+<!-- One script per section, in the order of the page: the screens, the shell around them, the
+     design system, then the tools; what is still open goes first (see the skill html-mockups). -->
 <script src="interface/section-home.js"></script>
-<script src="interface/section-success.js"></script>
-<script src="interface/section-legend.js"></script>
-<script src="interface/section-confirm.js"></script>
-<script src="interface/section-keys.js"></script>
-<script src="interface/section-commands.js"></script>
-<script src="interface/section-menu.js"></script>
-<script src="interface/section-shortcuts.js"></script>
-<script src="interface/section-editor-keys.js"></script>
+<script src="interface/section-locked.js"></script>
+<script src="interface/section-goal-boards.js"></script>
 <script src="interface/section-ready.js"></script>
+<script src="interface/section-sizes.js"></script>
 <script src="interface/section-running.js"></script>
 <script src="interface/section-paused.js"></script>
 <script src="interface/section-breakpoint.js"></script>
+<script src="interface/section-controls.js"></script>
 <script src="interface/section-errors-before.js"></script>
+<script src="interface/section-error.js"></script>
 <script src="interface/section-goal-not-met.js"></script>
 <script src="interface/section-passed.js"></script>
-<script src="interface/section-controls.js"></script>
-<script src="interface/section-variables.js"></script>
-<script src="interface/section-sandbox.js"></script>
-<script src="interface/section-sizes.js"></script>
+<script src="interface/section-success.js"></script>
+<script src="interface/section-legend.js"></script>
+<script src="interface/section-editor-keys.js"></script>
+<script src="interface/section-commands.js"></script>
+<script src="interface/section-commands-fill.js"></script>
+<script src="interface/section-your-names.js"></script>
 <script src="interface/section-console.js"></script>
-<script src="interface/section-goal-boards.js"></script>
-<script src="interface/section-error.js"></script>
+<script src="interface/section-goal-notes.js"></script>
+<script src="interface/section-variables.js"></script>
+<script src="interface/section-manual.js"></script>
+<script src="interface/section-sandbox.js"></script>
+<script src="interface/section-settings.js"></script>
+<script src="interface/section-menu.js"></script>
+<script src="interface/section-menu-keys.js"></script>
+<script src="interface/section-shortcuts.js"></script>
+<script src="interface/section-confirm.js"></script>
+<script src="interface/section-messages.js"></script>
+<script src="interface/section-tab-icon.js"></script>
+<script src="interface/section-type.js"></script>
+<script src="interface/section-space.js"></script>
+<script src="interface/section-motion.js"></script>
+<script src="interface/section-focus.js"></script>
+<script src="interface/section-keys.js"></script>
 <script>render();
 // The name is aligned on the measured capitals of its font: draw again once the fonts have loaded.
 document.fonts.ready.then(render);</script>

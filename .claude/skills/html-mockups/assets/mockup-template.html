@@ -16,9 +16,10 @@
     `select: true` and the CSS `variable` it sets. It applies at once, without redrawing the page.
   - A value tuned by eye (a width, an angle, a darkness) is a slider: `range` and the CSS `variable` it
     sets, with its `unit` if it has one.
-  - SECTIONS lists every scenario and state, each drawn as a window; a new section goes at the
-    top, so that the owner finds it at once. Past ten sections, a table of contents under the
-    header links to each.
+  - SECTIONS lists every scenario and state, each drawn as a window. What is still open goes at
+    the top, so that the owner finds it at once; once decided, it moves to its place in the order
+    of the page, so that the mock-up reads in order. Past ten sections, a table of contents under
+    the header links to each.
 
   Serve the repository root, so that the page reaches assets/ even in a sandboxed browser:
     python3 -m http.server 8765 --bind 127.0.0.1
@@ -122,7 +123,7 @@
 
   const ROWS = [["Divine Orb", "182 ex"], ["Chaos Orb", "73 ex"], ["Exalted Orb", "1 ex"]];
 
-  // Every scenario and state: [section title, [[label, html], …]], the newest section first.
+  // Every scenario and state: [section title, [[label, html], …]], in the order of the page, what is still open first.
   const SECTIONS = [
     ["Main screen", [
       ["With data", appWindow(appHeader(), appRows(ROWS), `<div class="app-content"><span class="app-button">Search</span></div>`, appFooter())],
