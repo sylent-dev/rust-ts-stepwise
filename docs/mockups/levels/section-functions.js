@@ -409,7 +409,6 @@ const NAME_RULE = "A name says what the function does, in lowercase words joined
 
 LEVELS.push({
   chapter: "functions",
-  open: true,
   name: "flags-of-every-size",
   title: "Flags of every size",
   goal: `Paint a flag of three stripes, red, yellow, then blue from the top, each from the left edge to its wall: the stripes have different lengths on each map. No program is given this time: write a function of your own, with a parameter, and choose its name. ${NAME_RULE}`,
@@ -446,7 +445,6 @@ stripe(blue)
 
 LEVELS.push({
   chapter: "functions",
-  open: true,
   name: "the-center-measured",
   title: "The center, measured",
   goal: `Find the square in the center of the room, never the same size, then print its coordinates with <code>print(x, y)</code>: <code>x</code> counts the steps from the left edge, <code>y</code> from the top, so that the corner where the robot starts is <code>0 0</code>. No program is given this time: write the measure of a side once, as a function of your own that returns its count, and choose its name. ${NAME_RULE}`,
