@@ -149,7 +149,6 @@ while true:
 
 LEVELS.push({
   chapter: "challenges",
-  open: true,
   name: "the-longer-side",
   title: "The longer side",
   goal: "Go to the end of the longer side of the hall; when both sides are as long, come back to the cell where the robot started and paint it red. The robot stands at a different place on each map.",
