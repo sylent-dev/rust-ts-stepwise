@@ -397,3 +397,148 @@ repeat steps:
 `,
   notes: "As high as far, on its L corridor, its walk in a function that moves the robot and brings back a number: a function that does and answers. Its variable is its own, which the rule of the language says: a function sees only its parameters and its variables, and gives back what the program needs with <code>return</code>. Its title from the owner (2026-11-29); the function keeps the name <code>walk_to_wall()</code>, since it moves the robot and a name says what a function does.",
 });
+
+// The last level of Functions, free (the review of 2026-11-29): the editor holds a comment only,
+// and the learner chooses to write a function and names it, which the locked levels never asked.
+// It passes without a function, as any level whose goals read the map: the success panel says what
+// was used. Three ideas to compare (the tabs of the page).
+
+// A hill seen from above, a path that climbs `height` steps, crosses a top of `top` cells and comes
+// down as many steps, then goes on `after` cells to the square: each step a wall in front and the
+// way on the left going up, on the right going down.
+function hillOf(height, top, after) {
+  const cells = [[0, height]];
+  for (let step = 1; step <= height; step++) cells.push([step - 1, height - step], [step, height - step]);
+  for (let x = height + 1; x < height + top; x++) cells.push([x, 0]);
+  const end = height + top - 1;
+  for (let step = 1; step <= height; step++) cells.push([end + step - 1, step], [end + step, step]);
+  for (let x = end + height + 1; x <= end + height + after; x++) cells.push([x, height]);
+  const width = end + height + after + 1;
+  const floor = new Set(cells.map(cell => `${cell}`));
+  return {
+    terrain: [...Array(height + 1)].map((_, y) => [...Array(width)].map((_, x) => floor.has(`${[x, y]}`) ? "." : "#").join("")).join("\n"),
+    robot: { at: [0, height], facing: "east" },
+    goals: { robot_at: [width - 1, height] },
+  };
+}
+
+const NAME_RULE = "A name says what the function does, in lowercase words joined by <code>_</code>.";
+
+const FREE_FUNCTIONS = {
+  flags: {
+    name: "flags-of-every-size",
+    title: "Flags of every size",
+    goal: `Paint a flag of three stripes, red, yellow, then blue from the top, each from the left edge to its wall: the stripes have different lengths on each map. No program is given this time: write a function of your own, with a parameter, and choose its name. ${NAME_RULE}`,
+    hint: "The same moves for each stripe, only its color changes: that is the parameter.",
+    starting: `
+# Paint the flag, on every map
+`,
+    maps: [[7, 5, 3], [4, 8, 6], [5, 9, 2]].map(lengths => ({
+      terrain: [...lengths.map(length => [...Array(10)].map((_, x) => x < length ? "." : "#").join("")), "." + "#".repeat(9)].join("\n"),
+      robot: { at: [0, 0], facing: "east" },
+      goals: { paints: lengths.map((length, row) => ({ color: ["red", "yellow", "blue"][row], path: [...Array(length)].map((_, x) => [x, row]) })), nothing_else_painted: true },
+    })),
+    solution: `
+function stripe(color):
+    start_painting(color)
+    while front_is_clear():
+        forward()
+    stop_painting()
+    turn_left()
+    turn_left()
+    while front_is_clear():
+        forward()
+    turn_left()
+    forward()
+    turn_left()
+
+stripe(red)
+stripe(yellow)
+stripe(blue)
+`,
+    notes: "The Flag of level 46 again, free, each stripe now going to its wall, so that the loops of Loop until measure it: without a function, the same eleven lines three times; with one, a function and three calls, its color the parameter. The strongest reason of the three to write a function, the one a developer has: a block written once rather than three times. A row under the flag, where the robot goes down after the last stripe. The end of the chapter, and of the free game if Challenges goes to the paid version (the review of 2026-11-29): the recommendation.",
+  },
+  hill: {
+    name: "over-any-hill",
+    title: "Over any hill",
+    goal: `Walk over the hill to the square: its height and its top change on each map. No program is given this time: write a function of your own for a step up, another for a step down, and choose their names. ${NAME_RULE}`,
+    hint: "Climb as long as a wall stands in front, cross the top as long as the way is free, then come down the same way.",
+    starting: `
+# Walk over the hill to the square, on every map
+`,
+    maps: [[2, 3, 2], [3, 2, 1], [4, 2, 2]].map(([height, top, after]) => hillOf(height, top, after)),
+    solution: `
+function step_up():
+    turn_left()
+    forward()
+    turn_right()
+    forward()
+
+function step_down():
+    turn_right()
+    forward()
+    turn_left()
+    forward()
+
+while not front_is_clear():
+    step_up()
+while front_is_clear():
+    forward()
+while not front_is_clear():
+    step_down()
+while front_is_clear():
+    forward()
+`,
+    notes: "Over the hill of level 43, free, on hills of three heights: the learner writes and names the two functions that the locked level gave, and the loops of Loop until carry them, as in Any staircase. A climb ends where the way in front is free, a descent too: four loops, two of them alike, which the names tell apart. Its weakness: each function is called in one loop only, so its four lines written in the loop are as short; the functions are for reading, not for writing less.",
+  },
+  center: {
+    name: "the-center-measured",
+    title: "The center, measured",
+    goal: `Find the square in the center of the room, never the same size, as in The center of the room. No program is given this time: write the measure of a side once, as a function of your own that returns its count, and choose its name. ${NAME_RULE}`,
+    hint: "The two measures of The center of the room are the same lines: a function, and <code>return</code> the count.",
+    starting: `
+# Find the center of the room, on every map
+`,
+    maps: [[8, 4], [6, 6], [10, 2]].map(([width, depth]) => ({
+      terrain: [...Array(depth + 1)].map(() => ".".repeat(width + 1)).join("\n"),
+      robot: { at: [0, 0], facing: "east" },
+      goals: { robot_at: [width / 2, depth / 2] },
+    })),
+    solution: `
+function walk_to_wall():
+    let count = 0
+    while front_is_clear():
+        forward()
+        count = count + 1
+    return count
+
+function walk(steps):
+    repeat steps:
+        forward()
+
+let width = walk_to_wall()
+turn_right()
+let depth = walk_to_wall()
+turn_right()
+walk(width / 2)
+turn_right()
+walk(depth / 2)
+`,
+    notes: "The center of the room of level 35, its two measures written once: a <code>return</code> called twice, and the walk of level 44 with a parameter, the whole chapter in one program. Its weakness: the program of level 35 passes unchanged, and the task gives no reason of its own for a function; the learner writes a level again rather than meeting a new one.",
+  },
+};
+const freeFunctionsLevel = () => FREE_FUNCTIONS[chosen.free];
+
+LEVELS.push({
+  chapter: "functions",
+  open: true,
+  get name() { return freeFunctionsLevel().name; },
+  get title() { return freeFunctionsLevel().title; },
+  get goal() { return freeFunctionsLevel().goal; },
+  get hint() { return freeFunctionsLevel().hint; },
+  brings: { words: [], commands: [], elements: [] },
+  get starting_code() { return freeFunctionsLevel().starting; },
+  get maps() { return freeFunctionsLevel().maps; },
+  get solution() { return freeFunctionsLevel().solution; },
+  get notes() { return freeFunctionsLevel().notes; },
+});
