@@ -145,7 +145,7 @@ LEVELS.push({
   chapter: "repeat",
   name: "small-waves",
   title: "Small waves",
-  title_fr: "Vaguelettes",
+  title_fr: "Petites vagues",
   goal: "Smaller waves this time: ride them to the square, one round of the block for each wave, then the moves after the last wave, back to the left.",
   hint: "One round of the block climbs one cell, goes along two, comes down one and goes along two. Count the waves: that is the number after <code>repeat</code>.",
   brings: { words: [], commands: [], elements: [] },
