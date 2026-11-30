@@ -1,0 +1,12 @@
+function square():
+    start_painting(yellow)
+    repeat 4:
+        repeat 3:
+            forward()
+        turn_right()
+    stop_painting()
+
+square()
+repeat 6:
+    forward()
+square()

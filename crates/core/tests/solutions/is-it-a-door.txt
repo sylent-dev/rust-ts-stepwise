@@ -1,0 +1,8 @@
+function is_door():
+    return not left_is_clear() and not right_is_clear()
+
+while front_is_clear():
+    forward()
+    if is_door():
+        start_painting(blue)
+        stop_painting()

@@ -1,0 +1,19 @@
+function step_up():
+    forward()
+    turn_left()
+    forward()
+    turn_right()
+
+function step_down():
+    forward()
+    turn_right()
+    forward()
+    turn_left()
+
+repeat 3:
+    step_up()
+forward()
+forward()
+repeat 3:
+    step_down()
+forward()

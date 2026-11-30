@@ -178,8 +178,7 @@ export function lockedLines(locked: string, refused: string): Extension {
 					(lines.includes(line) ? new Padlock(number) : PADLOCK).range(doc.line(line).from)
 				)
 			);
-		},
-		initialSpacer: () => PADLOCK
+		}
 	});
 	return [lit, keeps, clicks, padlocks];
 }

@@ -1,0 +1,11 @@
+function walk_to_wall():
+    let count = 0
+    while front_is_clear():
+        forward()
+        count = count + 1
+    return count
+
+let steps = walk_to_wall()
+turn_left()
+repeat steps:
+    forward()

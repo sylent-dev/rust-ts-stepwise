@@ -1,0 +1,62 @@
+# `return` of a count: a function that moves the robot and answers, its variables its own.
+version = 1
+
+starting_code = '''
+# Write the function walk_to_wall() above these lines
+let steps = walk_to_wall()
+turn_left()
+repeat steps:
+    forward()
+'''
+locked_from_line = 2
+
+[[maps]]
+terrain = '''
+###.######
+###.######
+###.######
+###.######
+###.######
+###.######
+###.######
+###.######
+....######
+'''
+robot = { at = [0, 8], facing = "east" }
+
+[maps.goals]
+robot_at = [3, 5]
+
+[[maps]]
+terrain = '''
+#######.##
+#######.##
+#######.##
+#######.##
+#######.##
+#######.##
+#######.##
+#######.##
+........##
+'''
+robot = { at = [0, 8], facing = "east" }
+
+[maps.goals]
+robot_at = [7, 1]
+
+[[maps]]
+terrain = '''
+#####.####
+#####.####
+#####.####
+#####.####
+#####.####
+#####.####
+#####.####
+#####.####
+......####
+'''
+robot = { at = [0, 8], facing = "east" }
+
+[maps.goals]
+robot_at = [5, 3]

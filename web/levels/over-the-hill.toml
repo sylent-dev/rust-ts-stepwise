@@ -1,0 +1,28 @@
+# Two functions at once, whose names say the moves: a program that reads as the hill.
+version = 1
+
+starting_code = '''
+# Write the functions step_up() and step_down() above these lines
+repeat 3:
+    step_up()
+forward()
+forward()
+repeat 3:
+    step_down()
+forward()
+'''
+locked_from_line = 2
+
+[[maps]]
+terrain = '''
+##########
+##########
+###....###
+##..##..##
+#..####..#
+..######..
+'''
+robot = { at = [0, 5], facing = "east" }
+
+[maps.goals]
+robot_at = [9, 5]

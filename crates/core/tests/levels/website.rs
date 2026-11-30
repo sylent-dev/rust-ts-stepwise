@@ -475,6 +475,163 @@ while front_is_clear():
         stop_painting()
 ",
     },
+    WrongWay {
+        level: "two-sunny-squares",
+        mistake: "leaves the brush down at the end of the function",
+        program: "\
+function square():
+    start_painting(yellow)
+    repeat 4:
+        repeat 3:
+            forward()
+        turn_right()
+
+# Write the function square() above these lines
+square()
+repeat 6:
+    forward()
+square()
+",
+    },
+    WrongWay {
+        level: "the-four-corners",
+        mistake: "turns three times in the corner, so that the walk does not go on",
+        program: "\
+function corner():
+    start_painting(blue)
+    repeat 3:
+        turn_right()
+        forward()
+    stop_painting()
+
+# Write the function corner() above these lines
+repeat 4:
+    while front_is_clear():
+        forward()
+    corner()
+    turn_right()
+",
+    },
+    WrongWay {
+        level: "parameterized-upgrade",
+        mistake: "walks to the wall rather than as many cells as the call says",
+        program: "\
+function walk(steps):
+    while front_is_clear():
+        forward()
+
+# Write the function walk(steps) above these lines
+walk(3)
+turn_left()
+walk(4)
+turn_right()
+walk(5)
+turn_right()
+walk(2)
+",
+    },
+    WrongWay {
+        level: "small-medium-large",
+        mistake: "takes as many steps as the side, a square one cell too large",
+        program: "\
+function square(side):
+    start_painting(yellow)
+    repeat 4:
+        repeat side:
+            forward()
+        turn_right()
+    stop_painting()
+
+# Write the function square(side) above these lines
+square(2)
+repeat 3:
+    forward()
+square(3)
+repeat 4:
+    forward()
+square(4)
+",
+    },
+    WrongWay {
+        level: "the-flag",
+        mistake: "goes down without coming back along the stripe",
+        program: "\
+function stripe(color, length):
+    start_painting(color)
+    repeat length - 1:
+        forward()
+    stop_painting()
+    turn_right()
+    forward()
+    turn_left()
+
+# Write the function stripe(color, length) above these lines
+stripe(red, 7)
+stripe(yellow, 5)
+stripe(blue, 3)
+",
+    },
+    WrongWay {
+        level: "is-it-a-door",
+        mistake: "reads the wall on one side only",
+        program: "\
+function is_door():
+    return not left_is_clear()
+
+# Write the function is_door() above these lines
+while front_is_clear():
+    forward()
+    if is_door():
+        start_painting(blue)
+        stop_painting()
+",
+    },
+    WrongWay {
+        level: "where-am-i",
+        mistake: "walks to the center without printing it, as in Right in the middle",
+        program: "\
+let width = 0
+while front_is_clear():
+    forward()
+    width = width + 1
+turn_right()
+let depth = 0
+while front_is_clear():
+    forward()
+    depth = depth + 1
+turn_right()
+repeat width / 2:
+    forward()
+turn_right()
+repeat depth / 2:
+    forward()
+",
+    },
+    WrongWay {
+        level: "where-am-i",
+        mistake: "prints `y` before `x`",
+        program: "\
+function walk_to_wall():
+    let count = 0
+    while front_is_clear():
+        forward()
+        count = count + 1
+    return count
+
+function walk(steps):
+    repeat steps:
+        forward()
+
+let width = walk_to_wall()
+turn_right()
+let depth = walk_to_wall()
+turn_right()
+walk(width / 2)
+turn_right()
+walk(depth / 2)
+print(depth / 2, width / 2)
+",
+    },
 ];
 
 /// The name of a file without its folder nor its extension.
