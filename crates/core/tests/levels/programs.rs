@@ -1,69 +1,18 @@
-//! Whole programs run on the maps of levels, through the public API alone and in the order
-//! the website will follow: the level file read, the program checked, run one step at a time
-//! to its end, then the goals of the map checked on the world the program leaves.
-//!
-//! The levels of the website come with the steps of their chapters: the ones of
-//! `trial-levels/` are for these tests only.
+//! Whole programs run on the maps of the trial levels, which are for these tests only: the
+//! events that the learner sees, the goals met or not, the errors that stop a program.
 
 use stepwise_core::color::Color;
 use stepwise_core::interpreter::{Action, Event, RuntimeErrorKind, State};
 use stepwise_core::level::{GoalNotMet, Level};
-use stepwise_core::program::{Checked, check};
-use stepwise_core::run::{Outcome, Run};
+use stepwise_core::program::check;
+use stepwise_core::run::Run;
 use stepwise_core::world::{Point, RobotError};
 
-const PAINT_A_SQUARE: &str = include_str!("trial-levels/paint-a-square.toml");
-const CARRY_THE_ITEM: &str = include_str!("trial-levels/carry-the-item.toml");
-const TURN_THE_CORNER: &str = include_str!("trial-levels/turn-the-corner.toml");
+use crate::support::{End, MAX_STEPS, checked, run};
 
-/// The most steps a program of these tests runs: they all end well before.
-const MAX_STEPS: usize = 1000;
-
-/// How a program ends on a map: the outcome of its run, an error told by its kind and its
-/// line alone.
-#[derive(Debug, PartialEq, Eq)]
-enum End {
-    /// It ended, every goal met: the map is passed.
-    Passed,
-    /// It ended with these goals not met.
-    GoalsNotMet(Vec<GoalNotMet>),
-    /// It stopped on this error, on this line: the goals aren't checked.
-    Stopped(RuntimeErrorKind, u32),
-}
-
-/// The checked program of `source`, which must have no error.
-#[track_caller]
-fn checked(source: &str) -> Checked {
-    match check(source) {
-        Ok(checked) => checked,
-        Err(refused) => panic!("{refused:?} in {source:?}"),
-    }
-}
-
-/// Runs `source` on each map of `level`, a level file, and says how it ends on each.
-#[track_caller]
-fn run(level: &str, source: &str) -> Vec<End> {
-    let level = Level::from_toml(level).expect("a valid level file");
-    let program = checked(source);
-    let ends = level.maps().iter().map(|map| {
-        // Each map starts from its own world, which the level keeps as it is.
-        let mut run = Run::on_map(&program, map);
-        for _ in 0..MAX_STEPS {
-            if run.outcome().is_some() {
-                break;
-            }
-            run.step();
-        }
-        match run.outcome() {
-            Some(Outcome::Passed) => End::Passed,
-            Some(Outcome::GoalsNotMet(not_met)) => End::GoalsNotMet(not_met),
-            Some(Outcome::Failed(error)) => End::Stopped(error.kind, error.span.start.line),
-            Some(Outcome::Ended) => panic!("a map of a level has goals"),
-            None => panic!("{source:?} still runs after {MAX_STEPS} steps"),
-        }
-    });
-    ends.collect()
-}
+const PAINT_A_SQUARE: &str = include_str!("../trial-levels/paint-a-square.toml");
+const CARRY_THE_ITEM: &str = include_str!("../trial-levels/carry-the-item.toml");
+const TURN_THE_CORNER: &str = include_str!("../trial-levels/turn-the-corner.toml");
 
 fn stopped(error: RobotError, line: u32) -> End {
     End::Stopped(RuntimeErrorKind::Robot(error), line)

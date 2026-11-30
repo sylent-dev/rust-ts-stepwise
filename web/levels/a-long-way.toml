@@ -1,0 +1,17 @@
+# The first `repeat`, a block of one line.
+version = 1
+
+starting_code = '''
+# Reach the square at the end of the hall
+'''
+
+[[maps]]
+terrain = '''
+................
+................
+................
+'''
+robot = { at = [0, 1], facing = "east" }
+
+[maps.goals]
+robot_at = [13, 1]

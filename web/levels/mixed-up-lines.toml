@@ -1,0 +1,30 @@
+# The order of the instructions: the right lines given in the wrong order, the robot facing down.
+version = 1
+
+starting_code = '''
+# The right lines, in the wrong order
+turn_left()
+forward()
+forward()
+turn_right()
+forward()
+forward()
+forward()
+turn_left()
+forward()
+forward()
+forward()
+'''
+
+[[maps]]
+terrain = '''
+#######
+#.##..#
+#.##.##
+#....##
+#######
+'''
+robot = { at = [1, 1], facing = "south" }
+
+[maps.goals]
+robot_at = [5, 1]

@@ -1,0 +1,6 @@
+start_painting(red)
+repeat 3:
+    forward()
+stop_painting()
+repeat 3:
+    forward()

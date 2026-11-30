@@ -1,0 +1,57 @@
+# `else if` and `left_is()`: a red path that turns both ways, erased as it is followed.
+version = 1
+
+starting_code = '''
+# Erase the red path to the square, on every map
+'''
+
+[[maps]]
+terrain = '''
+.......
+.......
+.......
+.......
+.......
+'''
+robot = { at = [0, 4], facing = "east" }
+paints = [
+    { color = "red", path = [[0, 4], [1, 4], [2, 4], [2, 3], [2, 2], [3, 2], [4, 2], [5, 2], [5, 1], [5, 0]] },
+]
+
+[maps.goals]
+robot_at = [5, 0]
+nothing_else_painted = true
+
+[[maps]]
+terrain = '''
+.......
+.......
+.......
+.......
+.......
+'''
+robot = { at = [0, 1], facing = "east" }
+paints = [
+    { color = "red", path = [[0, 1], [1, 1], [2, 1], [3, 1], [3, 2], [3, 3], [3, 4], [4, 4], [5, 4], [6, 4]] },
+]
+
+[maps.goals]
+robot_at = [6, 4]
+nothing_else_painted = true
+
+[[maps]]
+terrain = '''
+.......
+.......
+.......
+.......
+.......
+'''
+robot = { at = [0, 2], facing = "east" }
+paints = [
+    { color = "red", path = [[0, 2], [1, 2], [1, 1], [2, 1], [3, 1], [3, 2], [3, 3], [4, 3], [5, 3], [5, 2]] },
+]
+
+[maps.goals]
+robot_at = [5, 2]
+nothing_else_painted = true

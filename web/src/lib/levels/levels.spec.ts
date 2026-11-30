@@ -1,14 +1,20 @@
 import { describe, expect, it } from 'vitest';
-import { Level, Sandbox } from '#lib/core/core.ts';
-import { loadTestCore } from '#lib/core/test-support.ts';
+import { chapters, Level, Sandbox } from '#lib/core/core.ts';
+import { levelFile, loadTestCore } from '#lib/core/test-support.ts';
+import { findMessage } from '#lib/i18n.ts';
 import {
+	CHAPTER_PARTS,
+	chapterMessage,
 	CHAPTERS,
 	inChapters,
 	LEVEL_FILE_NAMES,
+	LEVEL_PARTS,
 	levelAt,
+	levelMessage,
 	levelNames,
 	listLevels,
 	loadLevels,
+	OPTIONAL_LEVEL_PARTS,
 	readLevels,
 	SANDBOX,
 	sandboxFile,
@@ -165,6 +171,57 @@ describe('the levels of the website', () => {
 		const level = (await loadLevels()).find((entry) => entry.name === name);
 		using read = new Level((await level?.file()) ?? '');
 		expect(read.maps().length).toBeGreaterThan(0);
+	});
+});
+
+/**
+ * What is wrong with the marks of a text of a level or a chapter, nothing when they are right:
+ * its code between backticks, its commands and its keys between double asterisks, and no HTML
+ * (see `locales/en/levels.ftl`).
+ */
+function wrongMarks(text: string): string | undefined {
+	const prose = text.replaceAll(/`[^`]*`/g, '');
+	if (prose.includes('`')) return 'a backtick left open';
+	if (prose.split('**').length % 2 === 0) return 'double asterisks left open';
+	if (prose.replaceAll('**', '').includes('*')) return 'an asterisk alone, outside the code';
+	if (/<\/?[a-z]/i.test(prose)) return 'HTML';
+	return undefined;
+}
+
+describe('wrongMarks', () => {
+	it('finds nothing wrong with code, commands and keys that are closed', () => {
+		expect(wrongMarks('Press **Run**: `forward()` moves it, `*` multiplies, `a > b` too.')).toBe(
+			undefined
+		);
+	});
+
+	it.each([
+		['Each line `forward() moves it.', 'a backtick left open'],
+		['Press **Run to start.', 'double asterisks left open'],
+		['Press *Run* to start.', 'an asterisk alone, outside the code'],
+		['Each line <code>forward()</code> moves it.', 'HTML']
+	])('finds what is wrong in %j', (text, wrong) => {
+		expect(wrongMarks(text)).toBe(wrong);
+	});
+});
+
+describe('the texts of the levels of the website', () => {
+	const ids = [
+		...LEVEL_FILE_NAMES.flatMap((name) =>
+			[...LEVEL_PARTS, ...OPTIONAL_LEVEL_PARTS].map((part) => levelMessage(name, part))
+		),
+		...chapters(levelFile(CHAPTERS)).flatMap(({ name }) =>
+			CHAPTER_PARTS.map((part) => chapterMessage(name, part))
+		)
+	];
+	// A part that a level leaves out has no message: the test of the messages holds the others.
+	const texts = ids.flatMap((id) => {
+		const text = findMessage(id);
+		return text === undefined ? [] : [{ id, text }];
+	});
+
+	it.each(texts)('$id closes each of its marks and holds no HTML', ({ text }) => {
+		expect(wrongMarks(text)).toBe(undefined);
 	});
 });
 

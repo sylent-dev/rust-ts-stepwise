@@ -1,0 +1,17 @@
+# A long block, and Step to watch each of its lines run at each round.
+version = 1
+
+starting_code = '''
+# Ride the waves, then along the hall
+'''
+
+[[maps]]
+terrain = '''
+...#...#####
+.#.#.#.#####
+.#...#......
+'''
+robot = { at = [0, 2], facing = "east" }
+
+[maps.goals]
+robot_at = [11, 2]

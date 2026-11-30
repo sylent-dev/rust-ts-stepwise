@@ -1,0 +1,5 @@
+start_painting(yellow)
+repeat 4:
+    repeat 3:
+        forward()
+    turn_right()

@@ -1,0 +1,5 @@
+repeat 13:
+    if front_is_clear():
+        forward()
+    else:
+        turn_left()

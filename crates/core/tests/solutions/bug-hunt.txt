@@ -1,0 +1,4 @@
+repeat 3:
+    forward()
+    forward()
+    turn_right()

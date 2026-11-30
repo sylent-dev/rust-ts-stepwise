@@ -1,0 +1,10 @@
+start_erasing()
+repeat 9:
+    if front_is(red):
+        forward()
+    else if left_is(red):
+        turn_left()
+        forward()
+    else:
+        turn_right()
+        forward()

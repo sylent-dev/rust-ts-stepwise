@@ -1,0 +1,39 @@
+# The first level of several maps: `if` and the first sensor, `front_is_clear()`.
+version = 1
+
+starting_code = '''
+# Walk to the square by the wall, on every map
+'''
+
+[[maps]]
+terrain = '''
+..........#
+..........#
+..........#
+'''
+robot = { at = [0, 1], facing = "east" }
+
+[maps.goals]
+robot_at = [9, 1]
+
+[[maps]]
+terrain = '''
+......#....
+......#....
+......#....
+'''
+robot = { at = [0, 1], facing = "east" }
+
+[maps.goals]
+robot_at = [5, 1]
+
+[[maps]]
+terrain = '''
+...#.......
+...#.......
+...#.......
+'''
+robot = { at = [0, 1], facing = "east" }
+
+[maps.goals]
+robot_at = [2, 1]

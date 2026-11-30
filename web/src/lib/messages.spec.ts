@@ -35,7 +35,8 @@ import {
 	CHAPTERS,
 	LEVEL_FILE_NAMES,
 	LEVEL_PARTS,
-	levelMessage
+	levelMessage,
+	OPTIONAL_LEVEL_PARTS
 } from '#lib/levels/levels.ts';
 import { SOUNDS, soundsMessage, themeMessage, THEMES } from '#lib/settings/settings.ts';
 import { KEY_NAMES, keyMessage } from '#lib/shell/commands.ts';
@@ -46,16 +47,26 @@ import { createBundle, english } from './i18n.ts';
 // The core reads the list of the chapters, whose names name their messages.
 loadTestCore();
 
+/** A family of messages: its prefix, its names, and the names that it may leave out. */
+interface Family {
+	prefix: string;
+	names: readonly string[];
+	optional?: readonly string[];
+}
+
 /**
  * The families: the messages whose names hold a name of the data. Each is known by the one
  * function that builds its names, which the code calls in place of writing a name, and has its
- * prefix, which no other message uses, and its names, one per value of the data. A new family is
- * added here.
+ * prefix, which no other message uses, and its names, one per value of the data; some may have a
+ * message or not (`optional`), as the hint of a level. A new family is added here.
  */
-const FAMILIES: Readonly<Record<string, { prefix: string; names: readonly string[] }>> = {
+const FAMILIES: Readonly<Record<string, Family>> = {
 	levelMessage: {
 		prefix: 'level-',
-		names: LEVEL_FILE_NAMES.flatMap((name) => LEVEL_PARTS.map((part) => levelMessage(name, part)))
+		names: LEVEL_FILE_NAMES.flatMap((name) => LEVEL_PARTS.map((part) => levelMessage(name, part))),
+		optional: LEVEL_FILE_NAMES.flatMap((name) =>
+			OPTIONAL_LEVEL_PARTS.map((part) => levelMessage(name, part))
+		)
 	},
 	chapterMessage: {
 		prefix: 'chapter-',
@@ -392,12 +403,16 @@ describe('the names that the code writes', () => {
 
 describe('the messages', () => {
 	it('are each read by the code, or belong to a family', () => {
-		const built = Object.values(FAMILIES).flatMap(({ names }) => names);
+		const built = Object.values(FAMILIES).flatMap(({ names, optional = [] }) => [
+			...names,
+			...optional
+		]);
 		expect(defined.filter((name) => !written.has(name) && !built.includes(name))).toEqual([]);
 	});
 });
 
-describe.each(Object.entries(FAMILIES))('the family of %s', (builder, { prefix, names }) => {
+describe.each(Object.entries(FAMILIES))('the family of %s', (builder, family) => {
+	const { prefix, names, optional = [] } = family;
 	// The messages of a family that nothing builds any more would stay, read by no one; and the
 	// name of the function is a text here, which nothing else ties to the function.
 	it('is built by its function, which the code calls', () => {
@@ -406,6 +421,10 @@ describe.each(Object.entries(FAMILIES))('the family of %s', (builder, { prefix, 
 
 	it('has a message for each of its names, and no other message has its prefix', () => {
 		expect(names.length).toBeGreaterThan(0);
-		expect(defined.filter((name) => name.startsWith(prefix)).sort()).toEqual([...names].sort());
+		const ofFamily = defined.filter((name) => name.startsWith(prefix));
+		expect(names.filter((name) => !ofFamily.includes(name))).toEqual([]);
+		expect(ofFamily.filter((name) => !names.includes(name) && !optional.includes(name))).toEqual(
+			[]
+		);
 	});
 });

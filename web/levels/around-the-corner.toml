@@ -1,0 +1,19 @@
+# The turns: `turn_left()` and `turn_right()`, the left of the robot still the left of the screen.
+version = 1
+
+starting_code = '''
+# Go around the corners to the square
+'''
+
+[[maps]]
+terrain = '''
+#######
+####..#
+####.##
+#....##
+#######
+'''
+robot = { at = [1, 3], facing = "east" }
+
+[maps.goals]
+robot_at = [5, 1]
