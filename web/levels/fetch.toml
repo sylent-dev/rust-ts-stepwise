@@ -1,0 +1,42 @@
+# First delivery the other way: a half-turn, then back past the start to the slot behind it.
+version = 1
+
+starting_code = '''
+# Bring the item back to the slot, on every map
+'''
+
+[[maps]]
+terrain = '''
+................
+................
+................
+'''
+robot = { at = [1, 1], facing = "east" }
+items = [[8, 1]]
+
+[maps.goals]
+items_at = [[0, 1]]
+
+[[maps]]
+terrain = '''
+................
+................
+................
+'''
+robot = { at = [1, 1], facing = "east" }
+items = [[3, 1]]
+
+[maps.goals]
+items_at = [[0, 1]]
+
+[[maps]]
+terrain = '''
+................
+................
+................
+'''
+robot = { at = [1, 1], facing = "east" }
+items = [[13, 1]]
+
+[maps.goals]
+items_at = [[0, 1]]

@@ -1,0 +1,9 @@
+while true:
+    forward()
+    if not left_is_clear():
+        break
+    turn_left()
+    forward()
+    turn_right()
+while front_is_clear():
+    forward()

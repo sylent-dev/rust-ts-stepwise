@@ -1,0 +1,8 @@
+while not item_here():
+    forward()
+pick_up()
+turn_left()
+turn_left()
+while front_is_clear():
+    forward()
+drop()

@@ -1,0 +1,42 @@
+# `is_carrying()`: the first half of a delivery runs only when the robot carries nothing.
+version = 1
+
+starting_code = '''
+# Drop an item in the slot by the wall, on every map
+'''
+
+[[maps]]
+terrain = '''
+................
+................
+................
+'''
+robot = { at = [0, 1], facing = "east", carrying = true }
+items = [[6, 1]]
+
+[maps.goals]
+items_at = [[15, 1]]
+
+[[maps]]
+terrain = '''
+............####
+............####
+............####
+'''
+robot = { at = [0, 1], facing = "east" }
+items = [[6, 1]]
+
+[maps.goals]
+items_at = [[11, 1]]
+
+[[maps]]
+terrain = '''
+..............##
+..............##
+..............##
+'''
+robot = { at = [0, 1], facing = "east" }
+items = [[10, 1]]
+
+[maps.goals]
+items_at = [[13, 1]]

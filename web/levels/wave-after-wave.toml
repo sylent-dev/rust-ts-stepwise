@@ -1,0 +1,37 @@
+# The block of Small waves in a `while`, a different number of waves on each map, then a
+# second `while`.
+version = 1
+
+starting_code = '''
+# Ride the waves, then along the hall, on every map
+'''
+
+[[maps]]
+terrain = '''
+...#...#########
+.#...#..........
+'''
+robot = { at = [0, 1], facing = "east" }
+
+[maps.goals]
+robot_at = [15, 1]
+
+[[maps]]
+terrain = '''
+...#...#...#####
+.#...#...#......
+'''
+robot = { at = [0, 1], facing = "east" }
+
+[maps.goals]
+robot_at = [15, 1]
+
+[[maps]]
+terrain = '''
+...#############
+.#..............
+'''
+robot = { at = [0, 1], facing = "east" }
+
+[maps.goals]
+robot_at = [15, 1]

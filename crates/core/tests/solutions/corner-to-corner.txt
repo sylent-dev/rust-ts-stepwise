@@ -1,0 +1,5 @@
+while front_is_clear():
+    forward()
+turn_right()
+while front_is_clear():
+    forward()

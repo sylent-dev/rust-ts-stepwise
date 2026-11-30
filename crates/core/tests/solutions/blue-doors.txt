@@ -1,0 +1,5 @@
+repeat 11:
+    forward()
+    if not left_is_clear() and not right_is_clear():
+        start_painting(blue)
+        stop_painting()

@@ -1,0 +1,59 @@
+# `not` and `and`, with the sensors of the sides: a door is a wall on the left and a wall on
+# the right.
+version = 1
+
+starting_code = '''
+# Paint every door blue, on every map
+'''
+
+[[maps]]
+terrain = '''
+...#.#..#...
+...#.#..#...
+............
+...#....#.#.
+...#....#.#.
+'''
+robot = { at = [0, 2], facing = "east" }
+
+[maps.goals]
+paints = [
+    { color = "blue", path = [[3, 2]] },
+    { color = "blue", path = [[8, 2]] },
+]
+nothing_else_painted = true
+
+[[maps]]
+terrain = '''
+..#...#.#.#.
+..#...#.#.#.
+............
+..#.#.#...#.
+..#.#.#...#.
+'''
+robot = { at = [0, 2], facing = "east" }
+
+[maps.goals]
+paints = [
+    { color = "blue", path = [[2, 2]] },
+    { color = "blue", path = [[6, 2]] },
+    { color = "blue", path = [[10, 2]] },
+]
+nothing_else_painted = true
+
+[[maps]]
+terrain = '''
+..#.#....#..
+..#.#....#..
+............
+....#..#.#..
+....#..#.#..
+'''
+robot = { at = [0, 2], facing = "east" }
+
+[maps.goals]
+paints = [
+    { color = "blue", path = [[4, 2]] },
+    { color = "blue", path = [[9, 2]] },
+]
+nothing_else_painted = true
