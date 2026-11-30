@@ -1,0 +1,45 @@
+# The loop and a half: the staircase of Step by step, of any height, left by a `break` in the
+# middle of a round.
+version = 1
+
+starting_code = '''
+# Climb the staircase, then along the landing, on every map
+'''
+
+[[maps]]
+terrain = '''
+###.......
+##..######
+#..#######
+..########
+'''
+robot = { at = [0, 3], facing = "east" }
+
+[maps.goals]
+robot_at = [9, 0]
+
+[[maps]]
+terrain = '''
+######....
+#####..###
+####..####
+###..#####
+##..######
+#..#######
+..########
+'''
+robot = { at = [0, 6], facing = "east" }
+
+[maps.goals]
+robot_at = [9, 0]
+
+[[maps]]
+terrain = '''
+##........
+#..#######
+..########
+'''
+robot = { at = [0, 2], facing = "east" }
+
+[maps.goals]
+robot_at = [9, 0]

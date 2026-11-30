@@ -1,0 +1,48 @@
+# The first `while`: the walk to the wall, twice, in a room of any size.
+version = 1
+
+starting_code = '''
+# Go to the far corner of the room, on every map
+'''
+
+[[maps]]
+terrain = '''
+............
+............
+............
+............
+............
+............
+'''
+robot = { at = [0, 0], facing = "east" }
+
+[maps.goals]
+robot_at = [11, 5]
+
+[[maps]]
+terrain = '''
+....########
+....########
+....########
+############
+############
+############
+'''
+robot = { at = [0, 0], facing = "east" }
+
+[maps.goals]
+robot_at = [3, 2]
+
+[[maps]]
+terrain = '''
+.........###
+.........###
+.........###
+.........###
+.........###
+############
+'''
+robot = { at = [0, 0], facing = "east" }
+
+[maps.goals]
+robot_at = [8, 4]

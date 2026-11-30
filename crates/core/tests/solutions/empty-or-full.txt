@@ -1,0 +1,7 @@
+if not is_carrying():
+    while not item_here():
+        forward()
+    pick_up()
+while front_is_clear():
+    forward()
+drop()

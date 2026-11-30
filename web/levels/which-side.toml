@@ -1,0 +1,60 @@
+# A delivery that turns: after the item, a sensor of the sides chooses the turn.
+version = 1
+
+starting_code = '''
+# Bring the item to the end of the side corridor, on every map
+'''
+
+[[maps]]
+terrain = '''
+##########
+######.###
+######.###
+######.###
+..........
+##########
+##########
+##########
+##########
+'''
+robot = { at = [0, 4], facing = "east" }
+items = [[6, 4]]
+
+[maps.goals]
+items_at = [[6, 1]]
+
+[[maps]]
+terrain = '''
+##########
+##########
+##########
+##########
+..........
+###.######
+###.######
+###.######
+###.######
+'''
+robot = { at = [0, 4], facing = "east" }
+items = [[3, 4]]
+
+[maps.goals]
+items_at = [[3, 8]]
+
+[[maps]]
+terrain = '''
+##########
+##########
+##########
+##########
+..........
+########.#
+########.#
+##########
+##########
+'''
+robot = { at = [0, 4], facing = "east" }
+items = [[8, 4]]
+
+[maps.goals]
+items_at = [[8, 6]]

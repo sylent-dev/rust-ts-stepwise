@@ -1,0 +1,5 @@
+start_painting(blue)
+repeat 4:
+    while front_is_clear():
+        forward()
+    turn_right()

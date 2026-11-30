@@ -1,0 +1,12 @@
+start_erasing()
+while true:
+    if front_is(red):
+        forward()
+    else if left_is(red):
+        turn_left()
+        forward()
+    else if right_is(red):
+        turn_right()
+        forward()
+    else:
+        break

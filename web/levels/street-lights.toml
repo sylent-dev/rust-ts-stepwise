@@ -1,0 +1,61 @@
+# `or`: a turning is a street open on the left or on the right, the mirror of Blue doors.
+version = 1
+
+starting_code = '''
+# Paint every turning yellow, on every map
+'''
+
+[[maps]]
+terrain = '''
+###.###.####
+###.###.####
+............
+#####.#.####
+#####.#.####
+'''
+robot = { at = [0, 2], facing = "east" }
+
+[maps.goals]
+paints = [
+    { color = "yellow", path = [[3, 2]] },
+    { color = "yellow", path = [[5, 2]] },
+    { color = "yellow", path = [[7, 2]] },
+]
+nothing_else_painted = true
+
+[[maps]]
+terrain = '''
+##.######.##
+##.######.##
+............
+####.####.#.
+####.####.#.
+'''
+robot = { at = [0, 2], facing = "east" }
+
+[maps.goals]
+paints = [
+    { color = "yellow", path = [[2, 2]] },
+    { color = "yellow", path = [[4, 2]] },
+    { color = "yellow", path = [[9, 2]] },
+    { color = "yellow", path = [[11, 2]] },
+]
+nothing_else_painted = true
+
+[[maps]]
+terrain = '''
+#####.####.#
+#####.####.#
+............
+##.##.######
+##.##.######
+'''
+robot = { at = [0, 2], facing = "east" }
+
+[maps.goals]
+paints = [
+    { color = "yellow", path = [[2, 2]] },
+    { color = "yellow", path = [[5, 2]] },
+    { color = "yellow", path = [[10, 2]] },
+]
+nothing_else_painted = true

@@ -19,3 +19,15 @@ levels = ["red-carpet", "sunny-square", "oops-wrong-row"]
 [[chapters]]
 name = "decide"
 levels = ["where-is-the-wall", "always-left", "on-the-red-line", "no-red-left"]
+
+[[chapters]]
+name = "combine"
+levels = ["blue-doors", "street-lights", "two-colors-one-path"]
+
+[[chapters]]
+name = "loop-until"
+levels = ["corner-to-corner", "blue-frame", "wave-after-wave", "stop-at-blue", "no-red-left-again", "to-the-top"]
+
+[[chapters]]
+name = "carry"
+levels = ["first-delivery", "which-side", "fetch", "take-the-red-path", "empty-or-full", "everything-in-its-place"]

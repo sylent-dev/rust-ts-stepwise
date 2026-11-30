@@ -17,6 +17,9 @@
 ### (**{ key-alt }+↑**). These keys are the same on every computer: a key that Cmd replaces on a
 ### computer of Apple would follow the computer, which a text can't. Each message holds on one
 ### line: Fluent can't go on with a message on a line that starts with an asterisk.
+###
+### A text that names another level reads its title from its message, as a command is named
+### (`{ level-sunny-square-title }`): a title is written once, and follows when it changes.
 
 ## The chapters, in the order of the list: their title, and their idea, as the band of the chapter
 ## on the home screen says it.
@@ -29,6 +32,12 @@ chapter-paint-title = Colors
 chapter-paint-idea = the brush, the eraser, the colors
 chapter-decide-title = Look and decide
 chapter-decide-idea = `if`, `else if`, `else`, the sensors
+chapter-combine-title = And, or, not
+chapter-combine-idea = `not`, `and`, `or`, the conditions combined
+chapter-loop-until-title = Keep going
+chapter-loop-until-idea = `while`, `break`
+chapter-carry-title = Special delivery
+chapter-carry-idea = `pick_up()`, `drop()`, `item_here()`, `is_carrying()`
 
 ## The levels, in the order of the list: their title, their goal and their hint.
 
@@ -86,8 +95,68 @@ level-always-left-hint = When the cell in front is not free, the robot turns lef
 
 level-on-the-red-line-title = On the red line
 level-on-the-red-line-goal = A red line on the floor, different on each map, turns left only: follow it to the square at its end. `front_is(red)` is true when the cell in front of the robot is red.
-level-on-the-red-line-hint = The program of Always left, the red line in place of the corridor: each round, a step along the red or a turn.
+level-on-the-red-line-hint = The program of { level-always-left-title }, the red line in place of the corridor: each round, a step along the red or a turn.
 
 level-no-red-left-title = No red left
 level-no-red-left-goal = A red path, different on each map, turns both ways now: put the eraser down and follow the path to the square at its end, so that no red is left. `left_is(red)` is true when the cell on the robot's left is red, as `front_is(red)` for the cell in front. `else if` tries another condition when the one before is false.
 level-no-red-left-hint = Each round, the robot moves one cell: straight on when the red goes on in front, after a turn otherwise. Every path has nine moves.
+
+level-blue-doors-title = Blue doors
+level-blue-doors-goal = Paint every door blue, and nothing else: a door has a wall on the robot's left `and` a wall on its right. `left_is_clear()` and `right_is_clear()` read the cells on either side, as `front_is_clear()` reads the one in front. `not` turns a condition around: `not left_is_clear()` is true when the cell on the left is a wall. `and` joins two conditions, and is true when both are. To paint one cell, put the brush down and lift it at once: it paints its cell as soon as it is down.
+level-blue-doors-hint = A wall on one side only is not a door.
+
+level-street-lights-title = Street lights
+level-street-lights-goal = Paint yellow every cell where a street opens on the robot's left `or` on its right, and nothing else. `or` joins two conditions, and is true when one of them is true, or both.
+level-street-lights-hint = A crossroads opens on both sides: it is a turning too.
+
+level-two-colors-one-path-title = Two colors, one path
+level-two-colors-one-path-goal = A path in yellow and blue, different on each map: follow it to the square at its end. A sensor reads one color: join two of them with `or`, as in `front_is(yellow) or front_is(blue)`.
+level-two-colors-one-path-hint = The robot follows the path as it followed the red one, whatever the color of the cell it reads.
+
+level-corner-to-corner-title = Corner to corner
+level-corner-to-corner-goal = Go to the far corner of the room, never the same size. `while` runs its block as long as its condition is true: it checks the condition before each round, and stops as soon as it is false. No count to find. A loop whose condition stays true never ends: **{ command-pause }** stops the robot where it is, and **{ command-reset }** puts the map back to its start.
+level-corner-to-corner-hint = Walk to the wall in front, turn, then walk to the next wall: the same loop twice.
+
+level-blue-frame-title = Blue frame
+level-blue-frame-goal = Paint the border of the room blue, all around, and nothing else: the room is never the same size. A `while` can go in the block of a `repeat`, as a `repeat` went in another.
+level-blue-frame-hint = The square of { level-sunny-square-title }, its sides ending at a wall rather than after a count.
+
+level-wave-after-wave-title = Wave after wave
+level-wave-after-wave-goal = Ride the waves, then go along the hall to the square: a different number of waves on each map. A wave starts where the way goes up on the robot's left.
+level-wave-after-wave-hint = The block of { level-small-waves-title }, in a `while`: one round for each wave, as long as the robot can climb. Then a second `while` for the hall.
+
+level-stop-at-blue-title = Stop at blue
+level-stop-at-blue-goal = Paint the hall yellow up to the blue mark, without painting over it; on a map without a mark, up to the wall. `break` leaves the loop at once, wherever it stands in the block.
+level-stop-at-blue-hint = The brush paints the cell the robot moves into: look in front before each step.
+
+level-no-red-left-again-title = No red left, again
+level-no-red-left-again-goal = Erase the red path again, never the same length. `while true` runs its block until a `break` leaves it: the loop ends where the path ends, when no red is left in front of the robot, on its left or on its right. `right_is(red)` is true when the cell on its right is red. The path is long: **{ speed-name }**, in the status bar, makes the robot go faster.
+level-no-red-left-again-hint = The rounds of { level-no-red-left-title }, with a fourth case: no red around, the loop is done.
+
+level-to-the-top-title = To the top
+level-to-the-top-goal = Climb the staircase, then go along the landing to the square: a different number of steps on each map. `while true` runs its block until a `break` leaves it, wherever the `break` stands in the block.
+level-to-the-top-hint = Each round: a step forward, then the climb. When there is nothing to climb on the left after the step forward, the staircase is done.
+
+level-first-delivery-title = First delivery
+level-first-delivery-goal = An item lies in the hall, never at the same place: pick it up, then drop it in the slot by the wall. `pick_up()` picks up the item of the robot's cell, `drop()` drops the item it carries, and `item_here()` is true when the cell of the robot holds an item.
+level-first-delivery-hint = Walk as long as there is no item here, then pick it up. Walk to the wall, then drop it.
+
+level-which-side-title = Which side?
+level-which-side-goal = The item lies where a side corridor opens, on the left or on the right, never at the same place: pick it up and drop it in the slot at the end of the side corridor.
+level-which-side-hint = The program of { level-first-delivery-title }, with a turn after the item: which one, the walls say.
+
+level-fetch-title = Fetch!
+level-fetch-goal = The item lies further down the hall, never at the same place: fetch it and bring it back to the slot by the wall behind the robot.
+level-fetch-hint = Two turns make a half-turn.
+
+level-take-the-red-path-title = Take the red path
+level-take-the-red-path-goal = An item lies at the start of the red path: carry it along the path to the slot at its end, the path different on each map.
+level-take-the-red-path-hint = Step onto the item and pick it up, follow the path with the loop that erased the long red path, then drop the item.
+
+level-empty-or-full-title = Empty or full?
+level-empty-or-full-goal = On one map the robot already carries an item, on the others it must fetch one in the hall: drop an item in the slot by the wall, on every map. The robot carries one item at a time: carrying one, it walks past the others. `is_carrying()` is true when the robot carries an item.
+level-empty-or-full-hint = Fetch an item only when the robot carries none, then go on as in { level-first-delivery-title }.
+
+level-everything-in-its-place-title = Everything in its place
+level-everything-in-its-place-goal = Move every item one cell to the right, into the slot beside it, then stop on the square at the end of the hall. The items lie at different places on each map.
+level-everything-in-its-place-hint = One loop along the hall: drop when the robot carries an item, pick up when it stands on one, then a step forward.

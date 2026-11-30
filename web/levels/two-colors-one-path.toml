@@ -1,0 +1,61 @@
+# `or` on the sensors of a color: the path of No red left, in yellow and blue, followed to its
+# end.
+version = 1
+
+starting_code = '''
+# Follow the path to the square, on every map
+'''
+
+[[maps]]
+terrain = '''
+.......
+.......
+.......
+.......
+.......
+'''
+robot = { at = [0, 2], facing = "east" }
+paints = [
+    { color = "yellow", path = [[0, 2], [1, 2], [2, 2], [2, 1]] },
+    { color = "blue", path = [[2, 1], [2, 0], [3, 0], [4, 0], [4, 1]] },
+    { color = "yellow", path = [[4, 1], [4, 2], [4, 3]] },
+]
+
+[maps.goals]
+robot_at = [4, 3]
+
+[[maps]]
+terrain = '''
+.......
+.......
+.......
+.......
+.......
+'''
+robot = { at = [0, 1], facing = "east" }
+paints = [
+    { color = "blue", path = [[0, 1], [1, 1], [1, 2]] },
+    { color = "yellow", path = [[1, 2], [1, 3], [2, 3], [3, 3], [4, 3]] },
+    { color = "blue", path = [[4, 3], [4, 2], [4, 1], [5, 1]] },
+]
+
+[maps.goals]
+robot_at = [5, 1]
+
+[[maps]]
+terrain = '''
+.......
+.......
+.......
+.......
+.......
+'''
+robot = { at = [0, 4], facing = "east" }
+paints = [
+    { color = "yellow", path = [[0, 4], [1, 4], [2, 4]] },
+    { color = "blue", path = [[2, 4], [3, 4], [3, 3], [3, 2], [4, 2]] },
+    { color = "yellow", path = [[4, 2], [5, 2], [5, 1], [6, 1]] },
+]
+
+[maps.goals]
+robot_at = [6, 1]

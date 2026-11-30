@@ -1,10 +1,15 @@
 // The levels in their order (see Levels and progression in specs.md): the header of a level, its
 // chapter, its number and the bar of the progress; the levels opening in order, a level still
 // locked opened by its address; **Previous level** and **Next level**. On the first levels of the
-// website, in their order (`web/levels/chapters.toml`), and its last level, 15 until step 24 writes
-// the levels of the chapters after *Look and decide*.
+// website, in their order (`web/levels/chapters.toml`), and its last level.
 import type { Page } from '@playwright/test';
 import { codeOf, control, expect, menuName, stateOf, test, writeCode } from './test-support.ts';
+
+/**
+ * The last level of the website, which moves as the levels are written: its number, which is the
+ * count of the levels, and the stable name of the level before it, which opens it once done.
+ */
+const LAST_LEVEL = { number: 30, levelBefore: 'empty-or-full' };
 
 /** A program that takes the robot around the corners of level 2, Around the corner. */
 const AROUND_THE_CORNER =
@@ -40,7 +45,7 @@ test('A level names its chapter and its number in the header, whose bar fills wi
 	await expect(header.getByText('2', { exact: true })).toBeVisible();
 	await expect(page.getByRole('progressbar', { name: 'Your progress' })).toHaveAttribute(
 		'aria-valuetext',
-		'1 of 15 levels done'
+		`1 of ${String(LAST_LEVEL.number)} levels done`
 	);
 	await expect(page).toHaveTitle('2. Around the corner · Stepwise');
 });
@@ -111,7 +116,7 @@ test('Previous level is greyed on the first level, and Next level on the last on
 	await menuName(page, 'Level').click();
 	await expect(menuRow(page, 'Previous level')).toHaveAttribute('aria-disabled', 'true');
 
-	await openLevel(page, 15, ['on-the-red-line']);
+	await openLevel(page, LAST_LEVEL.number, [LAST_LEVEL.levelBefore]);
 	await expect(codeOf(page)).toBeVisible();
 	await menuName(page, 'Level').click();
 	await expect(menuRow(page, 'Next level')).toHaveAttribute('aria-disabled', 'true');

@@ -1,0 +1,43 @@
+# The first item and the first slot: `pick_up()`, `drop()` and `item_here()`, the item never at
+# the same place.
+version = 1
+
+starting_code = '''
+# Bring the item to the slot by the wall, on every map
+'''
+
+[[maps]]
+terrain = '''
+................
+................
+................
+'''
+robot = { at = [0, 1], facing = "east" }
+items = [[5, 1]]
+
+[maps.goals]
+items_at = [[15, 1]]
+
+[[maps]]
+terrain = '''
+.........#######
+.........#######
+.........#######
+'''
+robot = { at = [0, 1], facing = "east" }
+items = [[2, 1]]
+
+[maps.goals]
+items_at = [[8, 1]]
+
+[[maps]]
+terrain = '''
+..............##
+..............##
+..............##
+'''
+robot = { at = [0, 1], facing = "east" }
+items = [[11, 1]]
+
+[maps.goals]
+items_at = [[13, 1]]

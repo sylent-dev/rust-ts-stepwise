@@ -3,7 +3,8 @@
 //! level, unless its starting code is a program to fix. The list of the chapters names every
 //! level once, and only levels that have a file. Each level is solved by its solution on every
 //! map, and its starting code passes none; its maps are variants, which the moves of one map
-//! don't all pass, while the moves of a map, replayed, pass that map.
+//! don't all pass, while the moves of a map, replayed, pass that map. A wrong way that a map is
+//! drawn to refuse fails it.
 
 use std::collections::BTreeSet;
 use std::fmt::Debug;
@@ -60,6 +61,155 @@ const RETIRED_NAMES: &[&str] = &[
     "a-red-line",
     "two-squares",
     "the-staircase",
+];
+
+/// A wrong way to solve a level, which a map of the level is drawn to refuse, as the note of its
+/// card in the mock-up of the levels says: a map changed later must still refuse it.
+struct WrongWay {
+    /// The stable name of the level.
+    level: &'static str,
+    /// The mistake, as the learner would make it.
+    mistake: &'static str,
+    /// The program that makes it, which the checks accept.
+    program: &'static str,
+}
+
+/// The wrong ways that the maps of the levels are drawn to refuse. A program that only counts
+/// is left to the test of the moves of one map, which replays one for each map.
+const WRONG_WAYS: &[WrongWay] = &[
+    WrongWay {
+        level: "blue-doors",
+        mistake: "reads the wall on one side only",
+        program: "\
+repeat 11:
+    forward()
+    if not left_is_clear():
+        start_painting(blue)
+        stop_painting()
+",
+    },
+    WrongWay {
+        level: "blue-doors",
+        mistake: "joins the two walls with `or`",
+        program: "\
+repeat 11:
+    forward()
+    if not left_is_clear() or not right_is_clear():
+        start_painting(blue)
+        stop_painting()
+",
+    },
+    WrongWay {
+        level: "street-lights",
+        mistake: "joins the two streets with `and`",
+        program: "\
+repeat 11:
+    forward()
+    if left_is_clear() and right_is_clear():
+        start_painting(yellow)
+        stop_painting()
+",
+    },
+    WrongWay {
+        level: "street-lights",
+        mistake: "reads the street on one side only",
+        program: "\
+repeat 11:
+    forward()
+    if left_is_clear():
+        start_painting(yellow)
+        stop_painting()
+",
+    },
+    WrongWay {
+        level: "two-colors-one-path",
+        mistake: "follows one color only",
+        program: "\
+repeat 9:
+    if front_is(yellow):
+        forward()
+    else if left_is(yellow):
+        turn_left()
+        forward()
+    else:
+        turn_right()
+        forward()
+",
+    },
+    WrongWay {
+        level: "stop-at-blue",
+        mistake: "paints up to the wall, over the blue mark",
+        program: "\
+start_painting(yellow)
+while front_is_clear():
+    forward()
+",
+    },
+    WrongWay {
+        level: "no-red-left-again",
+        mistake: "counts the rounds, as No red left did",
+        program: "\
+start_erasing()
+repeat 9:
+    if front_is(red):
+        forward()
+    else if left_is(red):
+        turn_left()
+        forward()
+    else:
+        turn_right()
+        forward()
+",
+    },
+    WrongWay {
+        level: "which-side",
+        mistake: "always turns left after the item",
+        program: "\
+while not item_here():
+    forward()
+pick_up()
+turn_left()
+while front_is_clear():
+    forward()
+drop()
+",
+    },
+    WrongWay {
+        level: "fetch",
+        mistake: "carries the item on, without the half-turn, as in First delivery",
+        program: "\
+while not item_here():
+    forward()
+pick_up()
+while front_is_clear():
+    forward()
+drop()
+",
+    },
+    WrongWay {
+        level: "empty-or-full",
+        mistake: "picks up every item it meets, carrying one or not",
+        program: "\
+while front_is_clear():
+    if item_here():
+        pick_up()
+    forward()
+drop()
+",
+    },
+    WrongWay {
+        level: "everything-in-its-place",
+        mistake: "picks up, steps and drops in one round, then finds the item under it again",
+        program: "\
+while front_is_clear():
+    if item_here():
+        pick_up()
+        forward()
+        drop()
+    else:
+        forward()
+",
+    },
 ];
 
 /// The name of a file without its folder nor its extension.
@@ -319,6 +469,20 @@ fn no_starting_code_passes_a_map() {
             }
         }
     }
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
+}
+
+#[test]
+fn every_wrong_way_fails_a_map() {
+    let failures: Vec<_> = WRONG_WAYS
+        .iter()
+        .filter(|way| {
+            ends(&read_level(way.level), &checked(way.program))
+                .iter()
+                .all(|end| *end == End::Passed)
+        })
+        .map(|way| format!("{}: passes every map, yet {}", way.level, way.mistake))
+        .collect();
     assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
 

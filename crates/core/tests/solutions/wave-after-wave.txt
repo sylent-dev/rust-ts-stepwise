@@ -1,0 +1,13 @@
+while left_is_clear():
+    turn_left()
+    forward()
+    turn_right()
+    forward()
+    forward()
+    turn_right()
+    forward()
+    turn_left()
+    forward()
+    forward()
+while front_is_clear():
+    forward()

@@ -1,0 +1,58 @@
+# An item carried along the red paths of No red left, by the loop of No red left, again, without
+# the eraser.
+version = 1
+
+starting_code = '''
+# Carry the item along the red path to the slot, on every map
+'''
+
+[[maps]]
+terrain = '''
+.......
+.......
+.......
+.......
+.......
+'''
+robot = { at = [0, 4], facing = "east" }
+items = [[1, 4]]
+paints = [
+    { color = "red", path = [[0, 4], [1, 4], [2, 4], [2, 3], [2, 2], [3, 2], [4, 2], [5, 2], [5, 1], [5, 0]] },
+]
+
+[maps.goals]
+items_at = [[5, 0]]
+
+[[maps]]
+terrain = '''
+.......
+.......
+.......
+.......
+.......
+'''
+robot = { at = [0, 1], facing = "east" }
+items = [[1, 1]]
+paints = [
+    { color = "red", path = [[0, 1], [1, 1], [2, 1], [3, 1], [3, 2], [3, 3], [3, 4], [4, 4], [5, 4], [6, 4]] },
+]
+
+[maps.goals]
+items_at = [[6, 4]]
+
+[[maps]]
+terrain = '''
+.......
+.......
+.......
+.......
+.......
+'''
+robot = { at = [0, 2], facing = "east" }
+items = [[1, 2]]
+paints = [
+    { color = "red", path = [[0, 2], [1, 2], [1, 1], [2, 1], [3, 1], [3, 2], [3, 3], [4, 3], [5, 3], [5, 2]] },
+]
+
+[maps.goals]
+items_at = [[5, 2]]

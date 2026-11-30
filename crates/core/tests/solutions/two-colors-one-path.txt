@@ -1,0 +1,9 @@
+repeat 9:
+    if front_is(yellow) or front_is(blue):
+        forward()
+    else if left_is(yellow) or left_is(blue):
+        turn_left()
+        forward()
+    else:
+        turn_right()
+        forward()
