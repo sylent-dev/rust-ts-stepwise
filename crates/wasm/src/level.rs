@@ -40,6 +40,15 @@ impl Level {
         self.0.starting_code().to_owned()
     }
 
+    /// The locked lines of the starting code, from the first one to its end, as they are
+    /// written, which the code of the learner always ends with; nothing for a level that locks
+    /// nothing.
+    #[wasm_bindgen(js_name = lockedCode)]
+    #[must_use]
+    pub fn locked_code(&self) -> Option<String> {
+        self.0.locked_code().map(str::to_owned)
+    }
+
     /// The maps of the level, from one to three, in the order of the file: each with its
     /// world as it starts and its goals to mark. They are built again at each call.
     ///
@@ -354,6 +363,18 @@ robot = { at = [0, 0], facing = "north" }
     fn a_level_gives_its_starting_code_as_written() {
         let level = Level::new(LEVEL).expect("a valid level file");
         assert_eq!(level.starting_code(), "# Paint a square\n");
+    }
+
+    #[test]
+    fn a_level_gives_its_locked_lines_as_written() {
+        let level = Level::new(LEVEL).expect("a valid level file");
+        assert_eq!(level.locked_code(), None);
+        let locked = LEVEL.replace(
+            "'''\n# Paint a square\n'''\n",
+            "'''\n# Write square() above\nsquare()\n'''\nlocked_from_line = 2\n",
+        );
+        let level = Level::new(&locked).expect("a valid level file");
+        assert_eq!(level.locked_code().as_deref(), Some("square()\n"));
     }
 
     #[test]

@@ -70,6 +70,8 @@ pub enum LevelErrorKind {
     DuplicateItem(Point),
     /// Goals in the map of the sandbox, which has none.
     GoalsInSandbox,
+    /// A line to lock from that isn't a line of the starting code holding code.
+    LockedLine(u32),
     /// The map can't be built: its size, or an item, a paint or the robot on a wall or
     /// outside it.
     Map(BuildError),
@@ -143,6 +145,11 @@ impl fmt::Display for LevelErrorKind {
             ),
             Self::DuplicateItem(at) => write!(f, "two items on {}", cell(*at)),
             Self::GoalsInSandbox => write!(f, "the map of the sandbox has goals"),
+            Self::LockedLine(line) => write!(
+                f,
+                "the lines are locked from line {line}, while the starting code has no line {line} \
+                 that holds code"
+            ),
             Self::Map(error) => write_build_error(f, *error),
             Self::Stroke(error) => write_stroke_error(f, *error),
             Self::Goals(error) => write_goals_error(f, *error),

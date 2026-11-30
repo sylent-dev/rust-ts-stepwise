@@ -4,13 +4,16 @@
 //! level once, and only levels that have a file. Each level is solved by its solution on every
 //! map, and its starting code passes none; its maps are variants, which the moves of one map
 //! don't all pass, while the moves of a map, replayed, pass that map. A wrong way that a map is
-//! drawn to refuse fails it.
+//! drawn to refuse fails it. A level that locks its last lines starts with the calls of the
+//! functions to write, which the checks don't find yet, and its solution and its wrong ways keep
+//! those lines, as the editor does.
 
 use std::collections::BTreeSet;
 use std::fmt::Debug;
 use std::fs;
 use std::path::{Path, PathBuf};
 
+use stepwise_core::checker::CheckErrorKind;
 use stepwise_core::level::{Chapter, Chapters, Level, Sandbox, is_stable_name};
 use stepwise_core::parser::SyntaxError;
 use stepwise_core::program::{Checked, Refused, check};
@@ -538,6 +541,30 @@ fn starting_code_errors(code: &str) -> Vec<String> {
     }
 }
 
+/// Whether `code` ends with the locked lines `locked`, whole lines as they are written: what the
+/// editor holds, the learner writing above them alone.
+fn keeps_locked_lines(code: &str, locked: &str) -> bool {
+    code.strip_suffix(locked)
+        .is_some_and(|before| before.is_empty() || before.ends_with('\n'))
+}
+
+/// Whether the checks refuse the starting code `code`, locked from `locked`, only for the calls
+/// of the functions that the learner writes above the locked lines: each error a function that
+/// doesn't exist yet, on a locked line.
+fn calls_functions_to_write(code: &str, locked: &str) -> bool {
+    let Some(before) = code.strip_suffix(locked) else {
+        return false;
+    };
+    let first_locked = before.matches('\n').count() + 1;
+    match check(code) {
+        Err(Refused::Check(errors)) => errors.iter().all(|error| {
+            matches!(error.kind, CheckErrorKind::UnknownFunction { .. })
+                && usize::try_from(error.span.start.line).is_ok_and(|line| line >= first_locked)
+        }),
+        _ => false,
+    }
+}
+
 /// The program to fix of the level `name`, if its starting code is one.
 fn program_to_fix(name: &str) -> Option<&'static ProgramToFix> {
     PROGRAMS_TO_FIX.iter().find(|program| program.level == name)
@@ -591,12 +618,25 @@ fn every_level_file_is_valid() {
         }
         let source = fs::read_to_string(file).expect("a level file");
         let starting_code = if name == SANDBOX {
-            Sandbox::from_toml(&source).map(|sandbox| sandbox.starting_code().to_owned())
+            Sandbox::from_toml(&source).map(|sandbox| (sandbox.starting_code().to_owned(), None))
         } else {
-            Level::from_toml(&source).map(|level| level.starting_code().to_owned())
+            Level::from_toml(&source).map(|level| {
+                let locked = level.locked_code().map(str::to_owned);
+                (level.starting_code().to_owned(), locked)
+            })
         };
         match starting_code {
-            Ok(code) => {
+            // The calls of the functions to write, locked, have no function yet.
+            Ok((code, Some(locked))) => {
+                if !calls_functions_to_write(&code, &locked) {
+                    let errors = starting_code_errors(&code);
+                    failures.push(format!(
+                        "{name}: the starting code, locked: {errors:?}, while its errors are \
+                         the calls of the functions to write"
+                    ));
+                }
+            }
+            Ok((code, None)) => {
                 let errors = starting_code_errors(&code);
                 if errors != errors_on_purpose(name) {
                     failures.push(format!("{name}: the starting code: {errors:?}"));
@@ -703,7 +743,8 @@ fn every_level_is_solved_on_every_map() {
                 continue;
             }
         };
-        for (map, end) in ends(&read_level(&name), &program).iter().enumerate() {
+        let level = read_level(&name);
+        for (map, end) in ends(&level, &program).iter().enumerate() {
             if *end != End::Passed {
                 failures.push(format!("{name}: the solution on map {}: {end:?}", map + 1));
             }
@@ -713,12 +754,91 @@ fn every_level_is_solved_on_every_map() {
 }
 
 #[test]
+fn every_solution_and_wrong_way_keeps_the_locked_lines() {
+    let mut failures = Vec::new();
+    for name in level_names() {
+        let Some(locked) = read_level(&name).locked_code().map(str::to_owned) else {
+            continue;
+        };
+        let file = solutions_folder().join(format!("{name}.txt"));
+        // A level without solution is told by the test of the solutions.
+        if let Ok(solution) = fs::read_to_string(&file)
+            && !keeps_locked_lines(&solution, &locked)
+        {
+            failures.push(format!("{name}: the solution changes its locked lines"));
+        }
+        for way in WRONG_WAYS.iter().filter(|way| way.level == name) {
+            if !keeps_locked_lines(way.program, &locked) {
+                failures.push(format!(
+                    "{name}: the wrong way that {} changes its locked lines",
+                    way.mistake
+                ));
+            }
+        }
+    }
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
+}
+
+#[test]
+fn the_locked_lines_are_kept_whole_and_last() {
+    let locked = "square()\nsquare()\n";
+    assert!(keeps_locked_lines("square()\nsquare()\n", locked));
+    assert!(keeps_locked_lines(
+        "function square():\n    forward()\n\nsquare()\nsquare()\n",
+        locked
+    ));
+    // A line changed, a line after them, a line between them, a call glued to the line above.
+    assert!(!keeps_locked_lines("square()\nsquare(2)\n", locked));
+    assert!(!keeps_locked_lines(
+        "square()\nsquare()\nforward()\n",
+        locked
+    ));
+    assert!(!keeps_locked_lines(
+        "square()\nforward()\nsquare()\n",
+        locked
+    ));
+    assert!(!keeps_locked_lines("forward()square()\nsquare()\n", locked));
+}
+
+#[test]
+fn the_calls_of_the_functions_to_write_are_their_only_errors() {
+    let locked = "square()\nsquare()\n";
+    assert!(calls_functions_to_write(
+        "# Write square()\nsquare()\nsquare()\n",
+        locked
+    ));
+    // Another error, an unknown function above the locked lines, a code without them.
+    assert!(!calls_functions_to_write(
+        "x = 1\nsquare()\nsquare()\n",
+        locked
+    ));
+    assert!(!calls_functions_to_write(
+        "foward()\nsquare()\nsquare()\n",
+        locked
+    ));
+    assert!(!calls_functions_to_write("# Nothing\n", locked));
+    // A code whose functions are written has no error left.
+    assert!(!calls_functions_to_write(
+        "function square():\n    forward()\n\nsquare()\nsquare()\n",
+        locked
+    ));
+}
+
+#[test]
 fn no_starting_code_passes_a_map() {
     let mut failures = Vec::new();
     for name in level_names() {
         let level = read_level(&name);
         // A program to fix runs once the errors that the checks find are fixed.
-        let program = match check(&starting_code_checked(&name, &level)) {
+        let code = starting_code_checked(&name, &level);
+        // Its calls have no function yet: the checks refuse it, as the test above holds.
+        if level
+            .locked_code()
+            .is_some_and(|locked| calls_functions_to_write(&code, locked))
+        {
+            continue;
+        }
+        let program = match check(&code) {
             Ok(program) => program,
             Err(refused) => {
                 failures.push(format!("{name}: the starting code is refused: {refused:?}"));
