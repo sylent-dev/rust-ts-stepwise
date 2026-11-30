@@ -41,9 +41,16 @@ export const comments: Extension = EditorState.languageData.of(() => [
 const commentLines: StateCommand = ({ state, dispatch }) =>
 	toggleLineComment({
 		state,
-		dispatch: ({ changes, selection }) => {
+		// The effects come along: those of a change refused (locked-lines.ts) say why it was.
+		dispatch: ({ changes, selection, effects }) => {
 			dispatch(
-				state.update({ changes, selection, scrollIntoView: true, userEvent: 'input.comment' })
+				state.update({
+					changes,
+					selection,
+					effects,
+					scrollIntoView: true,
+					userEvent: 'input.comment'
+				})
 			);
 		}
 	});

@@ -1,0 +1,155 @@
+import { Text } from '@codemirror/state';
+import { EditorView } from '@codemirror/view';
+import { describe, expect, it } from 'vitest';
+import { loadTestCore } from '#lib/core/test-support.ts';
+import { applyEdit, type Edit } from './edits.ts';
+import { litPadlocks, lockedLines, lockedStart, padlockLines } from './locked-lines.ts';
+import { editorSetup } from './setup.ts';
+import { explainByCode, press, pressedChange, shown, stateOf, type } from './test-support.ts';
+
+loadTestCore();
+
+/** The locked lines of Two sunny squares: its program, which calls the function to write. */
+const LOCKED = 'square()\nrepeat 6:\n    forward()\nsquare()\n';
+
+/** Its starting code: the comment of its task, then the locked lines. */
+const STARTING = `# Write the function square() above these lines\n${LOCKED}`;
+
+/** What a screen reader hears when a change is refused. */
+const REFUSED = 'Locked line.';
+
+/** The whole editor on a text, `|` at the cursor, the lines of `LOCKED` locked. */
+function editor(marked: string) {
+	return stateOf(marked, [editorSetup('Code', explainByCode), lockedLines(LOCKED, REFUSED)]);
+}
+
+/** The starting code with `|` placed after `before`, its first occurrence. */
+function at(before: string, text = STARTING): string {
+	const index = text.indexOf(before) + before.length;
+	return `${text.slice(0, index)}|${text.slice(index)}`;
+}
+
+/** The state after an edit of the screen, or the same state when the edit does nothing. */
+function edited(state: ReturnType<typeof editor>, edit: Edit) {
+	let next = state;
+	applyEdit(edit, {
+		state,
+		dispatch: (transaction) => {
+			next = transaction.state;
+		}
+	});
+	return next;
+}
+
+describe('the place of the locked lines', () => {
+	it('is the start of their first line when the code ends with them whole', () => {
+		expect(lockedStart(Text.of(STARTING.split('\n')), LOCKED)).toBe(
+			STARTING.indexOf('\nsquare()') + 1
+		);
+		expect(lockedStart(Text.of(LOCKED.split('\n')), LOCKED)).toBe(0);
+	});
+
+	it('is nothing when a line of them changed, or when they are glued to a line above', () => {
+		for (const text of [
+			STARTING.replace('repeat 6', 'repeat 7'),
+			`${STARTING}forward()\n`,
+			STARTING.replace('lines\nsquare', 'linessquare')
+		]) {
+			expect(lockedStart(Text.of(text.split('\n')), LOCKED), text).toBeUndefined();
+		}
+	});
+
+	it('gives a padlock to each locked line, not to the empty line after them', () => {
+		expect(padlockLines(Text.of(STARTING.split('\n')), LOCKED)).toEqual([2, 3, 4, 5]);
+		expect(padlockLines(Text.of(['a', 'b']), 'b')).toEqual([2]);
+		expect(padlockLines(Text.of(['a', 'b']), 'c')).toEqual([]);
+	});
+});
+
+describe('a code with locked lines', () => {
+	it('is written above them', () => {
+		const typed = type(press(editor(at('lines')), 'Enter'), 'forward()');
+		expect(typed.doc.toString()).toBe(STARTING.replace('lines\n', 'lines\nforward()\n'));
+		expect(litPadlocks(typed)).toEqual([]);
+		// The first line too: the locked lines go down whole.
+		const first = press(editor(`|${LOCKED}`), 'Enter');
+		expect(first.doc.toString()).toBe(`\n${LOCKED}`);
+	});
+
+	it('refuses a character on a locked line, and lights its padlock', () => {
+		const state = editor(at('repeat 6:'));
+		const refused = type(state, 'x');
+		expect(shown(refused)).toBe(shown(state));
+		expect(litPadlocks(refused)).toEqual([3]);
+	});
+
+	it('refuses a key that would join the first locked line to the line above', () => {
+		const state = editor(at('lines\n'));
+		const refused = press(state, 'Backspace');
+		expect(shown(refused)).toBe(shown(state));
+		expect(litPadlocks(refused)).toEqual([2]);
+		// An empty line above goes, the locked lines staying whole.
+		const empty = press(
+			editor(at('lines\n\n', STARTING.replace('lines\n', 'lines\n\n'))),
+			'Backspace'
+		);
+		expect(empty.doc.toString()).toBe(STARTING);
+	});
+
+	it('refuses a line after them, and lights every padlock on the empty line below them', () => {
+		const end = press(editor(at('forward()\nsquare()')), 'Enter');
+		expect(end.doc.toString()).toBe(STARTING);
+		expect(litPadlocks(end)).toEqual([5]);
+		const below = type(editor(`${STARTING}|`), 'forward()');
+		expect(below.doc.toString()).toBe(STARTING);
+		expect(litPadlocks(below)).toEqual([2, 3, 4, 5]);
+	});
+
+	it('refuses a change of a selection over them whole, and lights the lines it touches', () => {
+		const all = editor(`|${STARTING}|`);
+		const erased = press(all, 'Backspace');
+		expect(shown(erased)).toBe(shown(all));
+		expect(litPadlocks(erased)).toEqual([2, 3, 4, 5]);
+		const indented = press(editor(at('lines\nsq')), 'Tab');
+		expect(indented.doc.toString()).toBe(STARTING);
+	});
+
+	it('refuses the commands of the screen that would change them', () => {
+		const commented = edited(editor(at('repeat')), 'comment-lines');
+		expect(commented.doc.toString()).toBe(STARTING);
+		expect(litPadlocks(commented)).toEqual([3]);
+		// The line of the task going down would land among them.
+		const moved = edited(editor(at('# Write')), 'move-line-down');
+		expect(moved.doc.toString()).toBe(STARTING);
+		expect(litPadlocks(moved)).toEqual([2]);
+	});
+
+	it('says to a screen reader why nothing changed', () => {
+		const said = (marked: string, key: string) =>
+			pressedChange(editor(marked), key)
+				?.effects.filter((effect) => effect.is(EditorView.announce))
+				.map((effect) => effect.value);
+		expect(said(at('repeat 6:'), 'Backspace')).toEqual([REFUSED]);
+		expect(said(at('lines'), 'Backspace')).toEqual([]);
+	});
+
+	it('puts out its padlocks as the code changes', () => {
+		const lit = type(editor(at('repeat 6:')), 'x');
+		expect(litPadlocks(lit)).toEqual([3]);
+		const changed = type(lit.update({ selection: { anchor: 3 } }).state, 'x');
+		expect(litPadlocks(changed)).toEqual([]);
+	});
+
+	it('is free when it no longer ends with them, as a code saved before they were locked', () => {
+		const saved = editor(at('repeat ', STARTING.replace('repeat 6', 'repeat 5')));
+		const typed = type(saved, '1');
+		expect(typed.doc.toString()).toBe(STARTING.replace('repeat 6', 'repeat 15'));
+		expect(padlockLines(typed.doc, LOCKED)).toEqual([]);
+	});
+
+	it('undoes what was written above them', () => {
+		const typed = type(editor(at('lines')), ' here');
+		const undone = edited(typed, 'undo');
+		expect(undone.doc.toString()).toBe(STARTING);
+	});
+});

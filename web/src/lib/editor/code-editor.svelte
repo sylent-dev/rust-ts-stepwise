@@ -3,7 +3,8 @@
      the screen opens it again on another (`reopen` of `Editing`): the screen shows one editor
      per level, made again when the level changes. Made once the core has loaded, which gives the
      code its colors. It shows the lines of a run that the screen gives it (run-lines.ts), and the
-     breakpoints, in the margin before the numbers (breakpoints.ts, margin.ts).
+     breakpoints, in the margin before the numbers (breakpoints.ts, margin.ts), and the locked
+     lines of a level, a padlock beside each, after the numbers (locked-lines.ts).
 
      `--below`, the room under the last line of the code, so that what floats in the corner of
      the editor hides no line once the code has scrolled to its end: the padding of the code by
@@ -18,6 +19,7 @@
 	import { followEditing } from './editing.svelte.ts';
 	import { type CodeChange, codeChange, type Editing } from './edits.ts';
 	import { lockOf, setLock } from './lock.ts';
+	import { lockedLines } from './locked-lines.ts';
 	import { type RunLine, showLine } from './run-lines.ts';
 	import { editorSetup } from './setup.ts';
 	import { isTyped } from './typing.ts';
@@ -25,6 +27,11 @@
 	interface Props {
 		/** The code that the editor opens on; a change of it later is not followed. */
 		text: string;
+		/**
+		 * The locked lines of the level, which its code always ends with, as they are written;
+		 * none by default. Read once, as the editor is made.
+		 */
+		lockedCode?: string | undefined;
 		/**
 		 * The lines of the breakpoints that the editor opens with, saved with the code; a change of
 		 * them later is not followed. None by default.
@@ -83,6 +90,7 @@
 
 	let {
 		text,
+		lockedCode,
 		breakpoints = [],
 		explain,
 		parts = [],
@@ -118,6 +126,9 @@
 				if (update.transactions.some(isTyped)) ontype?.();
 			})
 		];
+		// The locked lines of the level, for the first state as for one opened again.
+		const lockedText = untrack(() => lockedCode);
+		const lockedPart = lockedText ? lockedLines(lockedText, t('editor-locked-line')) : [];
 		/**
 		 * A state of the editor on a text and its breakpoints, its code locked or not as the screen
 		 * says now.
@@ -128,6 +139,7 @@
 				extensions: [
 					extensions,
 					untrack(() => parts),
+					lockedPart,
 					breakpointsOn(saved),
 					lockOf(
 						untrack(() => locked),
@@ -438,10 +450,71 @@
 			display: none;
 		}
 
+		/* The padlocks of the locked lines, in a column of their own after the numbers, in their
+		   color, which widens the margin of such a level by 14 pixels: each stands 5 pixels into
+		   the room of the numbers, as in the mock-up. */
+		.cm-editor .padlocks {
+			width: 14px;
+			overflow: visible;
+		}
+
+		.cm-editor .padlocks .cm-gutterElement {
+			display: flex;
+			align-items: center;
+		}
+
+		.cm-editor .padlock {
+			display: flex;
+			margin-left: -5px;
+		}
+
+		/* A padlock lit, by a click on its line or a change refused: it pops in the amber of the
+		   bar, holds, then fades as the flash of the bar does (locked-lines.ts puts it out at the
+		   end of its fade). Its pop and its hold of 300 ms were tuned with the owner on the
+		   mock-up: shorter than the flash, so that the code never seems frozen to a learner who
+		   goes fast. */
+		.cm-editor .padlock.lit {
+			animation:
+				padlock-hold 300ms linear,
+				padlock-fade calc(var(--duration-flash) * 0.4) var(--ease-appear) 300ms;
+		}
+
+		.cm-editor .padlock.lit svg {
+			animation: padlock-pop 300ms ease-in-out;
+		}
+
 		/* The selection keeps its color while the keyboard is elsewhere. */
 		.cm-editor .cm-selectionBackground,
 		.cm-editor.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground {
 			background: var(--select);
+		}
+	}
+
+	/* A learner who asked for less motion sees the amber alone. */
+	@media (prefers-reduced-motion: reduce) {
+		.editor :global(.cm-editor .padlock.lit svg) {
+			animation: none;
+		}
+	}
+
+	/* The light of a padlock, named as locked-lines.ts hears its end: global, since the rule that
+	   plays it is on the markup of CodeMirror. */
+	@keyframes -global-padlock-hold {
+		from,
+		to {
+			color: var(--accent);
+		}
+	}
+
+	@keyframes -global-padlock-fade {
+		from {
+			color: var(--accent);
+		}
+	}
+
+	@keyframes -global-padlock-pop {
+		35% {
+			transform: scale(1.4);
 		}
 	}
 </style>

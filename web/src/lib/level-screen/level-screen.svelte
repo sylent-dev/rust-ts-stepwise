@@ -430,6 +430,7 @@
 						<CodeEditor
 							--below="calc(var(--control-side) + 2 * var(--space-12))"
 							text={opening.text}
+							lockedCode={playground.lockedCode}
 							breakpoints={opening.breakpoints}
 							explain={errorText}
 							parts={commandMenu.parts()}
