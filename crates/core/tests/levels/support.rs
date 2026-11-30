@@ -74,33 +74,34 @@ pub fn moves_on(map: &LevelMap, program: &Checked) -> String {
         if run.outcome().is_some() {
             break;
         }
-        let action = match run.step() {
-            Some(Event::Robot(action)) => action,
-            Some(Event::Printed(line)) => {
-                lines.push(format!(
-                    "print({})",
-                    text_literal(&line).collect::<String>()
-                ));
-                continue;
+        let line = match run.step() {
+            Some(Event::Robot(action)) => action_line(&run, action),
+            Some(Event::Printed(text)) => {
+                format!("print({})", text_literal(&text).collect::<String>())
             }
             // A step that the map doesn't show writes no line.
             None => continue,
         };
-        lines.push(match action {
-            Action::Moved => "forward()".to_owned(),
-            Action::TurnedLeft => "turn_left()".to_owned(),
-            Action::TurnedRight => "turn_right()".to_owned(),
-            // The event doesn't say the color: the brush just put down does.
-            Action::StartedPainting => match run.machine().world().robot().tool() {
-                Some(Tool::Brush(color)) => format!("start_painting({})", color.as_str()),
-                tool => panic!("a brush down after start_painting(), not {tool:?}"),
-            },
-            Action::StoppedPainting => "stop_painting()".to_owned(),
-            Action::StartedErasing => "start_erasing()".to_owned(),
-            Action::StoppedErasing => "stop_erasing()".to_owned(),
-            Action::PickedUp => "pick_up()".to_owned(),
-            Action::Dropped => "drop()".to_owned(),
-        });
+        lines.push(line);
     }
     lines.join("\n")
+}
+
+/// The call that makes the robot do `action`, which `run` has just done.
+fn action_line(run: &Run, action: Action) -> String {
+    match action {
+        Action::Moved => "forward()".to_owned(),
+        Action::TurnedLeft => "turn_left()".to_owned(),
+        Action::TurnedRight => "turn_right()".to_owned(),
+        // The event doesn't say the color: the brush just put down does.
+        Action::StartedPainting => match run.machine().world().robot().tool() {
+            Some(Tool::Brush(color)) => format!("start_painting({})", color.as_str()),
+            tool => panic!("a brush down after start_painting(), not {tool:?}"),
+        },
+        Action::StoppedPainting => "stop_painting()".to_owned(),
+        Action::StartedErasing => "start_erasing()".to_owned(),
+        Action::StoppedErasing => "stop_erasing()".to_owned(),
+        Action::PickedUp => "pick_up()".to_owned(),
+        Action::Dropped => "drop()".to_owned(),
+    }
 }

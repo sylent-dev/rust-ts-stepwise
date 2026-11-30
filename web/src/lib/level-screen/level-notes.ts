@@ -52,7 +52,7 @@ function groupText(group: GoalGroup, count: number): string {
 		case 'carrying':
 			return t('console-goal-carrying');
 		case 'last-line':
-			return t('console-goal-last-line', { line: group.expected });
+			return t('console-goal-last-line', { expected: group.expected });
 	}
 }
 

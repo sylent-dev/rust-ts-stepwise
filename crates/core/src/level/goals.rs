@@ -4,6 +4,7 @@
 
 use super::stroke::Stroke;
 use crate::color::Color;
+use crate::interpreter::MAX_TEXT_LENGTH;
 use crate::world::{Cell, Direction, Map, Point, World};
 
 /// The goals of a map: each is optional, and a map has at least one.
@@ -17,7 +18,8 @@ pub struct Goals {
     nothing_else_painted: bool,
     items_at: Vec<Point>,
     carrying: Option<bool>,
-    /// The text of the last line printed, as `print` writes it.
+    /// The last line printed, as the console shows it: what follows the last line break of
+    /// the last `print`.
     last_printed: Option<String>,
 }
 
@@ -36,6 +38,9 @@ pub enum GoalsError {
     NoGoal,
     /// Goals all met before the program runs: an empty program would pass the map.
     MetAtStart,
+    /// A last line printed that no program prints: it holds a line break, which would make
+    /// two lines of it, or it is longer than a line printed may be.
+    ImpossibleLastLine,
     /// More items needed by the goals (on their cells, and carried) than the world has (on
     /// its cells, and carried by the robot).
     NotEnoughItems {
@@ -105,14 +110,8 @@ impl Goals {
         &self.items_at
     }
 
-    /// The text that the last line printed should be.
-    #[must_use]
-    pub fn last_printed(&self) -> Option<&str> {
-        self.last_printed.as_deref()
-    }
-
-    /// Every goal not met on `world`, `last_printed` the last line that the program printed,
-    /// none when it printed nothing, in the order of the goals: where to stand, the paints, the
+    /// Every goal not met on `world`, `last_printed` the last line that the program printed, as
+    /// the console shows it, none when it printed nothing, in the order of the goals: where to stand, the paints, the
     /// cells painted in excess (row by row), the items, what the robot carries, the last line
     /// printed. Empty when every goal is met.
     #[must_use]
@@ -157,14 +156,15 @@ impl Goals {
     }
 
     /// The goals of a map of `world` as it starts. Each is optional; a stroke may come back
-    /// on a cell of another one in the same color. The last line printed may be any text, an
+    /// on a cell of another one in the same color. The last line printed may be any line, an
     /// empty one too: nothing is printed when the program starts.
     ///
     /// # Errors
     ///
     /// When a goal is on a wall or outside the map, two strokes want a cell in two colors, a
-    /// cell is given twice for an item, or the goals are none, need more items than the world
-    /// has, or are all met already: no program could pass the map, or an empty one would.
+    /// cell is given twice for an item, the last line printed is no line a program prints, or
+    /// the goals are none, need more items than the world has, or are all met already: no
+    /// program could pass the map, or an empty one would.
     pub(super) fn new(
         robot_at: Option<Point>,
         paints: Vec<Stroke>,
@@ -190,6 +190,11 @@ impl Goals {
                     None => paint_cells.push((at, stroke.color())),
                 }
             }
+        }
+        if let Some(line) = &last_printed
+            && (line.contains('\n') || line.chars().count() > MAX_TEXT_LENGTH)
+        {
+            return Err(GoalsError::ImpossibleLastLine);
         }
         for (index, &at) in items_at.iter().enumerate() {
             floor(map, at)?;

@@ -3,6 +3,7 @@
 
 use super::{GoalNotMet, GoalsError, Level, LevelError, LevelErrorKind, Sandbox, StrokeError};
 use crate::color::Color;
+use crate::interpreter::MAX_TEXT_LENGTH;
 use crate::world::{BuildError, Cell, Direction, Point, World};
 
 /// A level file with these maps, each the body of a `[[maps]]` table.
@@ -580,6 +581,21 @@ mod goals_refused {
     }
 
     #[test]
+    fn a_last_line_that_no_program_prints_is_refused() {
+        let longest = "a".repeat(MAX_TEXT_LENGTH);
+        let too_long = format!("{longest}a");
+        for line in ["Steps:\\n6", "6\\n", too_long.as_str()] {
+            assert_eq!(
+                goals_error(&small_with_goals(&format!("last_printed = \"{line}\""))),
+                GoalsError::ImpossibleLastLine,
+                "{line}"
+            );
+        }
+        let goals = format!("last_printed = \"{longest}\"");
+        assert!(Level::from_toml(&source(&[&small_with_goals(&goals)])).is_ok());
+    }
+
+    #[test]
     fn a_last_line_printed_is_never_met_at_the_start() {
         // Nothing is printed before the program runs, not even an empty line.
         for goals in [
@@ -875,11 +891,19 @@ mod checking {
 mod sentences {
     use super::*;
 
+    /// Each error says its sentence.
+    #[track_caller]
+    fn says<const N: usize>(sentences: [(LevelErrorKind, &str); N]) {
+        for (kind, sentence) in sentences {
+            assert_eq!(kind.to_string(), sentence, "{kind:?}");
+        }
+    }
+
     /// The sentence of each error, as an author of levels reads it in the tests.
     #[test]
     fn every_error_says_what_is_wrong() {
         let (a, b) = (Point::new(0, 1), Point::new(2, 1));
-        let sentences = [
+        says([
             (
                 LevelErrorKind::Syntax("as TOML says it".to_owned()),
                 "as TOML says it",
@@ -946,6 +970,14 @@ mod sentences {
                 "[0, 1] and [2, 1] follow each other in a path, while they aren't next to each \
                  other",
             ),
+        ]);
+    }
+
+    /// The sentence of each error of the goals.
+    #[test]
+    fn every_error_of_the_goals_says_what_is_wrong() {
+        let a = Point::new(0, 1);
+        says([
             (
                 GoalsError::OutsideMap(a).into(),
                 "a goal: [0, 1] is outside the map",
@@ -972,10 +1004,11 @@ mod sentences {
                 .into(),
                 "the goals need 2 items, while the map has 1",
             ),
-        ];
-        for (kind, sentence) in sentences {
-            assert_eq!(kind.to_string(), sentence, "{kind:?}");
-        }
+            (
+                GoalsError::ImpossibleLastLine.into(),
+                "no program prints a last line with a line break, or of more than 1000 characters",
+            ),
+        ]);
     }
 }
 

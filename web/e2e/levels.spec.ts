@@ -151,15 +151,15 @@ test('A goal of the last line printed names the line in the console, and passes 
 	await writeCode(page, countedWalk('steps + 1'));
 	await control(page, 'Run').click();
 	await expect(stateOf(page)).toHaveText('Ended · goal not met');
-	const console = panelOf(page, 'Console');
-	await expect(console).toContainText('7');
-	await expect(console).toContainText(
+	const consolePanel = panelOf(page, 'Console');
+	await expect(consolePanel).toContainText('7');
+	await expect(consolePanel).toContainText(
 		'The goal is not met: the console does not end with the line "6".'
 	);
-	await expect(console).not.toContainText('the robot is not in the right place');
+	await expect(consolePanel).not.toContainText('the robot is not in the right place');
 
 	await writeCode(page, countedWalk('steps'));
 	await control(page, 'Run').click();
 	await expect(stateOf(page)).toHaveText('Ended · map 1 passed');
-	await expect(console).toContainText('Map 1 passed. Try map 2.');
+	await expect(consolePanel).toContainText('Map 1 passed. Try map 2.');
 });

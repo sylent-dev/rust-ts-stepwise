@@ -17,7 +17,8 @@ pub struct Run {
     machine: Machine,
     /// The goals of the map, `None` in the sandbox, which has none.
     goals: Option<Goals>,
-    /// The last line that the program printed, `None` until it prints one.
+    /// The last line that the program printed, as the console shows it: what follows the last
+    /// line break of the last `print`. `None` until it prints.
     last_printed: Option<String>,
 }
 
@@ -71,11 +72,14 @@ impl Run {
     /// the run has ended, nothing happens anymore.
     pub fn step(&mut self) -> Option<Event> {
         let event = self.machine.step();
-        if let Some(Event::Printed(line)) = &event {
-            // The text of the line before is written over, in the memory it already takes.
-            self.last_printed
-                .get_or_insert_with(String::new)
-                .clone_from(line);
+        if let Some(Event::Printed(text)) = &event {
+            let line = text
+                .rsplit_once('\n')
+                .map_or(text.as_str(), |(_, last)| last);
+            // The line before is written over, in the memory it already takes.
+            let kept = self.last_printed.get_or_insert_with(String::new);
+            kept.clear();
+            kept.push_str(line);
         }
         event
     }
@@ -223,6 +227,15 @@ robot = { at = [0, 0], facing = "east" }
         }
         // A text prints the same line as the number it writes.
         assert_eq!(outcome(&format!("{walk}print(\"2\")\n")), Outcome::Passed);
+        // A line break in a text starts a line of the console: the last one is read.
+        assert_eq!(
+            outcome(&format!("{walk}print(\"Steps:\\n2\")\n")),
+            Outcome::Passed
+        );
+        assert_eq!(
+            outcome(&format!("{walk}print(\"2\\n\")\n")),
+            Outcome::GoalsNotMet(vec![missing()])
+        );
         assert_eq!(
             outcome("print(2)\nforward()\n"),
             Outcome::GoalsNotMet(vec![GoalNotMet::RobotNotAt(Point::new(2, 0))])

@@ -400,6 +400,60 @@ while front_is_clear():
 ",
     },
     WrongWay {
+        level: "the-vote",
+        mistake: "reads the blue cells alone for the way up",
+        program: "\
+let blues = 0
+while front_is_clear():
+    forward()
+    if here_is(blue):
+        blues = blues + 1
+if blues < 3:
+    turn_left()
+else:
+    turn_right()
+while front_is_clear():
+    forward()
+",
+    },
+    WrongWay {
+        level: "the-vote",
+        mistake: "follows the color of the first dot",
+        program: "\
+forward()
+while not here_is(red) and not here_is(blue):
+    forward()
+let up = here_is(red)
+while front_is_clear():
+    forward()
+if up:
+    turn_left()
+else:
+    turn_right()
+while front_is_clear():
+    forward()
+",
+    },
+    WrongWay {
+        level: "the-vote",
+        mistake: "follows the color of the last dot",
+        program: "\
+let up = false
+while front_is_clear():
+    forward()
+    if here_is(red):
+        up = true
+    else if here_is(blue):
+        up = false
+if up:
+    turn_left()
+else:
+    turn_right()
+while front_is_clear():
+    forward()
+",
+    },
+    WrongWay {
         level: "fizz-buzz",
         mistake: "tests the multiple of 3 before the multiple of both",
         program: "\
