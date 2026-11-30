@@ -1,0 +1,64 @@
+# The remainder of a count, and `here_is()`: the way chosen by the parity of the red cells.
+version = 1
+
+starting_code = '''
+# Up when the red cells are even, down when odd, on every map
+'''
+
+[[maps]]
+terrain = '''
+###########.
+###########.
+............
+###########.
+###########.
+'''
+robot = { at = [0, 2], facing = "east" }
+paints = [
+    { color = "red", path = [[2, 2]] },
+    { color = "red", path = [[5, 2]] },
+    { color = "red", path = [[8, 2]] },
+    { color = "blue", path = [[4, 2]] },
+]
+
+[maps.goals]
+robot_at = [11, 4]
+
+[[maps]]
+terrain = '''
+###########.
+###########.
+............
+###########.
+###########.
+'''
+robot = { at = [0, 2], facing = "east" }
+paints = [
+    { color = "red", path = [[1, 2]] },
+    { color = "red", path = [[4, 2]] },
+    { color = "red", path = [[6, 2]] },
+    { color = "red", path = [[9, 2]] },
+    { color = "blue", path = [[2, 2]] },
+]
+
+[maps.goals]
+robot_at = [11, 0]
+
+[[maps]]
+terrain = '''
+###########.
+###########.
+............
+###########.
+###########.
+'''
+robot = { at = [0, 2], facing = "east" }
+paints = [
+    { color = "red", path = [[3, 2]] },
+    { color = "red", path = [[7, 2]] },
+    { color = "blue", path = [[5, 2]] },
+    { color = "blue", path = [[9, 2]] },
+]
+
+[maps.goals]
+robot_at = [11, 0]

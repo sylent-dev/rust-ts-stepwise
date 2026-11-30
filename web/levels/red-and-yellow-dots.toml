@@ -1,0 +1,57 @@
+# A remainder in a remainder: every third cell painted, its color taking turns.
+version = 1
+
+starting_code = '''
+# Every third cell, red then yellow, on every map
+'''
+
+[[maps]]
+terrain = '''
+................
+................
+................
+'''
+robot = { at = [0, 1], facing = "east" }
+
+[maps.goals]
+paints = [
+    { color = "red", path = [[3, 1]] },
+    { color = "red", path = [[9, 1]] },
+    { color = "red", path = [[15, 1]] },
+    { color = "yellow", path = [[6, 1]] },
+    { color = "yellow", path = [[12, 1]] },
+]
+nothing_else_painted = true
+
+[[maps]]
+terrain = '''
+...........#####
+...........#####
+...........#####
+'''
+robot = { at = [0, 1], facing = "east" }
+
+[maps.goals]
+paints = [
+    { color = "red", path = [[3, 1]] },
+    { color = "red", path = [[9, 1]] },
+    { color = "yellow", path = [[6, 1]] },
+]
+nothing_else_painted = true
+
+[[maps]]
+terrain = '''
+..............##
+..............##
+..............##
+'''
+robot = { at = [0, 1], facing = "east" }
+
+[maps.goals]
+paints = [
+    { color = "red", path = [[3, 1]] },
+    { color = "red", path = [[9, 1]] },
+    { color = "yellow", path = [[6, 1]] },
+    { color = "yellow", path = [[12, 1]] },
+]
+nothing_else_painted = true

@@ -1,15 +1,35 @@
 // The levels in their order (see Levels and progression in specs.md): the header of a level, its
 // chapter, its number and the bar of the progress; the levels opening in order, a level still
-// locked opened by its address; **Previous level** and **Next level**. On the first levels of the
-// website, in their order (`web/levels/chapters.toml`), and its last level.
+// locked opened by its address; **Previous level** and **Next level**; a goal of the last line
+// printed. On the first levels of the website, in their order (`web/levels/chapters.toml`), on
+// Tell me how far, and on its last level.
 import type { Page } from '@playwright/test';
-import { codeOf, control, expect, menuName, stateOf, test, writeCode } from './test-support.ts';
+import {
+	codeOf,
+	control,
+	expect,
+	menuName,
+	panelOf,
+	stateOf,
+	test,
+	writeCode
+} from './test-support.ts';
 
 /**
  * The last level of the website, which moves as the levels are written: its number, which is the
  * count of the levels, and the stable name of the level before it, which opens it once done.
  */
-const LAST_LEVEL = { number: 30, levelBefore: 'empty-or-full' };
+const LAST_LEVEL = { number: 46, levelBefore: 'the-vote' };
+
+/**
+ * Tell me how far, the first level whose goal reads the console: its number, and the stable name of
+ * the level before it. Its first map is a hall of 6 steps to the wall.
+ */
+const TELL_ME_HOW_FAR = { number: 32, levelBefore: 'as-high-as-far' };
+
+/** The walk to the wall of Tell me how far, its steps counted, then `print` of what it says. */
+const countedWalk = (printed: string) =>
+	`let steps = 0\nwhile front_is_clear():\n    forward()\n    steps = steps + 1\nprint(${printed})\n`;
 
 /** A program that takes the robot around the corners of level 2, Around the corner. */
 const AROUND_THE_CORNER =
@@ -121,4 +141,25 @@ test('Previous level is greyed on the first level, and Next level on the last on
 	await menuName(page, 'Level').click();
 	await expect(menuRow(page, 'Next level')).toHaveAttribute('aria-disabled', 'true');
 	await expect(menuRow(page, 'Previous level')).not.toHaveAttribute('aria-disabled', 'true');
+});
+
+test('A goal of the last line printed names the line in the console, and passes once the program ends on it', async ({
+	page
+}) => {
+	await openLevel(page, TELL_ME_HOW_FAR.number, [TELL_ME_HOW_FAR.levelBefore]);
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Tell me how far');
+	await writeCode(page, countedWalk('steps + 1'));
+	await control(page, 'Run').click();
+	await expect(stateOf(page)).toHaveText('Ended · goal not met');
+	const console = panelOf(page, 'Console');
+	await expect(console).toContainText('7');
+	await expect(console).toContainText(
+		'The goal is not met: the console does not end with the line "6".'
+	);
+	await expect(console).not.toContainText('the robot is not in the right place');
+
+	await writeCode(page, countedWalk('steps'));
+	await control(page, 'Run').click();
+	await expect(stateOf(page)).toHaveText('Ended · map 1 passed');
+	await expect(console).toContainText('Map 1 passed. Try map 2.');
 });

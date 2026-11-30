@@ -1,0 +1,58 @@
+# The first variable: the steps of the walk to the wall, counted, then climbed with a `repeat`
+# of that count.
+version = 1
+
+starting_code = '''
+# Climb as high as the wall is far, on every map
+'''
+
+[[maps]]
+terrain = '''
+###.######
+###.######
+###.######
+###.######
+###.######
+###.######
+###.######
+###.######
+....######
+'''
+robot = { at = [0, 8], facing = "east" }
+
+[maps.goals]
+robot_at = [3, 5]
+
+[[maps]]
+terrain = '''
+#######.##
+#######.##
+#######.##
+#######.##
+#######.##
+#######.##
+#######.##
+#######.##
+........##
+'''
+robot = { at = [0, 8], facing = "east" }
+
+[maps.goals]
+robot_at = [7, 1]
+
+[[maps]]
+terrain = '''
+#####.####
+#####.####
+#####.####
+#####.####
+#####.####
+#####.####
+#####.####
+#####.####
+......####
+'''
+robot = { at = [0, 8], facing = "east" }
+
+[maps.goals]
+robot_at = [5, 3]

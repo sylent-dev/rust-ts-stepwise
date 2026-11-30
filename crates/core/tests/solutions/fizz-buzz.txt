@@ -1,0 +1,13 @@
+let number = 0
+while front_is_clear():
+    forward()
+    number = number + 1
+    if number % 3 == 0 and number % 5 == 0:
+        start_painting(red)
+        stop_painting()
+    else if number % 3 == 0:
+        start_painting(yellow)
+        stop_painting()
+    else if number % 5 == 0:
+        start_painting(blue)
+        stop_painting()

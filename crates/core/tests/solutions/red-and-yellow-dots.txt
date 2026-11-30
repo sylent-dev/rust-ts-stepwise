@@ -1,0 +1,12 @@
+let step = 0
+let dots = 0
+while front_is_clear():
+    forward()
+    step = step + 1
+    if step % 3 == 0:
+        if dots % 2 == 0:
+            start_painting(red)
+        else:
+            start_painting(yellow)
+        stop_painting()
+        dots = dots + 1

@@ -1,0 +1,9 @@
+let step = 0
+while front_is_clear():
+    forward()
+    step = step + 1
+    if step % 2 == 0:
+        start_painting(blue)
+    else:
+        start_painting(yellow)
+    stop_painting()

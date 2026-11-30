@@ -1,0 +1,42 @@
+# The items measured: the steps to the item, then as many to carry it to its slot.
+version = 1
+
+starting_code = '''
+# Carry the item as far again, on every map
+'''
+
+[[maps]]
+terrain = '''
+................
+................
+................
+'''
+robot = { at = [0, 1], facing = "east" }
+items = [[3, 1]]
+
+[maps.goals]
+items_at = [[6, 1]]
+
+[[maps]]
+terrain = '''
+................
+................
+................
+'''
+robot = { at = [0, 1], facing = "east" }
+items = [[6, 1]]
+
+[maps.goals]
+items_at = [[12, 1]]
+
+[[maps]]
+terrain = '''
+................
+................
+................
+'''
+robot = { at = [0, 1], facing = "east" }
+items = [[5, 1]]
+
+[maps.goals]
+items_at = [[10, 1]]

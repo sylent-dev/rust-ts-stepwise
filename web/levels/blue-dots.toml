@@ -1,0 +1,57 @@
+# `% 3`: every third cell painted, and the breakpoints.
+version = 1
+
+starting_code = '''
+# Paint every third cell blue, on every map
+'''
+
+[[maps]]
+terrain = '''
+................
+................
+................
+'''
+robot = { at = [0, 1], facing = "east" }
+
+[maps.goals]
+paints = [
+    { color = "blue", path = [[3, 1]] },
+    { color = "blue", path = [[6, 1]] },
+    { color = "blue", path = [[9, 1]] },
+    { color = "blue", path = [[12, 1]] },
+    { color = "blue", path = [[15, 1]] },
+]
+nothing_else_painted = true
+
+[[maps]]
+terrain = '''
+...........#####
+...........#####
+...........#####
+'''
+robot = { at = [0, 1], facing = "east" }
+
+[maps.goals]
+paints = [
+    { color = "blue", path = [[3, 1]] },
+    { color = "blue", path = [[6, 1]] },
+    { color = "blue", path = [[9, 1]] },
+]
+nothing_else_painted = true
+
+[[maps]]
+terrain = '''
+..............##
+..............##
+..............##
+'''
+robot = { at = [0, 1], facing = "east" }
+
+[maps.goals]
+paints = [
+    { color = "blue", path = [[3, 1]] },
+    { color = "blue", path = [[6, 1]] },
+    { color = "blue", path = [[9, 1]] },
+    { color = "blue", path = [[12, 1]] },
+]
+nothing_else_painted = true

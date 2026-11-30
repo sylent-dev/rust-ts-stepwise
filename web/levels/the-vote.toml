@@ -1,0 +1,65 @@
+# `>` between two counts: the way chosen by the color of more cells, a tie a case of its own.
+version = 1
+
+starting_code = '''
+# Up when more red, down when more blue, between the two when as many, on every map
+'''
+
+[[maps]]
+terrain = '''
+###########.
+###########.
+............
+###########.
+###########.
+'''
+robot = { at = [0, 2], facing = "east" }
+paints = [
+    { color = "red", path = [[2, 2]] },
+    { color = "red", path = [[5, 2]] },
+    { color = "red", path = [[9, 2]] },
+    { color = "blue", path = [[3, 2]] },
+    { color = "blue", path = [[7, 2]] },
+]
+
+[maps.goals]
+robot_at = [11, 0]
+
+[[maps]]
+terrain = '''
+###########.
+###########.
+............
+###########.
+###########.
+'''
+robot = { at = [0, 2], facing = "east" }
+paints = [
+    { color = "red", path = [[6, 2]] },
+    { color = "blue", path = [[2, 2]] },
+    { color = "blue", path = [[9, 2]] },
+]
+
+[maps.goals]
+robot_at = [11, 4]
+
+[[maps]]
+terrain = '''
+###########.
+###########.
+............
+###########.
+###########.
+'''
+robot = { at = [0, 2], facing = "east" }
+paints = [
+    { color = "red", path = [[1, 2]] },
+    { color = "red", path = [[4, 2]] },
+    { color = "red", path = [[10, 2]] },
+    { color = "blue", path = [[3, 2]] },
+    { color = "blue", path = [[6, 2]] },
+    { color = "blue", path = [[8, 2]] },
+]
+
+[maps.goals]
+robot_at = [11, 2]

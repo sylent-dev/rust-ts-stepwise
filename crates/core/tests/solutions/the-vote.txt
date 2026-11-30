@@ -1,0 +1,14 @@
+let reds = 0
+let blues = 0
+while front_is_clear():
+    forward()
+    if here_is(red):
+        reds = reds + 1
+    else if here_is(blue):
+        blues = blues + 1
+if reds > blues:
+    turn_left()
+else if blues > reds:
+    turn_right()
+while front_is_clear():
+    forward()
