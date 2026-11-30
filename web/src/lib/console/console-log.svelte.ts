@@ -21,6 +21,8 @@ export const KEPT_LINES = 1000;
  * A line of `print` as the console writes it, in a block that keeps its line breaks: the browser
  * shows no empty line after a final line break, which one more break shows, so that the last line
  * on screen is the one that a goal of the last line printed reads (empty after `print("2\n")`).
+ * The break is in the text rather than in the styles: an empty line drawn by `::after` shows, but
+ * a copy of the console loses it, where the text keeps it on the screen and in the copy alike.
  */
 export function shownLine(line: string): string {
 	return line.endsWith('\n') ? `${line}\n` : line;

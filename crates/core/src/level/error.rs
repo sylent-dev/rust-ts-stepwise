@@ -191,8 +191,8 @@ fn write_goals_error(f: &mut fmt::Formatter<'_>, error: GoalsError) -> fmt::Resu
         }
         GoalsError::ImpossibleLastLine => write!(
             f,
-            "no program prints a last line with a line break, or of more than {MAX_TEXT_LENGTH} \
-             characters"
+            "the goals want a last line printed with a line break, or of more than \
+             {MAX_TEXT_LENGTH} characters, which no program prints"
         ),
         GoalsError::NoGoal => write!(f, "the map has no goal"),
         GoalsError::MetAtStart => write!(f, "the goals are all met before the program runs"),

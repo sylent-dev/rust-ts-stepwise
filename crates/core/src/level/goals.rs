@@ -111,9 +111,9 @@ impl Goals {
     }
 
     /// Every goal not met on `world`, `last_printed` the last line that the program printed, as
-    /// the console shows it, none when it printed nothing, in the order of the goals: where to stand, the paints, the
-    /// cells painted in excess (row by row), the items, what the robot carries, the last line
-    /// printed. Empty when every goal is met.
+    /// the console shows it, none when it printed nothing, in the order of the goals: where to
+    /// stand, the paints, the cells painted in excess (row by row), the items, what the robot
+    /// carries, the last line printed. Empty when every goal is met.
     #[must_use]
     pub fn check(&self, world: &World, last_printed: Option<&str>) -> Vec<GoalNotMet> {
         let map = world.map();

@@ -582,8 +582,9 @@ mod goals_refused {
 
     #[test]
     fn a_last_line_that_no_program_prints_is_refused() {
-        let longest = "a".repeat(MAX_TEXT_LENGTH);
-        let too_long = format!("{longest}a");
+        // Counted in characters, as a line printed is: each `é` takes two bytes.
+        let longest = "é".repeat(MAX_TEXT_LENGTH);
+        let too_long = format!("{longest}é");
         for line in ["Steps:\\n6", "6\\n", too_long.as_str()] {
             assert_eq!(
                 goals_error(&small_with_goals(&format!("last_printed = \"{line}\""))),
@@ -1006,7 +1007,8 @@ mod sentences {
             ),
             (
                 GoalsError::ImpossibleLastLine.into(),
-                "no program prints a last line with a line break, or of more than 1000 characters",
+                "the goals want a last line printed with a line break, or of more than 1000 \
+                 characters, which no program prints",
             ),
         ]);
     }

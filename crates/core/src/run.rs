@@ -233,6 +233,10 @@ robot = { at = [0, 0], facing = "east" }
             Outcome::Passed
         );
         assert_eq!(
+            outcome(&format!("{walk}print(\"Steps:\\n1\\n2\")\n")),
+            Outcome::Passed
+        );
+        assert_eq!(
             outcome(&format!("{walk}print(\"2\\n\")\n")),
             Outcome::GoalsNotMet(vec![missing()])
         );
