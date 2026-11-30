@@ -2,13 +2,19 @@
 // asks, never what the goals draw together (a square, a path), so a sentence names the cells by
 // their number and the item slots by the name of the legend, never "of the square". One
 // note per goal not met, in the order of the goals: where to stand, the paints (one note per color),
-// the cells painted in excess, the item slots, what the robot carries. Decided on 2026-11-25: the
-// robot "is not in the right place", shorter and plainer than "where it should stand" or "on its
-// square" (read as the square painted), the flag showing the cell; the negations written in full,
-// as in every text of the interface.
+// the cells painted in excess, the item slots, what the robot carries, the last line printed.
+// Decided on 2026-11-25: the robot "is not in the right place", shorter and plainer than "where it
+// should stand" or "on its square" (read as the square painted), the flag showing the cell; the
+// negations written in full, as in every text of the interface.
 
 const goalNote = text => consoleGoal(`The goal is not met: ${text}`);
 const standNote = () => goalNote("the robot is not in the right place.");
+// The line that the last print should write, between straight quotes, as a sign alone in the
+// console, so that the final period stays out of it ("15." read as the line); the line printed is
+// right above the note. Decided on 2026-11-30 (step 24b), over the line as specs.md wrote it, the line
+// on its own under the note, which looked printed by the program, and the line printed repeated
+// beside the one expected.
+const lastLineNote = expected => goalNote(`the console does not end with the line "${expected}".`);
 
 const goalNoteBoards = () => [
   ["Where to stand", standNote()],
@@ -20,10 +26,14 @@ const goalNoteBoards = () => [
   ["One item slot", goalNote("1 item slot is empty.")],
   ["The robot should carry an item", goalNote("the robot carries no item.")],
   ["The robot should carry none", goalNote("the robot carries an item.")],
+  ["The last line printed: a wrong number", consolePrints("8") + lastLineNote("15")],
+  ["The last line printed: two values on the line", consolePrints("2 4") + lastLineNote("4 2")],
+  ["The last line printed: nothing printed", lastLineNote("6")],
   ["Several goals at once, in the order of the goals", [standNote(), goalNote("4 cells are not red."), goalNote("1 cell is painted outside the goal."), goalNote("1 item slot is empty.")].join("")],
 ];
 
 SECTIONS.push(["Console: the goals not met", () => `
-  <p class="motion-intro">One note per goal not met, in neutral words: the core knows what each goal asks, not the shape that the goals draw together, so “7 cells of the square are not red” becomes “7 cells are not red”. The item slots take the name of the legend; the robot is “not in the right place”, the flag showing the cell.</p>
+  <p class="motion-intro">One note per goal not met, in neutral words: the core knows what each goal asks, not the shape that the goals draw together, so “7 cells of the square are not red” becomes “7 cells are not red”. The item slots take the name of the legend; the robot is “not in the right place”, the flag showing the cell. The line that the last <code>print</code> should write is between straight quotes, as a sign alone in the console, so that the final period stays out of it.</p>
+
   <div class="console-boards">${goalNoteBoards().map(([title, content], index) => `
     <div><span class="console-board-title">${index + 1} · ${title}</span><div class="app-window console-board">${appPanels({ tab: "Console", content })}</div></div>`).join("")}</div>`]);
