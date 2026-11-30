@@ -1,9 +1,10 @@
-import { Text } from '@codemirror/state';
+import { type EditorState, Text, Transaction } from '@codemirror/state';
 import { EditorView } from '@codemirror/view';
 import { describe, expect, it } from 'vitest';
 import { loadTestCore } from '#lib/core/test-support.ts';
 import { applyEdit, type Edit } from './edits.ts';
 import {
+	LIGHT_HOLD,
 	litPadlocks,
 	lockedLines,
 	lockedStart,
@@ -171,6 +172,19 @@ describe('a code with locked lines', () => {
 		expect(pasted.doc.toString()).toBe(`forward()\nforward()\n${LOCKED}`);
 	});
 
+	it('keeps a line break before them when a text takes the place of the one before them', () => {
+		// The end of the line of the task selected with its line break, then typed over.
+		const end = type(editor(`# Write the |function square() above these lines\n|${LOCKED}`), 'x');
+		expect(shown(end)).toBe(`# Write the x|\n${LOCKED}`);
+		// The line break alone.
+		const lineBreak = type(editor(STARTING.replace('lines\n', 'lines|\n|')), 'x');
+		expect(lineBreak.doc.toString()).toBe(STARTING.replace('lines\n', 'linesx\n'));
+		// Taken away without a text, it is refused: the line above would join them.
+		const erased = press(editor(STARTING.replace('lines\n', 'lines|\n|')), 'Backspace');
+		expect(erased.doc.toString()).toBe(STARTING);
+		expect(litPadlocks(erased)).toEqual([2]);
+	});
+
 	it('redoes what was written above them after a change refused', () => {
 		const typed = type(editor(at('lines')), ' here');
 		const undone = edited(typed, 'undo');
@@ -182,16 +196,24 @@ describe('a code with locked lines', () => {
 		expect(edited(refused, 'redo').doc.toString()).toBe(typed.doc.toString());
 	});
 
-	it('goes on with the light of padlocks still lit rather than starting it again', () => {
-		const once = type(editor(at('repeat 6:')), 'x');
-		const twice = type(once, 'x');
-		expect(padlockLight(twice)).toBe(padlockLight(once));
-		// Another padlock starts a new light.
-		const other = type(
-			twice.update({ selection: { anchor: STARTING.indexOf('    forward') } }).state,
-			'x'
+	it('goes on with the light of padlocks that hold their amber, and lights them again once they fade', () => {
+		/** The state after `x` typed at the cursor, at this time. */
+		const typedAt = (state: EditorState, time: number) =>
+			state.update(state.replaceSelection('x'), { annotations: Transaction.time.of(time) }).state;
+		const once = typedAt(editor(at('repeat 6:')), 1000);
+		expect(padlockLight(once)).toEqual({ lines: [3], light: 1, since: 1000 });
+		// A key held down repeats within the hold: the light goes on.
+		const held = typedAt(once, 1000 + LIGHT_HOLD - 1);
+		expect(padlockLight(held)).toBe(padlockLight(once));
+		// Once it fades, a new try lights it again.
+		const again = typedAt(held, 1000 + LIGHT_HOLD);
+		expect(padlockLight(again)).toEqual({ lines: [3], light: 2, since: 1000 + LIGHT_HOLD });
+		// Another padlock starts a new light at once.
+		const other = typedAt(
+			again.update({ selection: { anchor: STARTING.indexOf('    forward') } }).state,
+			1000 + LIGHT_HOLD + 1
 		);
-		expect(padlockLight(other)).toEqual({ lines: [4], light: padlockLight(once).light + 1 });
+		expect(padlockLight(other)).toEqual({ lines: [4], light: 3, since: 1000 + LIGHT_HOLD + 1 });
 	});
 });
 

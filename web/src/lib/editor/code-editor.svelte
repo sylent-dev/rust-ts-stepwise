@@ -468,11 +468,14 @@
 			margin-left: -5px;
 		}
 
-		/* A padlock lit, by a click on its line or a change refused: it pops in the amber of the
-		   bar, holds, then fades as the flash of the bar does (locked-lines.ts puts it out at the
-		   end of its fade). Its pop and its hold of 300 ms were tuned with the owner on the
-		   mock-up: shorter than the flash, so that the code never seems frozen to a learner who
-		   goes fast. */
+		/* A padlock lit, by a click on its line or on it, or a change refused: it pops in the
+		   amber of the bar, holds, then fades as the flash of the bar does (locked-lines.ts puts
+		   it out at the end of its fade, and lets a new try light it again once it fades: its
+		   `LIGHT_HOLD` is this hold). Its pop and its hold of 300 ms were tuned with the owner on
+		   the mock-up: shorter than the flash, so that the code never seems frozen to a learner
+		   who goes fast. The pop goes to its size and back by its keyframes, so it takes the curve
+		   that starts and stops gently, `--ease-move`, rather than `--ease-pop`, whose own
+		   overshoot would add a second bounce. */
 		.cm-editor .padlock.lit {
 			animation:
 				padlock-hold 300ms linear,

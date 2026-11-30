@@ -140,6 +140,13 @@ export function editorSays(page: Page): Locator {
 	return page.locator('.cm-announced');
 }
 
+/** The number of a line in the margin, from 1. */
+export function lineNumberOf(page: Page, number: number): Locator {
+	return page.locator('.cm-lineNumbers .cm-gutterElement', {
+		hasText: new RegExp(`^${String(number)}$`)
+	});
+}
+
 /** The dots of the breakpoints in the margin. */
 export function breakpointDots(page: Page): Locator {
 	return page.locator('.breakpoint-dot');

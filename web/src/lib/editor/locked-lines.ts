@@ -4,8 +4,9 @@
 // asks for it (a key, a paste, a command): the rule is held on the text, rather than on the keys,
 // so that a way to write that a later step adds can't forget it. Undo and Redo skip the filters
 // (`filter: false` in `@codemirror/commands`): they keep to the rule all the same, since the
-// history holds only the changes that it let through. Lines replaced whole just above them, their
-// last line break with them, keep a line break before them, as the learner meant. A padlock stands
+// history holds only the changes that it let through. A text typed in place of the line break
+// before them (the line above replaced whole, or its end) keeps a line break before them, as the
+// learner meant. A padlock stands
 // beside each locked line, in a column of its own after the numbers. A change refused lights the
 // padlocks of the lines it touches, and every padlock when it touches none, below them; a click
 // on a locked line or on its padlock lights that padlock. A screen reader hears why the code
@@ -18,7 +19,7 @@ import {
 	StateEffect,
 	StateField,
 	type Text,
-	type Transaction
+	Transaction
 } from '@codemirror/state';
 import { type BlockInfo, EditorView, GutterMarker, gutter } from '@codemirror/view';
 import { mount, unmount } from 'svelte';
@@ -47,14 +48,27 @@ export function padlockLines(doc: Text, locked: string): number[] {
 	return Array.from({ length: last - first + 1 }, (_, index) => first + index);
 }
 
-/** The padlocks lit, and the number of the light, which each new one changes. */
+/**
+ * The padlocks lit, the number of the light, which each new one changes, and the time when it
+ * started, in milliseconds.
+ */
 export interface Lit {
 	readonly lines: readonly number[];
 	readonly light: number;
+	readonly since: number;
 }
 
-/** Lights the padlocks of these lines. */
-const light = StateEffect.define<readonly number[]>();
+/** No padlock lit. */
+const UNLIT: Lit = { lines: [], light: 0, since: 0 };
+
+/**
+ * How long a light holds its amber before it fades, in milliseconds: the hold of `padlock-hold`
+ * in the style of the editor (code-editor.svelte), tuned with the owner on the mock-up.
+ */
+export const LIGHT_HOLD = 300;
+
+/** Lights the padlocks of these lines, at this time, in milliseconds. */
+const light = StateEffect.define<{ lines: readonly number[]; at: number }>();
 
 /** Puts out the light of this number, once it has faded; a newer light stays. */
 const lightOut = StateEffect.define<number>();
@@ -65,29 +79,30 @@ const sameLines = (first: readonly number[], second: readonly number[]) =>
 
 /**
  * The padlocks lit. A change of the code puts them out: their lines may have moved. A light on
- * the padlocks still lit goes on rather than starting again, so that a key held down, which
- * repeats every few frames, makes them pop once a light rather than shake.
+ * the padlocks that hold their amber still goes on rather than starting again, so that a key held
+ * down, which repeats every few frames, makes them pop once a hold rather than shake; once they
+ * fade, a new try lights them again, so that it is answered.
  */
 const lit = StateField.define<Lit>({
-	create: () => ({ lines: [], light: 0 }),
+	create: () => UNLIT,
 	update(value, transaction) {
-		let next = transaction.docChanged ? { lines: [], light: value.light } : value;
+		let next = transaction.docChanged ? { ...UNLIT, light: value.light } : value;
 		for (const effect of transaction.effects) {
 			if (effect.is(light)) {
-				if (!sameLines(effect.value, next.lines)) {
-					next = { lines: effect.value, light: next.light + 1 };
-				}
+				const { lines, at } = effect.value;
+				const holding = sameLines(lines, next.lines) && at - next.since < LIGHT_HOLD;
+				if (!holding) next = { lines, light: next.light + 1, since: at };
 			} else if (effect.is(lightOut) && effect.value === next.light) {
-				next = { lines: [], light: next.light };
+				next = { ...UNLIT, light: next.light };
 			}
 		}
 		return next;
 	}
 });
 
-/** The light of the padlocks in `state`: the lines whose padlock is lit, and its number. */
+/** The light of the padlocks in `state`: the lines whose padlock is lit, its number, its start. */
 export function padlockLight(state: EditorState): Lit {
-	return state.field(lit, false) ?? { lines: [], light: 0 };
+	return state.field(lit, false) ?? UNLIT;
 }
 
 /** The numbers of the lines whose padlock is lit, in `state`. */
@@ -98,8 +113,9 @@ export function litPadlocks(state: EditorState): readonly number[] {
 /**
  * Whether the stretch from `from` to `to` of `doc` touches `line`: it holds a part of it, or
  * reaches one of its ends. A stretch that ends at the start of the line touches it only when it
- * starts within the line above, joining the two: whole lines taken away above it leave it as it
- * is, as a line cut with its line break.
+ * starts after the start of a line, joining that line to this one: a stretch that starts at the
+ * start of a line takes whole lines away above it and leaves it as it is, as a line cut with its
+ * line break.
  */
 function touches(doc: Text, from: number, to: number, line: { from: number; to: number }): boolean {
 	if (from < to && to === line.from) return from > doc.lineAt(from).from;
@@ -123,11 +139,11 @@ export function touchedPadlocks(transaction: Transaction, locked: string): numbe
 }
 
 /**
- * Whether a change replaces lines just above the locked lines, the line break before them
- * included, with a text: the learner selected those lines whole (a triple click, Shift+↓) and
- * typed over them. The locked lines stay as they are, but glued to the text typed.
+ * Whether a change replaces the line break just before the locked lines with a text: the learner
+ * selected the line above whole (a triple click, Shift+↓), or its end, and typed over it. The
+ * locked lines stay as they are, but glued to the text typed.
  */
-function replacesLinesAbove(transaction: Transaction, start: number): boolean {
+function replacesLineBreakAbove(transaction: Transaction, start: number): boolean {
 	let replaces = false;
 	transaction.changes.iterChanges((fromA, toA, _fromB, _toB, inserted) => {
 		if (fromA < start && toA === start && inserted.length > 0) replaces = true;
@@ -193,18 +209,24 @@ export function lockedLines(locked: string, refused: string): Extension {
 		// A code that doesn't end with them, saved before the level locked them, stays free.
 		if (start === undefined) return transaction;
 		if (lockedStart(newDoc, locked) !== undefined) return transaction;
-		// Lines replaced whole above them: a line break keeps them apart, in the same step of
-		// the history, the cursor staying after the text typed.
+		// The line break before them replaced with a text: a line break keeps them apart, in the
+		// same step of the history, the cursor staying after the text typed.
 		const glued = newDoc.length - locked.length;
 		if (
 			glued >= 0 &&
-			replacesLinesAbove(transaction, start) &&
+			replacesLineBreakAbove(transaction, start) &&
 			newDoc.sliceString(glued) === locked
 		) {
 			return [transaction, { changes: { from: glued, insert: '\n' }, sequential: true }];
 		}
 		return {
-			effects: [light.of(touchedPadlocks(transaction, locked)), EditorView.announce.of(refused)]
+			effects: [
+				light.of({
+					lines: touchedPadlocks(transaction, locked),
+					at: transaction.annotation(Transaction.time) ?? Date.now()
+				}),
+				EditorView.announce.of(refused)
+			]
 		};
 	});
 	// A click of the main button alone, which leaves the cursor on a locked line: Ctrl+click and
@@ -218,7 +240,7 @@ export function lockedLines(locked: string, refused: string): Extension {
 			if (!main.empty) return;
 			const line = view.state.doc.lineAt(main.head).number;
 			if (padlockLines(view.state.doc, locked).includes(line)) {
-				view.dispatch({ effects: light.of([line]) });
+				view.dispatch({ effects: light.of({ lines: [line], at: Date.now() }) });
 			}
 		}
 	});
@@ -228,7 +250,7 @@ export function lockedLines(locked: string, refused: string): Extension {
 		if (!(event instanceof MouseEvent) || event.button !== 0) return false;
 		const line = view.state.doc.lineAt(block.from).number;
 		if (padlockLines(view.state.doc, locked).includes(line)) {
-			view.dispatch({ effects: light.of([line]) });
+			view.dispatch({ effects: light.of({ lines: [line], at: Date.now() }) });
 		}
 		return true;
 	};

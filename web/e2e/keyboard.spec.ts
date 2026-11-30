@@ -1,11 +1,13 @@
 // The keyboard on the level screen (see Code editor and Level screen in specs.md): the way out of
-// the code that the panel of the shortcuts gives, and a key held down on a row of a menu.
+// the code that the panel of the shortcuts gives, a key held down on a row of a menu, and a press
+// on the numbers of the lines.
 import {
 	codeOf,
 	codeText,
 	control,
 	expect,
 	holdKey,
+	lineNumberOf,
 	lineOf,
 	menuName,
 	openSandbox,
@@ -60,4 +62,13 @@ test('A speed taken with Enter held down types nothing in the code', async ({ pa
 	);
 	await expect(codeOf(page)).toBeFocused();
 	expect(await codeText(page)).toBe(before);
+});
+
+test('A press on the number of a line leaves the keyboard in the code', async ({ page }) => {
+	await writeCode(page, 'forward()\nforward()\n');
+	await lineOf(page, 1).click();
+	await page.keyboard.press('End');
+	await lineNumberOf(page, 2).click();
+	await page.keyboard.type('x');
+	expect(await codeText(page)).toBe('forward()x\nforward()\n');
 });
