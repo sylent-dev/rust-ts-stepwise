@@ -180,8 +180,10 @@ describe('the levels of the website', () => {
  * (see `locales/en/levels.ftl`).
  */
 function wrongMarks(text: string): string | undefined {
-	if (text.includes('``') || text.includes('****')) return 'an empty mark';
+	// Before the code is taken out, which takes an empty pair of backticks with it.
+	if (text.includes('``')) return 'an empty mark';
 	const prose = text.replaceAll(/`[^`]*`/g, '');
+	if (prose.includes('****')) return 'an empty mark';
 	if (prose.includes('`')) return 'a backtick left open';
 	if (prose.split('**').length % 2 === 0) return 'double asterisks left open';
 	if (prose.replaceAll('**', '').includes('*')) return 'an asterisk alone, outside the code';
@@ -194,6 +196,7 @@ describe('wrongMarks', () => {
 		expect(wrongMarks('Press **Run**: `forward()` moves it, `*` multiplies, `a > b` too.')).toBe(
 			undefined
 		);
+		expect(wrongMarks('Press **Run**: `a ****` is code, not a mark.')).toBe(undefined);
 	});
 
 	it.each([
@@ -209,28 +212,29 @@ describe('wrongMarks', () => {
 });
 
 describe('the texts of the levels of the website', () => {
-	const chaptersOfTheWebsite = chapters(levelFile(CHAPTERS));
-	const ids = [
-		...LEVEL_FILE_NAMES.flatMap((name) =>
-			[...LEVEL_PARTS, ...OPTIONAL_LEVEL_PARTS].map((part) => levelMessage(name, part))
-		),
-		...chaptersOfTheWebsite.flatMap(({ name }) =>
+	/** The messages that every level and every chapter has. */
+	const required = [
+		...LEVEL_FILE_NAMES.flatMap((name) => LEVEL_PARTS.map((part) => levelMessage(name, part))),
+		...chapters(levelFile(CHAPTERS)).flatMap(({ name }) =>
 			CHAPTER_PARTS.map((part) => chapterMessage(name, part))
 		)
 	];
-	// A part that a level leaves out has no message: the test of the messages holds the others.
+	const ids = [
+		...required,
+		...LEVEL_FILE_NAMES.flatMap((name) =>
+			OPTIONAL_LEVEL_PARTS.map((part) => levelMessage(name, part))
+		)
+	];
+	// A part that a level leaves out has no message.
 	const texts = ids.flatMap((id) => {
 		const text = findMessage(id);
 		return text === undefined ? [] : [{ id, text }];
 	});
 
-	// Without any text, the test below would hold none, and pass.
+	// Without these texts, the test below would hold none of them, and pass.
 	it('reads every part that a level or a chapter always has', () => {
-		expect(texts.length).toBeGreaterThanOrEqual(
-			LEVEL_FILE_NAMES.length * LEVEL_PARTS.length +
-				chaptersOfTheWebsite.length * CHAPTER_PARTS.length
-		);
 		expect(LEVEL_FILE_NAMES.length).toBeGreaterThan(0);
+		expect(required.filter((id) => !texts.some((text) => text.id === id))).toEqual([]);
 	});
 
 	it.each(texts)('$id closes each of its marks and holds no HTML', ({ text }) => {

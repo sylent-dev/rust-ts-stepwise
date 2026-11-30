@@ -3,9 +3,10 @@
 //! level, unless its starting code is a program to fix. The list of the chapters names every
 //! level once, and only levels that have a file. Each level is solved by its solution on every
 //! map, and its starting code passes none; its maps are variants, which the moves of one map
-//! don't all pass.
+//! don't all pass, while the moves of a map, replayed, pass that map.
 
 use std::collections::BTreeSet;
+use std::fmt::Debug;
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -97,10 +98,15 @@ fn level_names() -> Vec<String> {
 
 /// The level of the website named `name`, which must be valid.
 #[track_caller]
-fn level(name: &str) -> Level {
+fn read_level(name: &str) -> Level {
     let file = levels_folder().join(format!("{name}.toml"));
     let source = fs::read_to_string(&file).expect("a level file");
     Level::from_toml(&source).unwrap_or_else(|error| panic!("{name}: {error}"))
+}
+
+/// An error told by its line and its kind alone: `line 3: UnknownFunction { … }`.
+fn at_line(line: u32, kind: &impl Debug) -> String {
+    format!("line {line}: {kind:?}")
 }
 
 /// The errors of the starting code, each with its line, empty when it has none.
@@ -108,14 +114,14 @@ fn starting_code_errors(code: &str) -> Vec<String> {
     match check(code) {
         Ok(_) => Vec::new(),
         Err(Refused::Syntax(SyntaxError::Lex(error))) => {
-            vec![format!("line {}: {:?}", error.span.start.line, error.kind)]
+            vec![at_line(error.span.start.line, &error.kind)]
         }
         Err(Refused::Syntax(SyntaxError::Parse(error))) => {
-            vec![format!("line {}: {:?}", error.span.start.line, error.kind)]
+            vec![at_line(error.span.start.line, &error.kind)]
         }
         Err(Refused::Check(errors)) => errors
-            .into_iter()
-            .map(|error| format!("line {}: {:?}", error.span.start.line, error.kind))
+            .iter()
+            .map(|error| at_line(error.span.start.line, &error.kind))
             .collect(),
     }
 }
@@ -150,7 +156,7 @@ fn starting_code_checked(name: &str, level: &Level) -> String {
 }
 
 /// The solution of the level `name`, read and checked, or why it can't be.
-fn solution(name: &str) -> Result<Checked, String> {
+fn read_solution(name: &str) -> Result<Checked, String> {
     let file = solutions_folder().join(format!("{name}.txt"));
     let source = fs::read_to_string(&file)
         .map_err(|_| format!("{name}: no solution, {}", file.display()))?;
@@ -202,6 +208,14 @@ fn the_programs_to_fix_are_levels() {
         assert!(levels.iter().any(|name| name == level), "no level {level}");
         assert!(!errors.is_empty(), "{level}: a program to fix has errors");
         assert!(!checks_fixed.is_empty(), "{level}: its errors are fixed");
+        let code = read_level(level).starting_code().to_owned();
+        for (before, _) in *checks_fixed {
+            assert_eq!(
+                code.matches(before).count(),
+                1,
+                "{level}: `{before}` is fixed in one place"
+            );
+        }
     }
 }
 
@@ -252,7 +266,14 @@ fn a_starting_code_with_an_error_is_found() {
         starting_code_errors("# Try anything here.\nforward()\n"),
         [""; 0]
     );
-    assert_eq!(starting_code_errors("forward(\n").len(), 1);
+    assert_eq!(
+        starting_code_errors("forward()\nforward(\n"),
+        ["line 2: UnclosedParen"]
+    );
+    assert_eq!(
+        starting_code_errors("forward()\nprint(\"a)\n"),
+        ["line 2: UnclosedText"]
+    );
     assert_eq!(
         starting_code_errors("forward()\nx = 3\n"),
         ["line 2: UndeclaredVariableChanged { name: \"x\" }"]
@@ -263,14 +284,14 @@ fn a_starting_code_with_an_error_is_found() {
 fn every_level_is_solved_on_every_map() {
     let mut failures = Vec::new();
     for name in level_names() {
-        let program = match solution(&name) {
+        let program = match read_solution(&name) {
             Ok(program) => program,
             Err(failure) => {
                 failures.push(failure);
                 continue;
             }
         };
-        for (map, end) in ends(&level(&name), &program).iter().enumerate() {
+        for (map, end) in ends(&read_level(&name), &program).iter().enumerate() {
             if *end != End::Passed {
                 failures.push(format!("{name}: the solution on map {}: {end:?}", map + 1));
             }
@@ -283,7 +304,7 @@ fn every_level_is_solved_on_every_map() {
 fn no_starting_code_passes_a_map() {
     let mut failures = Vec::new();
     for name in level_names() {
-        let level = level(&name);
+        let level = read_level(&name);
         // A program to fix runs once the errors that the checks find are fixed.
         let program = match check(&starting_code_checked(&name, &level)) {
             Ok(program) => program,
@@ -302,12 +323,39 @@ fn no_starting_code_passes_a_map() {
 }
 
 #[test]
+fn the_moves_of_a_map_pass_that_map() {
+    // The test below holds only if the moves replayed are those of the solution.
+    let mut failures = Vec::new();
+    for name in level_names() {
+        let level = read_level(&name);
+        // A level without solution, or with one refused, is told by the test of the solutions.
+        let Ok(solution) = read_solution(&name) else {
+            continue;
+        };
+        for (index, map) in level.maps().iter().enumerate() {
+            let moves = checked(&moves_on(map, &solution));
+            let end = ends(&level, &moves).into_iter().nth(index);
+            if end != Some(End::Passed) {
+                failures.push(format!(
+                    "{name}: the moves of map {} on it: {end:?}",
+                    index + 1
+                ));
+            }
+        }
+    }
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
+}
+
+#[test]
 fn the_moves_of_one_map_never_pass_every_map() {
     let mut failures = Vec::new();
     for name in level_names() {
-        let level = level(&name);
+        let level = read_level(&name);
+        if level.maps().len() < 2 {
+            continue;
+        }
         // A level without solution, or with one refused, is told by the test of the solutions.
-        let (true, Ok(solution)) = (level.maps().len() > 1, solution(&name)) else {
+        let Ok(solution) = read_solution(&name) else {
             continue;
         };
         for (index, map) in level.maps().iter().enumerate() {

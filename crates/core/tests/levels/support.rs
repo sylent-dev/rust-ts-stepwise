@@ -72,8 +72,10 @@ pub fn moves_on(map: &LevelMap, program: &Checked) -> String {
         if run.outcome().is_some() {
             break;
         }
-        let Some(Event::Robot(action)) = run.step() else {
-            continue;
+        let action = match run.step() {
+            Some(Event::Robot(action)) => action,
+            // A step that the map doesn't show writes no line; what it prints is left out.
+            Some(Event::Printed(_)) | None => continue,
         };
         lines.push(match action {
             Action::Moved => "forward()".to_owned(),
@@ -91,6 +93,5 @@ pub fn moves_on(map: &LevelMap, program: &Checked) -> String {
             Action::Dropped => "drop()".to_owned(),
         });
     }
-    lines.push(String::new());
     lines.join("\n")
 }
