@@ -580,6 +580,21 @@ mod goals_refused {
     }
 
     #[test]
+    fn a_last_line_printed_is_never_met_at_the_start() {
+        // Nothing is printed before the program runs, not even an empty line.
+        for goals in [
+            "last_printed = \"6\"",
+            "last_printed = \"\"",
+            "robot_at = [0, 0]\nlast_printed = \"6\"",
+        ] {
+            assert!(
+                Level::from_toml(&source(&[&small_with_goals(goals)])).is_ok(),
+                "{goals}"
+            );
+        }
+    }
+
+    #[test]
     fn nothing_else_painted_alone_is_a_goal_when_a_cell_is_painted() {
         let erase = format!(
             "{SMALL}paints = [{{ color = \"red\", path = [[1, 1]] }}]\n\n[maps.goals]\n\
@@ -686,13 +701,21 @@ mod checking {
     use super::*;
 
     /// The goals of the one map of `goals` on [`SMALL`] with `extra`, checked on the world
-    /// that `act` leaves.
+    /// that `act` leaves, nothing printed.
     fn not_met(extra: &str, goals: &str, act: impl FnOnce(&mut World)) -> Vec<GoalNotMet> {
         let level = level(&format!("{SMALL}{extra}\n[maps.goals]\n{goals}\n"));
         let map = &level.maps()[0];
         let mut world = map.world().clone();
         act(&mut world);
-        map.goals().check(&world)
+        map.goals().check(&world, None)
+    }
+
+    /// The goals of the one map of `goals` on [`SMALL`], checked on its world as it starts,
+    /// `printed` the last line printed.
+    fn not_met_printed(goals: &str, printed: Option<&str>) -> Vec<GoalNotMet> {
+        let level = level(&format!("{SMALL}\n[maps.goals]\n{goals}\n"));
+        let map = &level.maps()[0];
+        map.goals().check(map.world(), printed)
     }
 
     #[test]
@@ -811,10 +834,27 @@ mod checking {
     }
 
     #[test]
+    fn the_last_line_printed_is_its_exact_text() {
+        let goals = "last_printed = \"4 2\"";
+        assert_eq!(not_met_printed(goals, Some("4 2")), []);
+        let missing = [GoalNotMet::LastLineMissing("4 2".to_owned())];
+        for printed in [None, Some("4"), Some("4 2 "), Some("2 4"), Some("")] {
+            assert_eq!(not_met_printed(goals, printed), missing, "{printed:?}");
+        }
+        // An empty line is a line: a program that prints nothing doesn't meet it.
+        assert_eq!(not_met_printed("last_printed = \"\"", Some("")), []);
+        assert_eq!(
+            not_met_printed("last_printed = \"\"", None),
+            [GoalNotMet::LastLineMissing(String::new())]
+        );
+    }
+
+    #[test]
     fn every_goal_not_met_is_given_in_the_order_of_the_goals() {
         let extra = "items = [[1, 0], [2, 0]]\npaints = [{ color = \"blue\", path = [[0, 1]] }]\n";
         let goals = "robot_at = [3, 1]\npaints = [{ color = \"red\", path = [[2, 1]] }]\n\
-                     nothing_else_painted = true\nitems_at = [[3, 0]]\ncarrying = true";
+                     nothing_else_painted = true\nitems_at = [[3, 0]]\ncarrying = true\n\
+                     last_printed = \"done\"";
         assert_eq!(
             not_met(extra, goals, |_| {}),
             [
@@ -826,6 +866,7 @@ mod checking {
                 GoalNotMet::PaintedElsewhere(Point::new(0, 1)),
                 GoalNotMet::ItemMissing(Point::new(3, 0)),
                 GoalNotMet::NotCarrying,
+                GoalNotMet::LastLineMissing("done".to_owned()),
             ]
         );
     }

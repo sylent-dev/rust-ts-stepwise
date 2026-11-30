@@ -2,6 +2,7 @@
 
 use stepwise_core::interpreter::{Action, Event, RuntimeErrorKind};
 use stepwise_core::level::{GoalNotMet, Level, LevelMap};
+use stepwise_core::lexer::text_literal;
 use stepwise_core::program::{Checked, check};
 use stepwise_core::run::{Outcome, Run};
 use stepwise_core::world::Tool;
@@ -62,9 +63,10 @@ pub fn run(level: &str, source: &str) -> Vec<End> {
     ends(&level, &checked(source))
 }
 
-/// What `program` makes the robot do on `map`, written as a program of its own: one line per
-/// action, without condition nor loop, a program that knows this map alone. What it prints is
-/// left out: a goal of the last line printed would need it (step 24).
+/// What `program` makes the robot do on `map`, and what it prints there, written as a program
+/// of its own: one line per action or line printed, without condition nor loop, a program that
+/// knows this map alone. A line printed is written as a text (`print("6")`), the line that a
+/// learner would type after reading it in the console.
 pub fn moves_on(map: &LevelMap, program: &Checked) -> String {
     let mut run = Run::on_map(program, map);
     let mut lines = Vec::new();
@@ -74,8 +76,15 @@ pub fn moves_on(map: &LevelMap, program: &Checked) -> String {
         }
         let action = match run.step() {
             Some(Event::Robot(action)) => action,
-            // A step that the map doesn't show writes no line; what it prints is left out.
-            Some(Event::Printed(_)) | None => continue,
+            Some(Event::Printed(line)) => {
+                lines.push(format!(
+                    "print({})",
+                    text_literal(&line).collect::<String>()
+                ));
+                continue;
+            }
+            // A step that the map doesn't show writes no line.
+            None => continue,
         };
         lines.push(match action {
             Action::Moved => "forward()".to_owned(),

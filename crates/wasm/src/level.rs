@@ -204,8 +204,8 @@ pub struct LevelMap {
 }
 
 /// The goals of a map that have a cell, where the map marks them before the program runs.
-/// The two others have none, and only the text of the goal says them: that no other cell is
-/// painted, and what the robot carries.
+/// The three others have none, and only the text of the goal says them: that no other cell is
+/// painted, what the robot carries, and the last line printed.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Tsify)]
 #[serde(rename_all = "camelCase")]
 pub struct Goals {

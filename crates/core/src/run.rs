@@ -3,8 +3,9 @@
 //! `specs.md`).
 //!
 //! The machine runs the program and knows nothing of the goals; the goals look at a world
-//! and know nothing of the program. A [`Run`] holds both for one map, so that the goals
-//! checked at the end are those of the world the program ran on.
+//! and at a line printed, and know nothing of the program. A [`Run`] holds both for one map,
+//! with the last line the program printed, so that the goals checked at the end are those of
+//! the world the program ran on.
 
 use crate::interpreter::{Event, Machine, RuntimeError, State};
 use crate::level::{GoalNotMet, Goals, LevelMap, Sandbox};
@@ -16,6 +17,8 @@ pub struct Run {
     machine: Machine,
     /// The goals of the map, `None` in the sandbox, which has none.
     goals: Option<Goals>,
+    /// The last line that the program printed, `None` until it prints one.
+    last_printed: Option<String>,
 }
 
 /// How a run ended.
@@ -42,6 +45,7 @@ impl Run {
         Self {
             machine: Machine::new(program, map.world().clone()),
             goals: Some(map.goals().clone()),
+            last_printed: None,
         }
     }
 
@@ -52,6 +56,7 @@ impl Run {
         Self {
             machine: Machine::new(program, sandbox.world().clone()),
             goals: None,
+            last_printed: None,
         }
     }
 
@@ -65,11 +70,18 @@ impl Run {
     /// Runs one step, and gives what the learner sees of it (see [`Machine::step`]). Once
     /// the run has ended, nothing happens anymore.
     pub fn step(&mut self) -> Option<Event> {
-        self.machine.step()
+        let event = self.machine.step();
+        if let Some(Event::Printed(line)) = &event {
+            // The text of the line before is written over, in the memory it already takes.
+            self.last_printed
+                .get_or_insert_with(String::new)
+                .clone_from(line);
+        }
+        event
     }
 
     /// How the run ended, `None` while the program runs. The goals are checked on the world
-    /// the program leaves, and only when it ran to its end.
+    /// the program leaves and the last line it printed, and only when it ran to its end.
     #[must_use]
     pub fn outcome(&self) -> Option<Outcome> {
         match self.machine.state() {
@@ -78,7 +90,7 @@ impl Run {
             State::Ended => Some(match &self.goals {
                 None => Outcome::Ended,
                 Some(goals) => {
-                    let not_met = goals.check(self.machine.world());
+                    let not_met = goals.check(self.machine.world(), self.last_printed.as_deref());
                     if not_met.is_empty() {
                         Outcome::Passed
                     } else {
@@ -110,6 +122,20 @@ robot = { at = [0, 0], facing = "east" }
 
 [maps.goals]
 robot_at = [2, 0]
+"#;
+
+    /// The corridor of [`LEVEL`], where the program must also end by printing `2`.
+    const LEVEL_PRINTING: &str = r#"
+version = 1
+starting_code = ''
+
+[[maps]]
+terrain = '...'
+robot = { at = [0, 0], facing = "east" }
+
+[maps.goals]
+robot_at = [2, 0]
+last_printed = "2"
 "#;
 
     const SANDBOX: &str = r#"
@@ -170,6 +196,36 @@ robot = { at = [0, 0], facing = "east" }
         assert_eq!(
             outcome_on_the_map("forward()\n"),
             Outcome::GoalsNotMet(not_met)
+        );
+    }
+
+    #[test]
+    fn the_last_line_printed_is_checked_with_the_world() {
+        let level = Level::from_toml(LEVEL_PRINTING).expect("a valid level file");
+        let outcome = |source: &str| finish(Run::on_map(&checked(source), &level.maps()[0])).0;
+        let walk = "forward()\nforward()\n";
+        // The lines printed on the way are free: only the last one is read.
+        assert_eq!(
+            outcome(&format!("print(1)\n{walk}print(2)\n")),
+            Outcome::Passed
+        );
+        let missing = || GoalNotMet::LastLineMissing("2".to_owned());
+        for source in [
+            format!("{walk}print(2)\nprint(1)\n"),
+            format!("{walk}print(\"2 \")\n"),
+            walk.to_owned(),
+        ] {
+            assert_eq!(
+                outcome(&source),
+                Outcome::GoalsNotMet(vec![missing()]),
+                "{source:?}"
+            );
+        }
+        // A text prints the same line as the number it writes.
+        assert_eq!(outcome(&format!("{walk}print(\"2\")\n")), Outcome::Passed);
+        assert_eq!(
+            outcome("print(2)\nforward()\n"),
+            Outcome::GoalsNotMet(vec![GoalNotMet::RobotNotAt(Point::new(2, 0))])
         );
     }
 

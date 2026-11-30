@@ -1,5 +1,6 @@
 //! The goals of a map, all checked when the program ends without error (see *Goals* in
-//! *Levels and progression*, `specs.md`).
+//! *Levels and progression*, `specs.md`): on the world the program leaves, and on the last
+//! line it printed.
 
 use super::stroke::Stroke;
 use crate::color::Color;
@@ -16,6 +17,8 @@ pub struct Goals {
     nothing_else_painted: bool,
     items_at: Vec<Point>,
     carrying: Option<bool>,
+    /// The text of the last line printed, as `print` writes it.
+    last_printed: Option<String>,
 }
 
 /// Why goals can't be those of a map: no program could pass it, or an empty one would.
@@ -45,7 +48,7 @@ pub enum GoalsError {
 
 /// A goal not met at the end of a run, with its cell when it has one, where the map plants
 /// its flag.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub enum GoalNotMet {
     /// The robot doesn't stand on this cell.
     RobotNotAt(Point),
@@ -64,6 +67,8 @@ pub enum GoalNotMet {
     NotCarrying,
     /// The robot should carry nothing, and carries an item.
     Carrying,
+    /// The last line printed isn't this text: another one, or none.
+    LastLineMissing(String),
 }
 
 impl Goals {
@@ -100,11 +105,18 @@ impl Goals {
         &self.items_at
     }
 
-    /// Every goal not met on `world`, in the order of the goals: where to stand, the paints,
-    /// the cells painted in excess (row by row), the items, what the robot carries. Empty when
-    /// every goal is met.
+    /// The text that the last line printed should be.
     #[must_use]
-    pub fn check(&self, world: &World) -> Vec<GoalNotMet> {
+    pub fn last_printed(&self) -> Option<&str> {
+        self.last_printed.as_deref()
+    }
+
+    /// Every goal not met on `world`, `last_printed` the last line that the program printed,
+    /// none when it printed nothing, in the order of the goals: where to stand, the paints, the
+    /// cells painted in excess (row by row), the items, what the robot carries, the last line
+    /// printed. Empty when every goal is met.
+    #[must_use]
+    pub fn check(&self, world: &World, last_printed: Option<&str>) -> Vec<GoalNotMet> {
         let map = world.map();
         let robot = world.robot();
         let mut not_met = Vec::new();
@@ -136,11 +148,17 @@ impl Goals {
             Some(false) if robot.is_carrying() => not_met.push(GoalNotMet::Carrying),
             _ => {}
         }
+        if let Some(expected) = &self.last_printed
+            && last_printed != Some(expected.as_str())
+        {
+            not_met.push(GoalNotMet::LastLineMissing(expected.clone()));
+        }
         not_met
     }
 
     /// The goals of a map of `world` as it starts. Each is optional; a stroke may come back
-    /// on a cell of another one in the same color.
+    /// on a cell of another one in the same color. The last line printed may be any text, an
+    /// empty one too: nothing is printed when the program starts.
     ///
     /// # Errors
     ///
@@ -153,6 +171,7 @@ impl Goals {
         nothing_else_painted: bool,
         items_at: Vec<Point>,
         carrying: Option<bool>,
+        last_printed: Option<String>,
         world: &World,
     ) -> Result<Self, GoalsError> {
         let map = world.map();
@@ -185,6 +204,7 @@ impl Goals {
             nothing_else_painted,
             items_at,
             carrying,
+            last_printed,
         };
         goals.check_possible(world)?;
         Ok(goals)
@@ -198,6 +218,7 @@ impl Goals {
             && !self.nothing_else_painted
             && self.items_at.is_empty()
             && self.carrying.is_none()
+            && self.last_printed.is_none()
         {
             return Err(GoalsError::NoGoal);
         }
@@ -214,7 +235,8 @@ impl Goals {
         if needed > available {
             return Err(GoalsError::NotEnoughItems { needed, available });
         }
-        if self.check(world).is_empty() {
+        // Nothing is printed before the program runs.
+        if self.check(world, None).is_empty() {
             return Err(GoalsError::MetAtStart);
         }
         Ok(())

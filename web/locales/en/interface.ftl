@@ -434,6 +434,10 @@ console-goal-item = The goal is not met: { $count ->
     } empty.
 console-goal-not-carrying = The goal is not met: the robot carries no item.
 console-goal-carrying = The goal is not met: the robot carries an item.
+# The last line that the program printed is not the one that the goal expects, or it printed
+# nothing. The line stays between straight quotes, so that the final period stays out of it.
+# $line (String): the text that the last line printed should be, as `print` writes it.
+console-goal-last-line = The goal is not met: the console does not end with the line "{ $line }".
 # A map passed, and another one that this code hasn’t passed yet.
 # $map (Number): the number of the map passed, as its tab names it.
 # $next (Number): the first map that this code hasn’t passed.

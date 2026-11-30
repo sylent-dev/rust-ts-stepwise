@@ -23,6 +23,16 @@ describe('goalNotes', () => {
 		]);
 	});
 
+	it('names the line that the last print should write, between quotes', () => {
+		expect(texts([{ type: 'last-line-missing', expected: '4 2' }])).toEqual([
+			'goal: The goal is not met: the console does not end with the line "4 2".'
+		]);
+		// An empty line is a line too.
+		expect(texts([{ type: 'last-line-missing', expected: '' }])).toEqual([
+			'goal: The goal is not met: the console does not end with the line "".'
+		]);
+	});
+
 	it('counts the cells of each paint, in one note per paint', () => {
 		expect(
 			texts([
@@ -81,14 +91,16 @@ describe('goalNotes', () => {
 				{ type: 'paint-missing', at: at(2, 1), color: 'red' },
 				{ type: 'painted-elsewhere', at: at(0, 0) },
 				{ type: 'item-missing', at: at(5, 5) },
-				{ type: 'carrying' }
+				{ type: 'carrying' },
+				{ type: 'last-line-missing', expected: '15' }
 			])
 		).toEqual([
 			'goal: The goal is not met: the robot is not in the right place.',
 			'goal: The goal is not met: 1 cell is not red.',
 			'goal: The goal is not met: 1 cell is painted outside the goal.',
 			'goal: The goal is not met: 1 item slot is empty.',
-			'goal: The goal is not met: the robot carries an item.'
+			'goal: The goal is not met: the robot carries an item.',
+			'goal: The goal is not met: the console does not end with the line "15".'
 		]);
 	});
 });

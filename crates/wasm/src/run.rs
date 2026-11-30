@@ -286,7 +286,8 @@ pub enum Outcome {
     /// The program ran to its end on a map of a level, some goals not met.
     GoalsNotMet {
         /// The goals not met, at least one, in the order of the goals: where to stand, the
-        /// paints, the cells painted in excess, the items, what the robot carries.
+        /// paints, the cells painted in excess, the items, what the robot carries, the last
+        /// line printed.
         goals: Vec<GoalNotMet>,
     },
     /// The program stopped on an error: the goals aren't checked.
@@ -299,7 +300,7 @@ pub enum Outcome {
 /// A goal not met at the end of a run, with its cell when it has one, where the map plants
 /// its flag. Each variant is the one of the same name in the core (`GoalNotMet`), where it
 /// is described.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Tsify)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Tsify)]
 #[serde(
     tag = "type",
     rename_all = "kebab-case",
@@ -312,6 +313,7 @@ pub enum GoalNotMet {
     ItemMissing { at: Point },
     NotCarrying,
     Carrying,
+    LastLineMissing { expected: String },
 }
 
 /// A call in progress: the main program, or a function that has been called and hasn't
@@ -371,6 +373,7 @@ impl From<level::GoalNotMet> for GoalNotMet {
             level::GoalNotMet::ItemMissing(at) => Self::ItemMissing { at: at.into() },
             level::GoalNotMet::NotCarrying => Self::NotCarrying,
             level::GoalNotMet::Carrying => Self::Carrying,
+            level::GoalNotMet::LastLineMissing(expected) => Self::LastLineMissing { expected },
         }
     }
 }
@@ -635,6 +638,12 @@ drop()
             (CoreGoal::ItemMissing(point), GoalNotMet::ItemMissing { at }),
             (CoreGoal::NotCarrying, GoalNotMet::NotCarrying),
             (CoreGoal::Carrying, GoalNotMet::Carrying),
+            (
+                CoreGoal::LastLineMissing("4 2".to_owned()),
+                GoalNotMet::LastLineMissing {
+                    expected: "4 2".to_owned(),
+                },
+            ),
         ] {
             assert_eq!(GoalNotMet::from(core), expected);
         }
