@@ -125,7 +125,7 @@ impl fmt::Display for LevelErrorKind {
             ),
             Self::MapCount(count) => write!(
                 f,
-                "the level has {count} maps, while it has from 1 to {MAX_MAPS}"
+                "the level has {count} maps, while a level has from 1 to {MAX_MAPS}"
             ),
             Self::RowLength {
                 y,
@@ -133,7 +133,7 @@ impl fmt::Display for LevelErrorKind {
                 expected,
             } => write!(
                 f,
-                "row {y} of the terrain has {length} cells, while the first one has {expected}"
+                "row y = {y} of the terrain has {length} cells, while row y = 0 has {expected}"
             ),
             Self::UnknownCharacter { at, character } => write!(
                 f,
