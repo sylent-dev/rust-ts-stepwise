@@ -1,5 +1,5 @@
-# The block of Small waves in a `while`, a different number of waves on each map, then a
-# second `while`.
+# A `while` whose condition the learner finds, the way up on the left: the block of Small waves
+# once for each wave, then a second `while` along the hall.
 version = 1
 
 starting_code = '''

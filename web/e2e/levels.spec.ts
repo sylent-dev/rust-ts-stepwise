@@ -7,7 +7,7 @@ import { codeOf, control, expect, menuName, stateOf, test, writeCode } from './t
 
 /**
  * The last level of the website, which moves as the levels are written: its number, which is the
- * count of the levels, and the stable name of the level before it, whose end opens it.
+ * count of the levels, and the stable name of the level before it, which opens it once done.
  */
 const LAST_LEVEL = { number: 30, levelBefore: 'empty-or-full' };
 
