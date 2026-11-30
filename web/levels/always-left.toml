@@ -1,0 +1,45 @@
+# `else`: the corridor turns left, never at the same place.
+version = 1
+
+starting_code = '''
+# Follow the corridor on every map
+'''
+
+[[maps]]
+terrain = '''
+########.
+########.
+########.
+########.
+.........
+'''
+robot = { at = [0, 4], facing = "east" }
+
+[maps.goals]
+robot_at = [8, 0]
+
+[[maps]]
+terrain = '''
+#########
+.....####
+####.####
+####.####
+.....####
+'''
+robot = { at = [0, 4], facing = "east" }
+
+[maps.goals]
+robot_at = [0, 1]
+
+[[maps]]
+terrain = '''
+#########
+#....####
+#.##.####
+####.####
+#....####
+'''
+robot = { at = [1, 4], facing = "east" }
+
+[maps.goals]
+robot_at = [1, 2]

@@ -1,0 +1,24 @@
+# A program to fix: a name mistyped, which the checks find, then a line left out of the block,
+# which the run shows.
+version = 1
+
+starting_code = '''
+# Two mistakes: the editor underlines one, the run shows the other
+repeat 3:
+    foward()
+    forward()
+turn_right()
+'''
+
+[[maps]]
+terrain = '''
+#####
+#...#
+#.#.#
+#...#
+#####
+'''
+robot = { at = [1, 1], facing = "east" }
+
+[maps.goals]
+robot_at = [1, 3]

@@ -1,0 +1,24 @@
+# The eraser as a mode, on the first map that starts painted.
+version = 1
+
+starting_code = '''
+# Erase the red line, then paint it blue below
+'''
+
+[[maps]]
+terrain = '''
+......
+......
+......
+......
+'''
+robot = { at = [1, 1], facing = "east" }
+paints = [
+    { color = "red", path = [[1, 1], [2, 1], [3, 1], [4, 1]] },
+]
+
+[maps.goals]
+paints = [
+    { color = "blue", path = [[4, 2], [3, 2], [2, 2], [1, 2]] },
+]
+nothing_else_painted = true

@@ -1,0 +1,19 @@
+# A block of several lines, and the line after it back to the left.
+version = 1
+
+starting_code = '''
+# Climb the staircase to the square
+'''
+
+[[maps]]
+terrain = '''
+####..
+###..#
+##..##
+#..###
+..####
+'''
+robot = { at = [0, 4], facing = "east" }
+
+[maps.goals]
+robot_at = [5, 0]

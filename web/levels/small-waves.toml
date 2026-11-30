@@ -1,0 +1,16 @@
+# The same idea as Big waves on another shape: a block written again.
+version = 1
+
+starting_code = '''
+# Ride the small waves to the square
+'''
+
+[[maps]]
+terrain = '''
+...#...#...####
+.#...#...#.....
+'''
+robot = { at = [0, 1], facing = "east" }
+
+[maps.goals]
+robot_at = [14, 1]

@@ -57,7 +57,7 @@ export function levelNames(files: LevelFiles): string[] {
 /**
  * The levels of `files`, in the order of `chapters`, numbered from 1 across the chapters. A level
  * listed without a file can't load, and a file that no chapter lists has no number: the tests of
- * the core hold that the list names each file once (`crates/core/tests/level_files.rs`).
+ * the core hold that the list names each file once (`crates/core/tests/levels/website.rs`).
  */
 export function listLevels(files: LevelFiles, chapters: readonly Chapter[]): LevelEntry[] {
 	return chapters
@@ -108,30 +108,41 @@ export function sandboxIn(files: LevelFiles): () => Promise<string> {
 }
 
 /**
- * What every level says, each part in a message of its own. The goal joins the title with the
- * bubble of the goal (step 21e), which also settles how a part that a level may leave out, as its
- * hint, is named and checked.
+ * What every level says, each part in a message of its own: its title, and its goal, which the
+ * bubble of the goal shows. A text marks its code and its commands as `locales/en/levels.ftl`
+ * says.
  */
-export const LEVEL_PARTS = ['title'] as const;
+export const LEVEL_PARTS = ['title', 'goal'] as const;
+
+/**
+ * What a level may say, each part in a message of its own when it has it: its hint, hidden in
+ * the bubble of the goal until the learner asks for it. Read with `findMessage`, which gives
+ * nothing for a level that leaves it out, never with `t`, which would show the name of the
+ * message.
+ */
+export const OPTIONAL_LEVEL_PARTS = ['hint'] as const;
+
+/** A part that a level may leave out. */
+export type OptionalLevelPart = (typeof OPTIONAL_LEVEL_PARTS)[number];
 
 /** A part of what a level says. */
-export type LevelPart = (typeof LEVEL_PARTS)[number];
+export type LevelPart = (typeof LEVEL_PARTS)[number] | OptionalLevelPart;
 
-/** The name of the message that holds a part of a level: `level-paint-a-square-title`. */
+/** The name of the message that holds a part of a level: `level-first-steps-title`. */
 export function levelMessage(name: string, part: LevelPart): string {
 	return `level-${name}-${part}`;
 }
 
 /**
  * What every chapter says, each part in a message of its own: its title, in the header of its
- * levels. Its idea joins it with the home screen (step 21h).
+ * levels, and its idea, which its band on the home screen says beside its title.
  */
-export const CHAPTER_PARTS = ['title'] as const;
+export const CHAPTER_PARTS = ['title', 'idea'] as const;
 
 /** A part of what a chapter says. */
 export type ChapterPart = (typeof CHAPTER_PARTS)[number];
 
-/** The name of the message that holds a part of a chapter: `chapter-functions-title`. */
+/** The name of the message that holds a part of a chapter: `chapter-repeat-title`. */
 export function chapterMessage(name: string, part: ChapterPart): string {
 	return `chapter-${name}-${part}`;
 }

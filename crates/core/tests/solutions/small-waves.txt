@@ -1,0 +1,13 @@
+repeat 3:
+    turn_left()
+    forward()
+    turn_right()
+    forward()
+    forward()
+    turn_right()
+    forward()
+    turn_left()
+    forward()
+    forward()
+forward()
+forward()

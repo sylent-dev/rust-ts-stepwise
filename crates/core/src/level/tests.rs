@@ -424,7 +424,7 @@ mod refused {
         assert_eq!(error.map, Some(2));
         assert_eq!(
             error.to_string(),
-            "map 2: row 1 of the terrain has 3 cells, while the first one has 4"
+            "map 2: row y = 1 of the terrain has 3 cells, while row y = 0 has 4"
         );
     }
 
@@ -849,7 +849,7 @@ mod sentences {
             ),
             (
                 LevelErrorKind::MapCount(4),
-                "the level has 4 maps, while it has from 1 to 3",
+                "the level has 4 maps, while a level has from 1 to 3",
             ),
             (
                 LevelErrorKind::RowLength {
@@ -857,7 +857,7 @@ mod sentences {
                     length: 3,
                     expected: 4,
                 },
-                "row 1 of the terrain has 3 cells, while the first one has 4",
+                "row y = 1 of the terrain has 3 cells, while row y = 0 has 4",
             ),
             (
                 LevelErrorKind::UnknownCharacter {

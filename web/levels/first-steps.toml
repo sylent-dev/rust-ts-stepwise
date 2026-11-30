@@ -1,0 +1,18 @@
+# The first program: `forward()`, one line per step, and a comment that the robot skips.
+version = 1
+
+starting_code = '''
+# Bring the robot onto the square
+# A line that starts with # is a comment: the robot skips it
+'''
+
+[[maps]]
+terrain = '''
+#######
+#.....#
+#######
+'''
+robot = { at = [1, 1], facing = "east" }
+
+[maps.goals]
+robot_at = [4, 1]

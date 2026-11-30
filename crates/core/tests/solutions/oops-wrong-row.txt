@@ -1,0 +1,10 @@
+start_erasing()
+repeat 3:
+    forward()
+stop_erasing()
+turn_right()
+forward()
+turn_right()
+start_painting(blue)
+repeat 3:
+    forward()

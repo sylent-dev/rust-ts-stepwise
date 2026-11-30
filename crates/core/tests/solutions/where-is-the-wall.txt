@@ -1,0 +1,3 @@
+repeat 9:
+    if front_is_clear():
+        forward()

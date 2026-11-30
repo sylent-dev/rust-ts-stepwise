@@ -1,13 +1,14 @@
 // The levels in their order (see Levels and progression in specs.md): the header of a level, its
 // chapter, its number and the bar of the progress; the levels opening in order, a level still
-// locked opened by its address; **Previous level** and **Next level**. On the draft levels of the
-// website and their order (`web/levels/chapters.toml`): the steps that write the levels (23 and
-// 24) replace them, and these tests with them.
+// locked opened by its address; **Previous level** and **Next level**. On the first levels of the
+// website, in their order (`web/levels/chapters.toml`), and its last level, 15 until step 24 writes
+// the levels of the chapters after *Look and decide*.
 import type { Page } from '@playwright/test';
 import { codeOf, control, expect, menuName, stateOf, test, writeCode } from './test-support.ts';
 
-/** The second draft level, a line to paint on one map, and a program that paints it. */
-const RED_LINE = 'start_painting(red)\nrepeat 5:\n    forward()\n';
+/** A program that takes the robot around the corners of level 2, Around the corner. */
+const AROUND_THE_CORNER =
+	'forward()\nforward()\nforward()\nturn_left()\nforward()\nforward()\nturn_right()\nforward()\n';
 
 /**
  * Opens the level of this number by its address, at the speed **Instant**, the levels of `done`
@@ -32,16 +33,16 @@ function menuRow(page: Page, name: string) {
 test('A level names its chapter and its number in the header, whose bar fills with the levels done', async ({
 	page
 }) => {
-	await openLevel(page, 2, ['paint-a-square']);
-	await expect(page.getByRole('heading', { level: 1 })).toHaveText('A red line');
+	await openLevel(page, 2, ['first-steps']);
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Around the corner');
 	const header = page.getByRole('banner');
-	await expect(header.getByText('Paint', { exact: true })).toBeVisible();
+	await expect(header.getByText('Hello, robot', { exact: true })).toBeVisible();
 	await expect(header.getByText('2', { exact: true })).toBeVisible();
 	await expect(page.getByRole('progressbar', { name: 'Your progress' })).toHaveAttribute(
 		'aria-valuetext',
-		'1 of 4 levels done'
+		'1 of 15 levels done'
 	);
-	await expect(page).toHaveTitle('2. A red line · Stepwise');
+	await expect(page).toHaveTitle('2. Around the corner · Stepwise');
 });
 
 test('A level still locked, opened by its address, names the level to play, and opens once that one is done in another tab', async ({
@@ -49,7 +50,7 @@ test('A level still locked, opened by its address, names the level to play, and 
 }) => {
 	await openLevel(page, 3);
 	await expect(page.getByRole('heading', { name: 'This level is locked' })).toBeVisible();
-	await expect(page.getByText('Finish 1. Paint a square to unlock this level.')).toBeVisible();
+	await expect(page.getByText('Finish 1. First steps to unlock this level.')).toBeVisible();
 	await expect(page).toHaveTitle('This level is locked · Stepwise');
 	await expect(page.getByRole('link', { name: 'All levels' })).toHaveAttribute('href', /\/$/);
 
@@ -59,32 +60,32 @@ test('A level still locked, opened by its address, names the level to play, and 
 		const done = { done: true, passed: {} };
 		localStorage.setItem(
 			'stepwise.progress',
-			JSON.stringify({ levels: { 'paint-a-square': done, 'a-red-line': done }, version: 1 })
+			JSON.stringify({ levels: { 'first-steps': done, 'around-the-corner': done }, version: 1 })
 		);
 	});
-	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Two squares');
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Mixed-up lines');
 	await expect(codeOf(page)).toBeVisible();
 });
 
 test('Next level, greyed until the level is done, opens the next one with the keyboard in its code; Previous level goes back', async ({
 	page
 }) => {
-	await openLevel(page, 2, ['paint-a-square']);
+	await openLevel(page, 2, ['first-steps']);
 	await expect(codeOf(page)).toBeVisible();
 	await menuName(page, 'Level').click();
 	await expect(menuRow(page, 'Next level')).toHaveAttribute('aria-disabled', 'true');
 	await expect(menuRow(page, 'Previous level')).not.toHaveAttribute('aria-disabled', 'true');
 	await page.keyboard.press('Escape');
 
-	await writeCode(page, RED_LINE);
+	await writeCode(page, AROUND_THE_CORNER);
 	await control(page, 'Run').click();
 	await expect(stateOf(page)).toHaveText('Ended · level done');
 	await menuName(page, 'Level').click();
 	await menuRow(page, 'Next level').click();
 	await expect(page).toHaveURL(/\/levels\/3$/);
-	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Two squares');
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Mixed-up lines');
 	await expect(codeOf(page)).toBeFocused();
-	await expect(codeOf(page)).toContainText('Paint two red squares');
+	await expect(codeOf(page)).toContainText('The right lines, in the wrong order');
 	await expect(stateOf(page)).toHaveText('Ready');
 	// The commands of the screen and the command menu follow the editor of the new level.
 	await page.keyboard.press('Control+Space');
@@ -99,7 +100,7 @@ test('Next level, greyed until the level is done, opens the next one with the ke
 	await expect(menuRow(page, 'Next level')).toHaveAttribute('aria-disabled', 'true');
 	await menuRow(page, 'Previous level').click();
 	await expect(page).toHaveURL(/\/levels\/2$/);
-	await expect(codeOf(page)).toContainText(RED_LINE.split('\n')[0] ?? '');
+	await expect(codeOf(page)).toContainText('turn_left()');
 });
 
 test('Previous level is greyed on the first level, and Next level on the last one', async ({
@@ -110,7 +111,7 @@ test('Previous level is greyed on the first level, and Next level on the last on
 	await menuName(page, 'Level').click();
 	await expect(menuRow(page, 'Previous level')).toHaveAttribute('aria-disabled', 'true');
 
-	await openLevel(page, 4, ['paint-a-square', 'a-red-line', 'two-squares', 'the-staircase']);
+	await openLevel(page, 15, ['on-the-red-line']);
 	await expect(codeOf(page)).toBeVisible();
 	await menuName(page, 'Level').click();
 	await expect(menuRow(page, 'Next level')).toHaveAttribute('aria-disabled', 'true');
