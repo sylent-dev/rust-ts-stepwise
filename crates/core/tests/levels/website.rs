@@ -914,18 +914,19 @@ fn every_level_is_solved_on_every_map() {
 fn every_solution_and_wrong_way_keeps_the_locked_lines() {
     let mut failures = Vec::new();
     for name in level_names() {
-        let Some(locked) = read_level(&name).locked_code().map(str::to_owned) else {
+        let level = read_level(&name);
+        let Some(locked) = level.locked_code() else {
             continue;
         };
         let file = solutions_folder().join(format!("{name}.txt"));
         // A level without solution is told by the test of the solutions.
         if let Ok(solution) = fs::read_to_string(&file)
-            && !keeps_locked_lines(&solution, &locked)
+            && !keeps_locked_lines(&solution, locked)
         {
             failures.push(format!("{name}: the solution changes its locked lines"));
         }
         for way in WRONG_WAYS.iter().filter(|way| way.level == name) {
-            if !keeps_locked_lines(way.program, &locked) {
+            if !keeps_locked_lines(way.program, locked) {
                 failures.push(format!(
                     "{name}: the wrong way that {} changes its locked lines",
                     way.mistake

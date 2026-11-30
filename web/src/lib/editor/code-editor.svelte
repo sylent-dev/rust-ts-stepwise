@@ -480,7 +480,7 @@
 		}
 
 		.cm-editor .padlock.lit svg {
-			animation: padlock-pop 300ms ease-in-out;
+			animation: padlock-pop 300ms var(--ease-move);
 		}
 
 		/* The selection keeps its color while the keyboard is elsewhere. */

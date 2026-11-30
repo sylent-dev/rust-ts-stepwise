@@ -204,12 +204,22 @@ test('A locked line of a starting code refuses every change and lights its padlo
 	await writeCode(page, 'forward()\n');
 	await expect(litPadlocks(page)).toHaveCount(4);
 	expect(await codeText(page)).toBe(code);
+	// A press on a padlock lights it too.
+	await expect(litPadlocks(page)).toHaveCount(0);
+	await padlocks(page).nth(1).click();
+	await expect(litPadlocks(page)).toHaveCount(1);
+
+	// The line of the task, selected whole by a triple click, then typed over: the locked lines
+	// stay apart from it.
+	const locked = startingCode.slice(startingCode.indexOf('\n') + 1);
+	await lineOf(page, 1).click({ clickCount: 3 });
+	await page.keyboard.type('#');
+	expect(await codeText(page)).toBe(`#\n${locked}`);
 
 	// The function written above the locked lines: the level is done.
-	await lineOf(page, 1).click();
 	await page.keyboard.press('Home');
 	await page.keyboard.insertText(square);
-	expect(await codeText(page)).toBe(`${square}${startingCode}`);
+	expect(await codeText(page)).toBe(`${square}#\n${locked}`);
 	await control(page, 'Run').click();
 	await expect(stateOf(page)).toHaveText('Ended · level done');
 });

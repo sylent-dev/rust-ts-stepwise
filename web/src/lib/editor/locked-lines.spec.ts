@@ -3,7 +3,14 @@ import { EditorView } from '@codemirror/view';
 import { describe, expect, it } from 'vitest';
 import { loadTestCore } from '#lib/core/test-support.ts';
 import { applyEdit, type Edit } from './edits.ts';
-import { litPadlocks, lockedLines, lockedStart, padlockLines } from './locked-lines.ts';
+import {
+	litPadlocks,
+	lockedLines,
+	lockedStart,
+	padlockLight,
+	padlockLines,
+	touchedPadlocks
+} from './locked-lines.ts';
 import { editorSetup } from './setup.ts';
 import { explainByCode, press, pressedChange, shown, stateOf, type } from './test-support.ts';
 
@@ -151,5 +158,67 @@ describe('a code with locked lines', () => {
 		const typed = type(editor(at('lines')), ' here');
 		const undone = edited(typed, 'undo');
 		expect(undone.doc.toString()).toBe(STARTING);
+	});
+
+	it('keeps the lines replaced whole above them apart from them, in one step', () => {
+		// A triple click, or Shift+↓ from the start of the line, selects it with its line break.
+		const selected = editor(`|${STARTING.slice(0, STARTING.indexOf('\nsquare()') + 1)}|${LOCKED}`);
+		const typed = type(selected, 'f');
+		expect(shown(typed)).toBe(`f|\n${LOCKED}`);
+		expect(litPadlocks(typed)).toEqual([]);
+		expect(edited(typed, 'undo').doc.toString()).toBe(STARTING);
+		const pasted = selected.update(selected.replaceSelection('forward()\nforward()')).state;
+		expect(pasted.doc.toString()).toBe(`forward()\nforward()\n${LOCKED}`);
+	});
+
+	it('redoes what was written above them after a change refused', () => {
+		const typed = type(editor(at('lines')), ' here');
+		const undone = edited(typed, 'undo');
+		const refused = type(
+			undone.update({ selection: { anchor: STARTING.indexOf('repeat') } }).state,
+			'x'
+		);
+		expect(refused.doc.toString()).toBe(STARTING);
+		expect(edited(refused, 'redo').doc.toString()).toBe(typed.doc.toString());
+	});
+
+	it('goes on with the light of padlocks still lit rather than starting it again', () => {
+		const once = type(editor(at('repeat 6:')), 'x');
+		const twice = type(once, 'x');
+		expect(padlockLight(twice)).toBe(padlockLight(once));
+		// Another padlock starts a new light.
+		const other = type(
+			twice.update({ selection: { anchor: STARTING.indexOf('    forward') } }).state,
+			'x'
+		);
+		expect(padlockLight(other)).toEqual({ lines: [4], light: padlockLight(once).light + 1 });
+	});
+});
+
+describe('the padlocks that a change refused lights', () => {
+	const state = editor(at('lines'));
+	const { doc } = state;
+	// The change as the learner asked for it, before the filter refuses it.
+	const touched = (from: number, to: number) =>
+		touchedPadlocks(state.update({ changes: { from, to }, filter: false }), LOCKED);
+
+	it('are those of the lines that it changes', () => {
+		expect(touched(doc.line(3).from + 2, doc.line(3).from + 4)).toEqual([3]);
+		expect(touched(doc.line(3).from, doc.line(4).to)).toEqual([3, 4]);
+	});
+
+	it('are both lines of a join, from either side of the line break', () => {
+		// Backspace at the start of line 4, Delete at the end of line 3.
+		expect(touched(doc.line(3).to, doc.line(4).from)).toEqual([3, 4]);
+		// Backspace at the start of line 2, joining it to the line of the task.
+		expect(touched(doc.line(1).to, doc.line(2).from)).toEqual([2]);
+	});
+
+	it('leave out the line after a line cut whole with its line break', () => {
+		expect(touched(doc.line(3).from, doc.line(4).from)).toEqual([3]);
+	});
+
+	it('are every padlock when it touches none, below them', () => {
+		expect(touched(doc.length, doc.length)).toEqual([2, 3, 4, 5]);
 	});
 });

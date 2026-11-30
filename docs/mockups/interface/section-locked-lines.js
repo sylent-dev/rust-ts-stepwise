@@ -44,7 +44,7 @@ function lockedLinesWorld() {
   return appRowsWorld(rows, marks, 48);
 }
 
-// The padlock lit, played again and again: a click on a locked line, or a change refused, lights the
+// The padlock lit, played again and again: a click on a locked line or on its padlock, or a change refused, lights the
 // padlocks of the locked lines it touches, and every padlock when it touches none, below them; the
 // padlock pops in the amber of the bar, holds 300 ms, then fades, and the bar says nothing, so that
 // the code never seems frozen to a learner who goes fast; a screen reader hears "Locked line: write
@@ -81,7 +81,7 @@ const lockedBoard = ([title, editor], number) => `
     <div><span class="controls-board-title">${number} · ${title}</span><div class="app-window comfort-board">${appEditor({ state: "Ready", steps: 0, controls: { pale: true }, ...editor })}</div></div>`;
 
 SECTIONS.push(["Locked lines", () => `
-  <p class="motion-intro">Level 47, <i>Two sunny squares</i>: the program is given and calls <code>square()</code>, its lines locked from the second one to the end; the learner writes the function above them, never between them nor after them. A padlock stands beside each locked line, in a column of its own between the numbers and the code, and the lines take no tint. A click on a locked line, or a change refused, makes the padlocks of the lines it touches pop in the amber of the bar, hold 300 ms, then fade (windows 1 to 3, played again and again); the bar says nothing, so that the code never seems frozen, and a learner who asked for less motion sees the amber alone (decided on 2026-11-30).</p>
+  <p class="motion-intro">Level 47, <i>Two sunny squares</i>: the program is given and calls <code>square()</code>, its lines locked from the second one to the end; the learner writes the function above them, never between them nor after them. A padlock stands beside each locked line, in a column of its own between the numbers and the code, and the lines take no tint. A click on a locked line or on its padlock, or a change refused, makes the padlocks of the lines it touches pop in the amber of the bar, hold 300 ms, then fade (windows 1 to 3, played again and again); the padlock has no tip; the bar says nothing, so that the code never seems frozen, and a learner who asked for less motion sees the amber alone (decided on 2026-11-30).</p>
   <div class="comfort-boards locked-scene">${lockedLitBoards().map((board, index) => lockedBoard(board, index + 1)).join("")}</div>
   <div class="page-row">
     <div class="page-slot"><span>1280 × 720, the function written above the locked lines</span>${appWindow({
