@@ -2,16 +2,18 @@
 //! code checked as a program is before it runs: a level that starts wrong is a bug of the
 //! level, unless its starting code is a program to fix. The list of the chapters names every
 //! level once, and only levels that have a file. Each level is solved by its solution on every
-//! map, and its starting code passes none.
+//! map, and its starting code passes none; its maps are variants, which the moves of one map
+//! don't all pass.
 
 use std::collections::BTreeSet;
 use std::fs;
 use std::path::{Path, PathBuf};
 
 use stepwise_core::level::{Chapter, Chapters, Level, Sandbox, is_stable_name};
-use stepwise_core::program::{Refused, check};
+use stepwise_core::parser::SyntaxError;
+use stepwise_core::program::{Checked, Refused, check};
 
-use crate::support::{End, ends};
+use crate::support::{End, checked, ends, moves_on};
 
 /// The folder of the level files, `web/levels/`.
 fn levels_folder() -> PathBuf {
@@ -31,12 +33,33 @@ const CHAPTERS: &str = "chapters";
 /// The file of the sandbox, in the folder of the levels: not a level.
 const SANDBOX: &str = "sandbox";
 
-/// The levels whose starting code is a program to fix, with the errors that the checks find in
-/// it, as [`starting_code_errors`] writes them: any other error is a bug of the level.
-const PROGRAMS_TO_FIX: &[(&str, &[&str])] = &[(
-    "bug-hunt",
-    &["line 3: UnknownFunction { name: \"foward\" }"],
-)];
+/// A level whose starting code is a program to fix.
+struct ProgramToFix {
+    /// Its stable name.
+    level: &'static str,
+    /// The errors that the checks find in it, as [`starting_code_errors`] writes them: any
+    /// other error is a bug of the level.
+    errors: &'static [&'static str],
+    /// What fixes these errors alone, `(before, after)`: the program it gives still passes no
+    /// map, so that the run shows the mistakes that the checks don't see.
+    checks_fixed: &'static [(&'static str, &'static str)],
+}
+
+/// The levels whose starting code is a program to fix.
+const PROGRAMS_TO_FIX: &[ProgramToFix] = &[ProgramToFix {
+    level: "bug-hunt",
+    errors: &["line 3: UnknownFunction { name: \"foward\" }"],
+    checks_fixed: &[("foward()", "forward()")],
+}];
+
+/// The stable names of the draft levels, deployed before step 23: a browser may keep progress
+/// under them, which would pass to a new level of the same name.
+const RETIRED_NAMES: &[&str] = &[
+    "paint-a-square",
+    "a-red-line",
+    "two-squares",
+    "the-staircase",
+];
 
 /// The name of a file without its folder nor its extension.
 fn stem(file: &Path) -> &str {
@@ -84,7 +107,12 @@ fn level(name: &str) -> Level {
 fn starting_code_errors(code: &str) -> Vec<String> {
     match check(code) {
         Ok(_) => Vec::new(),
-        Err(Refused::Syntax(error)) => vec![format!("{error:?}")],
+        Err(Refused::Syntax(SyntaxError::Lex(error))) => {
+            vec![format!("line {}: {:?}", error.span.start.line, error.kind)]
+        }
+        Err(Refused::Syntax(SyntaxError::Parse(error))) => {
+            vec![format!("line {}: {:?}", error.span.start.line, error.kind)]
+        }
         Err(Refused::Check(errors)) => errors
             .into_iter()
             .map(|error| format!("line {}: {:?}", error.span.start.line, error.kind))
@@ -92,13 +120,41 @@ fn starting_code_errors(code: &str) -> Vec<String> {
     }
 }
 
+/// The program to fix of the level `name`, if its starting code is one.
+fn program_to_fix(name: &str) -> Option<&'static ProgramToFix> {
+    PROGRAMS_TO_FIX.iter().find(|program| program.level == name)
+}
+
 /// The errors that the starting code of `name` holds on purpose, none for most levels.
 fn errors_on_purpose(name: &str) -> Vec<String> {
-    PROGRAMS_TO_FIX
-        .iter()
-        .find(|(level, _)| *level == name)
-        .map(|(_, errors)| errors.iter().map(|error| (*error).to_owned()).collect())
+    program_to_fix(name)
+        .map(|program| {
+            program
+                .errors
+                .iter()
+                .map(|error| (*error).to_owned())
+                .collect()
+        })
         .unwrap_or_default()
+}
+
+/// The starting code of `level`, its errors fixed if it is a program to fix: the program that
+/// the checks accept, which the run alone shows wrong.
+fn starting_code_checked(name: &str, level: &Level) -> String {
+    let fixes = program_to_fix(name).map_or(&[][..], |program| program.checks_fixed);
+    fixes
+        .iter()
+        .fold(level.starting_code().to_owned(), |code, (before, after)| {
+            code.replace(before, after)
+        })
+}
+
+/// The solution of the level `name`, read and checked, or why it can't be.
+fn solution(name: &str) -> Result<Checked, String> {
+    let file = solutions_folder().join(format!("{name}.txt"));
+    let source = fs::read_to_string(&file)
+        .map_err(|_| format!("{name}: no solution, {}", file.display()))?;
+    check(&source).map_err(|refused| format!("{name}: the solution is refused: {refused:?}"))
 }
 
 #[test]
@@ -137,10 +193,28 @@ fn every_level_file_is_valid() {
 #[test]
 fn the_programs_to_fix_are_levels() {
     let levels = level_names();
-    for (name, errors) in PROGRAMS_TO_FIX {
-        assert!(levels.iter().any(|level| level == name), "no level {name}");
-        assert!(!errors.is_empty(), "{name}: a program to fix has errors");
+    for ProgramToFix {
+        level,
+        errors,
+        checks_fixed,
+    } in PROGRAMS_TO_FIX
+    {
+        assert!(levels.iter().any(|name| name == level), "no level {level}");
+        assert!(!errors.is_empty(), "{level}: a program to fix has errors");
+        assert!(!checks_fixed.is_empty(), "{level}: its errors are fixed");
     }
+}
+
+#[test]
+fn no_level_takes_a_retired_name() {
+    let taken: Vec<_> = level_names()
+        .into_iter()
+        .filter(|name| RETIRED_NAMES.contains(&name.as_str()))
+        .collect();
+    assert!(
+        taken.is_empty(),
+        "names of draft levels taken again: {taken:?}"
+    );
 }
 
 #[test]
@@ -189,15 +263,10 @@ fn a_starting_code_with_an_error_is_found() {
 fn every_level_is_solved_on_every_map() {
     let mut failures = Vec::new();
     for name in level_names() {
-        let file = solutions_folder().join(format!("{name}.txt"));
-        let Ok(solution) = fs::read_to_string(&file) else {
-            failures.push(format!("{name}: no solution, {}", file.display()));
-            continue;
-        };
-        let program = match check(&solution) {
+        let program = match solution(&name) {
             Ok(program) => program,
-            Err(refused) => {
-                failures.push(format!("{name}: the solution is refused: {refused:?}"));
+            Err(failure) => {
+                failures.push(failure);
                 continue;
             }
         };
@@ -215,13 +284,39 @@ fn no_starting_code_passes_a_map() {
     let mut failures = Vec::new();
     for name in level_names() {
         let level = level(&name);
-        // A program to fix that the checks refuse runs on no map.
-        let Ok(program) = check(level.starting_code()) else {
-            continue;
+        // A program to fix runs once the errors that the checks find are fixed.
+        let program = match check(&starting_code_checked(&name, &level)) {
+            Ok(program) => program,
+            Err(refused) => {
+                failures.push(format!("{name}: the starting code is refused: {refused:?}"));
+                continue;
+            }
         };
         for (map, end) in ends(&level, &program).iter().enumerate() {
             if *end == End::Passed {
                 failures.push(format!("{name}: the starting code passes map {}", map + 1));
+            }
+        }
+    }
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
+}
+
+#[test]
+fn the_moves_of_one_map_never_pass_every_map() {
+    let mut failures = Vec::new();
+    for name in level_names() {
+        let level = level(&name);
+        // A level without solution, or with one refused, is told by the test of the solutions.
+        let (true, Ok(solution)) = (level.maps().len() > 1, solution(&name)) else {
+            continue;
+        };
+        for (index, map) in level.maps().iter().enumerate() {
+            let moves = checked(&moves_on(map, &solution));
+            if ends(&level, &moves).iter().all(|end| *end == End::Passed) {
+                failures.push(format!(
+                    "{name}: the moves of map {} pass every map",
+                    index + 1
+                ));
             }
         }
     }

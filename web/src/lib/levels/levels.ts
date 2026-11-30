@@ -116,14 +116,19 @@ export const LEVEL_PARTS = ['title', 'goal'] as const;
 
 /**
  * What a level may say, each part in a message of its own when it has it: its hint, hidden in
- * the bubble of the goal until the learner asks for it.
+ * the bubble of the goal until the learner asks for it. Read with `findMessage`, which gives
+ * nothing for a level that leaves it out, never with `t`, which would show the name of the
+ * message.
  */
 export const OPTIONAL_LEVEL_PARTS = ['hint'] as const;
 
-/** A part of what a level says. */
-export type LevelPart = (typeof LEVEL_PARTS | typeof OPTIONAL_LEVEL_PARTS)[number];
+/** A part that a level may leave out. */
+export type OptionalLevelPart = (typeof OPTIONAL_LEVEL_PARTS)[number];
 
-/** The name of the message that holds a part of a level: `level-paint-a-square-title`. */
+/** A part of what a level says. */
+export type LevelPart = (typeof LEVEL_PARTS)[number] | OptionalLevelPart;
+
+/** The name of the message that holds a part of a level: `level-first-steps-title`. */
 export function levelMessage(name: string, part: LevelPart): string {
 	return `level-${name}-${part}`;
 }
@@ -137,7 +142,7 @@ export const CHAPTER_PARTS = ['title', 'idea'] as const;
 /** A part of what a chapter says. */
 export type ChapterPart = (typeof CHAPTER_PARTS)[number];
 
-/** The name of the message that holds a part of a chapter: `chapter-functions-title`. */
+/** The name of the message that holds a part of a chapter: `chapter-repeat-title`. */
 export function chapterMessage(name: string, part: ChapterPart): string {
 	return `chapter-${name}-${part}`;
 }

@@ -1,9 +1,10 @@
 //! What the tests of the levels share: a program run on each map of a level, and how it ends.
 
-use stepwise_core::interpreter::RuntimeErrorKind;
-use stepwise_core::level::{GoalNotMet, Level};
+use stepwise_core::interpreter::{Action, Event, RuntimeErrorKind};
+use stepwise_core::level::{GoalNotMet, Level, LevelMap};
 use stepwise_core::program::{Checked, check};
 use stepwise_core::run::{Outcome, Run};
+use stepwise_core::world::Tool;
 
 /// The most steps a program of these tests runs: the solutions of the levels end well before,
 /// and a program that doesn't end fails its test rather than freezing it.
@@ -59,4 +60,37 @@ pub fn ends(level: &Level, program: &Checked) -> Vec<End> {
 pub fn run(level: &str, source: &str) -> Vec<End> {
     let level = Level::from_toml(level).expect("a valid level file");
     ends(&level, &checked(source))
+}
+
+/// What `program` makes the robot do on `map`, written as a program of its own: one line per
+/// action, without condition nor loop, a program that knows this map alone. What it prints is
+/// left out: a goal of the last line printed would need it (step 24).
+pub fn moves_on(map: &LevelMap, program: &Checked) -> String {
+    let mut run = Run::on_map(program, map);
+    let mut lines = Vec::new();
+    for _ in 0..MAX_STEPS {
+        if run.outcome().is_some() {
+            break;
+        }
+        let Some(Event::Robot(action)) = run.step() else {
+            continue;
+        };
+        lines.push(match action {
+            Action::Moved => "forward()".to_owned(),
+            Action::TurnedLeft => "turn_left()".to_owned(),
+            Action::TurnedRight => "turn_right()".to_owned(),
+            // The event doesn't say the color: the brush just put down does.
+            Action::StartedPainting => match run.machine().world().robot().tool() {
+                Some(Tool::Brush(color)) => format!("start_painting({})", color.as_str()),
+                tool => panic!("a brush down after start_painting(), not {tool:?}"),
+            },
+            Action::StoppedPainting => "stop_painting()".to_owned(),
+            Action::StartedErasing => "start_erasing()".to_owned(),
+            Action::StoppedErasing => "stop_erasing()".to_owned(),
+            Action::PickedUp => "pick_up()".to_owned(),
+            Action::Dropped => "drop()".to_owned(),
+        });
+    }
+    lines.push(String::new());
+    lines.join("\n")
 }

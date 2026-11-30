@@ -180,6 +180,7 @@ describe('the levels of the website', () => {
  * (see `locales/en/levels.ftl`).
  */
 function wrongMarks(text: string): string | undefined {
+	if (text.includes('``') || text.includes('****')) return 'an empty mark';
 	const prose = text.replaceAll(/`[^`]*`/g, '');
 	if (prose.includes('`')) return 'a backtick left open';
 	if (prose.split('**').length % 2 === 0) return 'double asterisks left open';
@@ -199,6 +200,8 @@ describe('wrongMarks', () => {
 		['Each line `forward() moves it.', 'a backtick left open'],
 		['Press **Run to start.', 'double asterisks left open'],
 		['Press *Run* to start.', 'an asterisk alone, outside the code'],
+		['Each line `` moves it.', 'an empty mark'],
+		['Press **** to start.', 'an empty mark'],
 		['Each line <code>forward()</code> moves it.', 'HTML']
 	])('finds what is wrong in %j', (text, wrong) => {
 		expect(wrongMarks(text)).toBe(wrong);
@@ -206,11 +209,12 @@ describe('wrongMarks', () => {
 });
 
 describe('the texts of the levels of the website', () => {
+	const chaptersOfTheWebsite = chapters(levelFile(CHAPTERS));
 	const ids = [
 		...LEVEL_FILE_NAMES.flatMap((name) =>
 			[...LEVEL_PARTS, ...OPTIONAL_LEVEL_PARTS].map((part) => levelMessage(name, part))
 		),
-		...chapters(levelFile(CHAPTERS)).flatMap(({ name }) =>
+		...chaptersOfTheWebsite.flatMap(({ name }) =>
 			CHAPTER_PARTS.map((part) => chapterMessage(name, part))
 		)
 	];
@@ -218,6 +222,15 @@ describe('the texts of the levels of the website', () => {
 	const texts = ids.flatMap((id) => {
 		const text = findMessage(id);
 		return text === undefined ? [] : [{ id, text }];
+	});
+
+	// Without any text, the test below would hold none, and pass.
+	it('reads every part that a level or a chapter always has', () => {
+		expect(texts.length).toBeGreaterThanOrEqual(
+			LEVEL_FILE_NAMES.length * LEVEL_PARTS.length +
+				chaptersOfTheWebsite.length * CHAPTER_PARTS.length
+		);
+		expect(LEVEL_FILE_NAMES.length).toBeGreaterThan(0);
 	});
 
 	it.each(texts)('$id closes each of its marks and holds no HTML', ({ text }) => {
