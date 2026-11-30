@@ -1,5 +1,5 @@
 // A window of the level screen: the header, the editor on the left, the map above the panels.
-// `maps` gives the tabs of the map: the map shown, the maps that have passed and the state of the legend. `size` is the window
+// `maps` gives the tabs of the map: the map shown, the maps that have passed, the state of the legend and the number of maps (3 by default). `size` is the window
 // in pixels: from about 1600 wide, the editor stops at about 80 characters. `sandbox` removes what
 // belongs to a goal.
 const LARGE_FROM = 1600;
@@ -16,7 +16,7 @@ const appWindow = ({ header, maps = {}, editor, map, panels, overlay = "", size 
     ${banner}
     <div class="app-body">
       <div class="app-block is-editor">${appEditor(editor)}</div>
-      <div class="app-block is-map">${appMapRow(maps.shown ?? 1, maps.passed ?? [], sandbox, maps.legend)}${map}</div>
+      <div class="app-block is-map">${appMapRow(maps.shown ?? 1, maps.passed ?? [], sandbox, maps.legend, maps.count)}${map}</div>
       <div class="app-block">${appPanels(panels)}</div>
     </div>
     ${sandbox ? "" : appLevelMark(header?.place?.number)}

@@ -14,6 +14,7 @@ export type IconName =
 	| 'flag'
 	| 'gear'
 	| 'next'
+	| 'padlock'
 	| 'pause'
 	| 'play'
 	| 'reset'

@@ -1,0 +1,19 @@
+function walk_to_wall():
+    let count = 0
+    while front_is_clear():
+        forward()
+        count = count + 1
+    return count
+
+function walk(steps):
+    repeat steps:
+        forward()
+
+let width = walk_to_wall()
+turn_right()
+let depth = walk_to_wall()
+turn_right()
+walk(width / 2)
+turn_right()
+walk(depth / 2)
+print(width / 2, depth / 2)

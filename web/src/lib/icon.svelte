@@ -26,6 +26,7 @@
 		flag,
 		gear,
 		next,
+		padlock,
 		pause,
 		play,
 		reset,
@@ -83,6 +84,12 @@
 <!-- The arrow of the line of the next step, in the margin of the code. -->
 {#snippet next()}
 	<path fill="currentColor" d="M4.5 3.5 11 8l-6.5 4.5Z" />
+{/snippet}
+
+<!-- A locked line of the starting code, in the margin: its body filled, its shackle a line. -->
+{#snippet padlock()}
+	<path stroke-width="1.6" d="M5.4 7.2V5.3a2.6 2.6 0 0 1 5.2 0v1.9" />
+	<rect x="3.4" y="7.2" width="9.2" height="6.6" rx="1.4" fill="currentColor" stroke="none" />
 {/snippet}
 
 <!-- Thicker lines than the others: two bars alone would look thin beside the triangle of Run. -->

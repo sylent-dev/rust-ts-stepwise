@@ -20,14 +20,37 @@ pub(super) fn level(file: LevelFile) -> Result<Level, LevelError> {
     if !(1..=MAX_MAPS).contains(&count) {
         return Err(LevelError::file(LevelErrorKind::MapCount(count)));
     }
+    let locked_code = file
+        .locked_from_line
+        .map(|line| {
+            locked_code(&file.starting_code, line)
+                .map(str::to_owned)
+                .ok_or(LevelError::file(LevelErrorKind::LockedLine(line)))
+        })
+        .transpose()?;
     let maps = (1..)
         .zip(file.maps)
         .map(|(number, map)| level_map(map).map_err(|kind| LevelError::map(number, kind)))
         .collect::<Result<_, _>>()?;
     Ok(Level {
         starting_code: file.starting_code,
+        locked_code,
         maps,
     })
+}
+
+/// The lines of `code` from the line `line`, numbered from 1, to its end; `None` when `code`
+/// has no such line or when it holds no code, so that a level never locks a blank line alone.
+fn locked_code(code: &str, line: u32) -> Option<&str> {
+    if line == 0 {
+        return None;
+    }
+    let mut rest = code;
+    for _ in 1..line {
+        rest = rest.split_once('\n')?.1;
+    }
+    let first = rest.split('\n').next().unwrap_or_default();
+    (!first.trim().is_empty()).then_some(rest)
 }
 
 /// The sandbox, whose map has no goals.

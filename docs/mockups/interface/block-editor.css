@@ -96,3 +96,18 @@
 .app-cursor { min-width: 10ch; text-align: right; }
 /* The texts of the bar sit half a pixel low, tuned by eye; the squares of the speed stay in place. */
 .app-status > b, .app-status > span, .app-speed span { position: relative; top: .5px; }
+
+/* A locked line of the starting code (step 24c): a padlock in the margin, in the color of the
+   numbers, in a column of its own between the numbers and the code, beside a breakpoint, the arrow
+   or the cross; the margin of a level with locked lines is wider for it (decided on 2026-11-30,
+   over the column of the marks, where a breakpoint hid it, and the edge of the margin). The locked
+   lines take no tint nor bar of their own: the column of the padlocks groups them, and a tint
+   weighed the interface down (decided on 2026-11-30). */
+.has-locked .app-margin, .has-locked .app-code::before { width: 66px; }
+.has-locked .app-ruler { left: calc(66px + var(--space-12) + 80ch); }
+.has-locked .app-number { right: 23px; }
+.app-padlock { position: absolute; right: 5px; top: 50%; transform: translateY(-50%); display: flex; }
+/* The padlock of a line that the learner clicked or tried to change pops in the amber of the bar,
+   holds, then fades (section-locked-lines.css); the bar says nothing, so that the code never seems
+   frozen to a learner who goes fast (decided on 2026-11-30). */
+.app-padlock.is-lit { color: var(--accent); }

@@ -626,6 +626,9 @@ map-tab = Map { $map }
 map-tab-passed = Passed with this code
 # The name of the code in the editor, for a screen reader.
 editor-name = Your code
+# Read to a screen reader when the learner tries to change a locked line of the starting code,
+# which the editor refuses: its padlock lights up on the screen.
+editor-locked-line = Locked line: write your code above it.
 # Under the pointer, on a line too long, underlined with dots: an advice, not an error.
 # $length (Number): the longest line that reads well, in characters.
 editor-long-line = Lines are easier to read under { $length } characters.

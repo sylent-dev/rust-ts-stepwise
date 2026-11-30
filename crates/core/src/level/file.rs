@@ -31,6 +31,8 @@ struct Header {
 pub(super) struct LevelFile {
     version: u32,
     pub(super) starting_code: String,
+    /// The line of the starting code, from 1, from which every line to its end is locked.
+    pub(super) locked_from_line: Option<u32>,
     #[serde(default)]
     pub(super) maps: Vec<MapFile>,
 }

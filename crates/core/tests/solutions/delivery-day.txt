@@ -1,0 +1,16 @@
+function deliver():
+    pick_up()
+    turn_left()
+    while front_is_clear():
+        forward()
+    drop()
+    turn_left()
+    turn_left()
+    while front_is_clear():
+        forward()
+    turn_left()
+
+while front_is_clear():
+    forward()
+    if item_here():
+        deliver()

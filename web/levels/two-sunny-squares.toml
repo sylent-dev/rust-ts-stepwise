@@ -1,0 +1,30 @@
+# `function`: the program given, its calls of `square()` locked, the function written above
+# them.
+version = 1
+
+starting_code = '''
+# Write the function square() above these lines
+square()
+repeat 6:
+    forward()
+square()
+'''
+locked_from_line = 2
+
+[[maps]]
+terrain = '''
+............
+............
+............
+............
+............
+............
+'''
+robot = { at = [1, 1], facing = "east" }
+
+[maps.goals]
+paints = [
+    { color = "yellow", path = [[1, 1], [2, 1], [3, 1], [4, 1], [4, 2], [4, 3], [4, 4], [3, 4], [2, 4], [1, 4], [1, 3], [1, 2], [1, 1]] },
+    { color = "yellow", path = [[7, 1], [8, 1], [9, 1], [10, 1], [10, 2], [10, 3], [10, 4], [9, 4], [8, 4], [7, 4], [7, 3], [7, 2], [7, 1]] },
+]
+nothing_else_painted = true

@@ -356,6 +356,7 @@ A scene tells a small story in several moves. It keeps its durations and its del
 - **The success panel**, in about two seconds: the band painted in one second, its title, the head that drops in 550 milliseconds, on a curve of its own, a fall, then its face drawn.
 - **An example of the manual**: a step every 700 milliseconds; **Run** comes back in 800.
 - **Clear all progress**: the two seconds of its wait, at a steady pace, since its bar measures a time.
+- **A padlock lit**, beside a locked line of a starting code, by a click on its line or on it, or a change refused: it pops to 1.4 times its size and back in 300 milliseconds, with `--ease-move` (its keyframes go out and back, where the overshoot of `--ease-pop` would add a second bounce), turns to the amber of the bar (`--accent`) and holds it 300 milliseconds, then fades back to the color of the numbers in the time the bar takes to fade, four tenths of `--duration-flash`, with `--ease-appear`: shorter than the flash of the bar, so that the code never seems frozen to a learner who goes fast (decided with the owner on 2026-11-30, on the mock-up). With less motion, the amber alone.
 
 ### Less motion
 

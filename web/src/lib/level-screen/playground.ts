@@ -27,6 +27,11 @@ export interface Playground {
 	/** The code of a first visit. */
 	readonly startingCode: string;
 	/**
+	 * The locked lines of the starting code, which the code always ends with; none for a level
+	 * that locks nothing, and for the sandbox.
+	 */
+	readonly lockedCode?: string | undefined;
+	/**
 	 * Starts a program on the map, paused before its first line, on its own copy of the world.
 	 * Check the text first: it throws for a program that has errors.
 	 */
@@ -48,6 +53,7 @@ export function levelPlayground(name: string, level: Level, map: number): Playgr
 		mapNumber: map + 1,
 		mapCount: maps.length,
 		startingCode: level.startingCode(),
+		lockedCode: level.lockedCode(),
 		start: (text) => level.start(map, text)
 	};
 }

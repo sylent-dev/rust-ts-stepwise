@@ -1,0 +1,28 @@
+# A parameter: `walk(steps)` moves the robot as many cells as each call says.
+version = 1
+
+starting_code = '''
+# Write the function walk(steps) above these lines
+walk(3)
+turn_left()
+walk(4)
+turn_right()
+walk(5)
+turn_right()
+walk(2)
+'''
+locked_from_line = 2
+
+[[maps]]
+terrain = '''
+###.######
+###.......
+###.####.#
+###.####.#
+###.####.#
+.....#####
+'''
+robot = { at = [0, 5], facing = "east" }
+
+[maps.goals]
+robot_at = [8, 3]

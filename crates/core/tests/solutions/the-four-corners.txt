@@ -1,0 +1,12 @@
+function corner():
+    start_painting(blue)
+    repeat 4:
+        turn_right()
+        forward()
+    stop_painting()
+
+repeat 4:
+    while front_is_clear():
+        forward()
+    corner()
+    turn_right()

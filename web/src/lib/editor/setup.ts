@@ -33,6 +33,17 @@ const browserHistory: Extension = Prec.highest(
 );
 
 /**
+ * The numbers of the lines. A press on them leaves the keyboard where it was, as a press in the
+ * margin of the marks or of the padlocks does: the browser would give the focus to the box that
+ * scrolls the code, and the letters typed then would not reach the code.
+ */
+const numbers: Extension = lineNumbers({
+	domEventHandlers: {
+		mousedown: (_view, _line, event) => event instanceof MouseEvent && event.button === 0
+	}
+});
+
+/**
  * The editor: the rules of typing, the signs that close by themselves, the history, the keys of
  * every text field (the arrows, Home and End, Backspace, select all), the numbers of the lines,
  * the colors of the code, the pair of parentheses at the cursor, the checks as the learner types
@@ -57,7 +68,7 @@ export function editorSetup(label: string, explain: Explain): Extension {
 		keymap.of([...pairKeys, ...indentationKeys, ...standardKeymap]),
 		runLinesShown,
 		margin,
-		lineNumbers(),
+		numbers,
 		drawSelection(),
 		dropCursor(),
 		codeColors,

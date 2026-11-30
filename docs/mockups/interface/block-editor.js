@@ -37,10 +37,12 @@ function appControls({ main = "run", stepOff = false, pale = false, tip } = {}) 
 // `controls` gives appControls. `state` and `tone` give the status bar (paused, failed, flash, passed),
 // `errors` the number of errors, `steps` its counter, `cursor` its position. `selected` lists the lines
 // selected and `caret` the place of the text cursor, { line, col }. `matches` lists the two
-// parentheses of the pair that the cursor touches, { line, col }.
-function appEditor({ lines, next, error, breakpoints = [], underlines = [], hint, controls, state, tone = "", errors, steps, cursor, selected = [], caret, matches = [] }) {
+// parentheses of the pair that the cursor touches, { line, col }. `locked` lists the locked lines of
+// the starting code, a padlock beside each (step 24c), `lit` the lines whose padlock lights up, and
+// `start` numbers the first line shown.
+function appEditor({ lines, next, error, breakpoints = [], underlines = [], hint, controls, state, tone = "", errors, steps, cursor, selected = [], caret, matches = [], locked = [], lit = [], start = 1 }) {
   const row = (text, index) => {
-    const number = index + 1;
+    const number = index + start;
     const dot = breakpoints.includes(number) ? '<span class="app-breakpoint"></span>' : "";
     // A breakpoint stands beside the arrow of the next step, and beside the cross of an error
     // (decided on 2026-11-24, step 19a: a click in the margin of that line is seen).
@@ -54,9 +56,10 @@ function appEditor({ lines, next, error, breakpoints = [], underlines = [], hint
     const textCursor = caret?.line === number ? `<span class="app-caret" style="left:calc(14px + ${caret.col - 1}ch)"></span>` : "";
     const pair = matches.filter(match => match.line === number).map(match =>
       `<span class="app-match" style="left:calc(var(--space-12) + ${match.col - 1}ch)"></span>`).join("");
-    return `<div class="app-line ${kind}"><div class="app-margin"><span class="app-mark ${both ? "has-both" : ""}">${mark}</span><span class="app-number">${number}</span></div><div class="app-text">${selection}${pair}${highlightCode(text)}${marks}${note}${textCursor}</div></div>`;
+    const padlock = locked.includes(number) ? `<span class="app-padlock ${lit.includes(number) ? "is-lit" : ""}">${ICONS.padlock(14)}</span>` : "";
+    return `<div class="app-line ${kind}"><div class="app-margin"><span class="app-mark ${both ? "has-both" : ""}">${mark}</span><span class="app-number">${number}</span>${padlock}</div><div class="app-text">${selection}${pair}${highlightCode(text)}${marks}${note}${textCursor}</div></div>`;
   };
-  return `<div class="app-editor">
+  return `<div class="app-editor ${locked.length ? "has-locked" : ""}">
     <div class="app-code">
       <div class="app-ruler"></div>
       ${lines.map(row).join("")}

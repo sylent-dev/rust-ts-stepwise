@@ -337,6 +337,77 @@ items_at = [[5, 0], [3, 0]]
     }
 }
 
+mod locked_lines {
+    use super::*;
+
+    /// A level of one map whose starting code is `code`, locked from the line `line`.
+    fn locked(code: &str, line: u32) -> Result<Level, LevelError> {
+        let source = source(&[&small("")]).replace(
+            "starting_code = ''\n",
+            &format!("starting_code = '''\n{code}'''\nlocked_from_line = {line}\n"),
+        );
+        Level::from_toml(&source)
+    }
+
+    const CALLS: &str = "# Write the function square() above these lines\nsquare()\nrepeat 6:\n    forward()\nsquare()\n";
+
+    #[test]
+    fn the_lines_are_locked_from_their_line_to_the_end_of_the_code() {
+        let level = locked(CALLS, 2).unwrap();
+        assert_eq!(
+            level.locked_code(),
+            Some("square()\nrepeat 6:\n    forward()\nsquare()\n")
+        );
+        assert_eq!(level.starting_code(), CALLS);
+    }
+
+    #[test]
+    fn the_whole_code_or_its_last_line_may_be_locked() {
+        assert_eq!(locked(CALLS, 1).unwrap().locked_code(), Some(CALLS));
+        assert_eq!(locked(CALLS, 5).unwrap().locked_code(), Some("square()\n"));
+    }
+
+    #[test]
+    fn a_level_locks_nothing_by_default() {
+        assert_eq!(level(&small("")).locked_code(), None);
+    }
+
+    #[test]
+    fn a_line_outside_the_code_or_without_code_is_refused() {
+        // Line 0, the empty line after the last line break, a line past it, a blank line.
+        for (code, line) in [
+            (CALLS, 0),
+            (CALLS, 6),
+            (CALLS, 7),
+            ("forward()\n\n    \nforward()\n", 2),
+            ("forward()\n\n    \nforward()\n", 3),
+        ] {
+            let error = locked(code, line).unwrap_err();
+            assert_eq!(error.map, None, "{error}");
+            assert_eq!(error.kind, LevelErrorKind::LockedLine(line), "line {line}");
+        }
+    }
+
+    #[test]
+    fn a_line_refused_says_which() {
+        assert_eq!(
+            locked(CALLS, 6).unwrap_err().to_string(),
+            "the lines are locked from line 6, while the starting code has no line 6 that holds \
+             code"
+        );
+    }
+
+    #[test]
+    fn the_sandbox_locks_nothing() {
+        let source =
+            "version = 1\nstarting_code = ''\nlocked_from_line = 1\n\n[map]\n".to_owned() + SMALL;
+        let LevelErrorKind::Syntax(message) = Sandbox::from_toml(&source).unwrap_err().kind else {
+            panic!("a syntax error");
+        };
+        assert!(message.contains("unknown field"), "{message}");
+    }
+}
+
 mod refused {
     use super::*;
 

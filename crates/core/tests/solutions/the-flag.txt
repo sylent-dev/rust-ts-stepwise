@@ -1,0 +1,16 @@
+function stripe(color, length):
+    start_painting(color)
+    repeat length - 1:
+        forward()
+    stop_painting()
+    turn_right()
+    turn_right()
+    repeat length - 1:
+        forward()
+    turn_left()
+    forward()
+    turn_left()
+
+stripe(red, 7)
+stripe(yellow, 5)
+stripe(blue, 3)

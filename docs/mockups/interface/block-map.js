@@ -4,7 +4,8 @@ const SAMPLE_SQUARE = ["2,1", "3,1", "4,1", "5,1", "5,2", "5,3", "5,4", "4,4", "
 
 // The row on top of the block of the map: a tab per map, none in the sandbox, then the button Legend,
 // `legend` being "new" while it carries its dot and "open" while its bubble is open.
-const appMapRow = (shownMap, passed, sandbox = false, legend) => `<div class="app-map-row">${(sandbox ? [] : [1, 2, 3]).map(number =>
+// `count` is the number of maps of the level: no tab for a level of one map, as in the sandbox.
+const appMapRow = (shownMap, passed, sandbox = false, legend, count = 3) => `<div class="app-map-row">${(sandbox || count === 1 ? [] : Array.from({ length: count }, (_, index) => index + 1)).map(number =>
   `<button type="button" class="app-map-tab ${number === shownMap ? "is-shown" : ""} ${passed.includes(number) ? "is-passed" : ""}">Map ${number}</button>`).join("")}<button type="button" class="app-chip ${legend === "open" ? "is-open" : ""}">Legend${legend === "new" ? '<i class="legend-dot"></i>' : ""}</button></div>`;
 
 // The life of the map, cell by cell, in units out of 64 for a cell. The lines: a thicker line every five

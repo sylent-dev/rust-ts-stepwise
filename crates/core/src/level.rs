@@ -23,10 +23,12 @@ use crate::world::World;
 /// The most maps a level has: the same task on different ground.
 pub const MAX_MAPS: usize = 3;
 
-/// A level: the code it starts with, and its maps, which the same program must all pass.
+/// A level: the code it starts with, its locked lines, and its maps, which the same program must
+/// all pass.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Level {
     starting_code: String,
+    locked_code: Option<String>,
     maps: Vec<LevelMap>,
 }
 
@@ -45,6 +47,16 @@ impl Level {
     #[must_use]
     pub fn starting_code(&self) -> &str {
         &self.starting_code
+    }
+
+    /// The locked lines of the starting code, from the first one to its end, as they are
+    /// written: the calls of a function that the learner writes above them (see *Levels and
+    /// progression* and *Code editor* in `specs.md`). The code of the learner always ends with
+    /// them; nothing is written between them nor after them. `None` for a level that locks
+    /// nothing.
+    #[must_use]
+    pub fn locked_code(&self) -> Option<&str> {
+        self.locked_code.as_deref()
     }
 
     /// The maps of the level, from one to [`MAX_MAPS`], in the order of the file.

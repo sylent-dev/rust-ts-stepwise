@@ -125,6 +125,28 @@ export async function clickMargin(page: Page, number: number, below = 0): Promis
 	await page.mouse.click(margin.x + margin.width / 2, line.y + line.height / 2 + below);
 }
 
+/** The padlocks of the locked lines of a starting code, in their column after the numbers. */
+export function padlocks(page: Page): Locator {
+	return page.locator('.padlocks .padlock');
+}
+
+/** The padlocks lit, by a click on their line or a change refused. */
+export function litPadlocks(page: Page): Locator {
+	return page.locator('.padlocks .padlock.lit');
+}
+
+/** What the editor says to a screen reader, in its live region. */
+export function editorSays(page: Page): Locator {
+	return page.locator('.cm-announced');
+}
+
+/** The number of a line in the margin, from 1. */
+export function lineNumberOf(page: Page, number: number): Locator {
+	return page.locator('.cm-lineNumbers .cm-gutterElement', {
+		hasText: new RegExp(`^${String(number)}$`)
+	});
+}
+
 /** The dots of the breakpoints in the margin. */
 export function breakpointDots(page: Page): Locator {
 	return page.locator('.breakpoint-dot');

@@ -1,14 +1,19 @@
 // The levels in their order (see Levels and progression in specs.md): the header of a level, its
 // chapter, its number and the bar of the progress; the levels opening in order, a level still
 // locked opened by its address; **Previous level** and **Next level**; a goal of the last line
-// printed. On the first levels of the website, in their order (`web/levels/chapters.toml`), on
-// Tell me how far, and on its last level.
+// printed; the locked lines of a starting code. On the first levels of the website, in their order
+// (`web/levels/chapters.toml`), on Tell me how far, on Two sunny squares, and on its last level.
 import type { Page } from '@playwright/test';
 import {
 	codeOf,
+	codeText,
 	control,
+	editorSays,
 	expect,
+	lineOf,
+	litPadlocks,
 	menuName,
+	padlocks,
 	panelOf,
 	stateOf,
 	test,
@@ -19,13 +24,27 @@ import {
  * The last level of the website, which moves as the levels are written: its number, which is the
  * count of the levels, and the stable name of the level before it, which opens it once done.
  */
-const LAST_LEVEL = { number: 46, levelBefore: 'the-vote' };
+const LAST_LEVEL = { number: 58, levelBefore: 'your-own-flag' };
 
 /**
  * Tell me how far, the first level whose goal reads the console: its number, and the stable name of
  * the level before it. Its first map is a hall of 6 steps to the wall.
  */
 const TELL_ME_HOW_FAR = { number: 32, levelBefore: 'as-high-as-far' };
+
+/**
+ * Two sunny squares, the first level whose starting code locks its lines: its number, the stable
+ * name of the level before it, its starting code, its locked lines 2 to 5 calling `square()`, and
+ * the function that paints its squares, written above them.
+ */
+const TWO_SUNNY_SQUARES = {
+	number: 47,
+	levelBefore: 'fizz-buzz',
+	startingCode:
+		'# Write the function square() above these lines\nsquare()\nrepeat 6:\n    forward()\nsquare()\n',
+	square:
+		'function square():\n    start_painting(yellow)\n    repeat 4:\n        repeat 3:\n            forward()\n        turn_right()\n    stop_painting()\n\n'
+};
 
 /** The walk to the wall of Tell me how far, its steps counted, then `print` of what it says. */
 const countedWalk = (printed: string) =>
@@ -162,4 +181,45 @@ test('A goal of the last line printed names the line in the console, and passes 
 	await control(page, 'Run').click();
 	await expect(stateOf(page)).toHaveText('Ended · map 1 passed');
 	await expect(consolePanel).toContainText('Map 1 passed. Try map 2.');
+});
+
+test('A locked line of a starting code refuses every change and lights its padlock, and the function is written above', async ({
+	page
+}) => {
+	const { number, levelBefore, startingCode, square } = TWO_SUNNY_SQUARES;
+	await openLevel(page, number, [levelBefore]);
+	await expect(padlocks(page)).toHaveCount(4);
+	const code = await codeText(page);
+
+	// A click on a locked line lights its padlock alone; the bar says nothing.
+	await lineOf(page, 3).click();
+	await expect(litPadlocks(page)).toHaveCount(1);
+	await expect(litPadlocks(page)).toHaveCount(0);
+	// A key, then a whole program pasted over the code: refused, the padlocks of the lines they
+	// touch lit, a screen reader told why.
+	await page.keyboard.type('x');
+	await expect(litPadlocks(page)).toHaveCount(1);
+	await expect(editorSays(page)).toHaveText('Locked line: write your code above it.');
+	await expect(stateOf(page)).toHaveText('Ready');
+	await writeCode(page, 'forward()\n');
+	await expect(litPadlocks(page)).toHaveCount(4);
+	expect(await codeText(page)).toBe(code);
+	// A press on a padlock lights it too.
+	await expect(litPadlocks(page)).toHaveCount(0);
+	await padlocks(page).nth(1).click();
+	await expect(litPadlocks(page)).toHaveCount(1);
+
+	// The line of the task, selected whole by a triple click, then typed over: the locked lines
+	// stay apart from it.
+	const locked = startingCode.slice(startingCode.indexOf('\n') + 1);
+	await lineOf(page, 1).click({ clickCount: 3 });
+	await page.keyboard.type('#');
+	expect(await codeText(page)).toBe(`#\n${locked}`);
+
+	// The function written above the locked lines: the level is done.
+	await page.keyboard.press('Home');
+	await page.keyboard.insertText(square);
+	expect(await codeText(page)).toBe(`${square}#\n${locked}`);
+	await control(page, 'Run').click();
+	await expect(stateOf(page)).toHaveText('Ended · level done');
 });

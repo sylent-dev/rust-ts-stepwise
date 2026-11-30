@@ -1,0 +1,15 @@
+function square(side):
+    start_painting(yellow)
+    repeat 4:
+        repeat side - 1:
+            forward()
+        turn_right()
+    stop_painting()
+
+square(2)
+repeat 3:
+    forward()
+square(3)
+repeat 4:
+    forward()
+square(4)

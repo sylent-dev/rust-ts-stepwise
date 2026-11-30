@@ -1,0 +1,11 @@
+function walk(steps):
+    repeat steps:
+        forward()
+
+walk(3)
+turn_left()
+walk(4)
+turn_right()
+walk(5)
+turn_right()
+walk(2)
