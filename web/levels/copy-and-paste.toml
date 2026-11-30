@@ -1,0 +1,49 @@
+# A measure copied: the length of the upper hall, painted on the lower row, the cell of the
+# passage included.
+version = 1
+
+starting_code = '''
+# Paint a line as long as the upper hall, on every map
+'''
+
+[[maps]]
+terrain = '''
+....############
+###.############
+................
+'''
+robot = { at = [0, 0], facing = "east" }
+
+[maps.goals]
+paints = [
+    { color = "blue", path = [[3, 2], [4, 2], [5, 2], [6, 2]] },
+]
+nothing_else_painted = true
+
+[[maps]]
+terrain = '''
+........########
+#######.########
+................
+'''
+robot = { at = [0, 0], facing = "east" }
+
+[maps.goals]
+paints = [
+    { color = "blue", path = [[7, 2], [8, 2], [9, 2], [10, 2], [11, 2], [12, 2], [13, 2], [14, 2]] },
+]
+nothing_else_painted = true
+
+[[maps]]
+terrain = '''
+......##########
+#####.##########
+................
+'''
+robot = { at = [0, 0], facing = "east" }
+
+[maps.goals]
+paints = [
+    { color = "blue", path = [[5, 2], [6, 2], [7, 2], [8, 2], [9, 2], [10, 2]] },
+]
+nothing_else_painted = true

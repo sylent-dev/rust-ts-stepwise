@@ -18,7 +18,7 @@
 	import { runtimeErrorText } from '#lib/errors/runtime-error-text.ts';
 	import { t } from '#lib/i18n.ts';
 	import Icon from '#lib/icon.svelte';
-	import { KEPT_LINES, type ListedError, type LogView } from './console-log.svelte.ts';
+	import { KEPT_LINES, shownLine, type ListedError, type LogView } from './console-log.svelte.ts';
 
 	interface Props extends HTMLAttributes<HTMLDivElement> {
 		/** The log of the program shown; nothing while the screen has no program. */
@@ -82,7 +82,7 @@
 		{#if log.lines.length > 0}
 			<div class="prints">
 				{#each log.lines as line, index (index)}
-					<div>{line}</div>
+					<div>{shownLine(line)}</div>
 				{/each}
 			</div>
 		{/if}

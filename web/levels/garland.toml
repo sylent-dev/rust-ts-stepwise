@@ -1,0 +1,79 @@
+# `%` and `==`: the steps counted, the remainder by 2 choosing the color of each cell.
+version = 1
+
+starting_code = '''
+# Paint the hall in yellow and blue stripes, on every map
+'''
+
+[[maps]]
+terrain = '''
+................
+................
+................
+'''
+robot = { at = [0, 1], facing = "east" }
+
+[maps.goals]
+paints = [
+    { color = "yellow", path = [[1, 1]] },
+    { color = "blue", path = [[2, 1]] },
+    { color = "yellow", path = [[3, 1]] },
+    { color = "blue", path = [[4, 1]] },
+    { color = "yellow", path = [[5, 1]] },
+    { color = "blue", path = [[6, 1]] },
+    { color = "yellow", path = [[7, 1]] },
+    { color = "blue", path = [[8, 1]] },
+    { color = "yellow", path = [[9, 1]] },
+    { color = "blue", path = [[10, 1]] },
+    { color = "yellow", path = [[11, 1]] },
+    { color = "blue", path = [[12, 1]] },
+    { color = "yellow", path = [[13, 1]] },
+    { color = "blue", path = [[14, 1]] },
+    { color = "yellow", path = [[15, 1]] },
+]
+nothing_else_painted = true
+
+[[maps]]
+terrain = '''
+.........#######
+.........#######
+.........#######
+'''
+robot = { at = [0, 1], facing = "east" }
+
+[maps.goals]
+paints = [
+    { color = "yellow", path = [[1, 1]] },
+    { color = "blue", path = [[2, 1]] },
+    { color = "yellow", path = [[3, 1]] },
+    { color = "blue", path = [[4, 1]] },
+    { color = "yellow", path = [[5, 1]] },
+    { color = "blue", path = [[6, 1]] },
+    { color = "yellow", path = [[7, 1]] },
+    { color = "blue", path = [[8, 1]] },
+]
+nothing_else_painted = true
+
+[[maps]]
+terrain = '''
+............####
+............####
+............####
+'''
+robot = { at = [0, 1], facing = "east" }
+
+[maps.goals]
+paints = [
+    { color = "yellow", path = [[1, 1]] },
+    { color = "blue", path = [[2, 1]] },
+    { color = "yellow", path = [[3, 1]] },
+    { color = "blue", path = [[4, 1]] },
+    { color = "yellow", path = [[5, 1]] },
+    { color = "blue", path = [[6, 1]] },
+    { color = "yellow", path = [[7, 1]] },
+    { color = "blue", path = [[8, 1]] },
+    { color = "yellow", path = [[9, 1]] },
+    { color = "blue", path = [[10, 1]] },
+    { color = "yellow", path = [[11, 1]] },
+]
+nothing_else_painted = true

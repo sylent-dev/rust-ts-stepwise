@@ -3,6 +3,7 @@
 
 use super::{GoalNotMet, GoalsError, Level, LevelError, LevelErrorKind, Sandbox, StrokeError};
 use crate::color::Color;
+use crate::interpreter::MAX_TEXT_LENGTH;
 use crate::world::{BuildError, Cell, Direction, Point, World};
 
 /// A level file with these maps, each the body of a `[[maps]]` table.
@@ -580,6 +581,37 @@ mod goals_refused {
     }
 
     #[test]
+    fn a_last_line_that_no_program_prints_is_refused() {
+        // Counted in characters, as a line printed is: each `é` takes two bytes.
+        let longest = "é".repeat(MAX_TEXT_LENGTH);
+        let too_long = format!("{longest}é");
+        for line in ["Steps:\\n6", "6\\n", too_long.as_str()] {
+            assert_eq!(
+                goals_error(&small_with_goals(&format!("last_printed = \"{line}\""))),
+                GoalsError::ImpossibleLastLine,
+                "{line}"
+            );
+        }
+        let goals = format!("last_printed = \"{longest}\"");
+        assert!(Level::from_toml(&source(&[&small_with_goals(&goals)])).is_ok());
+    }
+
+    #[test]
+    fn a_last_line_printed_is_never_met_at_the_start() {
+        // Nothing is printed before the program runs, not even an empty line.
+        for goals in [
+            "last_printed = \"6\"",
+            "last_printed = \"\"",
+            "robot_at = [0, 0]\nlast_printed = \"6\"",
+        ] {
+            assert!(
+                Level::from_toml(&source(&[&small_with_goals(goals)])).is_ok(),
+                "{goals}"
+            );
+        }
+    }
+
+    #[test]
     fn nothing_else_painted_alone_is_a_goal_when_a_cell_is_painted() {
         let erase = format!(
             "{SMALL}paints = [{{ color = \"red\", path = [[1, 1]] }}]\n\n[maps.goals]\n\
@@ -686,13 +718,21 @@ mod checking {
     use super::*;
 
     /// The goals of the one map of `goals` on [`SMALL`] with `extra`, checked on the world
-    /// that `act` leaves.
+    /// that `act` leaves, nothing printed.
     fn not_met(extra: &str, goals: &str, act: impl FnOnce(&mut World)) -> Vec<GoalNotMet> {
         let level = level(&format!("{SMALL}{extra}\n[maps.goals]\n{goals}\n"));
         let map = &level.maps()[0];
         let mut world = map.world().clone();
         act(&mut world);
-        map.goals().check(&world)
+        map.goals().check(&world, None)
+    }
+
+    /// The goals of the one map of `goals` on [`SMALL`], checked on its world as it starts,
+    /// `printed` the last line printed.
+    fn not_met_printed(goals: &str, printed: Option<&str>) -> Vec<GoalNotMet> {
+        let level = level(&format!("{SMALL}\n[maps.goals]\n{goals}\n"));
+        let map = &level.maps()[0];
+        map.goals().check(map.world(), printed)
     }
 
     #[test]
@@ -811,10 +851,27 @@ mod checking {
     }
 
     #[test]
+    fn the_last_line_printed_is_its_exact_text() {
+        let goals = "last_printed = \"4 2\"";
+        assert_eq!(not_met_printed(goals, Some("4 2")), []);
+        let missing = [GoalNotMet::LastLineMissing("4 2".to_owned())];
+        for printed in [None, Some("4"), Some("4 2 "), Some("2 4"), Some("")] {
+            assert_eq!(not_met_printed(goals, printed), missing, "{printed:?}");
+        }
+        // An empty line is a line: a program that prints nothing doesn't meet it.
+        assert_eq!(not_met_printed("last_printed = \"\"", Some("")), []);
+        assert_eq!(
+            not_met_printed("last_printed = \"\"", None),
+            [GoalNotMet::LastLineMissing(String::new())]
+        );
+    }
+
+    #[test]
     fn every_goal_not_met_is_given_in_the_order_of_the_goals() {
         let extra = "items = [[1, 0], [2, 0]]\npaints = [{ color = \"blue\", path = [[0, 1]] }]\n";
         let goals = "robot_at = [3, 1]\npaints = [{ color = \"red\", path = [[2, 1]] }]\n\
-                     nothing_else_painted = true\nitems_at = [[3, 0]]\ncarrying = true";
+                     nothing_else_painted = true\nitems_at = [[3, 0]]\ncarrying = true\n\
+                     last_printed = \"done\"";
         assert_eq!(
             not_met(extra, goals, |_| {}),
             [
@@ -826,6 +883,7 @@ mod checking {
                 GoalNotMet::PaintedElsewhere(Point::new(0, 1)),
                 GoalNotMet::ItemMissing(Point::new(3, 0)),
                 GoalNotMet::NotCarrying,
+                GoalNotMet::LastLineMissing("done".to_owned()),
             ]
         );
     }
@@ -834,11 +892,19 @@ mod checking {
 mod sentences {
     use super::*;
 
+    /// Each error says its sentence.
+    #[track_caller]
+    fn says<const N: usize>(sentences: [(LevelErrorKind, &str); N]) {
+        for (kind, sentence) in sentences {
+            assert_eq!(kind.to_string(), sentence, "{kind:?}");
+        }
+    }
+
     /// The sentence of each error, as an author of levels reads it in the tests.
     #[test]
     fn every_error_says_what_is_wrong() {
         let (a, b) = (Point::new(0, 1), Point::new(2, 1));
-        let sentences = [
+        says([
             (
                 LevelErrorKind::Syntax("as TOML says it".to_owned()),
                 "as TOML says it",
@@ -905,6 +971,14 @@ mod sentences {
                 "[0, 1] and [2, 1] follow each other in a path, while they aren't next to each \
                  other",
             ),
+        ]);
+    }
+
+    /// The sentence of each error of the goals.
+    #[test]
+    fn every_error_of_the_goals_says_what_is_wrong() {
+        let a = Point::new(0, 1);
+        says([
             (
                 GoalsError::OutsideMap(a).into(),
                 "a goal: [0, 1] is outside the map",
@@ -931,10 +1005,12 @@ mod sentences {
                 .into(),
                 "the goals need 2 items, while the map has 1",
             ),
-        ];
-        for (kind, sentence) in sentences {
-            assert_eq!(kind.to_string(), sentence, "{kind:?}");
-        }
+            (
+                GoalsError::ImpossibleLastLine.into(),
+                "the goals want a last line printed with a line break, or of more than 1000 \
+                 characters, which no program prints",
+            ),
+        ]);
     }
 }
 

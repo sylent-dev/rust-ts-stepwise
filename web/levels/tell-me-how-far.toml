@@ -1,0 +1,43 @@
+# `print`, and the goal of the console: the count of As high as far, printed rather than
+# climbed.
+version = 1
+
+starting_code = '''
+# Print the length of the hall, on every map
+'''
+
+[[maps]]
+terrain = '''
+.......#########
+.......#########
+.......#########
+'''
+robot = { at = [0, 1], facing = "east" }
+
+[maps.goals]
+robot_at = [6, 1]
+last_printed = "6"
+
+[[maps]]
+terrain = '''
+............####
+............####
+............####
+'''
+robot = { at = [0, 1], facing = "east" }
+
+[maps.goals]
+robot_at = [11, 1]
+last_printed = "11"
+
+[[maps]]
+terrain = '''
+.........#######
+.........#######
+.........#######
+'''
+robot = { at = [0, 1], facing = "east" }
+
+[maps.goals]
+robot_at = [8, 1]
+last_printed = "8"

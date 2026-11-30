@@ -2,6 +2,7 @@
 
 use stepwise_core::interpreter::{Action, Event, RuntimeErrorKind};
 use stepwise_core::level::{GoalNotMet, Level, LevelMap};
+use stepwise_core::lexer::text_literal;
 use stepwise_core::program::{Checked, check};
 use stepwise_core::run::{Outcome, Run};
 use stepwise_core::world::Tool;
@@ -62,9 +63,10 @@ pub fn run(level: &str, source: &str) -> Vec<End> {
     ends(&level, &checked(source))
 }
 
-/// What `program` makes the robot do on `map`, written as a program of its own: one line per
-/// action, without condition nor loop, a program that knows this map alone. What it prints is
-/// left out: a goal of the last line printed would need it (step 24).
+/// What `program` makes the robot do on `map`, and what it prints there, written as a program
+/// of its own: one line per action or line printed, without condition nor loop, a program that
+/// knows this map alone. A line printed is written as a text (`print("6")`), the line that a
+/// learner would type after reading it in the console.
 pub fn moves_on(map: &LevelMap, program: &Checked) -> String {
     let mut run = Run::on_map(program, map);
     let mut lines = Vec::new();
@@ -72,26 +74,34 @@ pub fn moves_on(map: &LevelMap, program: &Checked) -> String {
         if run.outcome().is_some() {
             break;
         }
-        let action = match run.step() {
-            Some(Event::Robot(action)) => action,
-            // A step that the map doesn't show writes no line; what it prints is left out.
-            Some(Event::Printed(_)) | None => continue,
+        let line = match run.step() {
+            Some(Event::Robot(action)) => action_line(&run, action),
+            Some(Event::Printed(text)) => {
+                format!("print({})", text_literal(&text).collect::<String>())
+            }
+            // A step that the map doesn't show writes no line.
+            None => continue,
         };
-        lines.push(match action {
-            Action::Moved => "forward()".to_owned(),
-            Action::TurnedLeft => "turn_left()".to_owned(),
-            Action::TurnedRight => "turn_right()".to_owned(),
-            // The event doesn't say the color: the brush just put down does.
-            Action::StartedPainting => match run.machine().world().robot().tool() {
-                Some(Tool::Brush(color)) => format!("start_painting({})", color.as_str()),
-                tool => panic!("a brush down after start_painting(), not {tool:?}"),
-            },
-            Action::StoppedPainting => "stop_painting()".to_owned(),
-            Action::StartedErasing => "start_erasing()".to_owned(),
-            Action::StoppedErasing => "stop_erasing()".to_owned(),
-            Action::PickedUp => "pick_up()".to_owned(),
-            Action::Dropped => "drop()".to_owned(),
-        });
+        lines.push(line);
     }
     lines.join("\n")
+}
+
+/// The call that makes the robot do `action`, which `run` has just done.
+fn action_line(run: &Run, action: Action) -> String {
+    match action {
+        Action::Moved => "forward()".to_owned(),
+        Action::TurnedLeft => "turn_left()".to_owned(),
+        Action::TurnedRight => "turn_right()".to_owned(),
+        // The event doesn't say the color: the brush just put down does.
+        Action::StartedPainting => match run.machine().world().robot().tool() {
+            Some(Tool::Brush(color)) => format!("start_painting({})", color.as_str()),
+            tool => panic!("a brush down after start_painting(), not {tool:?}"),
+        },
+        Action::StoppedPainting => "stop_painting()".to_owned(),
+        Action::StartedErasing => "start_erasing()".to_owned(),
+        Action::StoppedErasing => "stop_erasing()".to_owned(),
+        Action::PickedUp => "pick_up()".to_owned(),
+        Action::Dropped => "drop()".to_owned(),
+    }
 }

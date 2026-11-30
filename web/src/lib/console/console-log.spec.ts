@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { check, type RuntimeError } from '#lib/core/core.ts';
 import { loadTestCore } from '#lib/core/test-support.ts';
 import type { CodeChange } from '#lib/editor/edits.ts';
-import { ConsoleLog, KEPT_LINES } from './console-log.svelte.ts';
+import { ConsoleLog, KEPT_LINES, shownLine } from './console-log.svelte.ts';
 
 beforeAll(loadTestCore);
 
@@ -15,6 +15,16 @@ function bumpAt(line: number, from: number): RuntimeError {
 function linesAbove(written: number, lines: number): CodeChange {
 	return { map: (at) => at + written, lineAt: (at) => (at >= written ? lines + 1 : 1) };
 }
+
+describe('shownLine', () => {
+	it('shows the empty line after a final line break, which the browser would hide', () => {
+		expect(shownLine('2')).toBe('2');
+		expect(shownLine('Steps:\n2')).toBe('Steps:\n2');
+		expect(shownLine('2\n')).toBe('2\n\n');
+		expect(shownLine('2\n\n')).toBe('2\n\n\n');
+		expect(shownLine('')).toBe('');
+	});
+});
 
 describe('the log of a console', () => {
 	it('keeps the lines printed in order, an empty one included', () => {

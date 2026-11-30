@@ -1,0 +1,7 @@
+let steps = 0
+while front_is_clear():
+    forward()
+    steps = steps + 1
+turn_left()
+repeat steps:
+    forward()

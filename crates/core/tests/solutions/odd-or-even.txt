@@ -1,0 +1,11 @@
+let reds = 0
+while front_is_clear():
+    forward()
+    if here_is(red):
+        reds = reds + 1
+if reds % 2 == 0:
+    turn_left()
+else:
+    turn_right()
+while front_is_clear():
+    forward()

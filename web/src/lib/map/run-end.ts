@@ -26,7 +26,8 @@ export function eyesOf(outcome: Outcome | undefined): Eyes | undefined {
 
 /**
  * The cells of the goals not met, each once, in the order of the goals, where the map plants its
- * flags; what the robot carries has no cell, so only the console says it.
+ * flags; what the robot carries and the last line printed have no cell, so only the console says
+ * them.
  */
 export function missedCells(outcome: Outcome | undefined): Point[] {
 	if (outcome?.type !== 'goals-not-met') return [];

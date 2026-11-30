@@ -1,0 +1,63 @@
+# Fizz buzz in paint: two remainders, `and`, and the order of the cases of `else if`.
+version = 1
+
+starting_code = '''
+# Paint the multiples of 3, of 5 and of both, on every map
+'''
+
+[[maps]]
+terrain = '''
+................
+................
+................
+'''
+robot = { at = [0, 1], facing = "east" }
+
+[maps.goals]
+paints = [
+    { color = "red", path = [[15, 1]] },
+    { color = "yellow", path = [[3, 1]] },
+    { color = "yellow", path = [[6, 1]] },
+    { color = "yellow", path = [[9, 1]] },
+    { color = "yellow", path = [[12, 1]] },
+    { color = "blue", path = [[5, 1]] },
+    { color = "blue", path = [[10, 1]] },
+]
+nothing_else_painted = true
+
+[[maps]]
+terrain = '''
+...........#####
+...........#####
+...........#####
+'''
+robot = { at = [0, 1], facing = "east" }
+
+[maps.goals]
+paints = [
+    { color = "yellow", path = [[3, 1]] },
+    { color = "yellow", path = [[6, 1]] },
+    { color = "yellow", path = [[9, 1]] },
+    { color = "blue", path = [[5, 1]] },
+    { color = "blue", path = [[10, 1]] },
+]
+nothing_else_painted = true
+
+[[maps]]
+terrain = '''
+.............###
+.............###
+.............###
+'''
+robot = { at = [0, 1], facing = "east" }
+
+[maps.goals]
+paints = [
+    { color = "yellow", path = [[3, 1]] },
+    { color = "yellow", path = [[6, 1]] },
+    { color = "yellow", path = [[9, 1]] },
+    { color = "yellow", path = [[12, 1]] },
+    { color = "blue", path = [[5, 1]] },
+    { color = "blue", path = [[10, 1]] },
+]
+nothing_else_painted = true

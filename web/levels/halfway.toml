@@ -1,0 +1,39 @@
+# `/`: the walk to the wall counted, then half of it walked back.
+version = 1
+
+starting_code = '''
+# Stop in the middle of the hall, on every map
+'''
+
+[[maps]]
+terrain = '''
+...............#
+...............#
+...............#
+'''
+robot = { at = [0, 1], facing = "east" }
+
+[maps.goals]
+robot_at = [7, 1]
+
+[[maps]]
+terrain = '''
+.........#######
+.........#######
+.........#######
+'''
+robot = { at = [0, 1], facing = "east" }
+
+[maps.goals]
+robot_at = [4, 1]
+
+[[maps]]
+terrain = '''
+...........#####
+...........#####
+...........#####
+'''
+robot = { at = [0, 1], facing = "east" }
+
+[maps.goals]
+robot_at = [5, 1]

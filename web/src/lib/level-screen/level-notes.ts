@@ -13,7 +13,8 @@ import { mapToTry } from '#lib/progress/progress.ts';
  */
 type GoalGroup =
 	| { readonly goal: 'place' | 'painted' | 'item' | 'not-carrying' | 'carrying' }
-	| { readonly goal: 'paint'; readonly color: Color };
+	| { readonly goal: 'paint'; readonly color: Color }
+	| { readonly goal: 'last-line'; readonly expected: string };
 
 /** The group of a goal not met. */
 function groupOf(goal: GoalNotMet): GoalGroup {
@@ -30,6 +31,8 @@ function groupOf(goal: GoalNotMet): GoalGroup {
 			return { goal: 'not-carrying' };
 		case 'carrying':
 			return { goal: 'carrying' };
+		case 'last-line-missing':
+			return { goal: 'last-line', expected: goal.expected };
 	}
 }
 
@@ -48,6 +51,8 @@ function groupText(group: GoalGroup, count: number): string {
 			return t('console-goal-not-carrying');
 		case 'carrying':
 			return t('console-goal-carrying');
+		case 'last-line':
+			return t('console-goal-last-line', { expected: group.expected });
 	}
 }
 

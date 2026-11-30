@@ -1,0 +1,8 @@
+let steps = 0
+while not item_here():
+    forward()
+    steps = steps + 1
+pick_up()
+repeat steps:
+    forward()
+drop()

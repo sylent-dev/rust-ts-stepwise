@@ -44,8 +44,11 @@ describe('missedCells', () => {
 		]);
 	});
 
-	it('plants no flag for what the robot carries, nor for a run that met its goals', () => {
+	it('plants no flag for what the robot carries, the last line printed, nor for a run that met its goals', () => {
 		expect(missedCells({ type: 'goals-not-met', goals: [{ type: 'carrying' }] })).toEqual([]);
+		expect(
+			missedCells({ type: 'goals-not-met', goals: [{ type: 'last-line-missing', expected: '6' }] })
+		).toEqual([]);
 		expect(missedCells({ type: 'passed' })).toEqual([]);
 		expect(missedCells(undefined)).toEqual([]);
 	});

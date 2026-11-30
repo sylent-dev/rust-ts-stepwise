@@ -210,6 +210,268 @@ while front_is_clear():
         forward()
 ",
     },
+    WrongWay {
+        level: "as-high-as-far",
+        mistake: "climbs to the top of the shaft, without a count",
+        program: "\
+while front_is_clear():
+    forward()
+turn_left()
+while front_is_clear():
+    forward()
+",
+    },
+    WrongWay {
+        level: "as-high-as-far",
+        mistake: "climbs a staircase, without a count",
+        program: "\
+while front_is_clear():
+    forward()
+    turn_left()
+    forward()
+    turn_right()
+",
+    },
+    WrongWay {
+        level: "copy-and-paste",
+        mistake: "paints the lower row up to the edge, without the count",
+        program: "\
+while front_is_clear():
+    forward()
+turn_right()
+forward()
+forward()
+turn_left()
+start_painting(blue)
+while front_is_clear():
+    forward()
+",
+    },
+    WrongWay {
+        level: "just-as-far",
+        mistake: "carries the item to the wall, without the count",
+        program: "\
+while not item_here():
+    forward()
+pick_up()
+while front_is_clear():
+    forward()
+drop()
+",
+    },
+    WrongWay {
+        level: "door-number-three",
+        mistake: "walks to the wall, past the third door",
+        program: "\
+while front_is_clear():
+    forward()
+",
+    },
+    WrongWay {
+        level: "door-number-three",
+        mistake: "counts a door by the wall on one side only",
+        program: "\
+let doors = 0
+while doors < 3:
+    forward()
+    if not left_is_clear():
+        doors = doors + 1
+",
+    },
+    WrongWay {
+        level: "twice-as-high",
+        mistake: "climbs a staircase, without a count",
+        program: "\
+while front_is_clear():
+    forward()
+    turn_left()
+    forward()
+    turn_right()
+",
+    },
+    WrongWay {
+        level: "square-meters",
+        mistake: "counts the steps rather than the cells",
+        program: "\
+let width = 0
+while front_is_clear():
+    forward()
+    width = width + 1
+turn_right()
+let depth = 0
+while front_is_clear():
+    forward()
+    depth = depth + 1
+print(width * depth)
+",
+    },
+    WrongWay {
+        level: "odd-or-even",
+        mistake: "counts every painted cell, the blue ones too",
+        program: "\
+let painted = 0
+while front_is_clear():
+    forward()
+    if here_is(red) or here_is(blue):
+        painted = painted + 1
+if painted % 2 == 0:
+    turn_left()
+else:
+    turn_right()
+while front_is_clear():
+    forward()
+",
+    },
+    WrongWay {
+        level: "the-vote",
+        mistake: "goes up at a tie, with `>=` in place of `>`",
+        program: "\
+let reds = 0
+let blues = 0
+while front_is_clear():
+    forward()
+    if here_is(red):
+        reds = reds + 1
+    else if here_is(blue):
+        blues = blues + 1
+if reds >= blues:
+    turn_left()
+else if blues > reds:
+    turn_right()
+while front_is_clear():
+    forward()
+",
+    },
+    WrongWay {
+        level: "the-vote",
+        mistake: "turns at a tie, in an `else`",
+        program: "\
+let reds = 0
+let blues = 0
+while front_is_clear():
+    forward()
+    if here_is(red):
+        reds = reds + 1
+    else if here_is(blue):
+        blues = blues + 1
+if reds > blues:
+    turn_left()
+else:
+    turn_right()
+while front_is_clear():
+    forward()
+",
+    },
+    WrongWay {
+        level: "the-vote",
+        mistake: "reads the red cells alone for the way up",
+        program: "\
+let reds = 0
+let blues = 0
+while front_is_clear():
+    forward()
+    if here_is(red):
+        reds = reds + 1
+    else if here_is(blue):
+        blues = blues + 1
+if reds > 2:
+    turn_left()
+else if blues > 1:
+    turn_right()
+while front_is_clear():
+    forward()
+",
+    },
+    WrongWay {
+        level: "the-vote",
+        mistake: "chooses by the parity of the red cells, as in Odd or even",
+        program: "\
+let reds = 0
+while front_is_clear():
+    forward()
+    if here_is(red):
+        reds = reds + 1
+if reds % 2 == 0:
+    turn_left()
+else:
+    turn_right()
+while front_is_clear():
+    forward()
+",
+    },
+    WrongWay {
+        level: "the-vote",
+        mistake: "reads the blue cells alone for the way up",
+        program: "\
+let blues = 0
+while front_is_clear():
+    forward()
+    if here_is(blue):
+        blues = blues + 1
+if blues < 3:
+    turn_left()
+else:
+    turn_right()
+while front_is_clear():
+    forward()
+",
+    },
+    WrongWay {
+        level: "the-vote",
+        mistake: "follows the color of the first dot",
+        program: "\
+forward()
+while not here_is(red) and not here_is(blue):
+    forward()
+let up = here_is(red)
+while front_is_clear():
+    forward()
+if up:
+    turn_left()
+else:
+    turn_right()
+while front_is_clear():
+    forward()
+",
+    },
+    WrongWay {
+        level: "the-vote",
+        mistake: "follows the color of the last dot",
+        program: "\
+let up = false
+while front_is_clear():
+    forward()
+    if here_is(red):
+        up = true
+    else if here_is(blue):
+        up = false
+if up:
+    turn_left()
+else:
+    turn_right()
+while front_is_clear():
+    forward()
+",
+    },
+    WrongWay {
+        level: "fizz-buzz",
+        mistake: "tests the multiple of 3 before the multiple of both",
+        program: "\
+let number = 0
+while front_is_clear():
+    forward()
+    number = number + 1
+    if number % 3 == 0:
+        start_painting(yellow)
+        stop_painting()
+    else if number % 5 == 0:
+        start_painting(blue)
+        stop_painting()
+    else if number % 3 == 0 and number % 5 == 0:
+        start_painting(red)
+        stop_painting()
+",
+    },
 ];
 
 /// The name of a file without its folder nor its extension.

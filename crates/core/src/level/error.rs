@@ -7,6 +7,7 @@
 
 use std::fmt;
 
+use crate::interpreter::MAX_TEXT_LENGTH;
 use crate::world::{BuildError, MAX_COLUMNS, MAX_ROWS, Point};
 
 use super::MAX_MAPS;
@@ -188,6 +189,11 @@ fn write_goals_error(f: &mut fmt::Formatter<'_>, error: GoalsError) -> fmt::Resu
         GoalsError::DuplicateItem(at) => {
             write!(f, "the goals want an item on {} twice", cell(at))
         }
+        GoalsError::ImpossibleLastLine => write!(
+            f,
+            "the goals want a last line printed with a line break, or of more than \
+             {MAX_TEXT_LENGTH} characters, which no program prints"
+        ),
         GoalsError::NoGoal => write!(f, "the map has no goal"),
         GoalsError::MetAtStart => write!(f, "the goals are all met before the program runs"),
         GoalsError::NotEnoughItems { needed, available } => write!(

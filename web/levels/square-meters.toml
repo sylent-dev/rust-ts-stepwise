@@ -1,0 +1,47 @@
+# Two measures multiplied and printed, counted in cells rather than in steps: the fencepost.
+version = 1
+
+starting_code = '''
+# Print the number of cells of the room, on every map
+'''
+
+[[maps]]
+terrain = '''
+.....
+.....
+.....
+'''
+robot = { at = [0, 0], facing = "east" }
+
+[maps.goals]
+robot_at = [4, 2]
+last_printed = "15"
+
+[[maps]]
+terrain = '''
+....
+....
+....
+....
+....
+....
+'''
+robot = { at = [0, 0], facing = "east" }
+
+[maps.goals]
+robot_at = [3, 5]
+last_printed = "24"
+
+[[maps]]
+terrain = '''
+........
+........
+........
+........
+........
+'''
+robot = { at = [0, 0], facing = "east" }
+
+[maps.goals]
+robot_at = [7, 4]
+last_printed = "40"

@@ -38,6 +38,10 @@ chapter-loop-until-title = Keep going
 chapter-loop-until-idea = `while`, `break`
 chapter-carry-title = Special delivery
 chapter-carry-idea = `pick_up()`, `drop()`, `item_here()`, `is_carrying()`
+chapter-remember-title = Count and remember
+chapter-remember-idea = `let`, the variables, `print()`, the comparisons
+chapter-calculate-title = Do the math
+chapter-calculate-idea = `*`, `/`, `%`, the multiples, `>`
 
 ## The levels, in the order of the list: their title, their goal and their hint.
 
@@ -160,3 +164,67 @@ level-empty-or-full-hint = Fetch an item only when the robot carries none, then 
 level-everything-in-its-place-title = Everything in its place
 level-everything-in-its-place-goal = Move every item one cell to the right, into the slot beside it, then stop on the square at the end of the hall. The items lie at different places on each map.
 level-everything-in-its-place-hint = One loop along the hall: drop when the robot carries an item, pick up when it stands on one, then a step forward.
+
+level-as-high-as-far-title = As high as far
+level-as-high-as-far-goal = Walk to the wall, then climb as many cells as the robot walked, to the square. The wall is at a different distance on each map. `let steps = 0` declares a variable, a name that holds a value; `steps = steps + 1` changes it, `+` adding 1 to its value. Run the program with **{ command-step }**: the tab **{ variables-name }** opens and shows `steps` rising.
+level-as-high-as-far-hint = Count each step of the walk in the variable, then climb with a `repeat` of that count.
+
+level-tell-me-how-far-title = Tell me how far
+level-tell-me-how-far-goal = Walk to the wall, then print how many steps the robot took: the wall is at a different distance on each map. `print(steps)` writes the value of `steps` to the console.
+level-tell-me-how-far-hint = The count of { level-as-high-as-far-title }, then a `print` rather than a climb.
+
+level-copy-and-paste-title = Copy and paste
+level-copy-and-paste-goal = Measure the upper hall, then paint a blue line of the same length on the lower row, starting under the passage. The hall has a different length on each map.
+level-copy-and-paste-hint = Count the steps to the wall, go down the passage, then paint with a `repeat` of that count.
+
+level-just-as-far-title = Just as far
+level-just-as-far-goal = An item lies in the hall, never at the same place: pick it up and carry it as many cells further as the robot walked to reach it, to the slot.
+level-just-as-far-hint = Count the steps to the item, then carry it with a `repeat` of that count.
+
+level-door-number-three-title = Door number three
+level-door-number-three-goal = Stop on the third door, never at the same place. `<` compares two numbers: `doors < 3` is true while `doors` is less than 3.
+level-door-number-three-hint = Count the doors in a variable, and walk as long as the count is less than 3.
+
+level-bigger-and-bigger-title = Bigger and bigger
+level-bigger-and-bigger-goal = Paint the yellow spiral, each side one cell longer than the one before, until the robot faces the wall. The spiral has a different size on each map.
+level-bigger-and-bigger-hint = Each round of the loop: a side of as many cells as a variable says, a turn to the right, and one more cell for the next side.
+
+level-halfway-title = Halfway
+level-halfway-goal = Walk to the wall, then come back to the square in the middle of the hall. The hall has a different length on each map. `/` divides a whole number: `steps / 2` is half of `steps`.
+level-halfway-hint = Count the steps to the wall, turn around, then walk back half of them.
+
+level-twice-as-high-title = Twice as high
+level-twice-as-high-goal = Walk to the wall, then climb twice as many cells as the robot walked, to the square. The wall is at a different distance on each map. `*` multiplies: `steps * 2` is twice `steps`.
+level-twice-as-high-hint = The program of { level-as-high-as-far-title }, the count of the climb multiplied.
+
+level-right-in-the-middle-title = Right in the middle
+level-right-in-the-middle-goal = Find the square in the center of the room, never the same size: measure its width and its depth from the corner, then come back half of each. `/` divides a whole number: `width / 2` is half of `width`.
+level-right-in-the-middle-hint = Two counts, one per side, as in { level-corner-to-corner-title }; then half of each, on the way back.
+
+level-square-meters-title = Square meters
+level-square-meters-goal = Measure the room on the way to its far corner, then print its area, the number of its cells: a room of 3 rows of 4 cells holds 12. The room has a different size on each map.
+level-square-meters-hint = The robot takes one step fewer than a side has cells: the cell it starts on counts too.
+
+level-garland-title = Garland
+level-garland-goal = Paint the hall in stripes to the wall, from the cell in front of the robot: that cell yellow, the next blue, and so on. The hall has a different length on each map. `%` gives the remainder of a division, and `==` compares two values: `step % 2 == 0` is true when `step` is even.
+level-garland-hint = Count the steps in a variable, as in { level-halfway-title }: a step is even when its remainder by 2 is 0, odd otherwise.
+
+level-blue-dots-title = Blue dots
+level-blue-dots-goal = Walk to the wall and paint every third cell blue, the cell in front of the robot being the first. The hall has a different length on each map. A click in the margin, left of a line number, sets a breakpoint there, and **F9** on the line of the cursor: the program pauses each time it reaches that line.
+level-blue-dots-hint = Count the steps in a variable, and paint the cell when the count is a multiple of 3: its remainder by 3 is 0.
+
+level-red-and-yellow-dots-title = Red and yellow dots
+level-red-and-yellow-dots-goal = Walk to the wall and paint every third cell, the cell in front of the robot being the first: the first dot red, the next yellow, then red again, and so on. The hall has a different length on each map.
+level-red-and-yellow-dots-hint = Two counts: the steps, whose remainder by 3 says where to paint, and the dots painted, whose remainder by 2 says the color.
+
+level-odd-or-even-title = Odd or even
+level-odd-or-even-goal = Count the red cells of the hall, then go up the corridor at its end when the count is even, down when it is odd: a different number of red cells on each map. `here_is(red)` is true when the cell of the robot is red.
+level-odd-or-even-hint = Count the red cells as the robot steps onto them; at the end of the hall, a count is even when its remainder by 2 is 0.
+
+level-the-vote-title = The vote
+level-the-vote-goal = Count the red cells and the blue cells of the hall, then go up the corridor at its end when there are more red cells, down when there are more blue ones, and stay between the two when there are as many of each: a different number of each on every map. `reds > blues` is true when `reds` is greater than `blues`.
+level-the-vote-hint = Two counts, one per color, then three cases: more red, more blue, as many of each.
+
+level-fizz-buzz-title = Fizz buzz
+level-fizz-buzz-goal = Number the cells of the hall, the cell in front of the robot being 1, and paint a multiple of 3 yellow, a multiple of 5 blue, and a multiple of both red. The hall has a different length on each map.
+level-fizz-buzz-hint = Test the multiple of both first: it is a multiple of 3 too.

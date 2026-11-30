@@ -1,0 +1,11 @@
+let length = 0
+while front_is_clear():
+    forward()
+    length = length + 1
+turn_right()
+forward()
+forward()
+turn_left()
+start_painting(blue)
+repeat length:
+    forward()

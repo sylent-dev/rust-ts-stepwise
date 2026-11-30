@@ -31,3 +31,11 @@ levels = ["corner-to-corner", "blue-frame", "wave-after-wave", "stop-at-blue", "
 [[chapters]]
 name = "carry"
 levels = ["first-delivery", "which-side", "fetch", "take-the-red-path", "empty-or-full", "everything-in-its-place"]
+
+[[chapters]]
+name = "remember"
+levels = ["as-high-as-far", "tell-me-how-far", "copy-and-paste", "just-as-far", "door-number-three", "bigger-and-bigger"]
+
+[[chapters]]
+name = "calculate"
+levels = ["halfway", "twice-as-high", "right-in-the-middle", "square-meters", "garland", "blue-dots", "red-and-yellow-dots", "odd-or-even", "the-vote", "fizz-buzz"]

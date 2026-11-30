@@ -134,6 +134,7 @@ fn goals(file: GoalsFile, world: &World) -> Result<Goals, LevelErrorKind> {
         file.nothing_else_painted,
         file.items_at.into_iter().map(point).collect(),
         file.carrying,
+        file.last_printed,
         world,
     )?)
 }

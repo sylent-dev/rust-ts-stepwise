@@ -143,6 +143,7 @@ pub(super) struct GoalsFile {
     #[serde(default)]
     pub(super) items_at: Vec<[u8; 2]>,
     pub(super) carrying: Option<bool>,
+    pub(super) last_printed: Option<String>,
 }
 
 /// Reads a file of TOML, refusing any version of the format but this core's.

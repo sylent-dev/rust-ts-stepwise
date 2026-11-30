@@ -1,0 +1,15 @@
+let width = 0
+while front_is_clear():
+    forward()
+    width = width + 1
+turn_right()
+let depth = 0
+while front_is_clear():
+    forward()
+    depth = depth + 1
+turn_right()
+repeat width / 2:
+    forward()
+turn_right()
+repeat depth / 2:
+    forward()
