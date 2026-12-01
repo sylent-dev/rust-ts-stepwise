@@ -18,6 +18,7 @@ terrain = '''
 robot = { at = [1, 1], facing = "east" }
 
 [maps.goals]
+robot_at = [1, 1]
 paints = [
     { color = "blue", path = [[4, 1]] },
     { color = "blue", path = [[7, 1]] },
@@ -43,6 +44,7 @@ terrain = '''
 robot = { at = [3, 2], facing = "east" }
 
 [maps.goals]
+robot_at = [3, 2]
 paints = [
     { color = "blue", path = [[6, 2]] },
     { color = "blue", path = [[5, 4]] },
@@ -63,6 +65,7 @@ terrain = '''
 robot = { at = [4, 0], facing = "east" }
 
 [maps.goals]
+robot_at = [4, 0]
 paints = [
     { color = "blue", path = [[7, 0]] },
     { color = "blue", path = [[10, 0]] },

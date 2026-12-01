@@ -144,7 +144,7 @@ while true:
     else:
         forward()
 `,
-  notes: "The floor is a program and the robot its interpreter: each color an instruction, red the end of the program, which <code>break</code> says as the first case of the round. The robot reads the sign in front and never steps on it, so the square where it stops leaves the red sign in view. A program of the learner that runs a program of paint, the idea of the whole game seen from inside. The route stays hidden until the run, and crosses itself on map 3. Bold: the learner reads the map as code, which a teacher can take further (draw your own signs).",
+  notes: "The floor is a program and the robot its interpreter: each color an instruction, red the end of the program, which <code>break</code> says as the first case of the round. The robot reads the sign in front and never steps on it, so the square where it stops leaves the red sign in view. A program of the learner that runs a program of paint, the idea of the whole game seen from inside. The route stays hidden until the run, and crosses itself on map 3. Bold: the learner reads the map as code, which a teacher can take further (draw your own signs). A turn and a step in the same round pass too, since no sign stands right after a turn: only a U-turn could put one there, hard to draw without a loop that never ends, so the one action of the hint is advice (decided on 2026-12-01, at the code review of step 24d).",
 });
 
 // The two levels drawn for the comparison of Do the math that it didn't keep, moved here by the
@@ -250,7 +250,7 @@ LEVELS.push({
   maps: ROOMS.map(({ terrain, corners }) => ({
     terrain,
     robot: { at: corners[0], facing: "east" },
-    goals: { paints: ringPath(...corners).filter((_, index) => index > 0 && index % 3 === 0).map(cell => ({ color: "blue", path: [cell] })), nothing_else_painted: true },
+    goals: { robot_at: corners[0], paints: ringPath(...corners).filter((_, index) => index > 0 && index % 3 === 0).map(cell => ({ color: "blue", path: [cell] })), nothing_else_painted: true },
   })),
   solution: `
 let step = 0
@@ -263,7 +263,7 @@ repeat 4:
             stop_painting()
     turn_right()
 `,
-  notes: "Blue dots with the turns of Blue frame (the owner's idea of a turn, 2026-11-28): the count goes on across the corners, so a count started again at each side breaks the rhythm. The rooms of Blue frame.",
+  notes: "Blue dots with the turns of Blue frame (the owner's idea of a turn, 2026-11-28): the count goes on across the corners, so a count started again at each side breaks the rhythm. The rooms of Blue frame. The robot ends on its corner, a goal of its cell, so that the walk is whole after the last dot, as the goal says (seen in the code review of step 24d, 2026-12-01).",
 });
 
 LEVELS.push({
@@ -361,7 +361,7 @@ while true:
     if not front_is_clear() or front_is(blue):
         break
 `,
-  notes: "A spiral that fills a room of any size, the goal drawing it before the run. Its own paint becomes a wall for the robot, which reads it with the sensors of Look and decide. Every chapter in six lines: the brush, a <code>while</code> in a <code>while</code>, <code>and not</code> to go on, <code>or</code> to stop, the two faces of one condition as the chapter And, or, not showed them, and <code>break</code> after the turn, where the loop learns that it is done. Bold: two loops one in the other, and conditions that the learner must turn around.",
+  notes: "A spiral that fills a room of any size, the goal drawing it before the run. Its own paint becomes a wall for the robot, which reads it with the sensors of Look and decide. Every chapter in six lines: the brush, a <code>while</code> in a <code>while</code>, <code>and not</code> to go on, <code>or</code> to stop, the two faces of one condition as the chapter And, or, not showed them, and <code>break</code> after the turn, where the loop learns that it is done. Bold: two loops one in the other, and conditions that the learner must turn around. A stop on the paint alone passes too: in a room filled whole, the robot turns on its cell until it faces the paint, so the wall of the condition is the sentence of the goal, which no map asks (decided on 2026-12-01, at the code review of step 24d); a stop on the wall alone never ends.",
 });
 
 LEVELS.push({

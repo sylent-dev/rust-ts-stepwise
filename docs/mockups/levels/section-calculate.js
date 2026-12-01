@@ -308,7 +308,7 @@ LEVELS.push({
   hint: "Two counts, one per color, then three cases: more red, more blue, as many of each.",
   brings: { words: [">"], commands: [], elements: [] },
   starting_code: `
-# Up when more red, down when more blue, between when as many, on every map
+# Up when more red, down when more blue, in between when as many, on every map
 `,
   maps: [
     { reds: [2, 5, 9], blues: [3, 7], end: 0 },

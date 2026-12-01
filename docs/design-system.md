@@ -398,7 +398,7 @@ A message that replaces the screen (see [Error handling](../specs.md#error-handl
 
 - A sentence ends with a period, even alone: a message, the sentence under a title, a tip that explains (*"Puts the map back. Your code stays."*).
 - What names has none: a title, a button, a menu, a tab, a label, a state of the status bar, a tip that only names its button (*Close*, *Show the goal*).
-- An exclamation mark for a level done, and nowhere else: *"Level 18 done!"*
+- An exclamation mark for a level done, and nowhere else: *"Level 18 done!"* A title of a level keeps the mark of its words, as it keeps a question mark: *Fetch!*, *New record!*, *Where am I?* (named with the owner on 2026-11-29).
 - An ellipsis is one character, `…`, and has one use: at the end of a command that asks a question before it acts, **Restore starting code…** in its menu. The button that answers the question has none, nor **Clear all progress**, which asks nothing. Never for a wait, nor for a sentence left open.
 - ` · ` separates the parts of a state or of a label (*"Running · Reset to edit"*, *"Keep going · while, break"*); ` › ` the steps of a path (**Level › Restore starting code…**, *Manual › 2. Commands › Move*).
 - What the learner typed that isn't code, a search or the code of a level, is between typographic quotes: *"No command found with “pizza”."*

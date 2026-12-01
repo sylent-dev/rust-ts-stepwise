@@ -1,7 +1,6 @@
 //! Every level file of the website, read and checked as the core reads it, with its starting
 //! code checked as a program is before it runs: a level that starts wrong is a bug of the
-//! level, unless its starting code is a program to fix, and so is a line of its starting code
-//! that the editor underlines as too long. The list of the chapters names every
+//! level, unless its starting code is a program to fix. The list of the chapters names every
 //! level once, and only levels that have a file. Each level is solved by its solution on every
 //! map, and its starting code passes none; its maps are variants, which the moves of one map
 //! don't all pass, while the moves of a map, replayed, pass that map. A wrong way that a map is
@@ -58,11 +57,6 @@ const PROGRAMS_TO_FIX: &[ProgramToFix] = &[ProgramToFix {
     checks_fixed: &[("foward()", "forward()")],
 }];
 
-/// The longest line that the editor leaves without its advice, in characters: a longer line is
-/// underlined from its 81st (`web/src/lib/editor/checks.ts`), which a level never asks of the
-/// learner.
-const LONGEST_LINE: usize = 80;
-
 /// The stable names of the draft levels, deployed before step 23: a browser may keep progress
 /// under them, which would pass to a new level of the same name.
 const RETIRED_NAMES: &[&str] = &[
@@ -79,6 +73,10 @@ struct WrongWay {
     level: &'static str,
     /// The mistake, as the learner would make it.
     mistake: &'static str,
+    /// The maps that refuse it, numbered from 1, as they did when it was written down, the map
+    /// that its card names among them: each must go on refusing it, so that a map changed later
+    /// that lets it pass is seen, even while another map still refuses it.
+    refused_on: &'static [usize],
     /// The program that makes it, which the checks accept.
     program: &'static str,
 }
@@ -89,6 +87,7 @@ const WRONG_WAYS: &[WrongWay] = &[
     WrongWay {
         level: "blue-doors",
         mistake: "reads the wall on one side only",
+        refused_on: &[1, 2, 3],
         program: "\
 repeat 11:
     forward()
@@ -100,6 +99,7 @@ repeat 11:
     WrongWay {
         level: "blue-doors",
         mistake: "joins the two walls with `or`",
+        refused_on: &[1, 2, 3],
         program: "\
 repeat 11:
     forward()
@@ -111,6 +111,7 @@ repeat 11:
     WrongWay {
         level: "street-lights",
         mistake: "joins the two streets with `and`",
+        refused_on: &[1, 2, 3],
         program: "\
 repeat 11:
     forward()
@@ -122,6 +123,7 @@ repeat 11:
     WrongWay {
         level: "street-lights",
         mistake: "reads the street on one side only",
+        refused_on: &[1, 2, 3],
         program: "\
 repeat 11:
     forward()
@@ -133,6 +135,7 @@ repeat 11:
     WrongWay {
         level: "two-colors-one-path",
         mistake: "follows one color only",
+        refused_on: &[1, 2, 3],
         program: "\
 repeat 9:
     if front_is(yellow):
@@ -148,6 +151,7 @@ repeat 9:
     WrongWay {
         level: "stop-at-blue",
         mistake: "paints up to the wall, over the blue mark",
+        refused_on: &[1, 3],
         program: "\
 start_painting(yellow)
 while front_is_clear():
@@ -157,6 +161,7 @@ while front_is_clear():
     WrongWay {
         level: "no-red-left-again",
         mistake: "counts the rounds, as No red left did",
+        refused_on: &[1, 2, 3],
         program: "\
 start_erasing()
 repeat 9:
@@ -173,6 +178,7 @@ repeat 9:
     WrongWay {
         level: "which-side",
         mistake: "always turns left after the item",
+        refused_on: &[2, 3],
         program: "\
 while not item_here():
     forward()
@@ -186,6 +192,7 @@ drop()
     WrongWay {
         level: "fetch",
         mistake: "carries the item on, without the half-turn, as in First delivery",
+        refused_on: &[1, 2, 3],
         program: "\
 while not item_here():
     forward()
@@ -198,6 +205,7 @@ drop()
     WrongWay {
         level: "empty-or-full",
         mistake: "picks up every item it meets, carrying one or not",
+        refused_on: &[1],
         program: "\
 while front_is_clear():
     if item_here():
@@ -209,6 +217,7 @@ drop()
     WrongWay {
         level: "everything-in-its-place",
         mistake: "picks up, steps and drops in one round, then finds the item under it again",
+        refused_on: &[1, 2, 3],
         program: "\
 while front_is_clear():
     if item_here():
@@ -222,6 +231,7 @@ while front_is_clear():
     WrongWay {
         level: "as-high-as-far",
         mistake: "climbs to the top of the shaft, without a count",
+        refused_on: &[1, 2, 3],
         program: "\
 while front_is_clear():
     forward()
@@ -233,6 +243,7 @@ while front_is_clear():
     WrongWay {
         level: "as-high-as-far",
         mistake: "climbs a staircase, without a count",
+        refused_on: &[1, 2, 3],
         program: "\
 while front_is_clear():
     forward()
@@ -244,6 +255,7 @@ while front_is_clear():
     WrongWay {
         level: "copy-and-paste",
         mistake: "paints the lower row up to the edge, without the count",
+        refused_on: &[1, 2, 3],
         program: "\
 while front_is_clear():
     forward()
@@ -259,6 +271,7 @@ while front_is_clear():
     WrongWay {
         level: "just-as-far",
         mistake: "carries the item to the wall, without the count",
+        refused_on: &[1, 2, 3],
         program: "\
 while not item_here():
     forward()
@@ -271,6 +284,7 @@ drop()
     WrongWay {
         level: "door-number-three",
         mistake: "walks to the wall, past the third door",
+        refused_on: &[1, 2, 3],
         program: "\
 while front_is_clear():
     forward()
@@ -279,6 +293,7 @@ while front_is_clear():
     WrongWay {
         level: "door-number-three",
         mistake: "counts a door by the wall on one side only",
+        refused_on: &[1, 3],
         program: "\
 let doors = 0
 while doors < 3:
@@ -290,6 +305,7 @@ while doors < 3:
     WrongWay {
         level: "twice-as-high",
         mistake: "climbs a staircase, without a count",
+        refused_on: &[1, 2, 3],
         program: "\
 while front_is_clear():
     forward()
@@ -301,6 +317,7 @@ while front_is_clear():
     WrongWay {
         level: "square-meters",
         mistake: "counts the steps rather than the cells",
+        refused_on: &[1, 2, 3],
         program: "\
 let width = 0
 while front_is_clear():
@@ -317,6 +334,7 @@ print(width * depth)
     WrongWay {
         level: "odd-or-even",
         mistake: "counts every painted cell, the blue ones too",
+        refused_on: &[1, 2],
         program: "\
 let painted = 0
 while front_is_clear():
@@ -334,6 +352,7 @@ while front_is_clear():
     WrongWay {
         level: "the-vote",
         mistake: "goes up at a tie, with `>=` in place of `>`",
+        refused_on: &[3],
         program: "\
 let reds = 0
 let blues = 0
@@ -354,6 +373,7 @@ while front_is_clear():
     WrongWay {
         level: "the-vote",
         mistake: "turns at a tie, in an `else`",
+        refused_on: &[3],
         program: "\
 let reds = 0
 let blues = 0
@@ -374,6 +394,7 @@ while front_is_clear():
     WrongWay {
         level: "the-vote",
         mistake: "reads the red cells alone for the way up",
+        refused_on: &[3],
         program: "\
 let reds = 0
 let blues = 0
@@ -394,6 +415,7 @@ while front_is_clear():
     WrongWay {
         level: "the-vote",
         mistake: "chooses by the parity of the red cells, as in Odd or even",
+        refused_on: &[1, 3],
         program: "\
 let reds = 0
 while front_is_clear():
@@ -411,6 +433,7 @@ while front_is_clear():
     WrongWay {
         level: "the-vote",
         mistake: "reads the blue cells alone for the way up",
+        refused_on: &[2, 3],
         program: "\
 let blues = 0
 while front_is_clear():
@@ -428,6 +451,7 @@ while front_is_clear():
     WrongWay {
         level: "the-vote",
         mistake: "follows the color of the first dot",
+        refused_on: &[3],
         program: "\
 forward()
 while not here_is(red) and not here_is(blue):
@@ -446,6 +470,7 @@ while front_is_clear():
     WrongWay {
         level: "the-vote",
         mistake: "follows the color of the last dot",
+        refused_on: &[3],
         program: "\
 let up = false
 while front_is_clear():
@@ -465,6 +490,7 @@ while front_is_clear():
     WrongWay {
         level: "fizz-buzz",
         mistake: "tests the multiple of 3 before the multiple of both",
+        refused_on: &[1],
         program: "\
 let number = 0
 while front_is_clear():
@@ -484,6 +510,7 @@ while front_is_clear():
     WrongWay {
         level: "two-sunny-squares",
         mistake: "leaves the brush down at the end of the function",
+        refused_on: &[1],
         program: "\
 function square():
     start_painting(yellow)
@@ -502,6 +529,7 @@ square()
     WrongWay {
         level: "the-four-corners",
         mistake: "turns three times in the corner, so that the walk does not go on",
+        refused_on: &[1, 2, 3],
         program: "\
 function corner():
     start_painting(blue)
@@ -521,6 +549,7 @@ repeat 4:
     WrongWay {
         level: "parameterized-upgrade",
         mistake: "walks to the wall rather than as many cells as the call says",
+        refused_on: &[1],
         program: "\
 function walk(steps):
     while front_is_clear():
@@ -539,6 +568,7 @@ walk(2)
     WrongWay {
         level: "small-medium-large",
         mistake: "takes as many steps as the side, a square one cell too large",
+        refused_on: &[1],
         program: "\
 function square(side):
     start_painting(yellow)
@@ -561,6 +591,7 @@ square(4)
     WrongWay {
         level: "the-flag",
         mistake: "goes down without coming back along the stripe",
+        refused_on: &[1],
         program: "\
 function stripe(color, length):
     start_painting(color)
@@ -580,6 +611,7 @@ stripe(blue, 3)
     WrongWay {
         level: "is-it-a-door",
         mistake: "reads the wall on one side only",
+        refused_on: &[1, 2, 3],
         program: "\
 function is_door():
     return not left_is_clear()
@@ -595,6 +627,7 @@ while front_is_clear():
     WrongWay {
         level: "where-am-i",
         mistake: "walks to the center without printing it, as in Right in the middle",
+        refused_on: &[1, 2, 3],
         program: "\
 let width = 0
 while front_is_clear():
@@ -616,6 +649,7 @@ repeat depth / 2:
     WrongWay {
         level: "where-am-i",
         mistake: "prints `y` before `x`",
+        refused_on: &[1, 3],
         program: "\
 function walk_to_wall():
     let count = 0
@@ -641,6 +675,7 @@ print(depth / 2, width / 2)
     WrongWay {
         level: "the-longer-side",
         mistake: "compares with `>=`, two cases for three",
+        refused_on: &[3],
         program: "\
 function walk_to_wall():
     let count = 0
@@ -666,6 +701,7 @@ if left >= right:
     WrongWay {
         level: "the-longer-side",
         mistake: "paints the start at once, before the measures",
+        refused_on: &[1, 2],
         program: "\
 function walk_to_wall():
     let count = 0
@@ -697,6 +733,7 @@ else if left == right:
     WrongWay {
         level: "cinnamon-roll",
         mistake: "paints two sides at each round, without looking at the wall between them",
+        refused_on: &[2, 3],
         program: "\
 let side = 1
 start_painting(yellow)
@@ -711,6 +748,7 @@ while front_is_clear():
     WrongWay {
         level: "keep-the-rhythm",
         mistake: "starts the count again at each corner",
+        refused_on: &[1, 2, 3],
         program: "\
 let step = 0
 repeat 4:
@@ -727,6 +765,7 @@ repeat 4:
     WrongWay {
         level: "dashed-line",
         mistake: "lifts the brush once on the bare cell, which it has painted already",
+        refused_on: &[1, 2, 3],
         program: "\
 start_painting(blue)
 let step = 0
@@ -740,8 +779,25 @@ while front_is_clear():
 ",
     },
     WrongWay {
+        level: "dashed-line",
+        mistake: "puts the brush down on the bare cell, before stepping onto the next dash",
+        refused_on: &[1, 2, 3],
+        program: "\
+start_painting(blue)
+let step = 0
+while front_is_clear():
+    if step % 3 == 1:
+        stop_painting()
+    if step % 3 == 2:
+        start_painting(blue)
+    forward()
+    step = step + 1
+",
+    },
+    WrongWay {
         level: "new-record",
         mistake: "keeps the record only when a stripe ends, which forgets the last one",
+        refused_on: &[3],
         program: "\
 let stripe = 0
 let longest = 0
@@ -759,6 +815,7 @@ print(longest)
     WrongWay {
         level: "new-record",
         mistake: "prints the first stripe",
+        refused_on: &[1, 3],
         program: "\
 while not front_is(red):
     forward()
@@ -774,6 +831,7 @@ print(stripe)
     WrongWay {
         level: "new-record",
         mistake: "prints the last stripe",
+        refused_on: &[1],
         program: "\
 let stripe = 0
 let last = 0
@@ -790,6 +848,7 @@ print(last)
     WrongWay {
         level: "new-record",
         mistake: "prints the count of every red cell",
+        refused_on: &[1, 2, 3],
         program: "\
 let red_cells = 0
 while front_is_clear():
@@ -1057,25 +1116,6 @@ fn a_starting_code_with_an_error_is_found() {
 }
 
 #[test]
-fn no_line_of_a_starting_code_is_longer_than_the_editor_advises() {
-    let failures: Vec<_> = level_names()
-        .into_iter()
-        .flat_map(|name| {
-            let level = read_level(&name);
-            level
-                .starting_code()
-                .lines()
-                .enumerate()
-                .map(|(index, line)| (index + 1, line.chars().count()))
-                .filter(|&(_, length)| length > LONGEST_LINE)
-                .map(|(line, length)| format!("{name}: line {line} has {length} characters"))
-                .collect::<Vec<_>>()
-        })
-        .collect();
-    assert!(failures.is_empty(), "{}", failures.join("\n"));
-}
-
-#[test]
 fn every_level_is_solved_on_every_map() {
     let mut failures = Vec::new();
     for name in level_names() {
@@ -1199,16 +1239,27 @@ fn no_starting_code_passes_a_map() {
 }
 
 #[test]
-fn every_wrong_way_fails_a_map() {
-    let failures: Vec<_> = WRONG_WAYS
-        .iter()
-        .filter(|way| {
-            ends(&read_level(way.level), &checked(way.program))
-                .iter()
-                .all(|end| *end == End::Passed)
-        })
-        .map(|way| format!("{}: passes every map, yet {}", way.level, way.mistake))
-        .collect();
+fn every_wrong_way_fails_the_maps_that_refuse_it() {
+    let mut failures = Vec::new();
+    for way in WRONG_WAYS {
+        if way.refused_on.is_empty() {
+            failures.push(format!(
+                "{}: no map refuses it, yet {}",
+                way.level, way.mistake
+            ));
+        }
+        let on_maps = ends(&read_level(way.level), &checked(way.program));
+        for &map in way.refused_on {
+            match map.checked_sub(1).and_then(|index| on_maps.get(index)) {
+                None => failures.push(format!("{}: has no map {map}", way.level)),
+                Some(End::Passed) => failures.push(format!(
+                    "{}: passes map {map}, yet {}",
+                    way.level, way.mistake
+                )),
+                Some(_) => {}
+            }
+        }
+    }
     assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
 
