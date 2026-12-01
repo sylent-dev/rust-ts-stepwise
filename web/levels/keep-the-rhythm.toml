@@ -1,0 +1,79 @@
+# One count for the whole walk around the room, across its corners, and `% 3`.
+version = 1
+
+starting_code = '''
+# Every third cell around the room, on every map
+'''
+
+[[maps]]
+terrain = '''
+############
+#..........#
+#..........#
+#..........#
+#..........#
+#..........#
+############
+'''
+robot = { at = [1, 1], facing = "east" }
+
+[maps.goals]
+robot_at = [1, 1]
+paints = [
+    { color = "blue", path = [[4, 1]] },
+    { color = "blue", path = [[7, 1]] },
+    { color = "blue", path = [[10, 1]] },
+    { color = "blue", path = [[10, 4]] },
+    { color = "blue", path = [[8, 5]] },
+    { color = "blue", path = [[5, 5]] },
+    { color = "blue", path = [[2, 5]] },
+    { color = "blue", path = [[1, 3]] },
+]
+nothing_else_painted = true
+
+[[maps]]
+terrain = '''
+############
+############
+###....#####
+###....#####
+###....#####
+############
+############
+'''
+robot = { at = [3, 2], facing = "east" }
+
+[maps.goals]
+robot_at = [3, 2]
+paints = [
+    { color = "blue", path = [[6, 2]] },
+    { color = "blue", path = [[5, 4]] },
+    { color = "blue", path = [[3, 3]] },
+]
+nothing_else_painted = true
+
+[[maps]]
+terrain = '''
+####........
+####........
+####........
+####........
+####........
+####........
+####........
+'''
+robot = { at = [4, 0], facing = "east" }
+
+[maps.goals]
+robot_at = [4, 0]
+paints = [
+    { color = "blue", path = [[7, 0]] },
+    { color = "blue", path = [[10, 0]] },
+    { color = "blue", path = [[11, 2]] },
+    { color = "blue", path = [[11, 5]] },
+    { color = "blue", path = [[9, 6]] },
+    { color = "blue", path = [[6, 6]] },
+    { color = "blue", path = [[4, 5]] },
+    { color = "blue", path = [[4, 2]] },
+]
+nothing_else_painted = true

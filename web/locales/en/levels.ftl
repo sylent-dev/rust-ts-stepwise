@@ -44,6 +44,8 @@ chapter-calculate-title = Do the math
 chapter-calculate-idea = `*`, `/`, `%`, the multiples, `>`
 chapter-functions-title = Teach the robot
 chapter-functions-idea = `function`, the parameters, `return`
+chapter-challenges-title = Challenges
+chapter-challenges-idea = every idea mixed, in rules for any map
 
 ## The levels, in the order of the list: their title, their goal and their hint.
 
@@ -80,7 +82,7 @@ level-small-waves-goal = Smaller waves this time: ride them to the square, one r
 level-small-waves-hint = One round of the block climbs one cell, goes along two, comes down one and goes along two. Count the waves: that is the number after `repeat`.
 
 level-red-carpet-title = Red carpet
-level-red-carpet-goal = Paint the four marked cells red, the robot's cell first, then go to the square without painting the cells after them. `start_painting(red)` puts the brush down: it paints its cell, then every cell the robot moves into, until `stop_painting()` lifts it.
+level-red-carpet-goal = Paint the four marked cells red, the robot’s cell first, then go to the square without painting the cells after them. `start_painting(red)` puts the brush down: it paints its cell, then every cell the robot moves into, until `stop_painting()` lifts it.
 level-red-carpet-hint = The brush stays down until you lift it: lift it before the first cell without a mark.
 
 level-sunny-square-title = Sunny square
@@ -104,15 +106,15 @@ level-on-the-red-line-goal = A red line on the floor, different on each map, tur
 level-on-the-red-line-hint = The program of { level-always-left-title }, the red line in place of the corridor: each round, a step along the red or a turn.
 
 level-no-red-left-title = No red left
-level-no-red-left-goal = A red path, different on each map, turns both ways now: put the eraser down and follow the path to the square at its end, so that no red is left. `left_is(red)` is true when the cell on the robot's left is red, as `front_is(red)` for the cell in front. `else if` tries another condition when the one before is false.
+level-no-red-left-goal = A red path, different on each map, turns both ways now: put the eraser down and follow the path to the square at its end, so that no red is left. `left_is(red)` is true when the cell on the robot’s left is red, as `front_is(red)` for the cell in front. `else if` tries another condition when the one before is false.
 level-no-red-left-hint = Each round, the robot moves one cell: straight on when the red goes on in front, after a turn otherwise. Every path has nine moves.
 
 level-blue-doors-title = Blue doors
-level-blue-doors-goal = Paint every door blue, and nothing else: a door has a wall on the robot's left `and` a wall on its right. `left_is_clear()` and `right_is_clear()` read the cells on either side, as `front_is_clear()` reads the one in front. `not` turns a condition around: `not left_is_clear()` is true when the cell on the left is a wall. `and` joins two conditions, and is true when both are. To paint one cell, put the brush down and lift it at once: it paints its cell as soon as it is down.
+level-blue-doors-goal = Paint every door blue, and nothing else: a door has a wall on the robot’s left `and` a wall on its right. `left_is_clear()` and `right_is_clear()` read the cells on either side, as `front_is_clear()` reads the one in front. `not` turns a condition around: `not left_is_clear()` is true when the cell on the left is a wall. `and` joins two conditions, and is true when both are. To paint one cell, put the brush down and lift it at once: it paints its cell as soon as it is down.
 level-blue-doors-hint = A wall on one side only is not a door.
 
 level-street-lights-title = Street lights
-level-street-lights-goal = Paint yellow every cell where a street opens on the robot's left `or` on its right, and nothing else. `or` joins two conditions, and is true when one of them is true, or both.
+level-street-lights-goal = Paint yellow every cell where a street opens on the robot’s left `or` on its right, and nothing else. `or` joins two conditions, and is true when one of them is true, or both.
 level-street-lights-hint = A crossroads opens on both sides: it is a turning too.
 
 level-two-colors-one-path-title = Two colors, one path
@@ -128,7 +130,7 @@ level-blue-frame-goal = Paint the border of the room blue, all around, and nothi
 level-blue-frame-hint = The square of { level-sunny-square-title }, its sides ending at a wall rather than after a count.
 
 level-wave-after-wave-title = Wave after wave
-level-wave-after-wave-goal = Ride the waves, then go along the hall to the square: a different number of waves on each map. A wave starts where the way goes up on the robot's left.
+level-wave-after-wave-goal = Ride the waves, then go along the hall to the square: a different number of waves on each map. A wave starts where the way goes up on the robot’s left.
 level-wave-after-wave-hint = The block of { level-small-waves-title }, in a `while`: one round for each wave, as long as the robot can climb. Then a second `while` for the hall.
 
 level-stop-at-blue-title = Stop at blue
@@ -144,7 +146,7 @@ level-to-the-top-goal = Climb the staircase, then go along the landing to the sq
 level-to-the-top-hint = Each round: a step forward, then the climb. When there is nothing to climb on the left after the step forward, the staircase is done.
 
 level-first-delivery-title = First delivery
-level-first-delivery-goal = An item lies in the hall, never at the same place: pick it up, then drop it in the slot by the wall. `pick_up()` picks up the item of the robot's cell, `drop()` drops the item it carries, and `item_here()` is true when the cell of the robot holds an item.
+level-first-delivery-goal = An item lies in the hall, never at the same place: pick it up, then drop it in the slot by the wall. `pick_up()` picks up the item of the robot’s cell, `drop()` drops the item it carries, and `item_here()` is true when the cell of the robot holds an item.
 level-first-delivery-hint = Walk as long as there is no item here, then pick it up. Walk to the wall, then drop it.
 
 level-which-side-title = Which side?
@@ -244,7 +246,7 @@ level-over-the-hill-goal = The program is written, its lines locked: it climbs o
 level-over-the-hill-hint = The four moves of a stair in { level-step-by-step-title }, in `step_up()`; the same turned the other way in `step_down()`.
 
 level-delivery-day-title = Delivery day
-level-delivery-day-goal = The program is written, its lines locked: it walks the hall and calls `deliver()` on each item. Write the function above it: it carries the item of the robot's cell up its side corridor to the slot, then comes back down to the hall. The items change on each map.
+level-delivery-day-goal = The program is written, its lines locked: it walks the hall and calls `deliver()` on each item. Write the function above it: it carries the item of the robot’s cell up its side corridor to the slot, then comes back down to the hall. The items change on each map.
 level-delivery-day-hint = There and back in each side corridor, as in { level-which-side-title } The function ends on the cell of the item, facing the end of the hall, so that the walk goes on.
 
 level-parameterized-upgrade-title = Parameterized upgrade
@@ -278,3 +280,35 @@ level-your-own-flag-hint = The same moves for each stripe, only its color change
 level-where-am-i-title = Where am I?
 level-where-am-i-goal = Find the square in the center of the room, never the same size, then print its coordinates with `print(x, y)`: `x` counts the steps from the left edge, `y` from the top, so that the corner where the robot starts is `0 0`. No program is given this time: write the measure of a side once, as a function of your own that returns its count, and choose its name. A name says what the function does, in lowercase words joined by `_`.
 level-where-am-i-hint = The two measures of { level-right-in-the-middle-title } are the same lines: a function, and `return` the count. The robot measures from the corner `0 0`: its counts are coordinates already.
+
+level-follow-the-signs-title = Follow the signs
+level-follow-the-signs-goal = Signs are painted on the floor, different on each map. When the cell in front of the robot holds a sign, yellow turns it to its left, blue to its right, and red stops it. Follow them to the red one.
+level-follow-the-signs-hint = Each round, one action: stop, turn as the sign in front says, or a step forward when there is no sign.
+
+level-the-longer-side-title = The longer side
+level-the-longer-side-goal = Go to the end of the longer side of the hall; when both sides are as long, come back to the cell where the robot started and paint it red. The robot stands at a different place on each map.
+level-the-longer-side-hint = Measure the side in front, come back by as many steps, measure the other: the robot then stands at the end of the second side, and turns around in the two other cases only.
+
+level-cinnamon-roll-title = Cinnamon roll
+level-cinnamon-roll-goal = Paint the yellow spiral, each length twice, one cell longer every second side, until the robot faces the wall. The spiral has a different size on each map.
+level-cinnamon-roll-hint = The spiral of { level-bigger-and-bigger-title }, with a count of the turns: the side grows only when that count is even.
+
+level-keep-the-rhythm-title = Keep the rhythm
+level-keep-the-rhythm-goal = Walk around the room along its walls, back to the corner the robot started from, and paint every third cell blue, the cell in front of the robot being the first: the dots keep their rhythm past the corners. The room is never the same size.
+level-keep-the-rhythm-hint = The loops of { level-blue-frame-title }, and one count of the steps for the whole walk, never started again at a corner.
+
+level-dashed-line-title = Dashed line
+level-dashed-line-goal = Paint a dashed blue line to the wall, two cells painted and one left bare, from the robot’s cell on. The hall has a different length on each map.
+level-dashed-line-hint = The brush paints its own cell as soon as it is down: lift it before stepping onto a bare cell, and put it down once the robot stands on the next dash.
+
+level-new-record-title = New record!
+level-new-record-goal = Walk to the wall, then print the length of the longest red stripe of the hall: the stripes change on each map.
+level-new-record-hint = Two counts: the stripe under way, back to 0 off the red, and the longest so far, which the stripe replaces once it is greater.
+
+level-the-snail-title = The snail
+level-the-snail-goal = Paint the whole room blue as a snail does, from its edge to its middle, the room never the same size: walk to the wall or to the paint, turn right, and again, until a turn faces a wall or the paint.
+level-the-snail-hint = After each turn, look in front: a wall or blue paint there, and the snail is done.
+
+level-escape-the-maze-title = Escape the maze
+level-escape-the-maze-goal = Find the red door of the maze, never the same maze, and stop in front of it. The robot keeps a hand on the wall on its right: it turns right whenever it can, goes forward otherwise, and turns left when neither is free.
+level-escape-the-maze-hint = Each round, one choice: right if it is free, else forward, else a turn to the left. Before it, the red door ends the loop.

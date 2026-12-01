@@ -1,6 +1,9 @@
+import { Text } from '@codemirror/state';
 import { describe, expect, it } from 'vitest';
 import { chapters, Level, Sandbox } from '#lib/core/core.ts';
 import { levelFile, loadTestCore } from '#lib/core/test-support.ts';
+import { underlinesOf } from '#lib/editor/checks.ts';
+import { explainByCode } from '#lib/editor/test-support.ts';
 import { findMessage } from '#lib/i18n.ts';
 import {
 	CHAPTER_PARTS,
@@ -157,6 +160,17 @@ describe('sandboxIn', () => {
 	});
 });
 
+/**
+ * The lines of a starting code that the editor underlines as too long: a level never asks the
+ * learner for what the editor advises against.
+ */
+function linesTooLong(code: string): string[] {
+	const document = Text.of(code.split('\n'));
+	return underlinesOf(document, explainByCode)
+		.filter(({ kind }) => kind === 'long-line')
+		.map(({ from }) => document.lineAt(from).text);
+}
+
 describe('the levels of the website', () => {
 	// A wrong path of the folder would list no file, without an error.
 	it('lists every level file once, in the order of the chapters', async () => {
@@ -172,7 +186,21 @@ describe('the levels of the website', () => {
 		using read = new Level((await level?.file()) ?? '');
 		expect(read.maps().length).toBeGreaterThan(0);
 	});
+
+	it.each(LEVEL_FILE_NAMES)(
+		'%s starts with no line that the editor finds too long',
+		async (name) => {
+			const level = (await loadLevels()).find((entry) => entry.name === name);
+			using read = new Level((await level?.file()) ?? '');
+			expect(linesTooLong(read.startingCode())).toEqual([]);
+		}
+	);
 });
+
+/** A text without its code, what is between backticks: the words of the text alone. */
+function proseOf(text: string): string {
+	return text.replaceAll(/`[^`]*`/g, '');
+}
 
 /**
  * What is wrong with the marks of a text of a level or a chapter, nothing when they are right:
@@ -182,7 +210,7 @@ describe('the levels of the website', () => {
 function wrongMarks(text: string): string | undefined {
 	// Before the code is taken out, which takes an empty pair of backticks with it.
 	if (text.includes('``')) return 'an empty mark';
-	const prose = text.replaceAll(/`[^`]*`/g, '');
+	const prose = proseOf(text);
 	if (prose.includes('****')) return 'an empty mark';
 	if (prose.includes('`')) return 'a backtick left open';
 	if (prose.split('**').length % 2 === 0) return 'double asterisks left open';
@@ -240,6 +268,11 @@ describe('the texts of the levels of the website', () => {
 	it.each(texts)('$id closes each of its marks and holds no HTML', ({ text }) => {
 		expect(wrongMarks(text)).toBe(undefined);
 	});
+
+	// The code between backticks keeps the straight one of the keyboard (`print("it's")`).
+	it.each(texts)('$id writes its apostrophes as ’', ({ text }) => {
+		expect(proseOf(text)).not.toContain("'");
+	});
 });
 
 describe('the sandbox of the website', () => {
@@ -247,5 +280,10 @@ describe('the sandbox of the website', () => {
 	it('reaches the core as the text of its file', async () => {
 		using read = new Sandbox(await sandboxFile());
 		expect(read.world().width).toBeGreaterThan(0);
+	});
+
+	it('starts with no line that the editor finds too long', async () => {
+		using read = new Sandbox(await sandboxFile());
+		expect(linesTooLong(read.startingCode())).toEqual([]);
 	});
 });

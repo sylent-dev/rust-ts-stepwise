@@ -1,0 +1,11 @@
+let stripe = 0
+let longest = 0
+while front_is_clear():
+    forward()
+    if here_is(red):
+        stripe = stripe + 1
+        if stripe > longest:
+            longest = stripe
+    else:
+        stripe = 0
+print(longest)

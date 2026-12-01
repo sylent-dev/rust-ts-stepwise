@@ -1,0 +1,60 @@
+# The brush as a mode, lifted and put down by two tests of the remainder.
+version = 1
+
+starting_code = '''
+# A dashed line to the wall, on every map
+'''
+
+[[maps]]
+terrain = '''
+................
+................
+................
+'''
+robot = { at = [0, 1], facing = "east" }
+
+[maps.goals]
+paints = [
+    { color = "blue", path = [[0, 1], [1, 1]] },
+    { color = "blue", path = [[3, 1], [4, 1]] },
+    { color = "blue", path = [[6, 1], [7, 1]] },
+    { color = "blue", path = [[9, 1], [10, 1]] },
+    { color = "blue", path = [[12, 1], [13, 1]] },
+    { color = "blue", path = [[15, 1]] },
+]
+nothing_else_painted = true
+
+[[maps]]
+terrain = '''
+...........#####
+...........#####
+...........#####
+'''
+robot = { at = [0, 1], facing = "east" }
+
+[maps.goals]
+paints = [
+    { color = "blue", path = [[0, 1], [1, 1]] },
+    { color = "blue", path = [[3, 1], [4, 1]] },
+    { color = "blue", path = [[6, 1], [7, 1]] },
+    { color = "blue", path = [[9, 1], [10, 1]] },
+]
+nothing_else_painted = true
+
+[[maps]]
+terrain = '''
+..............##
+..............##
+..............##
+'''
+robot = { at = [0, 1], facing = "east" }
+
+[maps.goals]
+paints = [
+    { color = "blue", path = [[0, 1], [1, 1]] },
+    { color = "blue", path = [[3, 1], [4, 1]] },
+    { color = "blue", path = [[6, 1], [7, 1]] },
+    { color = "blue", path = [[9, 1], [10, 1]] },
+    { color = "blue", path = [[12, 1], [13, 1]] },
+]
+nothing_else_painted = true

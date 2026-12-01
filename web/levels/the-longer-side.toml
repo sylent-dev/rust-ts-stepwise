@@ -1,0 +1,39 @@
+# Two measures and a comparison with three cases, with the functions of Teach the robot.
+version = 1
+
+starting_code = '''
+# The end of the longer side, or the start painted red if equal, on every map
+'''
+
+[[maps]]
+terrain = '''
+.............
+'''
+robot = { at = [4, 0], facing = "west" }
+
+[maps.goals]
+robot_at = [12, 0]
+nothing_else_painted = true
+
+[[maps]]
+terrain = '''
+............
+'''
+robot = { at = [8, 0], facing = "west" }
+
+[maps.goals]
+robot_at = [0, 0]
+nothing_else_painted = true
+
+[[maps]]
+terrain = '''
+...........
+'''
+robot = { at = [5, 0], facing = "west" }
+
+[maps.goals]
+robot_at = [5, 0]
+paints = [
+    { color = "red", path = [[5, 0]] },
+]
+nothing_else_painted = true

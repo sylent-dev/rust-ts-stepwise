@@ -1,0 +1,58 @@
+# The record: the longest stripe so far, replaced by a greater one, then printed.
+version = 1
+
+starting_code = '''
+# Print the length of the longest red stripe, on every map
+'''
+
+[[maps]]
+terrain = '''
+..............##
+..............##
+..............##
+'''
+robot = { at = [0, 1], facing = "east" }
+paints = [
+    { color = "red", path = [[1, 1], [2, 1]] },
+    { color = "red", path = [[4, 1], [5, 1], [6, 1], [7, 1]] },
+    { color = "red", path = [[9, 1]] },
+]
+
+[maps.goals]
+robot_at = [13, 1]
+last_printed = "4"
+
+[[maps]]
+terrain = '''
+............####
+............####
+............####
+'''
+robot = { at = [0, 1], facing = "east" }
+paints = [
+    { color = "red", path = [[2, 1], [3, 1], [4, 1]] },
+    { color = "red", path = [[6, 1]] },
+    { color = "red", path = [[8, 1], [9, 1], [10, 1]] },
+]
+
+[maps.goals]
+robot_at = [11, 1]
+last_printed = "3"
+
+[[maps]]
+terrain = '''
+................
+................
+................
+'''
+robot = { at = [0, 1], facing = "east" }
+paints = [
+    { color = "red", path = [[1, 1]] },
+    { color = "red", path = [[3, 1], [4, 1]] },
+    { color = "red", path = [[6, 1], [7, 1], [8, 1]] },
+    { color = "red", path = [[11, 1], [12, 1], [13, 1], [14, 1], [15, 1]] },
+]
+
+[maps.goals]
+robot_at = [15, 1]
+last_printed = "5"
