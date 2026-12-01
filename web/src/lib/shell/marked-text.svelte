@@ -40,6 +40,7 @@
 		padding: 1px var(--space-4);
 		border-radius: var(--radius);
 		background: var(--code-chip);
+		color: var(--text);
 		font: var(--weight-code) 0.92em var(--font-code);
 		font-variant-ligatures: none;
 		white-space: nowrap;

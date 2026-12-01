@@ -5,6 +5,7 @@ import { levelFile, loadTestCore } from '#lib/core/test-support.ts';
 import { underlinesOf } from '#lib/editor/checks.ts';
 import { explainByCode } from '#lib/editor/test-support.ts';
 import { findMessage } from '#lib/i18n.ts';
+import { wrongMarks } from '#lib/shell/test-support.ts';
 import {
 	CHAPTER_PARTS,
 	chapterMessage,
@@ -202,53 +203,6 @@ function proseOf(text: string): string {
 	return text.replaceAll(/`[^`]*`/g, '');
 }
 
-/**
- * What is wrong with the marks of a text of a level or a chapter, nothing when they are right:
- * its code between backticks, its names between double asterisks, its shortcuts between double
- * brackets by the name of their row, and no HTML (see `locales/en/levels.ftl`). Whether a row
- * has that name is held by the tests of the panel (`level-screen/level-shortcuts.spec.ts`).
- */
-function wrongMarks(text: string): string | undefined {
-	// Before the code is taken out, which takes an empty pair of backticks with it.
-	if (text.includes('``')) return 'an empty mark';
-	const prose = proseOf(text);
-	if (prose.includes('****') || prose.includes('[[]]')) return 'an empty mark';
-	if (prose.includes('`')) return 'a backtick left open';
-	if (prose.split('**').length % 2 === 0) return 'double asterisks left open';
-	if (prose.replaceAll('**', '').includes('*')) return 'an asterisk alone, outside the code';
-	const shortcuts = [...prose.matchAll(/\[\[([^\]]*)\]\]/g)].map(([, row]) => row ?? '');
-	if (shortcuts.some((row) => !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(row)))
-		return 'a shortcut named otherwise than a row';
-	if (/\[\[|\]\]/.test(prose.replaceAll(/\[\[[^\]]*\]\]/g, ''))) return 'double brackets left open';
-	if (/<\/?[a-z]/i.test(prose)) return 'HTML';
-	return undefined;
-}
-
-describe('wrongMarks', () => {
-	it('finds nothing wrong with code, names and shortcuts that are closed', () => {
-		expect(wrongMarks('Press **Run**: `forward()` moves it, `*` multiplies, `a > b` too.')).toBe(
-			undefined
-		);
-		expect(wrongMarks('[[move-line-up]] moves the line, `a[[0]]` is code.')).toBe(undefined);
-		expect(wrongMarks('Press **Run**: `a ****` is code, not a mark.')).toBe(undefined);
-	});
-
-	it.each([
-		['Each line `forward() moves it.', 'a backtick left open'],
-		['Press **Run to start.', 'double asterisks left open'],
-		['Press *Run* to start.', 'an asterisk alone, outside the code'],
-		['Each line `` moves it.', 'an empty mark'],
-		['Press **** to start.', 'an empty mark'],
-		['Press [[]] to start.', 'an empty mark'],
-		['Press [[move-line-up to start.', 'double brackets left open'],
-		['Press move-line-up]] to start.', 'double brackets left open'],
-		['Press [[Move line up]] to start.', 'a shortcut named otherwise than a row'],
-		['Each line <code>forward()</code> moves it.', 'HTML']
-	])('finds what is wrong in %j', (text, wrong) => {
-		expect(wrongMarks(text)).toBe(wrong);
-	});
-});
-
 describe('the texts of the levels of the website', () => {
 	/** The messages that every level and every chapter has. */
 	const required = [
@@ -263,10 +217,13 @@ describe('the texts of the levels of the website', () => {
 			OPTIONAL_LEVEL_PARTS.map((part) => levelMessage(name, part))
 		)
 	];
-	// A part that a level leaves out has no message.
+	// A part that a level leaves out has no message. The goal and the hint of a level, which the
+	// bubble of the goal draws with the keys of the screen, may name a shortcut; a title and a
+	// chapter, drawn without them, may not.
 	const texts = ids.flatMap((id) => {
 		const text = findMessage(id);
-		return text === undefined ? [] : [{ id, text }];
+		const shortcuts = id.startsWith('level-') && !id.endsWith('-title');
+		return text === undefined ? [] : [{ id, text, shortcuts }];
 	});
 
 	// Without these texts, the test below would hold none of them, and pass.
@@ -275,8 +232,8 @@ describe('the texts of the levels of the website', () => {
 		expect(required.filter((id) => !texts.some((text) => text.id === id))).toEqual([]);
 	});
 
-	it.each(texts)('$id closes each of its marks and holds no HTML', ({ text }) => {
-		expect(wrongMarks(text)).toBe(undefined);
+	it.each(texts)('$id closes each of its marks and holds no HTML', ({ text, shortcuts }) => {
+		expect(wrongMarks(text, { shortcuts })).toBe(undefined);
 	});
 
 	// The code between backticks keeps the straight one of the keyboard (`print("it's")`).

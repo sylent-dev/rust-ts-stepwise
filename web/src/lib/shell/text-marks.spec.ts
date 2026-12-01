@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { wrongMarks } from './test-support.ts';
 import { textMarks } from './text-marks.ts';
 
 describe('textMarks', () => {
@@ -50,5 +51,40 @@ describe('textMarks', () => {
 		['Press [[]] to start.']
 	])('leaves a mark open, empty or of no row as it is written: %j', (text) => {
 		expect(textMarks(text)).toEqual([{ kind: 'text', text }]);
+	});
+});
+
+describe('wrongMarks', () => {
+	it('finds nothing wrong with code, names and shortcuts that are closed', () => {
+		expect(wrongMarks('Press **Run**: `forward()` moves it, `*` multiplies, `a > b` too.')).toBe(
+			undefined
+		);
+		expect(wrongMarks('[[move-line-up]] moves the line, `a[[0]]` is code.')).toBe(undefined);
+		expect(wrongMarks('Press **Run**: `a ****` is code, not a mark.')).toBe(undefined);
+	});
+
+	it.each([
+		['Each line `forward() moves it.', 'a backtick left open'],
+		['Press **Run to start.', 'double asterisks left open'],
+		['Press *Run* to start.', 'an asterisk alone, outside the code'],
+		['Each line `` moves it.', 'an empty mark'],
+		['Press **** to start.', 'an empty mark'],
+		['Press [[]] to start.', 'an empty mark'],
+		['Press [[move-line-up to start.', 'double brackets left open'],
+		['Press move-line-up]] to start.', 'double brackets left open'],
+		['Press [[Move line up]] to start.', 'a shortcut named otherwise than a row'],
+		['Each line <code>forward()</code> moves it.', 'HTML'],
+		// A name in bold is drawn as it is written: a mark in it would show its signs.
+		['Press **Run `x`** now.', 'a backtick left open'],
+		['Press **[[run]]** now.', 'a shortcut named otherwise than a row']
+	])('finds what is wrong in %j', (text, wrong) => {
+		expect(wrongMarks(text)).toBe(wrong);
+	});
+
+	it('refuses a shortcut in a text drawn without keys', () => {
+		expect(wrongMarks('[[commands]] lists the words.', { shortcuts: false })).toBe(
+			'a shortcut without keys'
+		);
+		expect(wrongMarks('`true` when the cell is clear.', { shortcuts: false })).toBe(undefined);
 	});
 });
