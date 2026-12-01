@@ -1,0 +1,5 @@
+/* The code of a text in Manrope, on a chip of its own: the font of the code at 0.92 em, on a veil of the
+   color of the text, lighter on a dark theme and darker on a light one, which reads on every panel
+   (chosen by the owner on 2026-12-01 over the slate of the controls, the colors of the editor and a tint
+   of the keywords). Never cut at the end of a line. */
+.app-window .text-code { padding: 1px var(--space-4); border-radius: var(--radius); background: var(--code-chip); color: var(--text); font: var(--weight-code) .92em var(--font-code); font-variant-ligatures: none; white-space: nowrap; }

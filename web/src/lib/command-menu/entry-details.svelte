@@ -48,10 +48,14 @@
 		line-height: var(--line-text);
 	}
 
-	/* Code in a sentence (see Code in a message in docs/design-system.md). */
+	/* Code in a sentence, on its chip (see Code in a message in docs/design-system.md). */
 	p code {
+		padding: 1px var(--space-4);
+		border-radius: var(--radius);
+		background: var(--code-chip);
 		font: var(--weight-code) 0.92em var(--font-code);
 		font-variant-ligatures: none;
+		white-space: nowrap;
 	}
 
 	.example {

@@ -5,13 +5,13 @@ const goalBoard = (title, level) => `<div><span class="goal-board-title">${title
 
 const THREE_STEPS_FORWARD = {
   title: "Three steps forward",
-  goal: "Bring the robot onto the square, three cells ahead. The robot moves on the floor and bumps into the walls. Each line forward() moves it one cell: write the lines it needs, then press Run to watch your program.",
+  goal: appText("Bring the robot onto the square, three cells ahead. The robot moves on the floor and bumps into the walls. Each line `forward()` moves it one cell: write the lines it needs, then press **Run** to watch your program."),
   words: ["forward()"],
   commands: [["Run", "Ctrl+Enter"]],
 };
 const BIG_WAVES = {
   title: "Big waves",
-  goal: "Ride the waves, then go along the hall to the square. Each wave is the same moves: write them once, in the block of a repeat, and what comes after the last wave after the block, back to the left.",
+  goal: appText("Ride the waves, then go along the hall to the square. Each wave is the same moves: write them once, in the block of a `repeat`. The moves after the last wave go under the block, back to the left."),
 };
 
 const firstVisitWindow = () => appWindow({

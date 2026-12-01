@@ -92,6 +92,8 @@
 	--code-function: #68d8bb;
 	--code-string: #ffd27a;
 	--code-number: #ffa98a;
+	/* Code in a sentence, on a chip: a veil of the text, which reads on every panel. */
+	--code-chip: #e8ecf11a;
 	/* The goal. */
 	--goal-side: #12161c;
 	--goal-bubble: #1d222a;
@@ -148,6 +150,7 @@
 	--code-function: #09795f;
 	--code-string: #8f5f06;
 	--code-number: #b34c1c;
+	--code-chip: #1b20281a;
 	--goal-side: #222935;
 	--goal-bubble: #eceff3;
 	--home-ground: #e1e5ea;
