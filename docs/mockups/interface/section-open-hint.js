@@ -1,4 +1,4 @@
-// Open (step 21e2): the hint, once the learner has asked for it. Three looks, the tab Hint shown at the
+// Open (step 21e3): the hint, once the learner has asked for it. Three looks, the tab Hint shown at the
 // top of the page: 1. a tinted block in place of its button, 2. a label and plain text in place of its
 // button, 3. the button turned into Hide hint, the hint under it. Three levels with their real texts
 // (web/locales/en/levels.ftl): one with its column New, one without, and the longest hint of the game.
