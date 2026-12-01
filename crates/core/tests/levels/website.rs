@@ -1,6 +1,7 @@
 //! Every level file of the website, read and checked as the core reads it, with its starting
 //! code checked as a program is before it runs: a level that starts wrong is a bug of the
-//! level, unless its starting code is a program to fix. The list of the chapters names every
+//! level, unless its starting code is a program to fix, and so is a line of its starting code
+//! that the editor underlines as too long. The list of the chapters names every
 //! level once, and only levels that have a file. Each level is solved by its solution on every
 //! map, and its starting code passes none; its maps are variants, which the moves of one map
 //! don't all pass, while the moves of a map, replayed, pass that map. A wrong way that a map is
@@ -56,6 +57,11 @@ const PROGRAMS_TO_FIX: &[ProgramToFix] = &[ProgramToFix {
     errors: &["line 3: UnknownFunction { name: \"foward\" }"],
     checks_fixed: &[("foward()", "forward()")],
 }];
+
+/// The longest line that the editor leaves without its advice, in characters: a longer line is
+/// underlined from its 81st (`web/src/lib/editor/checks.ts`), which a level never asks of the
+/// learner.
+const LONGEST_LINE: usize = 80;
 
 /// The stable names of the draft levels, deployed before step 23: a browser may keep progress
 /// under them, which would pass to a new level of the same name.
@@ -1048,6 +1054,25 @@ fn a_starting_code_with_an_error_is_found() {
         starting_code_errors("forward()\nx = 3\n"),
         ["line 2: UndeclaredVariableChanged { name: \"x\" }"]
     );
+}
+
+#[test]
+fn no_line_of_a_starting_code_is_longer_than_the_editor_advises() {
+    let failures: Vec<_> = level_names()
+        .into_iter()
+        .flat_map(|name| {
+            let level = read_level(&name);
+            level
+                .starting_code()
+                .lines()
+                .enumerate()
+                .map(|(index, line)| (index + 1, line.chars().count()))
+                .filter(|&(_, length)| length > LONGEST_LINE)
+                .map(|(line, length)| format!("{name}: line {line} has {length} characters"))
+                .collect::<Vec<_>>()
+        })
+        .collect();
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
 
 #[test]
