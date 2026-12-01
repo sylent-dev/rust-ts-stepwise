@@ -128,30 +128,6 @@
 	/** Whether the bubble of the goal takes the keyboard as it shows: the keys opened it. */
 	let goalKeys = $state(false);
 
-	// The bubble of the goal opens by itself the first time the learner opens a level, and never
-	// again; the one of another level closes (see Level screen in specs.md). The code then takes
-	// the keyboard, once its editor is there, so that the learner may type at once while the goal
-	// shows. Written before the effect that gives it, which runs after this one.
-	$effect(() => {
-		const name = shownName;
-		if (screen !== 'level' || name === undefined) return;
-		untrack(() => {
-			goalOpen = !levelProgress(name).goalSeen;
-			if (!goalOpen) return;
-			keepGoalSeen(name);
-			focusArrivingCode = true;
-		});
-	});
-
-	/**
-	 * The place of the level or its number opens the bubble of the goal, or closes it; the bubble
-	 * takes the keyboard when the keys opened it.
-	 */
-	function toggleGoal(byKeys: boolean) {
-		goalOpen = !goalOpen;
-		goalKeys = goalOpen && byKeys;
-	}
-
 	/**
 	 * The lines of the breakpoints of the code shown, which the program reads at each of its
 	 * frames: a breakpoint set while it runs pauses it at once.
@@ -358,8 +334,7 @@
 
 	/**
 	 * Whether the code of the level that the menu **Level** opens takes the keyboard once its
-	 * editor is there, as any row of a menu gives the keyboard back to the code, and the code of a
-	 * level whose goal opens by itself. A plain field,
+	 * editor is there, as any row of a menu gives the keyboard back to the code. A plain field,
 	 * not a `$state`: the effect below must wait for the editor of the new level, and a signal set
 	 * here would run it at once, on the editor that is leaving.
 	 */
@@ -373,21 +348,53 @@
 		void goto(resolve(`levels/${String(to)}`));
 	}
 
-	// The editor of the level that the menu **Level** opened takes the keyboard, once there.
+	// The editor of the level shown has just arrived, one per level (`{#key}` below). The bubble of
+	// the goal opens by itself the first time the learner opens a level, and never again, and the
+	// one of another level closes (see Level screen in specs.md). The code then takes the keyboard,
+	// so that the learner may type at once while the goal shows, as when the menu **Level** opened
+	// the level. One effect, so that no order between two effects carries the field.
 	$effect(() => {
-		if (editing && focusArrivingCode) {
-			focusArrivingCode = false;
-			editing.focus();
-		}
+		const arrived = editing;
+		if (!arrived) return;
+		untrack(() => {
+			const name = shownName;
+			const first = screen === 'level' && name !== undefined && !levelProgress(name).goalSeen;
+			goalOpen = first;
+			if (first) keepGoalSeen(name);
+			if (first || focusArrivingCode) {
+				focusArrivingCode = false;
+				arrived.focus();
+			}
+		});
 	});
+
+	/**
+	 * Opens the bubble of the goal, which would cover the command menu: the menu closes. A program
+	 * that starts, or the command menu, closes the bubble in turn.
+	 */
+	function openGoal() {
+		commandMenu.close();
+		goalOpen = true;
+	}
+
+	/**
+	 * The place of the level or its number opens the bubble of the goal, or closes it; the bubble
+	 * takes the keyboard when the keys opened it.
+	 */
+	function toggleGoal(byKeys: boolean) {
+		if (goalOpen) {
+			goalOpen = false;
+			return;
+		}
+		openGoal();
+		goalKeys = byKeys;
+	}
 
 	/** The commands of the screen: the rows of its menus run them, and its shortcuts. */
 	const commands = levelCommands(
 		{
 			hasGoal: () => goal !== undefined,
-			showGoal: () => {
-				goalOpen = true;
-			},
+			showGoal: openGoal,
 			canGoTo: (side) => beside?.[side] !== undefined,
 			goTo,
 			editing: () => editing,

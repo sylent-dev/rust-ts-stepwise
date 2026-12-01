@@ -1,8 +1,9 @@
 // The progress of the learner through the levels (see Levels and progression in specs.md): for each
 // level, the code that passed each of its maps, whether it is done, every map passed with the same
-// code, and whether the bubble of its goal has opened by itself, once (see Level screen). A tab of a map is teal while the code is the very text that passed it, so that undoing
-// back to that text brings the teal back (decided on 2026-11-25). A level done stays done, whatever
-// its code becomes. Nothing here knows how it is saved (saved-progress.ts).
+// code, and whether the bubble of its goal has opened by itself, once (see Level screen). A tab of
+// a map is teal while the code is the very text that passed it, so that undoing back to that text
+// brings the teal back (decided on 2026-11-25). A level done stays done, whatever its code becomes.
+// Nothing here knows how it is saved (saved-progress.ts).
 
 import { mapNumbers } from '#lib/levels/level-maps.ts';
 
@@ -19,7 +20,10 @@ export interface LevelProgress {
 	readonly goalSeen: boolean;
 }
 
-/** The progress of the levels, by their stable names; a level that the learner hasn't passed yet isn't there. */
+/**
+ * The progress of the levels, by their stable names; a level that the learner hasn't opened yet
+ * isn't there. A level there may be at its start still: its goal has shown, and no map has passed.
+ */
 export type Progress = ReadonlyMap<string, LevelProgress>;
 
 /** The progress of a level that no map has passed yet, and whose goal hasn't shown. */

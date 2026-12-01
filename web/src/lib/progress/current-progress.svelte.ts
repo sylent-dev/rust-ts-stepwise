@@ -1,7 +1,7 @@
 // The progress of the learner in this browser (see saved-progress.ts): read when the application
-// starts, saved as each map passes and as the goal of a level opens by itself. It is held here while the page is open, so that a browser that
-// refuses to save still keeps it until the tab closes (see Error handling in specs.md), and it
-// follows what another tab saves.
+// starts, saved as each map passes and as the goal of a level opens by itself. It is held here
+// while the page is open, so that a browser that refuses to save still keeps it until the tab
+// closes (see Error handling in specs.md), and it follows what another tab saves.
 
 import { store } from '#lib/storage/browser-store.svelte.ts';
 import {

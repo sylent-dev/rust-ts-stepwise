@@ -147,3 +147,85 @@ test('The goal gives the keys of the screen to its text, each on its cap, never 
 	]);
 	await expect(bubble).not.toContainText('move-line');
 });
+
+test('A press on the chapter of the place opens the goal: the whole place is its button', async ({
+	page
+}) => {
+	await openFirstSeen(page);
+	const chapter = await page.getByRole('banner').getByText('Hello, robot').boundingBox();
+	if (!chapter) throw new Error('the chapter of the place is not drawn');
+	await page.mouse.click(chapter.x + chapter.width / 2, chapter.y + chapter.height / 2);
+	await expect(bubbleOf(page)).toBeVisible();
+});
+
+test('Escape in a menu of the header, or under a panel, leaves the goal open; a menu that the keyboard opens stands over it', async ({
+	page
+}) => {
+	await openFirstSeen(page);
+	const bubble = bubbleOf(page);
+	await placeOf(page).focus();
+	await page.keyboard.press('Enter');
+	await expect(bubble).toBeVisible();
+
+	const help = page.getByRole('menuitem', { name: 'Help', exact: true });
+	const shortcuts = page.getByRole('menu').getByRole('menuitem', { name: 'Keyboard shortcuts' });
+	await help.focus();
+	await page.keyboard.press('Enter');
+	await expect(shortcuts).toBeVisible();
+	await page.keyboard.press('Escape');
+	await expect(shortcuts).toBeHidden();
+	await expect(bubble).toBeVisible();
+
+	await page.keyboard.press('Enter');
+	await page.keyboard.press('End');
+	await page.keyboard.press('Enter');
+	const panel = page.getByRole('dialog', { name: 'Keyboard shortcuts' });
+	await expect(panel).toBeVisible();
+	await page.keyboard.press('Escape');
+	await expect(panel).toBeHidden();
+	await expect(bubble).toBeVisible();
+
+	// The row of the menu lies partly over the bubble: the press reaches it there.
+	await help.focus();
+	await page.keyboard.press('Enter');
+	const row = await shortcuts.boundingBox();
+	const over = await bubble.boundingBox();
+	if (!row || !over) throw new Error('the row or the bubble is not drawn');
+	expect(row.x + row.width).toBeGreaterThan(over.x + 8);
+	expect(row.y).toBeGreaterThan(over.y);
+	await shortcuts.click({ position: { x: row.width - 4, y: row.height / 2 } });
+	await expect(panel).toBeVisible();
+});
+
+test('Next level opens the goal of a level never opened, the keyboard in its code; a level whose goal has shown closes the bubble left open', async ({
+	page
+}) => {
+	await openLevel(page, 1, { 'first-steps': { done: true, passed: {}, goalSeen: true } });
+	const level = page.getByRole('menuitem', { name: 'Level', exact: true });
+	await level.click();
+	await page.getByRole('menu').getByRole('menuitem', { name: 'Next level', exact: true }).click();
+	const second = bubbleOf(page, 'Around the corner');
+	await expect(second).toBeVisible();
+	await expect(codeOf(page)).toBeFocused();
+
+	// With the keys, so that no press elsewhere closes the bubble first: Goal, then Previous level.
+	await level.focus();
+	await page.keyboard.press('Enter');
+	await page.keyboard.press('ArrowDown');
+	await page.keyboard.press('Enter');
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText(FIRST);
+	await expect(bubbleOf(page)).toBeHidden();
+	await expect(second).toBeHidden();
+});
+
+test('The goal, as it opens, closes the command menu, which it would cover', async ({ page }) => {
+	await openFirstSeen(page);
+	const commands = page.getByRole('listbox', { name: 'Commands' });
+	await codeOf(page).click();
+	await page.keyboard.press('Control+Space');
+	await expect(commands).toBeVisible();
+
+	await placeOf(page).click();
+	await expect(bubbleOf(page)).toBeVisible();
+	await expect(commands).toBeHidden();
+});

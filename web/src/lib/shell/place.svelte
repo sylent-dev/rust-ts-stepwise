@@ -96,6 +96,7 @@
 		height: calc(var(--header-height) - 2 * var(--space-4));
 		padding: 0 var(--space-12);
 		white-space: nowrap;
+		isolation: isolate;
 	}
 
 	.with-chapter {
@@ -127,9 +128,9 @@
 	}
 
 	/* The button of the title holds its text alone, so that the heading of the page stays the
-	   title; its box spreads over the whole place, behind the chapter and the title, and fills
-	   under the pointer and while the bubble shows, as the mock-up draws it. Its ring goes
-	   around the whole place too. */
+	   title; its box spreads over the whole place, behind the chapter and the title, in the order
+	   of the place (its `isolation`), and fills under the pointer and while the bubble shows, as
+	   the mock-up draws it. Its ring goes around the whole place too. */
 	.opens {
 		padding: 0;
 		border: 0;

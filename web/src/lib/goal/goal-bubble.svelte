@@ -13,6 +13,7 @@
 	import type { Shortcut } from '#lib/shell/commands.ts';
 	import IconButton from '#lib/shell/icon-button.svelte';
 	import MarkedText from '#lib/shell/marked-text.svelte';
+	import { screenInReach } from '#lib/shell/current-screen.svelte.ts';
 
 	interface Props {
 		/** Its id, which what opens it names (`aria-controls`). */
@@ -69,8 +70,9 @@
 	 * takes the keyboard back when the bubble closes while it holds it. The number of the level
 	 * opens it too, but under the mouse alone.
 	 */
-	function opener(): HTMLElement | null {
-		return document.querySelector<HTMLElement>(`${controls}:not([tabindex="-1"])`);
+	function opener(): HTMLElement | undefined {
+		const found = document.querySelector(`${controls}:not([tabindex="-1"])`);
+		return found instanceof HTMLElement ? found : undefined;
 	}
 
 	// The bubble closes while the keyboard is in it, whatever closes it: the keyboard goes back to
@@ -79,30 +81,27 @@
 		if (!open && root?.contains(document.activeElement)) opener()?.focus();
 	});
 
-	/** Whether a panel over the screen holds the keys and the pointer, the bubble under its veil. */
-	function underPanel(): boolean {
-		return document.querySelector('dialog:modal') !== null;
-	}
-
 	/**
 	 * Escape closes it, wherever the keyboard is on the screen, but for an Escape that something
-	 * took before, as a menu of the header that it closes. It goes on to the code after it, where
-	 * it is the Escape that lets Tab leave the code.
+	 * took before, as a menu of the header that it closes, or that ends a key that writes an accent
+	 * in two presses. It goes on to the code after it, where it is the Escape that lets Tab leave
+	 * the code. Nothing is heard under a panel, nor under a message in place of the screen, where
+	 * the bubble waits.
 	 */
 	function onkeydown(event: KeyboardEvent) {
-		if (!open || event.key !== 'Escape' || event.defaultPrevented || underPanel()) return;
-		open = false;
+		if (!open || event.key !== 'Escape' || event.defaultPrevented || event.isComposing) return;
+		if (screenInReach()) open = false;
 	}
 
 	/** A press elsewhere closes it, but on what opens it, which closes it itself. */
 	function onpress(event: PointerEvent) {
 		const target = event.target;
-		if (!open || !(target instanceof Element) || underPanel()) return;
+		if (!open || !(target instanceof Element) || !screenInReach()) return;
 		if (root?.contains(target) || target.closest(controls)) return;
 		open = false;
 	}
 
-	/** A press of the mouse moves no focus: the keyboard stays where it was, in the code most often. */
+	/** A press of the mouse moves no focus: the keyboard stays where it was, the code most often. */
 	function keepFocus(event: MouseEvent) {
 		event.preventDefault();
 	}
@@ -152,10 +151,10 @@
 <style>
 	/* Under the place of the level, 8 pixels under the header, centered on the crossing of the two
 	   columns as the place is (shell/place.svelte); 500 pixels wide, as the mock-up draws it. It
-	   stands over the code and the map, under the number of the level. */
+	   stands over the code and the map, under a menu of the header and the number of the level. */
 	.bubble {
 		position: absolute;
-		z-index: var(--layer-pop);
+		z-index: var(--layer-goal);
 		top: calc(100% + var(--space-8));
 		left: var(--crossing, 50%);
 		width: 500px;
@@ -224,9 +223,11 @@
 	}
 
 	/* **Let's go**: an amber bar along the whole bottom, against its sides, 50 pixels high as the
-	   mock-up draws it. */
+	   mock-up draws it. It keeps the order of its paint, its text and its robot to itself, so that
+	   the paint lies behind them, and behind the ring of the keyboard. */
 	.start {
 		position: relative;
+		isolation: isolate;
 		display: block;
 		width: 100%;
 		height: 50px;
@@ -248,7 +249,8 @@
 	   by the right; the paint behind it covers the whole button. Its center and the edge of the
 	   paint keep together: the paint ends 26 pixels after the left edge of the robot, which starts
 	   52 pixels before the button, 3 pixels under its top, as the mock-up tunes them. When the
-	   pointer leaves, the paint fades and the robot goes back to the left, unseen. */
+	   pointer leaves, the robot and the paint fade together where they are, then go back to the
+	   left, unseen: a pointer that comes back meanwhile sets them off again from there, together. */
 	.start::before,
 	.start::after {
 		content: '';
@@ -257,6 +259,7 @@
 	}
 
 	.start::before {
+		z-index: -1;
 		inset: 0 calc(100% + 26px) 0 0;
 		opacity: 0;
 		background: var(--accent-hover);
@@ -271,8 +274,12 @@
 		left: -52px;
 		width: 44px;
 		height: 44px;
+		opacity: 0;
 		transform: rotate(90deg);
 		background: var(--crossing-robot) center / contain no-repeat;
+		transition:
+			opacity var(--duration-appear) var(--ease-appear),
+			left 0s var(--duration-appear);
 	}
 
 	.start:hover::before {
@@ -285,7 +292,10 @@
 
 	.start:hover::after {
 		left: calc(100% + 4px);
-		transition: left var(--duration-stroke) var(--ease-stroke);
+		opacity: 1;
+		transition:
+			left var(--duration-stroke) var(--ease-stroke),
+			opacity 0s;
 	}
 
 	/* Nothing moves for a learner who asked for less motion: the button only lights up. */

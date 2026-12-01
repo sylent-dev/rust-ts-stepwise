@@ -6,7 +6,7 @@
 <script lang="ts">
 	import { currentPlatform } from '#lib/platform.ts';
 	import { commandFor, runsOn, type ScreenCommand } from './commands.ts';
-	import { currentScreen } from './current-screen.svelte.ts';
+	import { screenInReach } from './current-screen.svelte.ts';
 
 	let { commands }: { commands: readonly ScreenCommand[] } = $props();
 
@@ -16,10 +16,7 @@
 		// A key that writes an accent in two presses is still being typed.
 		if (event.defaultPrevented || event.isComposing) return;
 		const command = commandFor(event, commands, platform);
-		if (!command || !currentScreen.shows) return;
-		// A panel over the screen is the dialog of the browser, shown as a modal. The page is
-		// asked for a shortcut alone, not at each key typed in the code.
-		if (document.querySelector('dialog:modal')) return;
+		if (!command || !screenInReach()) return;
 		// The shortcut of a command that doesn't run at this press, greyed or held down, stays
 		// ours: the browser does nothing else with it.
 		event.preventDefault();

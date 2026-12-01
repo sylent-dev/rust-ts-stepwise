@@ -1,16 +1,17 @@
 // The progress as a browser keeps it (see Local files in specs.md): under one name, each level by
 // its stable name, whether it is done, the code that passed each of its maps and whether the bubble
-// of its goal has opened by itself, beside the version of their shape,
-// `{"levels":{"paint-a-square":{"done":true,"passed":{"1":"forward()\n"},"goalSeen":true}},"version":1}`.
+// of its goal has opened by itself, beside the version of their shape:
+// `{"levels":{"paint-a-square":{"done":true,"passed":{"1":"forward()\n"},"goalSeen":true}},
+// "version":1}`.
 // A level whose progress can't be read is a level not started; a field that can't be read takes its
 // default, and a map whose number or code can't be read is a map not passed.
 //
 // The shape is a contract between the versions of the website, as the one of the code is
 // (lib/code/saved-code.ts): a field added to a level later (`goalSeen`, the levels opened by a code
-// at step 21i) is read alone and takes its default when it is missing, without a new version. A save writes back
-// the other levels as they were, and keeps beside the level saved the fields that this version
-// doesn't know: a tab still open on the version before drops nothing that a newer one added. The
-// store never writes over a newer version (lib/storage/store.ts).
+// at step 21i) is read alone and takes its default when it is missing, without a new version. A
+// save writes back the other levels as they were, and keeps beside the level saved the fields that
+// this version doesn't know: a tab still open on the version before drops nothing that a newer one
+// added. The store never writes over a newer version (lib/storage/store.ts).
 
 import { type Fields, hasFields, keyOf, type Store } from '#lib/storage/store.ts';
 import { NOT_STARTED, type LevelProgress, type Progress } from './progress.ts';
