@@ -673,6 +673,24 @@ print(depth / 2, width / 2)
 ",
     },
     WrongWay {
+        level: "follow-the-signs",
+        mistake: "turns and steps in the same round, onto the second sign of a U-turn",
+        refused_on: &[3],
+        program: "\
+while true:
+    if front_is(red):
+        break
+    else if front_is(yellow):
+        turn_left()
+        forward()
+    else if front_is(blue):
+        turn_right()
+        forward()
+    else:
+        forward()
+",
+    },
+    WrongWay {
         level: "the-longer-side",
         mistake: "compares with `>=`, two cases for three",
         refused_on: &[3],
@@ -778,6 +796,8 @@ while front_is_clear():
         start_painting(blue)
 ",
     },
+    // The mirror of the one above, which paints the same cells, the whole line: the card names
+    // both.
     WrongWay {
         level: "dashed-line",
         mistake: "puts the brush down on the bare cell, before stepping onto the next dash",

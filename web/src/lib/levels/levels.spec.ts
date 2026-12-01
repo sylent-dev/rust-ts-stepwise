@@ -197,6 +197,11 @@ describe('the levels of the website', () => {
 	);
 });
 
+/** A text without its code, what is between backticks: the words of the text alone. */
+function proseOf(text: string): string {
+	return text.replaceAll(/`[^`]*`/g, '');
+}
+
 /**
  * What is wrong with the marks of a text of a level or a chapter, nothing when they are right:
  * its code between backticks, its commands and its keys between double asterisks, and no HTML
@@ -205,7 +210,7 @@ describe('the levels of the website', () => {
 function wrongMarks(text: string): string | undefined {
 	// Before the code is taken out, which takes an empty pair of backticks with it.
 	if (text.includes('``')) return 'an empty mark';
-	const prose = text.replaceAll(/`[^`]*`/g, '');
+	const prose = proseOf(text);
 	if (prose.includes('****')) return 'an empty mark';
 	if (prose.includes('`')) return 'a backtick left open';
 	if (prose.split('**').length % 2 === 0) return 'double asterisks left open';
@@ -266,7 +271,7 @@ describe('the texts of the levels of the website', () => {
 
 	// The code between backticks keeps the straight one of the keyboard (`print("it's")`).
 	it.each(texts)('$id writes its apostrophes as ’', ({ text }) => {
-		expect(text.replaceAll(/`[^`]*`/g, '')).not.toContain("'");
+		expect(proseOf(text)).not.toContain("'");
 	});
 });
 

@@ -66,8 +66,9 @@ paints = [
     { color = "yellow", path = [[7, 0]] },
     { color = "yellow", path = [[4, 1]] },
     { color = "blue", path = [[5, 6]] },
-    { color = "red", path = [[1, 5]] },
+    { color = "blue", path = [[4, 5]] },
+    { color = "red", path = [[5, 0]] },
 ]
 
 [maps.goals]
-robot_at = [2, 5]
+robot_at = [5, 1]

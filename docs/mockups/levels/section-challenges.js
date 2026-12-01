@@ -101,11 +101,12 @@ const MAZES = [
 
 // The signs on the floor of Follow the signs, read in front of the robot: yellow turns it left,
 // blue right, red stops it, before the sign, so that the square where it stops leaves the red in
-// view.
+// view. Map 3 holds a U-turn, two blue signs at a corner (chosen by the owner on 2026-12-01, over
+// one on map 1 and a short map 2 with the red sign right behind the robot).
 const SIGNS = [
   { at: [0, 5], stop: [8, 4], signs: [["yellow", [5, 5]], ["blue", [4, 0]], ["blue", [9, 1]], ["red", [8, 5]]] },
   { at: [0, 1], stop: [8, 4], signs: [["blue", [4, 1]], ["yellow", [3, 6]], ["yellow", [7, 5]], ["blue", [6, 1]], ["blue", [9, 2]], ["red", [8, 5]]] },
-  { at: [0, 3], stop: [2, 5], signs: [["yellow", [8, 3]], ["yellow", [7, 0]], ["yellow", [4, 1]], ["blue", [5, 6]], ["red", [1, 5]]] },
+  { at: [0, 3], stop: [5, 1], signs: [["yellow", [8, 3]], ["yellow", [7, 0]], ["yellow", [4, 1]], ["blue", [5, 6]], ["blue", [4, 5]], ["red", [5, 0]]] },
 ];
 
 
@@ -144,7 +145,7 @@ while true:
     else:
         forward()
 `,
-  notes: "The floor is a program and the robot its interpreter: each color an instruction, red the end of the program, which <code>break</code> says as the first case of the round. The robot reads the sign in front and never steps on it, so the square where it stops leaves the red sign in view. A program of the learner that runs a program of paint, the idea of the whole game seen from inside. The route stays hidden until the run, and crosses itself on map 3. Bold: the learner reads the map as code, which a teacher can take further (draw your own signs). A turn and a step in the same round pass too, since no sign stands right after a turn: only a U-turn could put one there, hard to draw without a loop that never ends, so the one action of the hint is advice (decided on 2026-12-01, at the code review of step 24d).",
+  notes: "The floor is a program and the robot its interpreter: each color an instruction, red the end of the program, which <code>break</code> says as the first case of the round. The robot reads the sign in front and never steps on it, so the square where it stops leaves the red sign in view. A program of the learner that runs a program of paint, the idea of the whole game seen from inside. The route stays hidden until the run, and crosses itself on map 3. Bold: the learner reads the map as code, which a teacher can take further (draw your own signs). Map 3 holds a U-turn, two blue signs at the bottom of its column, the second in front of the robot as soon as it has turned: a turn and a step in the same round walk onto it and on to a wall, so that the one action of the hint is the rule of the goal (seen in the second code review of step 24d; chosen by the owner on 2026-12-01, over a U-turn on map 1, which made the gentlest map the longest, and a short map 2 with the red sign right behind the robot, which lost its long route).",
 });
 
 // The two levels drawn for the comparison of Do the math that it didn't keep, moved here by the
