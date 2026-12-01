@@ -13,6 +13,13 @@
 
 .goal-text { margin: var(--space-12) 0 0; line-height: var(--line-text); }
 
+/* Open (step 21e2): the hint once shown, one look per tab Hint shown. */
+.goal-hint { margin: var(--space-12) 0 0; line-height: var(--line-text); }
+.goal-hint.is-block { padding: var(--space-8) var(--space-12); background: var(--goal-bubble); border-radius: var(--radius); }
+.goal-hint.is-label small { display: block; margin-bottom: var(--space-2, 2px); color: var(--weak); font-size: var(--size-label); font-weight: var(--weight-strong); letter-spacing: var(--tracking-label); text-transform: uppercase; }
+.goal-links + .goal-hint { margin-top: var(--space-12); }
+.app-window .goal-link.is-pressed { background: var(--goal-link-hover); }
+
 /* The links: a slate background, as the walls, lighter on hover, without a border. */
 .goal-links { display: flex; flex-wrap: wrap; gap: var(--space-8); margin-top: var(--space-16); }
 /* Their text sits half a pixel high, tuned by eye on the owner's screen. */
