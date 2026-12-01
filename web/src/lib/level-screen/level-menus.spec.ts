@@ -33,12 +33,14 @@ function row(screen: LevelScreenKind, menu: string, name: string): MenuRow | und
 }
 
 describe('levelMenus', () => {
-	it('gives a level and the sandbox the same menus and the same rows, in the same order, but the levels beside it', () => {
+	it('gives a level and the sandbox the same menus and the same rows, in the same order, but the goal and the levels beside it', () => {
 		const names = (screen: LevelScreenKind) =>
 			levelMenus(screen, commands, speed).map((menu) => [menu.id, ...menu.rows.map(nameOf)]);
 		expect(names('level')).toEqual([
 			[
 				'level',
+				'goal',
+				'-',
 				'previous-level',
 				'next-level',
 				'-',

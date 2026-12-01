@@ -59,6 +59,12 @@ export class CommandMenu {
 		];
 	}
 
+	/** Closes the menu, if it is open; the keyboard stays where it is. */
+	close(): void {
+		const view = this.#view;
+		if (view && openMenuOf(view.state)) view.dispatch({ effects: closeMenu });
+	}
+
 	/**
 	 * Opens the menu at the cursor of the code, or closes it when it is open; the code keeps the
 	 * keyboard, or gets it. The menu lists the words of the language, then the names that a line

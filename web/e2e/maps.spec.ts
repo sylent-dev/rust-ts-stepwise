@@ -14,21 +14,29 @@ const BEFORE = 'oops-wrong-row';
 /** A program that walks to the wall on the three maps of the level, its solution. */
 const WALK = 'repeat 9:\n    if front_is_clear():\n        forward()\n';
 
+/** The stable name of the level of these tests. */
+const NAME = 'where-is-the-wall';
+
 /**
  * Opens the level at its address, `levels/12`, followed by `search`, at the speed **Instant**, so
- * that a program ends at once, the level before done. The progress is saved once, in a browser
- * that has none yet: a reload, or a second tab, keeps what the page has saved since.
+ * that a program ends at once, the level before done, and the goal of the level seen, so that its
+ * bubble doesn't open over the tabs of the maps (goal.spec.ts tries it). The progress is saved
+ * once, in a browser that has none yet: a reload, or a second tab, keeps what the page has saved
+ * since.
  */
 async function openLevel(page: Page, search = ''): Promise<void> {
 	await page.addInitScript(() => {
 		localStorage.setItem('stepwise.settings', JSON.stringify({ speed: 'instant', version: 1 }));
 	});
 	await page.goto('');
-	await page.evaluate((before) => {
-		if (localStorage.getItem('stepwise.progress') !== null) return;
-		const levels = { [before]: { done: true, passed: {} } };
-		localStorage.setItem('stepwise.progress', JSON.stringify({ levels, version: 1 }));
-	}, BEFORE);
+	await page.evaluate(
+		({ before, name }) => {
+			if (localStorage.getItem('stepwise.progress') !== null) return;
+			const levels = { [before]: { done: true, passed: {} }, [name]: { goalSeen: true } };
+			localStorage.setItem('stepwise.progress', JSON.stringify({ levels, version: 1 }));
+		},
+		{ before: BEFORE, name: NAME }
+	);
 	await page.goto(`levels/${String(LEVEL)}${search}`);
 	await expect(codeOf(page)).toBeVisible();
 }
@@ -110,7 +118,7 @@ test('A map passed turns its tab teal; every map passed with the same code, the 
 	expect(JSON.parse(saved ?? 'null')).toEqual({
 		levels: {
 			[BEFORE]: { done: true, passed: {} },
-			'where-is-the-wall': { done: true, passed: { 1: WALK, 2: WALK, 3: WALK } }
+			[NAME]: { done: true, passed: { 1: WALK, 2: WALK, 3: WALK }, goalSeen: true }
 		},
 		version: 1
 	});

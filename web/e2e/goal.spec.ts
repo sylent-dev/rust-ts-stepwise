@@ -1,0 +1,231 @@
+// The bubble of the goal of a level (see Level screen in specs.md): it opens by itself the first
+// time a level opens, the code keeping the keyboard, and never again; the place of the level, its
+// number and **Level › Goal** open it; Escape, ×, a press elsewhere, **Let's go**, a program that
+// starts and the command menu close it; the keys of a goal stand on their caps. On the first
+// levels of the website, First steps and Mixed-up lines (`web/levels/chapters.toml`).
+import type { Page } from '@playwright/test';
+import { codeOf, codeText, expect, keyCaps, panelOf, test, writeCode } from './test-support.ts';
+
+/** The title of the first level, which its bubble says, and which its place shows. */
+const FIRST = 'First steps';
+
+/**
+ * Opens the level of this number by its address, in a browser whose progress holds `levels`, as
+ * the progress saves them, by their stable names, once the code can be typed.
+ */
+async function openLevel(page: Page, number: number, levels: object = {}): Promise<void> {
+	await page.goto('');
+	await page.evaluate((saved) => {
+		localStorage.setItem('stepwise.progress', JSON.stringify({ levels: saved, version: 1 }));
+	}, levels);
+	await page.goto(`levels/${String(number)}`);
+	await expect(codeOf(page)).toBeVisible();
+}
+
+/** The first level, whose goal has opened by itself already. */
+async function openFirstSeen(page: Page): Promise<void> {
+	await openLevel(page, 1, { 'first-steps': { goalSeen: true } });
+	await expect(bubbleOf(page)).toBeHidden();
+}
+
+/** The bubble of the goal, by the title of its level, which the robot says. */
+function bubbleOf(page: Page, title = FIRST) {
+	return page.getByRole('dialog', { name: title });
+}
+
+/** The place of the level in the header, by its title: the button that opens its goal. */
+function placeOf(page: Page, title = FIRST) {
+	return page.getByRole('heading', { level: 1 }).getByRole('button', { name: title });
+}
+
+test('The goal opens by itself the first time a level opens, the code keeping the keyboard, and never again', async ({
+	page
+}) => {
+	await openLevel(page, 1);
+	const bubble = bubbleOf(page);
+	await expect(bubble).toBeVisible();
+	await expect(bubble).toContainText('Bring the robot onto the square, three cells ahead.');
+	await expect(codeOf(page)).toBeFocused();
+
+	await page.keyboard.press('End');
+	await page.keyboard.type('X');
+	await expect.poll(() => codeText(page)).toContain('X');
+	await expect(bubble).toBeVisible();
+
+	await page.reload();
+	await expect(codeOf(page)).toBeVisible();
+	await expect(bubble).toBeHidden();
+});
+
+test('The place and the number of the level open the goal and close it, the keyboard staying in the code; Escape, ×, and a press elsewhere close it', async ({
+	page
+}) => {
+	await openFirstSeen(page);
+	const bubble = bubbleOf(page);
+	await codeOf(page).click();
+
+	await placeOf(page).click();
+	await expect(bubble).toBeVisible();
+	await expect(placeOf(page)).toHaveAttribute('aria-expanded', 'true');
+	await expect(codeOf(page)).toBeFocused();
+	await page.keyboard.press('Escape');
+	await expect(bubble).toBeHidden();
+
+	const number = page.getByRole('button', { name: 'Level 1: show the goal' });
+	await number.click();
+	await expect(bubble).toBeVisible();
+	await number.click();
+	await expect(bubble).toBeHidden();
+
+	await placeOf(page).click();
+	await bubble.getByRole('button', { name: 'Close' }).click();
+	await expect(bubble).toBeHidden();
+	await expect(codeOf(page)).toBeFocused();
+
+	await placeOf(page).click();
+	await panelOf(page, 'Console').click();
+	await expect(bubble).toBeHidden();
+
+	// The command menu opens at the cursor, which the bubble would cover.
+	await codeOf(page).click();
+	await placeOf(page).click();
+	await page.keyboard.press('Control+Space');
+	await expect(bubble).toBeHidden();
+});
+
+test('The keys open the goal from the place of the level, on Let’s go, which gives the keyboard to the code', async ({
+	page
+}) => {
+	await openFirstSeen(page);
+	const bubble = bubbleOf(page);
+	const start = bubble.getByRole('button', { name: 'Let’s go' });
+
+	await placeOf(page).focus();
+	await page.keyboard.press('Enter');
+	await expect(bubble).toBeVisible();
+	await expect(start).toBeFocused();
+	await page.keyboard.press('Escape');
+	await expect(bubble).toBeHidden();
+	await expect(placeOf(page)).toBeFocused();
+
+	await page.keyboard.press('Enter');
+	await expect(start).toBeFocused();
+	await page.keyboard.press('Enter');
+	await expect(bubble).toBeHidden();
+	await expect(codeOf(page)).toBeFocused();
+});
+
+test('Level › Goal opens the goal, the keyboard going back to the code, and a program that starts closes it', async ({
+	page
+}) => {
+	await openFirstSeen(page);
+	const bubble = bubbleOf(page);
+	// A program that the checks let start: a comment alone is refused, and starts nothing.
+	await writeCode(page, 'forward()\n');
+	await codeOf(page).click();
+
+	await page.getByRole('menuitem', { name: 'Level', exact: true }).click();
+	await page.getByRole('menu').getByRole('menuitem', { name: 'Goal', exact: true }).click();
+	await expect(bubble).toBeVisible();
+	await expect(codeOf(page)).toBeFocused();
+
+	await page.keyboard.press('ControlOrMeta+Enter');
+	await expect(bubble).toBeHidden();
+});
+
+test('The goal gives the keys of the screen to its text, each on its cap, never the name of its row', async ({
+	page
+}) => {
+	const done = { done: true, passed: {} };
+	await openLevel(page, 3, { 'first-steps': done, 'around-the-corner': done });
+	const bubble = bubbleOf(page, 'Mixed-up lines');
+	await expect(bubble).toBeVisible();
+
+	expect(await keyCaps(bubble)).toEqual([
+		['Alt', '↑'],
+		['Alt', '↓']
+	]);
+	await expect(bubble).not.toContainText('move-line');
+});
+
+test('A press on the chapter of the place opens the goal: the whole place is its button', async ({
+	page
+}) => {
+	await openFirstSeen(page);
+	const chapter = await page.getByRole('banner').getByText('Hello, robot').boundingBox();
+	if (!chapter) throw new Error('the chapter of the place is not drawn');
+	await page.mouse.click(chapter.x + chapter.width / 2, chapter.y + chapter.height / 2);
+	await expect(bubbleOf(page)).toBeVisible();
+});
+
+test('Escape in a menu of the header, or under a panel, leaves the goal open; a menu that the keyboard opens stands over it', async ({
+	page
+}) => {
+	await openFirstSeen(page);
+	const bubble = bubbleOf(page);
+	await placeOf(page).focus();
+	await page.keyboard.press('Enter');
+	await expect(bubble).toBeVisible();
+
+	const help = page.getByRole('menuitem', { name: 'Help', exact: true });
+	const shortcuts = page.getByRole('menu').getByRole('menuitem', { name: 'Keyboard shortcuts' });
+	await help.focus();
+	await page.keyboard.press('Enter');
+	await expect(shortcuts).toBeVisible();
+	await page.keyboard.press('Escape');
+	await expect(shortcuts).toBeHidden();
+	await expect(bubble).toBeVisible();
+
+	await page.keyboard.press('Enter');
+	await page.keyboard.press('End');
+	await page.keyboard.press('Enter');
+	const panel = page.getByRole('dialog', { name: 'Keyboard shortcuts' });
+	await expect(panel).toBeVisible();
+	await page.keyboard.press('Escape');
+	await expect(panel).toBeHidden();
+	await expect(bubble).toBeVisible();
+
+	// The row of the menu lies partly over the bubble: the press reaches it there.
+	await help.focus();
+	await page.keyboard.press('Enter');
+	const row = await shortcuts.boundingBox();
+	const over = await bubble.boundingBox();
+	if (!row || !over) throw new Error('the row or the bubble is not drawn');
+	expect(row.x + row.width).toBeGreaterThan(over.x + 8);
+	expect(row.y).toBeGreaterThan(over.y);
+	await shortcuts.click({ position: { x: row.width - 4, y: row.height / 2 } });
+	await expect(panel).toBeVisible();
+});
+
+test('Next level opens the goal of a level never opened, the keyboard in its code; a level whose goal has shown closes the bubble left open', async ({
+	page
+}) => {
+	await openLevel(page, 1, { 'first-steps': { done: true, passed: {}, goalSeen: true } });
+	const level = page.getByRole('menuitem', { name: 'Level', exact: true });
+	await level.click();
+	await page.getByRole('menu').getByRole('menuitem', { name: 'Next level', exact: true }).click();
+	const second = bubbleOf(page, 'Around the corner');
+	await expect(second).toBeVisible();
+	await expect(codeOf(page)).toBeFocused();
+
+	// With the keys, so that no press elsewhere closes the bubble first: Goal, then Previous level.
+	await level.focus();
+	await page.keyboard.press('Enter');
+	await page.keyboard.press('ArrowDown');
+	await page.keyboard.press('Enter');
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText(FIRST);
+	await expect(bubbleOf(page)).toBeHidden();
+	await expect(second).toBeHidden();
+});
+
+test('The goal, as it opens, closes the command menu, which it would cover', async ({ page }) => {
+	await openFirstSeen(page);
+	const commands = page.getByRole('listbox', { name: 'Commands' });
+	await codeOf(page).click();
+	await page.keyboard.press('Control+Space');
+	await expect(commands).toBeVisible();
+
+	await placeOf(page).click();
+	await expect(bubbleOf(page)).toBeVisible();
+	await expect(commands).toBeHidden();
+});

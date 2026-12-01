@@ -50,6 +50,21 @@ progress-done = { $done } of { $total ->
        *[other] { $total } levels
     } done
 
+## The place of a level, in the middle of its header, and its number in its circle: both open the
+## bubble of its goal.
+
+# The tip of the title of the level.
+place-goal = Show the goal
+# The tip of the number of the level, and its name for a screen reader.
+# $number (Number): the number of the level, from 1.
+place-goal-number = Level { $number }: show the goal
+
+## The bubble of the goal, under the place of a level: the robot says its title, then its goal.
+
+goal-close = Close
+# The amber button along its bottom, which closes it.
+goal-start = Let’s go
+
 ## The menus of the level screen and of the sandbox. A row that leads to a screen takes its name
 ## above.
 
@@ -64,6 +79,7 @@ menu-help = Help
 ## the tip of a button and the panel of the keyboard shortcuts: `command-<name>`
 ## (`commandMessage`).
 
+command-goal = Goal
 command-previous-level = Previous level
 command-next-level = Next level
 # It asks before it acts: `…` ends its text (see Messages in docs/design-system.md).

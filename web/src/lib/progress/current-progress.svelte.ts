@@ -1,10 +1,17 @@
 // The progress of the learner in this browser (see saved-progress.ts): read when the application
-// starts, saved as each map passes. It is held here while the page is open, so that a browser that
-// refuses to save still keeps it until the tab closes (see Error handling in specs.md), and it
-// follows what another tab saves.
+// starts, saved as each map passes and as the goal of a level opens by itself. It is held here
+// while the page is open, so that a browser that refuses to save still keeps it until the tab
+// closes (see Error handling in specs.md), and it follows what another tab saves.
 
 import { store } from '#lib/storage/browser-store.svelte.ts';
-import { passMap, progressOf, withLevel, type LevelProgress, type Progress } from './progress.ts';
+import {
+	passMap,
+	progressOf,
+	seeGoal,
+	withLevel,
+	type LevelProgress,
+	type Progress
+} from './progress.ts';
 import { loadProgress, saveLevelProgress } from './saved-progress.ts';
 
 let current = $state.raw<Progress>(loadProgress(store));
@@ -28,6 +35,13 @@ export function keepPass(level: string, map: number, code: string, count: number
 	current = withLevel(current, level, passed);
 	saveLevelProgress(store, level, passed);
 	return passed;
+}
+
+/** Keeps that the bubble of the goal of a level has opened by itself, and saves it. */
+export function keepGoalSeen(level: string): void {
+	const seen = seeGoal(progressOf(current, level));
+	current = withLevel(current, level, seen);
+	saveLevelProgress(store, level, seen);
 }
 
 /** Takes the progress as the browser holds it now: another tab has just saved it. */

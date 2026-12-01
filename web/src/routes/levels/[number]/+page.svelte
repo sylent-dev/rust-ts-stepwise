@@ -110,6 +110,7 @@
 		number={shownLevel.number}
 		{title}
 		chapter={t(chapterMessage(shownLevel.chapter, 'title'))}
+		goal={t(levelMessage(shownLevel.name, 'goal'))}
 		{progress}
 		{beside}
 		{playground}

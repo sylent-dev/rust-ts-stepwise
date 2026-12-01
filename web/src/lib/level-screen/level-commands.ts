@@ -3,7 +3,7 @@
 // runs. The rows of the menus (level-menus.ts) and the shortcuts of the screen read them here. A
 // command arrives with the step that codes it: the edits of the editor first, then **Restore
 // starting code**, then the three of the program, then **Keyboard shortcuts**, then the two of
-// the breakpoints, then **Commands**, then **Previous level** and **Next level**.
+// the breakpoints, then **Commands**, then **Previous level** and **Next level**, then **Goal**.
 
 import { EDITS, type Edit, type Editing } from '#lib/editor/edits.ts';
 import { t } from '#lib/i18n.ts';
@@ -16,6 +16,7 @@ import type { ProgramControls, RunAction } from './program.ts';
  * command, which does what the program allows now.
  */
 export const LEVEL_COMMANDS = [
+	'goal',
 	'previous-level',
 	'next-level',
 	'restore-starting-code',
@@ -51,6 +52,10 @@ export type Side = 'previous' | 'next';
  * says whether it can, so a command follows the level shown and its code as it changes.
  */
 export interface CommandTarget {
+	/** Whether the screen has a goal: a level does, the sandbox doesn't. */
+	hasGoal(): boolean;
+	/** Opens the bubble of the goal, or leaves it open. */
+	showGoal(): void;
 	/**
 	 * Whether the level on `side` of the one shown is open: none in the sandbox, nor before the
 	 * first level and after the last one.
@@ -140,6 +145,18 @@ export function levelCommands(target: CommandTarget, platform: Platform): LevelC
 		}
 	});
 	return {
+		// No shortcut, as the other commands of the menu **Level**: the place of the level in the
+		// header opens the goal too, with a click or with the keyboard.
+		goal: {
+			id: 'goal',
+			label: t(commandMessage('goal')),
+			get enabled() {
+				return target.hasGoal();
+			},
+			run() {
+				target.showGoal();
+			}
+		},
 		// Only in the menu, without a shortcut, so that a click or a key pressed by mistake never
 		// changes the level (see Level screen in specs.md); greyed while the level they lead to is
 		// locked.

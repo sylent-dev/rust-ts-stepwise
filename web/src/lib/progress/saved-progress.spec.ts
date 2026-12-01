@@ -20,18 +20,22 @@ describe('the progress saved', () => {
 	it('comes back as it was saved, each level under its stable name', () => {
 		const { store, held } = storeWith(PROGRESS_KEY);
 		saveLevelProgress(store, 'paint-a-square', level({ 1: 'forward()\n', 2: 'forward()\n' }, true));
-		saveLevelProgress(store, 'two-squares', level({ 2: 'turn_left()\n' }));
+		saveLevelProgress(store, 'two-squares', level({ 2: 'turn_left()\n' }, false, true));
 
 		expect(loadProgress(store)).toEqual(
 			new Map([
 				['paint-a-square', level({ 1: 'forward()\n', 2: 'forward()\n' }, true)],
-				['two-squares', level({ 2: 'turn_left()\n' })]
+				['two-squares', level({ 2: 'turn_left()\n' }, false, true)]
 			])
 		);
 		expect(heldProgress(held)).toEqual({
 			levels: {
-				'paint-a-square': { done: true, passed: { 1: 'forward()\n', 2: 'forward()\n' } },
-				'two-squares': { done: false, passed: { 2: 'turn_left()\n' } }
+				'paint-a-square': {
+					done: true,
+					passed: { 1: 'forward()\n', 2: 'forward()\n' },
+					goalSeen: false
+				},
+				'two-squares': { done: false, passed: { 2: 'turn_left()\n' }, goalSeen: true }
 			},
 			version: 1
 		});
@@ -70,6 +74,11 @@ describe('the progress saved', () => {
 		['maps passed that are not an object', '{"done":true,"passed":["forward()"]}', level({}, true)],
 		['a field missing', '{"passed":{"1":"forward()"}}', level({ 1: 'forward()' })],
 		[
+			'a goal seen that is not a boolean, the field of step 21e2',
+			'{"done":true,"passed":{},"goalSeen":"yes"}',
+			level({}, true)
+		],
+		[
 			'maps whose number or code can’t be read',
 			'{"done":false,"passed":{"0":"a","01":"b","-1":"c","1.5":"d","x":"e","2":3,"3":"forward()"}}',
 			level({ 3: 'forward()' })
@@ -89,7 +98,7 @@ describe('the progress saved', () => {
 		expect(heldProgress(held)).toEqual({
 			levels: {
 				'two-squares': { done: true, passed: {}, opened: true },
-				'paint-a-square': { done: false, passed: { 1: 'forward()' } }
+				'paint-a-square': { done: false, passed: { 1: 'forward()' }, goalSeen: false }
 			},
 			version: 1
 		});
@@ -103,7 +112,14 @@ describe('the progress saved', () => {
 		saveLevelProgress(store, 'paint-a-square', level({ 1: 'forward()' }));
 
 		expect(heldProgress(held)).toEqual({
-			levels: { 'paint-a-square': { done: false, passed: { 1: 'forward()' }, opened: true } },
+			levels: {
+				'paint-a-square': {
+					done: false,
+					passed: { 1: 'forward()' },
+					opened: true,
+					goalSeen: false
+				}
+			},
 			version: 1
 		});
 	});

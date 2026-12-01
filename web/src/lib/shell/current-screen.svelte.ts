@@ -15,3 +15,12 @@ export const currentScreen = {
 		return currentWindow.fit === 'screen' && !currentPage.failed;
 	}
 };
+
+/**
+ * Whether the screen hears the keys and the pointer: it shows, and no panel is over it, the dialog
+ * of the browser shown as a modal, which keeps them (see Level screen in specs.md). The page is
+ * asked at an event alone, not at each key typed in the code.
+ */
+export function screenInReach(): boolean {
+	return currentScreen.shows && document.querySelector('dialog:modal') === null;
+}
