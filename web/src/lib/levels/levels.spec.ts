@@ -5,14 +5,16 @@ import { levelFile, loadTestCore } from '#lib/core/test-support.ts';
 import { underlinesOf } from '#lib/editor/checks.ts';
 import { explainByCode } from '#lib/editor/test-support.ts';
 import { findMessage } from '#lib/i18n.ts';
-import { wrongMarks } from '#lib/shell/test-support.ts';
+import { type Drawing, wrongMarks } from '#lib/shell/test-support.ts';
 import {
 	CHAPTER_PARTS,
 	chapterMessage,
+	type ChapterPart,
 	CHAPTERS,
 	inChapters,
 	LEVEL_FILE_NAMES,
 	LEVEL_PARTS,
+	type LevelPart,
 	levelAt,
 	levelMessage,
 	levelNames,
@@ -203,27 +205,43 @@ function proseOf(text: string): string {
 	return text.replaceAll(/`[^`]*`/g, '');
 }
 
+/**
+ * How the screen draws each part of a level and of a chapter (see `locales/en/levels.ftl`): a
+ * title as it is written, the idea of a chapter with its marks on the home screen, the goal and
+ * the hint of a level with the keys of the screen, in the bubble of the goal. A new part is
+ * refused until it is placed.
+ */
+const LEVEL_DRAWINGS = { title: 'plain', goal: 'keys', hint: 'keys' } satisfies Record<
+	LevelPart,
+	Drawing
+>;
+const CHAPTER_DRAWINGS = { title: 'plain', idea: 'marks' } satisfies Record<ChapterPart, Drawing>;
+
 describe('the texts of the levels of the website', () => {
+	const chapterNames = chapters(levelFile(CHAPTERS)).map(({ name }) => name);
 	/** The messages that every level and every chapter has. */
 	const required = [
 		...LEVEL_FILE_NAMES.flatMap((name) => LEVEL_PARTS.map((part) => levelMessage(name, part))),
-		...chapters(levelFile(CHAPTERS)).flatMap(({ name }) =>
-			CHAPTER_PARTS.map((part) => chapterMessage(name, part))
-		)
+		...chapterNames.flatMap((name) => CHAPTER_PARTS.map((part) => chapterMessage(name, part)))
 	];
-	const ids = [
-		...required,
+	const parts = [
 		...LEVEL_FILE_NAMES.flatMap((name) =>
-			OPTIONAL_LEVEL_PARTS.map((part) => levelMessage(name, part))
+			[...LEVEL_PARTS, ...OPTIONAL_LEVEL_PARTS].map((part) => ({
+				id: levelMessage(name, part),
+				drawing: LEVEL_DRAWINGS[part]
+			}))
+		),
+		...chapterNames.flatMap((name) =>
+			CHAPTER_PARTS.map((part) => ({
+				id: chapterMessage(name, part),
+				drawing: CHAPTER_DRAWINGS[part]
+			}))
 		)
 	];
-	// A part that a level leaves out has no message. The goal and the hint of a level, which the
-	// bubble of the goal draws with the keys of the screen, may name a shortcut; a title and a
-	// chapter, drawn without them, may not.
-	const texts = ids.flatMap((id) => {
+	// A part that a level leaves out has no message.
+	const texts = parts.flatMap(({ id, drawing }) => {
 		const text = findMessage(id);
-		const shortcuts = id.startsWith('level-') && !id.endsWith('-title');
-		return text === undefined ? [] : [{ id, text, shortcuts }];
+		return text === undefined ? [] : [{ id, text, drawing }];
 	});
 
 	// Without these texts, the test below would hold none of them, and pass.
@@ -232,8 +250,8 @@ describe('the texts of the levels of the website', () => {
 		expect(required.filter((id) => !texts.some((text) => text.id === id))).toEqual([]);
 	});
 
-	it.each(texts)('$id closes each of its marks and holds no HTML', ({ text, shortcuts }) => {
-		expect(wrongMarks(text, { shortcuts })).toBe(undefined);
+	it.each(texts)('$id closes each of its marks and holds no HTML', ({ text, drawing }) => {
+		expect(wrongMarks(text, drawing)).toBe(undefined);
 	});
 
 	// The code between backticks keeps the straight one of the keyboard (`print("it's")`).

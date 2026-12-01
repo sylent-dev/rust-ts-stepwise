@@ -1,18 +1,32 @@
-// What the tests of the texts share: whether each mark of a text is drawn (text-marks.ts).
+// What the tests of the texts share: whether each mark of a text is drawn (text-marks.ts). Used
+// by the tests alone.
 
 import { textMarks } from './text-marks.ts';
 
 /**
- * What is wrong with the marks of a text, nothing when the interface draws each of them: what
- * `textMarks` leaves as text, or as a name in bold, holds no sign of a mark, and no HTML. A text
- * drawn without keys (the details of the command menu, the idea of a chapter) names no shortcut;
- * whether a row has the name of a shortcut is held by the tests of the panel
- * (`level-screen/level-shortcuts.spec.ts`). The code is left out, which may hold `*`, `**`, `[[`
- * or `<`.
+ * How the screen draws a text: as it is written (a title: a heading, a link, the tab of the
+ * browser), with its marks but without keys (the details of the command menu, the idea of a
+ * chapter), or with its marks and the keys of the screen (the goal and the hint of a level, in
+ * the bubble of the goal).
  */
-export function wrongMarks(text: string, { shortcuts = true } = {}): string | undefined {
+export type Drawing = 'plain' | 'marks' | 'keys';
+
+/**
+ * What is wrong with the marks of a text, nothing when the screen draws each of them: no mark
+ * where the text is drawn as it is written, no shortcut where it is drawn without keys, no mark
+ * in a name in bold, which is drawn as it is written, and what `textMarks` leaves as text holds
+ * no sign of a mark, and no HTML. Whether a row has the name of a shortcut is held by the tests
+ * of the panel (`level-screen/level-shortcuts.spec.ts`). The code is left out, which may hold
+ * `*`, `**`, `[[` or `<`.
+ */
+export function wrongMarks(text: string, drawing: Drawing): string | undefined {
 	const marks = textMarks(text);
-	if (!shortcuts && marks.some(({ kind }) => kind === 'shortcut')) return 'a shortcut without keys';
+	if (drawing === 'plain' && marks.some(({ kind }) => kind !== 'text'))
+		return 'a mark in a text drawn as it is written';
+	if (drawing !== 'keys' && marks.some(({ kind }) => kind === 'shortcut'))
+		return 'a shortcut without keys';
+	if (marks.some((mark) => mark.kind === 'name' && /[`*]|\[\[|\]\]/.test(mark.text)))
+		return 'a mark in a name in bold';
 	const loose = marks
 		.flatMap((mark) => (mark.kind === 'text' || mark.kind === 'name' ? [mark.text] : []))
 		.join('\n');

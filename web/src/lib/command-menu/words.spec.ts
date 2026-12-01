@@ -112,7 +112,7 @@ describe('the messages of the menu', () => {
 		expect(text).toMatch(/^\S.*\.$/);
 		expect(text).not.toContain('\n');
 		// Drawn without the keys of the screen: no shortcut.
-		expect(wrongMarks(text, { shortcuts: false })).toBe(undefined);
+		expect(wrongMarks(text, 'marks')).toBe(undefined);
 	});
 
 	// The details of the menu hold 30 characters of an example on a line, at the size of its code

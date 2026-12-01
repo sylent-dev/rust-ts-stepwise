@@ -56,11 +56,13 @@ describe('textMarks', () => {
 
 describe('wrongMarks', () => {
 	it('finds nothing wrong with code, names and shortcuts that are closed', () => {
-		expect(wrongMarks('Press **Run**: `forward()` moves it, `*` multiplies, `a > b` too.')).toBe(
+		expect(
+			wrongMarks('Press **Run**: `forward()` moves it, `*` multiplies, `a > b` too.', 'keys')
+		).toBe(undefined);
+		expect(wrongMarks('[[move-line-up]] moves the line, `a[[0]]` is code.', 'keys')).toBe(
 			undefined
 		);
-		expect(wrongMarks('[[move-line-up]] moves the line, `a[[0]]` is code.')).toBe(undefined);
-		expect(wrongMarks('Press **Run**: `a ****` is code, not a mark.')).toBe(undefined);
+		expect(wrongMarks('Press **Run**: `a ****` is code, not a mark.', 'keys')).toBe(undefined);
 	});
 
 	it.each([
@@ -75,16 +77,20 @@ describe('wrongMarks', () => {
 		['Press [[Move line up]] to start.', 'a shortcut named otherwise than a row'],
 		['Each line <code>forward()</code> moves it.', 'HTML'],
 		// A name in bold is drawn as it is written: a mark in it would show its signs.
-		['Press **Run `x`** now.', 'a backtick left open'],
-		['Press **[[run]]** now.', 'a shortcut named otherwise than a row']
+		['Press **Run `x`** now.', 'a mark in a name in bold'],
+		['Press **[[run]]** now.', 'a mark in a name in bold']
 	])('finds what is wrong in %j', (text, wrong) => {
-		expect(wrongMarks(text)).toBe(wrong);
+		expect(wrongMarks(text, 'keys')).toBe(wrong);
 	});
 
 	it('refuses a shortcut in a text drawn without keys', () => {
-		expect(wrongMarks('[[commands]] lists the words.', { shortcuts: false })).toBe(
-			'a shortcut without keys'
-		);
-		expect(wrongMarks('`true` when the cell is clear.', { shortcuts: false })).toBe(undefined);
+		expect(wrongMarks('[[commands]] lists the words.', 'marks')).toBe('a shortcut without keys');
+		expect(wrongMarks('`true` when the cell is clear.', 'marks')).toBe(undefined);
+	});
+
+	it('refuses any mark in a text drawn as it is written', () => {
+		expect(wrongMarks('Paint `red`', 'plain')).toBe('a mark in a text drawn as it is written');
+		expect(wrongMarks('Press **Run**', 'plain')).toBe('a mark in a text drawn as it is written');
+		expect(wrongMarks('Square meters', 'plain')).toBe(undefined);
 	});
 });

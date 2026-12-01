@@ -73,8 +73,8 @@
 	}
 
 	/* A key on its cap, as seen from the front: its edge thicker under it, 16 pixels high, as the
-	   mock-up draws it, the cap of an arrow too, whose drawing makes no line of text. The `+`
-	   between two caps stays in `--weak`. */
+	   mock-up draws it, the cap of an arrow too, a line high though its drawing makes no line of
+	   text. The `+` between two caps stays in `--weak`. */
 	.caps > span:not(.plus) {
 		display: inline-flex;
 		align-items: center;
@@ -85,6 +85,6 @@
 		color: var(--text);
 		font-weight: var(--weight-control);
 		line-height: 16px;
-		min-height: 16px;
+		min-height: 1lh;
 	}
 </style>

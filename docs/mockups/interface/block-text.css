@@ -6,8 +6,8 @@
 /* A shortcut in a text, each key on its cap: an edge of --key-edge, thicker under it, as a key seen from
    the front, its name in the weight of the controls (chosen by the owner on 2026-12-01 over the keys in
    bold, as a command, and over the name of the command written before its keys, which made the
-   sentences longer: the column New names it). 16 pixels high, the cap of an arrow too, whose drawing makes
-   no line of text. */
+   sentences longer: the column New names it). 16 pixels high, the cap of an arrow too, a line high
+   though its drawing makes no line of text. */
 .app-window .text-keys { display: inline-flex; align-items: center; gap: 2px; white-space: nowrap; vertical-align: 1px; }
-.app-window .text-key { display: inline-flex; align-items: center; justify-content: center; min-width: 10px; padding: 0 var(--space-4); border: 1px solid var(--key-edge); border-bottom-width: 2px; border-radius: var(--radius); color: var(--text); font: var(--weight-control) var(--size-small)/16px var(--font-text); min-height: 16px; }
+.app-window .text-key { display: inline-flex; align-items: center; justify-content: center; min-width: 10px; padding: 0 var(--space-4); border: 1px solid var(--key-edge); border-bottom-width: 2px; border-radius: var(--radius); color: var(--text); font: var(--weight-control) var(--size-small)/16px var(--font-text); min-height: 1lh; }
 .app-window .text-key-plus { color: var(--weak); font-size: var(--size-small); }
