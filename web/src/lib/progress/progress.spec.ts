@@ -9,6 +9,7 @@ import {
 	passedEvery,
 	passMap,
 	progressOf,
+	seeGoal,
 	withLevel,
 	type Progress
 } from './progress.ts';
@@ -20,7 +21,7 @@ const OTHER = 'forward()\n';
 describe('the progress of a level', () => {
 	it('is not started for a level that no map has passed', () => {
 		expect(progressOf(new Map(), 'paint-a-square')).toBe(NOT_STARTED);
-		expect(NOT_STARTED).toEqual({ done: false, passed: new Map() });
+		expect(NOT_STARTED).toEqual({ done: false, passed: new Map(), goalSeen: false });
 	});
 
 	it('keeps the code that passed a map', () => {
@@ -43,6 +44,12 @@ describe('the progress of a level', () => {
 
 	it('is not done while a map passed with another code', () => {
 		expect(passMap(level({ 1: OTHER }), 2, SQUARE, 2).done).toBe(false);
+	});
+
+	it('remembers that its goal has opened by itself, whatever passes after', () => {
+		const seen = seeGoal(level({ 1: OTHER }));
+		expect(seen).toEqual(level({ 1: OTHER }, false, true));
+		expect(passMap(seen, 1, SQUARE, 1)).toEqual(level({ 1: SQUARE }, true, true));
 	});
 
 	it('stays done once a map passes with another code', () => {

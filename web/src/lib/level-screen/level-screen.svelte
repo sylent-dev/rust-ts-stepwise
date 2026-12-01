@@ -20,7 +20,10 @@
      says how its goals went, and a map passed is kept in the progress, its tab teal while the code
      is the one that passed it (see Variants in specs.md). The header of a level names its chapter
      and its number, draws the bar of the progress, and its menu **Level** leads to the levels
-     beside it while they are open. -->
+     beside it while they are open. The bubble of the goal of a level opens by itself the first
+     time the learner opens the level; its place and its number in the header open it, and
+     **Level › Goal**; a program that starts, or the command menu, closes it, so that it hides
+     neither the robot nor the menu. -->
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { goto } from '$app/navigation';
@@ -34,10 +37,11 @@
 	import CodeEditor from '#lib/editor/code-editor.svelte';
 	import type { CodeChange, Editing } from '#lib/editor/edits.ts';
 	import { errorText } from '#lib/errors/error-text.ts';
+	import GoalBubble from '#lib/goal/goal-bubble.svelte';
 	import { t } from '#lib/i18n.ts';
 	import { loadFailed } from '#lib/page/startup.svelte.ts';
 	import { currentPlatform } from '#lib/platform.ts';
-	import { keepPass, levelProgress } from '#lib/progress/current-progress.svelte.ts';
+	import { keepGoalSeen, keepPass, levelProgress } from '#lib/progress/current-progress.svelte.ts';
 	import { mapsPassedWith, mapToTry, type LevelsDone } from '#lib/progress/progress.ts';
 	import { chooseSpeed, settings } from '#lib/settings/current-settings.svelte.ts';
 	import SettingsButton from '#lib/settings/settings-button.svelte';
@@ -48,6 +52,7 @@
 	import Place from '#lib/shell/place.svelte';
 	import ScreenShortcuts from '#lib/shell/screen-shortcuts.svelte';
 	import ShortcutsPanel from '#lib/shell/shortcuts-panel.svelte';
+	import { rowKeys } from '#lib/shell/shortcuts.ts';
 	import { pageSounds } from '#lib/sounds/page-sounds.ts';
 	import { levelCommands, type Side } from './level-commands.ts';
 	import { levelMenus, type LevelScreenKind } from './level-menus.ts';
@@ -82,6 +87,8 @@
 				number: number;
 				/** The title of its chapter, above its own in the header. */
 				chapter: string;
+				/** Its goal, a marked text, which its bubble says. */
+				goal: string;
 				/** The levels done, and how many there are: the bar of the progress. */
 				progress: LevelsDone;
 				/** The numbers of the levels before and after it, while they are open. */
@@ -91,12 +98,13 @@
 				screen: 'sandbox';
 				number?: undefined;
 				chapter?: undefined;
+				goal?: undefined;
 				progress?: undefined;
 				beside?: undefined;
 		  }
 	);
 
-	let { screen, title, playground, onchoosemap, number, chapter, progress, beside }: Props =
+	let { screen, title, playground, onchoosemap, number, chapter, goal, progress, beside }: Props =
 		$props();
 
 	/** The stable name of the level shown, or of the sandbox; nothing until the core is ready. */
@@ -113,6 +121,36 @@
 
 	/** Which of the console and the variables the panels under the map show, below 1,600 pixels. */
 	const tabs = new PanelTabs();
+
+	/** Whether the bubble of the goal of a level shows. */
+	let goalOpen = $state(false);
+
+	/** Whether the bubble of the goal takes the keyboard as it shows: the keys opened it. */
+	let goalKeys = $state(false);
+
+	// The bubble of the goal opens by itself the first time the learner opens a level, and never
+	// again; the one of another level closes (see Level screen in specs.md). The code then takes
+	// the keyboard, once its editor is there, so that the learner may type at once while the goal
+	// shows. Written before the effect that gives it, which runs after this one.
+	$effect(() => {
+		const name = shownName;
+		if (screen !== 'level' || name === undefined) return;
+		untrack(() => {
+			goalOpen = !levelProgress(name).goalSeen;
+			if (!goalOpen) return;
+			keepGoalSeen(name);
+			focusArrivingCode = true;
+		});
+	});
+
+	/**
+	 * The place of the level or its number opens the bubble of the goal, or closes it; the bubble
+	 * takes the keyboard when the keys opened it.
+	 */
+	function toggleGoal(byKeys: boolean) {
+		goalOpen = !goalOpen;
+		goalKeys = goalOpen && byKeys;
+	}
 
 	/**
 	 * The lines of the breakpoints of the code shown, which the program reads at each of its
@@ -160,6 +198,8 @@
 						onStart: () => {
 							editing?.settleBreakpoints();
 							tabs.started();
+							// The bubble of the goal would hide the robot.
+							goalOpen = false;
 						},
 						onListed: () => {
 							tabs.listed();
@@ -215,6 +255,9 @@
 
 	/** The id of the block of the map, which the tabs of the maps show. */
 	const mapPanel = `${id}-map`;
+
+	/** The id of the bubble of the goal, which its place and its number open. */
+	const goalId = `${id}-goal`;
 
 	/** The tabs of the maps of a level of more than one map: how many, and the one shown. */
 	const mapTabs = $derived(
@@ -315,7 +358,8 @@
 
 	/**
 	 * Whether the code of the level that the menu **Level** opens takes the keyboard once its
-	 * editor is there, as any row of a menu gives the keyboard back to the code. A plain field,
+	 * editor is there, as any row of a menu gives the keyboard back to the code, and the code of a
+	 * level whose goal opens by itself. A plain field,
 	 * not a `$state`: the effect below must wait for the editor of the new level, and a signal set
 	 * here would run it at once, on the editor that is leaving.
 	 */
@@ -340,6 +384,10 @@
 	/** The commands of the screen: the rows of its menus run them, and its shortcuts. */
 	const commands = levelCommands(
 		{
+			hasGoal: () => goal !== undefined,
+			showGoal: () => {
+				goalOpen = true;
+			},
 			canGoTo: (side) => beside?.[side] !== undefined,
 			goTo,
 			editing: () => editing,
@@ -360,11 +408,15 @@
 			},
 			canOpenCommands: () => editing !== undefined && program.current?.locked !== true,
 			toggleCommands: () => {
+				goalOpen = false;
 				commandMenu.toggle();
 			}
 		},
 		currentPlatform()
 	);
+
+	/** The keys of the shortcuts of the screen, by the name of their row, which a goal names. */
+	const shortcutKeys = $derived(rowKeys(levelShortcuts(commands)));
 
 	/** Keeps the code of the level shown, with its breakpoints, as it is now. */
 	function keepShown() {
@@ -412,8 +464,29 @@
 <div class="level-screen" class:with-progress={progress !== undefined}>
 	<Header {progress}>
 		<MenuBar menus={levelMenus(screen, commands, speed)} />
-		<!-- The diamond is the mark of the sandbox. -->
-		<Place {title} {chapter} {number} icon={screen === 'sandbox' ? 'diamond' : undefined} />
+		<!-- The diamond is the mark of the sandbox. The bubble of the goal follows the place that
+		     opens it, for the keys. -->
+		<Place
+			{title}
+			{chapter}
+			{number}
+			icon={screen === 'sandbox' ? 'diamond' : undefined}
+			goal={goal === undefined ? undefined : { open: goalOpen, bubble: goalId, toggle: toggleGoal }}
+		/>
+		{#if goal !== undefined}
+			<GoalBubble
+				bind:open={goalOpen}
+				bind:takeKeys={goalKeys}
+				id={goalId}
+				{title}
+				{goal}
+				shortcuts={shortcutKeys}
+				onstart={() => {
+					goalOpen = false;
+					editing?.focus();
+				}}
+			/>
+		{/if}
 		<SettingsButton gear />
 	</Header>
 	<main>

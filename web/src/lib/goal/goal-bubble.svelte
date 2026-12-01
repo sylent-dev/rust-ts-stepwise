@@ -1,0 +1,302 @@
+<!-- The bubble of the goal of a level (see Level screen in specs.md), under the place of the level
+     in the header: the head of the robot says the title of the level, the goal under it, and
+     **Let's go** along its whole bottom closes it. It blocks nothing: the learner may keep it open
+     while typing in the code, and it leaves the keyboard where it is, unless the keys opened it
+     (`takeKeys`). Escape, ×, or a press elsewhere closes it, but a press on what opens it,
+     which opens and closes it itself. It is there at once, without a motion (see Motion in
+     docs/design-system.md); on hover, the robot crosses **Let's go**, its paint covering the
+     button behind it, which only lights up for a learner who asked for less motion. The hint
+     comes with step 21e3, the column **New** with step 21e4, **Read the manual** with step 22. -->
+<script lang="ts">
+	import { logo, worldElements } from '#lib/elements.ts';
+	import { t } from '#lib/i18n.ts';
+	import type { Shortcut } from '#lib/shell/commands.ts';
+	import IconButton from '#lib/shell/icon-button.svelte';
+	import MarkedText from '#lib/shell/marked-text.svelte';
+
+	interface Props {
+		/** Its id, which what opens it names (`aria-controls`). */
+		id: string;
+		/** The title of the level, which the robot says. */
+		title: string;
+		/** The goal of the level, a marked text (see Code in a message in docs/design-system.md). */
+		goal: string;
+		/** The keys of the shortcuts of the screen, by the name of their row, which the goal names. */
+		shortcuts: ReadonlyMap<string, Shortcut>;
+		/** Whether it shows. It closes itself, and says so here. */
+		open: boolean;
+		/**
+		 * Whether it takes the keyboard, on **Let's go**, once it shows: the keys opened it, from the
+		 * place of the level. It takes it once, and says so here.
+		 */
+		takeKeys?: boolean;
+		/** **Let's go**: it closes the bubble, and the learner goes to the code. */
+		onstart: () => void;
+	}
+
+	let {
+		id,
+		title,
+		goal,
+		shortcuts,
+		open = $bindable(),
+		takeKeys = $bindable(false),
+		onstart
+	}: Props = $props();
+
+	const titleId = $derived(`${id}-title`);
+	const goalId = $derived(`${id}-goal`);
+
+	let root = $state<HTMLElement>();
+	let start = $state<HTMLButtonElement>();
+
+	/** The robot that crosses **Let's go** on hover, as the map draws it, turned to the right. */
+	const crossingRobot = `url("${worldElements.robot}")`;
+
+	/** What names the bubble in a selector: what opens it (`aria-controls`). */
+	const controls = $derived(`[aria-controls="${CSS.escape(id)}"]`);
+
+	// It takes the keyboard once it shows, when the keys opened it.
+	$effect(() => {
+		if (open && takeKeys) {
+			start?.focus();
+			takeKeys = false;
+		}
+	});
+
+	/**
+	 * The button that opens the bubble with the keys, the title of the level in the header, which
+	 * takes the keyboard back when the bubble closes while it holds it. The number of the level
+	 * opens it too, but under the mouse alone.
+	 */
+	function opener(): HTMLElement | null {
+		return document.querySelector<HTMLElement>(`${controls}:not([tabindex="-1"])`);
+	}
+
+	// The bubble closes while the keyboard is in it, whatever closes it: the keyboard goes back to
+	// the title that opened it, before the browser drops it as the bubble hides.
+	$effect.pre(() => {
+		if (!open && root?.contains(document.activeElement)) opener()?.focus();
+	});
+
+	/** Whether a panel over the screen holds the keys and the pointer, the bubble under its veil. */
+	function underPanel(): boolean {
+		return document.querySelector('dialog:modal') !== null;
+	}
+
+	/**
+	 * Escape closes it, wherever the keyboard is on the screen, but for an Escape that something
+	 * took before, as a menu of the header that it closes. It goes on to the code after it, where
+	 * it is the Escape that lets Tab leave the code.
+	 */
+	function onkeydown(event: KeyboardEvent) {
+		if (!open || event.key !== 'Escape' || event.defaultPrevented || underPanel()) return;
+		open = false;
+	}
+
+	/** A press elsewhere closes it, but on what opens it, which closes it itself. */
+	function onpress(event: PointerEvent) {
+		const target = event.target;
+		if (!open || !(target instanceof Element) || underPanel()) return;
+		if (root?.contains(target) || target.closest(controls)) return;
+		open = false;
+	}
+
+	/** A press of the mouse moves no focus: the keyboard stays where it was, in the code most often. */
+	function keepFocus(event: MouseEvent) {
+		event.preventDefault();
+	}
+</script>
+
+<svelte:window {onkeydown} onpointerdowncapture={onpress} />
+
+<div
+	bind:this={root}
+	{id}
+	class="bubble"
+	role="dialog"
+	aria-labelledby={titleId}
+	aria-describedby={goalId}
+	hidden={!open}
+>
+	<div class="main">
+		<div class="says">
+			<img class="robot" src={logo} alt="" />
+			<h2 id={titleId}>{title}</h2>
+		</div>
+		<p id={goalId}><MarkedText text={goal} {shortcuts} /></p>
+	</div>
+	<div class="close">
+		<IconButton
+			icon="close"
+			label={t('goal-close')}
+			zone="pop"
+			onmousedown={keepFocus}
+			onclick={() => {
+				open = false;
+			}}
+		/>
+	</div>
+	<button
+		bind:this={start}
+		type="button"
+		class="start"
+		style:--crossing-robot={crossingRobot}
+		onmousedown={keepFocus}
+		onclick={onstart}
+	>
+		<span>{t('goal-start')}</span>
+	</button>
+</div>
+
+<style>
+	/* Under the place of the level, 8 pixels under the header, centered on the crossing of the two
+	   columns as the place is (shell/place.svelte); 500 pixels wide, as the mock-up draws it. It
+	   stands over the code and the map, under the number of the level. */
+	.bubble {
+		position: absolute;
+		z-index: var(--layer-pop);
+		top: calc(100% + var(--space-8));
+		left: var(--crossing, 50%);
+		width: 500px;
+		box-sizing: border-box;
+		overflow: hidden;
+		transform: translateX(-50%);
+		background: var(--pop);
+		color: var(--text);
+		box-shadow: var(--pop-shadow);
+	}
+
+	.main {
+		padding: var(--space-16);
+	}
+
+	/* The head of the robot says the title of the level, in a bubble whose corners follow the size
+	   of its text, its point toward the robot. */
+	.says {
+		display: flex;
+		align-items: center;
+		gap: var(--space-12);
+	}
+
+	.robot {
+		flex: none;
+		height: 44px;
+	}
+
+	/* On Night Desk, the dark outline of the robot fades into the bubble: the white of its head
+	   lines up with the text, 2 pixels to the left, tuned by eye on the mock-up. */
+	:global(:root[data-theme='night-desk']) .robot {
+		margin-left: -2px;
+	}
+
+	h2 {
+		position: relative;
+		margin: 0;
+		padding: var(--space-8) var(--space-12);
+		border-radius: var(--radius-bubble);
+		background: var(--goal-bubble);
+		font: var(--weight-strong) var(--size-title) / var(--line-title) var(--font-name);
+	}
+
+	/* Its point: a square of 12 pixels turned a quarter, half out of the bubble, as the mock-up
+	   draws it. */
+	h2::before {
+		content: '';
+		position: absolute;
+		top: 50%;
+		left: -6px;
+		width: 12px;
+		height: 12px;
+		transform: translateY(-50%) rotate(45deg);
+		background: var(--goal-bubble);
+	}
+
+	p {
+		margin: var(--space-12) 0 0;
+	}
+
+	/* The cross in the top right corner, beside the title. */
+	.close {
+		position: absolute;
+		top: var(--space-8);
+		right: var(--space-8);
+	}
+
+	/* **Let's go**: an amber bar along the whole bottom, against its sides, 50 pixels high as the
+	   mock-up draws it. */
+	.start {
+		position: relative;
+		display: block;
+		width: 100%;
+		height: 50px;
+		padding: 0;
+		overflow: hidden;
+		border: 0;
+		background: var(--accent);
+		color: var(--on-accent);
+		font: var(--weight-strong) var(--size-title) var(--font-name);
+	}
+
+	/* Its text over the paint, under the robot. */
+	.start span {
+		position: relative;
+		z-index: 1;
+	}
+
+	/* On hover, the robot of the map crosses the button at its own size, over the text, and leaves
+	   by the right; the paint behind it covers the whole button. Its center and the edge of the
+	   paint keep together: the paint ends 26 pixels after the left edge of the robot, which starts
+	   52 pixels before the button, 3 pixels under its top, as the mock-up tunes them. When the
+	   pointer leaves, the paint fades and the robot goes back to the left, unseen. */
+	.start::before,
+	.start::after {
+		content: '';
+		position: absolute;
+		pointer-events: none;
+	}
+
+	.start::before {
+		inset: 0 calc(100% + 26px) 0 0;
+		opacity: 0;
+		background: var(--accent-hover);
+		transition:
+			opacity var(--duration-appear) var(--ease-appear),
+			right 0s var(--duration-appear);
+	}
+
+	.start::after {
+		z-index: 2;
+		top: 3px;
+		left: -52px;
+		width: 44px;
+		height: 44px;
+		transform: rotate(90deg);
+		background: var(--crossing-robot) center / contain no-repeat;
+	}
+
+	.start:hover::before {
+		right: -26px;
+		opacity: 1;
+		transition:
+			right var(--duration-stroke) var(--ease-stroke),
+			opacity 0s;
+	}
+
+	.start:hover::after {
+		left: calc(100% + 4px);
+		transition: left var(--duration-stroke) var(--ease-stroke);
+	}
+
+	/* Nothing moves for a learner who asked for less motion: the button only lights up. */
+	@media (prefers-reduced-motion: reduce) {
+		.start::before,
+		.start::after {
+			display: none;
+		}
+
+		.start:hover {
+			background: var(--accent-hover);
+		}
+	}
+</style>

@@ -1,6 +1,6 @@
 // The progress of the learner through the levels (see Levels and progression in specs.md): for each
-// level, the code that passed each of its maps, and whether it is done, every map passed with the
-// same code. A tab of a map is teal while the code is the very text that passed it, so that undoing
+// level, the code that passed each of its maps, whether it is done, every map passed with the same
+// code, and whether the bubble of its goal has opened by itself, once (see Level screen). A tab of a map is teal while the code is the very text that passed it, so that undoing
 // back to that text brings the teal back (decided on 2026-11-25). A level done stays done, whatever
 // its code becomes. Nothing here knows how it is saved (saved-progress.ts).
 
@@ -12,13 +12,18 @@ export interface LevelProgress {
 	readonly done: boolean;
 	/** The code that passed each map, by the number of the map, from 1, as its tab names it. */
 	readonly passed: ReadonlyMap<number, string>;
+	/**
+	 * Whether the bubble of its goal has opened by itself, the first time the learner opened the
+	 * level: it never does again.
+	 */
+	readonly goalSeen: boolean;
 }
 
 /** The progress of the levels, by their stable names; a level that the learner hasn't passed yet isn't there. */
 export type Progress = ReadonlyMap<string, LevelProgress>;
 
-/** The progress of a level that no map has passed yet. */
-export const NOT_STARTED: LevelProgress = { done: false, passed: new Map() };
+/** The progress of a level that no map has passed yet, and whose goal hasn't shown. */
+export const NOT_STARTED: LevelProgress = { done: false, passed: new Map(), goalSeen: false };
 
 /** The progress of a level, by its stable name. */
 export function progressOf(progress: Progress, level: string): LevelProgress {
@@ -28,6 +33,11 @@ export function progressOf(progress: Progress, level: string): LevelProgress {
 /** The progress with the one of a level in place of what it held. */
 export function withLevel(progress: Progress, level: string, kept: LevelProgress): Progress {
 	return new Map([...progress, [level, kept]]);
+}
+
+/** A level once the bubble of its goal has opened by itself. */
+export function seeGoal(level: LevelProgress): LevelProgress {
+	return { ...level, goalSeen: true };
 }
 
 /** The maps of a level that `code` has passed, by their numbers. */

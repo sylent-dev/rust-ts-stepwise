@@ -270,3 +270,20 @@ export async function holdKey(page: Page, key: string): Promise<void> {
 	await leanOn(page, key);
 	await page.keyboard.up(key);
 }
+
+/**
+ * The keys of each shortcut that a text draws on its caps, as a screen reader reads them, an arrow
+ * by its character: `[['Alt', '↑'], ['Alt', '↓']]`. A shortcut that the screen doesn't give stays
+ * the name of its row, with no cap.
+ */
+export async function keyCaps(text: Locator): Promise<string[][]> {
+	return text
+		.locator('kbd.caps')
+		.evaluateAll((shortcuts) =>
+			shortcuts.map((shortcut) =>
+				[...shortcut.children]
+					.filter((key) => !key.classList.contains('plus'))
+					.map((key) => key.getAttribute('aria-label') ?? key.textContent)
+			)
+		);
+}

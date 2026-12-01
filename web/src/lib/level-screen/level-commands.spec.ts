@@ -83,6 +83,7 @@ describe('levelCommands', () => {
 			LEVEL_COMMANDS.map((name) => [name, name])
 		);
 		expect(Object.values(commands).map(({ label }) => label)).toEqual([
+			'Goal',
 			'Previous level',
 			'Next level',
 			'Restore starting code…',
@@ -198,6 +199,7 @@ describe('levelCommands', () => {
 		);
 
 		expect(LEVEL_COMMANDS.filter((name) => commands[name].enabled)).toEqual([
+			'goal',
 			'redo',
 			'comment-lines',
 			'commands',
@@ -234,10 +236,13 @@ describe('levelCommands', () => {
 		expect(commands['remove-all-breakpoints'].shortcut).toBeUndefined();
 	});
 
-	it('can only show the shortcuts while the screen has neither editor nor program', () => {
+	it('can only open the goal and show the shortcuts while the screen has neither editor nor program', () => {
 		const commands = levelCommands(screenWith(), 'other');
 
-		expect(LEVEL_COMMANDS.filter((name) => commands[name].enabled)).toEqual(['keyboard-shortcuts']);
+		expect(LEVEL_COMMANDS.filter((name) => commands[name].enabled)).toEqual([
+			'goal',
+			'keyboard-shortcuts'
+		]);
 		expect(() => {
 			for (const name of LEVEL_COMMANDS) commands[name].run();
 		}).not.toThrow();
@@ -279,6 +284,19 @@ describe('levelCommands', () => {
 		next.run();
 		expect(screen.wentTo).toEqual(['previous', 'next']);
 		expect([previous.shortcut, next.shortcut]).toEqual([undefined, undefined]);
+	});
+
+	it('opens the goal of a level, without a shortcut, and has none in the sandbox', () => {
+		let level = true;
+		const screen = screenWith();
+		const { goal } = levelCommands({ ...screen, hasGoal: () => level }, 'other');
+
+		expect(goal.enabled).toBe(true);
+		goal.run();
+		expect(screen.goals).toBe(1);
+		expect(goal.shortcut).toBeUndefined();
+		level = false;
+		expect(goal.enabled).toBe(false);
 	});
 
 	it('can restore the starting code while the code shown is another one', () => {
@@ -325,6 +343,7 @@ describe('levelCommands', () => {
 		const commands = levelCommands(screenWith(), 'other');
 
 		expect(LEVEL_COMMANDS.map((name) => shownKeys(commands[name], 'other'))).toEqual([
+			undefined,
 			undefined,
 			undefined,
 			undefined,
