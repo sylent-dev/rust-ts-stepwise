@@ -5,13 +5,16 @@ import { levelFile, loadTestCore } from '#lib/core/test-support.ts';
 import { underlinesOf } from '#lib/editor/checks.ts';
 import { explainByCode } from '#lib/editor/test-support.ts';
 import { findMessage } from '#lib/i18n.ts';
+import { type Drawing, wrongMarks } from '#lib/shell/test-support.ts';
 import {
 	CHAPTER_PARTS,
 	chapterMessage,
+	type ChapterPart,
 	CHAPTERS,
 	inChapters,
 	LEVEL_FILE_NAMES,
 	LEVEL_PARTS,
+	type LevelPart,
 	levelAt,
 	levelMessage,
 	levelNames,
@@ -203,60 +206,42 @@ function proseOf(text: string): string {
 }
 
 /**
- * What is wrong with the marks of a text of a level or a chapter, nothing when they are right:
- * its code between backticks, its commands and its keys between double asterisks, and no HTML
- * (see `locales/en/levels.ftl`).
+ * How the screen draws each part of a level and of a chapter (see `locales/en/levels.ftl`): a
+ * title as it is written, the idea of a chapter with its marks on the home screen, the goal and
+ * the hint of a level with the keys of the screen, in the bubble of the goal. A new part is
+ * refused until it is placed.
  */
-function wrongMarks(text: string): string | undefined {
-	// Before the code is taken out, which takes an empty pair of backticks with it.
-	if (text.includes('``')) return 'an empty mark';
-	const prose = proseOf(text);
-	if (prose.includes('****')) return 'an empty mark';
-	if (prose.includes('`')) return 'a backtick left open';
-	if (prose.split('**').length % 2 === 0) return 'double asterisks left open';
-	if (prose.replaceAll('**', '').includes('*')) return 'an asterisk alone, outside the code';
-	if (/<\/?[a-z]/i.test(prose)) return 'HTML';
-	return undefined;
-}
-
-describe('wrongMarks', () => {
-	it('finds nothing wrong with code, commands and keys that are closed', () => {
-		expect(wrongMarks('Press **Run**: `forward()` moves it, `*` multiplies, `a > b` too.')).toBe(
-			undefined
-		);
-		expect(wrongMarks('Press **Run**: `a ****` is code, not a mark.')).toBe(undefined);
-	});
-
-	it.each([
-		['Each line `forward() moves it.', 'a backtick left open'],
-		['Press **Run to start.', 'double asterisks left open'],
-		['Press *Run* to start.', 'an asterisk alone, outside the code'],
-		['Each line `` moves it.', 'an empty mark'],
-		['Press **** to start.', 'an empty mark'],
-		['Each line <code>forward()</code> moves it.', 'HTML']
-	])('finds what is wrong in %j', (text, wrong) => {
-		expect(wrongMarks(text)).toBe(wrong);
-	});
-});
+const LEVEL_DRAWINGS = { title: 'plain', goal: 'keys', hint: 'keys' } satisfies Record<
+	LevelPart,
+	Drawing
+>;
+const CHAPTER_DRAWINGS = { title: 'plain', idea: 'marks' } satisfies Record<ChapterPart, Drawing>;
 
 describe('the texts of the levels of the website', () => {
+	const chapterNames = chapters(levelFile(CHAPTERS)).map(({ name }) => name);
 	/** The messages that every level and every chapter has. */
 	const required = [
 		...LEVEL_FILE_NAMES.flatMap((name) => LEVEL_PARTS.map((part) => levelMessage(name, part))),
-		...chapters(levelFile(CHAPTERS)).flatMap(({ name }) =>
-			CHAPTER_PARTS.map((part) => chapterMessage(name, part))
-		)
+		...chapterNames.flatMap((name) => CHAPTER_PARTS.map((part) => chapterMessage(name, part)))
 	];
-	const ids = [
-		...required,
+	const parts = [
 		...LEVEL_FILE_NAMES.flatMap((name) =>
-			OPTIONAL_LEVEL_PARTS.map((part) => levelMessage(name, part))
+			[...LEVEL_PARTS, ...OPTIONAL_LEVEL_PARTS].map((part) => ({
+				id: levelMessage(name, part),
+				drawing: LEVEL_DRAWINGS[part]
+			}))
+		),
+		...chapterNames.flatMap((name) =>
+			CHAPTER_PARTS.map((part) => ({
+				id: chapterMessage(name, part),
+				drawing: CHAPTER_DRAWINGS[part]
+			}))
 		)
 	];
 	// A part that a level leaves out has no message.
-	const texts = ids.flatMap((id) => {
+	const texts = parts.flatMap(({ id, drawing }) => {
 		const text = findMessage(id);
-		return text === undefined ? [] : [{ id, text }];
+		return text === undefined ? [] : [{ id, text, drawing }];
 	});
 
 	// Without these texts, the test below would hold none of them, and pass.
@@ -265,8 +250,8 @@ describe('the texts of the levels of the website', () => {
 		expect(required.filter((id) => !texts.some((text) => text.id === id))).toEqual([]);
 	});
 
-	it.each(texts)('$id closes each of its marks and holds no HTML', ({ text }) => {
-		expect(wrongMarks(text)).toBe(undefined);
+	it.each(texts)('$id closes each of its marks and holds no HTML', ({ text, drawing }) => {
+		expect(wrongMarks(text, drawing)).toBe(undefined);
 	});
 
 	// The code between backticks keeps the straight one of the keyboard (`print("it's")`).

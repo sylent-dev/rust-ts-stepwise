@@ -7,9 +7,9 @@ const COMMAND_LINES = extra => {
 
 const COMMAND_FORWARD = { name: "forward()", text: "Moves the robot one cell in front.", example: ["repeat 3:", "    forward()", "turn_left()"] };
 const COMMAND_PAINT = { name: "start_painting(color)", text: "Puts the brush down with the color: paints every cell the robot moves into.", example: ["start_painting(red)", "forward()"] };
-const COMMAND_IF = { name: "if", text: "Runs its block when the condition is true.", example: ["if front_is_clear():", "    forward()"] };
+const COMMAND_IF = { name: "if", text: appText("Runs its block when the condition is `true`."), example: ["if front_is_clear():", "    forward()"] };
 const COMMAND_SIDES = { name: "sides", text: "A variable of your program.", example: ["sides = sides + 1"] };
-const COMMAND_NOT = { name: "not", text: "Turns a condition around: true when it is false.", example: ["while not front_is_clear():", "    turn_left()"] };
+const COMMAND_NOT = { name: "not", text: appText("Turns a condition around: `true` when it is `false`."), example: ["while not front_is_clear():", "    turn_left()"] };
 
 const commandMenuMove = options => appCommandMenu({ category: "Move", groups: [[null, ["forward()", "turn_left()", "turn_right()"]]], chosen: "forward()", details: COMMAND_FORWARD, ...options });
 const commandMenuFiltered = options => appCommandMenu({ category: "Paint", counts: { Paint: 2, Sense: 1 }, groups: [["Paint", ["start_painting(color)", "stop_painting()"]], ["Sense", ["is_painting()"]]], chosen: "start_painting(color)", details: COMMAND_PAINT, ...options });

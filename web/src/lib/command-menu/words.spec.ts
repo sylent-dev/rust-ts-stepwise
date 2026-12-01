@@ -2,6 +2,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { check, classifyLine, vocabulary } from '#lib/core/core.ts';
 import { loadTestCore } from '#lib/core/test-support.ts';
 import { t } from '#lib/i18n.ts';
+import { wrongMarks } from '#lib/shell/test-support.ts';
 import {
 	CATEGORIES,
 	categoryMessage,
@@ -110,7 +111,8 @@ describe('the messages of the menu', () => {
 
 		expect(text).toMatch(/^\S.*\.$/);
 		expect(text).not.toContain('\n');
-		expect(text.split('`').length % 2).toBe(1);
+		// Drawn without the keys of the screen: no shortcut.
+		expect(wrongMarks(text, 'marks')).toBe(undefined);
 	});
 
 	// The details of the menu hold 30 characters of an example on a line, at the size of its code

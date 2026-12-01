@@ -10,13 +10,16 @@
 ### The family of the chapters, the same way: `chapter-<name>-<part>` (`chapterMessage`), named
 ### after the stable name of the chapter in `levels/chapters.toml`, its parts in `CHAPTER_PARTS`.
 ###
-### A text marks its code and its commands, never with HTML: the code between backticks, as it is
-### written in the editor (`forward()`, `repeat 3:`), and a command of the screen or a key between
-### double asterisks, its name read from the message of the interface that names it, so that it is
-### written once (**{ command-run }**, **{ key-ctrl }+{ key-space }**); an arrow stays a character
-### (**{ key-alt }+↑**). These keys are the same on every computer: a key that Cmd replaces on a
-### computer of Apple would follow the computer, which a text can't. Each message holds on one
-### line: Fluent can't go on with a message on a line that starts with an asterisk.
+### A text marks its code, its names and its shortcuts, never with HTML (see Code in a message in
+### docs/design-system.md): the code between backticks, as it is written in the editor
+### (`forward()`, `repeat 3:`); a command, a tab or a control of the screen between double
+### asterisks, its name read from the message of the interface that names it, so that it is written
+### once (**{ command-run }**); and a shortcut between double brackets, by the name of its row in
+### the panel **Keyboard shortcuts**, a command (`[[move-line-up]]`) or keys of the editor
+### (`[[indent-lines]]`): the interface draws its keys, as this computer names them. A title is
+### drawn as it is written, without marks; the idea of a chapter has its marks but no shortcut;
+### the goal and the hint of a level have all three. Each message holds on one line: Fluent can't
+### go on with a message on a line that starts with an asterisk.
 ###
 ### A text that names another level reads its title from its message, as a command is named
 ### (`{ level-sunny-square-title }`): a title is written once, and follows when it changes.
@@ -58,7 +61,7 @@ level-around-the-corner-goal = Take the robot around both corners to the square.
 level-around-the-corner-hint = Follow the path with your finger from the robot: count the cells straight ahead, then say which way it turns, to its own left or right.
 
 level-mixed-up-lines-title = Mixed-up lines
-level-mixed-up-lines-goal = Every line the robot needs is already written, in the wrong order. Put them back in order to bring it to the square: **{ key-alt }+↑** and **{ key-alt }+↓** move the line of the cursor.
+level-mixed-up-lines-goal = Every line the robot needs is already written, in the wrong order. Put them back in order to bring it to the square: [[move-line-up]] and [[move-line-down]] move the line of the cursor.
 level-mixed-up-lines-hint = The robot starts facing down: its left is on your right. Run the program as it is, and look at the line where it bumps.
 
 level-a-long-way-title = A long way
@@ -66,7 +69,7 @@ level-a-long-way-goal = The square is thirteen cells away. Rather than writing `
 level-a-long-way-hint = Count the steps from the robot to the square: that is the number after `repeat`.
 
 level-step-by-step-title = Step by step
-level-step-by-step-goal = Climb the staircase to the square. Each step is the same four moves: write them once, in the block of a `repeat`. The lines of a block are indented by four spaces, and the line after the block goes back to the left: **{ key-tab }** and **{ key-shift }+{ key-tab }** move a line by four spaces.
+level-step-by-step-goal = Climb the staircase to the square. Each step is the same four moves: write them once, in the block of a `repeat`. The lines of a block are indented by four spaces, and the line after the block goes back to the left: [[indent-lines]] and [[unindent-lines]] move a line by four spaces.
 level-step-by-step-hint = One step: forward, turn left, forward, turn right. Four steps, then one more cell to the square.
 
 level-bug-hunt-title = Bug hunt
@@ -94,7 +97,7 @@ level-oops-wrong-row-goal = The red line was painted on the wrong row. Erase it,
 level-oops-wrong-row-hint = Erase along the red line, then go down one row and come back with the brush down, in blue.
 
 level-where-is-the-wall-title = Where is the wall?
-level-where-is-the-wall-goal = Walk to the square by the wall. This level has three maps, in the tabs above the map, and one program must pass them all: the wall is never at the same place. `if` runs its block only when its condition is true, and `front_is_clear()` is true when the cell in front of the robot is free; the edge of the map is a wall too. **{ key-ctrl }+{ key-space }** in the code lists every word the robot knows, the sensors among them.
+level-where-is-the-wall-goal = Walk to the square by the wall. This level has three maps, in the tabs above the map, and one program must pass them all: the wall is never at the same place. `if` runs its block only when its condition is true, and `front_is_clear()` is true when the cell in front of the robot is free; the edge of the map is a wall too. [[commands]] in the code lists every word the robot knows, the sensors among them.
 level-where-is-the-wall-hint = Run the program on each map. The robot must step forward only when the cell in front is free.
 
 level-always-left-title = Always left
@@ -214,7 +217,7 @@ level-garland-goal = Paint the hall in stripes to the wall, from the cell in fro
 level-garland-hint = Count the steps in a variable, as in { level-halfway-title }: a step is even when its remainder by 2 is 0, odd otherwise.
 
 level-blue-dots-title = Blue dots
-level-blue-dots-goal = Walk to the wall and paint every third cell blue, the cell in front of the robot being the first. The hall has a different length on each map. A click in the margin, left of a line number, sets a breakpoint there, and **F9** on the line of the cursor: the program pauses each time it reaches that line.
+level-blue-dots-goal = Walk to the wall and paint every third cell blue, the cell in front of the robot being the first. The hall has a different length on each map. A click in the margin, left of a line number, sets a breakpoint there, and [[toggle-breakpoint]] on the line of the cursor: the program pauses each time it reaches that line.
 level-blue-dots-hint = Count the steps in a variable, and paint the cell when the count is a multiple of 3: its remainder by 3 is 0.
 
 level-red-and-yellow-dots-title = Red and yellow dots
