@@ -1,0 +1,27 @@
+function walk_to_wall():
+    let count = 0
+    while front_is_clear():
+        forward()
+        count = count + 1
+    return count
+
+function turn_around():
+    turn_left()
+    turn_left()
+
+function walk(steps):
+    repeat steps:
+        forward()
+
+let left = walk_to_wall()
+turn_around()
+walk(left)
+let right = walk_to_wall()
+if left > right:
+    turn_around()
+    walk_to_wall()
+else if left == right:
+    turn_around()
+    walk(right)
+    start_painting(red)
+    stop_painting()

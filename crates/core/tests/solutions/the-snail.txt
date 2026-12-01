@@ -1,0 +1,7 @@
+start_painting(blue)
+while true:
+    while front_is_clear() and not front_is(blue):
+        forward()
+    turn_right()
+    if not front_is_clear() or front_is(blue):
+        break

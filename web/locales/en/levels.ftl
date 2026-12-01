@@ -44,6 +44,8 @@ chapter-calculate-title = Do the math
 chapter-calculate-idea = `*`, `/`, `%`, the multiples, `>`
 chapter-functions-title = Teach the robot
 chapter-functions-idea = `function`, the parameters, `return`
+chapter-challenges-title = Challenges
+chapter-challenges-idea = every idea mixed, in rules for any map
 
 ## The levels, in the order of the list: their title, their goal and their hint.
 
@@ -278,3 +280,35 @@ level-your-own-flag-hint = The same moves for each stripe, only its color change
 level-where-am-i-title = Where am I?
 level-where-am-i-goal = Find the square in the center of the room, never the same size, then print its coordinates with `print(x, y)`: `x` counts the steps from the left edge, `y` from the top, so that the corner where the robot starts is `0 0`. No program is given this time: write the measure of a side once, as a function of your own that returns its count, and choose its name. A name says what the function does, in lowercase words joined by `_`.
 level-where-am-i-hint = The two measures of { level-right-in-the-middle-title } are the same lines: a function, and `return` the count. The robot measures from the corner `0 0`: its counts are coordinates already.
+
+level-follow-the-signs-title = Follow the signs
+level-follow-the-signs-goal = Signs are painted on the floor, different on each map. When the cell in front of the robot holds a sign, yellow turns it to its left, blue to its right, and red stops it. Follow them to the red one.
+level-follow-the-signs-hint = Each round, one action: stop, turn as the sign in front says, or a step forward when there is no sign.
+
+level-the-longer-side-title = The longer side
+level-the-longer-side-goal = Go to the end of the longer side of the hall; when both sides are as long, come back to the cell where the robot started and paint it red. The robot stands at a different place on each map.
+level-the-longer-side-hint = Measure the side in front, come back by as many steps, measure the other: the robot then stands at the end of the second side, and turns around in the two other cases only.
+
+level-cinnamon-roll-title = Cinnamon roll
+level-cinnamon-roll-goal = Paint the yellow spiral, each length twice, one cell longer every second side, until the robot faces the wall. The spiral has a different size on each map.
+level-cinnamon-roll-hint = The spiral of { level-bigger-and-bigger-title }, with a count of the turns: the side grows only when that count is even.
+
+level-keep-the-rhythm-title = Keep the rhythm
+level-keep-the-rhythm-goal = Walk around the room along its walls, back to the corner the robot started from, and paint every third cell blue, the cell in front of the robot being the first: the dots keep their rhythm past the corners. The room is never the same size.
+level-keep-the-rhythm-hint = The loops of { level-blue-frame-title }, and one count of the steps for the whole walk, never started again at a corner.
+
+level-dashed-line-title = Dashed line
+level-dashed-line-goal = Paint a dashed blue line to the wall, two cells painted and one left bare, from the robot's cell on. The hall has a different length on each map.
+level-dashed-line-hint = The brush paints its own cell as soon as it is down: lift it before stepping onto a bare cell, and put it down once the robot stands on the next dash.
+
+level-new-record-title = New record!
+level-new-record-goal = Walk to the wall, then print the length of the longest red stripe of the hall: the stripes change on each map.
+level-new-record-hint = Two counts: the stripe under way, back to 0 off the red, and the longest so far, which the stripe replaces once it is greater.
+
+level-the-snail-title = The snail
+level-the-snail-goal = Paint the whole room blue as a snail does, from its edge to its middle, the room never the same size: walk to the wall or to the paint, turn right, and again, until a turn faces a wall or the paint.
+level-the-snail-hint = After each turn, look in front: a wall or blue paint there, and the snail is done.
+
+level-escape-the-maze-title = Escape the maze
+level-escape-the-maze-goal = Find the red door of the maze, never the same maze, and stop in front of it. The robot keeps a hand on the wall on its right: it turns right whenever it can, goes forward otherwise, and turns left when neither is free.
+level-escape-the-maze-hint = Each round, one choice: right if it is free, else forward, else a turn to the left. Before it, the red door ends the loop.

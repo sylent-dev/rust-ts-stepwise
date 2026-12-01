@@ -1,0 +1,73 @@
+# The floor as a program and the robot as its interpreter: the sign in front, read at each
+# round, turns it or stops it, `while true` and `break`.
+version = 1
+
+starting_code = '''
+# Follow the signs to the red one, on every map
+'''
+
+[[maps]]
+terrain = '''
+..........
+..........
+..........
+..........
+..........
+..........
+..........
+'''
+robot = { at = [0, 5], facing = "east" }
+paints = [
+    { color = "yellow", path = [[5, 5]] },
+    { color = "blue", path = [[4, 0]] },
+    { color = "blue", path = [[9, 1]] },
+    { color = "red", path = [[8, 5]] },
+]
+
+[maps.goals]
+robot_at = [8, 4]
+
+[[maps]]
+terrain = '''
+..........
+..........
+..........
+..........
+..........
+..........
+..........
+'''
+robot = { at = [0, 1], facing = "east" }
+paints = [
+    { color = "blue", path = [[4, 1]] },
+    { color = "yellow", path = [[3, 6]] },
+    { color = "yellow", path = [[7, 5]] },
+    { color = "blue", path = [[6, 1]] },
+    { color = "blue", path = [[9, 2]] },
+    { color = "red", path = [[8, 5]] },
+]
+
+[maps.goals]
+robot_at = [8, 4]
+
+[[maps]]
+terrain = '''
+..........
+..........
+..........
+..........
+..........
+..........
+..........
+'''
+robot = { at = [0, 3], facing = "east" }
+paints = [
+    { color = "yellow", path = [[8, 3]] },
+    { color = "yellow", path = [[7, 0]] },
+    { color = "yellow", path = [[4, 1]] },
+    { color = "blue", path = [[5, 6]] },
+    { color = "red", path = [[1, 5]] },
+]
+
+[maps.goals]
+robot_at = [2, 5]

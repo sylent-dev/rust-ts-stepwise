@@ -632,6 +632,167 @@ walk(depth / 2)
 print(depth / 2, width / 2)
 ",
     },
+    WrongWay {
+        level: "the-longer-side",
+        mistake: "compares with `>=`, two cases for three",
+        program: "\
+function walk_to_wall():
+    let count = 0
+    while front_is_clear():
+        forward()
+        count = count + 1
+    return count
+
+function turn_around():
+    turn_left()
+    turn_left()
+
+let left = walk_to_wall()
+turn_around()
+repeat left:
+    forward()
+let right = walk_to_wall()
+if left >= right:
+    turn_around()
+    walk_to_wall()
+",
+    },
+    WrongWay {
+        level: "the-longer-side",
+        mistake: "paints the start at once, before the measures",
+        program: "\
+function walk_to_wall():
+    let count = 0
+    while front_is_clear():
+        forward()
+        count = count + 1
+    return count
+
+function turn_around():
+    turn_left()
+    turn_left()
+
+start_painting(red)
+stop_painting()
+let left = walk_to_wall()
+turn_around()
+repeat left:
+    forward()
+let right = walk_to_wall()
+if left > right:
+    turn_around()
+    walk_to_wall()
+else if left == right:
+    turn_around()
+    repeat right:
+        forward()
+",
+    },
+    WrongWay {
+        level: "cinnamon-roll",
+        mistake: "paints two sides at each round, without looking at the wall between them",
+        program: "\
+let side = 1
+start_painting(yellow)
+while front_is_clear():
+    repeat 2:
+        repeat side:
+            forward()
+        turn_right()
+    side = side + 1
+",
+    },
+    WrongWay {
+        level: "keep-the-rhythm",
+        mistake: "starts the count again at each corner",
+        program: "\
+let step = 0
+repeat 4:
+    step = 0
+    while front_is_clear():
+        forward()
+        step = step + 1
+        if step % 3 == 0:
+            start_painting(blue)
+            stop_painting()
+    turn_right()
+",
+    },
+    WrongWay {
+        level: "dashed-line",
+        mistake: "lifts the brush once on the bare cell, which it has painted already",
+        program: "\
+start_painting(blue)
+let step = 0
+while front_is_clear():
+    forward()
+    step = step + 1
+    if step % 3 == 2:
+        stop_painting()
+    if step % 3 == 0:
+        start_painting(blue)
+",
+    },
+    WrongWay {
+        level: "new-record",
+        mistake: "keeps the record only when a stripe ends, which forgets the last one",
+        program: "\
+let stripe = 0
+let longest = 0
+while front_is_clear():
+    forward()
+    if here_is(red):
+        stripe = stripe + 1
+    else:
+        if stripe > longest:
+            longest = stripe
+        stripe = 0
+print(longest)
+",
+    },
+    WrongWay {
+        level: "new-record",
+        mistake: "prints the first stripe",
+        program: "\
+while not front_is(red):
+    forward()
+let stripe = 0
+while front_is(red):
+    forward()
+    stripe = stripe + 1
+while front_is_clear():
+    forward()
+print(stripe)
+",
+    },
+    WrongWay {
+        level: "new-record",
+        mistake: "prints the last stripe",
+        program: "\
+let stripe = 0
+let last = 0
+while front_is_clear():
+    forward()
+    if here_is(red):
+        stripe = stripe + 1
+        last = stripe
+    else:
+        stripe = 0
+print(last)
+",
+    },
+    WrongWay {
+        level: "new-record",
+        mistake: "prints the count of every red cell",
+        program: "\
+let red_cells = 0
+while front_is_clear():
+    forward()
+    if here_is(red):
+        red_cells = red_cells + 1
+print(red_cells)
+",
+    },
 ];
 
 /// The name of a file without its folder nor its extension.

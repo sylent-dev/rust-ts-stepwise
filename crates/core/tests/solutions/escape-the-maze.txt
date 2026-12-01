@@ -1,0 +1,10 @@
+while true:
+    if front_is(red):
+        break
+    if right_is_clear():
+        turn_right()
+        forward()
+    else if front_is_clear():
+        forward()
+    else:
+        turn_left()

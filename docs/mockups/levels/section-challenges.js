@@ -159,7 +159,7 @@ LEVELS.push({
   hint: "Measure the side in front, come back by as many steps, measure the other: the robot then stands at the end of the second side, and turns around in the two other cases only.",
   brings: { words: [], commands: [], elements: [] },
   starting_code: `
-# Go to the end of the longer side, or mark the start when both are as long, on every map
+# The end of the longer side, or the start painted red if equal, on every map
 `,
   maps: [[13, 4], [12, 8], [11, 5]].map(([length, at]) => {
     const [left, right] = [at, length - 1 - at];

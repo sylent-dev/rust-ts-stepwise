@@ -1,0 +1,10 @@
+let side = 1
+let turns = 0
+start_painting(yellow)
+while front_is_clear():
+    repeat side:
+        forward()
+    turn_right()
+    turns = turns + 1
+    if turns % 2 == 0:
+        side = side + 1

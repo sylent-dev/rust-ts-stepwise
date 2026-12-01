@@ -1,0 +1,9 @@
+while true:
+    if front_is(red):
+        break
+    else if front_is(yellow):
+        turn_left()
+    else if front_is(blue):
+        turn_right()
+    else:
+        forward()
