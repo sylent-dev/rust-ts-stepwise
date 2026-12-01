@@ -48,7 +48,7 @@ Goal: agree on **what** the application does before deciding **how**.
 
 Goal: agree on the **layout**, without colors or code, in a format the owner can edit.
 
-The `excalidraw-wireframes` skill (`.claude/skills/`) carries out this phase: its Python helpers write the file and preview it.
+The `excalidraw-wireframes` skill (`~/.claude/skills/`) carries out this phase: its Python helpers write the file and preview it.
 
 1. Claude Code generates an Excalidraw file in `docs/wireframes/` (a script writes the JSON with the helpers of the skill): grayscale, sample data close to real ones, one frame per screen or window size, **one group per block** so that a block moves in one click (double-click a block to edit one of its elements, **Ctrl+Shift+G** to ungroup it).
 2. It checks the result with an SVG preview before handing it over.
@@ -68,7 +68,7 @@ Working with the file:
 
 Goal: choose the style with real content, every scenario and every state, before writing the application.
 
-The `html-mockups` skill (`.claude/skills/`) carries out this phase, from a starting page with the style and decision tabs, and a headless screenshot script.
+The `html-mockups` skill (`~/.claude/skills/`) carries out this phase, from a starting page with the style and decision tabs, and a headless screenshot script.
 
 1. One self-contained HTML page in `docs/mockups/`, built from the approved wireframe: every frame of the wireframe becomes a window, with sample data close to real ones.
 2. **Several styles on the same page, 3 or 4**, each with its own fonts, colors and density, switched with **tabs at the top of the page**. The address keeps the chosen style (e.g. `?theme=slate`) to share it. Each style only sets tokens (CSS variables); the components use them all, so that a style is cheap to add or tweak.
