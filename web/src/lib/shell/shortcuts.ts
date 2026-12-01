@@ -37,3 +37,17 @@ export type ShortcutColumns = readonly (readonly ShortcutGroup[])[];
 export function commandRow(command: ScreenCommand, label = command.label): ShortcutRow[] {
 	return command.shortcut ? [{ id: command.id, label, keys: command.shortcut }] : [];
 }
+
+/**
+ * The keys of the rows of a panel by the name of their row, for a text that names a shortcut
+ * (`[[indent-lines]]`, see text-marks.ts). The keys written as a sentence are left out: a cap
+ * holds one key.
+ */
+export function rowKeys(columns: ShortcutColumns): ReadonlyMap<string, Shortcut> {
+	return new Map(
+		columns
+			.flat()
+			.flatMap(({ rows }) => rows)
+			.flatMap(({ id, keys }) => (typeof keys === 'string' ? [] : [[id, keys] as const]))
+	);
+}

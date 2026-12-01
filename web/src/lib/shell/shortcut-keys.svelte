@@ -3,7 +3,9 @@
      command, it is written for the eyes: what shows the command gives the shortcut to a screen
      reader itself (`aria-keyshortcuts`, `spokenShortcut`). In the panel of the shortcuts, where
      it is what a row says, a screen reader reads it, an arrow by its character, and keys pressed
-     one after the other are a sentence (`Esc, then Tab`). -->
+     one after the other are a sentence (`Esc, then Tab`). In a sentence that names the keys to
+     press, a goal, each key stands on its cap, and a screen reader reads them with the sentence
+     (see Code in a message in docs/design-system.md). -->
 <script lang="ts">
 	import Icon from '#lib/icon.svelte';
 	import { currentPlatform } from '#lib/platform.ts';
@@ -14,9 +16,11 @@
 		shortcut: Shortcut | string;
 		/** Whether a screen reader reads it: where nothing else tells it the shortcut. */
 		spoken?: boolean;
+		/** Whether each key stands on its cap, in a sentence, rather than beside a command. */
+		caps?: boolean;
 	}
 
-	let { shortcut, spoken = false }: Props = $props();
+	let { shortcut, spoken = false, caps = false }: Props = $props();
 
 	const parts = $derived<KeyPart[]>(
 		typeof shortcut === 'string' ? [{ text: shortcut }] : keyParts(shortcut, currentPlatform())
@@ -25,10 +29,10 @@
 
 <!-- Each key and each `+` in an element of its own: a row lays them out side by side, and no
      space of this markup is drawn between two of them. -->
-<kbd aria-hidden={spoken ? undefined : 'true'}>
+<kbd class:caps aria-hidden={spoken ? undefined : 'true'}>
 	{#each parts as part, index (index)}
 		{#if index > 0}
-			<span>+</span>
+			<span class="plus">+</span>
 		{/if}
 		{#if 'icon' in part}
 			<span role="img" aria-label={part.spoken}><Icon name={part.icon} size={13} /></span>
@@ -51,5 +55,27 @@
 	/* The drawing of an arrow, on the line of the letters beside it. */
 	span[role='img'] {
 		display: flex;
+	}
+
+	/* In a sentence: on the line of its words, a pixel higher, and never cut at its end, as the
+	   mock-up draws it. */
+	.caps {
+		display: inline-flex;
+		gap: var(--space-2);
+		vertical-align: 1px;
+	}
+
+	/* A key on its cap, as seen from the front: its edge thicker under it, 16 pixels high, as the
+	   mock-up draws it. The `+` between two caps stays in `--weak`. */
+	.caps > span:not(.plus) {
+		display: inline-flex;
+		align-items: center;
+		padding: 0 var(--space-4);
+		border: 1px solid var(--key-edge);
+		border-bottom-width: 2px;
+		border-radius: var(--radius);
+		color: var(--text);
+		font-weight: var(--weight-control);
+		line-height: 16px;
 	}
 </style>

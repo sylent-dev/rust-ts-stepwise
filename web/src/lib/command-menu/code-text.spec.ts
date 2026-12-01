@@ -1,23 +1,8 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { loadTestCore } from '#lib/core/test-support.ts';
-import { codePieces, textPieces } from './code-text.ts';
+import { codePieces } from './code-text.ts';
 
 beforeAll(loadTestCore);
-
-describe('textPieces', () => {
-	it('tells the code written between backticks from the text around it', () => {
-		expect(textPieces('`true` when the cell in front is clear.')).toEqual([
-			{ text: 'true', code: true },
-			{ text: ' when the cell in front is clear.', code: false }
-		]);
-		expect(textPieces('After an `if`: runs its block.')).toEqual([
-			{ text: 'After an ', code: false },
-			{ text: 'if', code: true },
-			{ text: ': runs its block.', code: false }
-		]);
-		expect(textPieces('Moves the robot.')).toEqual([{ text: 'Moves the robot.', code: false }]);
-	});
-});
 
 describe('codePieces', () => {
 	it('gives the whole line, each stretch with the color of its kind, the spaces without one', () => {

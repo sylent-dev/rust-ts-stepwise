@@ -204,26 +204,32 @@ function proseOf(text: string): string {
 
 /**
  * What is wrong with the marks of a text of a level or a chapter, nothing when they are right:
- * its code between backticks, its commands and its keys between double asterisks, and no HTML
- * (see `locales/en/levels.ftl`).
+ * its code between backticks, its names between double asterisks, its shortcuts between double
+ * brackets by the name of their row, and no HTML (see `locales/en/levels.ftl`). Whether a row
+ * has that name is held by the tests of the panel (`level-screen/level-shortcuts.spec.ts`).
  */
 function wrongMarks(text: string): string | undefined {
 	// Before the code is taken out, which takes an empty pair of backticks with it.
 	if (text.includes('``')) return 'an empty mark';
 	const prose = proseOf(text);
-	if (prose.includes('****')) return 'an empty mark';
+	if (prose.includes('****') || prose.includes('[[]]')) return 'an empty mark';
 	if (prose.includes('`')) return 'a backtick left open';
 	if (prose.split('**').length % 2 === 0) return 'double asterisks left open';
 	if (prose.replaceAll('**', '').includes('*')) return 'an asterisk alone, outside the code';
+	const shortcuts = [...prose.matchAll(/\[\[([^\]]*)\]\]/g)].map(([, row]) => row ?? '');
+	if (shortcuts.some((row) => !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(row)))
+		return 'a shortcut named otherwise than a row';
+	if (/\[\[|\]\]/.test(prose.replaceAll(/\[\[[^\]]*\]\]/g, ''))) return 'double brackets left open';
 	if (/<\/?[a-z]/i.test(prose)) return 'HTML';
 	return undefined;
 }
 
 describe('wrongMarks', () => {
-	it('finds nothing wrong with code, commands and keys that are closed', () => {
+	it('finds nothing wrong with code, names and shortcuts that are closed', () => {
 		expect(wrongMarks('Press **Run**: `forward()` moves it, `*` multiplies, `a > b` too.')).toBe(
 			undefined
 		);
+		expect(wrongMarks('[[move-line-up]] moves the line, `a[[0]]` is code.')).toBe(undefined);
 		expect(wrongMarks('Press **Run**: `a ****` is code, not a mark.')).toBe(undefined);
 	});
 
@@ -233,6 +239,10 @@ describe('wrongMarks', () => {
 		['Press *Run* to start.', 'an asterisk alone, outside the code'],
 		['Each line `` moves it.', 'an empty mark'],
 		['Press **** to start.', 'an empty mark'],
+		['Press [[]] to start.', 'an empty mark'],
+		['Press [[move-line-up to start.', 'double brackets left open'],
+		['Press move-line-up]] to start.', 'double brackets left open'],
+		['Press [[Move line up]] to start.', 'a shortcut named otherwise than a row'],
 		['Each line <code>forward()</code> moves it.', 'HTML']
 	])('finds what is wrong in %j', (text, wrong) => {
 		expect(wrongMarks(text)).toBe(wrong);
