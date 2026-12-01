@@ -1,4 +1,4 @@
-/* The code of a text on a chip, in both themes side by side. */
+/* The code of a text on a chip and its keys on their caps, in both themes side by side. */
 .code-text-themes { display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start; }
 .code-text-theme { display: flex; flex-direction: column; gap: 18px; }
 .code-text-theme > .goal-board-title { margin-bottom: -10px; }

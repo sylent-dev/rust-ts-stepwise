@@ -23,7 +23,7 @@
 .level-goal code, .level-notes code { font: 600 .92em "Source Code Pro", monospace; color: #f8f9fa; }
 /* The code of a goal or a hint on a chip, so that even a sign alone is seen (chosen by the owner on
    2026-11-29), here in the gray of this page; in the interface, a veil of the color of the text, in both
-   themes (section Code in a sentence of interface.html, decided on 2026-12-01). */
+   themes (section Code and keys in a sentence of interface.html, decided on 2026-12-01). */
 .level-goal code { padding: 1px 5px; border-radius: 4px; background: #1f2226; }
 .level-new { display: flex; flex-direction: column; gap: 6px; width: 150px; padding: 12px; background: #1b1d20; }
 .level-new h4 { margin: 0 0 2px; color: #3fc3ff; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
