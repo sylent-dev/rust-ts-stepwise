@@ -19,6 +19,12 @@ VARIANTS.offer = {
 };
 chosen.offer = accepts(VARIANTS.offer, params.get("offer")) ? params.get("offer") : VARIANTS.offer.fallback;
 
+// To try (asked by the owner on 2026-12-02): a light gray border, strongest beside the robot, which fades
+// to nothing toward the right; the light of the border and where it is gone, each on a slider.
+VARIANTS.offerBorder = { label: "Border, its light", range: { min: 0, max: 60, step: 1 }, unit: "%", variable: "--offer-border", fallback: "30" };
+VARIANTS.offerFade = { label: "Border, gone at", range: { min: 10, max: 100, step: 5 }, unit: "%", variable: "--offer-fade", fallback: "70" };
+for (const key of ["offerBorder", "offerFade"]) chosen[key] = accepts(VARIANTS[key], params.get(key)) ? params.get(key) : VARIANTS[key].fallback;
+
 // The offer, with the manual or without it (until the step of the manual), its cross where the tab puts
 // it; `hovered` draws it under the pointer.
 function appOffer({ manual = true, hovered = false } = {}) {

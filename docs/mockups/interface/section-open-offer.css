@@ -23,3 +23,8 @@
 
 /* B. × on the top right corner of the bubble, half out of it, in a small round of its own. */
 .app-window .is-cross-corner .offer-close { top: -9px; right: -9px; width: 20px; height: 20px; justify-content: center; align-items: center; padding: 0; transform: none; background: var(--goal-side); border-radius: 50%; box-shadow: var(--pop-shadow); }
+
+/* To try: a light gray border, strongest beside the robot, gone at --offer-fade of the width; the point
+   toward the robot has it on its two outer sides, over the border of the bubble. */
+.offer-speech::after { content: ""; position: absolute; inset: 0; padding: 1px; border-radius: inherit; background: linear-gradient(to right, rgb(255 255 255 / var(--offer-border, 30%)), transparent var(--offer-fade, 70%)); mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude; pointer-events: none; }
+.offer-speech::before { z-index: 1; box-sizing: border-box; border-left: 1px solid rgb(255 255 255 / var(--offer-border, 30%)); border-bottom: 1px solid rgb(255 255 255 / var(--offer-border, 30%)); }
