@@ -1,15 +1,20 @@
 import { describe, expect, it } from 'vitest';
 import {
+	addTry,
+	hintEarned,
 	isOpen,
 	levelsDone,
 	levelToPlay,
 	mapsPassedWith,
 	mapToTry,
 	NOT_STARTED,
+	offerHint,
+	offersHint,
 	passedEvery,
 	passMap,
 	progressOf,
 	seeGoal,
+	showHint,
 	withLevel,
 	type Progress
 } from './progress.ts';
@@ -21,7 +26,14 @@ const OTHER = 'forward()\n';
 describe('the progress of a level', () => {
 	it('is not started for a level that no map has passed', () => {
 		expect(progressOf(new Map(), 'paint-a-square')).toBe(NOT_STARTED);
-		expect(NOT_STARTED).toEqual({ done: false, passed: new Map(), goalSeen: false });
+		expect(NOT_STARTED).toEqual({
+			done: false,
+			passed: new Map(),
+			goalSeen: false,
+			tries: 0,
+			hintOffered: false,
+			hintShown: false
+		});
 	});
 
 	it('keeps the code that passed a map', () => {
@@ -55,6 +67,51 @@ describe('the progress of a level', () => {
 	it('stays done once a map passes with another code', () => {
 		const done = level({ 1: SQUARE, 2: SQUARE }, true);
 		expect(passMap(done, 1, OTHER, 2)).toEqual(level({ 1: OTHER, 2: SQUARE }, true));
+	});
+});
+
+describe('the hint of a level', () => {
+	/** A level not done, tried `tries` times, its hint not offered yet. */
+	const tried = (tries: number) => level({}, false, true, { tries });
+
+	it('counts each try', () => {
+		expect(addTry(addTry(NOT_STARTED))).toEqual(level({}, false, false, { tries: 2 }));
+	});
+
+	it('is offered from the end of the third try, not before', () => {
+		expect([0, 1, 2, 3, 4, 10].map((tries) => offersHint(tried(tries)))).toEqual([
+			false,
+			false,
+			false,
+			true,
+			true,
+			true
+		]);
+	});
+
+	it('is offered once', () => {
+		const offered = offerHint(tried(3));
+		expect(offered).toEqual(level({}, false, true, { tries: 3, hintOffered: true }));
+		expect(offersHint(addTry(offered))).toBe(false);
+	});
+
+	it('is never offered on a level done, which gives it at once', () => {
+		const done = level({ 1: SQUARE }, true, true, { tries: 5 });
+		expect(offersHint(done)).toBe(false);
+		expect(hintEarned(done)).toBe(true);
+	});
+
+	it('may be asked once the robot has offered it, whatever the learner answered', () => {
+		expect(hintEarned(tried(7))).toBe(false);
+		expect(hintEarned(offerHint(tried(3)))).toBe(true);
+	});
+
+	it('stays shown once asked, whatever passes after', () => {
+		const shown = showHint(offerHint(tried(3)));
+		expect(shown.hintShown).toBe(true);
+		expect(passMap(addTry(shown), 1, SQUARE, 1)).toEqual(
+			level({ 1: SQUARE }, true, true, { tries: 4, hintOffered: true, hintShown: true })
+		);
 	});
 });
 

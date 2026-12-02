@@ -1,0 +1,43 @@
+// Section: the robot offers the hint, once, at the end of the third try that fails, under the place of
+// the level, and blocks nothing: the learner may go on typing. The robot alone, its words in a bubble of
+// their own, the words manual and hint its links, without buttons (asked by the owner on 2026-12-02, over
+// a small bubble with Read the manual and Show hint as the bubble of the goal has them, the robot alone
+// with those buttons, and one line under the number). It names the manual first; until the step of the
+// manual, it offers the hint alone. The hint opens the bubble of the goal with the hint shown; × in the
+// bubble or Escape refuses it, and so does a program that starts (× chosen in the bubble, over on its
+// corner and under the pointer alone). A dark bubble on Night Desk, a pale amber one on Day Desk (chosen
+// over the dark one, a white one and a light gray one), its border fading toward the right.
+const offerLink = word => `<button type="button" class="offer-link">${word}</button>`;
+const OFFER_WORDS = {
+  manual: `Stuck? The ${offerLink("manual")} may help, or I can give you a ${offerLink("hint")}.`,
+  alone: `Stuck? I can give you a ${offerLink("hint")}.`,
+};
+
+// The offer, with the manual or without it (until the step of the manual).
+function appOffer({ manual = true } = {}) {
+  return `<div class="offer" role="status">
+    <img class="offer-robot" src="world-elements/daylight/logo.svg" alt="">
+    <div class="offer-speech"><p class="offer-words">${manual ? OFFER_WORDS.manual : OFFER_WORDS.alone}</p><button type="button" class="app-close offer-close" title="No, thanks">${ICONS.close(15)}</button></div>
+  </div>`;
+}
+
+const offerBoard = (title, options) => `<div><span class="goal-board-title">${title}</span><div class="app-window offer-board">${appOffer(options)}</div></div>`;
+
+// The third run of Paint a square that fails: the square of side 2 of the section Goal not met.
+const offerWindow = () => {
+  const square = ["2,1", "3,1", "4,1", "4,2", "4,3", "3,3", "2,3", "2,2", "2,1"];
+  const missed = SAMPLE_SQUARE.filter(cell => !square.includes(cell));
+  return appWindow({
+    editor: { lines: SAMPLE_CODE(2), state: "Ended · goal not met", steps: 50, cursor: "Ln 10, Col 17" },
+    map: appWorld({ painted: square, robot: "2,1", facing: "east", lit: "failure", missed }),
+    panels: { tab: "Console", content: consolePrints("Sides done: 1", "Sides done: 2", "Sides done: 3", "Sides done: 4") + consoleGoal(`The goal is not met: ${missed.length} cells are not red.`) },
+    overlay: `<div class="offer-place">${appOffer()}</div>`,
+  });
+};
+
+SECTIONS.push(["The robot offers the hint", () => `
+  <div class="goal-boards">
+    ${offerBoard("With the manual, which comes first")}
+    ${offerBoard("Until the step of the manual: the hint alone", { manual: false })}
+  </div>
+  <div class="goal-real"><span class="goal-board-title">At the end of the third try that fails, 1280 × 720: the learner may go on typing</span>${offerWindow()}</div>`]);

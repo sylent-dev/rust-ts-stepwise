@@ -64,6 +64,20 @@ place-goal-number = Level { $number }: show the goal
 goal-close = Close
 # The amber button along its bottom, which closes it.
 goal-start = Let’s go
+# The button under the goal that shows the hint of the level, which then takes its place.
+goal-show-hint = Show hint
+# The name of the hint once shown, for a screen reader.
+goal-hint = Hint
+
+## The offer of the hint: at the end of the third try that fails, the robot offers the hint of the
+## level once, under its place. Its words are its links, without buttons.
+
+# $hint (String): the word that shows the hint, `hint-offer-hint`, which the interface draws as a
+# link.
+hint-offer = Stuck? I can give you a { $hint }.
+hint-offer-hint = hint
+# The cross at the end of its words, which refuses it.
+hint-offer-refuse = No, thanks
 
 ## The menus of the level screen and of the sandbox. A row that leads to a screen takes its name
 ## above.

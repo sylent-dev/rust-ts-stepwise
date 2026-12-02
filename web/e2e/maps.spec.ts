@@ -118,7 +118,14 @@ test('A map passed turns its tab teal; every map passed with the same code, the 
 	expect(JSON.parse(saved ?? 'null')).toEqual({
 		levels: {
 			[BEFORE]: { done: true, passed: {} },
-			[NAME]: { done: true, passed: { 1: WALK, 2: WALK, 3: WALK }, goalSeen: true }
+			[NAME]: {
+				done: true,
+				passed: { 1: WALK, 2: WALK, 3: WALK },
+				goalSeen: true,
+				tries: 3,
+				hintOffered: false,
+				hintShown: false
+			}
 		},
 		version: 1
 	});

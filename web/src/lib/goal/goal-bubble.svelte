@@ -5,8 +5,10 @@
      (`takeKeys`). Escape, ×, or a press elsewhere closes it, but a press on what opens it,
      which opens and closes it itself. It is there at once, without a motion (see Motion in
      docs/design-system.md); on hover, the robot crosses **Let's go**, its paint covering the
-     button behind it, which only lights up for a learner who asked for less motion. The hint
-     comes with step 21e3, the column **New** with step 21e4, **Read the manual** with step 22. -->
+     button behind it, which only lights up for a learner who asked for less motion. Once the
+     learner has earned the hint, **Show hint** comes under the goal; asked, the hint takes its
+     place, in a block of the tint of the bubble of the title, and stays there. The column **New**
+     comes with step 21e4, **Read the manual** with step 22. -->
 <script lang="ts">
 	import { logo, worldElements } from '#lib/elements.ts';
 	import { t } from '#lib/i18n.ts';
@@ -24,6 +26,13 @@
 		goal: string;
 		/** The keys of the shortcuts of the screen, by the name of their row, which the goal names. */
 		shortcuts: ReadonlyMap<string, Shortcut>;
+		/**
+		 * The hint of the level, a marked text, and whether the learner has asked for it, once they
+		 * may: nothing before, nor for a level without hint.
+		 */
+		hint?: { text: string; shown: boolean } | undefined;
+		/** **Show hint**: the learner asks for the hint, which then shows in its place. */
+		onshowhint: () => void;
 		/** Whether it shows. It closes itself, and says so here. */
 		open: boolean;
 		/**
@@ -40,6 +49,8 @@
 		title,
 		goal,
 		shortcuts,
+		hint,
+		onshowhint,
 		open = $bindable(),
 		takeKeys = $bindable(false),
 		onstart
@@ -47,9 +58,24 @@
 
 	const titleId = $derived(`${id}-title`);
 	const goalId = $derived(`${id}-goal`);
+	const hintId = $derived(`${id}-hint`);
 
 	let root = $state<HTMLElement>();
 	let start = $state<HTMLButtonElement>();
+	let hintBlock = $state<HTMLElement>();
+
+	/**
+	 * Whether the hint takes the keyboard once it shows: the keys pressed **Show hint**, which goes
+	 * away. A screen reader then reads it.
+	 */
+	let hintKeys = $state(false);
+
+	$effect(() => {
+		if (hintKeys && hint?.shown) {
+			hintBlock?.focus();
+			hintKeys = false;
+		}
+	});
 
 	/** The robot that crosses **Let's go** on hover, as the map draws it, turned to the right. */
 	const crossingRobot = `url("${worldElements.robot}")`;
@@ -115,7 +141,7 @@
 	class="bubble"
 	role="dialog"
 	aria-labelledby={titleId}
-	aria-describedby={goalId}
+	aria-describedby={hint?.shown ? `${goalId} ${hintId}` : goalId}
 	hidden={!open}
 >
 	<div class="main">
@@ -124,6 +150,35 @@
 			<h2 id={titleId}>{title}</h2>
 		</div>
 		<p id={goalId}><MarkedText text={goal} {shortcuts} /></p>
+		{#if hint?.shown}
+			<!-- Its name says what it is, and its text describes it, as it describes the bubble: a
+			     name set on the block would take the place of its text in a description. -->
+			<p
+				bind:this={hintBlock}
+				class="hint"
+				role="note"
+				aria-label={t('goal-hint')}
+				aria-describedby={hintId}
+				tabindex="-1"
+			>
+				<span id={hintId}><MarkedText text={hint.text} {shortcuts} /></span>
+			</p>
+		{:else if hint}
+			<div class="links">
+				<!-- A click from the keyboard, Enter or Space, has no detail: the hint takes it. -->
+				<button
+					type="button"
+					class="link"
+					onmousedown={keepFocus}
+					onclick={(event) => {
+						hintKeys = event.detail === 0;
+						onshowhint();
+					}}
+				>
+					{t('goal-show-hint')}
+				</button>
+			</div>
+		{/if}
 	</div>
 	<div class="close">
 		<IconButton
@@ -213,6 +268,39 @@
 
 	p {
 		margin: var(--space-12) 0 0;
+	}
+
+	/* The hint once asked, in place of its button: a block of the tint of the bubble of the title,
+	   which the robot says too (decided on 2026-12-02). */
+	.hint {
+		padding: var(--space-8) var(--space-12);
+		border-radius: var(--radius);
+		background: var(--goal-bubble);
+	}
+
+	/* The links under the goal: a slate background, as the walls, lighter on hover, without a
+	   border. */
+	.links {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-8);
+		margin-top: var(--space-16);
+	}
+
+	/* Its text sits half a pixel high, tuned by eye on the owner's screen (see Spacing in
+	   docs/design-system.md). */
+	.link {
+		padding: 4.5px var(--space-12) 5.5px;
+		border: 0;
+		border-radius: var(--radius);
+		background: var(--goal-link);
+		color: var(--on-goal-link);
+		font-weight: var(--weight-control);
+		white-space: nowrap;
+	}
+
+	.link:hover {
+		background: var(--goal-link-hover);
 	}
 
 	/* The cross in the top right corner, beside the title. */
