@@ -125,7 +125,7 @@ Two themes, chosen in the settings: **Day Desk**, light, by default, and **Night
 | Token | Day Desk | Night Desk | Role |
 |---|---|---|---|
 | `--goal-side` | `#222935` | `#12161c` | The dark side of a goal, which lists what is new; dark in both themes, so that the cyan reads on it. |
-| `--goal-bubble` | `#eceff3` | `#1d222a` | The bubble of the title of a goal, said by the robot. |
+| `--goal-bubble` | `#eceff3` | `#1d222a` | The bubble of the title of a goal, said by the robot, and the block of its hint once shown (decided on 2026-12-02). |
 | `--home-ground` | `#e1e5ea` | `#262c35` | The ground under the path of the levels: the floor of the map in Day Desk. |
 | `--home-line` | `#cad1da` | `#36404d` | Its grid, drawn at half strength. |
 | `--home-five` | `#22293520` | `#ffffff14` | Its line every five cells. |

@@ -8,29 +8,25 @@ const PAINT_A_SQUARE = {
   words: ["function", "parameters"],
 };
 
-// `hint` is the hint of the level, `hintShown` whether the learner has asked for it: the tab Hint shown
-// draws it (an open decision, see the first section of the page).
+// `hint` is the hint of the level, `hintShown` whether the learner has asked for it: the hint takes the
+// place of its button, in a block of the tint of the bubble where the robot says the title (decided on
+// 2026-12-02, over a label with plain text, and over Hide hint with the hint under it).
 function appGoal({ title, goal, words = [], commands = [], hint, hintShown = false } = PAINT_A_SQUARE) {
   const rows = [
     ...words.map(word => `<span>${word}</span>`),
     ...commands.map(([name, keys]) => `<span class="goal-command">${name}<kbd>${keys}</kbd></span>`),
   ];
   const shown = hintShown && hint;
-  const look = shown ? chosen.hint : "";
   const manual = `<button type="button" class="goal-link" title="Opens the manual at the section of this level.">Read the manual</button>`;
-  const hintButton = !shown ? `<button type="button" class="goal-link">Show hint</button>`
-    : look === "toggle" ? `<button type="button" class="goal-link is-pressed" aria-pressed="true">Hide hint</button>` : "";
-  const hintText = !shown ? ""
-    : look === "label" ? `<p class="goal-hint is-label"><small>Hint</small>${hint}</p>`
-    : `<p class="goal-hint is-block">${hint}</p>`;
+  const hintButton = shown ? "" : `<button type="button" class="goal-link">Show hint</button>`;
+  const hintText = shown ? `<p class="goal-hint">${hint}</p>` : "";
   return `<div class="app-popup app-goal${rows.length ? "" : " is-plain"}">
     <div class="goal-columns">
       <div class="goal-main">
         <div class="goal-says"><img class="goal-robot" src="world-elements/daylight/logo.svg" alt=""><h3>${title}</h3></div>
         <p class="goal-text">${goal}</p>
-        ${look === "toggle" ? "" : hintText}
+        ${hintText}
         <div class="goal-links">${hintButton}${manual}</div>
-        ${look === "toggle" ? hintText : ""}
       </div>
       ${rows.length ? `<aside class="goal-new"><h4>New</h4>${rows.join("")}</aside>` : ""}
     </div>
