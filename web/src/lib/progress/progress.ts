@@ -70,7 +70,7 @@ export function addTry(level: LevelProgress): LevelProgress {
  * The tries that a level gives without a hint: the robot offers it at the end of the next one
  * that fails (decided on 2026-12-01).
  */
-export const TRIES_WITHOUT_HINT = 2;
+const TRIES_WITHOUT_HINT = 2;
 
 /**
  * Whether the robot offers the hint of a level, at the end of a try that has failed: an error, a

@@ -278,9 +278,19 @@ test('The word hint pressed with the keys opens the goal on Let’s go', async (
 	await openLevel(page, { tries: 2 });
 	await failTry(page);
 	await hintWord(page).focus();
+	// The keys go from the offer to Let’s go, never through the code, which a screen reader would
+	// say on the way.
+	await codeOf(page).evaluate((code) => {
+		code.addEventListener('focus', () => {
+			document.body.dataset.codeFocused = '';
+		});
+	});
 	await page.keyboard.press('Enter');
 	await expect(bubbleOf(page)).toContainText(HINT);
 	await expect(bubbleOf(page).getByRole('button', { name: 'Let’s go' })).toBeFocused();
+	await expect(page.locator('body')).not.toHaveAttribute('data-code-focused');
+	// A screen reader says the hint with the goal, as it enters the bubble.
+	await expect(bubbleOf(page)).toHaveAccessibleDescription(new RegExp(HINT));
 });
 
 test('Show hint pressed with the keys gives them to the hint, which a screen reader then reads', async ({
@@ -290,5 +300,7 @@ test('Show hint pressed with the keys gives them to the hint, which a screen rea
 	await placeOf(page).click();
 	await showHint(page).focus();
 	await page.keyboard.press('Enter');
-	await expect(bubbleOf(page).getByRole('note', { name: 'Hint' })).toBeFocused();
+	const note = bubbleOf(page).getByRole('note', { name: 'Hint' });
+	await expect(note).toBeFocused();
+	await expect(note).toHaveAccessibleDescription(new RegExp(HINT));
 });

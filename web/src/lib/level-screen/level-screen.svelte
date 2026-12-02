@@ -153,15 +153,18 @@
 
 	/**
 	 * What shows under the place of a level, one at a time: the bubble of the goal, or the offer
-	 * of the hint, which take the place of each other; nothing by default.
+	 * of the hint, which take the place of each other.
 	 */
-	let under = $state<'goal' | 'offer'>();
+	type Under = 'goal' | 'offer';
+
+	/** What shows under the place of the level; nothing by default. */
+	let under = $state<Under>();
 
 	/**
 	 * Shows `what` under the place of the level, in place of the other one. The command menu, which
 	 * it would cover, closes.
 	 */
-	function showUnder(what: 'goal' | 'offer') {
+	function showUnder(what: Under) {
 		commandMenu.close();
 		under = what;
 	}
@@ -170,7 +173,7 @@
 	const goalOpen = $derived(under === 'goal');
 
 	/** Closes `what`, if it shows under the place of the level: what closes itself says so here. */
-	function closeUnder(what: 'goal' | 'offer') {
+	function closeUnder(what: Under) {
 		if (under === what) under = undefined;
 	}
 
@@ -596,7 +599,9 @@
 				}
 				onaccept={acceptHint}
 				onleave={() => {
-					// Accepted by the keys, the offer gives them to the bubble of the goal instead.
+					// Accepted by the keys, the offer gives them to the bubble of the goal instead:
+					// `goalKeys` is still true here, since the bubble takes the keys in an `$effect`,
+					// which runs after the `$effect.pre` of the offer that calls `onleave`.
 					if (!goalKeys) editing?.focus();
 				}}
 			/>

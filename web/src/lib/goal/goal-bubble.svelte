@@ -151,15 +151,17 @@
 		</div>
 		<p id={goalId}><MarkedText text={goal} {shortcuts} /></p>
 		{#if hint?.shown}
+			<!-- Its name says what it is, and its text describes it, as it describes the bubble: a
+			     name set on the block would take the place of its text in a description. -->
 			<p
 				bind:this={hintBlock}
-				id={hintId}
 				class="hint"
 				role="note"
 				aria-label={t('goal-hint')}
+				aria-describedby={hintId}
 				tabindex="-1"
 			>
-				<MarkedText text={hint.text} {shortcuts} />
+				<span id={hintId}><MarkedText text={hint.text} {shortcuts} /></span>
 			</p>
 		{:else if hint}
 			<div class="links">

@@ -327,7 +327,7 @@ describe('the tries of the program of a level', () => {
 		program.runOrPause();
 		program.runOrPause();
 		expect(program.status).toBe('paused');
-		while (program.status === 'paused') {
+		for (let steps = 0; steps < 5 && program.status === 'paused'; steps += 1) {
 			program.step();
 			finish();
 		}
