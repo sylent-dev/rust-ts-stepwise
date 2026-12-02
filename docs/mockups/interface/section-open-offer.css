@@ -1,30 +1,26 @@
-/* Open (step 21e3a): the offer of the hint, under the place of the level: the robot alone, its words in a
-   dark bubble of their own, without a border, in both themes, as the column New of the goal, centered on
-   the head of the robot; the words manual and hint are its links, in the yellow of Let's go (asked by the
-   owner on 2026-12-02). */
-.offer-place { position: absolute; z-index: 2; top: 57px; left: var(--crossing, 640px); transform: translateX(-50%); }
+/* Open (step 21e3a): the offer of the hint, under the place of the level, 2 pixels lower than the bubble of
+   the goal (tuned by the owner): the robot alone, its words in a bubble of their own, without a border,
+   centered on the head of the robot, × at the end of the words; the words manual and hint are its links.
+   A light border, strongest beside the robot, gone at 60 % of the width, at 25 % of its color (tuned by
+   the owner on 2026-12-02). Night Desk is decided: a dark bubble, the dark of the column New of the
+   goal, the links in the yellow of Let's go. Day Desk, one look per tab Offer on Day Desk. */
+.offer { --offer-bg: var(--goal-side); --offer-text: var(--on-goal-side); --offer-link: var(--accent); --offer-link-hover: var(--accent-hover); --offer-edge: 255 255 255; }
+:root[data-theme="day-desk"][data-offer-day="white"] .offer { --offer-bg: var(--pop); --offer-text: var(--text); --offer-link: var(--accent-text); --offer-link-hover: var(--text); --offer-edge: 34 41 53; }
+:root[data-theme="day-desk"][data-offer-day="gray"] .offer { --offer-bg: var(--goal-bubble); --offer-text: var(--text); --offer-link: var(--accent-text); --offer-link-hover: var(--text); --offer-edge: 34 41 53; }
+:root[data-theme="day-desk"][data-offer-day="amber"] .offer { --offer-bg: var(--accent-soft); --offer-text: var(--text); --offer-link: var(--accent-text); --offer-link-hover: var(--text); --offer-edge: 138 90 0; }
+
+.offer-place { position: absolute; z-index: 2; top: 59px; left: var(--crossing, 640px); transform: translateX(-50%); }
 .app-window.offer-board { width: max-content; height: auto; overflow: visible; background: none; box-shadow: none; padding: var(--space-8) var(--space-12) 0 0; }
 .offer { position: relative; display: flex; align-items: center; gap: var(--space-12); width: max-content; max-width: 380px; }
 .offer-robot { flex: none; height: 44px; filter: drop-shadow(0 2px 4px rgb(0 0 0 / 0.25)); }
-.offer-speech { position: relative; flex: 1; padding: var(--space-8) var(--space-12); background: var(--goal-side); color: var(--on-goal-side); border-radius: var(--radius-bubble); box-shadow: var(--pop-shadow); }
-.offer-speech::before { content: ""; position: absolute; left: -6px; top: 50%; width: 12px; height: 12px; background: var(--goal-side); transform: translateY(-50%) rotate(45deg); }
+.offer-speech { position: relative; flex: 1; padding: var(--space-8) var(--space-40) var(--space-8) var(--space-12); background: var(--offer-bg); color: var(--offer-text); border-radius: var(--radius-bubble); box-shadow: var(--pop-shadow); }
 .offer-words { margin: 0; font: var(--weight-text) var(--size-text)/var(--line-text) var(--font-name); }
 
-/* The links: the yellow of Let's go, which reads on the dark bubble of both themes, in the strong weight,
-   without a line under them; lighter under the pointer. */
-.app-window .offer-link { display: inline; padding: 0; background: none; border: 0; color: var(--accent); font: inherit; font-weight: var(--weight-strong); cursor: pointer; }
-.app-window .offer-link:hover { color: var(--accent-hover); }
+/* The point toward the robot, with the border on its two outer sides, over the border of the bubble. */
+.offer-speech::before { content: ""; position: absolute; z-index: 1; left: -6px; top: 50%; width: 12px; height: 12px; box-sizing: border-box; background: var(--offer-bg); border-left: 1px solid rgb(var(--offer-edge) / 25%); border-bottom: 1px solid rgb(var(--offer-edge) / 25%); transform: translateY(-50%) rotate(45deg); }
+.offer-speech::after { content: ""; position: absolute; inset: 0; padding: 1px; border-radius: inherit; background: linear-gradient(to right, rgb(var(--offer-edge) / 25%), transparent 60%); mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude; pointer-events: none; }
 
-/* A and C. × in the bubble, at the end of its first line; C shows it only under the pointer, its room kept. */
-.is-cross-inside .offer-speech, .is-cross-hover .offer-speech { padding-right: var(--space-40); }
-.app-window .offer .offer-close { top: 50%; right: var(--space-8); transform: translateY(-50%); color: var(--on-goal-side); }
-.app-window .is-cross-hover .offer-close { opacity: 0; }
-.app-window .is-cross-hover:hover .offer-close, .app-window .is-cross-hover.is-hovered .offer-close, .app-window .is-cross-hover .offer-close:focus-visible { opacity: 1; }
-
-/* B. × on the top right corner of the bubble, half out of it, in a small round of its own. */
-.app-window .is-cross-corner .offer-close { top: -9px; right: -9px; width: 20px; height: 20px; justify-content: center; align-items: center; padding: 0; transform: none; background: var(--goal-side); border-radius: 50%; box-shadow: var(--pop-shadow); }
-
-/* To try: a light gray border, strongest beside the robot, gone at --offer-fade of the width; the point
-   toward the robot has it on its two outer sides, over the border of the bubble. */
-.offer-speech::after { content: ""; position: absolute; inset: 0; padding: 1px; border-radius: inherit; background: linear-gradient(to right, rgb(255 255 255 / var(--offer-border, 30%)), transparent var(--offer-fade, 70%)); mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude; pointer-events: none; }
-.offer-speech::before { z-index: 1; box-sizing: border-box; border-left: 1px solid rgb(255 255 255 / var(--offer-border, 30%)); border-bottom: 1px solid rgb(255 255 255 / var(--offer-border, 30%)); }
+/* The links, in the strong weight, without a line under them, another tone under the pointer. */
+.app-window .offer-link { display: inline; padding: 0; background: none; border: 0; color: var(--offer-link); font: inherit; font-weight: var(--weight-strong); cursor: pointer; }
+.app-window .offer-link:hover { color: var(--offer-link-hover); }
+.app-window .offer .offer-close { top: 50%; right: var(--space-8); transform: translateY(-50%); color: var(--offer-text); }

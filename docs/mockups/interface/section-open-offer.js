@@ -4,34 +4,27 @@
 // 2026-12-02, over a small bubble with Read the manual and Show hint as the bubble of the goal has them,
 // the robot alone with those buttons, and one line under the number). It names the manual first; until
 // the step of the manual, it offers the hint alone. The hint opens the bubble of the goal with the hint
-// shown; × or Escape refuses it, and so does a program that starts. Three places for ×, the tab Cross of
-// the offer at the top of the page: A. in the bubble, B. on its corner, C. in the bubble under the pointer.
+// shown; × in the bubble or Escape refuses it, and so does a program that starts (× chosen in the bubble,
+// over on its corner and under the pointer alone). Night Desk is decided: a dark bubble, yellow links, a
+// light border that fades toward the right. Open: its look on Day Desk, the tab Offer on Day Desk.
 const offerLink = word => `<button type="button" class="offer-link">${word}</button>`;
 const OFFER_WORDS = {
   manual: `Stuck? The ${offerLink("manual")} may help, or I can give you a ${offerLink("hint")}.`,
   alone: `Stuck? I can give you a ${offerLink("hint")}.`,
 };
 
-VARIANTS.offer = {
-  label: "Cross of the offer",
-  options: { inside: "A. In the bubble", corner: "B. On its corner", hover: "C. Under the pointer" },
-  fallback: "inside",
+VARIANTS.offerDay = {
+  label: "Offer on Day Desk",
+  options: { dark: "1. Dark, as Night Desk", white: "2. White", gray: "3. Light gray", amber: "4. Pale amber" },
+  fallback: "dark",
 };
-chosen.offer = accepts(VARIANTS.offer, params.get("offer")) ? params.get("offer") : VARIANTS.offer.fallback;
+chosen.offerDay = accepts(VARIANTS.offerDay, params.get("offerDay")) ? params.get("offerDay") : VARIANTS.offerDay.fallback;
 
-// To try (asked by the owner on 2026-12-02): a light gray border, strongest beside the robot, which fades
-// to nothing toward the right; the light of the border and where it is gone, each on a slider.
-VARIANTS.offerBorder = { label: "Border, its light", range: { min: 0, max: 60, step: 1 }, unit: "%", variable: "--offer-border", fallback: "30" };
-VARIANTS.offerFade = { label: "Border, gone at", range: { min: 10, max: 100, step: 5 }, unit: "%", variable: "--offer-fade", fallback: "70" };
-for (const key of ["offerBorder", "offerFade"]) chosen[key] = accepts(VARIANTS[key], params.get(key)) ? params.get(key) : VARIANTS[key].fallback;
-
-// The offer, with the manual or without it (until the step of the manual), its cross where the tab puts
-// it; `hovered` draws it under the pointer.
-function appOffer({ manual = true, hovered = false } = {}) {
-  const close = `<button type="button" class="app-close offer-close" title="No, thanks">${ICONS.close(chosen.offer === "corner" ? 12 : 15)}</button>`;
-  return `<div class="offer is-cross-${chosen.offer}${hovered ? " is-hovered" : ""}" role="status">
+// The offer, with the manual or without it (until the step of the manual).
+function appOffer({ manual = true } = {}) {
+  return `<div class="offer" role="status">
     <img class="offer-robot" src="world-elements/daylight/logo.svg" alt="">
-    <div class="offer-speech"><p class="offer-words">${manual ? OFFER_WORDS.manual : OFFER_WORDS.alone}</p>${close}</div>
+    <div class="offer-speech"><p class="offer-words">${manual ? OFFER_WORDS.manual : OFFER_WORDS.alone}</p><button type="button" class="app-close offer-close" title="No, thanks">${ICONS.close(15)}</button></div>
   </div>`;
 }
 
@@ -49,10 +42,9 @@ const offerWindow = () => {
   });
 };
 
-SECTIONS.push(["Open: the robot offers the hint", () => `
+SECTIONS.push(["Open: the robot offers the hint, on Day Desk", () => `
   <div class="goal-boards">
     ${offerBoard("With the manual, which comes first")}
-    ${chosen.offer === "hover" ? offerBoard("The same, under the pointer", { hovered: true }) : ""}
     ${offerBoard("Until the step of the manual: the hint alone", { manual: false })}
   </div>
   <div class="goal-real"><span class="goal-board-title">At the end of the third try that fails, 1280 × 720: the learner may go on typing</span>${offerWindow()}</div>`]);
