@@ -1,24 +1,17 @@
-// Open (step 21e3a): the robot offers the hint, once, at the end of the third try that fails, under the
-// place of the level, and blocks nothing: the learner may go on typing. The robot alone, its words in a
-// bubble of their own, the words manual and hint its links, without buttons (asked by the owner on
-// 2026-12-02, over a small bubble with Read the manual and Show hint as the bubble of the goal has them,
-// the robot alone with those buttons, and one line under the number). It names the manual first; until
-// the step of the manual, it offers the hint alone. The hint opens the bubble of the goal with the hint
-// shown; × in the bubble or Escape refuses it, and so does a program that starts (× chosen in the bubble,
-// over on its corner and under the pointer alone). Night Desk is decided: a dark bubble, yellow links, a
-// light border that fades toward the right. Open: its look on Day Desk, the tab Offer on Day Desk.
+// Section: the robot offers the hint, once, at the end of the third try that fails, under the place of
+// the level, and blocks nothing: the learner may go on typing. The robot alone, its words in a bubble of
+// their own, the words manual and hint its links, without buttons (asked by the owner on 2026-12-02, over
+// a small bubble with Read the manual and Show hint as the bubble of the goal has them, the robot alone
+// with those buttons, and one line under the number). It names the manual first; until the step of the
+// manual, it offers the hint alone. The hint opens the bubble of the goal with the hint shown; × in the
+// bubble or Escape refuses it, and so does a program that starts (× chosen in the bubble, over on its
+// corner and under the pointer alone). A dark bubble on Night Desk, a pale amber one on Day Desk (chosen
+// over the dark one, a white one and a light gray one), its border fading toward the right.
 const offerLink = word => `<button type="button" class="offer-link">${word}</button>`;
 const OFFER_WORDS = {
   manual: `Stuck? The ${offerLink("manual")} may help, or I can give you a ${offerLink("hint")}.`,
   alone: `Stuck? I can give you a ${offerLink("hint")}.`,
 };
-
-VARIANTS.offerDay = {
-  label: "Offer on Day Desk",
-  options: { dark: "1. Dark, as Night Desk", white: "2. White", gray: "3. Light gray", amber: "4. Pale amber" },
-  fallback: "dark",
-};
-chosen.offerDay = accepts(VARIANTS.offerDay, params.get("offerDay")) ? params.get("offerDay") : VARIANTS.offerDay.fallback;
 
 // The offer, with the manual or without it (until the step of the manual).
 function appOffer({ manual = true } = {}) {
@@ -42,7 +35,7 @@ const offerWindow = () => {
   });
 };
 
-SECTIONS.push(["Open: the robot offers the hint, on Day Desk", () => `
+SECTIONS.push(["The robot offers the hint", () => `
   <div class="goal-boards">
     ${offerBoard("With the manual, which comes first")}
     ${offerBoard("Until the step of the manual: the hint alone", { manual: false })}

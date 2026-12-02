@@ -1,13 +1,12 @@
-/* Open (step 21e3a): the offer of the hint, under the place of the level, 2 pixels lower than the bubble of
+/* The offer of the hint, under the place of the level, 2 pixels lower than the bubble of
    the goal (tuned by the owner): the robot alone, its words in a bubble of their own, without a border,
    centered on the head of the robot, × at the end of the words; the words manual and hint are its links.
    A light border, strongest beside the robot, gone at 60 % of the width, at 25 % of its color (tuned by
-   the owner on 2026-12-02). Night Desk is decided: a dark bubble, the dark of the column New of the
-   goal, the links in the yellow of Let's go. Day Desk, one look per tab Offer on Day Desk. */
+   the owner on 2026-12-02). On Night Desk, a dark bubble, the dark of the column New of the goal, the
+   links in the yellow of Let's go; on Day Desk, a pale amber bubble, the links and the border in the
+   amber of a text (chosen by the owner the same day). */
 .offer { --offer-bg: var(--goal-side); --offer-text: var(--on-goal-side); --offer-link: var(--accent); --offer-link-hover: var(--accent-hover); --offer-edge: 255 255 255; }
-:root[data-theme="day-desk"][data-offer-day="white"] .offer { --offer-bg: var(--pop); --offer-text: var(--text); --offer-link: var(--accent-text); --offer-link-hover: var(--text); --offer-edge: 34 41 53; }
-:root[data-theme="day-desk"][data-offer-day="gray"] .offer { --offer-bg: var(--goal-bubble); --offer-text: var(--text); --offer-link: var(--accent-text); --offer-link-hover: var(--text); --offer-edge: 34 41 53; }
-:root[data-theme="day-desk"][data-offer-day="amber"] .offer { --offer-bg: var(--accent-soft); --offer-text: var(--text); --offer-link: var(--accent-text); --offer-link-hover: var(--text); --offer-edge: 138 90 0; }
+:root[data-theme="day-desk"] .offer { --offer-bg: var(--accent-soft); --offer-text: var(--text); --offer-link: var(--accent-text); --offer-link-hover: var(--text); --offer-edge: 138 90 0; }
 
 .offer-place { position: absolute; z-index: 2; top: 59px; left: var(--crossing, 640px); transform: translateX(-50%); }
 .app-window.offer-board { width: max-content; height: auto; overflow: visible; background: none; box-shadow: none; padding: var(--space-8) var(--space-12) 0 0; }
