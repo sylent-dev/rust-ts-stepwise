@@ -14,10 +14,10 @@
 
 	/**
 	 * Where the button stands: a band (the header), what opens over the screen (a panel), the
-	 * banner of a browser that refuses to save, or the corner of the code, where the controls of
-	 * a program float over it.
+	 * banner of a browser that refuses to save, the words of the robot that offers the hint, or the
+	 * corner of the code, where the controls of a program float over it.
 	 */
-	type Zone = 'band' | 'pop' | 'banner' | 'code';
+	type Zone = 'band' | 'pop' | 'banner' | 'offer' | 'code';
 
 	/**
 	 * What the component writes itself is left out, so that a caller can't give it twice, and what
@@ -82,6 +82,8 @@
 		pop: { icon: 16, side: '26px', fill: 'var(--hover)', ownTip: false },
 		// The cross of the banner: 24 pixels, as in the mock-up.
 		banner: { icon: 14, side: '24px', fill: 'var(--shade)', ownTip: false },
+		// The cross at the end of the words of the robot: its icon of 15 pixels, as in the mock-up.
+		offer: { icon: 15, side: '24px', fill: 'var(--shade)', ownTip: false },
 		// A control keeps its fill under the pointer, as in the mock-up: its tip answers there.
 		code: { icon: 20, side: 'var(--control-side)', fill: 'var(--control)', ownTip: true }
 	} as const satisfies Record<Zone, { icon: number; side: string; fill: string; ownTip: boolean }>;
@@ -231,14 +233,17 @@
 	}
 
 	/* What a zone doesn't share with the others is a class of its name. On the amber of the
-	   banner, the cross takes the color of the text, at 70 % until the pointer is over it: the
-	   gray of a weak text is made for the zones, and would be hard to see there. */
-	.banner {
+	   banner, and on the words of the robot, dark or pale amber, the cross takes the color of the
+	   text, at 70 % until the pointer is over it: the gray of a weak text is made for the zones,
+	   and would be hard to see there. */
+	.banner,
+	.offer {
 		color: inherit;
 		opacity: 0.7;
 	}
 
-	.banner:hover {
+	.banner:hover,
+	.offer:hover {
 		color: inherit;
 		opacity: 1;
 	}

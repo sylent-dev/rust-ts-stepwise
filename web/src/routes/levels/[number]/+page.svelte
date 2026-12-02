@@ -11,7 +11,7 @@
 	import { page } from '$app/state';
 	import { Level } from '#lib/core/core.ts';
 	import { fromCore } from '#lib/core/core-ready.svelte.ts';
-	import { t } from '#lib/i18n.ts';
+	import { findMessage, t } from '#lib/i18n.ts';
 	import LevelScreen from '#lib/level-screen/level-screen.svelte';
 	import { levelPlayground } from '#lib/level-screen/playground.ts';
 	import { mapAt, mapQuery } from '#lib/levels/level-maps.ts';
@@ -111,6 +111,7 @@
 		{title}
 		chapter={t(chapterMessage(shownLevel.chapter, 'title'))}
 		goal={t(levelMessage(shownLevel.name, 'goal'))}
+		hint={findMessage(levelMessage(shownLevel.name, 'hint'))}
 		{progress}
 		{beside}
 		{playground}

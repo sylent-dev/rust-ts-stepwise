@@ -4,27 +4,35 @@
 
 import { afterAll, describe, expect, it, vi } from 'vitest';
 import { ConsoleLog } from '#lib/console/console-log.svelte.ts';
-import { Sandbox } from '#lib/core/core.ts';
-import { corridor, loadTestCore, sandboxOf } from '#lib/core/test-support.ts';
+import { Level, Sandbox } from '#lib/core/core.ts';
+import { corridor, levelOf, loadTestCore, sandboxOf } from '#lib/core/test-support.ts';
 import { pageOf, type TestPage } from '#lib/run/test-support.ts';
-import { sandboxPlayground } from './playground.ts';
+import { levelPlayground, sandboxPlayground, type Playground } from './playground.ts';
 import { Program, type ProgramOptions } from './program.ts';
 
 loadTestCore();
 
 /** A corridor of four cells, the robot on the first one, facing east. */
 const sandbox = new Sandbox(sandboxOf(corridor('....')));
+
+/** The same corridor as a level, whose goal is its last cell. */
+const level = new Level(levelOf(corridor('....', '\n[maps.goals]\nrobot_at = [3, 0]\n')));
 afterAll(() => {
 	sandbox.free();
+	level.free();
 });
 
 /** The page whose frames the program of the test asks for. */
 let page: TestPage;
 
 /** The program of an editor that holds `code.text`, which a test changes as a learner would. */
-function programOf(code: { text: string | undefined }, options: ProgramOptions = {}): Program {
+function programOf(
+	code: { text: string | undefined },
+	options: ProgramOptions = {},
+	ground: Playground = sandboxPlayground(sandbox)
+): Program {
 	page = pageOf();
-	return new Program(sandboxPlayground(sandbox), () => code.text, {
+	return new Program(ground, () => code.text, {
 		frames: page.frames,
 		...options
 	});
@@ -242,6 +250,96 @@ describe('the program of a screen', () => {
 		program.runOrPause();
 		program.step();
 		expect(program.status).toBe('ready');
+		program.free();
+	});
+});
+
+describe('the tries of the program of a level', () => {
+	/** The playground of the level of the corridor, which a try passes or fails. */
+	function corridorLevel(): Playground {
+		const ground = levelPlayground('corridor', level, 0);
+		if (!ground) throw new Error('the corridor has a map');
+		return ground;
+	}
+
+	/** The program of that level, with what it tells of its tries, in their order. */
+	function tried(code: { text: string }) {
+		const told: string[] = [];
+		const program = programOf(
+			code,
+			{
+				onTry: () => told.push('try'),
+				onStopped: (outcome) => told.push(outcome.type),
+				onTryEnded: (passed) => told.push(passed ? 'passed' : 'failed')
+			},
+			corridorLevel()
+		);
+		return { program, told };
+	}
+
+	it('counts a try at each Run from the beginning, a code refused included, but not Pause, Resume nor Step', () => {
+		const code = { text: 'forward()\nforward()\nforward()\n' };
+		const { program, told } = tried(code);
+		program.runOrPause();
+		page.draw(0);
+		program.runOrPause();
+		program.runOrPause();
+		program.step();
+		finish();
+		code.text = 'forward(\n';
+		program.runOrPause();
+		code.text = 'forward()\n';
+		program.reset();
+		program.step();
+		program.step();
+		finish();
+		expect(told).toEqual(['try', 'passed', 'passed', 'try', 'failed', 'goals-not-met']);
+		program.free();
+	});
+
+	it('ends a try with whether it passed its map, once the screen knows how it stopped', () => {
+		const code = { text: 'forward()\n' };
+		const { program, told } = tried(code);
+		program.runOrPause();
+		finish();
+		code.text = 'turn_left()\nforward()\n';
+		program.runOrPause();
+		finish();
+		code.text = 'forward()\nforward()\nforward()\n';
+		program.runOrPause();
+		finish();
+		expect(told).toEqual([
+			'try',
+			'goals-not-met',
+			'failed',
+			'try',
+			'failed',
+			'failed',
+			'try',
+			'passed',
+			'passed'
+		]);
+		program.free();
+	});
+
+	it('ends no try for a program that Step started, even once Resume has played it to its end', () => {
+		const { program, told } = tried({ text: 'forward()\n' });
+		program.step();
+		program.runOrPause();
+		finish();
+		expect(told).toEqual(['goals-not-met']);
+		program.free();
+	});
+
+	it('ends no try that Reset put back before its end, and ends the next one', () => {
+		const { program, told } = tried({ text: 'forward()\n' });
+		program.runOrPause();
+		page.draw(0);
+		program.reset();
+		finish();
+		program.runOrPause();
+		finish();
+		expect(told).toEqual(['try', 'try', 'goals-not-met', 'failed']);
 		program.free();
 	});
 });

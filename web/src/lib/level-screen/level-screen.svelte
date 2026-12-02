@@ -23,7 +23,9 @@
      beside it while they are open. The bubble of the goal of a level opens by itself the first
      time the learner opens the level; its place and its number in the header open it, and
      **Level › Goal**; a program that starts, or the command menu, closes it, so that it hides
-     neither the robot nor the menu. -->
+     neither the robot nor the menu. Each program that **Run** starts is a try, kept in the
+     progress: at the end of the third that fails, the robot offers the hint of the level, once,
+     which then waits in the bubble of the goal under **Show hint** (see Goal in specs.md). -->
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { goto } from '$app/navigation';
@@ -38,11 +40,25 @@
 	import type { CodeChange, Editing } from '#lib/editor/edits.ts';
 	import { errorText } from '#lib/errors/error-text.ts';
 	import GoalBubble from '#lib/goal/goal-bubble.svelte';
+	import HintOffer from '#lib/goal/hint-offer.svelte';
 	import { t } from '#lib/i18n.ts';
 	import { loadFailed } from '#lib/page/startup.svelte.ts';
 	import { currentPlatform } from '#lib/platform.ts';
-	import { keepGoalSeen, keepPass, levelProgress } from '#lib/progress/current-progress.svelte.ts';
-	import { mapsPassedWith, mapToTry, type LevelsDone } from '#lib/progress/progress.ts';
+	import {
+		keepGoalSeen,
+		keepHintOffered,
+		keepHintShown,
+		keepPass,
+		keepTry,
+		levelProgress
+	} from '#lib/progress/current-progress.svelte.ts';
+	import {
+		hintEarned,
+		mapsPassedWith,
+		mapToTry,
+		offersHint,
+		type LevelsDone
+	} from '#lib/progress/progress.ts';
 	import { chooseSpeed, settings } from '#lib/settings/current-settings.svelte.ts';
 	import SettingsButton from '#lib/settings/settings-button.svelte';
 	import Confirmation from '#lib/shell/confirmation.svelte';
@@ -89,6 +105,8 @@
 				chapter: string;
 				/** Its goal, a marked text, which its bubble says. */
 				goal: string;
+				/** Its hint, a marked text, which the learner earns by trying; none for some levels. */
+				hint: string | undefined;
 				/** The levels done, and how many there are: the bar of the progress. */
 				progress: LevelsDone;
 				/** The numbers of the levels before and after it, while they are open. */
@@ -99,13 +117,24 @@
 				number?: undefined;
 				chapter?: undefined;
 				goal?: undefined;
+				hint?: undefined;
 				progress?: undefined;
 				beside?: undefined;
 		  }
 	);
 
-	let { screen, title, playground, onchoosemap, number, chapter, goal, progress, beside }: Props =
-		$props();
+	let {
+		screen,
+		title,
+		playground,
+		onchoosemap,
+		number,
+		chapter,
+		goal,
+		hint,
+		progress,
+		beside
+	}: Props = $props();
 
 	/** The stable name of the level shown, or of the sandbox; nothing until the core is ready. */
 	const shownName = $derived(playground?.name);
@@ -127,6 +156,9 @@
 
 	/** Whether the bubble of the goal takes the keyboard as it shows: the keys opened it. */
 	let goalKeys = $state(false);
+
+	/** Whether the robot offers the hint of the level, under the place of the level. */
+	let offering = $state(false);
 
 	/**
 	 * The lines of the breakpoints of the code shown, which the program reads at each of its
@@ -174,8 +206,16 @@
 						onStart: () => {
 							editing?.settleBreakpoints();
 							tabs.started();
-							// The bubble of the goal would hide the robot.
+							// The bubble of the goal would hide the robot; the offer of the hint is
+							// refused.
 							goalOpen = false;
+							offering = false;
+						},
+						onTry: () => {
+							if (screen === 'level') keepTry(ground.name);
+						},
+						onTryEnded: (passed) => {
+							if (!passed) tryFailed(ground.name);
 						},
 						onListed: () => {
 							tabs.listed();
@@ -218,6 +258,45 @@
 			case 'failed':
 				break;
 		}
+	}
+
+	/**
+	 * A try of the level `name` has failed, an error, a goal not met or a code refused: from the
+	 * third, the robot offers the hint, once, and the offer is kept as made as soon as it shows. It
+	 * takes the place of the bubble of the goal, and of the command menu, which it would cover.
+	 */
+	function tryFailed(name: string) {
+		if (hint === undefined || !offersHint(levelProgress(name))) return;
+		keepHintOffered(name);
+		goalOpen = false;
+		commandMenu.close();
+		offering = true;
+	}
+
+	/**
+	 * The hint in the bubble of the goal, once the learner has earned it, and whether they have
+	 * asked for it; nothing before, nor for a level without hint.
+	 */
+	const goalHint = $derived.by(() => {
+		if (hint === undefined || shownName === undefined) return undefined;
+		const level = levelProgress(shownName);
+		if (level.hintShown) return { text: hint, shown: true };
+		return hintEarned(level) ? { text: hint, shown: false } : undefined;
+	});
+
+	/** Keeps that the learner has asked for the hint of the level shown: it stays shown. */
+	function askHint() {
+		if (shownName !== undefined) keepHintShown(shownName);
+	}
+
+	/**
+	 * The learner accepts the offer of the hint: the bubble of the goal opens with the hint shown,
+	 * and takes the keyboard when the keys accepted it.
+	 */
+	function acceptHint(byKeys: boolean) {
+		askHint();
+		openGoal();
+		goalKeys = byKeys;
 	}
 
 	/** The maps that the code as it is now has passed, whose tabs are teal. */
@@ -360,6 +439,7 @@
 			const name = shownName;
 			const first = screen === 'level' && name !== undefined && !levelProgress(name).goalSeen;
 			goalOpen = first;
+			offering = false;
 			if (first) keepGoalSeen(name);
 			if (first || focusArrivingCode) {
 				focusArrivingCode = false;
@@ -369,11 +449,13 @@
 	});
 
 	/**
-	 * Opens the bubble of the goal, which would cover the command menu: the menu closes. A program
-	 * that starts, or the command menu, closes the bubble in turn.
+	 * Opens the bubble of the goal, which would cover the command menu: the menu closes, and the
+	 * offer of the hint, at its place, which **Show hint** takes over. A program that starts, or
+	 * the command menu, closes the bubble in turn.
 	 */
 	function openGoal() {
 		commandMenu.close();
+		offering = false;
 		goalOpen = true;
 	}
 
@@ -416,6 +498,7 @@
 			canOpenCommands: () => editing !== undefined && program.current?.locked !== true,
 			toggleCommands: () => {
 				goalOpen = false;
+				offering = false;
 				commandMenu.toggle();
 			}
 		},
@@ -487,9 +570,20 @@
 				id={goalId}
 				{title}
 				{goal}
+				hint={goalHint}
 				shortcuts={shortcutKeys}
+				onshowhint={askHint}
 				onstart={() => {
 					goalOpen = false;
+					editing?.focus();
+				}}
+			/>
+		{/if}
+		{#if hint !== undefined}
+			<HintOffer
+				bind:open={offering}
+				onaccept={acceptHint}
+				onleave={() => {
 					editing?.focus();
 				}}
 			/>

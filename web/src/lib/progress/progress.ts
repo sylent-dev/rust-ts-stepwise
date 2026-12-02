@@ -1,6 +1,7 @@
 // The progress of the learner through the levels (see Levels and progression in specs.md): for each
 // level, the code that passed each of its maps, whether it is done, every map passed with the same
-// code, and whether the bubble of its goal has opened by itself, once (see Level screen). A tab of
+// code, whether the bubble of its goal has opened by itself, once, and how its hint goes: the tries
+// that earn it, the offer of the robot, made once, and the hint once asked (see Level screen). A tab of
 // a map is teal while the code is the very text that passed it, so that undoing back to that text
 // brings the teal back (decided on 2026-11-25). A level done stays done, whatever its code becomes.
 // Nothing here knows how it is saved (saved-progress.ts).
@@ -18,6 +19,15 @@ export interface LevelProgress {
 	 * level: it never does again.
 	 */
 	readonly goalSeen: boolean;
+	/**
+	 * The tries of the learner: each program that **Run** started from its beginning, whatever it
+	 * gave, a program that the checks refused included. **Step** starts none.
+	 */
+	readonly tries: number;
+	/** Whether the robot has offered the hint: it never does again. */
+	readonly hintOffered: boolean;
+	/** Whether the learner has asked for the hint: it stays shown in the bubble of the goal. */
+	readonly hintShown: boolean;
 }
 
 /**
@@ -26,8 +36,15 @@ export interface LevelProgress {
  */
 export type Progress = ReadonlyMap<string, LevelProgress>;
 
-/** The progress of a level that no map has passed yet, and whose goal hasn't shown. */
-export const NOT_STARTED: LevelProgress = { done: false, passed: new Map(), goalSeen: false };
+/** The progress of a level that no map has passed yet, whose goal hasn't shown, never tried. */
+export const NOT_STARTED: LevelProgress = {
+	done: false,
+	passed: new Map(),
+	goalSeen: false,
+	tries: 0,
+	hintOffered: false,
+	hintShown: false
+};
 
 /** The progress of a level, by its stable name. */
 export function progressOf(progress: Progress, level: string): LevelProgress {
@@ -42,6 +59,45 @@ export function withLevel(progress: Progress, level: string, kept: LevelProgress
 /** A level once the bubble of its goal has opened by itself. */
 export function seeGoal(level: LevelProgress): LevelProgress {
 	return { ...level, goalSeen: true };
+}
+
+/** A level once **Run** has started a program from its beginning: one try more. */
+export function addTry(level: LevelProgress): LevelProgress {
+	return { ...level, tries: level.tries + 1 };
+}
+
+/**
+ * The tries that a level gives without a hint: the robot offers it at the end of the next one
+ * that fails (decided on 2026-12-01).
+ */
+export const TRIES_WITHOUT_HINT = 2;
+
+/**
+ * Whether the robot offers the hint of a level, at the end of a try that has failed: an error, a
+ * goal not met, or a program that the checks refused, never a map passed. From the third try, once,
+ * and never on a level done, which shows its hint at once.
+ */
+export function offersHint(level: LevelProgress): boolean {
+	return !level.done && !level.hintOffered && level.tries > TRIES_WITHOUT_HINT;
+}
+
+/** A level once the robot has offered its hint: it never does again. */
+export function offerHint(level: LevelProgress): LevelProgress {
+	return { ...level, hintOffered: true };
+}
+
+/**
+ * Whether the learner may ask for the hint of a level, its button **Show hint** in the bubble of
+ * the goal: once the robot has offered it, whatever the learner answered, or once the level is
+ * done.
+ */
+export function hintEarned(level: LevelProgress): boolean {
+	return level.done || level.hintOffered;
+}
+
+/** A level once the learner has asked for its hint: it stays shown. */
+export function showHint(level: LevelProgress): LevelProgress {
+	return { ...level, hintShown: true };
 }
 
 /** The maps of a level that `code` has passed, by their numbers. */

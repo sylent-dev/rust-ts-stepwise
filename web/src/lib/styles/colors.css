@@ -43,6 +43,8 @@
 	--goal-link-hover: #6b778a;
 	--on-goal-link: #ffffff;
 	--on-goal-side: #ffffff;
+	/* The head of the robot that offers the hint, which stands over the code. */
+	--offer-robot-shadow: drop-shadow(0 2px 4px #00000040);
 }
 
 :root[data-theme='night-desk'] {
@@ -99,6 +101,13 @@
 	/* The goal. */
 	--goal-side: #12161c;
 	--goal-bubble: #1d222a;
+	/* The offer of the hint: the dark of the side of a goal, its links in the amber of Let's go,
+	   its edge in a light gray that fades from the robot. */
+	--offer: var(--goal-side);
+	--on-offer: var(--on-goal-side);
+	--offer-link: var(--accent);
+	--offer-link-hover: var(--accent-hover);
+	--offer-edge: #ffffff40;
 	/* The home screen: the ground under the path, a grid as the one of the map. `rim` is the solid
 	   color that detaches a stone and its squares from the path. */
 	--home-ground: #262c35;
@@ -156,6 +165,11 @@
 	--key-edge: #1b202859;
 	--goal-side: #222935;
 	--goal-bubble: #eceff3;
+	--offer: var(--accent-soft);
+	--on-offer: var(--text);
+	--offer-link: var(--accent-text);
+	--offer-link-hover: var(--text);
+	--offer-edge: #8a5a0040;
 	--home-ground: #e1e5ea;
 	--home-line: #cad1da;
 	--home-five: #22293520;

@@ -20,12 +20,13 @@ describe('the progress saved', () => {
 	it('comes back as it was saved, each level under its stable name', () => {
 		const { store, held } = storeWith(PROGRESS_KEY);
 		saveLevelProgress(store, 'paint-a-square', level({ 1: 'forward()\n', 2: 'forward()\n' }, true));
-		saveLevelProgress(store, 'two-squares', level({ 2: 'turn_left()\n' }, false, true));
+		const tried = level({ 2: 'turn_left()\n' }, false, true, { tries: 4, hintOffered: true });
+		saveLevelProgress(store, 'two-squares', tried);
 
 		expect(loadProgress(store)).toEqual(
 			new Map([
 				['paint-a-square', level({ 1: 'forward()\n', 2: 'forward()\n' }, true)],
-				['two-squares', level({ 2: 'turn_left()\n' }, false, true)]
+				['two-squares', tried]
 			])
 		);
 		expect(heldProgress(held)).toEqual({
@@ -33,9 +34,19 @@ describe('the progress saved', () => {
 				'paint-a-square': {
 					done: true,
 					passed: { 1: 'forward()\n', 2: 'forward()\n' },
-					goalSeen: false
+					goalSeen: false,
+					tries: 0,
+					hintOffered: false,
+					hintShown: false
 				},
-				'two-squares': { done: false, passed: { 2: 'turn_left()\n' }, goalSeen: true }
+				'two-squares': {
+					done: false,
+					passed: { 2: 'turn_left()\n' },
+					goalSeen: true,
+					tries: 4,
+					hintOffered: true,
+					hintShown: false
+				}
 			},
 			version: 1
 		});
@@ -79,6 +90,31 @@ describe('the progress saved', () => {
 			level({}, true)
 		],
 		[
+			'tries that are a string, a field of step 21e3a',
+			'{"done":false,"passed":{},"tries":"3"}',
+			level({})
+		],
+		[
+			'tries that are below zero, a field of step 21e3a',
+			'{"done":false,"passed":{},"tries":-2}',
+			level({})
+		],
+		[
+			'tries that are not whole, a field of step 21e3a',
+			'{"done":false,"passed":{},"tries":2.5}',
+			level({})
+		],
+		[
+			'tries that are too large to count, a field of step 21e3a',
+			'{"done":false,"passed":{},"tries":1e300}',
+			level({})
+		],
+		[
+			'a hint offered and shown that are not booleans, the fields of step 21e3a',
+			'{"done":false,"passed":{},"tries":3,"hintOffered":1,"hintShown":"yes"}',
+			level({}, false, false, { tries: 3 })
+		],
+		[
 			'maps whose number or code can’t be read',
 			'{"done":false,"passed":{"0":"a","01":"b","-1":"c","1.5":"d","x":"e","2":3,"3":"forward()"}}',
 			level({ 3: 'forward()' })
@@ -98,7 +134,14 @@ describe('the progress saved', () => {
 		expect(heldProgress(held)).toEqual({
 			levels: {
 				'two-squares': { done: true, passed: {}, opened: true },
-				'paint-a-square': { done: false, passed: { 1: 'forward()' }, goalSeen: false }
+				'paint-a-square': {
+					done: false,
+					passed: { 1: 'forward()' },
+					goalSeen: false,
+					tries: 0,
+					hintOffered: false,
+					hintShown: false
+				}
 			},
 			version: 1
 		});
@@ -117,7 +160,10 @@ describe('the progress saved', () => {
 					done: false,
 					passed: { 1: 'forward()' },
 					opened: true,
-					goalSeen: false
+					goalSeen: false,
+					tries: 0,
+					hintOffered: false,
+					hintShown: false
 				}
 			},
 			version: 1

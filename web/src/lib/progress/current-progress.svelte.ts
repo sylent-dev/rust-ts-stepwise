@@ -1,13 +1,17 @@
 // The progress of the learner in this browser (see saved-progress.ts): read when the application
-// starts, saved as each map passes and as the goal of a level opens by itself. It is held here
+// starts, saved as each map passes, as the goal of a level opens by itself, at each try, and as the
+// hint is offered and asked. It is held here
 // while the page is open, so that a browser that refuses to save still keeps it until the tab
 // closes (see Error handling in specs.md), and it follows what another tab saves.
 
 import { store } from '#lib/storage/browser-store.svelte.ts';
 import {
+	addTry,
+	offerHint,
 	passMap,
 	progressOf,
 	seeGoal,
+	showHint,
 	withLevel,
 	type LevelProgress,
 	type Progress
@@ -31,17 +35,35 @@ export function levelProgress(level: string): LevelProgress {
  * the progress of the level afterwards.
  */
 export function keepPass(level: string, map: number, code: string, count: number): LevelProgress {
-	const passed = passMap(progressOf(current, level), map, code, count);
-	current = withLevel(current, level, passed);
-	saveLevelProgress(store, level, passed);
-	return passed;
+	return keep(level, (kept) => passMap(kept, map, code, count));
 }
 
 /** Keeps that the bubble of the goal of a level has opened by itself, and saves it. */
 export function keepGoalSeen(level: string): void {
-	const seen = seeGoal(progressOf(current, level));
-	current = withLevel(current, level, seen);
-	saveLevelProgress(store, level, seen);
+	keep(level, seeGoal);
+}
+
+/** Keeps a try more of a level, and saves it. */
+export function keepTry(level: string): void {
+	keep(level, addTry);
+}
+
+/** Keeps that the robot has offered the hint of a level, and saves it. */
+export function keepHintOffered(level: string): void {
+	keep(level, offerHint);
+}
+
+/** Keeps that the learner has asked for the hint of a level, and saves it. */
+export function keepHintShown(level: string): void {
+	keep(level, showHint);
+}
+
+/** Keeps the progress of a level once `change` has changed it, and saves it: what it is now. */
+function keep(level: string, change: (kept: LevelProgress) => LevelProgress): LevelProgress {
+	const changed = change(progressOf(current, level));
+	current = withLevel(current, level, changed);
+	saveLevelProgress(store, level, changed);
+	return changed;
 }
 
 /** Takes the progress as the browser holds it now: another tab has just saved it. */

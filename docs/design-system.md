@@ -36,8 +36,9 @@ Two themes, chosen in the settings: **Day Desk**, light, by default, and **Night
 | `--on-danger` | `#ffffff` | The text on it. |
 | `--chosen` | `--text` | What is chosen in a list is filled with the color of the text: the theme in the settings, a command, a result of the search. |
 | `--veil` | `#0007` | The veil over the screen under a panel. |
-| `--shade` | `#0001` | A light shade under the pointer, on a colored zone: the **×** of the banner. |
+| `--shade` | `#0001` | A light shade under the pointer, on a colored zone: the **×** of the banner and of the offer of the hint. |
 | `--drawer-shadow` | `-12px 0 34px #22293530` | The shadow of the drawer of the manual on the screen. |
+| `--offer-robot-shadow` | `drop-shadow(0 2px 4px #00000040)` | The shadow of the head of the robot that offers the hint, which stands over the code. |
 | `--goal-link` | `#5d687a` | A link of the goal (**Show hint**, **Read the manual**), the slate of the walls. |
 | `--goal-link-hover` | `#6b778a` | The same under the pointer. |
 | `--on-goal-link`, `--on-goal-side` | `#ffffff` | The text on a link of the goal, and on its dark side. |
@@ -126,6 +127,10 @@ Two themes, chosen in the settings: **Day Desk**, light, by default, and **Night
 |---|---|---|---|
 | `--goal-side` | `#222935` | `#12161c` | The dark side of a goal, which lists what is new; dark in both themes, so that the cyan reads on it. |
 | `--goal-bubble` | `#eceff3` | `#1d222a` | The bubble of the title of a goal, said by the robot, and the block of its hint once shown (decided on 2026-12-02). |
+| `--offer` | `--accent-soft` | `--goal-side` | The bubble of the words of the robot that offers the hint: pale amber in Day Desk, the dark of the side of a goal in Night Desk, without a border (decided on 2026-12-02, on the mock-up). |
+| `--on-offer` | `--text` | `--on-goal-side` | Its words. |
+| `--offer-link`, `--offer-link-hover` | `--accent-text`, `--text` | `--accent`, `--accent-hover` | The words of the offer that are its links: the amber of a text where the amber of **Let's go** wouldn't read, in the strong weight, without a line under them. |
+| `--offer-edge` | `#8a5a0040` | `#ffffff40` | The edge of 1 pixel of its bubble, at 25 % of its color, strongest beside the robot and gone at 60 % of the width, tuned by the owner with sliders on the mock-up. |
 | `--home-ground` | `#e1e5ea` | `#262c35` | The ground under the path of the levels: the floor of the map in Day Desk. |
 | `--home-line` | `#cad1da` | `#36404d` | Its grid, drawn at half strength. |
 | `--home-five` | `#22293520` | `#ffffff14` | Its line every five cells. |
@@ -267,6 +272,7 @@ The alignments tuned by eye keep their value, written in their block with its re
 - A link of the goal has 4.5 pixels above its text and 5.5 under it: the text sits half a pixel high, tuned on the owner's screen.
 - The icon of a note of the console sits 3 pixels lower, on the lowercase letters of its line.
 - The robot of a goal moves 2 pixels to the left in Night Desk, where its dark outline fades into the bubble.
+- The offer of the hint stands 2 pixels lower than the bubble of the goal, under the number of the level, tuned by the owner on the mock-up.
 - *On this page* starts 4 pixels lower than the page of the manual, on the capitals of its title.
 - A stone and the robot of the home screen are placed by their center, and the caret of the editor by its middle: half their size, not a step.
 - What the robot says in the manual keeps distances in `em`, which follow the size of its text.

@@ -83,6 +83,18 @@ export interface ProgramOptions extends Omit<
 	 */
 	onStopped?: (outcome: Outcome, code: string) => void;
 	/**
+	 * Told as **Run** starts the program from its beginning, before the checks, whatever comes of
+	 * it: a try of the learner (see Goal in specs.md). **Step** starts none, and **Resume** goes on
+	 * with the same.
+	 */
+	onTry?: () => void;
+	/**
+	 * Told at the end of a try, with whether it passed its map: once the checks have refused its
+	 * code, or once its program has stopped, after `onStopped`. A try that **Reset** puts back
+	 * before its end has none.
+	 */
+	onTryEnded?: (passed: boolean) => void;
+	/**
 	 * Where its console log is written. The screen gives the one of its level, which the programs
 	 * of its maps share, so that showing another map keeps what the console says; a log of its own
 	 * by default.
@@ -107,6 +119,10 @@ export class Program implements ProgramControls {
 	/** The code as it was last checked, which a run starts on. */
 	#checked = '';
 	readonly #onStopped: ((outcome: Outcome, code: string) => void) | undefined;
+	readonly #onTry: (() => void) | undefined;
+	readonly #onTryEnded: ((passed: boolean) => void) | undefined;
+	/** Whether the program played now is a try, which **Run** started: its end ends the try. */
+	#trying = false;
 
 	/**
 	 * The program of the map of `playground`, at rest. `text` gives the code of the editor as it
@@ -116,13 +132,24 @@ export class Program implements ProgramControls {
 	constructor(
 		playground: Playground,
 		text: () => string | undefined,
-		{ sounds, onStart, onListed, onStopped, log, ...options }: ProgramOptions = {}
+		{
+			sounds,
+			onStart,
+			onListed,
+			onStopped,
+			onTry,
+			onTryEnded,
+			log,
+			...options
+		}: ProgramOptions = {}
 	) {
 		this.#text = text;
 		this.#sounds = sounds;
 		this.#onStart = onStart;
 		this.#onListed = onListed;
 		this.#onStopped = onStopped;
+		this.#onTry = onTry;
+		this.#onTryEnded = onTryEnded;
 		this.#log = log ?? new ConsoleLog();
 		this.log = this.#log;
 		this.#playback = new Playback(
@@ -136,6 +163,10 @@ export class Program implements ProgramControls {
 					if (outcome.type === 'failed') this.#log.fail(outcome.error);
 					this.#play(stopSound(outcome));
 					this.#onStopped?.(outcome, this.#checked);
+					if (this.#trying) {
+						this.#trying = false;
+						this.#onTryEnded?.(outcome.type === 'passed');
+					}
 				},
 				onAction: (action, time, rate) => {
 					this.#play(actionSound(action, time, rate));
@@ -185,7 +216,7 @@ export class Program implements ProgramControls {
 				this.#playback.play();
 				break;
 			case 'run':
-				if (this.#check()) {
+				if (this.#check(true)) {
 					this.#log.start();
 					this.#playback.play();
 				}
@@ -199,7 +230,7 @@ export class Program implements ProgramControls {
 		if (this.status === 'paused') {
 			this.#sounds?.wake();
 			this.#playback.step();
-		} else if (this.canStep && this.#check()) {
+		} else if (this.canStep && this.#check(false)) {
 			this.#log.start();
 			this.#playback.step();
 		}
@@ -268,11 +299,14 @@ export class Program implements ProgramControls {
 	 * starts, and the map goes back to its start all the same: what it showed was the end of
 	 * another program. The editor underlines the errors, the console lists them, and the soft
 	 * slide says it, so that each press that asks for a run has an answer. What the run before
-	 * played stops. A code taken is told to the screen (`onStart`).
+	 * played stops. A code taken is told to the screen (`onStart`). For **Run**, `trying`: a try
+	 * starts, and a code refused ends it at once.
 	 */
-	#check(): boolean {
+	#check(trying: boolean): boolean {
 		const text = this.#text();
 		if (text === undefined) return false;
+		this.#trying = false;
+		if (trying) this.#onTry?.();
 		this.#sounds?.stop();
 		this.#sounds?.wake();
 		const errors = check(text);
@@ -280,9 +314,11 @@ export class Program implements ProgramControls {
 			this.#playback.reset();
 			this.#list(errors);
 			this.#play(REFUSED_SOUND);
+			if (trying) this.#onTryEnded?.(false);
 			return false;
 		}
 		this.#checked = text;
+		this.#trying = trying;
 		this.#onStart?.();
 		return true;
 	}
