@@ -24,7 +24,7 @@
 	let { open = $bindable(), onaccept, onleave }: Props = $props();
 
 	/** Its words on both sides of the word *hint*, which is its link. */
-	const [before, after] = tAround('hint-offer', 'hint', { hint: t('hint-offer-hint') });
+	const [before, after] = tAround('hint-offer', 'hint');
 
 	let root = $state<HTMLElement>();
 

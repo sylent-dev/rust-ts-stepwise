@@ -456,7 +456,7 @@ Stepwise has no files of its own on the learner's computer: everything is kept i
 
 | Data | Content |
 |---|---|
-| Progress | The levels done, the levels opened by a code, and the variants passed with their code. |
+| Progress | The levels done, the levels opened by a code, and the variants passed with their code; for each level, whether its goal has opened by itself, its tries, and whether its hint was offered and asked. |
 | Code | The code and the breakpoints of each level and of the sandbox. |
 | Settings | The theme, the speed, **Sounds**. |
 

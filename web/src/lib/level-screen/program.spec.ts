@@ -283,8 +283,8 @@ describe('the tries of the program of a level', () => {
 		program.runOrPause();
 		page.draw(0);
 		program.runOrPause();
-		program.runOrPause();
 		program.step();
+		program.runOrPause();
 		finish();
 		code.text = 'forward(\n';
 		program.runOrPause();
@@ -319,6 +319,19 @@ describe('the tries of the program of a level', () => {
 			'passed',
 			'passed'
 		]);
+		program.free();
+	});
+
+	it('ends the try that Run started once Step has played it to its end', () => {
+		const { program, told } = tried({ text: 'forward()\n' });
+		program.runOrPause();
+		program.runOrPause();
+		expect(program.status).toBe('paused');
+		while (program.status === 'paused') {
+			program.step();
+			finish();
+		}
+		expect(told).toEqual(['try', 'goals-not-met', 'failed']);
 		program.free();
 	});
 

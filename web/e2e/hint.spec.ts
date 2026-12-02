@@ -5,7 +5,16 @@
 // so does a program that starts, **Show hint** then waiting in the bubble. On the first level of
 // the website, First steps (`web/levels/chapters.toml`), at the speed **Instant**.
 import type { Locator, Page } from '@playwright/test';
-import { codeOf, codeText, control, expect, stateOf, test, writeCode } from './test-support.ts';
+import {
+	codeOf,
+	codeText,
+	control,
+	expect,
+	openSandbox,
+	stateOf,
+	test,
+	writeCode
+} from './test-support.ts';
 
 /** The stable name of the first level. */
 const NAME = 'first-steps';
@@ -23,23 +32,23 @@ const SHORT = 'forward()\n';
 const PASSING = 'forward()\nforward()\nforward()\n';
 
 /**
- * Opens the first level, its goal seen and its hint as `hint` says (its tries, whether the robot
- * offered it, whether it was asked, whether the level is done), at the speed **Instant**, so that
- * a program ends at once, once the code can be typed. The progress is saved once, in a browser
- * that has none yet: a reload keeps what the page has saved since.
+ * Opens the first level, its goal seen and its progress as `saved` says (its tries, whether the
+ * robot offered its hint, whether it was asked, whether the level is done), at the speed
+ * **Instant**, so that a program ends at once, once the code can be typed. The progress is saved
+ * once, in a browser that has none yet: a reload keeps what the page has saved since.
  */
-async function openLevel(page: Page, hint: object = {}): Promise<void> {
+async function openLevel(page: Page, saved: Record<string, unknown> = {}): Promise<void> {
 	await page.addInitScript(() => {
 		localStorage.setItem('stepwise.settings', JSON.stringify({ speed: 'instant', version: 1 }));
 	});
 	await page.goto('');
 	await page.evaluate(
-		({ name, saved }) => {
+		({ name, level }) => {
 			if (localStorage.getItem('stepwise.progress') !== null) return;
-			const levels = { [name]: { goalSeen: true, ...saved } };
+			const levels = { [name]: { goalSeen: true, ...level } };
 			localStorage.setItem('stepwise.progress', JSON.stringify({ levels, version: 1 }));
 		},
-		{ name: NAME, saved: hint }
+		{ name: NAME, level: saved }
 	);
 	await page.goto('levels/1');
 	await expect(codeOf(page)).toBeVisible();
@@ -215,6 +224,26 @@ test('The bubble of the goal that opens takes the place of the offer', async ({ 
 	await placeOf(page).click();
 	await expect(offerOf(page)).toBeHidden();
 	await expect(showHint(page)).toBeVisible();
+});
+
+test('The command menu takes the offer away, which it would cover', async ({ page }) => {
+	await openLevel(page, { tries: 2 });
+	await failTry(page);
+	await expect(offerOf(page)).toBeVisible();
+	await page.keyboard.press('Control+Space');
+	await expect(page.getByRole('listbox', { name: 'Commands' })).toBeVisible();
+	await expect(offerOf(page)).toBeHidden();
+});
+
+test('The sandbox counts no try, nor offers anything', async ({ page }) => {
+	await page.addInitScript(() => {
+		localStorage.setItem('stepwise.settings', JSON.stringify({ speed: 'instant', version: 1 }));
+	});
+	await openSandbox(page);
+	await writeCode(page, 'forward(\n');
+	for (let run = 0; run < 3; run += 1) await control(page, 'Run').click();
+	await expect(offerOf(page)).toHaveCount(0);
+	expect(await page.evaluate(() => localStorage.getItem('stepwise.progress'))).toBeNull();
 });
 
 test('A level done shows Show hint at once', async ({ page }) => {

@@ -151,14 +151,31 @@
 	/** Which of the console and the variables the panels under the map show, below 1,600 pixels. */
 	const tabs = new PanelTabs();
 
+	/**
+	 * What shows under the place of a level, one at a time: the bubble of the goal, or the offer
+	 * of the hint, which take the place of each other; nothing by default.
+	 */
+	let under = $state<'goal' | 'offer'>();
+
+	/**
+	 * Shows `what` under the place of the level, in place of the other one. The command menu, which
+	 * it would cover, closes.
+	 */
+	function showUnder(what: 'goal' | 'offer') {
+		commandMenu.close();
+		under = what;
+	}
+
 	/** Whether the bubble of the goal of a level shows. */
-	let goalOpen = $state(false);
+	const goalOpen = $derived(under === 'goal');
+
+	/** Closes `what`, if it shows under the place of the level: what closes itself says so here. */
+	function closeUnder(what: 'goal' | 'offer') {
+		if (under === what) under = undefined;
+	}
 
 	/** Whether the bubble of the goal takes the keyboard as it shows: the keys opened it. */
 	let goalKeys = $state(false);
-
-	/** Whether the robot offers the hint of the level, under the place of the level. */
-	let offering = $state(false);
 
 	/**
 	 * The lines of the breakpoints of the code shown, which the program reads at each of its
@@ -208,8 +225,7 @@
 							tabs.started();
 							// The bubble of the goal would hide the robot; the offer of the hint is
 							// refused.
-							goalOpen = false;
-							offering = false;
+							under = undefined;
 						},
 						onTry: () => {
 							if (screen === 'level') keepTry(ground.name);
@@ -268,9 +284,7 @@
 	function tryFailed(name: string) {
 		if (hint === undefined || !offersHint(levelProgress(name))) return;
 		keepHintOffered(name);
-		goalOpen = false;
-		commandMenu.close();
-		offering = true;
+		showUnder('offer');
 	}
 
 	/**
@@ -438,8 +452,7 @@
 		untrack(() => {
 			const name = shownName;
 			const first = screen === 'level' && name !== undefined && !levelProgress(name).goalSeen;
-			goalOpen = first;
-			offering = false;
+			under = first ? 'goal' : undefined;
 			if (first) keepGoalSeen(name);
 			if (first || focusArrivingCode) {
 				focusArrivingCode = false;
@@ -454,9 +467,7 @@
 	 * the command menu, closes the bubble in turn.
 	 */
 	function openGoal() {
-		commandMenu.close();
-		offering = false;
-		goalOpen = true;
+		showUnder('goal');
 	}
 
 	/**
@@ -465,7 +476,7 @@
 	 */
 	function toggleGoal(byKeys: boolean) {
 		if (goalOpen) {
-			goalOpen = false;
+			closeUnder('goal');
 			return;
 		}
 		openGoal();
@@ -497,8 +508,7 @@
 			},
 			canOpenCommands: () => editing !== undefined && program.current?.locked !== true,
 			toggleCommands: () => {
-				goalOpen = false;
-				offering = false;
+				under = undefined;
 				commandMenu.toggle();
 			}
 		},
@@ -565,7 +575,7 @@
 		/>
 		{#if goal !== undefined}
 			<GoalBubble
-				bind:open={goalOpen}
+				bind:open={() => goalOpen, (open) => (open ? openGoal() : closeUnder('goal'))}
 				bind:takeKeys={goalKeys}
 				id={goalId}
 				{title}
@@ -574,17 +584,20 @@
 				shortcuts={shortcutKeys}
 				onshowhint={askHint}
 				onstart={() => {
-					goalOpen = false;
+					closeUnder('goal');
 					editing?.focus();
 				}}
 			/>
 		{/if}
 		{#if hint !== undefined}
 			<HintOffer
-				bind:open={offering}
+				bind:open={
+					() => under === 'offer', (open) => (open ? showUnder('offer') : closeUnder('offer'))
+				}
 				onaccept={acceptHint}
 				onleave={() => {
-					editing?.focus();
+					// Accepted by the keys, the offer gives them to the bubble of the goal instead.
+					if (!goalKeys) editing?.focus();
 				}}
 			/>
 		{/if}

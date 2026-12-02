@@ -15,6 +15,7 @@ import {
 	progressOf,
 	seeGoal,
 	showHint,
+	TRIES_WITHOUT_HINT,
 	withLevel,
 	type Progress
 } from './progress.ts';
@@ -79,6 +80,7 @@ describe('the hint of a level', () => {
 	});
 
 	it('is offered from the end of the third try, not before', () => {
+		expect(TRIES_WITHOUT_HINT).toBe(2);
 		expect([0, 1, 2, 3, 4, 10].map((tries) => offersHint(tried(tries)))).toEqual([
 			false,
 			false,

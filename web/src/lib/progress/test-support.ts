@@ -3,7 +3,7 @@
 import type { LevelProgress } from './progress.ts';
 
 /** How the hint of a level goes: its tries, whether it was offered, and shown. */
-export type HintProgress = Partial<Pick<LevelProgress, 'tries' | 'hintOffered' | 'hintShown'>>;
+type HintProgress = Partial<Pick<LevelProgress, 'tries' | 'hintOffered' | 'hintShown'>>;
 
 /**
  * The progress of a level whose maps, by their numbers, passed with these codes, whose goal has

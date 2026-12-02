@@ -32,7 +32,7 @@
 		 */
 		hint?: { text: string; shown: boolean } | undefined;
 		/** **Show hint**: the learner asks for the hint, which then shows in its place. */
-		onshowhint?: () => void;
+		onshowhint: () => void;
 		/** Whether it shows. It closes itself, and says so here. */
 		open: boolean;
 		/**
@@ -58,6 +58,7 @@
 
 	const titleId = $derived(`${id}-title`);
 	const goalId = $derived(`${id}-goal`);
+	const hintId = $derived(`${id}-hint`);
 
 	let root = $state<HTMLElement>();
 	let start = $state<HTMLButtonElement>();
@@ -140,7 +141,7 @@
 	class="bubble"
 	role="dialog"
 	aria-labelledby={titleId}
-	aria-describedby={goalId}
+	aria-describedby={hint?.shown ? `${goalId} ${hintId}` : goalId}
 	hidden={!open}
 >
 	<div class="main">
@@ -150,7 +151,14 @@
 		</div>
 		<p id={goalId}><MarkedText text={goal} {shortcuts} /></p>
 		{#if hint?.shown}
-			<p bind:this={hintBlock} class="hint" role="note" aria-label={t('goal-hint')} tabindex="-1">
+			<p
+				bind:this={hintBlock}
+				id={hintId}
+				class="hint"
+				role="note"
+				aria-label={t('goal-hint')}
+				tabindex="-1"
+			>
 				<MarkedText text={hint.text} {shortcuts} />
 			</p>
 		{:else if hint}
@@ -162,7 +170,7 @@
 					onmousedown={keepFocus}
 					onclick={(event) => {
 						hintKeys = event.detail === 0;
-						onshowhint?.();
+						onshowhint();
 					}}
 				>
 					{t('goal-show-hint')}

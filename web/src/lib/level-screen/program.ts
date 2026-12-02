@@ -216,7 +216,7 @@ export class Program implements ProgramControls {
 				this.#playback.play();
 				break;
 			case 'run':
-				if (this.#check(true)) {
+				if (this.#check('run')) {
 					this.#log.start();
 					this.#playback.play();
 				}
@@ -230,7 +230,7 @@ export class Program implements ProgramControls {
 		if (this.status === 'paused') {
 			this.#sounds?.wake();
 			this.#playback.step();
-		} else if (this.canStep && this.#check(false)) {
+		} else if (this.canStep && this.#check('step')) {
 			this.#log.start();
 			this.#playback.step();
 		}
@@ -241,6 +241,7 @@ export class Program implements ProgramControls {
 	 * What the run played stops.
 	 */
 	reset(): void {
+		this.#trying = false;
 		this.#playback.reset();
 		this.#sounds?.stop();
 	}
@@ -299,12 +300,13 @@ export class Program implements ProgramControls {
 	 * starts, and the map goes back to its start all the same: what it showed was the end of
 	 * another program. The editor underlines the errors, the console lists them, and the soft
 	 * slide says it, so that each press that asks for a run has an answer. What the run before
-	 * played stops. A code taken is told to the screen (`onStart`). For **Run**, `trying`: a try
-	 * starts, and a code refused ends it at once.
+	 * played stops. A code taken is told to the screen (`onStart`). `by` says what asks for them:
+	 * **Run** starts a try, which a code refused ends at once; **Step** starts none.
 	 */
-	#check(trying: boolean): boolean {
+	#check(by: 'run' | 'step'): boolean {
 		const text = this.#text();
 		if (text === undefined) return false;
+		const trying = by === 'run';
 		this.#trying = false;
 		if (trying) this.#onTry?.();
 		this.#sounds?.stop();

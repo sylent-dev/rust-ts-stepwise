@@ -10,10 +10,10 @@
 // The shape is a contract between the versions of the website, as the one of the code is
 // (lib/code/saved-code.ts): a field added to a level later (`goalSeen`, the tries and the hint, the
 // levels opened by a code at step 21i) is read alone and takes its default when it is missing,
-// without a new version. A
-// save writes back the other levels as they were, and keeps beside the level saved the fields that
-// this version doesn't know: a tab still open on the version before drops nothing that a newer one
-// added. The store never writes over a newer version (lib/storage/store.ts).
+// without a new version. A save writes back the other levels as they were, and keeps beside the
+// level saved the fields that this version doesn't know: a tab still open on the version before
+// drops nothing that a newer one added. The store never writes over a newer version
+// (lib/storage/store.ts).
 
 import { type Fields, hasFields, keyOf, type Store } from '#lib/storage/store.ts';
 import { NOT_STARTED, type LevelProgress, type Progress } from './progress.ts';
