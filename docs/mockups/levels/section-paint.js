@@ -8,7 +8,7 @@ LEVELS.push({
   title: "Red carpet",
   title_fr: "Tapis rouge",
   goal: "Paint the four marked cells red, the robot's cell first, then go to the square without painting the cells after them. <code>start_painting(red)</code> puts the brush down: it paints its cell, then every cell the robot moves into, until <code>stop_painting()</code> lifts it.",
-  hint: "The brush stays down until you lift it: lift it before the first cell without a mark.",
+  hint: "Look at the cells that the map flags after the run, then press <b>Step</b>: after which cell should the brush be lifted?",
   brings: { words: ["start_painting()", "stop_painting()", "red"], commands: [], elements: ["goalPaint", "paint"] },
   starting_code: `
 # Paint the red line, then go to the square
@@ -42,7 +42,7 @@ LEVELS.push({
   title: "Sunny square",
   title_fr: "Le carré d'or",
   goal: "Paint a yellow square of side four. Each side is the same moves: a <code>repeat</code> can hold another <code>repeat</code>, its block indented four spaces further.",
-  hint: "A side of four cells is three steps, the robot standing on its first cell.",
+  hint: "The robot already stands on the first cell of a side: how many steps does it take to reach the fourth?",
   brings: { words: ["yellow"], commands: [], elements: [] },
   starting_code: `
 # Paint a yellow square of side 4
@@ -77,7 +77,7 @@ LEVELS.push({
   title: "Oops, wrong row",
   title_fr: "Oups, mauvaise rangée",
   goal: "The red line was painted on the wrong row. Erase it, then paint it blue on the row below, where the marks are. <code>start_erasing()</code> puts the eraser down: it removes the paint of its cell, then of every cell the robot moves into, until <code>stop_erasing()</code> lifts it.",
-  hint: "Erase along the red line, then go down one row and come back with the brush down, in blue.",
+  hint: "Press <b>Step</b> once the red is erased: where does the robot stand, and which way does it face, when the brush goes down?",
   brings: { words: ["start_erasing()", "stop_erasing()", "blue"], commands: [], elements: [] },
   starting_code: `
 # Erase the red line, then paint it blue below

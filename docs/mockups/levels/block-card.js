@@ -2,6 +2,10 @@
 //   chapter        the stable name of its chapter (CHAPTERS in page.js)
 //   name           its stable name, the name of its file in web/levels/
 //   title, goal, hint   its texts (the goal and the hint may hold <code> and <b>)
+//   hint_before    while the hints are rewritten (step 21e3b): the hint of today, shown under the
+//                  one proposed, or the same text when it is kept as it is
+//   hint_alt       a second hint proposed, where in doubt
+//   hint_why       why the hint proposed is written so: what it makes the learner look at
 //   title_fr       its French title, for the translation to come (asked by the owner on 2026-11-29):
 //                  a message of locales/fr/ then, not a field of the level file
 //   brings         what it brings: { words, commands, elements }, the words of the language and the
@@ -44,6 +48,20 @@ const levelNewElements = ({ elements = [] }) => elements.length
 const levelCode = (label, code, locked = []) => `<figure class="level-code"><figcaption>${label}</figcaption><pre>${code.trim().split("\n")
   .map((line, index) => locked.includes(index + 1) ? `<span class="is-locked" title="Locked">${escape(line)}</span>` : escape(line)).join("\n")}</pre></figure>`;
 
+// The hint, and while the hints are rewritten (step 21e3b) the second one proposed, why, and the
+// hint of today under them, unless it is kept as it is.
+function levelHints({ hint, hint_alt, hint_why, hint_before }) {
+  if (!hint) return "";
+  const kept = hint_before === hint;
+  const label = `Hint${hint_alt ? " A" : ""}${kept ? " · kept as it is" : ""}`;
+  return [
+    `<p class="level-hint"><b>${label}</b> ${hint}</p>`,
+    hint_alt ? `<p class="level-hint"><b>Hint B</b> ${hint_alt}</p>` : "",
+    hint_why ? `<p class="level-hint-why">${hint_why}</p>` : "",
+    hint_before !== undefined && !kept ? `<p class="level-hint is-before"><b>Today</b> ${hint_before}</p>` : "",
+  ].join("");
+}
+
 function levelCard(level, number) {
   const maps = level.maps.map((map, index) => `<figure class="level-map">
       ${level.maps.length > 1 ? `<figcaption>Map ${index + 1}</figcaption>` : ""}
@@ -61,7 +79,7 @@ function levelCard(level, number) {
       <div class="level-goal">
         <div class="level-says">
           <p class="level-text">${level.goal}</p>
-          ${level.hint ? `<p class="level-hint"><b>Hint</b> ${level.hint}</p>` : ""}
+          ${levelHints(level)}
         </div>
         ${levelNew(level.brings)}
       </div>

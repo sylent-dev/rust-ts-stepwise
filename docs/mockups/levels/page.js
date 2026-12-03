@@ -65,7 +65,8 @@ const overview = () => `<table class="levels-overview">
 
 function renderSheet() {
   document.getElementById("sheet").innerHTML = `
-    <header class="page-header"><h1>Levels</h1><p>The levels of the game, one card per level: its maps at the start, its texts, its starting code, what it brings and a sketched solution. Each level is written in the shape of a level file, so that steps 23 and 24 copy it; each variant is solved by a test there.</p></header>
+    <header class="page-header"><h1>Levels</h1><p>The levels of the game, one card per level: its maps at the start, its texts, its starting code, what it brings and a sketched solution. Each level is written in the shape of a level file, so that steps 23 and 24 copy it; each variant is solved by a test there.</p>
+      <p class="page-open"><b>Open</b> The hints, rewritten by the rule of step 21e3b: a hint makes the learner look at one thing (the map, what the robot did, a level before) or asks a question that leads there, and never gives the lines of the program, their number, nor the steps of the solution in their order, even in words, and never says again what the goal says. On each card, the hint proposed, why, and the hint of today under it; the chapters under review first.</p></header>
     <nav class="page-contents" aria-label="Chapters">${overview()}</nav>
     ${CHAPTERS.map((chapter, index) => ({ chapter, index })).filter(({ chapter }) => levelsOf(chapter).length > 0)
       .sort((a, b) => hasOpen(b.chapter) - hasOpen(a.chapter)).map(({ chapter, index }) =>

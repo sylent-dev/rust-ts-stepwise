@@ -8,7 +8,7 @@ LEVELS.push({
   title: "First steps",
   title_fr: "Premiers pas",
   goal: "Bring the robot onto the square, three cells ahead. The robot moves on the floor and bumps into the walls. Each line <code>forward()</code> moves it one cell: write the lines it needs, then press <b>Run</b> to watch your program.",
-  hint: "One line, one step: the robot needs three <code>forward()</code>, one under the other.",
+  hint: "Press <b>Run</b>: where does the robot stop, and why there?",
   brings: { words: ["#", "forward()"], commands: [["Run", "Ctrl+Enter"]], elements: ["floor", "wall", "robot", "stand"] },
   starting_code: `
 # Bring the robot onto the square
@@ -70,7 +70,7 @@ LEVELS.push({
   title: "Mixed-up lines",
   title_fr: "Lignes en vrac",
   goal: "Every line the robot needs is already written, in the wrong order. Put them back in order to bring it to the square: <b>Alt+↑</b> and <b>Alt+↓</b> move the line of the cursor.",
-  hint: "The robot starts facing down: its left is on your right. Run the program as it is, and look at the line where it bumps.",
+  hint: "The robot starts facing down: on which side of the screen is its left? Run the program and look at the line where it bumps.",
   brings: { words: [], commands: [["Move line up", "Alt+↑"], ["Move line down", "Alt+↓"]], elements: [] },
   starting_code: `
 # The right lines, in the wrong order
