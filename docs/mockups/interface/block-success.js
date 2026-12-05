@@ -31,13 +31,13 @@ const successUsed = used => `<div class="used-code"><span># You used</span><div>
   `<i class="is-${usedKind(word)}">${word}</i>`).join("")}</div></div>`;
 
 // The two other choices, along the bottom, without a line: Stay on this level in the tone of the
-// header, All levels in the tone of the header under the pointer (decided on 2026-12-05).
-// `hovered` names the one drawn under the pointer, stay or levels.
+// header, All levels in the tone of the header under the pointer; under the pointer, both in the
+// soft amber (decided on 2026-12-05). `hovered` names the one drawn under the pointer, stay or levels.
 const successButtons = (next, hovered) => {
   const lit = name => hovered === name ? " is-hovered" : "";
   return `<button type="button" class="goal-go"><span>${next ? `Next level: ${next}` : "All levels"}</span></button>
     <div class="success-others"><button type="button" class="success-stay${lit("stay")}"><span>Stay on this level</span></button>${next
-      ? `<button type="button" class="success-levels${lit("levels")}">${levelsHoverIcon()}<span>All levels</span></button>` : ""}</div>`;
+      ? `<button type="button" class="success-levels${lit("levels")}"><span>All levels</span></button>` : ""}</div>`;
 };
 
 // `number` goes in the title; `level` and `maps` are the line under it, `used` the ideas the learner used, `lines` and `steps`
@@ -47,7 +47,7 @@ const successButtons = (next, hovered) => {
 // `hovered` names the button drawn under the pointer, stay or levels.
 function appSuccess(panel) {
   const { number, level, maps, used, lines, steps, next, hovered } = panel;
-  return `<div class="app-popup app-success ${levelsHoverClass()}">
+  return `<div class="app-popup app-success">
     <div class="success-top">
       <div class="success-band"></div>
       <div class="success-crossing"><img src="world-elements/daylight/robot.svg" alt=""><img src="world-elements/daylight/eyes-lit.svg" alt=""></div>
