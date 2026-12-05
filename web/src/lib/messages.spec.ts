@@ -105,7 +105,7 @@ function lineAt(source: string, index: number): number {
 	return source.slice(0, index).split('\n').length;
 }
 
-/** What a call of `t`, of `tAround` or of `findMessage` gives as the name of its message. */
+/** What a call of `t`, of `tAround`, of `tPieces` or of `findMessage` gives as the name of its message. */
 interface Call {
 	/** The line of the call in its file, from 1. */
 	line: number;
@@ -116,7 +116,7 @@ interface Call {
 }
 
 /**
- * The calls of `t`, of `tAround` and of `findMessage` in a source. A name given another way (a
+ * The calls of `t`, of `tAround`, of `tPieces` and of `findMessage` in a source. A name given another way (a
  * variable, a template, a condition, a call that isn't the whole value) has neither `name` nor
  * `builder`: nothing could check it. A comment is read as the code is, since nothing here tells
  * one from the other: a call written in a comment names a message that exists, and counts as a
@@ -127,7 +127,7 @@ function readCalls(source: string): Call[] {
 	// declaration of the function; then a name between quotes, or the call of a function without
 	// a call among its values, each being the whole value.
 	const call =
-		/(?<![\w$])(?<!(?<!\.\.)\.)(?<!function )(?:t|tAround|findMessage)\(\s*(?:(?:'([^'\\]*)'|(\w+)\([^()]*\))\s*[,)])?/g;
+		/(?<![\w$])(?<!(?<!\.\.)\.)(?<!function )(?:t|tAround|tPieces|findMessage)\(\s*(?:(?:'([^'\\]*)'|(\w+)\([^()]*\))\s*[,)])?/g;
 	return [...source.matchAll(call)].map((match) => ({
 		line: lineAt(source, match.index),
 		name: match[1],
@@ -136,7 +136,7 @@ function readCalls(source: string): Call[] {
 }
 
 /**
- * The lines of a source that name `t` or `tAround` without calling it: given as a value
+ * The lines of a source that name `t`, `tAround` or `tPieces` without calling it: given as a value
  * (`names.map(t)`, `const say = t`), imported under another name or with the whole module
  * (`import * as i18n`), it would be called where `readCalls` reads nothing. The clause that
  * imports it names it too, and is left out unless it renames. Only in a source that imports the
@@ -154,7 +154,7 @@ function readMentions(source: string): number[] {
 	// Neither the end or the start of a word (`don’t`, `--t`, `t-shirt`), nor a field (`at.t`),
 	// nor a tab (`\t`), nor a name between backticks, nor a call; then the import of the module.
 	const mention =
-		/(?<![\w$.'’`\\-])(?:t|tAround)(?![\w$'’`(-])|\* as \w+ from '[^']*\/i18n(?:\.ts)?'/g;
+		/(?<![\w$.'’`\\-])(?:t|tAround|tPieces)(?![\w$'’`(-])|\* as \w+ from '[^']*\/i18n(?:\.ts)?'/g;
 	return [...code.matchAll(mention)].map((match) => lineAt(code, match.index));
 }
 
@@ -230,6 +230,11 @@ describe('readCalls', () => {
 		]);
 	});
 
+	it('reads a call of `tPieces`', () => {
+		const source = "const pieces = tPieces('success-numbers', { lines, steps });";
+		expect(readCalls(source)).toEqual([{ line: 1, name: 'success-numbers', builder: undefined }]);
+	});
+
 	it('reads a call whose value is spread, and a call of `findMessage`', () => {
 		const source =
 			"const parts = [...tAround('window-small-size', 'size')];\nfindMessage('app-name');";
@@ -277,9 +282,10 @@ describe('readMentions', () => {
 			"import { t as say } from '#lib/i18n.ts';",
 			'const labels = names.map(t);',
 			'const around = tAround;',
+			'const pieces = tPieces;',
 			'const texts = { t };'
 		].join('\n');
-		expect(readMentions(source)).toEqual([1, 2, 3, 4]);
+		expect(readMentions(source)).toEqual([1, 2, 3, 4, 5]);
 	});
 
 	it('finds the whole module imported under a name, with its extension or without it', () => {
