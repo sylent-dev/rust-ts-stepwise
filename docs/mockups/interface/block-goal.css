@@ -26,6 +26,13 @@
 /* What is new: a dark column, its title in the cyan of the eyes of the robot. */
 .goal-new { flex: none; display: flex; flex-direction: column; gap: var(--space-6); width: 132px; box-sizing: border-box; padding: var(--space-16) var(--space-12); background: var(--goal-side); color: var(--on-goal-side); }
 .goal-new h4 { margin: 0 0 var(--space-4); color: var(--new); font: var(--weight-strong) var(--size-label) var(--font-text); letter-spacing: var(--tracking-label); text-transform: uppercase; }
+/* A word of the language that the level brings. Open (the tab New · words): A in Manrope, as drawn
+   until now; B in the font of the code, as the list of the command menu; C in the font of the code on a
+   chip, as in a goal, its veil of the color of the text of the column, the same in both themes. */
+.goal-word { align-self: flex-start; font: inherit; }
+:root[data-new-words="code"] .goal-word,
+:root[data-new-words="chip"] .goal-word { font: var(--weight-code) var(--size-code)/var(--line-code) var(--font-code); font-variant-ligatures: none; }
+:root[data-new-words="chip"] .goal-word { padding: 0 var(--space-4); border-radius: var(--radius); background: color-mix(in srgb, var(--on-goal-side) 10%, transparent); }
 /* A command of the screen: its name, then its keys under it, smaller. */
 .goal-command { display: flex; flex-direction: column; }
 .goal-command kbd { font: var(--weight-text) var(--size-small) var(--font-text); }

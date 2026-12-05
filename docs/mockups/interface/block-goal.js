@@ -13,7 +13,7 @@ const PAINT_A_SQUARE = {
 // 2026-12-02, over a label with plain text, and over Hide hint with the hint under it).
 function appGoal({ title, goal, words = [], commands = [], hint, hintShown = false } = PAINT_A_SQUARE) {
   const rows = [
-    ...words.map(word => `<span>${word}</span>`),
+    ...words.map(word => `<code class="goal-word">${word.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</code>`),
     ...commands.map(([name, keys]) => `<span class="goal-command">${name}<kbd>${keys}</kbd></span>`),
   ];
   const shown = hintShown && hint;
