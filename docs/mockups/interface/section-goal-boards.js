@@ -68,7 +68,7 @@ SECTIONS.push(["The bubble of the goal", () => `
     ${goalBoard("A keyword, and the longest keys: 19. Corner to corner", CORNER_TO_CORNER)}
     ${goalBoard("A keyword, two signs and a panel without keys: 31. As high as far", AS_HIGH_AS_FAR)}
     ${goalBoard("A sign alone: 52. Small, medium, large", SMALL_MEDIUM_LARGE)}
-    ${goalBoard("Nothing new, no column: 6. Big waves", BIG_WAVES)}
+    ${goalBoard("Nothing new, no column: 7. Big waves", BIG_WAVES)}
   </div>
   <div class="goal-boards goal-hints">
     ${goalBoard("The hint shown, in place of its button: 1. First steps", HINT_FIRST_STEPS)}

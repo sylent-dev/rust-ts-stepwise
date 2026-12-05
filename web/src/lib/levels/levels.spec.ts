@@ -5,6 +5,7 @@ import { levelFile, loadTestCore } from '#lib/core/test-support.ts';
 import { underlinesOf } from '#lib/editor/checks.ts';
 import { explainByCode } from '#lib/editor/test-support.ts';
 import { findMessage } from '#lib/i18n.ts';
+import { isNewCommand } from '#lib/level-screen/new-commands.ts';
 import { type Drawing, wrongMarks } from '#lib/shell/test-support.ts';
 import {
 	CHAPTER_PARTS,
@@ -188,6 +189,24 @@ describe('the levels of the website', () => {
 		const level = (await loadLevels()).find((entry) => entry.name === name);
 		using read = new Level((await level?.file()) ?? '');
 		expect(read.maps().length).toBeGreaterThan(0);
+	});
+
+	// The core checks the form of their names alone: the interface knows them.
+	it.each(LEVEL_FILE_NAMES)('%s brings only commands that the column New knows', async (name) => {
+		const level = (await loadLevels()).find((entry) => entry.name === name);
+		using read = new Level((await level?.file()) ?? '');
+		expect(read.newCommands().filter((command) => !isNewCommand(command))).toEqual([]);
+	});
+
+	// Without them, the test above would hold none, and pass.
+	it('has levels that bring commands', async () => {
+		const brought = await Promise.all(
+			(await loadLevels()).map(async ({ file }) => {
+				using read = new Level(await file());
+				return read.newCommands().length;
+			})
+		);
+		expect(brought.some((count) => count > 0)).toBe(true);
 	});
 
 	it.each(LEVEL_FILE_NAMES)(

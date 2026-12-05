@@ -29,7 +29,7 @@
 /* A word of the language that the level brings, alone on its line: in the font of the code, as the
    list of the command menu, on a chip all the same, so that a sign alone (-, =) reads as code (chosen
    by the owner on 2026-12-05, over Manrope and over the font of the code without a chip). */
-.goal-word { align-self: flex-start; padding: 0 var(--space-4); border-radius: var(--radius); background: var(--goal-side-chip); font: var(--weight-code) var(--size-code)/var(--line-code) var(--font-code); font-variant-ligatures: none; }
+.goal-word { align-self: flex-start; padding: 0 var(--space-4); border-radius: var(--radius); background: var(--goal-side-veil); font: var(--weight-code) var(--size-code)/var(--line-code) var(--font-code); font-variant-ligatures: none; }
 /* A command of the screen: its name, then its keys under it, smaller. */
 .goal-command { display: flex; flex-direction: column; }
 .goal-command kbd { font: var(--weight-text) var(--size-small) var(--font-text); }

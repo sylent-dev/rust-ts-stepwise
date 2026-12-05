@@ -14,6 +14,12 @@
 	type Props = {
 		/** Whether a screen reader reads it: where nothing else tells it the shortcut. */
 		spoken?: boolean;
+		/**
+		 * Whether it is in the color of what comes second, as beside a command in a menu; otherwise
+		 * in the color of the text around it, on the dark side of a goal, where that gray wouldn't
+		 * read.
+		 */
+		weak?: boolean;
 	} & (
 		| {
 				/** A shortcut, or keys pressed one after the other, written as a sentence. */
@@ -27,7 +33,7 @@
 		  }
 	);
 
-	let { shortcut, spoken = false, caps = false }: Props = $props();
+	let { shortcut, spoken = false, weak = true, caps = false }: Props = $props();
 
 	const parts = $derived<KeyPart[]>(
 		typeof shortcut === 'string' ? [{ text: shortcut }] : keyParts(shortcut, currentPlatform())
@@ -36,7 +42,7 @@
 
 <!-- Each key and each `+` in an element of its own: a row lays them out side by side, and no
      space of this markup is drawn between two of them. -->
-<kbd class:caps aria-hidden={spoken ? undefined : 'true'}>
+<kbd class:caps class:weak aria-hidden={spoken ? undefined : 'true'}>
 	{#each parts as part, index (index)}
 		{#if index > 0}
 			<span class="plus">+</span>
@@ -54,9 +60,12 @@
 	kbd {
 		display: flex;
 		align-items: center;
-		color: var(--weak);
 		font: var(--weight-text) var(--size-small) var(--font-text);
 		white-space: nowrap;
+	}
+
+	.weak {
+		color: var(--weak);
 	}
 
 	/* The drawing of an arrow, on the line of the letters beside it. */

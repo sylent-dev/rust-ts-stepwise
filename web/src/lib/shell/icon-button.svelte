@@ -13,11 +13,12 @@
 	import ShortcutKeys from './shortcut-keys.svelte';
 
 	/**
-	 * Where the button stands: a band (the header), what opens over the screen (a panel), the
-	 * banner of a browser that refuses to save, the words of the robot that offers the hint, or the
-	 * corner of the code, where the controls of a program float over it.
+	 * Where the button stands: a band (the header), what opens over the screen (a panel), the dark
+	 * side of a goal, which lists what is new, the banner of a browser that refuses to save, the
+	 * words of the robot that offers the hint, or the corner of the code, where the controls of a
+	 * program float over it.
 	 */
-	type Zone = 'band' | 'pop' | 'banner' | 'offer' | 'code';
+	type Zone = 'band' | 'pop' | 'side' | 'banner' | 'offer' | 'code';
 
 	/**
 	 * What the component writes itself is left out, so that a caller can't give it twice, and what
@@ -80,6 +81,8 @@
 		band: { icon: 18, side: 'var(--band-item-height)', fill: 'var(--band-hover)', ownTip: false },
 		// The cross of a panel: 26 pixels, the size of its drawing in the mock-up.
 		pop: { icon: 16, side: '26px', fill: 'var(--hover)', ownTip: false },
+		// The same cross, on the dark side of a goal, filled with a veil of its text.
+		side: { icon: 16, side: '26px', fill: 'var(--goal-side-veil)', ownTip: false },
 		// The cross of the banner: 24 pixels, as in the mock-up.
 		banner: { icon: 14, side: '24px', fill: 'var(--shade)', ownTip: false },
 		// The cross at the end of the words of the robot: its icon of 15 pixels, as in the mock-up.
@@ -246,6 +249,13 @@
 	.offer:hover {
 		color: inherit;
 		opacity: 1;
+	}
+
+	/* On the dark side of a goal, dark in both themes, the cross takes the color of its text: the
+	   gray of a weak text is made for the zones of the theme. */
+	.side,
+	.side:not([aria-disabled='true']):hover {
+		color: var(--on-goal-side);
 	}
 
 	/* A control floats over the code: filled and in the color of the text at rest, with its

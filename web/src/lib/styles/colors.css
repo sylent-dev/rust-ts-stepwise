@@ -43,9 +43,9 @@
 	--goal-link-hover: #6b778a;
 	--on-goal-link: #ffffff;
 	--on-goal-side: #ffffff;
-	/* A word of the language on its dark side, on a chip: a veil of its text, the same in both
-	   themes, as the side is dark in both. */
-	--goal-side-chip: #ffffff1a;
+	/* A veil of the text of its dark side, the same in both themes, as the side is dark in both:
+	   the chip of a word of the language, and the fill of the cross there under the pointer. */
+	--goal-side-veil: #ffffff1a;
 	/* The head of the robot that offers the hint, which stands over the code. */
 	--offer-robot-shadow: drop-shadow(0 2px 4px #00000040);
 }

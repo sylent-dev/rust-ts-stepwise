@@ -77,6 +77,7 @@
 	import { LockFlash } from './lock-flash.svelte.ts';
 	import MapBlock from './map-block.svelte';
 	import MapTabs from './map-tabs.svelte';
+	import { newCommandRows } from './new-commands.ts';
 	import { PanelTabs } from './panel-tabs.svelte.ts';
 	import Panels from './panels.svelte';
 	import type { Playground } from './playground.ts';
@@ -521,6 +522,17 @@
 	/** The keys of the shortcuts of the screen, by the name of their row, which a goal names. */
 	const shortcutKeys = $derived(rowKeys(levelShortcuts(commands)));
 
+	/**
+	 * What the level shown brings, as the column **New** of its goal shows it, the commands with
+	 * their keys; nothing until the core has read it, nor in the sandbox.
+	 */
+	const brought = $derived(
+		playground?.brought && {
+			words: playground.brought.words,
+			commands: newCommandRows(playground.brought.commands, shortcutKeys)
+		}
+	);
+
 	/** Keeps the code of the level shown, with its breakpoints, as it is now. */
 	function keepShown() {
 		const code = shownCode();
@@ -585,6 +597,7 @@
 				{goal}
 				hint={goalHint}
 				shortcuts={shortcutKeys}
+				{brought}
 				onshowhint={askHint}
 				onstart={() => {
 					closeUnder('goal');

@@ -68,6 +68,9 @@ goal-start = Let’s go
 goal-show-hint = Show hint
 # The name of the hint once shown, for a screen reader.
 goal-hint = Hint
+# The title of the dark column on its right, which lists the words of the language and the
+# commands of the screen that the level brings.
+goal-new = New
 
 ## The offer of the hint: at the end of the third try that fails, the robot offers the hint of the
 ## level once, under its place. Its words are its links, without buttons.
