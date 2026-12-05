@@ -10,7 +10,8 @@
      place, in a block of the tint of the bubble of the title, and stays there. On the right, a
      dark column, **New**, lists what the level brings: the words of the language, each on its
      chip, then, after a thin line, the commands of the screen, each name in bold with its keys on
-     their caps under it, as the goal marks them; a level that brings nothing has no column. **Read the manual** comes with step 22. -->
+     their caps under it, as the goal marks them; a level that brings nothing has no column.
+     **Read the manual** comes with step 22. -->
 <script lang="ts">
 	import { logo, worldElements } from '#lib/elements.ts';
 	import { t } from '#lib/i18n.ts';
@@ -382,7 +383,8 @@
 		list-style: none;
 	}
 
-	/* A command of the screen: its name in bold, then its keys on their caps under it. */
+	/* A row of the column: a word on its chip, or a command of the screen, its name in bold, then
+	   its keys on their caps under it. */
 	li {
 		display: flex;
 		flex-direction: column;

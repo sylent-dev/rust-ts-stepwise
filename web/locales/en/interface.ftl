@@ -92,7 +92,7 @@ menu-edit = Edit
 menu-run = Run
 menu-help = Help
 
-## The commands of the level screen and of the sandbox, as a row of a menu names them, and later
+## The commands of the level screen and of the sandbox, as a row of a menu names them, and also
 ## the tip of a button, the panel of the keyboard shortcuts and the column **New** of the goal of
 ## the level that brings the command: `command-<name>` (`commandMessage`).
 

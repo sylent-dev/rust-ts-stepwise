@@ -80,7 +80,7 @@
 
 	/* A key on its cap, as seen from the front: its edge thicker under it, 16 pixels high, as the
 	   mock-up draws it, the cap of an arrow too, a line high though its drawing makes no line of
-	   text. The `+` between two caps stays in `--weak`. */
+	   text. The `+` between two caps stays in the color of the shortcut, `--weak`. */
 	.caps > span:not(.plus) {
 		display: inline-flex;
 		align-items: center;
@@ -95,7 +95,8 @@
 	}
 
 	/* On the dark side of a goal, the same in both themes: the `+` in what comes second there, each
-	   cap in the color of the text of the side, its edge lighter. */
+	   cap in the color of the text of the side, its edge lighter. Its caps are chosen as the ones
+	   above, and win only by coming after them: keep these rules last. */
 	.side {
 		color: var(--goal-side-weak);
 	}
