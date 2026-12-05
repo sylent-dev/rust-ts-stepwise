@@ -176,7 +176,7 @@ LEVELS.push({
   title: "Delivery day",
   title_fr: "La tournée",
   goal: "The program is written, its lines locked: it walks the hall and calls <code>deliver()</code> on each item. Write the function above it: it carries the item of the robot's cell up its side corridor to the slot, then comes back down to the hall. The items change on each map.",
-  hint: "Put a breakpoint on <code>deliver()</code> and step through it: where does the robot stand, and which way does it face, when it comes back to the hall?",
+  hint: "Put a breakpoint on <code>deliver()</code>, then press <b>Step</b> through it: where does the robot stand, and which way does it face, when it comes back to the hall?",
   brings: { words: [], commands: [], elements: [] },
   locked: [2, 3, 4, 5],
   starting_code: `
@@ -226,7 +226,7 @@ LEVELS.push({
   title: "Parameterized upgrade",
   title_fr: "Amélioration paramétrée",
   goal: "The program is written, its lines locked: it calls <code>walk(3)</code>, then <code>walk(4)</code>, <code>walk(5)</code> and <code>walk(2)</code>. Write the function above it, so that <code>walk(steps)</code> moves the robot that many cells. <code>function walk(steps):</code> gives the function a parameter, <code>steps</code>, a variable that takes the value of each call.",
-  hint: "In the function, <code>steps</code> holds the number of each call: which word you know runs lines that many times?",
+  hint: "In the function, <code>steps</code> holds the number of each call: which word that you know runs lines that many times?",
   brings: { words: ["parameters"], commands: [], elements: [] },
   locked: [2, 3, 4, 5, 6, 7, 8],
   starting_code: `
@@ -272,7 +272,7 @@ LEVELS.push({
   title: "Small, medium, large",
   title_fr: "Petit, moyen, grand",
   goal: "The program is written, its lines locked: it calls <code>square(2)</code>, <code>square(3)</code> and <code>square(4)</code>. Write the function above it, so that each call paints a yellow square of that side. <code>function square(side):</code> gives the function a parameter, <code>side</code>, and <code>-</code> subtracts.",
-  hint: "Look at the squares that the map flags: how many steps does the robot take along a side of <code>side</code> cells, standing on its first cell?",
+  hint: "Look at the cells that the map flags after the run: how many steps does the robot take along a side of <code>side</code> cells, standing on its first cell?",
   brings: { words: ["-"], commands: [], elements: [] },
   locked: [2, 3, 4, 5, 6, 7, 8],
   starting_code: `

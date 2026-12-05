@@ -117,7 +117,7 @@ LEVELS.push({
   title: "Just as far",
   title_fr: "Autant de pas",
   goal: "An item lies in the hall, never at the same place: pick it up and carry it as many cells further as the robot walked to reach it, to the slot.",
-  hint: "Press <b>Step</b> and watch <code>steps</code> in <b>Variables</b> when the robot picks up the item: is it the number of cells it walked?",
+  hint: "Press <b>Step</b> and watch your count in <b>Variables</b> when the robot picks up the item: is it the number of cells it walked?",
   brings: { words: [], commands: [], elements: [] },
   starting_code: `
 # Carry the item as far again, on every map

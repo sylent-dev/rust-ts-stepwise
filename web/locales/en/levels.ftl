@@ -51,7 +51,7 @@ chapter-functions-idea = `function`, the parameters, `return`
 chapter-challenges-title = Challenges
 chapter-challenges-idea = every idea mixed, in rules for any map
 
-## The levels, in the order of the list: their title, their goal and their hint.
+## The levels, in the order of the list: their title, their goal and their hint, if they have one.
 
 level-first-steps-title = First steps
 level-first-steps-goal = Bring the robot onto the square, three cells ahead. The robot moves on the floor and bumps into the walls. Each line `forward()` moves it one cell: write the lines it needs, then press **{ command-run }** to watch your program.
@@ -131,6 +131,8 @@ level-corner-to-corner-hint = Where does the robot stop on each map, and which w
 
 level-blue-frame-title = Blue frame
 level-blue-frame-goal = Paint the border of the room blue, all around, and nothing else: the room is never the same size. A `while` can go in the block of a `repeat`, as a `repeat` went in another.
+# "Your sunny square" names the square that the learner painted rather than the title of the level, on
+# purpose (decided with the owner on 2026-12-05): a title reads poorly in the middle of a sentence.
 level-blue-frame-hint = Your sunny square had sides of four cells: what ends a side here?
 
 level-wave-after-wave-title = Wave after wave
@@ -163,7 +165,7 @@ level-fetch-hint = The robot has no half-turn: how can it face the slot behind i
 
 level-take-the-red-path-title = Take the red path
 level-take-the-red-path-goal = An item lies at the start of the red path: carry it along the path to the slot at its end, the path different on each map.
-level-take-the-red-path-hint = The loop of { level-no-red-left-again-title }, carries the robot along any path: what must it do before that loop, and after it?
+level-take-the-red-path-hint = The robot already follows any path with your loop of { level-no-red-left-again-title }: what must it do before that loop, and after it?
 
 level-empty-or-full-title = Empty or full?
 level-empty-or-full-goal = On one map the robot already carries an item, on the others it must fetch one in the hall: drop an item in the slot by the wall, on every map. The robot carries one item at a time: carrying one, it walks past the others. `is_carrying()` is true when the robot carries an item.
@@ -187,7 +189,7 @@ level-copy-and-paste-hint = Look at the cells that the map flags after the run: 
 
 level-just-as-far-title = Just as far
 level-just-as-far-goal = An item lies in the hall, never at the same place: pick it up and carry it as many cells further as the robot walked to reach it, to the slot.
-level-just-as-far-hint = Press **{ command-step }** and watch `steps` in **{ variables-name }** when the robot picks up the item: is it the number of cells it walked?
+level-just-as-far-hint = Press **{ command-step }** and watch your count in **{ variables-name }** when the robot picks up the item: is it the number of cells it walked?
 
 level-door-number-three-title = Door number three
 level-door-number-three-goal = Stop on the third door, never at the same place. `<` compares two numbers: `doors < 3` is true while `doors` is less than 3.
@@ -219,7 +221,7 @@ level-garland-hint = Press **{ command-step }** and watch `step` in **{ variable
 
 level-blue-dots-title = Blue dots
 level-blue-dots-goal = Walk to the wall and paint every third cell blue, the cell in front of the robot being the first. The hall has a different length on each map. A click in the margin, left of a line number, sets a breakpoint there, and [[toggle-breakpoint]] on the line of the cursor: the program pauses each time it reaches that line.
-level-blue-dots-hint = Put a breakpoint on the line that paints, then press **{ command-run }**: is `step` a multiple of 3 each time the robot pauses there?
+level-blue-dots-hint = Put a breakpoint on the line that paints, then press **{ command-run }**: is your count a multiple of 3 each time the robot pauses there?
 
 level-red-and-yellow-dots-title = Red and yellow dots
 level-red-and-yellow-dots-goal = Walk to the wall and paint every third cell, the cell in front of the robot being the first: the first dot red, the next yellow, then red again, and so on. The hall has a different length on each map.
@@ -251,15 +253,15 @@ level-over-the-hill-hint = Which moves climb one stair, and which of them turn t
 
 level-delivery-day-title = Delivery day
 level-delivery-day-goal = The program is written, its lines locked: it walks the hall and calls `deliver()` on each item. Write the function above it: it carries the item of the robot’s cell up its side corridor to the slot, then comes back down to the hall. The items change on each map.
-level-delivery-day-hint = Put a breakpoint on `deliver()` and step through it: where does the robot stand, and which way does it face, when it comes back to the hall?
+level-delivery-day-hint = Put a breakpoint on `deliver()`, then press **{ command-step }** through it: where does the robot stand, and which way does it face, when it comes back to the hall?
 
 level-parameterized-upgrade-title = Parameterized upgrade
 level-parameterized-upgrade-goal = The program is written, its lines locked: it calls `walk(3)`, then `walk(4)`, `walk(5)` and `walk(2)`. Write the function above it, so that `walk(steps)` moves the robot that many cells. `function walk(steps):` gives the function a parameter, `steps`, a variable that takes the value of each call.
-level-parameterized-upgrade-hint = In the function, `steps` holds the number of each call: which word you know runs lines that many times?
+level-parameterized-upgrade-hint = In the function, `steps` holds the number of each call: which word that you know runs lines that many times?
 
 level-small-medium-large-title = Small, medium, large
 level-small-medium-large-goal = The program is written, its lines locked: it calls `square(2)`, `square(3)` and `square(4)`. Write the function above it, so that each call paints a yellow square of that side. `function square(side):` gives the function a parameter, `side`, and `-` subtracts.
-level-small-medium-large-hint = Look at the squares that the map flags: how many steps does the robot take along a side of `side` cells, standing on its first cell?
+level-small-medium-large-hint = Look at the cells that the map flags after the run: how many steps does the robot take along a side of `side` cells, standing on its first cell?
 
 level-the-flag-title = The flag
 level-the-flag-goal = The program is written, its lines locked: it calls `stripe(red, 7)`, then yellow and blue stripes, each shorter. Write the function above it, so that each call paints a stripe of that color and length from the robot, then brings the robot back to the start of the next row. A function may take several parameters, separated by commas.
@@ -285,8 +287,9 @@ level-where-am-i-title = Where am I?
 level-where-am-i-goal = Find the square in the center of the room, never the same size, then print its coordinates with `print(x, y)`: `x` counts the steps from the left edge, `y` from the top, so that the corner where the robot starts is `0 0`. No program is given this time: write the measure of a side once, as a function of your own that returns its count, and choose its name. A name says what the function does, in lowercase words joined by `_`.
 level-where-am-i-hint = Look at the **{ console-name }** after the run: which two numbers did your program print, and where does the robot stand on the map?
 
-# The levels of Challenges have no hint: the basics known, the learner works alone there (see
-# Levels and progression in specs.md).
+## The levels of Challenges: their title and their goal, without a hint, the basics known, the
+## learner working alone there (see Levels and progression in specs.md).
+
 level-follow-the-signs-title = Follow the signs
 level-follow-the-signs-goal = Signs are painted on the floor, different on each map. When the cell in front of the robot holds a sign, yellow turns it to its left, blue to its right, and red stops it. Follow them to the red one.
 

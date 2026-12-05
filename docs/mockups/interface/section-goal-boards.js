@@ -19,7 +19,7 @@ const BIG_WAVES = {
 const HINT_FIRST_STEPS = {
   title: "First steps",
   goal: appText("Bring the robot onto the square, three cells ahead. The robot moves on the floor and bumps into the walls. Each line `forward()` moves it one cell: write the lines it needs, then press **Run** to watch your program."),
-  hint: appText("One line, one step: the robot needs three `forward()`, one under the other."),
+  hint: appText("Press **Run**: where does the robot stop, and why there?"),
   words: ["forward()"],
   commands: [["Run", "Ctrl+Enter"]],
   hintShown: true,
@@ -27,13 +27,13 @@ const HINT_FIRST_STEPS = {
 const HINT_GARLAND = {
   title: "Garland",
   goal: appText("Paint the hall in stripes to the wall, from the cell in front of the robot: that cell yellow, the next blue, and so on. The hall has a different length on each map. `%` gives the remainder of a division, and `==` compares two values: `step % 2 == 0` is true when `step` is even."),
-  hint: appText("Count the steps in a variable, as in Halfway: a step is even when its remainder by 2 is 0, odd otherwise."),
+  hint: appText("Press **Step** and watch `step` in **Variables** at each cell: which color goes with an odd number, and which with an even one?"),
   hintShown: true,
 };
 const HINT_WHERE_AM_I = {
   title: "Where am I?",
   goal: appText("Find the square in the center of the room, never the same size, then print its coordinates with `print(x, y)`: `x` counts the steps from the left edge, `y` from the top, so that the corner where the robot starts is `0 0`. No program is given this time: write the measure of a side once, as a function of your own that returns its count, and choose its name. A name says what the function does, in lowercase words joined by `_`."),
-  hint: appText("The two measures of Right in the middle are the same lines: a function, and `return` the count. The robot measures from the corner `0 0`: its counts are coordinates already."),
+  hint: appText("Look at the **Console** after the run: which two numbers did your program print, and where does the robot stand on the map?"),
   hintShown: true,
 };
 

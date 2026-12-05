@@ -118,7 +118,7 @@ LEVELS.push({
   title: "Take the red path",
   title_fr: "Suis le rouge",
   goal: "An item lies at the start of the red path: carry it along the path to the slot at its end, the path different on each map.",
-  hint: "The loop of No red left, again, carries the robot along any path: what must it do before that loop, and after it?",
+  hint: "The robot already follows any path with your loop of No red left, again: what must it do before that loop, and after it?",
   brings: { words: [], commands: [], elements: [] },
   starting_code: `
 # Carry the item along the red path to the slot, on every map

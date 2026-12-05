@@ -22,8 +22,22 @@ const NAME = 'first-steps';
 /** Its title, which the bubble of its goal says, and which its place shows. */
 const TITLE = 'First steps';
 
-/** The words of its hint after its command, as the bubble shows them, without the sign that ends it. */
+/**
+ * The words of its hint after its command, as the bubble shows them, without the question mark that
+ * ends it: the tests also build a `RegExp` from it, where the mark is a sign.
+ */
 const HINT = 'where does the robot stop, and why there';
+
+/**
+ * The last level, Escape the maze, a level of Challenges, which have no hint: its number, its stable
+ * name, its title, and the stable name of the level before it, done so that it is open.
+ */
+const LAST_LEVEL = {
+	number: 66,
+	name: 'escape-the-maze',
+	title: 'Escape the maze',
+	levelBefore: 'the-snail'
+};
 
 /** A program that ends without meeting the goal of the level, one cell short of three. */
 const SHORT = 'forward()\n';
@@ -32,25 +46,35 @@ const SHORT = 'forward()\n';
 const PASSING = 'forward()\nforward()\nforward()\n';
 
 /**
- * Opens the first level, its goal seen and its progress as `saved` says (its tries, whether the
- * robot offered its hint, whether it was asked, whether the level is done), at the speed
- * **Instant**, so that a program ends at once, once the code can be typed. The progress is saved
- * once, in a browser that has none yet: a reload keeps what the page has saved since.
+ * Opens the first level, or the last one when `last`, its goal seen and its progress as `saved`
+ * says (its tries, whether the robot offered its hint, whether it was asked, whether the level is
+ * done), at the speed **Instant**, so that a program ends at once, once the code can be typed. The
+ * progress is saved once, in a browser that has none yet: a reload keeps what the page has saved
+ * since.
  */
-async function openLevel(page: Page, saved: Record<string, unknown> = {}): Promise<void> {
+async function openLevel(
+	page: Page,
+	saved: Record<string, unknown> = {},
+	last = false
+): Promise<void> {
 	await page.addInitScript(() => {
 		localStorage.setItem('stepwise.settings', JSON.stringify({ speed: 'instant', version: 1 }));
 	});
 	await page.goto('');
 	await page.evaluate(
-		({ name, level }) => {
+		({ name, level, before }) => {
 			if (localStorage.getItem('stepwise.progress') !== null) return;
-			const levels = { [name]: { goalSeen: true, ...level } };
+			const levels = {
+				...(before === undefined ? {} : { [before]: { done: true, passed: {} } }),
+				[name]: { goalSeen: true, ...level }
+			};
 			localStorage.setItem('stepwise.progress', JSON.stringify({ levels, version: 1 }));
 		},
-		{ name: NAME, level: saved }
+		last
+			? { name: LAST_LEVEL.name, level: saved, before: LAST_LEVEL.levelBefore }
+			: { name: NAME, level: saved, before: undefined }
 	);
-	await page.goto('levels/1');
+	await page.goto(`levels/${String(last ? LAST_LEVEL.number : 1)}`);
 	await expect(codeOf(page)).toBeVisible();
 }
 
@@ -250,6 +274,30 @@ test('A level done shows Show hint at once', async ({ page }) => {
 	await openLevel(page, { done: true, passed: { 1: PASSING } });
 	await placeOf(page).click();
 	await expect(showHint(page)).toBeVisible();
+});
+
+test('A level without a hint, of Challenges, offers nothing after three tries that fail, and has no Show hint, even once done', async ({
+	page
+}) => {
+	await openLevel(page, { tries: 2 }, true);
+	await failTry(page);
+	await expect(offerOf(page)).toHaveCount(0);
+	const place = page
+		.getByRole('heading', { level: 1 })
+		.getByRole('button', { name: LAST_LEVEL.title });
+	const bubble = page.getByRole('dialog', { name: LAST_LEVEL.title });
+	await place.click();
+	await expect(bubble).toBeVisible();
+	await expect(bubble.getByRole('button', { name: 'Show hint' })).toHaveCount(0);
+
+	await page.evaluate((name) => {
+		const levels = { [name]: { goalSeen: true, done: true, passed: {} } };
+		localStorage.setItem('stepwise.progress', JSON.stringify({ levels, version: 1 }));
+	}, LAST_LEVEL.name);
+	await page.reload();
+	await place.click();
+	await expect(bubble).toBeVisible();
+	await expect(bubble.getByRole('button', { name: 'Show hint' })).toHaveCount(0);
 });
 
 test('A level whose hint isn’t earned yet shows no Show hint', async ({ page }) => {

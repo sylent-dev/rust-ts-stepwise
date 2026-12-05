@@ -201,7 +201,7 @@ LEVELS.push({
   title: "Blue dots",
   title_fr: "Points bleus",
   goal: "Walk to the wall and paint every third cell blue, the cell in front of the robot being the first. The hall has a different length on each map. A click in the margin, left of a line number, sets a breakpoint there, and <b>F9</b> on the line of the cursor: the program pauses each time it reaches that line.",
-  hint: "Put a breakpoint on the line that paints, then press <b>Run</b>: is <code>step</code> a multiple of 3 each time the robot pauses there?",
+  hint: "Put a breakpoint on the line that paints, then press <b>Run</b>: is your count a multiple of 3 each time the robot pauses there?",
   brings: { words: [], commands: [["Toggle breakpoint", "F9"]], elements: [] },
   starting_code: `
 # Paint every third cell blue, on every map
