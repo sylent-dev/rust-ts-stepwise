@@ -6,6 +6,7 @@
 
 use crate::ast::Program;
 use crate::checker::{self, CheckError};
+use crate::notion::{self, Notion};
 use crate::parser::{SyntaxError, parse};
 
 /// A program whose syntax, names and structure are right: only [`check`] gives one.
@@ -17,6 +18,14 @@ impl Checked {
     #[must_use]
     pub(crate) const fn program(&self) -> &Program {
         &self.0
+    }
+
+    /// The notions of the language that the program uses, each once, in the order its source
+    /// first writes them, as the column **New** of a goal names them: what the success panel
+    /// lists under *"# You used"*. A comment is none, being out of the tree.
+    #[must_use]
+    pub fn notions(&self) -> Vec<Notion> {
+        notion::used_by(&self.0)
     }
 }
 

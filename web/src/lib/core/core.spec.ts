@@ -12,7 +12,8 @@ import {
 	type Cell,
 	type ForeignWord,
 	type Span,
-	type StretchKind
+	type StretchKind,
+	usedWords
 } from '#lib/wasm/stepwise.js';
 import { corridor, levelFile, levelOf, loadTestCore, sandboxOf } from './test-support.ts';
 
@@ -165,6 +166,18 @@ describe('the words of the language', () => {
 			keyword: 'and'
 		});
 		expect(check('let none = 3\n')[0]?.kind).toEqual({ code: 'foreign-word', word: 'none' });
+	});
+});
+
+describe('the words that a program uses', () => {
+	it('cross as the column New writes them, each once, in the order of the program', () => {
+		const program =
+			'let doors = 0\nwhile front_is_clear():\n    forward()\n    doors = doors + 1\n';
+		expect(usedWords(program)).toEqual(['let', '=', 'while', 'front_is_clear()', 'forward()', '+']);
+	});
+
+	it('are none for a program that the checks refuse', () => {
+		expect(usedWords('foward()\n')).toEqual([]);
 	});
 });
 

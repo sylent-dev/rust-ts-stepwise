@@ -7,9 +7,10 @@
 //! pass, while the moves of a map, replayed, pass that map. A wrong way that a map is drawn to
 //! refuse fails it. A level that locks its last lines starts with the calls of the functions to
 //! write, which the checks don't find yet, and its solution and its wrong ways keep those lines, as
-//! the editor does. What a level brings, a word or a command, no other level brings.
+//! the editor does. What a level brings, a word or a command, no other level brings, and the words
+//! it brings are those that its solution is the first of the game to use.
 
-use std::collections::{BTreeSet, HashMap};
+use std::collections::{BTreeSet, HashMap, HashSet};
 use std::fmt::Debug;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -18,6 +19,7 @@ use stepwise_core::checker::CheckErrorKind;
 use stepwise_core::color::Color;
 use stepwise_core::interpreter::RuntimeErrorKind;
 use stepwise_core::level::{Chapter, Chapters, GoalNotMet, Level, Sandbox, is_stable_name};
+use stepwise_core::notion::Notion;
 use stepwise_core::parser::SyntaxError;
 use stepwise_core::program::{Checked, Refused, check};
 use stepwise_core::world::{Point, RobotError};
@@ -1285,7 +1287,7 @@ fn the_chapters_list_every_level_once() {
 }
 
 /// No level brings again what a level before it brings, in the order of the chapters. That the
-/// first level to use a word or a command brings it is checked by step 21f.
+/// first level to use a word brings it: [`each_level_brings_the_words_its_solution_uses_first`].
 #[test]
 fn nothing_is_brought_by_two_levels() {
     let file = levels_folder().join(format!("{CHAPTERS}.toml"));
@@ -1306,6 +1308,56 @@ fn nothing_is_brought_by_two_levels() {
             }
         }
     }
+}
+
+/// The column **New** of each level lists exactly the words that its solution is the first of the
+/// game to use, in the order of the chapters (decided on 2026-12-05): a word used first and not
+/// listed would reach the learner unannounced, and a word listed that the solution doesn't use
+/// would be brought by a level that doesn't need it. But `#`, which the first level brings for
+/// the comment of its starting code, and which no program uses: a comment is out of the tree.
+#[test]
+fn each_level_brings_the_words_its_solution_uses_first() {
+    let file = levels_folder().join(format!("{CHAPTERS}.toml"));
+    let source = fs::read_to_string(&file).expect("the file of the chapters");
+    let chapters = Chapters::from_toml(&source).expect("the chapters");
+    let mut known = HashSet::new();
+    let mut failures = Vec::new();
+    for name in chapters.chapters().iter().flat_map(Chapter::levels) {
+        let level = read_level(name);
+        let used = match read_solution(name) {
+            Ok(solution) => solution.notions(),
+            Err(failure) => {
+                failures.push(failure);
+                continue;
+            }
+        };
+        let brought = level.new_words();
+        let not_listed: Vec<_> = used
+            .iter()
+            .filter(|notion| !known.contains(*notion) && !brought.contains(*notion))
+            .map(ToString::to_string)
+            .collect();
+        if !not_listed.is_empty() {
+            failures.push(format!(
+                "{name}: its solution is the first to use {}, which its column New doesn't list",
+                not_listed.join(" ")
+            ));
+        }
+        let not_used: Vec<_> = brought
+            .iter()
+            .filter(|notion| **notion != Notion::Comment && !used.contains(*notion))
+            .map(ToString::to_string)
+            .collect();
+        if !not_used.is_empty() {
+            failures.push(format!(
+                "{name}: its column New lists {}, which its solution doesn't use",
+                not_used.join(" ")
+            ));
+        }
+        known.extend(used);
+        known.extend(brought.iter().copied());
+    }
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
 
 #[test]
