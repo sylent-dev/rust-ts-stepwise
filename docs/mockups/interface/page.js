@@ -4,6 +4,7 @@
 // is a list and `range` a slider, both setting the CSS `variable` at once, without redrawing the page.
 const VARIANTS = {
   theme: { label: "Style", options: Object.fromEntries(Object.entries(INTERFACE_STYLES).map(([key, style]) => [key, style.title])), fallback: Object.keys(INTERFACE_STYLES)[0] },
+  successRadius: { label: "Success panel corners", range: { min: 0, max: 24, step: 1 }, variable: "--success-radius", unit: "px", fallback: "8" },
 };
 
 const params = new URLSearchParams(location.search);
