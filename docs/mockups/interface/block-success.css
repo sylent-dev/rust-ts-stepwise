@@ -1,7 +1,8 @@
 /* The success panel: the stroke painted by the robot, what the learner did, then its buttons along
    the whole bottom, as Let's go in the bubble of the goal. */
-/* Open: its corners, tuned with a slider of the page; the stroke and the buttons follow them. */
-.app-success { position: relative; width: 520px; overflow: hidden; border: 0; border-radius: var(--success-radius, 0px); animation: success-rise var(--duration-appear) var(--ease-appear) both; }
+/* Its corners take the radius of what has corners in the interface; the stroke and the buttons
+   follow them (decided on 2026-12-05). */
+.app-success { position: relative; width: 520px; overflow: hidden; border: 0; border-radius: var(--radius); animation: success-rise var(--duration-appear) var(--ease-appear) both; }
 @keyframes success-rise { from { opacity: 0; transform: translateY(10px); } }
 
 /* The top of the panel, in three acts. Without animation, only the end shows: the stroke, the title, the logo. */

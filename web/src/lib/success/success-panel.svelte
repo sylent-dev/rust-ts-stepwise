@@ -177,6 +177,7 @@
 		position: relative;
 		width: 520px;
 		overflow: hidden;
+		border-radius: var(--radius);
 		background: var(--pop);
 		box-shadow: var(--pop-shadow);
 		animation: rise var(--duration-appear) var(--ease-appear) both;

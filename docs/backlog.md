@@ -72,6 +72,8 @@ The ideas, polish and edge cases found along the way that the current step doesn
 - The learner names the robot (the owner's idea, 2026-11-29, in the names round of the levels): kept in `localStorage` with the settings, no server needed; offered in **Settings**, and perhaps once after the first level, never before the first program. The robot keeps an official name for the logo, the guides and the teacher who speaks to a whole class, and the texts that greet it (the first chapter, *Hello, robot*) take the name chosen. To weigh: names typed on a screen shown to the class, the French texts whose agreement can't follow a name chosen freely, the length and the characters of a name. The official name is still to choose (Ping, Pip, Ada, Hopper, Pixel, Echo, Bip were proposed).
 - The light of a padlock tied to the time rather than to its box (seen in the review of the animations of step 24c): a change accepted while it shines puts it out at once, without its fade, and a padlock whose line leaves the part of the code that CodeMirror draws before the end of its fade (past about 50 lines) keeps its light in the state and plays it again when it comes back. A timer of the view and a negative `animation-delay` would let it end on time; left out while the levels lock at most a few lines of a short program and the learner hardly sees it.
 
+- The corners of the other panels in the middle of the screen (the settings, the keyboard shortcuts, a confirmation): square, where the success panel takes `--radius` (decided on 2026-12-05, step 21f2). To weigh with the polish, on the mock-up, whether they take it too.
+
 ## Content
 
 - Editing the map of the sandbox.

@@ -10,8 +10,6 @@ const successOver = (panel, place) => passedWindow({ header: { place }, maps: { 
 const SUCCESS_ONE_MAP = { number: 9, level: "Red carpet", maps: 1, used: ["start_painting()", "red", "repeat", "forward()", "stop_painting()"], lines: 6, steps: 14, next: "10. Sunny square" };
 
 SECTIONS.push(["Success panel", () => `
-  <h3>Open: the corners of the panel (the slider Success panel corners)</h3>
-  <p class="motion-intro">A light radius on the four corners of the panel, which the slider <b>Success panel corners</b> at the top of the page tunes on every panel of this section at once; the stroke of the robot and the two buttons along the bottom follow the corners. The other panels of the interface (the settings, the shortcuts, a confirmation) keep their square corners.</p>
   <h3>The panel over the level</h3>
   <button type="button" class="page-replay" onclick="replaySuccess()">Replay the appearance</button>
   <div class="page-row">

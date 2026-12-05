@@ -287,7 +287,7 @@ Three radii, each with a role. The section *Spacing and radii* of the mock-up sh
 
 | Token | Value | Role |
 |---|---|---|
-| `--radius` | `3px` | Everything of the interface that has corners: a button, a control, a tab, a field, a tip, a label, a row under the pointer. |
+| `--radius` | `3px` | Everything of the interface that has corners: a button, a control, a tab, a field, a tip, a label, a row under the pointer; the success panel, its stroke and its buttons following its corners (decided on 2026-12-05, on the mock-up, over 0, 2, 4 and 24 pixels). |
 | `--radius-mark` | `2px` | A mark smaller than a letter: a square of the speed, the square of a map under its level, a word found by the search. |
 | `--radius-bubble` | `0.7em` | What the robot says: the corners of its bubble follow the size of its text, 12.6 pixels around the title of a goal, 18.9 around a sentence of the manual. |
 
