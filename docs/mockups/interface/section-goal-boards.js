@@ -1,7 +1,7 @@
 // Section: the bubble of the goal, alone, then in the first visit of a level, over the starting code.
-// Alone, five levels with their real texts (web/locales/en/levels.ftl) and what they bring
-// (docs/mockups/levels.html): words, signs and commands of the screen in the column New, and one that
-// brings nothing new and has no column. Then the hint once shown, in three levels: one with its column
+// Alone, six levels with their real texts (web/locales/en/levels.ftl) and what they bring
+// (docs/mockups/levels.html): words, signs and commands of the screen in the column New, the longest
+// words, and one that brings nothing new and has no column. Then the hint once shown, in three levels: one with its column
 // New, one without, and the longest hint of the game.
 const goalBoard = (title, level) => `<div><span class="goal-board-title">${title}</span><div class="app-window goal-board">${appGoal(level)}</div></div>`;
 
@@ -28,9 +28,14 @@ const SMALL_MEDIUM_LARGE = {
   goal: appText("The program is written, its lines locked: it calls `square(2)`, `square(3)` and `square(4)`. Write the function above it, so that each call paints a yellow square of that side. `function square(side):` gives the function a parameter, `side`, and `-` subtracts."),
   words: ["-"],
 };
-const BIG_WAVES = {
-  title: "Big waves",
-  goal: appText("Ride the waves, then go along the hall to the square. Each wave is the same moves: write them once, in the block of a `repeat`. The moves after the last wave go under the block, back to the left."),
+const BLUE_DOORS = {
+  title: "Blue doors",
+  goal: appText("Paint every door blue, and nothing else: a door has a wall on the robot’s left `and` a wall on its right. `left_is_clear()` and `right_is_clear()` read the cells on either side, as `front_is_clear()` reads the one in front. `not` turns a condition around: `not left_is_clear()` is true when the cell on the left is a wall. `and` joins two conditions, and is true when both are true."),
+  words: ["left_is_clear()", "right_is_clear()", "not", "and"],
+};
+const BUG_HUNT = {
+  title: "Bug hunt",
+  goal: appText("This program has two mistakes: fix them, so that the robot walks around the block to the square. The editor underlines the first one before the run: hold the mouse over it to read its message. Only the run shows the second one: watch where the robot goes."),
 };
 
 const HINT_FIRST_STEPS = {
@@ -64,15 +69,16 @@ const firstVisitWindow = () => appWindow({
 
 SECTIONS.push(["The bubble of the goal", () => `
   <div class="goal-boards">
-    ${goalBoard("A sign, a function and a command: 1. First steps", FIRST_STEPS)}
-    ${goalBoard("A keyword, and the longest keys: 19. Corner to corner", CORNER_TO_CORNER)}
-    ${goalBoard("A keyword, two signs and a panel without keys: 31. As high as far", AS_HIGH_AS_FAR)}
+    ${goalBoard("A sign, a function, a line, then a command: 1. First steps", FIRST_STEPS)}
+    ${goalBoard("The longest words, the column grown to them: 16. Blue doors", BLUE_DOORS)}
+    ${goalBoard("A keyword, a line, then the longest keys: 19. Corner to corner", CORNER_TO_CORNER)}
+    ${goalBoard("A keyword, two signs, a line, then a panel without keys: 31. As high as far", AS_HIGH_AS_FAR)}
     ${goalBoard("A sign alone: 52. Small, medium, large", SMALL_MEDIUM_LARGE)}
-    ${goalBoard("Nothing new, no column: 7. Big waves", BIG_WAVES)}
+    ${goalBoard("Nothing new, no column: 6. Bug hunt", BUG_HUNT)}
   </div>
   <div class="goal-boards goal-hints">
     ${goalBoard("The hint shown, in place of its button: 1. First steps", HINT_FIRST_STEPS)}
-    ${goalBoard("Without a column: 46. Garland", HINT_GARLAND)}
-    ${goalBoard("The longest hint: 57. Where am I?", HINT_WHERE_AM_I)}
+    ${goalBoard("Without a column: 41. Garland", HINT_GARLAND)}
+    ${goalBoard("The longest hint: 58. Where am I?", HINT_WHERE_AM_I)}
   </div>
   <div class="goal-real"><span class="goal-board-title">With the interface behind: the first visit of a level, 1280 × 720</span>${firstVisitWindow()}</div>`]);

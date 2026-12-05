@@ -32,18 +32,16 @@
    list of the command menu, on a chip all the same, so that a sign alone (-, =) reads as code (chosen
    by the owner on 2026-12-05, over Manrope and over the font of the code without a chip). */
 .goal-word { align-self: flex-start; padding: 0 var(--space-4); border-radius: var(--radius); background: var(--goal-side-veil); font: var(--weight-code) var(--size-code)/var(--line-code) var(--font-code); font-variant-ligatures: none; }
-/* A command of the screen: its name, then its keys under it, smaller. */
+/* A command of the screen: its name in bold, then its keys under it, each on its cap, as a sentence of the
+   goal marks them, the caps in the colors of the column; a thin line between the words and the commands,
+   as between two groups of rows of a menu (chosen by the owner on 2026-12-05, over the name and its keys
+   as plain text, and over more space in place of the line). */
 .goal-command { display: flex; flex-direction: column; align-items: flex-start; }
-.goal-command kbd { font: var(--weight-text) var(--size-small) var(--font-text); }
-/* Open (the tab New · commands): A, the name and its keys as plain text, as drawn until now; B, the name
-   in bold and each key on its cap, as a sentence of the goal marks them, the caps in the color of the text
-   of the column; C, B with a thin line between the words and the commands; D, B with more space there. */
-:root:not([data-new-commands="plain"]) .goal-command-name { font-weight: var(--weight-strong); }
-:root:not([data-new-commands="plain"]) .goal-command .text-keys { margin-top: var(--space-2); }
-.goal-new .text-key { color: var(--on-goal-side); border-color: color-mix(in srgb, var(--on-goal-side) 35%, transparent); }
-.goal-new .text-key-plus { color: color-mix(in srgb, var(--on-goal-side) 65%, transparent); }
-:root[data-new-commands="line"] .goal-command.is-after-words { margin-top: var(--space-4); padding-top: var(--space-8); border-top: 1px solid color-mix(in srgb, var(--on-goal-side) 20%, transparent); }
-:root[data-new-commands="space"] .goal-command.is-after-words { margin-top: var(--space-8); }
+.goal-command-name { font-weight: var(--weight-strong); }
+.goal-command .text-keys { margin-top: var(--space-2); }
+.goal-new .text-key { color: var(--on-goal-side); border-color: var(--goal-side-key-edge); }
+.goal-new .text-key-plus { color: var(--goal-side-weak); }
+.goal-command.is-after-words { margin-top: var(--space-4); padding-top: var(--space-8); border-top: 1px solid var(--goal-side-line); }
 /* Without the column, the cross lies on the bubble itself. */
 .app-window .is-plain .app-close { color: var(--text); }
 
