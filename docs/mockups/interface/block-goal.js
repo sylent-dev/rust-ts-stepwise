@@ -1,7 +1,8 @@
 // The bubble of the goal: the robot says the title of the level, the goal and its links under it, what
 // is new in a dark column on the right, and Let's go along the whole bottom. What is new: the words of
-// the language and the commands of the screen, a name with its keys under it; a level that brings
-// neither has no column, its goal on the whole width (decided on 2026-11-28, docs/mockups/levels.html).
+// the language, each on its chip, and the commands of the screen, a name with its keys under it; a level
+// that brings neither has no column, its goal on the whole width (decided on 2026-11-28,
+// docs/mockups/levels.html; the chip on 2026-12-05).
 const PAINT_A_SQUARE = {
   title: "Paint a square",
   goal: "Paint a red square of side 3, starting where the robot stands. Write one side as a function, then call it for each side.",

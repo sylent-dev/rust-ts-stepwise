@@ -1,15 +1,32 @@
 // Section: the bubble of the goal, alone, then in the first visit of a level, over the starting code.
-// Alone, three levels: one that brings words, one that brings a command of the screen, one that
-// brings nothing new and has no column (their texts from docs/mockups/levels.html). Then the hint once
-// shown, in three levels with their real texts (web/locales/en/levels.ftl): one with its column New, one
-// without, and the longest hint of the game.
+// Alone, five levels with their real texts (web/locales/en/levels.ftl) and what they bring
+// (docs/mockups/levels.html): words, signs and commands of the screen in the column New, and one that
+// brings nothing new and has no column. Then the hint once shown, in three levels: one with its column
+// New, one without, and the longest hint of the game.
 const goalBoard = (title, level) => `<div><span class="goal-board-title">${title}</span><div class="app-window goal-board">${appGoal(level)}</div></div>`;
 
-const THREE_STEPS_FORWARD = {
-  title: "Three steps forward",
+const FIRST_STEPS = {
+  title: "First steps",
   goal: appText("Bring the robot onto the square, three cells ahead. The robot moves on the floor and bumps into the walls. Each line `forward()` moves it one cell: write the lines it needs, then press **Run** to watch your program."),
-  words: ["forward()"],
-  commands: [["Run", "Ctrl+Enter"]],
+  words: ["#", "forward()"],
+  commands: [["Run", appKeyLabel("Ctrl+Enter")]],
+};
+const CORNER_TO_CORNER = {
+  title: "Corner to corner",
+  goal: appText("Go to the far corner of the room, never the same size. `while` runs its block as long as its condition is true: it checks the condition before each round, and stops as soon as it is false. No count to find. A loop whose condition stays true never ends: **Pause** stops the robot where it is, and **Reset** puts the map back to its start."),
+  words: ["while"],
+  commands: [["Pause", appKeyLabel("Ctrl+Enter")], ["Reset", appKeyLabel("Ctrl+Shift+Enter")]],
+};
+const AS_HIGH_AS_FAR = {
+  title: "As high as far",
+  goal: appText("Walk to the wall, then climb as many cells as the robot walked, to the square. The wall is at a different distance on each map. `let steps = 0` declares a variable, a name that holds a value; `steps = steps + 1` changes it, `+` adding 1 to its value. Run the program with **Step**: the tab **Variables** opens and shows `steps` rising."),
+  words: ["let", "=", "+"],
+  commands: [["Variables", ""]],
+};
+const SMALL_MEDIUM_LARGE = {
+  title: "Small, medium, large",
+  goal: appText("The program is written, its lines locked: it calls `square(2)`, `square(3)` and `square(4)`. Write the function above it, so that each call paints a yellow square of that side. `function square(side):` gives the function a parameter, `side`, and `-` subtracts."),
+  words: ["-"],
 };
 const BIG_WAVES = {
   title: "Big waves",
@@ -20,8 +37,8 @@ const HINT_FIRST_STEPS = {
   title: "First steps",
   goal: appText("Bring the robot onto the square, three cells ahead. The robot moves on the floor and bumps into the walls. Each line `forward()` moves it one cell: write the lines it needs, then press **Run** to watch your program."),
   hint: appText("Press **Run**: where does the robot stop, and why there?"),
-  words: ["forward()"],
-  commands: [["Run", "Ctrl+Enter"]],
+  words: FIRST_STEPS.words,
+  commands: FIRST_STEPS.commands,
   hintShown: true,
 };
 const HINT_GARLAND = {
@@ -47,8 +64,10 @@ const firstVisitWindow = () => appWindow({
 
 SECTIONS.push(["The bubble of the goal", () => `
   <div class="goal-boards">
-    ${goalBoard("Alone: words of the language")}
-    ${goalBoard("A command of the screen and its keys: 1. Three steps forward", THREE_STEPS_FORWARD)}
+    ${goalBoard("A sign, a function and a command: 1. First steps", FIRST_STEPS)}
+    ${goalBoard("A keyword, and the longest keys: 19. Corner to corner", CORNER_TO_CORNER)}
+    ${goalBoard("A keyword, two signs and a panel without keys: 31. As high as far", AS_HIGH_AS_FAR)}
+    ${goalBoard("A sign alone: 52. Small, medium, large", SMALL_MEDIUM_LARGE)}
     ${goalBoard("Nothing new, no column: 6. Big waves", BIG_WAVES)}
   </div>
   <div class="goal-boards goal-hints">
