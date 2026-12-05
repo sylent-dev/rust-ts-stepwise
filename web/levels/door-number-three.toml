@@ -1,6 +1,8 @@
 # The first comparison, `<`: the doors counted, the walk stopped on the third.
 version = 1
 
+new_words = ["<"]
+
 starting_code = '''
 # Stop on the third door, on every map
 '''

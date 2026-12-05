@@ -1,6 +1,9 @@
 # The first program: `forward()`, one line per step, and a comment that the robot skips.
 version = 1
 
+new_words = ["#", "forward()"]
+new_commands = ["run"]
+
 starting_code = '''
 # Bring the robot onto the square
 # A line that starts with # is a comment: the robot skips it

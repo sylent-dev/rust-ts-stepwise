@@ -1,6 +1,8 @@
 # The brush as a mode: `start_painting()` until `stop_painting()`.
 version = 1
 
+new_words = ["start_painting()", "stop_painting()", "red"]
+
 starting_code = '''
 # Paint the red line, then go to the square
 '''

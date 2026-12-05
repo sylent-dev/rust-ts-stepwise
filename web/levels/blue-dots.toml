@@ -1,6 +1,8 @@
 # `% 3`: every third cell painted, and the breakpoints.
 version = 1
 
+new_commands = ["toggle-breakpoint"]
+
 starting_code = '''
 # Paint every third cell blue, on every map
 '''

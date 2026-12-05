@@ -37,6 +37,7 @@ pub mod interpreter;
 pub mod level;
 pub mod lexer;
 pub mod names;
+pub mod notion;
 pub mod parser;
 pub mod program;
 pub mod run;

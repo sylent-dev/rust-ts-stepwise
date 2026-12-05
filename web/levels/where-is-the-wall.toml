@@ -1,6 +1,9 @@
 # The first level of several maps: `if` and the first sensor, `front_is_clear()`.
 version = 1
 
+new_words = ["if", "front_is_clear()"]
+new_commands = ["commands"]
+
 starting_code = '''
 # Walk to the square by the wall, on every map
 '''

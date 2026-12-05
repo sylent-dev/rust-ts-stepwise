@@ -1,6 +1,8 @@
 # `return`: a sensor of the learner's own, the condition of Blue doors returned.
 version = 1
 
+new_words = ["return"]
+
 starting_code = '''
 # Write the function is_door() above these lines
 while front_is_clear():

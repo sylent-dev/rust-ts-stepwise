@@ -1,6 +1,8 @@
 # `>` between two counts: the way chosen by the color of more cells, a tie a case of its own.
 version = 1
 
+new_words = [">"]
+
 starting_code = '''
 # Up when more red, down when more blue, in between when as many, on every map
 '''

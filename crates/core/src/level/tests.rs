@@ -408,6 +408,122 @@ mod locked_lines {
     }
 }
 
+mod brought {
+    use super::*;
+    use crate::builtin::Builtin;
+    use crate::lexer::Keyword;
+    use crate::notion::{Notion, Sign};
+
+    /// A level of one map that brings `fields`, lines of the file before its maps.
+    fn bringing(fields: &str) -> Result<Level, LevelError> {
+        let source = source(&[&small("")]).replace(
+            "starting_code = ''\n",
+            &format!("starting_code = ''\n{fields}\n"),
+        );
+        Level::from_toml(&source)
+    }
+
+    /// The error of a level of one map that brings `fields`, about the file as a whole.
+    #[track_caller]
+    fn brought_error(fields: &str) -> LevelErrorKind {
+        let error = bringing(fields).unwrap_err();
+        assert_eq!(error.map, None, "{error}");
+        error.kind
+    }
+
+    #[test]
+    fn the_words_and_the_commands_are_read_in_their_order() {
+        let level = bringing(
+            "new_words = ['#', 'forward()', 'else if', '==', 'parameters']\n\
+             new_commands = ['run', 'move-line-up']",
+        )
+        .unwrap();
+        assert_eq!(
+            level.new_words(),
+            [
+                Notion::Comment,
+                Notion::Builtin(Builtin::Forward),
+                Notion::ElseIf,
+                Notion::Sign(Sign::EqualEqual),
+                Notion::Parameters,
+            ]
+        );
+        assert_eq!(level.new_commands(), ["run", "move-line-up"]);
+    }
+
+    #[test]
+    fn a_level_brings_nothing_by_default() {
+        let level = level(&small(""));
+        assert_eq!(level.new_words(), []);
+        assert_eq!(level.new_commands(), [""; 0]);
+    }
+
+    #[test]
+    fn a_word_that_is_no_notion_is_refused_as_written() {
+        for word in ["foward()", "forward", "elif", "Run"] {
+            assert_eq!(
+                brought_error(&format!("new_words = ['while', '{word}']")),
+                LevelErrorKind::UnknownWord(word.to_owned())
+            );
+        }
+    }
+
+    #[test]
+    fn a_command_not_in_kebab_case_is_refused_as_written() {
+        for name in ["Run", "move_line_up", "", "move line up"] {
+            assert_eq!(
+                brought_error(&format!("new_commands = ['run', '{name}']")),
+                LevelErrorKind::CommandName(name.to_owned())
+            );
+        }
+    }
+
+    #[test]
+    fn nothing_is_brought_twice_by_a_level() {
+        assert_eq!(
+            brought_error("new_words = ['while', 'if', 'while']"),
+            LevelErrorKind::BroughtTwice("while".to_owned())
+        );
+        assert_eq!(
+            brought_error("new_commands = ['step', 'step']"),
+            LevelErrorKind::BroughtTwice("step".to_owned())
+        );
+        // A word and a command of the same name are two things.
+        let level = bringing("new_words = ['if']\nnew_commands = ['if']").unwrap();
+        assert_eq!(level.new_words(), [Notion::Keyword(Keyword::If)]);
+    }
+
+    #[test]
+    fn the_errors_say_what_is_brought() {
+        let sentence = |fields| bringing(fields).unwrap_err().to_string();
+        assert_eq!(
+            sentence("new_words = ['forward']"),
+            "`forward` is not a word that a level brings: a keyword, a built-in function with its \
+             parentheses, a color, a sign, `#`, `else if` or `parameters`"
+        );
+        assert_eq!(
+            sentence("new_commands = ['Run']"),
+            "`Run` is not in kebab-case, as the name of a command of the screen is"
+        );
+        assert_eq!(
+            sentence("new_words = ['+', '+']"),
+            "the level brings `+` twice"
+        );
+    }
+
+    #[test]
+    fn the_sandbox_brings_nothing() {
+        for field in ["new_words = ['if']", "new_commands = ['run']"] {
+            let source = format!("version = 1\nstarting_code = ''\n{field}\n\n[map]\n{SMALL}");
+            let LevelErrorKind::Syntax(message) = Sandbox::from_toml(&source).unwrap_err().kind
+            else {
+                panic!("a syntax error");
+            };
+            assert!(message.contains("unknown field"), "{message}");
+        }
+    }
+}
+
 mod refused {
     use super::*;
 

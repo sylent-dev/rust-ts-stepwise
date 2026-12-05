@@ -2,6 +2,8 @@
 # block.
 version = 1
 
+new_words = ["break"]
+
 starting_code = '''
 # Paint the hall yellow up to the blue mark, on every map
 '''

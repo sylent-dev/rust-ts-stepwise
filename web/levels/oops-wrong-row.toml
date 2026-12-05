@@ -1,6 +1,8 @@
 # The eraser as a mode, on the first map that starts painted.
 version = 1
 
+new_words = ["start_erasing()", "stop_erasing()", "blue"]
+
 starting_code = '''
 # Erase the red line, then paint it blue below
 '''

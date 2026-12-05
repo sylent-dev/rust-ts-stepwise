@@ -1,6 +1,8 @@
 # The turns: `turn_left()` and `turn_right()`, the left of the robot still the left of the screen.
 version = 1
 
+new_words = ["turn_left()", "turn_right()"]
+
 starting_code = '''
 # Go around the corners to the square
 '''

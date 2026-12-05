@@ -1,6 +1,8 @@
 # A parameter: `walk(steps)` moves the robot as many cells as each call says.
 version = 1
 
+new_words = ["parameters"]
+
 starting_code = '''
 # Write the function walk(steps) above these lines
 walk(3)

@@ -1,6 +1,8 @@
 # The sensor of a color, `front_is()`, alone: the program of Always left on a red line.
 version = 1
 
+new_words = ["front_is()"]
+
 starting_code = '''
 # Follow the red line to the square, on every map
 '''

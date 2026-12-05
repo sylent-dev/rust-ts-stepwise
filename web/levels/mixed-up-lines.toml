@@ -1,6 +1,8 @@
 # The order of the instructions: the right lines given in the wrong order, the robot facing down.
 version = 1
 
+new_commands = ["move-line-up", "move-line-down"]
+
 starting_code = '''
 # The right lines, in the wrong order
 turn_left()

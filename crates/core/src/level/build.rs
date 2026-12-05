@@ -2,10 +2,13 @@
 //! the paints and the robot, with the methods of the map, which refuse what can't be; then
 //! the goals, which check their own rules. The list of the chapters checks its own rules too.
 
-use super::chapters::{Chapter, Chapters};
+use std::collections::HashSet;
+
+use super::chapters::{Chapter, Chapters, is_stable_name};
 use super::file::{ChaptersFile, GoalsFile, LevelFile, MapFile, SandboxFile, StrokeFile, point};
 use super::stroke::{Stroke, StrokeError};
 use super::{Goals, Level, LevelError, LevelErrorKind, LevelMap, MAX_MAPS, Sandbox};
+use crate::notion::Notion;
 use crate::world::{Map, Point, Robot, World};
 
 /// A wall, in the terrain of a map.
@@ -28,6 +31,8 @@ pub(super) fn level(file: LevelFile) -> Result<Level, LevelError> {
                 .ok_or(LevelError::file(LevelErrorKind::LockedLine(line)))
         })
         .transpose()?;
+    let new_words = new_words(&file.new_words).map_err(LevelError::file)?;
+    let new_commands = new_commands(file.new_commands).map_err(LevelError::file)?;
     let maps = (1..)
         .zip(file.maps)
         .map(|(number, map)| level_map(map).map_err(|kind| LevelError::map(number, kind)))
@@ -35,8 +40,41 @@ pub(super) fn level(file: LevelFile) -> Result<Level, LevelError> {
     Ok(Level {
         starting_code: file.starting_code,
         locked_code,
+        new_words,
+        new_commands,
         maps,
     })
+}
+
+/// The notions written `words`, each a notion of the language, and each once.
+fn new_words(words: &[String]) -> Result<Vec<Notion>, LevelErrorKind> {
+    let mut seen = HashSet::new();
+    words
+        .iter()
+        .map(|word| {
+            let notion =
+                Notion::from_text(word).ok_or_else(|| LevelErrorKind::UnknownWord(word.clone()))?;
+            if seen.insert(notion) {
+                Ok(notion)
+            } else {
+                Err(LevelErrorKind::BroughtTwice(word.clone()))
+            }
+        })
+        .collect()
+}
+
+/// The names of the commands `commands`, each in kebab-case, and each once.
+fn new_commands(commands: Vec<String>) -> Result<Vec<String>, LevelErrorKind> {
+    let mut seen = HashSet::new();
+    for command in &commands {
+        if !is_stable_name(command) {
+            return Err(LevelErrorKind::CommandName(command.clone()));
+        }
+        if !seen.insert(command.as_str()) {
+            return Err(LevelErrorKind::BroughtTwice(command.clone()));
+        }
+    }
+    Ok(commands)
 }
 
 /// The lines of `code` from the line `line`, numbered from 1, to its end; `None` when `code`

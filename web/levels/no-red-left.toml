@@ -1,6 +1,8 @@
 # `else if` and `left_is()`: a red path that turns both ways, erased as it is followed.
 version = 1
 
+new_words = ["else if", "left_is()"]
+
 starting_code = '''
 # Erase the red path to the square, on every map
 '''

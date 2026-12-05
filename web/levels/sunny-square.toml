@@ -1,6 +1,8 @@
 # A `repeat` in a `repeat`: the sides of a square.
 version = 1
 
+new_words = ["yellow"]
+
 starting_code = '''
 # Paint a yellow square of side 4
 '''

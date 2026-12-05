@@ -1,6 +1,8 @@
 # `%` and `==`: the steps counted, the remainder by 2 choosing the color of each cell.
 version = 1
 
+new_words = ["%", "=="]
+
 starting_code = '''
 # Paint the hall in yellow and blue stripes, on every map
 '''
