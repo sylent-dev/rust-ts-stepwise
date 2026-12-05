@@ -47,8 +47,10 @@
 .used-code { margin-top: var(--space-16); padding: var(--space-12) var(--space-24) var(--space-12); background: var(--goal-bubble); font: var(--weight-code) var(--size-title)/var(--line-text) var(--font-code); }
 .used-code > span { color: var(--code-comment); }
 .used-code > div { display: flex; flex-wrap: wrap; gap: 0 var(--space-16); }
-.used-code i { color: var(--code-function); font-style: normal; }
+.used-code i { font-style: normal; }
 .used-code i.is-keyword { color: var(--code-keyword); }
+.used-code i.is-function { color: var(--code-function); }
+.used-code i.is-value { color: var(--code-number); }
 
 /* The two other choices share the bottom of the panel, without a line, in the tone of the header. */
 .success-others { display: flex; background: var(--band); }
