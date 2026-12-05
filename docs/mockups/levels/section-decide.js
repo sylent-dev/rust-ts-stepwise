@@ -8,7 +8,7 @@ LEVELS.push({
   title: "Where is the wall?",
   title_fr: "Où est le mur\u00a0?",
   goal: "Walk to the square by the wall. This level has three maps, in the tabs above the map, and one program must pass them all: the wall is never at the same place. <code>if</code> runs its block only when its condition is true, and <code>front_is_clear()</code> is true when the cell in front of the robot is free; the edge of the map is a wall too. <b>Ctrl+Space</b> in the code lists every word the robot knows, the sensors among them.",
-  hint: "Run the program on each map. The robot must step forward only when the cell in front is free.",
+  hint: "Run your program on each map: where does the robot bump? Does it look in front before it moves?",
   brings: { words: ["if", "front_is_clear()"], commands: [["Commands", "Ctrl+Space"]], elements: [] },
   starting_code: `
 # Walk to the square by the wall, on every map
@@ -53,7 +53,7 @@ LEVELS.push({
   title: "Always left",
   title_fr: "Toujours à gauche",
   goal: "The corridor turns left, never at the same place. <code>else</code> follows the block of an <code>if</code>: its own block runs when the condition is false.",
-  hint: "When the cell in front is not free, the robot turns left. Each move and each turn takes one round.",
+  hint: "Press <b>Step</b> up to the first corner: what does your program make the robot do when the cell in front is not free?",
   brings: { words: ["else"], commands: [], elements: [] },
   starting_code: `
 # Follow the corridor on every map
@@ -130,7 +130,7 @@ LEVELS.push({
   title: "On the red line",
   title_fr: "Le fil rouge",
   goal: "A red line on the floor, different on each map, turns left only: follow it to the square at its end. <code>front_is(red)</code> is true when the cell in front of the robot is red.",
-  hint: "The program of Always left, the red line in place of the corridor: each round, a step along the red or a turn.",
+  hint: "Your program of Always left followed the walls of a corridor, and nothing blocks the robot here: what can it read in front of it instead?",
   brings: { words: ["front_is()"], commands: [], elements: [] },
   starting_code: `
 # Follow the red line to the square, on every map
@@ -165,7 +165,7 @@ LEVELS.push({
   title: "No red left",
   title_fr: "Décapage",
   goal: "A red path, different on each map, turns both ways now: put the eraser down and follow the path to the square at its end, so that no red is left. <code>left_is(red)</code> is true when the cell on the robot's left is red, as <code>front_is(red)</code> for the cell in front. <code>else if</code> tries another condition when the one before is false.",
-  hint: "Each round, the robot moves one cell: straight on when the red goes on in front, after a turn otherwise. Every path has nine moves.",
+  hint: "Press <b>Step</b> until the robot goes the wrong way: on which side does the red go on, and which condition of your program reads that side?",
   brings: { words: ["else if", "left_is()"], commands: [], elements: [] },
   starting_code: `
 # Erase the red path to the square, on every map

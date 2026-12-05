@@ -15,7 +15,7 @@ LEVELS.push({
   title: "First delivery",
   title_fr: "Première livraison",
   goal: "An item lies in the hall, never at the same place: pick it up, then drop it in the slot by the wall. <code>pick_up()</code> picks up the item of the robot's cell, <code>drop()</code> drops the item it carries, and <code>item_here()</code> is true when the cell of the robot holds an item.",
-  hint: "Walk as long as there is no item here, then pick it up. Walk to the wall, then drop it.",
+  hint: "The item is never at the same place: what can the robot ask at each step to know that it stands on it?",
   brings: { words: ["pick_up()", "drop()", "item_here()"], commands: [], elements: ["item", "slot"] },
   starting_code: `
 # Bring the item to the slot by the wall, on every map
@@ -53,7 +53,7 @@ LEVELS.push({
   title: "Which side?",
   title_fr: "De quel côté\u00a0?",
   goal: "The item lies where a side corridor opens, on the left or on the right, never at the same place: pick it up and drop it in the slot at the end of the side corridor.",
-  hint: "The program of First delivery, with a turn after the item: which one, the walls say.",
+  hint: "Look at the walls around the item on each map: what tells the robot which way to turn?",
   brings: { words: [], commands: [], elements: [] },
   starting_code: `
 # Bring the item to the end of the side corridor, on every map
@@ -85,7 +85,7 @@ LEVELS.push({
   title: "Fetch!",
   title_fr: "Va chercher\u00a0!",
   goal: "The item lies further down the hall, never at the same place: fetch it and bring it back to the slot by the wall behind the robot.",
-  hint: "Two turns make a half-turn.",
+  hint: "The robot has no half-turn: how can it face the slot behind it, with the turns it knows?",
   brings: { words: [], commands: [], elements: [] },
   starting_code: `
 # Bring the item back to the slot, on every map
@@ -118,7 +118,7 @@ LEVELS.push({
   title: "Take the red path",
   title_fr: "Suis le rouge",
   goal: "An item lies at the start of the red path: carry it along the path to the slot at its end, the path different on each map.",
-  hint: "Step onto the item and pick it up, follow the path with the loop that erased the long red path, then drop the item.",
+  hint: "The robot already follows any path with your loop of No red left, again: what must it do before that loop, and after it?",
   brings: { words: [], commands: [], elements: [] },
   starting_code: `
 # Carry the item along the red path to the slot, on every map
@@ -170,7 +170,7 @@ LEVELS.push({
   title: "Empty or full?",
   title_fr: "Vide ou plein\u00a0?",
   goal: "On one map the robot already carries an item, on the others it must fetch one in the hall: drop an item in the slot by the wall, on every map. The robot carries one item at a time: carrying one, it walks past the others. <code>is_carrying()</code> is true when the robot carries an item.",
-  hint: "Fetch an item only when the robot carries none, then go on as in First delivery.",
+  hint: "On the map where the robot already carries an item, which part of your program of First delivery should it skip?",
   brings: { words: ["is_carrying()"], commands: [], elements: [] },
   starting_code: `
 # Drop an item in the slot by the wall, on every map
@@ -203,7 +203,7 @@ LEVELS.push({
   title: "Everything in its place",
   title_fr: "Chaque chose à sa place",
   goal: "Move every item one cell to the right, into the slot beside it, then stop on the square at the end of the hall. The items lie at different places on each map.",
-  hint: "One loop along the hall: drop when the robot carries an item, pick up when it stands on one, then a step forward.",
+  hint: "On each cell, how can the robot know whether to pick up or to drop?",
   brings: { words: [], commands: [], elements: [] },
   starting_code: `
 # Move every item one cell to the right, on every map

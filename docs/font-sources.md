@@ -48,5 +48,5 @@ What the license asks of a website that serves the files (the text of the licens
 
 ## Risks accepted by the owner
 
-- **None known on the licenses**, with the complete file of Adobe (decided on 2026-11-16). This note is not legal advice: to have read by a professional before a paid release, with the [content license](../roadmap.md) of step 26.
+- **None known on the licenses**, with the complete file of Adobe (decided on 2026-11-16). This note is not legal advice: to have read by a professional before a paid release, with the [licenses](../roadmap.md) of step 26.
 - **The files are updated by hand.** A new version of a font is a new download from the same sources, its size, its checksum and its version written here, and the license file compared again.

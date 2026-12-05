@@ -7,7 +7,7 @@ LEVELS.push({
   title: "A long way",
   title_fr: "Un long chemin",
   goal: "The square is thirteen cells away. Rather than writing <code>forward()</code> thirteen times, write a <code>repeat</code>: <code>repeat 3:</code> runs the lines of its block three times, the lines under it indented by four spaces.",
-  hint: "Count the steps from the robot to the square: that is the number after <code>repeat</code>.",
+  hint: "Does your <code>repeat</code> look exactly like <code>repeat 3:</code> in the goal, its colon and the indented line under it included?",
   brings: { words: ["repeat"], commands: [], elements: [] },
   starting_code: `
 # Reach the square at the end of the hall
@@ -33,7 +33,7 @@ LEVELS.push({
   title: "Step by step",
   title_fr: "Pas à pas",
   goal: "Climb the staircase to the square. Each step is the same four moves: write them once, in the block of a <code>repeat</code>. The lines of a block are indented by four spaces, and the line after the block goes back to the left: <b>Tab</b> and <b>Shift+Tab</b> move a line by four spaces.",
-  hint: "One step: forward, turn left, forward, turn right. Four steps, then one more cell to the square.",
+  hint: "Follow one stair with your finger: which moves bring the robot onto the next stair, facing right again as at the start? Then look at what is left after the last stair.",
   brings: { words: [], commands: [["Indent lines", "Tab"], ["Unindent lines", "Shift+Tab"]], elements: [] },
   starting_code: `
 # Climb the staircase to the square
@@ -118,7 +118,7 @@ LEVELS.push({
   title: "Big waves",
   title_fr: "Grosses vagues",
   goal: "Ride the waves, then go along the hall to the square. Each wave is the same moves: write them once, in the block of a <code>repeat</code>. The moves after the last wave go under the block, back to the left. Press <b>Step</b> to run the program one line at a time: each line of the block runs at each wave.",
-  hint: "One round of the block climbs two cells, goes along two, comes down two and goes along two. What comes after the last round happens once.",
+  hint: "Press <b>Step</b> through the first wave: when the block ends, does the robot stand at the foot of the next wave, facing right as at the start?",
   brings: { words: [], commands: [["Step", "F10"]], elements: [] },
   starting_code: `
 # Ride the waves, then along the hall
@@ -147,7 +147,7 @@ LEVELS.push({
   title: "Small waves",
   title_fr: "Petites vagues",
   goal: "Smaller waves this time: ride them to the square, one round of the block for each wave, then the moves after the last wave, back to the left.",
-  hint: "One round of the block climbs one cell, goes along two, comes down one and goes along two. Count the waves: that is the number after <code>repeat</code>.",
+  hint: "Trace one wave with your finger, from the robot to the foot of the next: what changes from a wave of Big waves? Then count the waves on the map.",
   brings: { words: [], commands: [], elements: [] },
   starting_code: `
 # Ride the small waves to the square
