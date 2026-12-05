@@ -8,6 +8,7 @@
 <script lang="ts">
 	import { t } from '#lib/i18n.ts';
 	import Panel from './panel.svelte';
+	import { releasedEnter } from './release-enter.ts';
 
 	interface Props {
 		/** Whether it shows. It closes itself, and says so here. */
@@ -31,34 +32,8 @@
 		open = false;
 	}
 
-	/**
-	 * Whether Enter went down on the action since it got the focus. A key held down repeats, and
-	 * its repeats follow the focus: Enter held on the row of a menu would reach the action, which
-	 * has the focus as soon as the panel opens, and confirm; Enter that confirms at once, then
-	 * stays down, would type its repeats in the code, which gets the focus back. So Enter
-	 * confirms once let go, as Space does, and only after it went down on the action itself.
-	 * (A shortcut held down runs its command once, but for the edits that a code editor repeats,
-	 * `runsOn` in commands.ts, and Enter held down presses a button made of an icon once; here,
-	 * what can't be undone waits for the key to be let go.)
-	 */
-	let pressed = false;
-
-	function onkeydown(event: KeyboardEvent) {
-		if (event.key === 'Enter') {
-			// The browser would confirm at once, at this press.
-			event.preventDefault();
-			if (!event.repeat) pressed = true;
-		} else if (event.key === ' ' && event.repeat) {
-			// Space confirms once let go, after a press that went down on the action.
-			event.preventDefault();
-		}
-	}
-
-	function onkeyup(event: KeyboardEvent) {
-		if (event.key !== 'Enter' || !pressed) return;
-		pressed = false;
-		confirm();
-	}
+	/** Enter confirms once let go, after a press on the action itself (release-enter.ts). */
+	const enter = releasedEnter(confirm);
 </script>
 
 <Panel title={question} bind:open width={440} cross={false} describedby="{id}-lost" alert>
@@ -71,15 +46,7 @@
 		     (`autofocus`), here the action: Enter confirms (see Code editor in specs.md). A click
 		     confirms too: the mouse, Space, a screen reader. -->
 		<!-- svelte-ignore a11y_autofocus (the focus moves into a panel that the learner just opened, never into a page that loads) -->
-		<button
-			type="button"
-			class="button is-danger"
-			autofocus
-			onfocus={() => (pressed = false)}
-			{onkeydown}
-			{onkeyup}
-			onclick={confirm}
-		>
+		<button type="button" class="button is-danger" autofocus {...enter} onclick={confirm}>
 			{action}
 		</button>
 	</div>
