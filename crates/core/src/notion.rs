@@ -5,8 +5,13 @@
 //! same words. Each is written as a text of a level writes its code: a built-in function with its
 //! parentheses, `forward()`; a keyword alone, `while`.
 
+mod used;
+
+pub(crate) use used::used_by;
+
 use std::fmt;
 
+use crate::ast::{BinaryOperator, UnaryOperator};
 use crate::builtin::Builtin;
 use crate::color::Color;
 use crate::lexer::Keyword;
@@ -95,6 +100,38 @@ impl Notion {
     }
 }
 
+/// The notion of an operator written between two values: a sign, or `and` and `or`.
+impl From<BinaryOperator> for Notion {
+    fn from(operator: BinaryOperator) -> Self {
+        match operator {
+            BinaryOperator::Add => Self::Sign(Sign::Plus),
+            BinaryOperator::Subtract => Self::Sign(Sign::Minus),
+            BinaryOperator::Multiply => Self::Sign(Sign::Star),
+            BinaryOperator::Divide => Self::Sign(Sign::Slash),
+            BinaryOperator::Remainder => Self::Sign(Sign::Percent),
+            BinaryOperator::Equal => Self::Sign(Sign::EqualEqual),
+            BinaryOperator::NotEqual => Self::Sign(Sign::NotEqual),
+            BinaryOperator::Less => Self::Sign(Sign::Less),
+            BinaryOperator::LessEqual => Self::Sign(Sign::LessEqual),
+            BinaryOperator::Greater => Self::Sign(Sign::Greater),
+            BinaryOperator::GreaterEqual => Self::Sign(Sign::GreaterEqual),
+            BinaryOperator::And => Self::Keyword(Keyword::And),
+            BinaryOperator::Or => Self::Keyword(Keyword::Or),
+        }
+    }
+}
+
+/// The notion of an operator written in front of a value: the `-` of a subtraction too, and
+/// `not`.
+impl From<UnaryOperator> for Notion {
+    fn from(operator: UnaryOperator) -> Self {
+        match operator {
+            UnaryOperator::Negate => Self::Sign(Sign::Minus),
+            UnaryOperator::Not => Self::Keyword(Keyword::Not),
+        }
+    }
+}
+
 impl fmt::Display for Notion {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
@@ -111,10 +148,9 @@ impl fmt::Display for Notion {
 
 #[cfg(test)]
 mod tests {
-    use super::{Notion, Sign};
+    use super::{BinaryOperator, Notion, Sign, UnaryOperator};
     use crate::builtin::Builtin;
     use crate::color::Color;
-    use crate::interpreter::{BinaryOperator, UnaryOperator};
     use crate::lexer::Keyword;
 
     /// Every notion of the language, each list in its order.
@@ -163,13 +199,22 @@ mod tests {
     }
 
     #[test]
-    fn every_operator_is_a_notion() {
-        let operators = BinaryOperator::ALL
-            .map(BinaryOperator::as_str)
-            .into_iter()
-            .chain(UnaryOperator::ALL.map(UnaryOperator::as_str));
-        for operator in operators {
-            assert!(Notion::from_text(operator).is_some(), "`{operator}`");
+    fn each_operator_is_the_notion_of_its_text() {
+        for operator in BinaryOperator::ALL {
+            assert_eq!(
+                Some(Notion::from(operator)),
+                Notion::from_text(operator.as_str()),
+                "`{}`",
+                operator.as_str()
+            );
+        }
+        for operator in UnaryOperator::ALL {
+            assert_eq!(
+                Some(Notion::from(operator)),
+                Notion::from_text(operator.as_str()),
+                "`{}`",
+                operator.as_str()
+            );
         }
     }
 

@@ -83,6 +83,16 @@ export {
 export { classifyLine, type Stretch, type StretchKind } from '#lib/wasm/stepwise.js';
 
 /**
+ * The words of the language that a program uses (see crates/wasm/src/used.rs), to call once
+ * `loadCore` has resolved: as the column **New** of a goal writes them (`forward()`, `else if`,
+ * `+`, `parameters`), each once, in the order the program first writes them, a comment being
+ * none; `undefined` for a program that the checks refuse, which never runs, and an empty list
+ * for a program that uses no word. What the success panel lists under *"# You used"*: give it
+ * the code that passed the maps.
+ */
+export { usedWords } from '#lib/wasm/stepwise.js';
+
+/**
  * The order of the levels (see crates/wasm/src/level.rs), to call once `loadCore` has resolved:
  * `chapters(toml)` reads the text of `web/levels/chapters.toml` and gives its chapters in their
  * order, each with the stable names of its levels in their order; it throws an `Error` with the

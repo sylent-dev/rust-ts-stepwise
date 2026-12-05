@@ -26,6 +26,7 @@ mod position;
 mod run;
 mod runtime_error;
 mod stretch;
+mod used;
 mod value;
 mod vocabulary;
 mod word;

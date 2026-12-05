@@ -41,8 +41,9 @@ pub const MAX_BLOCK_DEPTH: u32 = 50;
 /// stop at [`MAX_BLOCK_DEPTH`].
 ///
 /// A long chain of operators counts too (`1 + 1 + 1 + …` is a tree as deep as it is long).
-/// The limit keeps the recursions of the parser, the checker and the interpreter, and the one
-/// that frees the tree, far from the end of the stack of the browser.
+/// The limit keeps the recursions of the parser, the checker and the interpreter, the walk of
+/// the notions that a program uses, and the one that frees the tree, far from the end of the
+/// stack of the browser.
 pub const MAX_DEPTH: u32 = 200;
 
 /// The syntax tree of `source`.
