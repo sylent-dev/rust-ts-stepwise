@@ -22,8 +22,8 @@ const NAME = 'first-steps';
 /** Its title, which the bubble of its goal says, and which its place shows. */
 const TITLE = 'First steps';
 
-/** The start of its hint, as the bubble shows it. */
-const HINT = 'One line, one step: the robot needs three';
+/** The words of its hint after its command, as the bubble shows them, without the sign that ends it. */
+const HINT = 'where does the robot stop, and why there';
 
 /** A program that ends without meeting the goal of the level, one cell short of three. */
 const SHORT = 'forward()\n';
