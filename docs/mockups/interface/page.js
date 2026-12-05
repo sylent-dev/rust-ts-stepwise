@@ -4,7 +4,10 @@
 // is a list and `range` a slider, both setting the CSS `variable` at once, without redrawing the page.
 const VARIANTS = {
   theme: { label: "Style", options: Object.fromEntries(Object.entries(INTERFACE_STYLES).map(([key, style]) => [key, style.title])), fallback: Object.keys(INTERFACE_STYLES)[0] },
-  oneMap: { label: "One map", options: { alone: "The title alone", passed: "Its map passed" }, fallback: "alone" },
+  oneMap: { label: "One map", options: { alone: "The title alone", passed: "1 map passed" }, fallback: "alone" },
+  usedTop: { label: "You used, above", range: { min: 0, max: 24, step: 1 }, variable: "--success-used-top", unit: "px", fallback: "7" },
+  usedBottom: { label: "You used, under", range: { min: 0, max: 24, step: 1 }, variable: "--success-used-bottom", unit: "px", fallback: "12" },
+  numbersGap: { label: "Title to numbers", range: { min: 0, max: 16, step: 1 }, variable: "--success-numbers-gap", unit: "px", fallback: "6" },
 };
 
 const params = new URLSearchParams(location.search);

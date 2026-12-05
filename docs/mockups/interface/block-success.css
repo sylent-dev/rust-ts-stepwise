@@ -40,12 +40,15 @@
 .success-level b { color: var(--text); font-weight: var(--weight-strong); }
 .success-level span { color: var(--passed-text); font-weight: var(--weight-strong); }
 /* Facts, never a score: the numbers stay in the size of the text. */
-.success-numbers { margin: var(--space-6) var(--space-24) 0; color: var(--weak); font-size: var(--size-lead); }
+/* Open: the space between the two lines, tuned with a slider of the page. */
+.success-numbers { margin: var(--success-numbers-gap, var(--space-6)) var(--space-24) 0; color: var(--weak); font-size: var(--size-lead); }
 .success-numbers b { color: var(--text); font-weight: var(--weight-strong); }
 
 /* You used: a comment and the words of the editor, across the whole width, each on its chip, in
    the size of the code, as a word in a sentence. */
-.used-code { margin-top: var(--space-16); padding: var(--space-12) var(--space-24); background: var(--goal-bubble); font: var(--weight-code) var(--size-code)/var(--line-code) var(--font-code); }
+/* Open: the space above the comment and under the last chips, tuned with two sliders of the page.
+   The comment's line keeps about 5 pixels of its own above its letters. */
+.used-code { margin-top: var(--space-16); padding: var(--success-used-top, var(--space-12)) var(--space-24) var(--success-used-bottom, var(--space-12)); background: var(--goal-bubble); font: var(--weight-code) var(--size-code)/var(--line-code) var(--font-code); }
 .used-code > span { color: var(--code-comment); }
 .used-code > div { display: flex; flex-wrap: wrap; gap: var(--space-6); margin-top: var(--space-4); }
 .used-code i { padding: 0 var(--space-4); border-radius: var(--radius); background: var(--code-chip); white-space: nowrap; }
