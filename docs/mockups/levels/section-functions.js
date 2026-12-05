@@ -310,62 +310,6 @@ square(4)
   notes: "Two sunny squares with a parameter: its square, now of any size, a mix of Do the math (<code>-</code>, which no level had brought) and of the function. The count of steps is one less than the side, the trap: <code>repeat side</code> paints squares one cell too large, flagged on the map, which has room for them (since the review of 2026-11-29).",
 });
 
-// A function to fix (step 24e2, decided on 2026-12-05: a level of debugging, so that the basics
-// count 60 levels). Four programs and places to compare, the tabs of the page: From Python here,
-// after Small, medium, large; Wrong order after The flag; The lost count and Too soon after
-// Measuring tape.
-if (chosen.function === "from-python") LEVELS.push({
-  chapter: "functions",
-  open: true,
-  name: "from-python",
-  title: "From Python",
-  title_fr: "Venu de Python",
-  goal: "This program was written in Python, the language that Stepwise looks like, and it doesn't run here. Read the messages of the console, one at a time, and make it a Stepwise program. Once it runs, watch the squares: it has one more mistake.",
-  hint: "Press <b>Step</b> through <code>square(2)</code>: how many steps does the robot take along a side, and how many cells does that side have?",
-  brings: { words: [], commands: [], elements: [] },
-  starting_code: `
-# A program written in Python: make it a Stepwise program
-def square(side):
-    start_painting(yellow)
-    for corner in range(4):
-        for step in range(side):
-            forward()
-        turn_right()
-    stop_painting()
-
-square(2)
-for step in range(3):
-    forward()
-square(3)
-for step in range(4):
-    forward()
-square(4)
-`,
-  maps: [{
-    terrain: [...Array(5)].map(() => "............").join("\n"),
-    robot: { at: [0, 0], facing: "east" },
-    goals: { paints: [[[0, 0], 2], [[3, 0], 3], [[7, 0], 4]].map(([corner, side]) => ({ color: "yellow", path: ringStroke(corner, side) })), nothing_else_painted: true },
-  }],
-  solution: `
-function square(side):
-    start_painting(yellow)
-    repeat 4:
-        repeat side - 1:
-            forward()
-        turn_right()
-    stop_painting()
-
-square(2)
-repeat 3:
-    forward()
-square(3)
-repeat 4:
-    forward()
-square(4)
-`,
-  notes: "The variant set aside on 2026-11-29 for Bug hunt, drawn again: a program written in Python, the language that Stepwise looks like and that the learner may learn next. <code>def</code> and <code>for</code> are words of Python, reserved here, each with a message that shows the Stepwise way, the one kind of message that suggests a word (specs.md, Syntax): the learner reads the console as a developer reads a compiler, one message after the other, five times, since a syntax error hides the ones after it. Once translated, the program runs and paints squares one cell too large: <code>range(side)</code> took one step too many in Python too, which <b>Step</b> through <code>square(2)</code> shows, the robot taking two steps along a side of two cells. A mistake that the run shows, added to the drawing of 2026-11-29, which had none, so that the tools of the screen serve here too. Its weaknesses: the words of another language are not the learner's own mistakes, <b>Variables</b> and the breakpoints are hardly needed, and the squares too large are the trap of Small, medium, large, the level before.",
-});
-
 LEVELS.push({
   chapter: "functions",
   name: "the-flag",
@@ -405,61 +349,6 @@ stripe(yellow, 5)
 stripe(blue, 3)
 `,
   notes: "Two parameters, one of them a color given to <code>start_painting()</code>: a value of another type travels through a function. The function must leave the robot where the next call expects it, the start of the next row facing the same way: the contract of a function, met at its simplest. The boldest of the three, twelve lines.",
-});
-
-// A function to fix (step 24e2): the values of a call in the wrong parameters.
-if (chosen.function === "wrong-order") LEVELS.push({
-  chapter: "functions",
-  open: true,
-  name: "wrong-order",
-  title: "Wrong order",
-  title_fr: "Dans le désordre",
-  goal: "This program paints a flag with a function of two parameters, a color and a length, one stripe at each call. It has two mistakes: fix them. The editor underlines the first one before the run, on three lines: hold the mouse over one to read its message. Only the run shows the second one: read the console when the robot stops.",
-  hint: "Open <b>Variables</b> when the robot stops: which value does each parameter of <code>stripe()</code> hold?",
-  brings: { words: [], commands: [], elements: [] },
-  starting_code: `
-# Two mistakes: the editor underlines one, the run shows the other
-stripe(yellow, 6)
-stripe(red, 4)
-stripe(blue, 2)
-
-function stripe(length, color):
-    start_painting(color)
-    repeat length - 1:
-        forward()
-    stop_painting()
-    turn_right()
-    turn_right()
-    repeat length - 1:
-        forward()
-    turn_left()
-    forward()
-    turn_left()
-`,
-  maps: [{
-    terrain: [...Array(4)].map(() => "........").join("\n"),
-    robot: { at: [0, 0], facing: "east" },
-    goals: { paints: [["yellow", 6], ["red", 4], ["blue", 2]].map(([color, length], row) => ({ color, path: [...Array(length)].map((_, x) => [x, row]) })), nothing_else_painted: true },
-  }],
-  solution: `
-function stripe(color, length):
-    start_painting(color)
-    repeat length - 1:
-        forward()
-    stop_painting()
-    turn_right()
-    turn_right()
-    repeat length - 1:
-        forward()
-    turn_left()
-    forward()
-    turn_left()
-
-stripe(yellow, 6)
-stripe(red, 4)
-stripe(blue, 2)
-`,
-  notes: "The values of a call go to the parameters in their order, never by their names: <code>function stripe(length, color)</code> takes <code>yellow</code> as its length and <code>6</code> as its color, and the run stops in the function, on <code>start_painting(color)</code>, given a number, far from the line to fix. The function of The flag, the level before, its parameters swapped; the editor first finds it defined under its calls, the rule met at Two sunny squares, and moving it is the first fix. <b>Variables</b>, its dot on the tab at the error, shows <code>length</code> at <code>yellow</code> and <code>color</code> at 6, and <b>Calls</b> the call of <code>stripe()</code> that stopped. Fixed in the definition or at the three calls, both pass. Its weakness: the message of the error and the panel give the mistake at once, without <b>Step</b> nor a breakpoint; one map, the lengths written in the calls.",
 });
 
 // Three first returns, each kept as a level in this order (chosen by the owner on 2026-11-29),
@@ -577,10 +466,10 @@ repeat steps:
   notes: "As high as far, on its L corridor, its walk in a function that moves the robot and brings back a number: a function that does and answers. Its variable is its own, which the rule of the language says: a function sees only its parameters and its variables, and gives back what the program needs with <code>return</code>. Its title from the owner (2026-11-29); the function keeps the name <code>walk_to_wall()</code>, since it moves the robot and a name says what a function does.",
 });
 
-// A function to fix (step 24e2): a count that stays in its function.
-if (chosen.function === "lost-count") LEVELS.push({
+// A function to fix (step 24e2, decided on 2026-12-05: a level of debugging, so that the basics
+// count 60 levels), chosen by the owner on 2026-12-05.
+LEVELS.push({
   chapter: "functions",
-  open: true,
   name: "the-lost-count",
   title: "The lost count",
   title_fr: "Le compte perdu",
@@ -630,52 +519,7 @@ turn_right()
 repeat doors:
     forward()
 `,
-  notes: "The bug that functions alone bring: the count of the program given to <code>count_doors()</code>, whose parameter rises at each door, while the <code>doors</code> of the program stays at 0. A parameter is a variable of its function, which takes the value of the call: changing it changes nothing outside, the two <code>doors</code> being two variables, as the rule of the language says. The editor finds the call without its value, whose message gives the count of the values; the fix it asks for runs, and the robot stops at the top of the corridor, where <code>repeat doors</code> walks no cell. A breakpoint in the function skips the walk, which <b>Step</b> would enter at each cell through <code>is_door()</code>, and <b>Calls</b> of <b>Variables</b> serve for the first time: a click on the main program shows its <code>doors</code> at 0 while the one of the function rises. Measuring tape, just before, brought the way out, <code>return</code> and its value kept where the function is called; a <code>return doors</code> whose value is dropped still loses the count. The hall of Off by one again, in a program of two functions and fourteen lines, the longest to read so far. Its weakness: the hardest of the four, its fix two changes, in the function and at its call.",
-});
-
-// A function to fix (step 24e2): a return one block too deep.
-if (chosen.function === "too-soon") LEVELS.push({
-  chapter: "functions",
-  open: true,
-  name: "too-soon",
-  title: "Too soon",
-  title_fr: "Trop tôt",
-  goal: "This program walks to the wall with a function that counts its steps, then climbs as many cells, to the square. It has two mistakes: fix them, on every map. The editor underlines the first one before the run: hold the mouse over it to read its message. Only the run shows the second one: watch how far the robot walks.",
-  hint: "Press <b>Step</b> through <code>walk_to_wall()</code>: when does the robot leave the function?",
-  brings: { words: [], commands: [], elements: [] },
-  starting_code: `
-# Two mistakes: the editor underlines one, the run shows the other
-function walk_to_wall():
-    let count = 0
-    while front_is_clear():
-        forward()
-        count = count + 1
-        return count
-
-let steps = walk_to_wall
-turn_left()
-repeat steps:
-    forward()
-`,
-  maps: [4, 6, 2].map(far => ({
-    terrain: lCorridor(far, 9),
-    robot: { at: [0, 8], facing: "east" },
-    goals: { robot_at: [far, 8 - far] },
-  })),
-  solution: `
-function walk_to_wall():
-    let count = 0
-    while front_is_clear():
-        forward()
-        count = count + 1
-    return count
-
-let steps = walk_to_wall()
-turn_left()
-repeat steps:
-    forward()
-`,
-  notes: "A <code>return</code> one block too deep, in the loop of Measuring tape: the function leaves at its first step with 1, and the robot climbs one cell and bumps on the <code>forward()</code> of the program, far from the line to fix, as in Bug hunt. The editor first finds the function named without its parentheses, <code>let steps = walk_to_wall</code>. <b>Step</b> through the function shows the robot leave it after one cell, and a breakpoint on the <code>return</code> pauses there once, <code>count</code> at 1 in <b>Variables</b>: <code>return</code> leaves the function at once, from inside a loop too. The mistake of Bug hunt, a line in the wrong block, now in a function. Its weakness: the program is the one the learner wrote at Measuring tape, just before, and may write again rather than read; <b>Calls</b> is not needed.",
+  notes: "The bug that functions alone bring: the count of the program given to <code>count_doors()</code>, whose parameter rises at each door, while the <code>doors</code> of the program stays at 0. A parameter is a variable of its function, which takes the value of the call: changing it changes nothing outside, the two <code>doors</code> being two variables, as the rule of the language says. The editor finds the call without its value, whose message gives the count of the values; the fix it asks for runs, and the robot stops at the top of the corridor, where <code>repeat doors</code> walks no cell. A breakpoint in the function skips the walk, which <b>Step</b> would enter at each cell through <code>is_door()</code>, and <b>Calls</b> of <b>Variables</b> serve for the first time: a click on the main program shows its <code>doors</code> at 0 while the one of the function rises. Measuring tape, just before, brought the way out, <code>return</code> and its value kept where the function is called; a <code>return doors</code> whose value is dropped still loses the count. The corridor goes on under the square, so that a walk to its bottom goes past it, and a wall on one side of the hall, above on maps 1 and 3, below on maps 1 and 2, catches a door counted by one sensor. The hall of Off by one again, in a program of two functions and fourteen lines, the longest to read so far. Its weakness: the hardest of the programs to fix, its fix two changes, in the function and at its call. Chosen by the owner on 2026-12-05 over Too soon, a <code>return</code> one block too deep in the loop of Measuring tape, whose program the learner had written at the level before; over Wrong order, the parameters of The flag swapped, which the message of the error and <b>Variables</b> gave at once; and over From Python, the variant set aside on 2026-11-29 for Bug hunt, <code>def</code> and <code>for</code> to translate, then squares one cell too large, its mistakes not the learner's own.",
 });
 
 // The last two levels of the chapter, free (the review of 2026-11-29): the editor holds a comment
