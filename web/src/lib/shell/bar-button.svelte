@@ -1,7 +1,10 @@
 <!-- The main button along the whole bottom of a bubble or of a panel, as an amber bar against its
      sides (see Motion in docs/design-system.md): **Let's go** in the bubble of the goal, **Next
      level** on the success panel. Under the pointer, the robot of the map crosses it, its paint
-     covering the button behind it. What it holds is its text; the rest goes to the button. -->
+     covering the button behind it, once the pointer has moved over it: a button that appears
+     under a pointer left still is under the pointer at once for the browser, and its robot would
+     cross it on its own (the success panel, which comes by itself). What it holds is its text;
+     the rest goes to the button. -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import type { HTMLButtonAttributes } from 'svelte/elements';
@@ -16,11 +19,21 @@
 
 	let { element = $bindable(), children, ...rest }: Props = $props();
 
+	/** Whether the pointer has moved over it, which lets its robot cross it. */
+	let crosses = $state(false);
+
 	/** The robot that crosses the button under the pointer, as the map draws it, turned right. */
 	const crossingRobot = `url("${worldElements.robot}")`;
 </script>
 
-<button bind:this={element} type="button" style:--crossing-robot={crossingRobot} {...rest}>
+<button
+	bind:this={element}
+	type="button"
+	class:crosses
+	style:--crossing-robot={crossingRobot}
+	onpointermove={() => (crosses = true)}
+	{...rest}
+>
 	<span>{@render children()}</span>
 </button>
 
@@ -85,7 +98,7 @@
 			left 0s var(--duration-appear);
 	}
 
-	button:hover::before {
+	.crosses:hover::before {
 		right: -26px;
 		opacity: 1;
 		transition:
@@ -93,7 +106,7 @@
 			opacity 0s;
 	}
 
-	button:hover::after {
+	.crosses:hover::after {
 		left: calc(100% + 4px);
 		opacity: 1;
 		transition:
@@ -108,7 +121,7 @@
 			display: none;
 		}
 
-		button:hover {
+		.crosses:hover {
 			background: var(--accent-hover);
 		}
 	}

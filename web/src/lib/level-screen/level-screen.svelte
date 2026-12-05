@@ -64,7 +64,7 @@
 	import { chooseSpeed, settings } from '#lib/settings/current-settings.svelte.ts';
 	import SettingsButton from '#lib/settings/settings-button.svelte';
 	import Confirmation from '#lib/shell/confirmation.svelte';
-	import { currentScreen } from '#lib/shell/current-screen.svelte.ts';
+	import { currentScreen, panelShown } from '#lib/shell/current-screen.svelte.ts';
 	import Header from '#lib/shell/header.svelte';
 	import MenuBar from '#lib/shell/menu-bar.svelte';
 	import Place from '#lib/shell/place.svelte';
@@ -304,9 +304,10 @@
 	/**
 	 * The program that has made the level done shows the success panel once the robot has hopped,
 	 * at every speed (see Level screen in specs.md). The learner may take the hand back meanwhile:
-	 * **Reset**, another map, **Run** or **Step**, or a change of the code, and the panel doesn't
-	 * come, the level staying done. `maps` is how many maps the level has, `code` the code that
-	 * made it done.
+	 * **Reset**, another map, **Run** or **Step**, a change of the code, or a panel still open
+	 * over the screen (the settings, a confirmation), and the panel doesn't come, the level
+	 * staying done: over a confirmation, **Next level** would leave it open on the next level.
+	 * `maps` is how many maps the level has, `code` the code that made it done.
 	 */
 	function awaitSuccess(maps: number, code: string) {
 		clearTimeout(successWait);
@@ -315,7 +316,7 @@
 			successWait = undefined;
 			const current = program.current;
 			if (number === undefined || current !== done || current?.status !== 'ended') return;
-			if (editing?.text !== code) return;
+			if (editing?.text !== code || panelShown()) return;
 			success = successOf({ number, title, maps, next }, code, current.played.steps);
 			// The panel gives the keyboard back to what held it as it opened: the code.
 			editing.focus();

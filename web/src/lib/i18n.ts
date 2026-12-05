@@ -50,25 +50,6 @@ export function formatMessage(bundle: FluentBundle, id: string, args?: MessageAr
 	return text;
 }
 
-/** A sign that no text holds: it marks the place of a value in a message. */
-const PLACE = '\uE000';
-
-/**
- * Formats a message on both sides of one of its values, `value`, which the interface draws by
- * itself (in bold, as a link): the text before it and the text after it. Each language places
- * the value where its sentence needs it; a message without it is all before.
- */
-export function formatAround(
-	bundle: FluentBundle,
-	id: string,
-	value: string,
-	args?: MessageArguments
-): [before: string, after: string] {
-	const text = formatMessage(bundle, id, { ...args, [value]: PLACE });
-	const at = text.indexOf(PLACE);
-	return at < 0 ? [text, ''] : [text.slice(0, at), text.slice(at + PLACE.length)];
-}
-
 /** A piece of a message drawn around its values: a text, or a value that the interface draws. */
 export type MessagePiece =
 	| { readonly kind: 'text'; readonly text: string }
@@ -93,14 +74,14 @@ class PlacedNumber extends FluentNumber {
 
 /**
  * The sign of the place of the value at `index` among the values that `formatPieces` draws: a
- * character of private use, as `PLACE`, which no text holds, and never `PLACE` itself.
+ * character of private use, which no text holds.
  */
 function placeOf(index: number): string {
-	return String.fromCodePoint(0xe001 + index);
+	return String.fromCodePoint(0xe000 + index);
 }
 
 /** The signs of `placeOf`, around which a message is cut. */
-const PLACES = /([\uE001-\uE0FF])/u;
+const PLACES = /([\uE000-\uE0FF])/u;
 
 /**
  * Formats a message around several of its values, `values`, which the interface draws by itself
@@ -134,6 +115,23 @@ export function formatPieces(
 			const value = places.get(part);
 			return value ? { kind: 'value', ...value } : { kind: 'text', text: part };
 		});
+}
+
+/**
+ * Formats a message on both sides of one of its values, `value`, which the interface draws by
+ * itself (in bold, as a link): the text before it and the text after it. Each language places
+ * the value where its sentence needs it; a message without it is all before.
+ */
+export function formatAround(
+	bundle: FluentBundle,
+	id: string,
+	value: string,
+	args?: MessageArguments
+): [before: string, after: string] {
+	const pieces = formatPieces(bundle, id, { [value]: '' }, args);
+	const at = pieces.findIndex(({ kind }) => kind === 'value');
+	const texts = (some: readonly MessagePiece[]) => some.map(({ text }) => text).join('');
+	return at < 0 ? [texts(pieces), ''] : [texts(pieces.slice(0, at)), texts(pieces.slice(at + 1))];
 }
 
 /**

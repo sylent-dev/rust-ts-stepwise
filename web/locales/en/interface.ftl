@@ -591,6 +591,8 @@ restore-action = Restore starting code
 ## The success panel, in the middle of the screen once a program has made its level done (see
 ## Level screen in specs.md): the level, its maps, the numbers of the code that passed it and the
 ## words of the language that this code uses, then where to go. **All levels** is `screen-home`.
+## The interface draws the numbers of the code in bold: write them as they are (`{ $lines }`),
+## never through `NUMBER()`, which would write them without their bold.
 
 # Its title, on the stroke of paint that the robot leaves.
 # $number (Number): the number of the level, from 1.
