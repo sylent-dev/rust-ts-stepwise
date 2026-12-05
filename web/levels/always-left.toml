@@ -1,6 +1,8 @@
 # `else`: the corridor turns left, never at the same place.
 version = 1
 
+new_words = ["else"]
+
 starting_code = '''
 # Follow the corridor on every map
 '''

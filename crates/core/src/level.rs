@@ -18,17 +18,20 @@ pub use error::{LevelError, LevelErrorKind};
 pub use goals::{GoalNotMet, Goals, GoalsError};
 pub use stroke::StrokeError;
 
+use crate::notion::Notion;
 use crate::world::World;
 
 /// The most maps a level has: the same task on different ground.
 pub const MAX_MAPS: usize = 3;
 
-/// A level: the code it starts with, its locked lines, and its maps, which the same program must
-/// all pass.
+/// A level: the code it starts with, its locked lines, what it brings, and its maps, which the
+/// same program must all pass.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Level {
     starting_code: String,
     locked_code: Option<String>,
+    new_words: Vec<Notion>,
+    new_commands: Vec<String>,
     maps: Vec<LevelMap>,
 }
 
@@ -57,6 +60,22 @@ impl Level {
     #[must_use]
     pub fn locked_code(&self) -> Option<&str> {
         self.locked_code.as_deref()
+    }
+
+    /// The notions of the language that the level brings, in the order of the file: those that
+    /// it uses first in the game, which the column **New** of its goal lists (see *Level screen*
+    /// in `specs.md`). Each once.
+    #[must_use]
+    pub fn new_words(&self) -> &[Notion] {
+        &self.new_words
+    }
+
+    /// The commands of the screen that the level brings, in the order of the file, each by a name
+    /// in kebab-case that the interface gives it (`move-line-up`), and that the interface alone
+    /// knows: the core checks their form alone. Each once.
+    #[must_use]
+    pub fn new_commands(&self) -> &[String] {
+        &self.new_commands
     }
 
     /// The maps of the level, from one to [`MAX_MAPS`], in the order of the file.

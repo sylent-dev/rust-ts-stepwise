@@ -4,6 +4,16 @@
 
 import type { Goals, Level, Run, Sandbox, World } from '#lib/core/core.ts';
 import { SANDBOX } from '#lib/levels/levels.ts';
+import { isNewCommand, type NewCommand } from './new-commands.ts';
+
+/**
+ * What a level brings, which the column **New** of its goal lists: the words of the language, as
+ * the core writes them (`forward()`), and the commands of the screen, by their names.
+ */
+export interface LevelNews {
+	readonly words: readonly string[];
+	readonly commands: readonly NewCommand[];
+}
 
 /**
  * What a level screen plays on: a map of a level, or the sandbox. It reads its level, or the
@@ -31,6 +41,8 @@ export interface Playground {
 	 * that locks nothing, and for the sandbox.
 	 */
 	readonly lockedCode?: string | undefined;
+	/** What the level brings; the sandbox brings nothing, having no goal. */
+	readonly brought?: LevelNews;
 	/**
 	 * Starts a program on the map, paused before its first line, on its own copy of the world.
 	 * Check the text first: it throws for a program that has errors.
@@ -54,8 +66,17 @@ export function levelPlayground(name: string, level: Level, map: number): Playgr
 		mapCount: maps.length,
 		startingCode: level.startingCode(),
 		lockedCode: level.lockedCode(),
+		brought: brought(level),
 		start: (text) => level.start(map, text)
 	};
+}
+
+/**
+ * What `level` brings. A command that the interface doesn't know is left out: a test holds that
+ * every level brings only those it knows.
+ */
+function brought(level: Level): LevelNews {
+	return { words: level.newWords(), commands: level.newCommands().filter(isNewCommand) };
 }
 
 /** The sandbox: its open map, without goal. */

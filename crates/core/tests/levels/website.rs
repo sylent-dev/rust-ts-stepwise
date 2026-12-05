@@ -6,9 +6,10 @@
 //! don't all pass, while the moves of a map, replayed, pass that map. A wrong way that a map is
 //! drawn to refuse fails it. A level that locks its last lines starts with the calls of the
 //! functions to write, which the checks don't find yet, and its solution and its wrong ways keep
-//! those lines, as the editor does.
+//! those lines, as the editor does. What a level brings, a word or a command, no other level
+//! brings.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeSet, HashMap};
 use std::fmt::Debug;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -1113,6 +1114,30 @@ fn the_chapters_list_every_level_once() {
         not_listed.is_empty(),
         "level files that {CHAPTERS}.toml doesn't list: {not_listed:?}"
     );
+}
+
+/// No level brings again what a level before it brings, in the order of the chapters. That the
+/// first level to use a word or a command brings it is checked by step 21f.
+#[test]
+fn nothing_is_brought_by_two_levels() {
+    let file = levels_folder().join(format!("{CHAPTERS}.toml"));
+    let source = fs::read_to_string(&file).expect("the file of the chapters");
+    let chapters = Chapters::from_toml(&source).expect("the chapters");
+    let mut words = HashMap::new();
+    let mut commands = HashMap::new();
+    for name in chapters.chapters().iter().flat_map(Chapter::levels) {
+        let level = read_level(name);
+        for word in level.new_words() {
+            if let Some(first) = words.insert(*word, name) {
+                panic!("{name} brings `{word}`, which {first} brings already");
+            }
+        }
+        for command in level.new_commands() {
+            if let Some(first) = commands.insert(command.clone(), name) {
+                panic!("{name} brings the command `{command}`, which {first} brings already");
+            }
+        }
+    }
 }
 
 #[test]

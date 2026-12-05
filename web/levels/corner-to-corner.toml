@@ -1,6 +1,9 @@
 # The first `while`: the walk to the wall, twice, in a room of any size.
 version = 1
 
+new_words = ["while"]
+new_commands = ["pause", "reset"]
+
 starting_code = '''
 # Go to the far corner of the room, on every map
 '''

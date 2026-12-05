@@ -2,6 +2,8 @@
 # the right.
 version = 1
 
+new_words = ["left_is_clear()", "right_is_clear()", "not", "and"]
+
 starting_code = '''
 # Paint every door blue, on every map
 '''

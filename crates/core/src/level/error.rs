@@ -72,6 +72,12 @@ pub enum LevelErrorKind {
     GoalsInSandbox,
     /// A line to lock from that isn't a line of the starting code holding code.
     LockedLine(u32),
+    /// A word brought that is no notion of the language, as written.
+    UnknownWord(String),
+    /// A name of a command brought that isn't in kebab-case, as written.
+    CommandName(String),
+    /// A word or a command brought twice, as written the second time.
+    BroughtTwice(String),
     /// The map can't be built: its size, or an item, a paint or the robot on a wall or
     /// outside it.
     Map(BuildError),
@@ -150,6 +156,16 @@ impl fmt::Display for LevelErrorKind {
                 "the lines are locked from line {line}, while the starting code has no line {line} \
                  that holds code"
             ),
+            Self::UnknownWord(word) => write!(
+                f,
+                "`{word}` is not a word that a level brings: a keyword, a built-in function with \
+                 its parentheses, a color, a sign, `#`, `else if` or `parameters`"
+            ),
+            Self::CommandName(name) => write!(
+                f,
+                "`{name}` is not in kebab-case, as the name of a command of the screen is"
+            ),
+            Self::BroughtTwice(name) => write!(f, "the level brings `{name}` twice"),
             Self::Map(error) => write_build_error(f, *error),
             Self::Stroke(error) => write_stroke_error(f, *error),
             Self::Goals(error) => write_goals_error(f, *error),

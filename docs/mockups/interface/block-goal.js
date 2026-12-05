@@ -1,20 +1,25 @@
 // The bubble of the goal: the robot says the title of the level, the goal and its links under it, what
 // is new in a dark column on the right, and Let's go along the whole bottom. What is new: the words of
-// the language and the commands of the screen, a name with its keys under it; a level that brings
-// neither has no column, its goal on the whole width (decided on 2026-11-28, docs/mockups/levels.html).
+// the language, each on its chip, then, after a thin line, the commands of the screen, a name in bold with
+// its keys on their caps under it; a level that brings neither has no column, its goal on the whole width
+// (decided on 2026-11-28, docs/mockups/levels.html; the chip, the caps and the line on 2026-12-05). The
+// column is 132 pixels wide at least and grows to its longest word or keys.
 const PAINT_A_SQUARE = {
   title: "Paint a square",
   goal: "Paint a red square of side 3, starting where the robot stands. Write one side as a function, then call it for each side.",
   words: ["function", "parameters"],
 };
 
+// The keys of a command under its name, written as a level names them ("Ctrl+Enter"), each on its cap.
+const goalKeys = keys => keys ? appKeyCaps(keys) : "";
+
 // `hint` is the hint of the level, `hintShown` whether the learner has asked for it: the hint takes the
 // place of its button, in a block of the tint of the bubble where the robot says the title (decided on
 // 2026-12-02, over a label with plain text, and over Hide hint with the hint under it).
 function appGoal({ title, goal, words = [], commands = [], hint, hintShown = false } = PAINT_A_SQUARE) {
   const rows = [
-    ...words.map(word => `<span>${word}</span>`),
-    ...commands.map(([name, keys]) => `<span class="goal-command">${name}<kbd>${keys}</kbd></span>`),
+    ...words.map(word => `<code class="goal-word">${word.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</code>`),
+    ...commands.map(([name, keys], index) => `<span class="goal-command${index === 0 && words.length ? " is-after-words" : ""}"><span class="goal-command-name">${name}</span>${goalKeys(keys)}</span>`),
   ];
   const shown = hintShown && hint;
   const manual = `<button type="button" class="goal-link" title="Opens the manual at the section of this level.">Read the manual</button>`;

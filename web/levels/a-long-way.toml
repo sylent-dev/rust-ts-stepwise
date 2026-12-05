@@ -1,6 +1,8 @@
 # The first `repeat`, a block of one line.
 version = 1
 
+new_words = ["repeat"]
+
 starting_code = '''
 # Reach the square at the end of the hall
 '''

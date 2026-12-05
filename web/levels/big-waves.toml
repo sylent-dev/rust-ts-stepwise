@@ -1,6 +1,8 @@
 # A long block, and Step to watch each of its lines run at each round.
 version = 1
 
+new_commands = ["step"]
+
 starting_code = '''
 # Ride the waves, then along the hall
 '''

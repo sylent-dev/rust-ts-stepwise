@@ -1,6 +1,9 @@
 # `while true` and `break`: the red path of No red left, of any length.
 version = 1
 
+new_words = ["true", "right_is()"]
+new_commands = ["speed"]
+
 starting_code = '''
 # Erase the red path to its end, on every map
 '''

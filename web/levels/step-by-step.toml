@@ -1,6 +1,8 @@
 # A block of several lines, and the line after it back to the left.
 version = 1
 
+new_commands = ["indent-lines", "unindent-lines"]
+
 starting_code = '''
 # Climb the staircase to the square
 '''

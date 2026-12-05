@@ -31,7 +31,7 @@ const CODE_TEXT_SQUARES = {
 const CODE_TEXT_LINES = {
   title: "Mixed-up lines",
   goal: appText("Every line the robot needs is already written, in the wrong order. Put them back in order to bring it to the square: [[Alt+↑]] and [[Alt+↓]] move the line of the cursor."),
-  commands: [["Move line up", appKeyLabel("Alt+↑")], ["Move line down", appKeyLabel("Alt+↓")]],
+  commands: [["Move line up", "Alt+↑"], ["Move line down", "Alt+↓"]],
 };
 const CODE_TEXT_ELSE_IF = {
   name: "else if",

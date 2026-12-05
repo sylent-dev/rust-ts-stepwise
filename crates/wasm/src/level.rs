@@ -1,7 +1,7 @@
 //! The levels and the sandbox, for the interface (see *Levels and progression* and *Sandbox*
 //! in `specs.md`): [`Level`] and [`Sandbox`] read a file and keep what the core checked in it,
-//! give as data the code it starts with, the world of each map and the goals to mark, and
-//! start a program on one of their maps. [`chapters`] reads the order of the levels.
+//! give as data the code it starts with, what it brings, the world of each map and the goals to
+//! mark, and start a program on one of their maps. [`chapters`] reads the order of the levels.
 
 use serde::Serialize;
 use stepwise_core::{level, run};
@@ -47,6 +47,23 @@ impl Level {
     #[must_use]
     pub fn locked_code(&self) -> Option<String> {
         self.0.locked_code().map(str::to_owned)
+    }
+
+    /// The words of the language that the level brings, as the column **New** of its goal
+    /// writes them (`forward()`, `else if`, `+`), in the order of the file, each once.
+    #[wasm_bindgen(js_name = newWords)]
+    #[must_use]
+    pub fn new_words(&self) -> Vec<String> {
+        self.0.new_words().iter().map(ToString::to_string).collect()
+    }
+
+    /// The commands of the screen that the level brings, by the names that the interface gives
+    /// them (`move-line-up`), in the order of the file, each once: the core checks their form
+    /// alone, and the interface knows them.
+    #[wasm_bindgen(js_name = newCommands)]
+    #[must_use]
+    pub fn new_commands(&self) -> Vec<String> {
+        self.0.new_commands().to_vec()
     }
 
     /// The maps of the level, from one to three, in the order of the file: each with its
@@ -375,6 +392,21 @@ robot = { at = [0, 0], facing = "north" }
         );
         let level = Level::new(&locked).expect("a valid level file");
         assert_eq!(level.locked_code().as_deref(), Some("square()\n"));
+    }
+
+    #[test]
+    fn a_level_gives_what_it_brings_as_written() {
+        let level = Level::new(LEVEL).expect("a valid level file");
+        assert_eq!(level.new_words(), [""; 0]);
+        assert_eq!(level.new_commands(), [""; 0]);
+        let bringing = LEVEL.replace(
+            "'''\n# Paint a square\n'''\n",
+            "'''\n# Paint a square\n'''\nnew_words = ['print()', 'else if', '%']\n\
+             new_commands = ['move-line-up']\n",
+        );
+        let level = Level::new(&bringing).expect("a valid level file");
+        assert_eq!(level.new_words(), ["print()", "else if", "%"]);
+        assert_eq!(level.new_commands(), ["move-line-up"]);
     }
 
     #[test]

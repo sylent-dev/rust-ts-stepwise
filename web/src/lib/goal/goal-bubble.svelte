@@ -7,8 +7,11 @@
      docs/design-system.md); on hover, the robot crosses **Let's go**, its paint covering the
      button behind it, which only lights up for a learner who asked for less motion. Once the
      learner has earned the hint, **Show hint** comes under the goal; asked, the hint takes its
-     place, in a block of the tint of the bubble of the title, and stays there. The column **New**
-     comes with step 21e4, **Read the manual** with step 22. -->
+     place, in a block of the tint of the bubble of the title, and stays there. On the right, a
+     dark column, **New**, lists what the level brings: the words of the language, each on its
+     chip, then, after a thin line, the commands of the screen, each name in bold with its keys on
+     their caps under it, as the goal marks them; a level that brings nothing has no column.
+     **Read the manual** comes with step 22. -->
 <script lang="ts">
 	import { logo, worldElements } from '#lib/elements.ts';
 	import { t } from '#lib/i18n.ts';
@@ -16,6 +19,8 @@
 	import IconButton from '#lib/shell/icon-button.svelte';
 	import MarkedText from '#lib/shell/marked-text.svelte';
 	import { screenInReach } from '#lib/shell/current-screen.svelte.ts';
+	import ShortcutKeys from '#lib/shell/shortcut-keys.svelte';
+	import type { Brought } from './brought.ts';
 
 	interface Props {
 		/** Its id, which what opens it names (`aria-controls`). */
@@ -26,6 +31,8 @@
 		goal: string;
 		/** The keys of the shortcuts of the screen, by the name of their row, which the goal names. */
 		shortcuts: ReadonlyMap<string, Shortcut>;
+		/** What the level brings, which its column **New** lists; nothing until the core has read it. */
+		brought?: Brought | undefined;
 		/**
 		 * The hint of the level, a marked text, and whether the learner has asked for it, once they
 		 * may: nothing before, nor for a level without hint.
@@ -49,6 +56,7 @@
 		title,
 		goal,
 		shortcuts,
+		brought,
 		hint,
 		onshowhint,
 		open = $bindable(),
@@ -59,6 +67,16 @@
 	const titleId = $derived(`${id}-title`);
 	const goalId = $derived(`${id}-goal`);
 	const hintId = $derived(`${id}-hint`);
+	const newId = $derived(`${id}-new`);
+
+	/** The words of the language that the level brings. */
+	const words = $derived(brought?.words ?? []);
+
+	/** The commands of the screen that the level brings, each with its text and its keys. */
+	const commandRows = $derived(brought?.commands ?? []);
+
+	/** Whether the level brings something: otherwise, the goal takes the whole width. */
+	const bringsSomething = $derived(words.length > 0 || commandRows.length > 0);
 
 	let root = $state<HTMLElement>();
 	let start = $state<HTMLButtonElement>();
@@ -144,39 +162,61 @@
 	aria-describedby={hint?.shown ? `${goalId} ${hintId}` : goalId}
 	hidden={!open}
 >
-	<div class="main">
-		<div class="says">
-			<img class="robot" src={logo} alt="" />
-			<h2 id={titleId}>{title}</h2>
-		</div>
-		<p id={goalId}><MarkedText text={goal} {shortcuts} /></p>
-		{#if hint?.shown}
-			<!-- Its name says what it is, and its text describes it, as it describes the bubble: a
+	<div class="columns">
+		<div class="main">
+			<div class="says">
+				<img class="robot" src={logo} alt="" />
+				<h2 id={titleId}>{title}</h2>
+			</div>
+			<p id={goalId}><MarkedText text={goal} {shortcuts} /></p>
+			{#if hint?.shown}
+				<!-- Its name says what it is, and its text describes it, as it describes the bubble: a
 			     name set on the block would take the place of its text in a description. -->
-			<p
-				bind:this={hintBlock}
-				class="hint"
-				role="note"
-				aria-label={t('goal-hint')}
-				aria-describedby={hintId}
-				tabindex="-1"
-			>
-				<span id={hintId}><MarkedText text={hint.text} {shortcuts} /></span>
-			</p>
-		{:else if hint}
-			<div class="links">
-				<!-- A click from the keyboard, Enter or Space, has no detail: the hint takes it. -->
-				<button
-					type="button"
-					class="link"
-					onmousedown={keepFocus}
-					onclick={(event) => {
-						hintKeys = event.detail === 0;
-						onshowhint();
-					}}
+				<p
+					bind:this={hintBlock}
+					class="hint"
+					role="note"
+					aria-label={t('goal-hint')}
+					aria-describedby={hintId}
+					tabindex="-1"
 				>
-					{t('goal-show-hint')}
-				</button>
+					<span id={hintId}><MarkedText text={hint.text} {shortcuts} /></span>
+				</p>
+			{:else if hint}
+				<div class="links">
+					<!-- A click from the keyboard, Enter or Space, has no detail: the hint takes it. -->
+					<button
+						type="button"
+						class="link"
+						onmousedown={keepFocus}
+						onclick={(event) => {
+							hintKeys = event.detail === 0;
+							onshowhint();
+						}}
+					>
+						{t('goal-show-hint')}
+					</button>
+				</div>
+			{/if}
+		</div>
+		{#if bringsSomething}
+			<!-- A part of the bubble under its title, as a list of the panel of the commands: a group,
+			     never a landmark of the page. -->
+			<div class="new" role="group" aria-labelledby={newId}>
+				<h3 id={newId}>{t('goal-new')}</h3>
+				<ul>
+					{#each words as word (word)}
+						<li class="word"><code>{word}</code></li>
+					{/each}
+					{#each commandRows as { name, label, keys } (name)}
+						<li class="command">
+							<strong>{label}</strong>
+							{#if keys}
+								<ShortcutKeys shortcut={keys} spoken caps side />
+							{/if}
+						</li>
+					{/each}
+				</ul>
 			</div>
 		{/if}
 	</div>
@@ -184,7 +224,7 @@
 		<IconButton
 			icon="close"
 			label={t('goal-close')}
-			zone="pop"
+			zone={bringsSomething ? 'side' : 'pop'}
 			onmousedown={keepFocus}
 			onclick={() => {
 				open = false;
@@ -221,7 +261,15 @@
 		box-shadow: var(--pop-shadow);
 	}
 
+	/* The goal, then the column of what is new on its right, as high as the goal. */
+	.columns {
+		display: flex;
+		align-items: stretch;
+	}
+
 	.main {
+		flex: 1;
+		min-width: 0;
 		padding: var(--space-16);
 	}
 
@@ -301,6 +349,71 @@
 
 	.link:hover {
 		background: var(--goal-link-hover);
+	}
+
+	/* What is new: a dark column, its title in the cyan of the eyes of the robot, 132 pixels wide
+	   at least, as the mock-up draws it, growing to its longest word or keys, the goal giving it
+	   room: `right_is_clear()` is wider. */
+	.new {
+		display: flex;
+		flex: none;
+		flex-direction: column;
+		gap: var(--space-6);
+		min-width: 132px;
+		box-sizing: border-box;
+		padding: var(--space-16) var(--space-12);
+		background: var(--goal-side);
+		color: var(--on-goal-side);
+	}
+
+	h3 {
+		margin: 0 0 var(--space-4);
+		color: var(--new);
+		font: var(--weight-strong) var(--size-label) var(--font-text);
+		letter-spacing: var(--tracking-label);
+		text-transform: uppercase;
+	}
+
+	ul {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-6);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	/* A row of the column: a word on its chip, or a command of the screen, its name in bold, then
+	   its keys on their caps under it. */
+	li {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: var(--space-2);
+	}
+
+	strong {
+		font-weight: var(--weight-strong);
+	}
+
+	/* The commands after the words, a thin line between them, as between two groups of rows of a
+	   menu. */
+	.word + .command {
+		margin-top: var(--space-4);
+		padding-top: var(--space-8);
+		border-top: 1px solid var(--goal-side-line);
+	}
+
+	/* A word of the language, alone on its line, in the font of the code as the list of the
+	   command menu, on its chip all the same, so that a sign alone (`-`, `=`) reads as code (see
+	   Code in a message in docs/design-system.md). */
+	code {
+		padding: 0 var(--space-4);
+		border-radius: var(--radius);
+		background: var(--goal-side-veil);
+		font: var(--weight-code) var(--size-code) / var(--line-code) var(--font-code);
+		font-variant-ligatures: none;
+		white-space: nowrap;
 	}
 
 	/* The cross in the top right corner, beside the title. */

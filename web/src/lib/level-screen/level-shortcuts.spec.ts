@@ -16,6 +16,7 @@ import { rowKeys, type ShortcutRow } from '#lib/shell/shortcuts.ts';
 import { textMarks } from '#lib/shell/text-marks.ts';
 import { LEVEL_COMMANDS, levelCommands } from './level-commands.ts';
 import { levelShortcuts } from './level-shortcuts.ts';
+import { NEW_COMMAND_NAMES, newCommandRows } from './new-commands.ts';
 import { editorFor, programFor, screenWith } from './test-support.ts';
 
 /** A row as the panel shows it: its text, then its keys, an arrow by the name of its icon. */
@@ -161,5 +162,19 @@ describe('the shortcuts that the texts of the levels name', () => {
 
 	it.each(named)('$id names $row, a row of the panel with its keys', ({ row }) => {
 		expect(keys.get(row)).toBeDefined();
+	});
+});
+
+describe('the commands that a level may bring', () => {
+	const keys = rowKeys(levelShortcuts(levelCommands(screenWith(), 'other')));
+
+	// The column New shows the keys of a command under its name: each finds them in the panel,
+	// but those that have none.
+	it('find their keys in the panel, but Speed and the panel Variables', () => {
+		const rows = newCommandRows(NEW_COMMAND_NAMES, keys);
+		expect(rows.filter(({ keys }) => keys === undefined).map(({ name }) => name)).toEqual([
+			'speed',
+			'variables'
+		]);
 	});
 });

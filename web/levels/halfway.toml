@@ -1,6 +1,8 @@
 # `/`: the walk to the wall counted, then half of it walked back.
 version = 1
 
+new_words = ["/"]
+
 starting_code = '''
 # Stop in the middle of the hall, on every map
 '''

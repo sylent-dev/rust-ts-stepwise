@@ -1,6 +1,8 @@
 # A parameter in a computation: the side of a square, its steps one less, `-`.
 version = 1
 
+new_words = ["-"]
+
 starting_code = '''
 # Write the function square(side) above these lines
 square(2)

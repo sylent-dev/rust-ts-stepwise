@@ -1,6 +1,8 @@
 # `or`: a turning is a street open on the left or on the right, the mirror of Blue doors.
 version = 1
 
+new_words = ["or"]
+
 starting_code = '''
 # Paint every turning yellow, on every map
 '''

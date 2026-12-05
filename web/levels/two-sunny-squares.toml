@@ -2,6 +2,8 @@
 # them.
 version = 1
 
+new_words = ["function"]
+
 starting_code = '''
 # Write the function square() above these lines
 square()

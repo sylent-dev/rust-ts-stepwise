@@ -2,6 +2,8 @@
 # climbed.
 version = 1
 
+new_words = ["print()"]
+
 starting_code = '''
 # Print the length of the hall, on every map
 '''

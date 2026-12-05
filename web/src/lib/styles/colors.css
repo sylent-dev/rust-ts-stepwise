@@ -43,6 +43,14 @@
 	--goal-link-hover: #6b778a;
 	--on-goal-link: #ffffff;
 	--on-goal-side: #ffffff;
+	/* On its dark side, the same in both themes, as the side is dark in both: a veil of its text,
+	   the chip of a word of the language and the fill of the cross there under the pointer; the
+	   edge of the cap of a key; what comes second, the + between two caps; the line between the
+	   words and the commands. */
+	--goal-side-veil: #ffffff1a;
+	--goal-side-key-edge: #ffffff59;
+	--goal-side-weak: #ffffffa6;
+	--goal-side-line: #ffffff33;
 	/* The head of the robot that offers the hint, which stands over the code. */
 	--offer-robot-shadow: drop-shadow(0 2px 4px #00000040);
 }

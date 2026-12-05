@@ -33,6 +33,13 @@ pub(super) struct LevelFile {
     pub(super) starting_code: String,
     /// The line of the starting code, from 1, from which every line to its end is locked.
     pub(super) locked_from_line: Option<u32>,
+    /// The notions of the language that the level brings, as the column **New** names them.
+    #[serde(default)]
+    pub(super) new_words: Vec<String>,
+    /// The commands of the screen that the level brings, by the names that the interface gives
+    /// them.
+    #[serde(default)]
+    pub(super) new_commands: Vec<String>,
     #[serde(default)]
     pub(super) maps: Vec<MapFile>,
 }

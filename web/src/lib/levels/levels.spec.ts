@@ -5,6 +5,7 @@ import { levelFile, loadTestCore } from '#lib/core/test-support.ts';
 import { underlinesOf } from '#lib/editor/checks.ts';
 import { explainByCode } from '#lib/editor/test-support.ts';
 import { findMessage } from '#lib/i18n.ts';
+import { isNewCommand, NEW_COMMAND_NAMES } from '#lib/level-screen/new-commands.ts';
 import { type Drawing, wrongMarks } from '#lib/shell/test-support.ts';
 import {
 	CHAPTER_PARTS,
@@ -188,6 +189,28 @@ describe('the levels of the website', () => {
 		const level = (await loadLevels()).find((entry) => entry.name === name);
 		using read = new Level((await level?.file()) ?? '');
 		expect(read.maps().length).toBeGreaterThan(0);
+	});
+
+	// The core checks the form of their names alone: the interface knows them.
+	it.each(LEVEL_FILE_NAMES)('%s brings only commands that the column New knows', async (name) => {
+		const level = (await loadLevels()).find((entry) => entry.name === name);
+		using read = new Level((await level?.file()) ?? '');
+		expect(read.newCommands().filter((command) => !isNewCommand(command))).toEqual([]);
+	});
+
+	// Both ways: no name of the list is dead, and the test above holds levels that bring commands.
+	it('brings every command that the column New knows, in some level', async () => {
+		const brought = new Set(
+			(
+				await Promise.all(
+					(await loadLevels()).map(async ({ file }) => {
+						using read = new Level(await file());
+						return read.newCommands();
+					})
+				)
+			).flat()
+		);
+		expect(NEW_COMMAND_NAMES.filter((name) => !brought.has(name))).toEqual([]);
 	});
 
 	it.each(LEVEL_FILE_NAMES)(

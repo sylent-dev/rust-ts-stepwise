@@ -2,6 +2,8 @@
 # the same place.
 version = 1
 
+new_words = ["pick_up()", "drop()", "item_here()"]
+
 starting_code = '''
 # Bring the item to the slot by the wall, on every map
 '''

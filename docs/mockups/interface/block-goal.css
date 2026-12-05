@@ -23,12 +23,25 @@
 .app-window .goal-link { padding: 4.5px var(--space-12) 5.5px; background: var(--goal-link); color: var(--on-goal-link); border: 0; border-radius: var(--radius); font-weight: var(--weight-control); white-space: nowrap; }
 .app-window .goal-link:hover { background: var(--goal-link-hover); }
 
-/* What is new: a dark column, its title in the cyan of the eyes of the robot. */
-.goal-new { flex: none; display: flex; flex-direction: column; gap: var(--space-6); width: 132px; box-sizing: border-box; padding: var(--space-16) var(--space-12); background: var(--goal-side); color: var(--on-goal-side); }
+/* What is new: a dark column, its title in the cyan of the eyes of the robot, 132 pixels wide at least,
+   growing to its longest word or keys, the goal giving it room (decided on 2026-12-05: at 132 pixels,
+   right_is_clear() left it). */
+.goal-new { flex: none; display: flex; flex-direction: column; gap: var(--space-6); min-width: 132px; box-sizing: border-box; padding: var(--space-16) var(--space-12); background: var(--goal-side); color: var(--on-goal-side); }
 .goal-new h4 { margin: 0 0 var(--space-4); color: var(--new); font: var(--weight-strong) var(--size-label) var(--font-text); letter-spacing: var(--tracking-label); text-transform: uppercase; }
-/* A command of the screen: its name, then its keys under it, smaller. */
-.goal-command { display: flex; flex-direction: column; }
-.goal-command kbd { font: var(--weight-text) var(--size-small) var(--font-text); }
+/* A word of the language that the level brings, alone on its line: in the font of the code, as the
+   list of the command menu, on a chip all the same, so that a sign alone (-, =) reads as code (chosen
+   by the owner on 2026-12-05, over Manrope and over the font of the code without a chip). */
+.goal-word { align-self: flex-start; padding: 0 var(--space-4); border-radius: var(--radius); background: var(--goal-side-veil); font: var(--weight-code) var(--size-code)/var(--line-code) var(--font-code); font-variant-ligatures: none; }
+/* A command of the screen: its name in bold, then its keys under it, each on its cap, as a sentence of the
+   goal marks them, the caps in the colors of the column; a thin line between the words and the commands,
+   as between two groups of rows of a menu (chosen by the owner on 2026-12-05, over the name and its keys
+   as plain text, and over more space in place of the line). */
+.goal-command { display: flex; flex-direction: column; align-items: flex-start; }
+.goal-command-name { font-weight: var(--weight-strong); }
+.goal-command .text-keys { margin-top: var(--space-2); }
+.goal-new .text-key { color: var(--on-goal-side); border-color: var(--goal-side-key-edge); }
+.goal-new .text-key-plus { color: var(--goal-side-weak); }
+.goal-command.is-after-words { margin-top: var(--space-4); padding-top: var(--space-8); border-top: 1px solid var(--goal-side-line); }
 /* Without the column, the cross lies on the bubble itself. */
 .app-window .is-plain .app-close { color: var(--text); }
 
