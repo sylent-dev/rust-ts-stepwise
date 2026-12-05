@@ -55,7 +55,7 @@ Two themes, chosen in the settings: **Day Desk**, light, by default, and **Night
 |---|---|---|---|
 | `--app-bg` | `#c9d0d9` | `#39424f` | The window, behind its blocks. |
 | `--band` | `#eceff3` | `#171b21` | The header, the status bar, the rows of tabs, the sides of the manual and its examples of code. |
-| `--band-hover` | `#dde2e8` | `#2a313b` | A button of a band under the pointer. |
+| `--band-hover` | `#dde2e8` | `#2a313b` | A button of a band under the pointer; **All levels** at rest along the bottom of the success panel, so that it stands apart from **Stay on this level**, in `--band`, without a line between them (decided on 2026-12-05). |
 | `--surface` | `#fafbfc` | `#1e232b` | The editor and the content of a screen. |
 | `--hover` | `#e4e8ed` | `#333b47` | A row under the pointer, on a surface or in what opens over the screen; in a menu, the row chosen with the keys, the row of the screen already shown, lit as if already chosen, and the row whose choices show beside it; a thin line between two rows, and the one at the 80th column of the editor; the fill of the pair of parentheses at the cursor; the track of a scroll bar. |
 | `--map-block` | `#d3d8df` | `#262c35` | The block around the map, darker than the map in Day Desk so that it stands out. |
@@ -97,7 +97,7 @@ Two themes, chosen in the settings: **Day Desk**, light, by default, and **Night
 | Token | Day Desk | Night Desk | Role |
 |---|---|---|---|
 | `--on-accent` | `#1b2028` | `#171b21` | The text on the amber. |
-| `--accent-soft` | `#fff0c7` | `#4a3c17` | A warning that isn't an error: the banner of the storage; a variable that has just changed. |
+| `--accent-soft` | `#fff0c7` | `#4a3c17` | A warning that isn't an error: the banner of the storage; a variable that has just changed; the two buttons along the bottom of the success panel under the pointer, a hint of the main button above them, so that neither takes the tone of the other (decided on 2026-12-05). |
 | `--accent-text` | `#8a5a00` | `#ffb300` | The amber as a text: the state in the status bar, the mark of the next line in the margin. |
 | `--mark` | `#ffe9ad` | `#4a3c17` | The flash of the place reached in the manual. |
 | `--error` | `#bf2f3a` | `#ff7b7b` | An error: its line in the console, its underline, the status bar once a run has failed. |
@@ -117,7 +117,7 @@ Two themes, chosen in the settings: **Day Desk**, light, by default, and **Night
 | `--code-function` | `#09795f` | `#68d8bb` | The name of a function, built-in or defined by the learner. |
 | `--code-string` | `#8f5f06` | `#ffd27a` | A text between quotes. |
 | `--code-number` | `#b34c1c` | `#ffa98a` | A number, `true`, `false`, a color. |
-| `--code-chip` | `#1b20281a` | `#e8ecf11a` | The chip of the code in a sentence in Manrope: a veil of `--text` at 10%, lighter on Night Desk and darker on Day Desk, which reads on every panel (see Code in a message). |
+| `--code-chip` | `#1b20281a` | `#e8ecf11a` | The chip of the code in a sentence in Manrope: a veil of `--text` at 10%, lighter on Night Desk and darker on Day Desk, which reads on every panel (see Code in a message); the words under *# You used* on the success panel, each in its color of the editor. |
 | `--key-edge` | `#1b202859` | `#e8ecf159` | The edge of a key on its cap, in a sentence in Manrope: `--text` at 35% (see Code in a message). |
 
 - The line of the next step is lit on the whole width of the code and of its margin, in `--current`, its number in `--text` in the strong weight of the code, and the arrow of 13 pixels in `--accent-text` in the margin, `--space-6` from its edge; the line where an error stopped the program the same way, in `--error-soft`, its number and its cross in `--error`. The marks take the first 21 pixels of the margin of 52, before the numbers (decided on 2026-11-22, as in the mock-up).
@@ -130,7 +130,7 @@ Two themes, chosen in the settings: **Day Desk**, light, by default, and **Night
 | Token | Day Desk | Night Desk | Role |
 |---|---|---|---|
 | `--goal-side` | `#222935` | `#12161c` | The dark side of a goal, which lists what is new; dark in both themes, so that the cyan reads on it. |
-| `--goal-bubble` | `#eceff3` | `#1d222a` | The bubble of the title of a goal, said by the robot, and the block of its hint once shown (decided on 2026-12-02). |
+| `--goal-bubble` | `#eceff3` | `#1d222a` | The bubble of the title of a goal, said by the robot, and the block of its hint once shown (decided on 2026-12-02); the block *# You used* of the success panel. |
 | `--offer` | `--accent-soft` | `--goal-side` | The bubble of the words of the robot that offers the hint: pale amber in Day Desk, the dark of the side of a goal in Night Desk, without a solid border, only the fading edge of `--offer-edge` (decided on 2026-12-02, on the mock-up). |
 | `--on-offer` | `--text` | `--on-goal-side` | Its words. |
 | `--offer-link`, `--offer-link-hover` | `--accent-text`, `--text` | `--accent`, `--accent-hover` | The words of the offer that are its links: the amber of a text where the amber of **Let's go** wouldn't read, in the strong weight, without a line under them. |

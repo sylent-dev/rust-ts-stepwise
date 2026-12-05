@@ -52,9 +52,9 @@ Model: each step to come names its model. Fable 5.2 runs the steps whose design 
   - [x] **24. Levels of chapters 5 to 11** (#98, #99, #100, #101)
   - [x] **21e. The bubble of the goal** (#102, #104, #105, #109, #110)
   - [x] **24e. Two levels of debugging** (#111, #112)
-  - [ ] **21f. The success panel**, in two sub-steps (decided on 2026-12-05): what a program uses, in the core, then the panel that shows it.
+  - [x] **21f. The success panel**, in two sub-steps (decided on 2026-12-05): what a program uses, in the core, then the panel that shows it.
     - [x] **21f1. What a program uses** (#113)
-    - [ ] **21f2. The panel**, one pull request, not split (decided on 2026-12-05): its animation, the number of lines and of steps, what the learner used (*"# You used"*), **Next level**, **Stay on this level** and **All levels**.
+    - [x] **21f2. The panel**, one pull request, not split (decided on 2026-12-05): its animation, the number of lines and of steps, what the learner used (*"# You used"*), **Next level**, **Stay on this level** and **All levels**.
   - [ ] **21g. The legend of the map**: its bubble with the elements present on the map, the new ones marked *New* (the levels of the mock-up say which; the mark of a goal not met, seen only after a run, has no level yet), the dot on the button **Legend**, and **Help › Legend of the map**.
   - [ ] **21h. The home screen**: the path of the stones, the bands of the chapters, the squares of the maps, the robot on the level chosen, the panel of the level chosen with its scene and **Play**.
   - [ ] **21i. The level codes**: the field *"Have a code?"* of the home screen, the guide of the codes for the teachers, with its sentence for the learner who finds it, and **Clear all progress** in the settings.

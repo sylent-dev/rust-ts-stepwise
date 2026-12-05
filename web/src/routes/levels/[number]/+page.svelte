@@ -34,18 +34,20 @@
 	/** Whether the level is open; a level still locked shows a message in its place. */
 	const open = $derived(isOpen(currentProgress(), names, shownLevel.number));
 
-	/**
-	 * The level to play, as a sentence names it (`3. The long way`), which the message of a level
-	 * still locked names: there is one, since the first level is always open.
-	 */
-	const toPlay = $derived.by(() => {
-		const number = levelToPlay(currentProgress(), names, shownLevel.number);
+	/** The level of this number, as a sentence names it (`3. The long way`); none past the last. */
+	function levelSentence(number: number | undefined): string | undefined {
 		const level = number === undefined ? undefined : data.levels[number - 1];
 		return (
 			level &&
 			t('screen-level', { number: level.number, title: t(levelMessage(level.name, 'title')) })
 		);
-	});
+	}
+
+	/**
+	 * The level to play, as a sentence names it, which the message of a level still locked names:
+	 * there is one, since the first level is always open.
+	 */
+	const toPlay = $derived(levelSentence(levelToPlay(currentProgress(), names, shownLevel.number)));
 
 	/** The levels done, which the bar of the progress shows. */
 	const progress = $derived(levelsDone(currentProgress(), names));
@@ -58,6 +60,12 @@
 		previous: openNumber(shownLevel.number - 1),
 		next: openNumber(shownLevel.number + 1)
 	});
+
+	/**
+	 * The level after the one shown, as a sentence names it, while it is open: **Next level** of the
+	 * success panel leads there.
+	 */
+	const next = $derived(levelSentence(beside.next));
 
 	/** `number`, when it is the number of a level that is open. */
 	function openNumber(number: number): number | undefined {
@@ -114,6 +122,7 @@
 		hint={findMessage(levelMessage(shownLevel.name, 'hint'))}
 		{progress}
 		{beside}
+		{next}
 		{playground}
 		onchoosemap={(map: number) => {
 			show(map);

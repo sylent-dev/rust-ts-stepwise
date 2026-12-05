@@ -62,13 +62,19 @@ const FAILURE_TIMES = {
 
 /**
  * The time each end of a run takes, at every animated speed, since no step waits after it: the
- * eyes and a hop, or the eyes, a shake of the head and the flags, 900 ms. The success panel of a
- * level appears after it (step 21).
+ * eyes and a hop, or the eyes, a shake of the head and the flags, 900 ms.
  */
 const END_TIMES = {
 	passed: 900,
 	'goals-not-met': 900
 } as const satisfies Record<RunEnd, number>;
+
+/**
+ * The time the robot hops once a map has passed: the success panel of a level waits for it, at
+ * every speed, so that the learner sees the map done a moment where the robot doesn't hop (see
+ * Level screen in specs.md).
+ */
+export const PASSED_TIME = END_TIMES.passed;
 
 /**
  * Whether the map animates what a step showed. A line without action, a line printed and a tool

@@ -124,6 +124,10 @@ test('Next level, greyed until the level is done, opens the next one with the ke
 	await writeCode(page, AROUND_THE_CORNER);
 	await control(page, 'Run').click();
 	await expect(stateOf(page)).toHaveText('Ended · level done');
+	// The success panel comes once the robot has hopped (success.spec.ts tries it); Escape goes
+	// back to the screen.
+	await expect(page.getByRole('dialog', { name: 'Level 2 done!' })).toBeVisible();
+	await page.keyboard.press('Escape');
 	await menuName(page, 'Level').click();
 	await menuRow(page, 'Next level').click();
 	await expect(page).toHaveURL(/\/levels\/3$/);
