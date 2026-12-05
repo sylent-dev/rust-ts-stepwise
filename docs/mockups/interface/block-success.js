@@ -25,29 +25,25 @@ const SUCCESS_VALUES = ["true", "false", "red", "yellow", "blue"];
 const usedKind = word => SUCCESS_KEYWORDS.includes(word) ? "keyword"
   : word.endsWith("()") ? "function" : SUCCESS_VALUES.includes(word) ? "value" : "plain";
 
-// Open: which of the words that the program uses the panel lists (the tab You used). Every word,
-// in the order the program first writes them, as the core gives them; without the words of the
-// robot, its built-in functions and its colors; or the keywords and `parameters` alone.
-const USED_KEPT = {
-  every: () => true,
-  language: word => !["function", "value"].includes(usedKind(word)) || word === "true" || word === "false",
-  keywords: word => usedKind(word) === "keyword" || word === "parameters" || word === "true" || word === "false",
-};
+// What the learner used: a comment, then every word of the language that the program uses, as in
+// the editor (decided on 2026-12-05).
+const successUsed = used => `<div class="used-code"><span># You used</span><div>${used.map(word =>
+  `<i class="is-${usedKind(word)}">${word}</i>`).join("")}</div></div>`;
 
-// What the learner used: a comment and the words of the language, as in the editor; nothing when
-// no word is left.
-const successUsed = used => {
-  const kept = used.filter(USED_KEPT[chosen.used]);
-  return kept.length === 0 ? "" : `<div class="used-code"><span># You used</span><div>${kept.map(word =>
-    `<i class="is-${usedKind(word)}">${word}</i>`).join("")}</div></div>`;
-};
+// The two other choices, along the bottom, without a line, in the tone of the header.
+const successButtons = next => `<button type="button" class="goal-go"><span>${next ? `Next level: ${next}` : "All levels"}</span></button>
+    <div class="success-others"><button type="button">Stay on this level</button>${next ? '<button type="button">All levels</button>' : ""}</div>`;
 
 // `number` goes in the title; `level` and `maps` are the line under it, `used` the ideas the learner used, `lines` and `steps`
 // its numbers, `next` the title of the next level, and nothing more of it: the learner discovers it by
 // going on. The last level of the game has none, and the main button goes back to all the levels. The
 // code of a level is never shown here: the codes are for the teacher.
-function appSuccess({ number, level, maps, used, lines, steps, next }) {
-  return `<div class="app-popup app-success">
+// `look` names an open look of the words or of the buttons (section-success-looks.js).
+function appSuccess(panel, look = {}) {
+  const { number, level, maps, used, lines, steps, next } = panel;
+  const words = look.words ? USED_LOOKS[look.words].draw(used, panel.brought ?? [], panel) : successUsed(used);
+  const buttons = look.buttons ? BUTTON_LOOKS[look.buttons].draw(next) : successButtons(next);
+  return `<div class="app-popup app-success look-words-${look.words ?? "plain"} look-buttons-${look.buttons ?? "band"}">
     <div class="success-top">
       <div class="success-band"></div>
       <div class="success-crossing"><img src="world-elements/daylight/robot.svg" alt=""><img src="world-elements/daylight/eyes-lit.svg" alt=""></div>
@@ -55,9 +51,8 @@ function appSuccess({ number, level, maps, used, lines, steps, next }) {
     </div>
     <p class="success-level"><b>${level}</b>${maps ? ` · <span>${maps}</span>` : ""}</p>
     <p class="success-numbers"><b>${lines}</b> lines · <b>${steps}</b> steps${maps ? " on the last map" : ""}</p>
-    ${successUsed(used)}
-    <button type="button" class="goal-go"><span>${next ? `Next level: ${next}` : "All levels"}</span></button>
-    <div class="success-others"><button type="button">Stay on this level</button>${next ? '<button type="button">All levels</button>' : ""}</div>
+    ${words}
+    ${buttons}
   </div>`;
 }
 
