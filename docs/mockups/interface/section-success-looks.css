@@ -1,83 +1,8 @@
-/* Open: the looks of the words and of the two other buttons of the success panel
-   (section-success-looks.js). Removed once decided, the look chosen going into block-success.css. */
+/* Open: the looks of the two other buttons of the success panel (section-success-looks.js).
+   Removed once decided, the look chosen going into block-success.css. */
 .look-tier { margin: 16px 0 8px; color: #868e96; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
 .look-slot > span { max-width: 520px; }
 .look-slot > span b { color: #e9ecef; }
-.page-section h3 + .motion-intro + .page-replay { margin-top: 4px; }
-
-/* ---------- The words ---------- */
-
-/* Chips: the size of the code, each word on its veil. */
-.used-chips { font-size: var(--size-code); line-height: var(--line-code); }
-.used-chips > div { gap: var(--space-6); margin-top: var(--space-4); }
-.used-chips i { padding: 0 var(--space-4); border-radius: var(--radius); background: var(--code-chip); white-space: nowrap; }
-
-/* The chips of the column New: its dark, its veil, the color of its text. */
-.used-dark { background: var(--goal-side); color: var(--on-goal-side); font-size: var(--size-code); line-height: var(--line-code); }
-.used-dark > span { color: var(--goal-side-weak); }
-.used-dark > div { gap: var(--space-6); margin-top: var(--space-4); }
-.app-success .used-dark i { padding: 0 var(--space-4); border-radius: var(--radius); background: var(--goal-side-veil); color: inherit; white-space: nowrap; }
-
-/* The new ones lit: ringed in the cyan of New, a small tag on their corner. */
-.used-lit i.is-new { display: inline-flex; align-items: center; gap: 5px; padding-right: 3px; box-shadow: inset 0 0 0 1.5px var(--new); }
-.used-lit i.is-new::after { content: "new"; padding: 0 3px; border-radius: 3px; background: var(--new); color: var(--robot-ink); font: 700 9px/13px var(--font-text); letter-spacing: .04em; text-transform: uppercase; }
-
-/* A piece of the editor: its tone, its numbers, the comment on the lit line. */
-.used-editor { margin-top: var(--space-16); padding: var(--space-8) 0; background: var(--surface); font: var(--weight-code) var(--size-code)/var(--line-code) var(--font-code); }
-.used-editor > div { display: flex; padding-right: var(--space-24); }
-.used-editor b { flex: none; width: 36px; padding-right: var(--space-16); color: var(--gutter-text); font-weight: inherit; text-align: right; }
-.used-editor .is-lit { background: var(--current); }
-.used-editor .is-comment { color: var(--code-comment); }
-.used-editor i + i { margin-left: 1ch; }
-
-/* By kind: a line per kind, its name in small capitals. */
-.used-kinds p { display: flex; align-items: baseline; gap: var(--space-12); margin: var(--space-6) 0 0; }
-.used-kinds small { flex: none; width: 80px; color: var(--weak); font: var(--weight-strong) var(--size-label)/1 var(--font-text); letter-spacing: var(--tracking-label); text-transform: uppercase; }
-.used-kinds p > span { display: flex; flex-wrap: wrap; gap: var(--space-6); }
-
-/* Stickers: askew, their edge in their color, stuck one after another once the head has landed. */
-.used-stickers > div { gap: 10px 8px; padding: 6px 0 4px; font-size: var(--size-code); line-height: var(--line-code); }
-.used-stickers i { --tilt: -3deg; padding: 1px 8px; border: 2px solid currentColor; border-radius: 6px; background: var(--pop); box-shadow: var(--control-shadow); transform: rotate(var(--tilt)); animation: sticker-in .35s calc(2.1s + var(--i) * 70ms) var(--ease-pop) both; }
-.used-stickers i:nth-child(3n + 2) { --tilt: 2.5deg; }
-.used-stickers i:nth-child(3n) { --tilt: -1deg; }
-@keyframes sticker-in { from { opacity: 0; transform: scale(1.8) rotate(0deg); } }
-
-/* The trail of the robot: stones joined by the amber dots of the path, the robot at the end. */
-.used-stones > div { align-items: center; gap: 10px 22px; padding-top: 6px; font-size: var(--size-code); line-height: var(--line-code); }
-.used-stones i, .used-stones em { position: relative; }
-.used-stones i { padding: 3px 10px; border-radius: 999px; background: var(--chip); box-shadow: var(--control-shadow); white-space: nowrap; }
-.used-stones i + i::before, .used-stones em::before { content: ""; position: absolute; top: 50%; left: -19px; width: 16px; border-top: 3px dotted var(--accent); }
-.used-stones em { display: block; width: 28px; height: 28px; }
-.used-stones em img { width: 100%; height: 100%; transform: rotate(90deg); }
-
-/* They fall in: from the top, one after another, landing with the squash of the head. */
-.used-falling i { transform-origin: 50% 100%; animation: word-fall .5s calc(2.1s + var(--i) * 60ms) cubic-bezier(.3, .7, .4, 1) both; }
-@keyframes word-fall { 0% { opacity: 0; transform: translateY(-70px); } 15% { opacity: 1; } 72% { transform: translateY(2px) scaleY(.88); } 100% { transform: none; } }
-
-/* The inventory: a slot per word, a drawing over its name. */
-.used-inventory > div { gap: var(--space-6); padding-top: var(--space-6); }
-.used-inventory i { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; min-width: 54px; height: 60px; box-sizing: border-box; padding: 6px 8px 5px; border: 2px solid var(--chip); border-radius: var(--radius); background: var(--band); font: var(--weight-code) var(--size-code-small)/1 var(--font-code); }
-.used-inventory i b { display: grid; place-items: center; height: 26px; }
-.used-inventory .inv-robot img { width: 26px; height: 26px; }
-.used-inventory .inv-paint { width: 18px; height: 20px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; box-shadow: inset 0 -2px 0 #0003; }
-.used-inventory .inv-sign { color: var(--text); font: 700 20px/1 var(--font-code); }
-.used-inventory .inv-brace { color: var(--code-keyword); font: 700 15px/1 var(--font-code); }
-
-/* The receipt: a slip of paper, its bottom torn. */
-.used-receipt { display: flex; justify-content: center; margin-top: var(--space-16); padding: 14px 24px 2px; background: var(--goal-bubble); }
-.receipt-paper { width: 440px; padding: 12px 18px 20px; background: #fffef8; color: #2b2b2b; font: 11.5px/1.5 var(--font-code); -webkit-mask: linear-gradient(#000 0 0) top / 100% calc(100% - 8px) no-repeat, conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 14px 8px repeat-x; mask: linear-gradient(#000 0 0) top / 100% calc(100% - 8px) no-repeat, conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 14px 8px repeat-x; }
-.receipt-head { margin: 0; letter-spacing: .08em; text-align: center; }
-.receipt-paper ul { margin: 8px 0; padding: 8px 0; border-block: 1px dashed #9999; list-style: none; columns: 2; column-gap: 24px; }
-.receipt-paper li { display: flex; justify-content: space-between; gap: 6px; }
-.receipt-paper li small { color: #8a8a8a; font-size: 10px; }
-.receipt-total { display: flex; justify-content: space-between; margin: 0 0 8px; font-weight: 700; }
-
-/* The robot says it: its head, and its bubble with a point toward it. */
-.used-says { display: flex; align-items: flex-start; gap: var(--space-12); margin-top: var(--space-16); padding: 0 var(--space-24) var(--space-16); }
-.used-says img { flex: none; width: 40px; margin-top: 2px; }
-.used-says p { position: relative; flex: 1; min-width: 0; margin: 0; padding: var(--space-8) var(--space-12); border-radius: var(--radius-bubble); background: var(--goal-bubble); font: var(--weight-code) var(--size-code)/1.7 var(--font-code); }
-.used-says p::before { content: ""; position: absolute; top: 18px; left: -6px; width: 12px; height: 12px; background: var(--goal-bubble); transform: rotate(45deg); }
-.used-says p > span { margin-right: 4px; font: var(--weight-strong) var(--size-lead) var(--font-name); }
 
 /* ---------- The two other buttons ---------- */
 
@@ -171,5 +96,5 @@
 
 /* Nothing moves for a learner who asked for less motion. */
 @media (prefers-reduced-motion: reduce) {
-  .used-stickers i, .used-falling i, .others-arcade b, .others-arcade small { animation: none; }
+  .others-arcade b, .others-arcade small { animation: none; }
 }

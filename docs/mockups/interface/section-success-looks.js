@@ -1,88 +1,12 @@
-// Open: the looks of the success panel, at the top of its section. Every word that the program
-// uses is listed (decided on 2026-12-05); how they look, and how the two other buttons stand apart
-// from each other, are compared here in four temperatures: normal, high, explosive, and for fun.
-// Removed once decided, the look chosen going into block-success.js.
+// Open: how the two other buttons of the success panel stand apart from each other, at the top of
+// its section, compared in four temperatures: normal, high, explosive, and for fun. Removed once
+// decided, the look chosen going into block-success.js.
 
-// The levels of the samples, the words that their solutions use, in the order the program first
-// writes them, and the words that each level brings (its column New).
-const LOOK_SAMPLES = {
-  red: { number: 9, level: "Red carpet", used: ["start_painting()", "red", "repeat", "forward()", "stop_painting()"], brought: ["start_painting()", "stop_painting()", "red"], lines: 6, steps: 14, next: "10. Sunny square" },
-  garland: { number: 42, level: "Garland", maps: "its 3 maps passed", used: ["let", "=", "while", "front_is_clear()", "forward()", "+", "if", "%", "==", "start_painting()", "blue", "else", "yellow", "stop_painting()"], brought: ["%", "=="], lines: 9, steps: 61, next: "43. Blue dots" },
-  longer: { number: 62, level: "The longer side", maps: "its 3 maps passed", used: ["function", "let", "=", "while", "front_is_clear()", "forward()", "+", "return", "turn_left()", "parameters", "repeat", "if", ">", "else if", "==", "start_painting()", "red", "stop_painting()"], brought: [], lines: 24, steps: 97, next: "63. Cinnamon roll" },
-};
-// The last level of the game, which has no next level.
-const LOOK_LAST = { number: 68, level: "Escape the maze", maps: "its 3 maps passed", used: ["while", "true", "if", "front_is()", "red", "break", "right_is_clear()", "turn_right()", "forward()", "else if", "front_is_clear()", "else", "turn_left()"], brought: [], lines: 10, steps: 143 };
+// A level with a next level, and the last level of the game, which has none.
+const LOOK_NEXT = { number: 42, level: "Garland", maps: "its 3 maps passed", used: ["let", "=", "while", "front_is_clear()", "forward()", "+", "if", "%", "==", "start_painting()", "blue", "else", "yellow", "stop_painting()"], lines: 9, steps: 61, next: "43. Blue dots" };
+const LOOK_LAST = { number: 68, level: "Escape the maze", maps: "its 3 maps passed", used: ["while", "true", "if", "front_is()", "red", "break", "right_is_clear()", "turn_right()", "forward()", "else if", "front_is_clear()", "else", "turn_left()"], lines: 10, steps: 143 };
 
-const USED_COMMENT = "<span># You used</span>";
-const usedWord = (word, extra = "") => `<i class="is-${usedKind(word)}${extra}">${word}</i>`;
-const usedWords = (used, extra) => used.map(word => usedWord(word, extra)).join("");
-// The index of each word, for what comes one after another.
-const usedIndexed = used => used.map((word, index) => `<i class="is-${usedKind(word)}" style="--i:${index}">${word}</i>`).join("");
-
-// The kinds of words, for the looks that sort them.
-const USED_KINDS = [["keyword", "Keywords"], ["function", "Functions"], ["value", "Values"], ["plain", "Signs"]];
-const PAINTS = { red: "var(--paint-red)", yellow: "var(--paint-yellow)", blue: "var(--paint-blue)" };
 const ROBOT_IMG = '<img src="world-elements/daylight/robot.svg" alt="">';
-
-// A drawing above each word of the inventory: the robot for its functions, a drop of paint for a
-// color, the sign itself, braces for a keyword.
-const inventoryGlyph = word => {
-  const kind = usedKind(word);
-  if (kind === "function") return `<b class="inv-robot">${ROBOT_IMG}</b>`;
-  if (word in PAINTS) return `<b class="inv-paint" style="background:${PAINTS[word]}"></b>`;
-  if (kind === "plain" && word !== "parameters") return `<b class="inv-sign">${word}</b>`;
-  return '<b class="inv-brace">{ }</b>';
-};
-
-// The lines of a piece of the editor: the comment, then the words, at most about 40 characters a line.
-const editorLines = used => {
-  const lines = [[]];
-  for (const word of used) {
-    const line = lines[lines.length - 1];
-    if (line.join(" ").length + word.length > 40) lines.push([word]);
-    else line.push(word);
-  }
-  return lines;
-};
-
-const USED_LOOKS = {
-  plain: { tier: "Normal", label: "Colored words", text: "The first drawing: the words of the editor, in its colors, on the tint of the bubble of the goal.",
-    draw: used => `<div class="used-code">${USED_COMMENT}<div>${usedWords(used)}</div></div>` },
-  chips: { tier: "Normal", label: "Chips", text: "Each word on its chip, in the colors of the editor and the size of the code, as a word in a sentence.",
-    draw: used => `<div class="used-code used-chips">${USED_COMMENT}<div>${usedWords(used)}</div></div>` },
-  dark: { tier: "Normal", label: "Chips of the column New", text: "The dark of the column New, and its chips without colors: the bubble of the goal and the success panel say the words alike.",
-    draw: used => `<div class="used-code used-dark">${USED_COMMENT}<div>${usedWords(used)}</div></div>` },
-
-  lit: { tier: "High", label: "The new ones lit", text: "Chips, those the level brought ringed in the cyan of New, first: what the learner has just learned stands out.",
-    draw: (used, brought) => {
-      const fresh = used.filter(word => brought.includes(word));
-      return `<div class="used-code used-chips used-lit">${USED_COMMENT}<div>${usedWords(fresh, " is-new")}${usedWords(used.filter(word => !fresh.includes(word)))}</div></div>`;
-    } },
-  editor: { tier: "High", label: "A piece of the editor", text: "The words as a few lines of code, numbered, on the tone of the editor, the comment on the lit line.",
-    draw: used => `<div class="used-editor"><div class="is-lit"><b>1</b><span class="is-comment"># You used</span></div>${editorLines(used).map((line, index) =>
-      `<div><b>${index + 2}</b><span>${usedWords(line)}</span></div>`).join("")}</div>` },
-  kinds: { tier: "High", label: "By kind", text: "Every word, sorted: the keywords, the functions, the values, the signs, each kind on its line.",
-    draw: used => `<div class="used-code used-chips used-kinds">${USED_COMMENT}${USED_KINDS.map(([kind, name]) => {
-      const words = used.filter(word => usedKind(word) === kind);
-      return words.length === 0 ? "" : `<p><small>${name}</small><span>${usedWords(words)}</span></p>`;
-    }).join("")}</div>` },
-
-  stickers: { tier: "Explosive", label: "Stickers", text: "Each word a sticker, a little askew, its edge in its color; they are stuck one after another once the head has landed.",
-    draw: used => `<div class="used-code used-stickers">${USED_COMMENT}<div>${usedIndexed(used)}</div></div>` },
-  stones: { tier: "Explosive", label: "The trail of the robot", text: "The words as stones of the home screen, joined by the amber dots of the path, the robot at the end of it.",
-    draw: used => `<div class="used-code used-stones">${USED_COMMENT}<div>${usedWords(used)}<em>${ROBOT_IMG}</em></div></div>` },
-  falling: { tier: "Explosive", label: "They fall in", text: "The words fall from the top, one after another, and land with the squash of the head.",
-    draw: used => `<div class="used-code used-chips used-falling">${USED_COMMENT}<div>${usedIndexed(used)}</div></div>` },
-
-  inventory: { tier: "Fun", label: "Inventory", text: "The slots of an inventory: the robot over its functions, a drop over a color, the sign itself, braces over a keyword.",
-    draw: used => `<div class="used-code used-inventory">${USED_COMMENT}<div>${used.map(word =>
-      `<i class="is-${usedKind(word)}">${inventoryGlyph(word)}<span>${word}</span></i>`).join("")}</div></div>` },
-  receipt: { tier: "Fun", label: "The receipt", text: "A receipt of the robot's shop: each word on its line, its kind at the end, the lines and the steps as the total.",
-    draw: (used, brought, panel) => `<div class="used-receipt"><div class="receipt-paper"><p class="receipt-head">STEPWISE ROBOT CO.<br>LEVEL ${panel.number} · ${panel.level.toUpperCase()}</p><ul>${used.map(word =>
-      `<li><span>${word}</span><small>${USED_KINDS.find(([kind]) => kind === usedKind(word))[1].toLowerCase().replace(/s$/, "")}</small></li>`).join("")}</ul><p class="receipt-total"><span>${panel.lines} LINES</span><span>${panel.steps} STEPS</span></p><p class="receipt-head">THANK YOU, COME AGAIN!</p></div></div>` },
-  says: { tier: "Fun", label: "The robot says it", text: "The robot thanks the learner in a bubble of its own, as it says the title in the bubble of the goal: the words it learned.",
-    draw: used => `<div class="used-says"><img src="../../web/static/favicon.svg" alt=""><p><span>You taught me</span> ${used.map(word => usedWord(word)).join(" ")}</p></div>` },
-};
 
 // The bottom of the panel: the main button, then the two others. The last level of the game has no
 // next level: All levels is the main button, Stay on this level the other.
@@ -139,15 +63,7 @@ const lookRows = (looks, panelOf) => LOOK_TIERS.map(tier => `<h4 class="look-tie
   .filter(([, look]) => look.tier === tier).map(([key, look], index) =>
     `<div class="page-slot look-slot"><span><b>${look.label}</b> · ${look.text}</span><div class="app-window success-board">${panelOf(key)}</div></div>`).join("")}</div>`).join("");
 
-const successLooksOpen = () => {
-  const sample = LOOK_SAMPLES[chosen.sample];
-  const ending = chosen.ending === "last" ? LOOK_LAST : sample;
-  return `
-  <h3>Open: the look of the words (the tab Level for the sample)</h3>
-  <p class="motion-intro">Every word that the program uses, in the order it first writes them (decided on 2026-12-05). Twelve looks, three per temperature. The tab <b>Level</b> changes the level of every sample: <i>Red carpet</i> (5 words, all new on it), <i>Garland</i> (14, <code>%</code> and <code>==</code> new) and <i>The longer side</i> (18, the most of the game). <b>Replay the appearance</b> plays the panels again.</p>
-  <button type="button" class="page-replay" onclick="replaySuccess()">Replay the appearance</button>
-  ${lookRows(USED_LOOKS, key => appSuccess(sample, { words: key }))}
+const successLooksOpen = () => `
   <h3>Open: the two other buttons (the tab End for the last level)</h3>
-  <p class="motion-intro"><b>Stay on this level</b> and <b>All levels</b> must read as two buttons. Twelve looks, three per temperature, each with the words as they are drawn now. The tab <b>End</b> shows the last level of the game, <i>Escape the maze</i>, which has no next level: <b>All levels</b> becomes the main button, <b>Stay on this level</b> the other one.</p>
-  ${lookRows(BUTTON_LOOKS, key => appSuccess(ending, { buttons: key }))}`;
-};
+  <p class="motion-intro"><b>Stay on this level</b> and <b>All levels</b> must read as two buttons. Twelve looks, three per temperature, the words on their chips (decided on 2026-12-05). The tab <b>End</b> shows the last level of the game, <i>Escape the maze</i>, which has no next level: <b>All levels</b> becomes the main button, <b>Stay on this level</b> the other one.</p>
+  ${lookRows(BUTTON_LOOKS, key => appSuccess(chosen.ending === "last" ? LOOK_LAST : LOOK_NEXT, key))}`;

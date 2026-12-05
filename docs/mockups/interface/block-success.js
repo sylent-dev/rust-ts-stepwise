@@ -25,8 +25,8 @@ const SUCCESS_VALUES = ["true", "false", "red", "yellow", "blue"];
 const usedKind = word => SUCCESS_KEYWORDS.includes(word) ? "keyword"
   : word.endsWith("()") ? "function" : SUCCESS_VALUES.includes(word) ? "value" : "plain";
 
-// What the learner used: a comment, then every word of the language that the program uses, as in
-// the editor (decided on 2026-12-05).
+// What the learner used: a comment, then every word of the language that the program uses, each
+// on its chip, in the colors of the editor (decided on 2026-12-05).
 const successUsed = used => `<div class="used-code"><span># You used</span><div>${used.map(word =>
   `<i class="is-${usedKind(word)}">${word}</i>`).join("")}</div></div>`;
 
@@ -38,12 +38,10 @@ const successButtons = next => `<button type="button" class="goal-go"><span>${ne
 // its numbers, `next` the title of the next level, and nothing more of it: the learner discovers it by
 // going on. The last level of the game has none, and the main button goes back to all the levels. The
 // code of a level is never shown here: the codes are for the teacher.
-// `look` names an open look of the words or of the buttons (section-success-looks.js).
-function appSuccess(panel, look = {}) {
+// `buttons` names an open look of the two other buttons (section-success-looks.js).
+function appSuccess(panel, buttons) {
   const { number, level, maps, used, lines, steps, next } = panel;
-  const words = look.words ? USED_LOOKS[look.words].draw(used, panel.brought ?? [], panel) : successUsed(used);
-  const buttons = look.buttons ? BUTTON_LOOKS[look.buttons].draw(next) : successButtons(next);
-  return `<div class="app-popup app-success look-words-${look.words ?? "plain"} look-buttons-${look.buttons ?? "band"}">
+  return `<div class="app-popup app-success look-buttons-${buttons ?? "band"}">
     <div class="success-top">
       <div class="success-band"></div>
       <div class="success-crossing"><img src="world-elements/daylight/robot.svg" alt=""><img src="world-elements/daylight/eyes-lit.svg" alt=""></div>
@@ -51,8 +49,8 @@ function appSuccess(panel, look = {}) {
     </div>
     <p class="success-level"><b>${level}</b>${maps ? ` · <span>${maps}</span>` : ""}</p>
     <p class="success-numbers"><b>${lines}</b> lines · <b>${steps}</b> steps${maps ? " on the last map" : ""}</p>
-    ${words}
-    ${buttons}
+    ${successUsed(used)}
+    ${buttons ? BUTTON_LOOKS[buttons].draw(next) : successButtons(next)}
   </div>`;
 }
 
