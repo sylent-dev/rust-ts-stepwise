@@ -18,7 +18,7 @@ LEVELS.push({
   title: "As high as far",
   title_fr: "Aussi haut que loin",
   goal: "Walk to the wall, then climb as many cells as the robot walked, to the square. The wall is at a different distance on each map. <code>let steps = 0</code> declares a variable, a name that holds a value; <code>steps = steps + 1</code> changes it, <code>+</code> adding 1 to its value. Run the program with <b>Step</b>: the tab <b>Variables</b> opens and shows <code>steps</code> rising.",
-  hint: "Count each step of the walk in the variable, then climb with a <code>repeat</code> of that count.",
+  hint: "Until now, <code>repeat</code> took a number written by hand: which count does the robot hold when it reaches the wall?",
   brings: { words: ["let", "=", "+"], commands: [["Variables", ""]], elements: [] },
   starting_code: `
 # Climb as high as the wall is far, on every map
@@ -49,7 +49,7 @@ LEVELS.push({
   title: "Tell me how far",
   title_fr: "C'est encore loin\u00a0?",
   goal: "Walk to the wall, then print how many steps the robot took: the wall is at a different distance on each map. <code>print(steps)</code> writes the value of <code>steps</code> to the console.",
-  hint: "The count of As high as far, then a <code>print</code> rather than a climb.",
+  hint: "Which number does the <b>Console</b> show after the run, and how many steps did the robot take on the map?",
   brings: { words: ["print()"], commands: [], elements: [] },
   starting_code: `
 # Print the length of the hall, on every map
@@ -75,7 +75,7 @@ LEVELS.push({
   title: "Copy and paste",
   title_fr: "Copier-coller",
   goal: "Measure the upper hall, then paint a blue line of the same length on the lower row, starting under the passage. The hall has a different length on each map.",
-  hint: "Count the steps to the wall, go down the passage, then paint with a <code>repeat</code> of that count.",
+  hint: "Look at the cells that the map flags after the run: does your line start under the passage, and is it as long as the hall above?",
   brings: { words: [], commands: [], elements: [] },
   starting_code: `
 # Paint a line as long as the upper hall, on every map
@@ -117,7 +117,7 @@ LEVELS.push({
   title: "Just as far",
   title_fr: "Autant de pas",
   goal: "An item lies in the hall, never at the same place: pick it up and carry it as many cells further as the robot walked to reach it, to the slot.",
-  hint: "Count the steps to the item, then carry it with a <code>repeat</code> of that count.",
+  hint: "Press <b>Step</b> and watch <code>steps</code> in <b>Variables</b> when the robot picks up the item: is it the number of cells it walked?",
   brings: { words: [], commands: [], elements: [] },
   starting_code: `
 # Carry the item as far again, on every map
@@ -158,7 +158,7 @@ LEVELS.push({
   title: "Door number three",
   title_fr: "La troisième porte",
   goal: "Stop on the third door, never at the same place. <code>&lt;</code> compares two numbers: <code>doors &lt; 3</code> is true while <code>doors</code> is less than 3.",
-  hint: "Count the doors in a variable, and walk as long as the count is less than 3.",
+  hint: "Press <b>Step</b> and watch <code>doors</code> in <b>Variables</b>: does it go up at each door, and only there?",
   brings: { words: ["<"], commands: [], elements: [] },
   starting_code: `
 # Stop on the third door, on every map
@@ -218,7 +218,7 @@ LEVELS.push({
   title: "Bigger and bigger",
   title_fr: "De plus en plus grand",
   goal: "Paint the yellow spiral, each side one cell longer than the one before, until the robot faces the wall. The spiral has a different size on each map.",
-  hint: "Each round of the loop: a side of as many cells as a variable says, a turn to the right, and one more cell for the next side.",
+  hint: "Which number changes from one side to the next, and where can the robot keep it?",
   brings: { words: [], commands: [], elements: [] },
   starting_code: `
 # Paint the spiral up to the wall, on every map

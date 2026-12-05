@@ -19,7 +19,7 @@ LEVELS.push({
   title: "Halfway",
   title_fr: "À mi-chemin",
   goal: "Walk to the wall, then come back to the square in the middle of the hall. The hall has a different length on each map. <code>/</code> divides a whole number: <code>steps / 2</code> is half of <code>steps</code>.",
-  hint: "Count the steps to the wall, turn around, then walk back half of them.",
+  hint: "Watch the robot at the wall with <b>Step</b>: which way does it face before it walks back, and how many steps does it take?",
   brings: { words: ["/"], commands: [], elements: [] },
   starting_code: `
 # Stop in the middle of the hall, on every map
@@ -48,7 +48,7 @@ LEVELS.push({
   title: "Twice as high",
   title_fr: "Deux fois plus haut",
   goal: "Walk to the wall, then climb twice as many cells as the robot walked, to the square. The wall is at a different distance on each map. <code>*</code> multiplies: <code>steps * 2</code> is twice <code>steps</code>.",
-  hint: "The program of As high as far, the count of the climb multiplied.",
+  hint: "Press <b>Step</b> to the foot of the climb and look at <code>steps</code> in <b>Variables</b>: how many cells are left to the square?",
   brings: { words: ["*"], commands: [], elements: [] },
   starting_code: `
 # Climb twice as high as the wall is far, on every map
@@ -76,7 +76,7 @@ LEVELS.push({
   title: "Right in the middle",
   title_fr: "En plein milieu",
   goal: "Find the square in the center of the room, never the same size: measure its width and its depth from the corner, then come back half of each. <code>/</code> divides a whole number: <code>width / 2</code> is half of <code>width</code>.",
-  hint: "Two counts, one per side, as in Corner to corner; then half of each, on the way back.",
+  hint: "At the far corner, which way does the robot face, and which two numbers does <b>Variables</b> show?",
   brings: { words: [], commands: [], elements: [] },
   starting_code: `
 # Find the center of the room, on every map
@@ -114,7 +114,7 @@ LEVELS.push({
   title: "Square meters",
   title_fr: "Mètres carrés",
   goal: "Measure the room on the way to its far corner, then print its area, the number of its cells: a room of 3 rows of 4 cells holds 12. The room has a different size on each map.",
-  hint: "The robot takes one step fewer than a side has cells: the cell it starts on counts too.",
+  hint: "Count the cells of one side on the map, then the steps the robot takes along it: are they the same number?",
   brings: { words: [], commands: [], elements: [] },
   starting_code: `
 # Print the number of cells of the room, on every map
@@ -162,7 +162,7 @@ LEVELS.push({
   title: "Garland",
   title_fr: "Guirlande",
   goal: "Paint the hall in stripes to the wall, from the cell in front of the robot: that cell yellow, the next blue, and so on. The hall has a different length on each map. <code>%</code> gives the remainder of a division, and <code>==</code> compares two values: <code>step % 2 == 0</code> is true when <code>step</code> is even.",
-  hint: "Count the steps in a variable, as in Halfway: a step is even when its remainder by 2 is 0, odd otherwise.",
+  hint: "Press <b>Step</b> and watch <code>step</code> in <b>Variables</b> at each cell: which color goes with an odd number, and which with an even one?",
   brings: { words: ["%", "=="], commands: [], elements: [] },
   starting_code: `
 # Paint the hall in yellow and blue stripes, on every map
@@ -201,7 +201,7 @@ LEVELS.push({
   title: "Blue dots",
   title_fr: "Points bleus",
   goal: "Walk to the wall and paint every third cell blue, the cell in front of the robot being the first. The hall has a different length on each map. A click in the margin, left of a line number, sets a breakpoint there, and <b>F9</b> on the line of the cursor: the program pauses each time it reaches that line.",
-  hint: "Count the steps in a variable, and paint the cell when the count is a multiple of 3: its remainder by 3 is 0.",
+  hint: "Put a breakpoint on the line that paints, then press <b>Run</b>: is <code>step</code> a multiple of 3 each time the robot pauses there?",
   brings: { words: [], commands: [["Toggle breakpoint", "F9"]], elements: [] },
   starting_code: `
 # Paint every third cell blue, on every map
@@ -229,7 +229,7 @@ LEVELS.push({
   title: "Red and yellow dots",
   title_fr: "Points rouges et jaunes",
   goal: "Walk to the wall and paint every third cell, the cell in front of the robot being the first: the first dot red, the next yellow, then red again, and so on. The hall has a different length on each map.",
-  hint: "Two counts: the steps, whose remainder by 3 says where to paint, and the dots painted, whose remainder by 2 says the color.",
+  hint: "The colors take turns from one dot to the next: what can the robot count to know which comes next?",
   brings: { words: [], commands: [], elements: [] },
   starting_code: `
 # Every third cell, red then yellow, on every map
@@ -265,7 +265,7 @@ LEVELS.push({
   title: "Odd or even",
   title_fr: "Pair ou impair",
   goal: "Count the red cells of the hall, then go up the corridor at its end when the count is even, down when it is odd: a different number of red cells on each map. <code>here_is(red)</code> is true when the cell of the robot is red.",
-  hint: "Count the red cells as the robot steps onto them; at the end of the hall, a count is even when its remainder by 2 is 0.",
+  hint: "Press <b>Step</b> and watch your count in <b>Variables</b>: does it go up on each red cell, and only there?",
   brings: { words: ["here_is()"], commands: [], elements: [] },
   starting_code: `
 # Up when the red cells are even, down when odd, on every map
@@ -305,7 +305,7 @@ LEVELS.push({
   title: "The vote",
   title_fr: "Le vote",
   goal: "Count the red cells and the blue cells of the hall, then go up the corridor at its end when there are more red cells, down when there are more blue ones, and stay between the two when there are as many of each: a different number of each on every map. <code>reds &gt; blues</code> is true when <code>reds</code> is greater than <code>blues</code>.",
-  hint: "Two counts, one per color, then three cases: more red, more blue, as many of each.",
+  hint: "Run your program on the map where the colors tie: what does the robot do at the end of the hall, and should it turn?",
   brings: { words: [">"], commands: [], elements: [] },
   starting_code: `
 # Up when more red, down when more blue, in between when as many, on every map
@@ -345,7 +345,7 @@ LEVELS.push({
   title: "Fizz buzz",
   title_fr: "Fizz buzz",
   goal: "Number the cells of the hall, the cell in front of the robot being 1, and paint a multiple of 3 yellow, a multiple of 5 blue, and a multiple of both red. The hall has a different length on each map.",
-  hint: "Test the multiple of both first: it is a multiple of 3 too.",
+  hint: "At the fifteenth cell of map 1, which of your conditions are true, and in which order does your program test them?",
   brings: { words: [], commands: [], elements: [] },
   starting_code: `
 # Paint the multiples of 3, of 5 and of both, on every map
