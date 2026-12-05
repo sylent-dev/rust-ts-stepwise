@@ -97,7 +97,8 @@ impl Chapters {
 
 /// Whether `name` is a stable name, of a level or of a chapter: in kebab-case, lowercase ASCII
 /// letters and digits in words joined by single hyphens (`paint-a-square`). It names a file, the
-/// messages of its texts and what is saved for it.
+/// messages of its texts and what is saved for it. The name of a command of the screen that a
+/// level brings (`move-line-up`) has the same form, which this checks too.
 #[must_use]
 pub fn is_stable_name(name: &str) -> bool {
     !name.is_empty()

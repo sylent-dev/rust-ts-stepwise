@@ -1116,8 +1116,8 @@ fn the_chapters_list_every_level_once() {
     );
 }
 
-/// What a level brings is new there: the first level that uses a word or a command brings it,
-/// in the order of the chapters, and no level after it brings it again.
+/// No level brings again what a level before it brings, in the order of the chapters. That the
+/// first level to use a word or a command brings it is checked by step 21f.
 #[test]
 fn nothing_is_brought_by_two_levels() {
     let file = levels_folder().join(format!("{CHAPTERS}.toml"));

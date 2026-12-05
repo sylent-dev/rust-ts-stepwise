@@ -31,7 +31,7 @@ pub(super) fn level(file: LevelFile) -> Result<Level, LevelError> {
                 .ok_or(LevelError::file(LevelErrorKind::LockedLine(line)))
         })
         .transpose()?;
-    let new_words = new_words(&file.new_words).map_err(LevelError::file)?;
+    let new_words = new_words(file.new_words).map_err(LevelError::file)?;
     let new_commands = new_commands(file.new_commands).map_err(LevelError::file)?;
     let maps = (1..)
         .zip(file.maps)
@@ -47,20 +47,19 @@ pub(super) fn level(file: LevelFile) -> Result<Level, LevelError> {
 }
 
 /// The notions written `words`, each a notion of the language, and each once.
-fn new_words(words: &[String]) -> Result<Vec<Notion>, LevelErrorKind> {
+fn new_words(words: Vec<String>) -> Result<Vec<Notion>, LevelErrorKind> {
+    let mut notions = Vec::with_capacity(words.len());
     let mut seen = HashSet::new();
-    words
-        .iter()
-        .map(|word| {
-            let notion =
-                Notion::from_text(word).ok_or_else(|| LevelErrorKind::UnknownWord(word.clone()))?;
-            if seen.insert(notion) {
-                Ok(notion)
-            } else {
-                Err(LevelErrorKind::BroughtTwice(word.clone()))
-            }
-        })
-        .collect()
+    for word in words {
+        let Some(notion) = Notion::from_text(&word) else {
+            return Err(LevelErrorKind::UnknownWord(word));
+        };
+        if !seen.insert(notion) {
+            return Err(LevelErrorKind::BroughtTwice(word));
+        }
+        notions.push(notion);
+    }
+    Ok(notions)
 }
 
 /// The names of the commands `commands`, each in kebab-case, and each once.

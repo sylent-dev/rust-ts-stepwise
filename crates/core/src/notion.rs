@@ -81,15 +81,16 @@ impl Notion {
             COMMENT => Some(Self::Comment),
             ELSE_IF => Some(Self::ElseIf),
             PARAMETERS => Some(Self::Parameters),
-            _ => text.strip_suffix("()").map_or_else(
-                || {
+            _ => {
+                if let Some(name) = text.strip_suffix("()") {
+                    Builtin::from_word(name).map(Self::Builtin)
+                } else {
                     Keyword::from_word(text)
                         .map(Self::Keyword)
                         .or_else(|| Color::from_word(text).map(Self::Color))
                         .or_else(|| Sign::from_word(text).map(Self::Sign))
-                },
-                |name| Builtin::from_word(name).map(Self::Builtin),
-            ),
+                }
+            }
         }
     }
 }

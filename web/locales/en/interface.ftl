@@ -93,8 +93,8 @@ menu-run = Run
 menu-help = Help
 
 ## The commands of the level screen and of the sandbox, as a row of a menu names them, and later
-## the tip of a button and the panel of the keyboard shortcuts: `command-<name>`
-## (`commandMessage`).
+## the tip of a button, the panel of the keyboard shortcuts and the column **New** of the goal of
+## the level that brings the command: `command-<name>` (`commandMessage`).
 
 command-goal = Goal
 command-previous-level = Previous level
@@ -365,8 +365,9 @@ control-reset-help = Puts the map back. Your code stays.
 
 ## The speed of a program, which the menu **Run** chooses, and the status bar.
 
-# The row of the menu **Run** that opens the speeds, and the name before the squares of the
-# status bar that choose them.
+# The row of the menu **Run** that opens the speeds, the name before the squares of the status
+# bar that choose them, and the name of the command in the column **New** of the goal of the
+# level that brings it.
 speed-name = Speed
 # A speed, named by the steps of the program that it runs each second.
 # $steps (Number): the steps per second.
@@ -490,7 +491,8 @@ console-fix = Fix { $errors ->
 ## The variables panel, under the map beside the console: the variables of the call shown, and
 ## the calls in progress. In the font of the code, as the console.
 
-# Its name, on its tab.
+# Its name, on its tab, and the name of the command that opens it in the column **New** of the
+# goal of the level that brings it.
 variables-name = Variables
 # Before any Run or Step, and once Reset has put the map back.
 variables-empty = Pause the program to see its variables.
@@ -557,7 +559,8 @@ shortcuts-group-edit = Edit
 # The row of one command, one shortcut, which the menu names by what it does now: its three
 # texts, as the menu writes them.
 shortcuts-run = { command-run }, { command-pause }, { command-resume }
-# Tab and Shift+Tab, on the selected lines, or on the line of the cursor.
+# Tab and Shift+Tab, on the selected lines, or on the line of the cursor; also their names in
+# the column **New** of the goal of the level that brings them.
 shortcuts-indent-lines = Indent lines
 shortcuts-unindent-lines = Unindent lines
 # Tab belongs to the code: the keyboard leaves it with Escape, then Tab.
