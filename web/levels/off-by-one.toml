@@ -1,0 +1,66 @@
+# A program to fix: a variable mistyped, which the checks find, then a count that starts at 1,
+# which the run shows, the robot one cell under the square.
+version = 1
+
+starting_code = '''
+# Two mistakes: the editor underlines one, the run shows the other
+let doors = 1
+while front_is_clear():
+    forward()
+    if not left_is_clear() and not right_is_clear():
+        doors = dors + 1
+turn_right()
+repeat doors:
+    forward()
+'''
+
+[[maps]]
+terrain = '''
+..#...#.#.#...
+..#...#.#.#...
+..............
+..#.#.#...#...
+..#.#.#...#...
+#############.
+#############.
+#############.
+#############.
+'''
+robot = { at = [0, 2], facing = "east" }
+
+[maps.goals]
+robot_at = [13, 5]
+
+[[maps]]
+terrain = '''
+.#..#..#.#..#.
+.#..#..#.#..#.
+..............
+.#..#..#.##.#.
+.#..#..#.##.#.
+#############.
+#############.
+#############.
+#############.
+'''
+robot = { at = [0, 2], facing = "east" }
+
+[maps.goals]
+robot_at = [13, 7]
+
+[[maps]]
+terrain = '''
+.#.#.#..#..#..
+.#.#.#..#..#..
+..............
+...#.#.##..#..
+...#.#.##..#..
+#############.
+#############.
+#############.
+#############.
+'''
+robot = { at = [0, 2], facing = "east" }
+
+[maps.goals]
+robot_at = [13, 6]

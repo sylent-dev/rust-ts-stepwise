@@ -34,7 +34,7 @@ levels = ["first-delivery", "which-side", "fetch", "take-the-red-path", "empty-o
 
 [[chapters]]
 name = "remember"
-levels = ["as-high-as-far", "tell-me-how-far", "copy-and-paste", "just-as-far", "door-number-three", "bigger-and-bigger"]
+levels = ["as-high-as-far", "tell-me-how-far", "copy-and-paste", "just-as-far", "door-number-three", "off-by-one", "bigger-and-bigger"]
 
 [[chapters]]
 name = "calculate"

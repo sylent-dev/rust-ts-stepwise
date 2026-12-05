@@ -1,13 +1,13 @@
-//! Every level file of the website, read and checked as the core reads it, with its starting
-//! code checked as a program is before it runs: a level that starts wrong is a bug of the
-//! level, unless its starting code is a program to fix. The list of the chapters names every
-//! level once, and only levels that have a file. Each level is solved by its solution on every
-//! map, and its starting code passes none; its maps are variants, which the moves of one map
-//! don't all pass, while the moves of a map, replayed, pass that map. A wrong way that a map is
-//! drawn to refuse fails it. A level that locks its last lines starts with the calls of the
-//! functions to write, which the checks don't find yet, and its solution and its wrong ways keep
-//! those lines, as the editor does. What a level brings, a word or a command, no other level
-//! brings.
+//! Every level file of the website, read and checked as the core reads it, with its starting code
+//! checked as a program is before it runs: a level that starts wrong is a bug of the level, unless
+//! its starting code is a program to fix, which shows on every map, once those errors are fixed,
+//! the mistake that its level tells the learner to watch. The list of the chapters names every
+//! level once, and only levels that have a file. Each level is solved by its solution on every map,
+//! and its starting code passes none; its maps are variants, which the moves of one map don't all
+//! pass, while the moves of a map, replayed, pass that map. A wrong way that a map is drawn to
+//! refuse fails it. A level that locks its last lines starts with the calls of the functions to
+//! write, which the checks don't find yet, and its solution and its wrong ways keep those lines, as
+//! the editor does. What a level brings, a word or a command, no other level brings.
 
 use std::collections::{BTreeSet, HashMap};
 use std::fmt::Debug;
@@ -15,9 +15,12 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use stepwise_core::checker::CheckErrorKind;
-use stepwise_core::level::{Chapter, Chapters, Level, Sandbox, is_stable_name};
+use stepwise_core::color::Color;
+use stepwise_core::interpreter::RuntimeErrorKind;
+use stepwise_core::level::{Chapter, Chapters, GoalNotMet, Level, Sandbox, is_stable_name};
 use stepwise_core::parser::SyntaxError;
 use stepwise_core::program::{Checked, Refused, check};
+use stepwise_core::world::{Point, RobotError};
 
 use crate::support::{End, checked, ends, moves_on};
 
@@ -49,14 +52,51 @@ struct ProgramToFix {
     /// What fixes these errors alone, `(before, after)`: the program it gives still passes no
     /// map, so that the run shows the mistakes that the checks don't see.
     checks_fixed: &'static [(&'static str, &'static str)],
+    /// What the run of that program shows on every map, as the goal of the level tells the
+    /// learner to watch it.
+    run_shows: RunShows,
+}
+
+/// What the run of a program to fix shows once the errors that the checks find are fixed: the
+/// mistake that only the run shows.
+#[derive(Debug, Clone, Copy)]
+enum RunShows {
+    /// The robot bumps on this line, which may not be the line to fix.
+    BumpOn(u32),
+    /// The program ends without error, the robot in the wrong place: the one goal not met.
+    RobotElsewhere,
+}
+
+impl RunShows {
+    /// Whether `end`, the end of the run on a map, is the one that this says.
+    fn is(self, end: &End) -> bool {
+        match self {
+            Self::BumpOn(line) => {
+                *end == End::Stopped(RuntimeErrorKind::Robot(RobotError::Bump), line)
+            }
+            Self::RobotElsewhere => matches!(
+                end,
+                End::GoalsNotMet(not_met) if matches!(not_met.as_slice(), [GoalNotMet::RobotNotAt(_)])
+            ),
+        }
+    }
 }
 
 /// The levels whose starting code is a program to fix.
-const PROGRAMS_TO_FIX: &[ProgramToFix] = &[ProgramToFix {
-    level: "bug-hunt",
-    errors: &["line 3: UnknownFunction { name: \"foward\" }"],
-    checks_fixed: &[("foward()", "forward()")],
-}];
+const PROGRAMS_TO_FIX: &[ProgramToFix] = &[
+    ProgramToFix {
+        level: "bug-hunt",
+        errors: &["line 3: UnknownFunction { name: \"foward\" }"],
+        checks_fixed: &[("foward()", "forward()")],
+        run_shows: RunShows::BumpOn(3),
+    },
+    ProgramToFix {
+        level: "off-by-one",
+        errors: &["line 6: UnknownName { name: \"dors\" }"],
+        checks_fixed: &[("dors + 1", "doors + 1")],
+        run_shows: RunShows::RobotElsewhere,
+    },
+];
 
 /// The stable names of the draft levels, deployed before step 23: a browser may keep progress
 /// under them, which would pass to a new level of the same name.
@@ -301,6 +341,49 @@ while doors < 3:
     forward()
     if not left_is_clear():
         doors = doors + 1
+",
+    },
+    WrongWay {
+        level: "off-by-one",
+        mistake: "walks to the bottom of the corridor, without the count",
+        refused_on: &[1, 2, 3],
+        program: "\
+while front_is_clear():
+    forward()
+turn_right()
+while front_is_clear():
+    forward()
+",
+    },
+    WrongWay {
+        level: "off-by-one",
+        mistake: "counts a door by the wall on one side only",
+        refused_on: &[1, 3],
+        program: "\
+let doors = 0
+while front_is_clear():
+    forward()
+    if not left_is_clear():
+        doors = doors + 1
+turn_right()
+repeat doors:
+    forward()
+",
+    },
+    WrongWay {
+        level: "off-by-one",
+        mistake: "declares the name mistyped rather than fixing it",
+        refused_on: &[1, 2, 3],
+        program: "\
+let doors = 0
+let dors = 0
+while front_is_clear():
+    forward()
+    if not left_is_clear() and not right_is_clear():
+        doors = dors + 1
+turn_right()
+repeat doors:
+    forward()
 ",
     },
     WrongWay {
@@ -1059,6 +1142,7 @@ fn the_programs_to_fix_are_levels() {
         level,
         errors,
         checks_fixed,
+        ..
     } in PROGRAMS_TO_FIX
     {
         assert!(levels.iter().any(|name| name == level), "no level {level}");
@@ -1281,6 +1365,56 @@ fn no_starting_code_passes_a_map() {
         }
     }
     assert!(failures.is_empty(), "{}", failures.join("\n"));
+}
+
+#[test]
+fn every_program_to_fix_shows_its_mistake_on_every_map() {
+    let mut failures = Vec::new();
+    for program in PROGRAMS_TO_FIX {
+        let name = program.level;
+        let level = read_level(name);
+        let code = starting_code_checked(name, &level);
+        let checked = match check(&code) {
+            Ok(checked) => checked,
+            Err(refused) => {
+                failures.push(format!(
+                    "{name}: its errors fixed, it is refused: {refused:?}"
+                ));
+                continue;
+            }
+        };
+        for (map, end) in ends(&level, &checked).iter().enumerate() {
+            if !program.run_shows.is(end) {
+                failures.push(format!(
+                    "{name}: its errors fixed, it ends with {end:?} on map {}, where it should \
+                     show {:?}",
+                    map + 1,
+                    program.run_shows
+                ));
+            }
+        }
+    }
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
+}
+
+#[test]
+fn what_a_run_shows_is_read_from_its_end() {
+    let bump = End::Stopped(RuntimeErrorKind::Robot(RobotError::Bump), 3);
+    assert!(RunShows::BumpOn(3).is(&bump));
+    assert!(!RunShows::BumpOn(4).is(&bump));
+    assert!(!RunShows::RobotElsewhere.is(&bump));
+    let robot = GoalNotMet::RobotNotAt(Point::new(1, 2));
+    let paint = GoalNotMet::PaintMissing {
+        at: Point::new(1, 2),
+        color: Color::Blue,
+    };
+    let elsewhere = End::GoalsNotMet(vec![robot.clone()]);
+    assert!(RunShows::RobotElsewhere.is(&elsewhere));
+    assert!(!RunShows::BumpOn(3).is(&elsewhere));
+    // Another goal not met, beside the robot or alone, is another mistake.
+    assert!(!RunShows::RobotElsewhere.is(&End::GoalsNotMet(vec![robot, paint.clone()])));
+    assert!(!RunShows::RobotElsewhere.is(&End::GoalsNotMet(vec![paint])));
+    assert!(!RunShows::RobotElsewhere.is(&End::Passed));
 }
 
 #[test]

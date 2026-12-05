@@ -182,6 +182,56 @@ while doors < 3:
   notes: "The blue doors come back, counted: the condition of the <code>while</code> reads a variable rather than a sensor, the first comparison, <code>&lt;</code>, the one of the example of the language (<code>while sides &lt; 4</code>). More doors after the third, so a walk to the wall fails; the walls that stop half way still catch a program that reads one sensor. <code>==</code> and a <code>break</code> pass too.",
 });
 
+// The door band of Door number three, then a shaft down its last column to the bottom of the map.
+function doorShaft(width, doors, fromTop, fromBottom, height = 9) {
+  const band = doorRooms(width, doors, fromTop, fromBottom).split("\n");
+  const shaft = [...Array(height - band.length)].map(() => "#".repeat(width - 1) + ".");
+  return [...band, ...shaft].join("\n");
+}
+
+// A variable to fix (step 24e1, decided on 2026-12-05: a level of debugging, so that the basics
+// count 60 levels), chosen by the owner on 2026-12-05.
+LEVELS.push({
+  chapter: "remember",
+  name: "off-by-one",
+  title: "Off by one",
+  title_fr: "Un de trop",
+  goal: "This program counts the doors of the hall, then goes down the corridor at its end, as many cells as it counted, to the square. It has two mistakes: fix them, on every map. The editor underlines the first one before the run: hold the mouse over it to read its message. Only the run shows the second one: watch where the robot stops.",
+  hint: "Press <b>Step</b> until <code>doors</code> shows in <b>Variables</b>: how many doors has the robot gone through by then?",
+  brings: { words: [], commands: [], elements: [] },
+  starting_code: `
+# Two mistakes: the editor underlines one, the run shows the other
+let doors = 1
+while front_is_clear():
+    forward()
+    if not left_is_clear() and not right_is_clear():
+        doors = dors + 1
+turn_right()
+repeat doors:
+    forward()
+`,
+  maps: [
+    { doors: [2, 6, 10], fromTop: [8], fromBottom: [4] },
+    { doors: [1, 4, 7, 9, 12], fromTop: [], fromBottom: [10] },
+    { doors: [3, 5, 8, 11], fromTop: [1], fromBottom: [7] },
+  ].map(({ doors, fromTop, fromBottom }) => ({
+    terrain: doorShaft(14, doors, fromTop, fromBottom),
+    robot: { at: [0, 2], facing: "east" },
+    goals: { robot_at: [13, 2 + doors.length] },
+  })),
+  solution: `
+let doors = 0
+while front_is_clear():
+    forward()
+    if not left_is_clear() and not right_is_clear():
+        doors = doors + 1
+turn_right()
+repeat doors:
+    forward()
+`,
+  notes: "The two mistakes set aside on 2026-11-29 for Bug hunt, a variable mistyped, which the editor underlines, and a count that starts at 1, which runs without error and stops the robot one cell under the square, in a program the learner has never written: the doors of Door number three counted to the end of the hall, then As high as far going down rather than up. Nine lines with a loop, a condition and a count used later, the longest program to read so far: the learner reads it rather than writes it again, and <b>Step</b> with <b>Variables</b> shows <code>doors</code> at 1 before the first door, the line to fix far above the place where the robot stops, as in Bug hunt. The corridor goes on under the square, so that a walk to the bottom goes past it; a wall on one side only catches a door counted by one sensor, the left one on maps 1 and 3, the right one on every map; and declaring the name mistyped, <code>let dors = 0</code>, keeps every count at 1. Keeping the count from 1 and walking <code>repeat doors - 1</code> passes too, once <code>-</code> is known. The title is the name that developers give this bug, kept on purpose though it is a phrase of the trade (decided by the owner on 2026-12-05), as Parameterized upgrade keeps a technical word. Its weakness: the typo is the kind of Bug hunt again, on a variable this time. Chosen by the owner on 2026-12-05 over As high as far, again, the variant as drawn on 2026-11-29, whose program the learner had written two levels before; over Every step counts, a <code>let</code> missing and the count raised out of its <code>if</code>, in the program of Door number three; and over The wild spiral, the side lengthened in the inner loop of Bigger and bigger, at the end of the chapter.",
+});
+
 // A spiral from its middle, facing east, a side of each length given and a turn to the right after
 // it, then a wall where its next side would start; the map is as large as the spiral and its wall.
 function spiralOf(lengths) {
@@ -235,3 +285,4 @@ while front_is_clear():
 `,
   notes: "A variable that changes at each round and counts the inner loop, in a <code>while</code>. Three spirals of 5, 9 and 7 sides, each stopping where a wall faces the robot after its last turn: on one map, a program that wrote each side by hand passed without a variable (seen by the owner). Back at the end of the chapter, the proposal of the review of 2026-11-29: moved to Challenges on 2026-11-28 when it followed one level of variables only, it now comes after four, and each of its pieces is known, a variable raised in a loop, a <code>repeat</code> of a variable's count, a <code>while</code> to the wall. One idea is new: a variable that sets the length of the next side. The finale of the chapter, a drawing rather than a count, and a variable that no program written by hand replaces. Chosen by the owner on 2026-11-29, Cinnamon roll taking its place in Challenges, before the snail.",
 });
+
