@@ -69,45 +69,6 @@ print(steps)
   notes: "<code>print</code> in a level of its own, the review of 2026-11-29 having found it brought by As high as far and used by no solution before the end of Teach the robot: the count of the level before, written to the console rather than climbed, and the goal of the console, met first in five lines. A number typed by hand passes one map at most, the three walls at three distances. The step after As high as far is one word, and the robot shows nothing new: the console does. Chosen by the owner on 2026-11-29 over <code>print</code> as a tool at Copy and paste, which no goal read, over <code>print</code> brought by the last level of Teach the robot, with the goal of the console at once in a large level, and over As high as far as drawn.",
 });
 
-// A variable to fix (step 24e1, decided on 2026-12-05: a level of debugging, so that the basics
-// count 60 levels). Four places and programs to compare, the tabs of the page: here, after
-// Door number three, or at the end of the chapter.
-if (chosen.variable === "again") LEVELS.push({
-  chapter: "remember",
-  open: true,
-  name: "as-high-as-far-again",
-  title: "As high as far, again",
-  title_fr: "Aussi haut que loin, bis",
-  goal: "This program of As high as far has two mistakes: fix them, on every map. The editor underlines the first one before the run: hold the mouse over it to read its message. Only the run shows the second one: watch where the robot stops.",
-  hint: "Press <b>Step</b> once: what does <code>steps</code> hold in <b>Variables</b>, before the robot has taken a step?",
-  brings: { words: [], commands: [], elements: [] },
-  starting_code: `
-# Two mistakes: the editor underlines one, the run shows the other
-let steps = 1
-while front_is_clear():
-    forward()
-    steps = stpes + 1
-turn_left()
-repeat steps:
-    forward()
-`,
-  maps: [4, 6, 2].map(far => ({
-    terrain: lCorridor(far, 9),
-    robot: { at: [0, 8], facing: "east" },
-    goals: { robot_at: [far, 8 - far] },
-  })),
-  solution: `
-let steps = 0
-while front_is_clear():
-    forward()
-    steps = steps + 1
-turn_left()
-repeat steps:
-    forward()
-`,
-  notes: "The variant set aside on 2026-11-29 for Bug hunt, as it was drawn then: the program of As high as far, which the learner wrote two levels before, with a variable mistyped, which the editor underlines (reading a name that is no variable, the error that catches the typos), and a count that starts at 1, which runs without error and stops the robot one cell above the square, on every map. The earliest place and the shortest program, seven lines: the two mistakes that a variable brings, met at once. Its weakness: the program is known, so the learner may write it again rather than read it, and <b>Step</b> and <b>Variables</b> are not needed to find the count.",
-});
-
 LEVELS.push({
   chapter: "remember",
   name: "copy-and-paste",
@@ -228,13 +189,14 @@ function doorShaft(width, doors, fromTop, fromBottom, height = 9) {
   return [...band, ...shaft].join("\n");
 }
 
-if (chosen.variable === "off-by-one") LEVELS.push({
+// A variable to fix (step 24e1, decided on 2026-12-05: a level of debugging, so that the basics
+// count 60 levels), chosen by the owner on 2026-12-05.
+LEVELS.push({
   chapter: "remember",
-  open: true,
   name: "off-by-one",
   title: "Off by one",
   title_fr: "Un de trop",
-  goal: "This program counts the doors of the hall, then goes down the shaft at its end, as many cells as it counted, to the square. It has two mistakes: fix them, on every map. The editor underlines the first one before the run: hold the mouse over it to read its message. Only the run shows the second one: watch where the robot stops.",
+  goal: "This program counts the doors of the hall, then goes down the passage at its end, as many cells as it counted, to the square. It has two mistakes: fix them, on every map. The editor underlines the first one before the run: hold the mouse over it to read its message. Only the run shows the second one: watch where the robot stops.",
   hint: "Press <b>Step</b> once and look at <code>doors</code> in <b>Variables</b>: how many doors has the robot passed?",
   brings: { words: [], commands: [], elements: [] },
   starting_code: `
@@ -267,48 +229,7 @@ turn_right()
 repeat doors:
     forward()
 `,
-  notes: "The two mistakes set aside on 2026-11-29 for Bug hunt, a variable mistyped, which the editor underlines, and a count that starts at 1, which runs without error and stops the robot one cell under the square, in a program the learner has never written: the doors of Door number three counted to the end of the hall, then As high as far going down rather than up. Nine lines with a loop, a condition and a count used later, the longest program to read so far: the learner reads it rather than writes it again, and <b>Step</b> with <b>Variables</b> shows <code>doors</code> at 1 before the first door, the line to fix far above the place where the robot stops, as in Bug hunt. The shaft goes on under the square, so that a walk to the bottom passes it. Its weakness: the typo is the kind of Bug hunt again, on a variable this time. The recommendation.",
-});
-
-// The count raised out of its block, and a variable without its let.
-if (chosen.variable === "every-step") LEVELS.push({
-  chapter: "remember",
-  open: true,
-  name: "every-step-counts",
-  title: "Every step counts",
-  title_fr: "Chaque pas compte",
-  goal: "This program paints the first three doors of the hall blue, and stops on the third. It has two mistakes: fix them, on every map. The editor underlines the first one in several places, all fixed at once: hold the mouse over each to read its message. Only the run shows the second one: watch which cells the robot paints.",
-  hint: "Press <b>Step</b> until <code>doors</code> changes in <b>Variables</b>: where does the robot stand then?",
-  brings: { words: [], commands: [], elements: [] },
-  starting_code: `
-# Two mistakes: the editor underlines one, the run shows the other
-doors = 0
-while doors < 3:
-    forward()
-    if not left_is_clear() and not right_is_clear():
-        start_painting(blue)
-        stop_painting()
-    doors = doors + 1
-`,
-  maps: [
-    { doors: [3, 6, 10, 13], fromTop: [8], fromBottom: [1] },
-    { doors: [2, 4, 9, 11, 14], fromTop: [6], fromBottom: [] },
-    { doors: [1, 5, 7, 12], fromTop: [], fromBottom: [3, 10] },
-  ].map(({ doors, fromTop, fromBottom }) => ({
-    terrain: doorRooms(16, doors, fromTop, fromBottom),
-    robot: { at: [0, 2], facing: "east" },
-    goals: { robot_at: [doors[2], 2], paints: dotsOnRow("blue", doors.slice(0, 3)), nothing_else_painted: true },
-  })),
-  solution: `
-let doors = 0
-while doors < 3:
-    forward()
-    if not left_is_clear() and not right_is_clear():
-        start_painting(blue)
-        stop_painting()
-        doors = doors + 1
-`,
-  notes: "Two mistakes that only variables bring, other than the typo of Bug hunt: a variable changed without its <code>let</code>, which the editor underlines on each of the three lines that use the name, all gone with the one <code>let</code> (the rule of specs.md: changing a name declares nothing), and the count raised out of the block of its <code>if</code>, which runs without error: <code>doors</code> counts the steps, and the robot stops after three of them. <b>Step</b> with <b>Variables</b> shows it the most clearly of the four: <code>doors</code> goes up where there is no door. Right after Door number three, the doors painted as they are counted, a picture that Is it a door? brings back. Its weakness: the program of the level before, a line and a paint more, which the learner may write again rather than read; and three underlines for one mistake may look like three mistakes.",
+  notes: "The two mistakes set aside on 2026-11-29 for Bug hunt, a variable mistyped, which the editor underlines, and a count that starts at 1, which runs without error and stops the robot one cell under the square, in a program the learner has never written: the doors of Door number three counted to the end of the hall, then As high as far going down rather than up. Nine lines with a loop, a condition and a count used later, the longest program to read so far: the learner reads it rather than writes it again, and <b>Step</b> with <b>Variables</b> shows <code>doors</code> at 1 before the first door, the line to fix far above the place where the robot stops, as in Bug hunt. The passage goes on under the square, so that a walk to the bottom passes it. Its weakness: the typo is the kind of Bug hunt again, on a variable this time. Chosen by the owner on 2026-12-05 over As high as far, again, the variant as drawn on 2026-11-29, whose program the learner had written two levels before; over Every step counts, a <code>let</code> missing and the count raised out of its <code>if</code>, in the program of Door number three; and over The wild spiral, the side lengthened in the inner loop of Bigger and bigger, at the end of the chapter.",
 });
 
 // A spiral from its middle, facing east, a side of each length given and a turn to the right after
@@ -365,35 +286,3 @@ while front_is_clear():
   notes: "A variable that changes at each round and counts the inner loop, in a <code>while</code>. Three spirals of 5, 9 and 7 sides, each stopping where a wall faces the robot after its last turn: on one map, a program that wrote each side by hand passed without a variable (seen by the owner). Back at the end of the chapter, the proposal of the review of 2026-11-29: moved to Challenges on 2026-11-28 when it followed one level of variables only, it now comes after four, and each of its pieces is known, a variable raised in a loop, a <code>repeat</code> of a variable's count, a <code>while</code> to the wall. One idea is new: a variable that sets the length of the next side. The finale of the chapter, a drawing rather than a count, and a variable that no program written by hand replaces. Chosen by the owner on 2026-11-29, Cinnamon roll taking its place in Challenges, before the snail.",
 });
 
-// The spiral again, its count raised in the inner loop: the last level of the chapter.
-if (chosen.variable === "spiral") LEVELS.push({
-  chapter: "remember",
-  open: true,
-  name: "the-wild-spiral",
-  title: "The wild spiral",
-  title_fr: "La spirale folle",
-  goal: "This program paints the yellow spiral of Bigger and bigger, each side one cell longer than the one before, until the robot faces the wall. It has two mistakes: fix them, on every map. The editor underlines the first one before the run: hold the mouse over it to read its message. Only the run shows the second one: watch the sides that the robot paints.",
-  hint: "Press <b>Step</b> along the first sides and watch <code>side</code> in <b>Variables</b>: when does it change?",
-  brings: { words: [], commands: [], elements: [] },
-  starting_code: `
-# Two mistakes: the editor underlines one, the run shows the other
-let side = 1
-start_painting(yellow)
-while front_is_clear():
-    repeat side:
-        forward()
-        side = sied + 1
-    turn_right()
-`,
-  maps: [6, 8, 4].map(growingSpiral),
-  solution: `
-let side = 1
-start_painting(yellow)
-while front_is_clear():
-    repeat side:
-        forward()
-    turn_right()
-    side = side + 1
-`,
-  notes: "The finale of the chapter becomes its debugging: the spiral of Bigger and bigger, other sizes, with a variable mistyped, which the editor underlines, and the line that lengthens the side indented into the inner loop, which runs without error: <code>side</code> grows at each step rather than at each side, the sides grow too fast and the robot bumps on a line that is right. <b>Step</b> with <b>Variables</b> shows when <code>side</code> changes, the hardest of the four to see without them, since a <code>repeat</code> reads its count once. The last level of the chapter, before Do the math. Its weaknesses: the program of the level before, and the chapter would end on a mistake rather than on its drawing.",
-});
