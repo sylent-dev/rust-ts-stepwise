@@ -238,51 +238,51 @@ level-fizz-buzz-hint = At the fifteenth cell of map 1, which of your conditions 
 
 level-two-sunny-squares-title = Two sunny squares
 level-two-sunny-squares-goal = The program is written and calls `square()` twice, its lines locked: write the function above it, so that each call paints a yellow square of side four. `function square():` names the block under it; `square()` runs it, wherever it is called. A function is defined above the lines that call it.
-level-two-sunny-squares-hint = The square of { level-sunny-square-title }, in the block of the function. Lift the brush at its end, or the walk between the squares is painted too.
+level-two-sunny-squares-hint = Look at the cells that the map flags after the run: what is the brush doing as the robot walks between the squares?
 
 level-the-four-corners-title = The four corners
 level-the-four-corners-goal = The program is written, its lines locked: it walks around the room and calls `corner()` in each corner. Write the function above it, so that each call paints a small blue square of side two in its corner. The room is never the same size.
-level-the-four-corners-hint = The function must end where it started, facing the same way, so that the walk goes on.
+level-the-four-corners-hint = Press **{ command-step }** through the first `corner()`: does the robot end where it started, facing the same way?
 
 level-over-the-hill-title = Over the hill
 level-over-the-hill-goal = The program is written, its lines locked: it climbs over the hill with `step_up()` and `step_down()`. Write both functions above it: a step up is a step forward and a cell up, a step down a step forward and a cell down.
-level-over-the-hill-hint = The four moves of a stair in { level-step-by-step-title }, in `step_up()`; the same turned the other way in `step_down()`.
+level-over-the-hill-hint = Which moves climb one stair, and which of them turn the other way to step down?
 
 level-delivery-day-title = Delivery day
 level-delivery-day-goal = The program is written, its lines locked: it walks the hall and calls `deliver()` on each item. Write the function above it: it carries the item of the robot’s cell up its side corridor to the slot, then comes back down to the hall. The items change on each map.
-level-delivery-day-hint = There and back in each side corridor, as in { level-which-side-title } The function ends on the cell of the item, facing the end of the hall, so that the walk goes on.
+level-delivery-day-hint = Put a breakpoint on `deliver()` and step through it: where does the robot stand, and which way does it face, when it comes back to the hall?
 
 level-parameterized-upgrade-title = Parameterized upgrade
 level-parameterized-upgrade-goal = The program is written, its lines locked: it calls `walk(3)`, then `walk(4)`, `walk(5)` and `walk(2)`. Write the function above it, so that `walk(steps)` moves the robot that many cells. `function walk(steps):` gives the function a parameter, `steps`, a variable that takes the value of each call.
-level-parameterized-upgrade-hint = A `repeat` of `steps` rounds, in the block of the function.
+level-parameterized-upgrade-hint = In the function, `steps` holds the number of each call: which word you know runs lines that many times?
 
 level-small-medium-large-title = Small, medium, large
 level-small-medium-large-goal = The program is written, its lines locked: it calls `square(2)`, `square(3)` and `square(4)`. Write the function above it, so that each call paints a yellow square of that side. `function square(side):` gives the function a parameter, `side`, and `-` subtracts.
-level-small-medium-large-hint = The square of { level-two-sunny-squares-title }. A side of 4 cells is 3 steps.
+level-small-medium-large-hint = Look at the squares that the map flags: how many steps does the robot take along a side of `side` cells, standing on its first cell?
 
 level-the-flag-title = The flag
 level-the-flag-goal = The program is written, its lines locked: it calls `stripe(red, 7)`, then yellow and blue stripes, each shorter. Write the function above it, so that each call paints a stripe of that color and length from the robot, then brings the robot back to the start of the next row. A function may take several parameters, separated by commas.
-level-the-flag-hint = Paint the stripe, lift the brush, come back along it, then one cell down, facing the same way as at the start.
+level-the-flag-hint = Press **{ command-step }** through `stripe(red, 7)`: where does the robot stand when the call ends, and where does `stripe(yellow, 5)` expect it?
 
 level-is-it-a-door-title = Is it a door?
 level-is-it-a-door-goal = The program is written, its lines locked: it paints every door blue to the end of the hall, and asks `is_door()` at each cell. Write the sensor above it: `return` leaves the function with a value, here `true` when the robot stands in a door, a wall on its left and a wall on its right.
-level-is-it-a-door-hint = The condition of { level-blue-doors-title }, after `return`.
+level-is-it-a-door-hint = In { level-blue-doors-title }, how did your program know that the robot stood in a door?
 
 level-is-it-even-title = Is it even?
 level-is-it-even-goal = The program is written, its lines locked: it paints the stripes of { level-garland-title } and asks `is_even(step)` at each cell. Write the function above it: `return` leaves the function with a value, here `true` when its number is even.
-level-is-it-even-hint = A number is even when its remainder by 2 is 0: return that comparison.
+level-is-it-even-hint = How did your program of { level-garland-title } know that a step was even?
 
 level-measuring-tape-title = Measuring tape
 level-measuring-tape-goal = The program is written, its lines locked: it calls `walk_to_wall()`, then climbs as many cells as the function says. Write the function above it: it walks to the wall, counting its steps, then `return` leaves it with the count.
-level-measuring-tape-hint = The walk and the count of { level-as-high-as-far-title }, in the function, and `return` the count at its end. The variables of a function are its own.
+level-measuring-tape-hint = Press **{ command-step }** into `walk_to_wall()` and watch **{ variables-name }**: which count does the function keep, and does it give it back when it ends?
 
 level-your-own-flag-title = Your own flag
 level-your-own-flag-goal = Paint a flag of three stripes, red, yellow, then blue from the top, each from the left edge to its wall: the stripes have different lengths on each map. No program is given this time: write a function of your own, with a parameter, and choose its name. A name says what the function does, in lowercase words joined by `_`.
-level-your-own-flag-hint = The same moves for each stripe, only its color changes: that is the parameter.
+level-your-own-flag-hint = What stays the same from one stripe to the next, and what changes?
 
 level-where-am-i-title = Where am I?
 level-where-am-i-goal = Find the square in the center of the room, never the same size, then print its coordinates with `print(x, y)`: `x` counts the steps from the left edge, `y` from the top, so that the corner where the robot starts is `0 0`. No program is given this time: write the measure of a side once, as a function of your own that returns its count, and choose its name. A name says what the function does, in lowercase words joined by `_`.
-level-where-am-i-hint = The two measures of { level-right-in-the-middle-title } are the same lines: a function, and `return` the count. The robot measures from the corner `0 0`: its counts are coordinates already.
+level-where-am-i-hint = Look at the **{ console-name }** after the run: which two numbers did your program print, and where does the robot stand on the map?
 
 level-follow-the-signs-title = Follow the signs
 level-follow-the-signs-goal = Signs are painted on the floor, different on each map. When the cell in front of the robot holds a sign, yellow turns it to its left, blue to its right, and red stops it. Follow them to the red one.

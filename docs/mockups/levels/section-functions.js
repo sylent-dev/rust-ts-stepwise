@@ -33,7 +33,7 @@ LEVELS.push({
   title: "Two sunny squares",
   title_fr: "Deux carrés d'or",
   goal: "The program is written and calls <code>square()</code> twice, its lines locked: write the function above it, so that each call paints a yellow square of side four. <code>function square():</code> names the block under it; <code>square()</code> runs it, wherever it is called. A function is defined above the lines that call it.",
-  hint: "The square of Sunny square, in the block of the function. Lift the brush at its end, or the walk between the squares is painted too.",
+  hint: "Look at the cells that the map flags after the run: what is the brush doing as the robot walks between the squares?",
   brings: { words: ["function"], commands: [], elements: [] },
   locked: [2, 3, 4, 5],
   starting_code: `
@@ -75,7 +75,7 @@ LEVELS.push({
   title: "The four corners",
   title_fr: "Aux quatre coins",
   goal: "The program is written, its lines locked: it walks around the room and calls <code>corner()</code> in each corner. Write the function above it, so that each call paints a small blue square of side two in its corner. The room is never the same size.",
-  hint: "The function must end where it started, facing the same way, so that the walk goes on.",
+  hint: "Press <b>Step</b> through the first <code>corner()</code>: does the robot end where it started, facing the same way?",
   brings: { words: [], commands: [], elements: [] },
   locked: [2, 3, 4, 5, 6],
   starting_code: `
@@ -117,7 +117,7 @@ LEVELS.push({
   title: "Over the hill",
   title_fr: "Par-dessus la colline",
   goal: "The program is written, its lines locked: it climbs over the hill with <code>step_up()</code> and <code>step_down()</code>. Write both functions above it: a step up is a step forward and a cell up, a step down a step forward and a cell down.",
-  hint: "The four moves of a stair in Step by step, in <code>step_up()</code>; the same turned the other way in <code>step_down()</code>.",
+  hint: "Which moves climb one stair, and which of them turn the other way to step down?",
   brings: { words: [], commands: [], elements: [] },
   locked: [2, 3, 4, 5, 6, 7, 8],
   starting_code: `
@@ -176,7 +176,7 @@ LEVELS.push({
   title: "Delivery day",
   title_fr: "La tournée",
   goal: "The program is written, its lines locked: it walks the hall and calls <code>deliver()</code> on each item. Write the function above it: it carries the item of the robot's cell up its side corridor to the slot, then comes back down to the hall. The items change on each map.",
-  hint: "There and back in each side corridor, as in Which side? The function ends on the cell of the item, facing the end of the hall, so that the walk goes on.",
+  hint: "Put a breakpoint on <code>deliver()</code> and step through it: where does the robot stand, and which way does it face, when it comes back to the hall?",
   brings: { words: [], commands: [], elements: [] },
   locked: [2, 3, 4, 5],
   starting_code: `
@@ -226,7 +226,7 @@ LEVELS.push({
   title: "Parameterized upgrade",
   title_fr: "Amélioration paramétrée",
   goal: "The program is written, its lines locked: it calls <code>walk(3)</code>, then <code>walk(4)</code>, <code>walk(5)</code> and <code>walk(2)</code>. Write the function above it, so that <code>walk(steps)</code> moves the robot that many cells. <code>function walk(steps):</code> gives the function a parameter, <code>steps</code>, a variable that takes the value of each call.",
-  hint: "A <code>repeat</code> of <code>steps</code> rounds, in the block of the function.",
+  hint: "In the function, <code>steps</code> holds the number of each call: which word you know runs lines that many times?",
   brings: { words: ["parameters"], commands: [], elements: [] },
   locked: [2, 3, 4, 5, 6, 7, 8],
   starting_code: `
@@ -272,7 +272,7 @@ LEVELS.push({
   title: "Small, medium, large",
   title_fr: "Petit, moyen, grand",
   goal: "The program is written, its lines locked: it calls <code>square(2)</code>, <code>square(3)</code> and <code>square(4)</code>. Write the function above it, so that each call paints a yellow square of that side. <code>function square(side):</code> gives the function a parameter, <code>side</code>, and <code>-</code> subtracts.",
-  hint: "The square of Two sunny squares. A side of 4 cells is 3 steps.",
+  hint: "Look at the squares that the map flags: how many steps does the robot take along a side of <code>side</code> cells, standing on its first cell?",
   brings: { words: ["-"], commands: [], elements: [] },
   locked: [2, 3, 4, 5, 6, 7, 8],
   starting_code: `
@@ -316,7 +316,7 @@ LEVELS.push({
   title: "The flag",
   title_fr: "Le drapeau",
   goal: "The program is written, its lines locked: it calls <code>stripe(red, 7)</code>, then yellow and blue stripes, each shorter. Write the function above it, so that each call paints a stripe of that color and length from the robot, then brings the robot back to the start of the next row. A function may take several parameters, separated by commas.",
-  hint: "Paint the stripe, lift the brush, come back along it, then one cell down, facing the same way as at the start.",
+  hint: "Press <b>Step</b> through <code>stripe(red, 7)</code>: where does the robot stand when the call ends, and where does <code>stripe(yellow, 5)</code> expect it?",
   brings: { words: [], commands: [], elements: [] },
   locked: [2, 3, 4],
   starting_code: `
@@ -361,7 +361,7 @@ LEVELS.push({
   title: "Is it a door?",
   title_fr: "C'est une porte\u00a0?",
   goal: "The program is written, its lines locked: it paints every door blue to the end of the hall, and asks <code>is_door()</code> at each cell. Write the sensor above it: <code>return</code> leaves the function with a value, here <code>true</code> when the robot stands in a door, a wall on its left and a wall on its right.",
-  hint: "The condition of Blue doors, after <code>return</code>.",
+  hint: "In Blue doors, how did your program know that the robot stood in a door?",
   brings: { words: ["return"], commands: [], elements: [] },
   locked: [2, 3, 4, 5, 6],
   starting_code: `
@@ -396,7 +396,7 @@ LEVELS.push({
   title: "Is it even?",
   title_fr: "C'est pair\u00a0?",
   goal: "The program is written, its lines locked: it paints the stripes of Garland and asks <code>is_even(step)</code> at each cell. Write the function above it: <code>return</code> leaves the function with a value, here <code>true</code> when its number is even.",
-  hint: "A number is even when its remainder by 2 is 0: return that comparison.",
+  hint: "How did your program of Garland know that a step was even?",
   brings: { words: [], commands: [], elements: [] },
   locked: [2, 3, 4, 5, 6, 7, 8, 9, 10],
   starting_code: `
@@ -435,7 +435,7 @@ LEVELS.push({
   title: "Measuring tape",
   title_fr: "Le mètre ruban",
   goal: "The program is written, its lines locked: it calls <code>walk_to_wall()</code>, then climbs as many cells as the function says. Write the function above it: it walks to the wall, counting its steps, then <code>return</code> leaves it with the count.",
-  hint: "The walk and the count of As high as far, in the function, and <code>return</code> the count at its end. The variables of a function are its own.",
+  hint: "Press <b>Step</b> into <code>walk_to_wall()</code> and watch <b>Variables</b>: which count does the function keep, and does it give it back when it ends?",
   brings: { words: [], commands: [], elements: [] },
   locked: [2, 3, 4, 5],
   starting_code: `
@@ -481,7 +481,7 @@ LEVELS.push({
   title: "Your own flag",
   title_fr: "Ton propre drapeau",
   goal: `Paint a flag of three stripes, red, yellow, then blue from the top, each from the left edge to its wall: the stripes have different lengths on each map. No program is given this time: write a function of your own, with a parameter, and choose its name. ${NAME_RULE}`,
-  hint: "The same moves for each stripe, only its color changes: that is the parameter.",
+  hint: "What stays the same from one stripe to the next, and what changes?",
   brings: { words: [], commands: [], elements: [] },
   starting_code: `
 # Paint the flag, on every map
@@ -518,7 +518,7 @@ LEVELS.push({
   title: "Where am I?",
   title_fr: "Où suis-je\u00a0?",
   goal: `Find the square in the center of the room, never the same size, then print its coordinates with <code>print(x, y)</code>: <code>x</code> counts the steps from the left edge, <code>y</code> from the top, so that the corner where the robot starts is <code>0 0</code>. No program is given this time: write the measure of a side once, as a function of your own that returns its count, and choose its name. ${NAME_RULE}`,
-  hint: "The two measures of Right in the middle are the same lines: a function, and <code>return</code> the count. The robot measures from the corner <code>0 0</code>: its counts are coordinates already.",
+  hint: "Look at the <b>Console</b> after the run: which two numbers did your program print, and where does the robot stand on the map?",
   brings: { words: [], commands: [], elements: [] },
   starting_code: `
 # Find the center of the room and print its coordinates, on every map
