@@ -42,7 +42,7 @@ levels = ["halfway", "twice-as-high", "right-in-the-middle", "square-meters", "g
 
 [[chapters]]
 name = "functions"
-levels = ["two-sunny-squares", "the-four-corners", "over-the-hill", "delivery-day", "parameterized-upgrade", "small-medium-large", "the-flag", "is-it-a-door", "is-it-even", "measuring-tape", "your-own-flag", "where-am-i"]
+levels = ["two-sunny-squares", "the-four-corners", "over-the-hill", "delivery-day", "parameterized-upgrade", "small-medium-large", "the-flag", "is-it-a-door", "is-it-even", "measuring-tape", "the-lost-count", "your-own-flag", "where-am-i"]
 
 [[chapters]]
 name = "challenges"

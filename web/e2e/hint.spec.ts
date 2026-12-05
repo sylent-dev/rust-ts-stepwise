@@ -33,7 +33,7 @@ const HINT = 'where does the robot stop, and why there';
  * name, its title, and the stable name of the level before it, done so that it is open.
  */
 const LAST_LEVEL = {
-	number: 67,
+	number: 68,
 	name: 'escape-the-maze',
 	title: 'Escape the maze',
 	levelBefore: 'the-snail'

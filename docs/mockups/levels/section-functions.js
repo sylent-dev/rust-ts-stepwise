@@ -466,6 +466,62 @@ repeat steps:
   notes: "As high as far, on its L corridor, its walk in a function that moves the robot and brings back a number: a function that does and answers. Its variable is its own, which the rule of the language says: a function sees only its parameters and its variables, and gives back what the program needs with <code>return</code>. Its title from the owner (2026-11-29); the function keeps the name <code>walk_to_wall()</code>, since it moves the robot and a name says what a function does.",
 });
 
+// A function to fix (step 24e2, decided on 2026-12-05: a level of debugging, so that the basics
+// count 60 levels), chosen by the owner on 2026-12-05.
+LEVELS.push({
+  chapter: "functions",
+  name: "the-lost-count",
+  title: "The lost count",
+  title_fr: "Le compte perdu",
+  goal: "This program counts the doors of the hall with a function, then goes down the corridor at its end, as many cells as it counted, to the square. It has two mistakes: fix them, on every map. The editor underlines the first one before the run: hold the mouse over it to read its message. Only the run shows the second one: watch where the robot stops.",
+  hint: "Put a breakpoint in <code>count_doors()</code>, press <b>Run</b>, then click <b>main program</b> under <b>Calls</b> in <b>Variables</b>: which <code>doors</code> goes up?",
+  brings: { words: [], commands: [], elements: [] },
+  starting_code: `
+# Two mistakes: the editor underlines one, the run shows the other
+function is_door():
+    return not left_is_clear() and not right_is_clear()
+
+function count_doors(doors):
+    while front_is_clear():
+        forward()
+        if is_door():
+            doors = doors + 1
+
+let doors = 0
+count_doors()
+turn_right()
+repeat doors:
+    forward()
+`,
+  maps: [
+    { doors: [3, 7, 11], fromTop: [5], fromBottom: [9] },
+    { doors: [2, 5, 8, 10], fromTop: [], fromBottom: [12] },
+    { doors: [1, 4, 6, 9, 12], fromTop: [11], fromBottom: [] },
+  ].map(({ doors, fromTop, fromBottom }) => ({
+    terrain: doorShaft(14, doors, fromTop, fromBottom),
+    robot: { at: [0, 2], facing: "east" },
+    goals: { robot_at: [13, 2 + doors.length] },
+  })),
+  solution: `
+function is_door():
+    return not left_is_clear() and not right_is_clear()
+
+function count_doors(doors):
+    while front_is_clear():
+        forward()
+        if is_door():
+            doors = doors + 1
+    return doors
+
+let doors = 0
+doors = count_doors(doors)
+turn_right()
+repeat doors:
+    forward()
+`,
+  notes: "The bug that functions alone bring: the count of the program given to <code>count_doors()</code>, whose parameter rises at each door, while the <code>doors</code> of the program stays at 0. A parameter is a variable of its function, which takes the value of the call: changing it changes nothing outside, the two <code>doors</code> being two variables, as the rule of the language says. The editor finds the call without its value, whose message gives the count of the values; the fix it asks for runs, and the robot stops at the top of the corridor, where <code>repeat doors</code> walks no cell. A breakpoint in the function skips the walk, which <b>Step</b> would enter at each cell through <code>is_door()</code>, and <b>Calls</b> of <b>Variables</b> serve for the first time: a click on the main program shows its <code>doors</code> at 0 while the one of the function rises. Measuring tape, just before, brought the way out, <code>return</code> and its value kept where the function is called; a <code>return doors</code> whose value is dropped still loses the count. The solution fixes the program where it stands, its two changes, as those of Bug hunt and Off by one; written again as Measuring tape, its count declared in the function and no parameter, it passes too. The corridor goes on under the square, so that a walk to its bottom goes past it, and a wall on one side of the hall, above on maps 1 and 3, below on maps 1 and 2, catches a door counted by one sensor. The hall of Off by one again, in a program of two functions and fourteen lines, the longest to read so far. Its weakness: the hardest of the programs to fix, its fix two changes, in the function and at its call. Chosen by the owner on 2026-12-05 over Too soon, a <code>return</code> one block too deep in the loop of Measuring tape, whose program the learner had written at the level before; over Wrong order, the parameters of The flag swapped, which the message of the error and <b>Variables</b> gave at once; and over From Python, the variant set aside on 2026-11-29 for Bug hunt, <code>def</code> and <code>for</code> to translate, then squares one cell too large, its mistakes not the learner's own.",
+});
+
 // The last two levels of the chapter, free (the review of 2026-11-29): the editor holds a comment
 // only, and the learner chooses to write a function and names it, which the locked levels never
 // asked. They pass without a function, as any level whose goals read the map and the console: the

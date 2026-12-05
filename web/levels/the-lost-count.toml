@@ -1,0 +1,72 @@
+# A program to fix: a call without its value, which the checks find, then a count that the
+# function raises in its parameter alone, which the run shows, the robot at the top of the corridor.
+version = 1
+
+starting_code = '''
+# Two mistakes: the editor underlines one, the run shows the other
+function is_door():
+    return not left_is_clear() and not right_is_clear()
+
+function count_doors(doors):
+    while front_is_clear():
+        forward()
+        if is_door():
+            doors = doors + 1
+
+let doors = 0
+count_doors()
+turn_right()
+repeat doors:
+    forward()
+'''
+
+[[maps]]
+terrain = '''
+...#.#.#...#..
+...#.#.#...#..
+..............
+...#...#.#.#..
+...#...#.#.#..
+#############.
+#############.
+#############.
+#############.
+'''
+robot = { at = [0, 2], facing = "east" }
+
+[maps.goals]
+robot_at = [13, 5]
+
+[[maps]]
+terrain = '''
+..#..#..#.#...
+..#..#..#.#...
+..............
+..#..#..#.#.#.
+..#..#..#.#.#.
+#############.
+#############.
+#############.
+#############.
+'''
+robot = { at = [0, 2], facing = "east" }
+
+[maps.goals]
+robot_at = [13, 6]
+
+[[maps]]
+terrain = '''
+.#..#.#..#.##.
+.#..#.#..#.##.
+..............
+.#..#.#..#..#.
+.#..#.#..#..#.
+#############.
+#############.
+#############.
+#############.
+'''
+robot = { at = [0, 2], facing = "east" }
+
+[maps.goals]
+robot_at = [13, 7]

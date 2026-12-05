@@ -79,6 +79,6 @@ SECTIONS.push(["The bubble of the goal", () => `
   <div class="goal-boards goal-hints">
     ${goalBoard("The hint shown, in place of its button: 1. First steps", HINT_FIRST_STEPS)}
     ${goalBoard("Without a column: 42. Garland", HINT_GARLAND)}
-    ${goalBoard("The longest hint: 59. Where am I?", HINT_WHERE_AM_I)}
+    ${goalBoard("The longest hint: 60. Where am I?", HINT_WHERE_AM_I)}
   </div>
   <div class="goal-real"><span class="goal-board-title">With the interface behind: the first visit of a level, 1280 × 720</span>${firstVisitWindow()}</div>`]);

@@ -24,7 +24,7 @@ import {
  * The last level of the website, which moves as the levels are written: its number, which is the
  * count of the levels, and the stable name of the level before it, which opens it once done.
  */
-const LAST_LEVEL = { number: 67, levelBefore: 'the-snail' };
+const LAST_LEVEL = { number: 68, levelBefore: 'the-snail' };
 
 /**
  * Tell me how far, the first level whose goal reads the console: its number, and the stable name of
