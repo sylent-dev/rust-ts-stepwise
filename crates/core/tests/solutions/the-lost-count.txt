@@ -1,15 +1,15 @@
 function is_door():
     return not left_is_clear() and not right_is_clear()
 
-function count_doors():
-    let doors = 0
+function count_doors(doors):
     while front_is_clear():
         forward()
         if is_door():
             doors = doors + 1
     return doors
 
-let doors = count_doors()
+let doors = 0
+doors = count_doors(doors)
 turn_right()
 repeat doors:
     forward()

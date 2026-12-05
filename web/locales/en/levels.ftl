@@ -285,7 +285,7 @@ level-measuring-tape-hint = Press **{ command-step }** into `walk_to_wall()` and
 
 level-the-lost-count-title = The lost count
 level-the-lost-count-goal = This program counts the doors of the hall with a function, then goes down the corridor at its end, as many cells as it counted, to the square. It has two mistakes: fix them, on every map. The editor underlines the first one before the run: hold the mouse over it to read its message. Only the run shows the second one: watch where the robot stops.
-level-the-lost-count-hint = Put a breakpoint in `count_doors()`, then click the main program under **{ variables-calls }** in **{ variables-name }**: which `doors` goes up?
+level-the-lost-count-hint = Put a breakpoint in `count_doors()`, press **{ command-run }**, then click **{ -main-program }** under **{ variables-calls }** in **{ variables-name }**: which `doors` goes up?
 
 level-your-own-flag-title = Your own flag
 level-your-own-flag-goal = Paint a flag of three stripes, red, yellow, then blue from the top, each from the left edge to its wall: the stripes have different lengths on each map. No program is given this time: write a function of your own, with a parameter, and choose its name. A name says what the function does, in lowercase words joined by `_`.

@@ -496,8 +496,10 @@ console-fix = Fix { $errors ->
 variables-name = Variables
 # Before any Run or Step, and once Reset has put the map back.
 variables-empty = Pause the program to see its variables.
+# The main program, as the panel names it, and the hints of the levels that send the learner there.
+-main-program = main program
 # Above the variables of the main program.
-variables-in-main = in the main program
+variables-in-main = in the { -main-program }
 # Above the variables of a function.
 # $function (String): its name, as the program writes it.
 variables-in-function = in { $function }
@@ -507,7 +509,7 @@ variables-none = No variables yet.
 variables-calls = Calls
 # A call in progress: the main program, with the line it is on.
 # $line (Number): the line, from 1.
-variables-call-main = main program · Ln { NUMBER($line, useGrouping: 0) }
+variables-call-main = { -main-program } · Ln { NUMBER($line, useGrouping: 0) }
 # A call of a function in progress, with the line it is on: the line of its call when it waits
 # for another call to end.
 # $function (String): the name of the function, as the program writes it.
