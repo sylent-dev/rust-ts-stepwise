@@ -23,21 +23,27 @@
 .app-window .goal-link { padding: 4.5px var(--space-12) 5.5px; background: var(--goal-link); color: var(--on-goal-link); border: 0; border-radius: var(--radius); font-weight: var(--weight-control); white-space: nowrap; }
 .app-window .goal-link:hover { background: var(--goal-link-hover); }
 
-/* What is new: a dark column, its title in the cyan of the eyes of the robot. */
-.goal-new { flex: none; display: flex; flex-direction: column; gap: var(--space-6); width: 132px; box-sizing: border-box; padding: var(--space-16) var(--space-12); background: var(--goal-side); color: var(--on-goal-side); }
+/* What is new: a dark column, its title in the cyan of the eyes of the robot, 132 pixels wide at least,
+   growing to its longest word or keys, the goal giving it room (decided on 2026-12-05: at 132 pixels,
+   right_is_clear() left it). */
+.goal-new { flex: none; display: flex; flex-direction: column; gap: var(--space-6); min-width: 132px; box-sizing: border-box; padding: var(--space-16) var(--space-12); background: var(--goal-side); color: var(--on-goal-side); }
 .goal-new h4 { margin: 0 0 var(--space-4); color: var(--new); font: var(--weight-strong) var(--size-label) var(--font-text); letter-spacing: var(--tracking-label); text-transform: uppercase; }
-/* Open (the tab New · width): A, 132 pixels as drawn until now, which a long word leaves (right_is_clear());
-   B, 132 pixels at least, growing to its longest word; C, 168 pixels for every level, the longest word
-   included. */
-:root[data-new-width="grow"] .goal-new { width: auto; min-width: 132px; }
-:root[data-new-width="wide"] .goal-new { width: 168px; }
 /* A word of the language that the level brings, alone on its line: in the font of the code, as the
    list of the command menu, on a chip all the same, so that a sign alone (-, =) reads as code (chosen
    by the owner on 2026-12-05, over Manrope and over the font of the code without a chip). */
 .goal-word { align-self: flex-start; padding: 0 var(--space-4); border-radius: var(--radius); background: var(--goal-side-veil); font: var(--weight-code) var(--size-code)/var(--line-code) var(--font-code); font-variant-ligatures: none; }
 /* A command of the screen: its name, then its keys under it, smaller. */
-.goal-command { display: flex; flex-direction: column; }
+.goal-command { display: flex; flex-direction: column; align-items: flex-start; }
 .goal-command kbd { font: var(--weight-text) var(--size-small) var(--font-text); }
+/* Open (the tab New · commands): A, the name and its keys as plain text, as drawn until now; B, the name
+   in bold and each key on its cap, as a sentence of the goal marks them, the caps in the color of the text
+   of the column; C, B with a thin line between the words and the commands; D, B with more space there. */
+:root:not([data-new-commands="plain"]) .goal-command-name { font-weight: var(--weight-strong); }
+:root:not([data-new-commands="plain"]) .goal-command .text-keys { margin-top: var(--space-2); }
+.goal-new .text-key { color: var(--on-goal-side); border-color: color-mix(in srgb, var(--on-goal-side) 35%, transparent); }
+.goal-new .text-key-plus { color: color-mix(in srgb, var(--on-goal-side) 65%, transparent); }
+:root[data-new-commands="line"] .goal-command.is-after-words { margin-top: var(--space-4); padding-top: var(--space-8); border-top: 1px solid color-mix(in srgb, var(--on-goal-side) 20%, transparent); }
+:root[data-new-commands="space"] .goal-command.is-after-words { margin-top: var(--space-8); }
 /* Without the column, the cross lies on the bubble itself. */
 .app-window .is-plain .app-close { color: var(--text); }
 

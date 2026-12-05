@@ -9,13 +9,13 @@ const FIRST_STEPS = {
   title: "First steps",
   goal: appText("Bring the robot onto the square, three cells ahead. The robot moves on the floor and bumps into the walls. Each line `forward()` moves it one cell: write the lines it needs, then press **Run** to watch your program."),
   words: ["#", "forward()"],
-  commands: [["Run", appKeyLabel("Ctrl+Enter")]],
+  commands: [["Run", "Ctrl+Enter"]],
 };
 const CORNER_TO_CORNER = {
   title: "Corner to corner",
   goal: appText("Go to the far corner of the room, never the same size. `while` runs its block as long as its condition is true: it checks the condition before each round, and stops as soon as it is false. No count to find. A loop whose condition stays true never ends: **Pause** stops the robot where it is, and **Reset** puts the map back to its start."),
   words: ["while"],
-  commands: [["Pause", appKeyLabel("Ctrl+Enter")], ["Reset", appKeyLabel("Ctrl+Shift+Enter")]],
+  commands: [["Pause", "Ctrl+Enter"], ["Reset", "Ctrl+Shift+Enter"]],
 };
 const AS_HIGH_AS_FAR = {
   title: "As high as far",

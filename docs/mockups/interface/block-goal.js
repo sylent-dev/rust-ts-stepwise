@@ -9,13 +9,17 @@ const PAINT_A_SQUARE = {
   words: ["function", "parameters"],
 };
 
+// The keys of a command under its name, written as a level names them ("Ctrl+Enter"): as plain text, or each
+// on its cap (open: the tab New · commands).
+const goalKeys = keys => !keys ? "" : chosen.newCommands === "plain" ? `<kbd>${appKeyLabel(keys)}</kbd>` : appKeyCaps(keys);
+
 // `hint` is the hint of the level, `hintShown` whether the learner has asked for it: the hint takes the
 // place of its button, in a block of the tint of the bubble where the robot says the title (decided on
 // 2026-12-02, over a label with plain text, and over Hide hint with the hint under it).
 function appGoal({ title, goal, words = [], commands = [], hint, hintShown = false } = PAINT_A_SQUARE) {
   const rows = [
     ...words.map(word => `<code class="goal-word">${word.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</code>`),
-    ...commands.map(([name, keys]) => `<span class="goal-command">${name}<kbd>${keys}</kbd></span>`),
+    ...commands.map(([name, keys], index) => `<span class="goal-command${index === 0 && words.length ? " is-after-words" : ""}"><span class="goal-command-name">${name}</span>${goalKeys(keys)}</span>`),
   ];
   const shown = hintShown && hint;
   const manual = `<button type="button" class="goal-link" title="Opens the manual at the section of this level.">Read the manual</button>`;
