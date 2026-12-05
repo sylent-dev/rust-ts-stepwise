@@ -25,7 +25,8 @@
      **Level › Goal**; a program that starts, or the command menu, closes it, so that it hides
      neither the robot nor the menu. Each program that **Run** starts is a try, kept in the
      progress: at the end of the third that fails, the robot offers the hint of the level, once,
-     which then waits in the bubble of the goal under **Show hint** (see Goal in specs.md). -->
+     which then waits in the bubble of the goal under **Show hint** (see Goal in specs.md). Once a
+     program makes the level done, the success panel shows, when the robot has hopped. -->
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { goto } from '$app/navigation';
@@ -42,6 +43,7 @@
 	import GoalBubble from '#lib/goal/goal-bubble.svelte';
 	import HintOffer from '#lib/goal/hint-offer.svelte';
 	import { t } from '#lib/i18n.ts';
+	import { PASSED_TIME } from '#lib/map/actions.ts';
 	import { loadFailed } from '#lib/page/startup.svelte.ts';
 	import { currentPlatform } from '#lib/platform.ts';
 	import {
@@ -62,7 +64,7 @@
 	import { chooseSpeed, settings } from '#lib/settings/current-settings.svelte.ts';
 	import SettingsButton from '#lib/settings/settings-button.svelte';
 	import Confirmation from '#lib/shell/confirmation.svelte';
-	import { currentScreen } from '#lib/shell/current-screen.svelte.ts';
+	import { currentScreen, panelShown } from '#lib/shell/current-screen.svelte.ts';
 	import Header from '#lib/shell/header.svelte';
 	import MenuBar from '#lib/shell/menu-bar.svelte';
 	import Place from '#lib/shell/place.svelte';
@@ -70,6 +72,8 @@
 	import ShortcutsPanel from '#lib/shell/shortcuts-panel.svelte';
 	import { rowKeys } from '#lib/shell/shortcuts.ts';
 	import { pageSounds } from '#lib/sounds/page-sounds.ts';
+	import SuccessPanel from '#lib/success/success-panel.svelte';
+	import { successOf, type Success } from '#lib/success/success.ts';
 	import { levelCommands, type Side } from './level-commands.ts';
 	import { levelMenus, type LevelScreenKind } from './level-menus.ts';
 	import { goalNotes, passedNote } from './level-notes.ts';
@@ -112,6 +116,11 @@
 				progress: LevelsDone;
 				/** The numbers of the levels before and after it, while they are open. */
 				beside: Partial<Record<Side, number>>;
+				/**
+				 * The level after it, as a sentence names it (`19. Two squares`), while it is open:
+				 * **Next level** of the success panel leads there.
+				 */
+				next: string | undefined;
 		  }
 		| {
 				screen: 'sandbox';
@@ -121,6 +130,7 @@
 				hint?: undefined;
 				progress?: undefined;
 				beside?: undefined;
+				next?: undefined;
 		  }
 	);
 
@@ -134,7 +144,8 @@
 		goal,
 		hint,
 		progress,
-		beside
+		beside,
+		next
 	}: Props = $props();
 
 	/** The stable name of the level shown, or of the sandbox; nothing until the core is ready. */
@@ -272,6 +283,7 @@
 				const passed = mapsPassedWith(keepPass(name, mapNumber, code, mapCount), code);
 				levelDone = mapToTry(passed, mapCount) === undefined;
 				log?.note([passedNote(mapNumber, mapCount, passed)]);
+				if (levelDone) awaitSuccess(mapCount, code);
 				break;
 			}
 			case 'ended':
@@ -279,6 +291,43 @@
 				break;
 		}
 	}
+
+	/** What the success panel says, once it has shown; nothing before. */
+	let success = $state.raw<Success>();
+
+	/** Whether the success panel shows. */
+	let successOpen = $state(false);
+
+	/** The success panel that waits for the hop of the robot; nothing while none waits. */
+	let successWait: ReturnType<typeof setTimeout> | undefined;
+
+	/**
+	 * The program that has made the level done shows the success panel once the robot has hopped,
+	 * at every speed (see Level screen in specs.md). The learner may take the hand back meanwhile:
+	 * **Reset**, another map, **Run** or **Step**, a change of the code, or a panel still open
+	 * over the screen (the settings, a confirmation), and the panel doesn't come, the level
+	 * staying done: over a confirmation, **Next level** would leave it open on the next level.
+	 * `maps` is how many maps the level has, `code` the code that made it done.
+	 */
+	function awaitSuccess(maps: number, code: string) {
+		clearTimeout(successWait);
+		const done = program.current;
+		successWait = setTimeout(() => {
+			successWait = undefined;
+			const current = program.current;
+			if (number === undefined || current !== done || current?.status !== 'ended') return;
+			if (editing?.text !== code || panelShown()) return;
+			success = successOf({ number, title, maps, next }, code, current.played.steps);
+			// The panel gives the keyboard back to what held it as it opened: the code.
+			editing.focus();
+			successOpen = true;
+		}, PASSED_TIME);
+	}
+
+	// A success panel still waiting is forgotten with the screen.
+	$effect(() => () => {
+		clearTimeout(successWait);
+	});
 
 	/**
 	 * A try of the level `name` has failed, an error, a goal not met or a code refused: from the
@@ -703,6 +752,15 @@
 	action={t('restore-action')}
 	onconfirm={restore}
 />
+{#if success}
+	<SuccessPanel
+		bind:open={successOpen}
+		{success}
+		onnext={() => {
+			goTo('next');
+		}}
+	/>
+{/if}
 <ShortcutsPanel
 	bind:open={showingShortcuts}
 	title={commands['keyboard-shortcuts'].label}

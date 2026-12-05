@@ -13,8 +13,9 @@
      their caps under it, as the goal marks them; a level that brings nothing has no column.
      **Read the manual** comes with step 22. -->
 <script lang="ts">
-	import { logo, worldElements } from '#lib/elements.ts';
+	import { logo } from '#lib/elements.ts';
 	import { t } from '#lib/i18n.ts';
+	import BarButton from '#lib/shell/bar-button.svelte';
 	import type { Shortcut } from '#lib/shell/commands.ts';
 	import IconButton from '#lib/shell/icon-button.svelte';
 	import MarkedText from '#lib/shell/marked-text.svelte';
@@ -94,9 +95,6 @@
 			hintKeys = false;
 		}
 	});
-
-	/** The robot that crosses **Let's go** on hover, as the map draws it, turned to the right. */
-	const crossingRobot = `url("${worldElements.robot}")`;
 
 	/** What names the bubble in a selector: what opens it (`aria-controls`). */
 	const controls = $derived(`[aria-controls="${CSS.escape(id)}"]`);
@@ -231,16 +229,9 @@
 			}}
 		/>
 	</div>
-	<button
-		bind:this={start}
-		type="button"
-		class="start"
-		style:--crossing-robot={crossingRobot}
-		onmousedown={keepFocus}
-		onclick={onstart}
-	>
-		<span>{t('goal-start')}</span>
-	</button>
+	<BarButton bind:element={start} onmousedown={keepFocus} onclick={onstart}>
+		{t('goal-start')}
+	</BarButton>
 </div>
 
 <style>
@@ -421,93 +412,5 @@
 		position: absolute;
 		top: var(--space-8);
 		right: var(--space-8);
-	}
-
-	/* **Let's go**: an amber bar along the whole bottom, against its sides, 50 pixels high as the
-	   mock-up draws it. It keeps the order of its paint, its text and its robot to itself, so that
-	   the paint lies behind them, and behind the ring of the keyboard. */
-	.start {
-		position: relative;
-		isolation: isolate;
-		display: block;
-		width: 100%;
-		height: 50px;
-		padding: 0;
-		overflow: hidden;
-		border: 0;
-		background: var(--accent);
-		color: var(--on-accent);
-		font: var(--weight-strong) var(--size-title) var(--font-name);
-	}
-
-	/* Its text over the paint, under the robot. */
-	.start span {
-		position: relative;
-		z-index: 1;
-	}
-
-	/* On hover, the robot of the map crosses the button at its own size, over the text, and leaves
-	   by the right; the paint behind it covers the whole button. Its center and the edge of the
-	   paint keep together: the paint ends 26 pixels after the left edge of the robot, which starts
-	   52 pixels before the button, 3 pixels under its top, as the mock-up tunes them. When the
-	   pointer leaves, the robot and the paint fade together where they are, then go back to the
-	   left, unseen: a pointer that comes back meanwhile sets them off again from there, together. */
-	.start::before,
-	.start::after {
-		content: '';
-		position: absolute;
-		pointer-events: none;
-	}
-
-	.start::before {
-		z-index: -1;
-		inset: 0 calc(100% + 26px) 0 0;
-		opacity: 0;
-		background: var(--accent-hover);
-		transition:
-			opacity var(--duration-appear) var(--ease-appear),
-			right 0s var(--duration-appear);
-	}
-
-	.start::after {
-		z-index: 2;
-		top: 3px;
-		left: -52px;
-		width: 44px;
-		height: 44px;
-		opacity: 0;
-		transform: rotate(90deg);
-		background: var(--crossing-robot) center / contain no-repeat;
-		transition:
-			opacity var(--duration-appear) var(--ease-appear),
-			left 0s var(--duration-appear);
-	}
-
-	.start:hover::before {
-		right: -26px;
-		opacity: 1;
-		transition:
-			right var(--duration-stroke) var(--ease-stroke),
-			opacity 0s;
-	}
-
-	.start:hover::after {
-		left: calc(100% + 4px);
-		opacity: 1;
-		transition:
-			left var(--duration-stroke) var(--ease-stroke),
-			opacity 0s;
-	}
-
-	/* Nothing moves for a learner who asked for less motion: the button only lights up. */
-	@media (prefers-reduced-motion: reduce) {
-		.start::before,
-		.start::after {
-			display: none;
-		}
-
-		.start:hover {
-			background: var(--accent-hover);
-		}
 	}
 </style>

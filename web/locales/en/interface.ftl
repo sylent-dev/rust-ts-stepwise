@@ -588,6 +588,55 @@ restore-lost-level = Your code will be replaced for good by the starting code of
 restore-lost-sandbox = Your code will be replaced for good by the starting code of the sandbox, as the first time.
 restore-action = Restore starting code
 
+## The success panel, in the middle of the screen once a program has made its level done (see
+## Level screen in specs.md): the level, its maps, the numbers of the code that passed it and the
+## words of the language that this code uses, then where to go. **All levels** is `screen-home`.
+## The interface draws the numbers of the code in bold: write them as they are (`{ $lines }`),
+## never through `NUMBER()`, which would write them without their bold.
+
+# Its title, on the stroke of paint that the robot leaves.
+# $number (Number): the number of the level, from 1.
+success-title = Level { $number } done!
+# The level and its maps, under the title of the panel: its title in bold, its maps in the teal
+# of the maps that have passed. A level of one map says its title alone.
+# $title (String): the title of the level, a message of `levels.ftl`.
+# $passed (String): its maps, as `success-maps` writes them.
+success-level = { $title } · { $passed }
+# $maps (Number): how many maps the level has, more than one.
+success-maps = { $maps ->
+        [one] { $maps } map passed
+       *[other] { $maps } maps passed
+    }
+# The numbers of the code that passed the level, each in bold, never a score: the lines that hold
+# code, never a blank line nor a line of a comment alone, and the steps of the run that made the
+# level done.
+# $lines (Number): how many lines.
+# $steps (Number): how many steps.
+success-numbers = { $lines ->
+        [one] { $lines } line
+       *[other] { $lines } lines
+    } · { $steps ->
+        [one] { $steps } step
+       *[other] { $steps } steps
+    }
+# The same, for a level of several maps, whose steps are those of the last map run.
+# $lines (Number): how many lines.
+# $steps (Number): how many steps.
+success-numbers-last-map = { $lines ->
+        [one] { $lines } line
+       *[other] { $lines } lines
+    } · { $steps ->
+        [one] { $steps } step
+       *[other] { $steps } steps
+    } on the last map
+# A comment of the code, above the words of the language that the code uses, each on its chip.
+success-used = # You used
+# The main button, which opens the next level.
+# $level (String): the next level, as `screen-level` writes it: `19. Two squares`.
+success-next = Next level: { $level }
+# The panel closes, and the learner goes back to their code, which can be changed.
+success-stay = Stay on this level
+
 ## The banner of a browser that refuses to save.
 
 storage-refused = Your progress cannot be saved in this browser and will be lost when this tab closes.

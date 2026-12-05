@@ -3,7 +3,7 @@
 // names of the messages, which follow the rule at the top of locales/en/interface.ftl; a test
 // reads them all (messages.spec.ts).
 
-import { FluentBundle, FluentResource, type FluentVariable } from '@fluent/bundle';
+import { FluentBundle, FluentNumber, FluentResource, type FluentVariable } from '@fluent/bundle';
 
 /** The values a message takes, such as `{ version: '0.1.0' }` for `{ $version }`. */
 export type MessageArguments = Record<string, FluentVariable>;
@@ -50,8 +50,72 @@ export function formatMessage(bundle: FluentBundle, id: string, args?: MessageAr
 	return text;
 }
 
-/** A sign that no text holds: it marks the place of a value in a message. */
-const PLACE = '\uE000';
+/** A piece of a message drawn around its values: a text, or a value that the interface draws. */
+export type MessagePiece =
+	| { readonly kind: 'text'; readonly text: string }
+	| { readonly kind: 'value'; readonly name: string; readonly text: string };
+
+/**
+ * A number that a message writes as the sign of its place, and that still chooses its forms
+ * (`{ $lines -> [one] … }`), which a sign alone couldn't.
+ */
+class PlacedNumber extends FluentNumber {
+	readonly #place: string;
+
+	constructor(value: number, place: string) {
+		super(value);
+		this.#place = place;
+	}
+
+	override toString(): string {
+		return this.#place;
+	}
+}
+
+/**
+ * The sign of the place of the value at `index` among the values that `formatPieces` draws: a
+ * character of private use, which no text holds.
+ */
+function placeOf(index: number): string {
+	return String.fromCodePoint(0xe000 + index);
+}
+
+/** The signs of `placeOf`, around which a message is cut. */
+const PLACES = /([\uE000-\uE0FF])/u;
+
+/**
+ * Formats a message around several of its values, `values`, which the interface draws by itself
+ * (in bold, in a color): its texts and its values, in the order of the message, so that each
+ * language places them where its sentence needs them. A number is written as a message writes
+ * it, with the commas of the thousands, and still chooses the forms of the message; a value that
+ * the message doesn't hold is left out.
+ */
+export function formatPieces(
+	bundle: FluentBundle,
+	id: string,
+	values: Readonly<Record<string, string | number>>,
+	args?: MessageArguments
+): MessagePiece[] {
+	const places = new Map<string, { name: string; text: string }>();
+	const placed: MessageArguments = {};
+	for (const [index, [name, value]] of Object.entries(values).entries()) {
+		const place = placeOf(index);
+		if (typeof value === 'number') {
+			places.set(place, { name, text: new Intl.NumberFormat(bundle.locales).format(value) });
+			placed[name] = new PlacedNumber(value, place);
+		} else {
+			places.set(place, { name, text: value });
+			placed[name] = place;
+		}
+	}
+	return formatMessage(bundle, id, { ...args, ...placed })
+		.split(PLACES)
+		.filter((part) => part !== '')
+		.map((part): MessagePiece => {
+			const value = places.get(part);
+			return value ? { kind: 'value', ...value } : { kind: 'text', text: part };
+		});
+}
 
 /**
  * Formats a message on both sides of one of its values, `value`, which the interface draws by
@@ -64,9 +128,10 @@ export function formatAround(
 	value: string,
 	args?: MessageArguments
 ): [before: string, after: string] {
-	const text = formatMessage(bundle, id, { ...args, [value]: PLACE });
-	const at = text.indexOf(PLACE);
-	return at < 0 ? [text, ''] : [text.slice(0, at), text.slice(at + PLACE.length)];
+	const pieces = formatPieces(bundle, id, { [value]: '' }, args);
+	const at = pieces.findIndex(({ kind }) => kind === 'value');
+	const texts = (some: readonly MessagePiece[]) => some.map(({ text }) => text).join('');
+	return at < 0 ? [texts(pieces), ''] : [texts(pieces.slice(0, at)), texts(pieces.slice(at + 1))];
 }
 
 /**
@@ -101,6 +166,15 @@ export function tAround(
 	args?: MessageArguments
 ): [before: string, after: string] {
 	return formatAround(bundle, id, value, args);
+}
+
+/** The pieces of a message of the interface around its values `values`; named as for `t`. */
+export function tPieces(
+	id: string,
+	values: Readonly<Record<string, string | number>>,
+	args?: MessageArguments
+): MessagePiece[] {
+	return formatPieces(bundle, id, values, args);
 }
 
 /**

@@ -22,5 +22,13 @@ export const currentScreen = {
  * asked at an event alone, not at each key typed in the code.
  */
 export function screenInReach(): boolean {
-	return currentScreen.shows && document.querySelector('dialog:modal') === null;
+	return currentScreen.shows && !panelShown();
+}
+
+/**
+ * Whether a panel is over the screen: the dialog of the browser, shown as a modal. Read in the
+ * page, at an event alone.
+ */
+export function panelShown(): boolean {
+	return document.querySelector('dialog:modal') !== null;
 }

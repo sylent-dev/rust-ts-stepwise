@@ -3,7 +3,16 @@
 
 import { describe, expect, it, vi } from 'vitest';
 import { adviceMessage } from '#lib/shell/window-size.ts';
-import { createBundle, findMessage, formatAround, formatMessage, t, tAround } from './i18n.ts';
+import {
+	createBundle,
+	findMessage,
+	formatAround,
+	formatMessage,
+	formatPieces,
+	t,
+	tAround,
+	tPieces
+} from './i18n.ts';
 
 describe('createBundle', () => {
 	it('reads the files of a language into one bundle', () => {
@@ -70,6 +79,47 @@ describe('formatAround', () => {
 	});
 });
 
+describe('formatPieces', () => {
+	const { bundle } = createBundle('en', {
+		'en.ftl': [
+			'numbers = { $lines ->\n        [one] { $lines } line\n       *[other] { $lines } lines\n    } · { $steps } steps{ $more }',
+			'level = { $title } · { $passed }',
+			'plain = Nothing to draw.'
+		].join('\n')
+	});
+
+	it('gives the texts and the values in the order of the message, the other values filled', () => {
+		expect(
+			formatPieces(bundle, 'level', { title: 'Paint a square', passed: '3 maps passed' })
+		).toEqual([
+			{ kind: 'value', name: 'title', text: 'Paint a square' },
+			{ kind: 'text', text: ' · ' },
+			{ kind: 'value', name: 'passed', text: '3 maps passed' }
+		]);
+		expect(formatPieces(bundle, 'numbers', { steps: 58, lines: 13 }, { more: '!' })).toEqual([
+			{ kind: 'value', name: 'lines', text: '13' },
+			{ kind: 'text', text: ' lines · ' },
+			{ kind: 'value', name: 'steps', text: '58' },
+			{ kind: 'text', text: ' steps!' }
+		]);
+	});
+
+	it('lets a number choose the forms of the message, and writes it with the commas of the thousands', () => {
+		expect(formatPieces(bundle, 'numbers', { lines: 1, steps: 1234 }, { more: '' })).toEqual([
+			{ kind: 'value', name: 'lines', text: '1' },
+			{ kind: 'text', text: ' line · ' },
+			{ kind: 'value', name: 'steps', text: '1,234' },
+			{ kind: 'text', text: ' steps' }
+		]);
+	});
+
+	it('gives the whole message as a text when it holds none of the values', () => {
+		expect(formatPieces(bundle, 'plain', { title: 'Paint a square' })).toEqual([
+			{ kind: 'text', text: 'Nothing to draw.' }
+		]);
+	});
+});
+
 describe('t', () => {
 	it('formats the messages of the interface in English', () => {
 		expect(t('tab-title', { page: 'Sandbox' })).toBe('Sandbox · Stepwise');
@@ -79,6 +129,15 @@ describe('t', () => {
 		expect(tAround('window-small-size', 'size', { least: '1280 × 720' })).toEqual([
 			'At least 1280 × 720 pixels. This one is ',
 			'.'
+		]);
+	});
+
+	it('formats a message of the interface around several of its values', () => {
+		expect(tPieces('success-numbers', { lines: 1, steps: 58 })).toEqual([
+			{ kind: 'value', name: 'lines', text: '1' },
+			{ kind: 'text', text: ' line · ' },
+			{ kind: 'value', name: 'steps', text: '58' },
+			{ kind: 'text', text: ' steps' }
 		]);
 	});
 
