@@ -17,9 +17,13 @@
 		children: Snippet;
 	}
 
-	let { element = $bindable(), children, ...rest }: Props = $props();
+	let { element = $bindable(), children, onpointermove, onpointerleave, ...rest }: Props = $props();
 
-	/** Whether the pointer has moved over it, which lets its robot cross it. */
+	/**
+	 * Whether the pointer has moved over it since it came, which lets its robot cross it; it waits
+	 * again once the pointer has left, for a button hidden then shown again under a pointer left
+	 * still (**Let's go** in the bubble of the goal, opened again by the keyboard).
+	 */
 	let crosses = $state(false);
 
 	/** The robot that crosses the button under the pointer, as the map draws it, turned right. */
@@ -31,8 +35,15 @@
 	type="button"
 	class:crosses
 	style:--crossing-robot={crossingRobot}
-	onpointermove={() => (crosses = true)}
 	{...rest}
+	onpointermove={(event) => {
+		crosses = true;
+		onpointermove?.(event);
+	}}
+	onpointerleave={(event) => {
+		crosses = false;
+		onpointerleave?.(event);
+	}}
 >
 	<span>{@render children()}</span>
 </button>
