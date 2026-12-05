@@ -474,7 +474,7 @@ LEVELS.push({
   title: "The lost count",
   title_fr: "Le compte perdu",
   goal: "This program counts the doors of the hall with a function, then goes down the corridor at its end, as many cells as it counted, to the square. It has two mistakes: fix them, on every map. The editor underlines the first one before the run: hold the mouse over it to read its message. Only the run shows the second one: watch where the robot stops.",
-  hint: "Put a breakpoint in <code>count_doors()</code>, then click <b>main program</b> under <b>Calls</b> in <b>Variables</b>: which <code>doors</code> goes up?",
+  hint: "Put a breakpoint in <code>count_doors()</code>, then click the main program under <b>Calls</b> in <b>Variables</b>: which <code>doors</code> goes up?",
   brings: { words: [], commands: [], elements: [] },
   starting_code: `
 # Two mistakes: the editor underlines one, the run shows the other

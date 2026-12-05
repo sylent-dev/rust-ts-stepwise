@@ -96,6 +96,12 @@ const PROGRAMS_TO_FIX: &[ProgramToFix] = &[
         checks_fixed: &[("dors + 1", "doors + 1")],
         run_shows: RunShows::RobotElsewhere,
     },
+    ProgramToFix {
+        level: "the-lost-count",
+        errors: &["line 12: WrongValueCount { name: \"count_doors\", expected: 1, given: 0 }"],
+        checks_fixed: &[("count_doors()", "count_doors(doors)")],
+        run_shows: RunShows::RobotElsewhere,
+    },
 ];
 
 /// The stable names of the draft levels, deployed before step 23: a browser may keep progress
@@ -706,6 +712,84 @@ while front_is_clear():
     if is_door():
         start_painting(blue)
         stop_painting()
+",
+    },
+    WrongWay {
+        level: "the-lost-count",
+        mistake: "walks to the bottom of the corridor, without the count",
+        refused_on: &[1, 2, 3],
+        program: "\
+while front_is_clear():
+    forward()
+turn_right()
+while front_is_clear():
+    forward()
+",
+    },
+    WrongWay {
+        level: "the-lost-count",
+        mistake: "returns the count but drops its value at the call",
+        refused_on: &[1, 2, 3],
+        program: "\
+function is_door():
+    return not left_is_clear() and not right_is_clear()
+
+function count_doors(doors):
+    while front_is_clear():
+        forward()
+        if is_door():
+            doors = doors + 1
+    return doors
+
+let doors = 0
+count_doors(doors)
+turn_right()
+repeat doors:
+    forward()
+",
+    },
+    WrongWay {
+        level: "the-lost-count",
+        mistake: "counts a door by the wall above only",
+        refused_on: &[1, 3],
+        program: "\
+function is_door():
+    return not left_is_clear()
+
+function count_doors():
+    let doors = 0
+    while front_is_clear():
+        forward()
+        if is_door():
+            doors = doors + 1
+    return doors
+
+let doors = count_doors()
+turn_right()
+repeat doors:
+    forward()
+",
+    },
+    WrongWay {
+        level: "the-lost-count",
+        mistake: "counts a door by the wall below only",
+        refused_on: &[1, 2],
+        program: "\
+function is_door():
+    return not right_is_clear()
+
+function count_doors():
+    let doors = 0
+    while front_is_clear():
+        forward()
+        if is_door():
+            doors = doors + 1
+    return doors
+
+let doors = count_doors()
+turn_right()
+repeat doors:
+    forward()
 ",
     },
     WrongWay {
