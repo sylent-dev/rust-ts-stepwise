@@ -26,6 +26,11 @@
 /* What is new: a dark column, its title in the cyan of the eyes of the robot. */
 .goal-new { flex: none; display: flex; flex-direction: column; gap: var(--space-6); width: 132px; box-sizing: border-box; padding: var(--space-16) var(--space-12); background: var(--goal-side); color: var(--on-goal-side); }
 .goal-new h4 { margin: 0 0 var(--space-4); color: var(--new); font: var(--weight-strong) var(--size-label) var(--font-text); letter-spacing: var(--tracking-label); text-transform: uppercase; }
+/* Open (the tab New · width): A, 132 pixels as drawn until now, which a long word leaves (right_is_clear());
+   B, 132 pixels at least, growing to its longest word; C, 168 pixels for every level, the longest word
+   included. */
+:root[data-new-width="grow"] .goal-new { width: auto; min-width: 132px; }
+:root[data-new-width="wide"] .goal-new { width: 168px; }
 /* A word of the language that the level brings, alone on its line: in the font of the code, as the
    list of the command menu, on a chip all the same, so that a sign alone (-, =) reads as code (chosen
    by the owner on 2026-12-05, over Manrope and over the font of the code without a chip). */
