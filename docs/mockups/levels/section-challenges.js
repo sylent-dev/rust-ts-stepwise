@@ -116,7 +116,6 @@ LEVELS.push({
   title: "Follow the signs",
   title_fr: "Jeu de piste",
   goal: "Signs are painted on the floor, different on each map. When the cell in front of the robot holds a sign, yellow turns it to its left, blue to its right, and red stops it. Follow them to the red one.",
-  hint: "Each round, one action: stop, turn as the sign in front says, or a step forward when there is no sign.",
   brings: { words: [], commands: [], elements: [] },
   starting_code: `
 # Follow the signs to the red one, on every map
@@ -145,7 +144,7 @@ while true:
     else:
         forward()
 `,
-  notes: "The floor is a program and the robot its interpreter: each color an instruction, red the end of the program, which <code>break</code> says as the first case of the round. The robot reads the sign in front and never steps on it, so the square where it stops leaves the red sign in view. A program of the learner that runs a program of paint, the idea of the whole game seen from inside. The route stays hidden until the run, and crosses itself on map 3. Bold: the learner reads the map as code, which a teacher can take further (draw your own signs). Map 3 holds a U-turn, two blue signs at the bottom of its column, the second in front of the robot as soon as it has turned: a turn and a step in the same round walk onto it and on to a wall, so that the one action of the hint is the rule of the goal (seen in the second code review of step 24d; chosen by the owner on 2026-12-01, over a U-turn on map 1, which made the gentlest map the longest, and a short map 2 with the red sign right behind the robot, which lost its long route).",
+  notes: "The floor is a program and the robot its interpreter: each color an instruction, red the end of the program, which <code>break</code> says as the first case of the round. The robot reads the sign in front and never steps on it, so the square where it stops leaves the red sign in view. A program of the learner that runs a program of paint, the idea of the whole game seen from inside. The route stays hidden until the run, and crosses itself on map 3. Bold: the learner reads the map as code, which a teacher can take further (draw your own signs). Map 3 holds a U-turn, two blue signs at the bottom of its column, the second in front of the robot as soon as it has turned: a turn and a step in the same round walk onto it and on to a wall, so that the one action of the hint is the rule of the goal (seen in the second code review of step 24d; chosen by the owner on 2026-12-01, over a U-turn on map 1, which made the gentlest map the longest, and a short map 2 with the red sign right behind the robot, which lost its long route). No hint: the challenges leave the learner alone, the basics known (decided by the owner on 2026-12-05). The hint drafted that day, not reviewed, kept for a version that would want it back: “Watch the robot on map 3, where two blue signs meet: after a turn, does your program look again before it steps?”.",
 });
 
 // The two levels drawn for the comparison of Do the math that it didn't keep, moved here by the
@@ -157,7 +156,6 @@ LEVELS.push({
   title: "The longer side",
   title_fr: "Le côté le plus long",
   goal: "Go to the end of the longer side of the hall; when both sides are as long, come back to the cell where the robot started and paint it red. The robot stands at a different place on each map.",
-  hint: "Measure the side in front, come back by as many steps, measure the other: the robot then stands at the end of the second side, and turns around in the two other cases only.",
   brings: { words: [], commands: [], elements: [] },
   starting_code: `
 # The end of the longer side, or the start painted red if equal, on every map
@@ -201,7 +199,7 @@ else if left == right:
     start_painting(red)
     stop_painting()
 `,
-  notes: "Two measures of Keep going with the way back of Copy and paste between them, then the comparison of two lengths that the robot walks. Drawn for the comparison of Do the math, where <code>&gt;=</code> passed, sixteen lines walked back for half of them, and a robot that tries one step on each side, then two, found the shorter side without a comparison; moved here by the owner on 2026-11-29. With the functions of Teach the robot, the measure that returns its count and the walk of a number of steps, the program itself is ten lines under them. Map 3 has two sides alike, three cases as in The vote: <code>&gt;=</code> fails there, and the robot, back on its start, paints it, since a goal of standing there alone would be met before the run. No cell painted on the two other maps, so that painting the start at once fails them. The robot that tries both sides step by step is now a clever program, welcome in a challenge.",
+  notes: "Two measures of Keep going with the way back of Copy and paste between them, then the comparison of two lengths that the robot walks. Drawn for the comparison of Do the math, where <code>&gt;=</code> passed, sixteen lines walked back for half of them, and a robot that tries one step on each side, then two, found the shorter side without a comparison; moved here by the owner on 2026-11-29. With the functions of Teach the robot, the measure that returns its count and the walk of a number of steps, the program itself is ten lines under them. Map 3 has two sides alike, three cases as in The vote: <code>&gt;=</code> fails there, and the robot, back on its start, paints it, since a goal of standing there alone would be met before the run. No cell painted on the two other maps, so that painting the start at once fails them. The robot that tries both sides step by step is now a clever program, welcome in a challenge. No hint: the challenges leave the learner alone, the basics known (decided by the owner on 2026-12-05). The hint drafted that day, not reviewed, kept for a version that would want it back: “Which two numbers must the robot know before it chooses, and where does it stand once it knows them?”, or “Run your program on the map where both sides are as long: where does the robot end, and is its start painted?”.",
 });
 
 // Bigger and bigger went back to the end of its chapter, and a tighter spiral takes its place here
@@ -212,7 +210,6 @@ LEVELS.push({
   title: "Cinnamon roll",
   title_fr: "Pain aux raisins",
   goal: "Paint the yellow spiral, each length twice, one cell longer every second side, until the robot faces the wall. The spiral has a different size on each map.",
-  hint: "The spiral of Bigger and bigger, with a count of the turns: the side grows only when that count is even.",
   brings: { words: [], commands: [], elements: [] },
   starting_code: `
 # Paint the tight spiral up to the wall, on every map
@@ -230,7 +227,7 @@ while front_is_clear():
     if turns % 2 == 0:
         side = side + 1
 `,
-  notes: "Bigger and bigger again, tighter: each length twice, 1, 1, 2, 2, 3, 3, so that the rings touch. The side grows every second turn: a count of the turns and its remainder by 2, a mix of the variables and of <code>%</code>. Maps of 8, 11 and 9 sides, two of them ending after the first side of a length, so that a round of two sides bumps into the wall there. The spiral outward, before the snail inward. Its weaknesses: a drawing the learner has painted already, its rule only changed; and a round of two sides that checks the wall between them passes without <code>%</code>, a clever program, welcome in a challenge. Chosen by the owner on 2026-11-29, with Bigger and bigger back in its chapter, over that move alone and over the spiral staying here.",
+  notes: "Bigger and bigger again, tighter: each length twice, 1, 1, 2, 2, 3, 3, so that the rings touch. The side grows every second turn: a count of the turns and its remainder by 2, a mix of the variables and of <code>%</code>. Maps of 8, 11 and 9 sides, two of them ending after the first side of a length, so that a round of two sides bumps into the wall there. The spiral outward, before the snail inward. Its weaknesses: a drawing the learner has painted already, its rule only changed; and a round of two sides that checks the wall between them passes without <code>%</code>, a clever program, welcome in a challenge. Chosen by the owner on 2026-11-29, with Bigger and bigger back in its chapter, over that move alone and over the spiral staying here. No hint: the challenges leave the learner alone, the basics known (decided by the owner on 2026-12-05). The hint drafted that day, not reviewed, kept for a version that would want it back: “What can the robot count to know when the side must grow?”.",
 });
 
 
@@ -243,7 +240,6 @@ LEVELS.push({
   title: "Keep the rhythm",
   title_fr: "Garde le rythme",
   goal: "Walk around the room along its walls, back to the corner the robot started from, and paint every third cell blue, the cell in front of the robot being the first: the dots keep their rhythm past the corners. The room is never the same size.",
-  hint: "The loops of Blue frame, and one count of the steps for the whole walk, never started again at a corner.",
   brings: { words: [], commands: [], elements: [] },
   starting_code: `
 # Every third cell around the room, on every map
@@ -264,7 +260,7 @@ repeat 4:
             stop_painting()
     turn_right()
 `,
-  notes: "Blue dots with the turns of Blue frame (the owner's idea of a turn, 2026-11-28): the count goes on across the corners, so a count started again at each side breaks the rhythm. The rooms of Blue frame. The robot ends on its corner, a goal of its cell, so that the walk is whole after the last dot, as the goal says (seen in the code review of step 24d, 2026-12-01).",
+  notes: "Blue dots with the turns of Blue frame (the owner's idea of a turn, 2026-11-28): the count goes on across the corners, so a count started again at each side breaks the rhythm. The rooms of Blue frame. The robot ends on its corner, a goal of its cell, so that the walk is whole after the last dot, as the goal says (seen in the code review of step 24d, 2026-12-01). No hint: the challenges leave the learner alone, the basics known (decided by the owner on 2026-12-05). The hint drafted that day, not reviewed, kept for a version that would want it back: “Press <b>Step</b> past the first corner and watch your count in <b>Variables</b>: does it go on, or start again?”.",
 });
 
 LEVELS.push({
@@ -273,7 +269,6 @@ LEVELS.push({
   title: "Dashed line",
   title_fr: "Pointillés",
   goal: "Paint a dashed blue line to the wall, two cells painted and one left bare, from the robot's cell on. The hall has a different length on each map.",
-  hint: "The brush paints its own cell as soon as it is down: lift it before stepping onto a bare cell, and put it down once the robot stands on the next dash.",
   brings: { words: [], commands: [], elements: [] },
   starting_code: `
 # A dashed line to the wall, on every map
@@ -297,7 +292,7 @@ while front_is_clear():
     if step % 3 == 0:
         start_painting(blue)
 `,
-  notes: "The owner's idea of dashes rather than dots (2026-11-28): the brush as a mode, a dash a real stroke of two cells. Two tests of the remainder, since <code>start_painting()</code> paints its own cell: lift before the bare cell, put down after it. Subtle; stamping each painted cell passes too, as dots side by side rather than strokes.",
+  notes: "The owner's idea of dashes rather than dots (2026-11-28): the brush as a mode, a dash a real stroke of two cells. Two tests of the remainder, since <code>start_painting()</code> paints its own cell: lift before the bare cell, put down after it. Subtle; stamping each painted cell passes too, as dots side by side rather than strokes. No hint: the challenges leave the learner alone, the basics known (decided by the owner on 2026-12-05). The hint drafted that day, not reviewed, kept for a version that would want it back: “Look at the cells that the map flags, then press <b>Step</b> around one: is the brush down when the robot steps onto it?”.",
 });
 
 LEVELS.push({
@@ -306,7 +301,6 @@ LEVELS.push({
   title: "New record!",
   title_fr: "Nouveau record\u00a0!",
   goal: "Walk to the wall, then print the length of the longest red stripe of the hall: the stripes change on each map.",
-  hint: "Two counts: the stripe under way, back to 0 off the red, and the longest so far, which the stripe replaces once it is greater.",
   brings: { words: [], commands: [], elements: [] },
   starting_code: `
 # Print the length of the longest red stripe, on every map
@@ -334,7 +328,7 @@ while front_is_clear():
         stripe = 0
 print(longest)
 `,
-  notes: "The record, the classic of the programming lessons after the count: the longest so far, replaced by a greater one, here in paint, and printed, the goal of the console met since Tell me how far. Drawn for the comparison of Do the math, where a count back to 0 and a record were two ideas at once and the console a goal before Teach the robot; moved here by the owner on 2026-11-29. The longest stripe stands in the middle on map 1; map 2 has two of the same length, the first and the last; on map 3 it touches the wall, the classic bug of a record kept only when a stripe ends, which forgets the last one: a program that updates it off the red prints 3 there. Neither the first stripe, nor the last, nor all the red cells give the answer on every map.",
+  notes: "The record, the classic of the programming lessons after the count: the longest so far, replaced by a greater one, here in paint, and printed, the goal of the console met since Tell me how far. Drawn for the comparison of Do the math, where a count back to 0 and a record were two ideas at once and the console a goal before Teach the robot; moved here by the owner on 2026-11-29. The longest stripe stands in the middle on map 1; map 2 has two of the same length, the first and the last; on map 3 it touches the wall, the classic bug of a record kept only when a stripe ends, which forgets the last one: a program that updates it off the red prints 3 there. Neither the first stripe, nor the last, nor all the red cells give the answer on every map. No hint: the challenges leave the learner alone, the basics known (decided by the owner on 2026-12-05). The hint drafted that day, not reviewed, kept for a version that would want it back: “Watch your counts in <b>Variables</b> on map 3, where the longest stripe touches the wall: when does your record change?”, or “Which two numbers must the robot keep along the hall, and when does each change?”.",
 });
 
 LEVELS.push({
@@ -343,7 +337,6 @@ LEVELS.push({
   title: "The snail",
   title_fr: "L'escargot",
   goal: "Paint the whole room blue as a snail does, from its edge to its middle, the room never the same size: walk to the wall or to the paint, turn right, and again, until a turn faces a wall or the paint.",
-  hint: "After each turn, look in front: a wall or blue paint there, and the snail is done.",
   brings: { words: [], commands: [], elements: [] },
   starting_code: `
 # Paint the room as a snail, on every map
@@ -362,7 +355,7 @@ while true:
     if not front_is_clear() or front_is(blue):
         break
 `,
-  notes: "A spiral that fills a room of any size, the goal drawing it before the run. Its own paint becomes a wall for the robot, which reads it with the sensors of Look and decide. Every chapter in six lines: the brush, a <code>while</code> in a <code>while</code>, <code>and not</code> to go on, <code>or</code> to stop, the two faces of one condition as the chapter And, or, not showed them, and <code>break</code> after the turn, where the loop learns that it is done. Bold: two loops one in the other, and conditions that the learner must turn around. A stop on the paint alone passes too: in a room filled whole, the robot turns on its cell until it faces the paint, so the wall of the condition is the sentence of the goal, which no map asks (decided on 2026-12-01, at the code review of step 24d); a stop on the wall alone never ends.",
+  notes: "A spiral that fills a room of any size, the goal drawing it before the run. Its own paint becomes a wall for the robot, which reads it with the sensors of Look and decide. Every chapter in six lines: the brush, a <code>while</code> in a <code>while</code>, <code>and not</code> to go on, <code>or</code> to stop, the two faces of one condition as the chapter And, or, not showed them, and <code>break</code> after the turn, where the loop learns that it is done. Bold: two loops one in the other, and conditions that the learner must turn around. A stop on the paint alone passes too: in a room filled whole, the robot turns on its cell until it faces the paint, so the wall of the condition is the sentence of the goal, which no map asks (decided on 2026-12-01, at the code review of step 24d); a stop on the wall alone never ends. No hint: the challenges leave the learner alone, the basics known (decided by the owner on 2026-12-05). The hint drafted that day, not reviewed, kept for a version that would want it back: “When the robot goes round without end, press <b>Pause</b>: what stands in front of it, and which of your conditions reads it?”.",
 });
 
 LEVELS.push({
@@ -371,7 +364,6 @@ LEVELS.push({
   title: "Escape the maze",
   title_fr: "Le labyrinthe",
   goal: "Find the red door of the maze, never the same maze, and stop in front of it. The robot keeps a hand on the wall on its right: it turns right whenever it can, goes forward otherwise, and turns left when neither is free.",
-  hint: "Each round, one choice: right if it is free, else forward, else a turn to the left. Before it, the red door ends the loop.",
   brings: { words: [], commands: [], elements: [] },
   starting_code: `
 # Find the red door of the maze, on every map
@@ -398,5 +390,5 @@ while true:
     else:
         turn_left()
 `,
-  notes: "The rule of the hand on the wall, which finds the exit of any maze without a loop: a real algorithm, said in a sentence by the goal and written by the learner in eight lines, the finale of the game. The robot walks into the dead ends and out again, 40 to 50 moves a maze: the speeds and <b>Instant</b> earn their place. <code>while not front_is(red)</code> passes too, the check at the top of the round; <code>break</code> is one way here, not the only one. The robot stops in front of the door rather than on it: the square of the goal would hide a red cell under it. Bold: the learner trusts a rule rather than a path seen on the map.",
+  notes: "The rule of the hand on the wall, which finds the exit of any maze without a loop: a real algorithm, said in a sentence by the goal and written by the learner in eight lines, the finale of the game. The robot walks into the dead ends and out again, 40 to 50 moves a maze: the speeds and <b>Instant</b> earn their place. <code>while not front_is(red)</code> passes too, the check at the top of the round; <code>break</code> is one way here, not the only one. The robot stops in front of the door rather than on it: the square of the goal would hide a red cell under it. Bold: the learner trusts a rule rather than a path seen on the map. No hint: the challenges leave the learner alone, the basics known (decided by the owner on 2026-12-05). The hint drafted that day, not reviewed, kept for a version that would want it back: “After a turn to the right, what is on the robot's right if it stays on its cell?”, or “Press <b>Step</b> where the robot first leaves the wall on its right: which move did your program choose, and which does the rule ask?”.",
 });

@@ -3,9 +3,6 @@
 body { font-family: "Manrope", system-ui, sans-serif; }
 /* The bar of the tabs is hidden while no decision is open. */
 .page-tabs[hidden] { display: none; }
-/* What is still open on the page, at its top (step 21e3b: the hints). */
-.page-header .page-open { margin-top: 10px; padding: 8px 12px; border-left: 3px solid #ffb300; background: #2b2a24; color: #e9ecef; }
-.page-open b { color: #ffb300; }
 .page-section h2 { font-size: 18px; color: #e9ecef; }
 .chapter-idea { color: #868e96; font-weight: 500; }
 /* The French title of a chapter or a level, beside the English one (block-card.js). */

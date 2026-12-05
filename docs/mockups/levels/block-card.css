@@ -20,11 +20,6 @@
 .level-text { margin: 0; color: #e9ecef; font-size: 14px; line-height: 1.5; }
 .level-hint { margin: 10px 0 0; padding: 8px 10px; background: #3a3f45; border-radius: 4px; color: #ced4da; font-size: 13px; line-height: 1.45; }
 .level-hint b { color: #e9ecef; }
-/* While the hints are rewritten (step 21e3b): why the hint proposed is so, and the hint of today,
-   dimmed under it. */
-.level-hint-why { margin: 6px 2px 0; color: #adb5bd; font-size: 12px; line-height: 1.45; }
-.level-hint.is-before { background: none; border: 1px dashed #5c636a; color: #8f979e; }
-.level-hint.is-before b { color: #adb5bd; }
 .level-goal code, .level-notes code { font: 600 .92em "Source Code Pro", monospace; color: #f8f9fa; }
 /* The code of a goal or a hint on a chip, so that even a sign alone is seen (chosen by the owner on
    2026-11-29), here in the gray of this page; in the interface, a veil of the color of the text, in both
