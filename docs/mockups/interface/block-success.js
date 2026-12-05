@@ -40,7 +40,8 @@ const successButtons = (next, hovered) => {
       ? `<button type="button" class="success-levels${lit("levels")}"><span>All levels</span></button>` : ""}</div>`;
 };
 
-// `number` goes in the title; `level` and `maps`, the number of its maps, are the line under it, `used` the ideas the learner used, `lines` and `steps`
+// `number` goes in the title; `level` and `maps`, the number of its maps, are the line under it (a level
+// of one map says its title alone, decided on 2026-12-05), `used` the ideas the learner used, `lines` and `steps`
 // its numbers, `next` the title of the next level, and nothing more of it: the learner discovers it by
 // going on. The last level of the game has none, and the main button goes back to all the levels. The
 // code of a level is never shown here: the codes are for the teacher.
@@ -53,7 +54,7 @@ function appSuccess(panel) {
       <div class="success-crossing"><img src="world-elements/daylight/robot.svg" alt=""><img src="world-elements/daylight/eyes-lit.svg" alt=""></div>
       <div class="success-heading"><div class="success-band-title">Level ${number} done!</div>${SUCCESS_HEAD}</div>
     </div>
-    <p class="success-level"><b>${level}</b>${successMaps(maps)}</p>
+    <p class="success-level"><b>${level}</b>${maps > 1 ? ` · <span>${maps} maps passed</span>` : ""}</p>
     <p class="success-numbers"><b>${lines}</b> lines · <b>${steps}</b> steps${maps > 1 ? " on the last map" : ""}</p>
     ${successUsed(used)}
     ${successButtons(next, hovered)}
