@@ -196,8 +196,8 @@ level-door-number-three-goal = Stop on the third door, never at the same place. 
 level-door-number-three-hint = Press **{ command-step }** and watch `doors` in **{ variables-name }**: does it go up at each door, and only there?
 
 level-off-by-one-title = Off by one
-level-off-by-one-goal = This program counts the doors of the hall, then goes down the passage at its end, as many cells as it counted, to the square. It has two mistakes: fix them, on every map. The editor underlines the first one before the run: hold the mouse over it to read its message. Only the run shows the second one: watch where the robot stops.
-level-off-by-one-hint = Press **{ command-step }** once and look at `doors` in **{ variables-name }**: how many doors has the robot passed?
+level-off-by-one-goal = This program counts the doors of the hall, then goes down the corridor at its end, as many cells as it counted, to the square. It has two mistakes: fix them, on every map. The editor underlines the first one before the run: hold the mouse over it to read its message. Only the run shows the second one: watch where the robot stops.
+level-off-by-one-hint = Press **{ command-step }** until `doors` shows in **{ variables-name }**: how many doors has the robot gone through by then?
 
 level-bigger-and-bigger-title = Bigger and bigger
 level-bigger-and-bigger-goal = Paint the yellow spiral, each side one cell longer than the one before, until the robot faces the wall. The spiral has a different size on each map.

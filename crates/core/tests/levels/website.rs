@@ -15,9 +15,11 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use stepwise_core::checker::CheckErrorKind;
-use stepwise_core::level::{Chapter, Chapters, Level, Sandbox, is_stable_name};
+use stepwise_core::interpreter::RuntimeErrorKind;
+use stepwise_core::level::{Chapter, Chapters, GoalNotMet, Level, Sandbox, is_stable_name};
 use stepwise_core::parser::SyntaxError;
 use stepwise_core::program::{Checked, Refused, check};
+use stepwise_core::world::RobotError;
 
 use crate::support::{End, checked, ends, moves_on};
 
@@ -49,6 +51,34 @@ struct ProgramToFix {
     /// What fixes these errors alone, `(before, after)`: the program it gives still passes no
     /// map, so that the run shows the mistakes that the checks don't see.
     checks_fixed: &'static [(&'static str, &'static str)],
+    /// What the run of that program shows on every map, as the goal of the level tells the
+    /// learner to watch it.
+    run_shows: RunShows,
+}
+
+/// What the run of a program to fix shows once the errors that the checks find are fixed: the
+/// mistake that only the run shows.
+#[derive(Debug, Clone, Copy)]
+enum RunShows {
+    /// The robot bumps on this line, which may not be the line to fix.
+    BumpOn(u32),
+    /// The program ends without error, the robot in the wrong place: the one goal not met.
+    RobotElsewhere,
+}
+
+impl RunShows {
+    /// Whether `end`, the end of the run on a map, is the one that this says.
+    fn is(self, end: &End) -> bool {
+        match (self, end) {
+            (Self::BumpOn(line), End::Stopped(RuntimeErrorKind::Robot(RobotError::Bump), at)) => {
+                *at == line
+            }
+            (Self::RobotElsewhere, End::GoalsNotMet(not_met)) => {
+                matches!(not_met.as_slice(), [GoalNotMet::RobotNotAt(_)])
+            }
+            _ => false,
+        }
+    }
 }
 
 /// The levels whose starting code is a program to fix.
@@ -57,11 +87,13 @@ const PROGRAMS_TO_FIX: &[ProgramToFix] = &[
         level: "bug-hunt",
         errors: &["line 3: UnknownFunction { name: \"foward\" }"],
         checks_fixed: &[("foward()", "forward()")],
+        run_shows: RunShows::BumpOn(3),
     },
     ProgramToFix {
         level: "off-by-one",
         errors: &["line 6: UnknownName { name: \"dors\" }"],
         checks_fixed: &[("dors + 1", "doors + 1")],
+        run_shows: RunShows::RobotElsewhere,
     },
 ];
 
@@ -332,6 +364,22 @@ while front_is_clear():
     forward()
     if not left_is_clear():
         doors = doors + 1
+turn_right()
+repeat doors:
+    forward()
+",
+    },
+    WrongWay {
+        level: "off-by-one",
+        mistake: "declares the name mistyped rather than fixing it",
+        refused_on: &[1, 2, 3],
+        program: "\
+let doors = 0
+let dors = 0
+while front_is_clear():
+    forward()
+    if not left_is_clear() and not right_is_clear():
+        doors = dors + 1
 turn_right()
 repeat doors:
     forward()
@@ -1093,6 +1141,7 @@ fn the_programs_to_fix_are_levels() {
         level,
         errors,
         checks_fixed,
+        ..
     } in PROGRAMS_TO_FIX
     {
         assert!(levels.iter().any(|name| name == level), "no level {level}");
@@ -1292,7 +1341,8 @@ fn no_starting_code_passes_a_map() {
     let mut failures = Vec::new();
     for name in level_names() {
         let level = read_level(&name);
-        // A program to fix runs once the errors that the checks find are fixed.
+        // A program to fix runs once the errors that the checks find are fixed, and shows the
+        // mistake that its level says.
         let code = starting_code_checked(&name, &level);
         // Its calls have no function yet: the checks refuse it, as the test above holds.
         if level
@@ -1308,9 +1358,19 @@ fn no_starting_code_passes_a_map() {
                 continue;
             }
         };
+        let run_shows = program_to_fix(&name).map(|program| program.run_shows);
         for (map, end) in ends(&level, &program).iter().enumerate() {
             if *end == End::Passed {
                 failures.push(format!("{name}: the starting code passes map {}", map + 1));
+            }
+            if let Some(shows) = run_shows
+                && !shows.is(end)
+            {
+                failures.push(format!(
+                    "{name}: its errors fixed, the starting code ends with {end:?} on map {}, \
+                     where its run shows {shows:?}",
+                    map + 1
+                ));
             }
         }
     }
