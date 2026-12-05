@@ -176,8 +176,9 @@ describe('the words that a program uses', () => {
 		expect(usedWords(program)).toEqual(['let', '=', 'while', 'front_is_clear()', 'forward()', '+']);
 	});
 
-	it('are none for a program that the checks refuse', () => {
-		expect(usedWords('foward()\n')).toEqual([]);
+	it('are none for a program that uses no word, and nothing for one that the checks refuse', () => {
+		expect(usedWords('# Paint the hall\n')).toEqual([]);
+		expect(usedWords('foward()\n')).toBeUndefined();
 	});
 });
 

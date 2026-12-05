@@ -6,14 +6,13 @@ use wasm_bindgen::prelude::wasm_bindgen;
 
 /// The words of the language that `source` uses, as the column **New** of a goal writes them
 /// (`forward()`, `else if`, `+`, `parameters`), each once, in the order the source first writes
-/// them; a comment is none. Nothing for a source that the checks refuse, which never runs.
+/// them; a comment is none. Nothing for a source that the checks refuse, which never runs, so
+/// that it isn't taken for a program that uses no word.
 #[wasm_bindgen(js_name = usedWords)]
 #[must_use]
-pub fn used_words(source: &str) -> Vec<String> {
-    program::check(source).map_or_else(
-        |_| Vec::new(),
-        |checked| checked.notions().iter().map(ToString::to_string).collect(),
-    )
+pub fn used_words(source: &str) -> Option<Vec<String>> {
+    let checked = program::check(source).ok()?;
+    Some(checked.notions().iter().map(ToString::to_string).collect())
 }
 
 #[cfg(test)]
@@ -35,7 +34,7 @@ else if front_is_clear():
     side(2)
 ";
         assert_eq!(
-            used_words(source),
+            used_words(source).unwrap(),
             [
                 "function",
                 "parameters",
@@ -52,9 +51,14 @@ else if front_is_clear():
     }
 
     #[test]
-    fn a_source_that_the_checks_refuse_uses_nothing() {
+    fn a_source_that_the_checks_refuse_gives_nothing() {
         for source in ["forward(\n", "foward()\n", "repeat 3:\nforward()\n"] {
-            assert_eq!(used_words(source), [""; 0], "in {source:?}");
+            assert_eq!(used_words(source), None, "in {source:?}");
         }
+    }
+
+    #[test]
+    fn a_program_that_does_nothing_uses_no_word() {
+        assert_eq!(used_words("# Paint the hall\n"), Some(Vec::new()));
     }
 }

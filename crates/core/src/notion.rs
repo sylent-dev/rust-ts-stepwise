@@ -148,10 +148,9 @@ impl fmt::Display for Notion {
 
 #[cfg(test)]
 mod tests {
-    use super::{Notion, Sign};
+    use super::{BinaryOperator, Notion, Sign, UnaryOperator};
     use crate::builtin::Builtin;
     use crate::color::Color;
-    use crate::interpreter::{BinaryOperator, UnaryOperator};
     use crate::lexer::Keyword;
 
     /// Every notion of the language, each list in its order.
@@ -216,17 +215,6 @@ mod tests {
                 "`{}`",
                 operator.as_str()
             );
-        }
-    }
-
-    #[test]
-    fn every_operator_is_a_notion() {
-        let operators = BinaryOperator::ALL
-            .map(BinaryOperator::as_str)
-            .into_iter()
-            .chain(UnaryOperator::ALL.map(UnaryOperator::as_str));
-        for operator in operators {
-            assert!(Notion::from_text(operator).is_some(), "`{operator}`");
         }
     }
 

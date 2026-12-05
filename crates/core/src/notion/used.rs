@@ -150,6 +150,7 @@ impl Used {
 
 #[cfg(test)]
 mod tests {
+    use crate::parser::{MAX_BLOCK_DEPTH, MAX_DEPTH};
     use crate::program::check;
 
     /// The notions that `source` uses, as the column **New** writes them.
@@ -267,6 +268,44 @@ walk(3)
     fn the_call_of_a_function_of_the_program_is_no_notion() {
         let source = "function walk():\n    forward()\n\nwalk()\nwalk()\n";
         assert_eq!(used(source), ["function", "forward()"]);
+    }
+
+    #[test]
+    fn the_values_given_to_a_function_of_the_program_are_walked() {
+        let source =
+            "function paint(color):\n    start_painting(color)\n    return\n\npaint(red)\n";
+        assert_eq!(
+            used(source),
+            [
+                "function",
+                "parameters",
+                "start_painting()",
+                "return",
+                "red"
+            ]
+        );
+    }
+
+    /// The deepest blocks, around the deepest value, as a chain of `not` (a value in front of
+    /// another) and as a chain of `+` (a tree as deep as it is long): the walk goes down to the
+    /// bottom of each, and one level more is refused by the checks, so it is the deepest.
+    #[test]
+    fn the_deepest_program_gives_its_notions() {
+        let blocks = usize::try_from(MAX_BLOCK_DEPTH).unwrap();
+        let depth = usize::try_from(MAX_DEPTH).unwrap() - blocks - 2;
+        let deepest = |value: &str| {
+            let mut lines: Vec<String> = (0..blocks)
+                .map(|level| format!("{}if true:", "    ".repeat(level)))
+                .collect();
+            lines.push(format!("{}print({value})", "    ".repeat(blocks)));
+            lines.join("\n")
+        };
+        let negated = |nots: usize| deepest(&format!("{}true", "not ".repeat(nots)));
+        assert!(check(&negated(depth + 1)).is_err(), "not at the limit");
+        assert_eq!(used(&negated(depth)), ["if", "true", "print()", "not"]);
+        let sum = |terms: usize| deepest(&vec!["1"; terms].join(" + "));
+        assert!(check(&sum(depth + 2)).is_err(), "not at the limit");
+        assert_eq!(used(&sum(depth + 1)), ["if", "true", "print()", "+"]);
     }
 
     #[test]

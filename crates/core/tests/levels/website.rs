@@ -1084,6 +1084,21 @@ fn level_names() -> Vec<String> {
         .collect()
 }
 
+/// The stable names of the levels, in the order of the chapters: the order of the game. A level
+/// listed twice is refused with the file.
+fn levels_in_game_order() -> Vec<String> {
+    let file = levels_folder().join(format!("{CHAPTERS}.toml"));
+    let source = fs::read_to_string(&file).expect("the file of the chapters");
+    let chapters =
+        Chapters::from_toml(&source).unwrap_or_else(|error| panic!("{}: {error}", file.display()));
+    chapters
+        .chapters()
+        .iter()
+        .flat_map(Chapter::levels)
+        .cloned()
+        .collect()
+}
+
 /// The level of the website named `name`, which must be valid.
 #[track_caller]
 fn read_level(name: &str) -> Level {
@@ -1259,19 +1274,9 @@ fn no_level_takes_a_retired_name() {
 
 #[test]
 fn the_chapters_list_every_level_once() {
-    let file = levels_folder().join(format!("{CHAPTERS}.toml"));
-    let source = fs::read_to_string(&file).expect("the file of the chapters");
-    let chapters = match Chapters::from_toml(&source) {
-        Ok(chapters) => chapters,
-        Err(error) => panic!("{}: {error}", file.display()),
-    };
     // The list refuses a level listed twice: each name of it is one level.
-    let listed: BTreeSet<&str> = chapters
-        .chapters()
-        .iter()
-        .flat_map(Chapter::levels)
-        .map(String::as_str)
-        .collect();
+    let in_order = levels_in_game_order();
+    let listed: BTreeSet<&str> = in_order.iter().map(String::as_str).collect();
     let names = level_names();
     let levels: BTreeSet<&str> = names.iter().map(String::as_str).collect();
     let without_file: Vec<_> = listed.difference(&levels).collect();
@@ -1290,12 +1295,9 @@ fn the_chapters_list_every_level_once() {
 /// first level to use a word brings it: [`each_level_brings_the_words_its_solution_uses_first`].
 #[test]
 fn nothing_is_brought_by_two_levels() {
-    let file = levels_folder().join(format!("{CHAPTERS}.toml"));
-    let source = fs::read_to_string(&file).expect("the file of the chapters");
-    let chapters = Chapters::from_toml(&source).expect("the chapters");
     let mut words = HashMap::new();
     let mut commands = HashMap::new();
-    for name in chapters.chapters().iter().flat_map(Chapter::levels) {
+    for name in &levels_in_game_order() {
         let level = read_level(name);
         for word in level.new_words() {
             if let Some(first) = words.insert(*word, name) {
@@ -1317,12 +1319,9 @@ fn nothing_is_brought_by_two_levels() {
 /// the comment of its starting code, and which no program uses: a comment is out of the tree.
 #[test]
 fn each_level_brings_the_words_its_solution_uses_first() {
-    let file = levels_folder().join(format!("{CHAPTERS}.toml"));
-    let source = fs::read_to_string(&file).expect("the file of the chapters");
-    let chapters = Chapters::from_toml(&source).expect("the chapters");
     let mut known = HashSet::new();
     let mut failures = Vec::new();
-    for name in chapters.chapters().iter().flat_map(Chapter::levels) {
+    for name in &levels_in_game_order() {
         let level = read_level(name);
         let used = match read_solution(name) {
             Ok(solution) => solution.notions(),

@@ -86,8 +86,9 @@ export { classifyLine, type Stretch, type StretchKind } from '#lib/wasm/stepwise
  * The words of the language that a program uses (see crates/wasm/src/used.rs), to call once
  * `loadCore` has resolved: as the column **New** of a goal writes them (`forward()`, `else if`,
  * `+`, `parameters`), each once, in the order the program first writes them, a comment being
- * none; nothing for a program that the checks refuse. What the success panel lists under
- * *"# You used"*.
+ * none; `undefined` for a program that the checks refuse, which never runs, and an empty list
+ * for a program that uses no word. What the success panel lists under *"# You used"*: give it
+ * the code that passed the maps.
  */
 export { usedWords } from '#lib/wasm/stepwise.js';
 
