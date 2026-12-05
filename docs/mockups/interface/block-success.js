@@ -51,8 +51,8 @@ function appSuccess(panel) {
   return `<div class="app-popup app-success">
     <div class="success-top">
       <div class="success-band"></div>
-      <div class="success-crossing"><img src="world-elements/daylight/robot.svg" alt=""><img src="world-elements/daylight/eyes-lit.svg" alt=""></div>
       <div class="success-heading"><div class="success-band-title">Level ${number} done!</div>${SUCCESS_HEAD}</div>
+      <div class="success-crossing"><img src="world-elements/daylight/robot.svg" alt=""><img src="world-elements/daylight/eyes-lit.svg" alt=""></div>
     </div>
     <p class="success-level"><b>${level}</b>${maps > 1 ? ` · <span>${maps} maps passed</span>` : ""}</p>
     <p class="success-numbers"><b>${lines}</b> lines · <b>${steps}</b> steps${maps > 1 ? " on the last map" : ""}</p>

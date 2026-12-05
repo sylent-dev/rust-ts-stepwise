@@ -12,6 +12,7 @@
    timing, and the left end of the stroke is always under the center of the robot. */
 .success-band { position: absolute; top: 0; right: 0; width: calc(100% + 40px); height: 76px; background: var(--accent); border-radius: 38px 0 0 38px; animation: success-paint 1s .1s var(--ease-stroke) both; }
 @keyframes success-paint { from { width: 0; } }
+/* Drawn after the title, so that the robot leaves in front of the title that appears behind it. */
 .success-crossing { position: absolute; top: 6px; left: -72px; width: 64px; height: 64px; transform: rotate(-90deg); animation: success-cross 1s .1s var(--ease-stroke) both; }
 @keyframes success-cross { from { left: calc(100% - 32px); } }
 .success-crossing img { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -32,7 +33,7 @@
 @keyframes head-body { from { x: 16px; y: 14px; width: 32px; height: 36px; rx: 9px; stroke-width: 1.5px; } }
 .head-visor { animation: head-visor .5s 1.65s var(--ease-move) both; }
 @keyframes head-visor { from { x: 20px; y: 18px; width: 24px; height: 11px; rx: 5.5px; } }
-.head-bay, .head-dot { opacity: 0; animation: head-gone .3s 1.65s both; }
+.head-bay, .head-dot { opacity: 0; animation: head-gone .3s 1.65s var(--ease-appear) both; }
 @keyframes head-gone { from { opacity: 1; } }
 .head-line { stroke-dasharray: 1; animation: head-draw .35s 1.9s var(--ease-appear) both; }
 @keyframes head-draw { from { stroke-dashoffset: 1; opacity: 0; } 15% { opacity: 1; } }
