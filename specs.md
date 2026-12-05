@@ -225,7 +225,7 @@ The window needs at least 1280 × 720 pixels: below, a message replaces the scre
 
 ### Levels and progression
 
-- The levels are grouped in chapters, each introducing one idea. The plan below is a starting point; the levels are designed in a mock-up of their own, [`docs/mockups/levels.html`](docs/mockups/levels.html), which is their reference until they are written in their files. About 50 levels in 11 chapters for the first version: a range rather than a fixed number, which follows the ideas found while designing the levels (66 on the mock-up on 2026-11-29). The logical operators have a chapter of their own, *And, or, not*, between *Look and decide* and *Keep going* (decided on 2026-11-28, the chapter of `while` holding too much with them); the operations too, *Do the math*, between *Count and remember* and *Teach the robot*, and the levels that mix every idea close this first draft, *Challenges* (both decided on 2026-11-28; more chapters will come after version 1, see the [backlog](docs/backlog.md)). The chapters and the levels were named with the owner on 2026-11-29, in a plain English that a French-speaking learner knows, without idioms; each also has its French title, on the mock-up, for the translation to come.
+- The levels are grouped in chapters, each introducing one idea. The plan below is a starting point; the levels are designed in a mock-up of their own, [`docs/mockups/levels.html`](docs/mockups/levels.html), which is their reference until they are written in their files. About 50 levels in 11 chapters for the first version: a range rather than a fixed number, which follows the ideas found while designing the levels (67 on the mock-up on 2026-12-05). The logical operators have a chapter of their own, *And, or, not*, between *Look and decide* and *Keep going* (decided on 2026-11-28, the chapter of `while` holding too much with them); the operations too, *Do the math*, between *Count and remember* and *Teach the robot*, and the levels that mix every idea close this first draft, *Challenges* (both decided on 2026-11-28; more chapters will come after version 1, see the [backlog](docs/backlog.md)). The chapters and the levels were named with the owner on 2026-11-29, in a plain English that a French-speaking learner knows, without idioms; each also has its French title, on the mock-up, for the translation to come.
 
   | Chapter | Idea | Levels (about) |
   |---|---|---|
@@ -236,7 +236,7 @@ The window needs at least 1280 × 720 pixels: below, a message replaces the scre
   | And, or, not | `not`, `and`, `or`, the conditions combined | 3 |
   | Keep going | `while`, `break` | 6 |
   | Special delivery | `pick_up()`, `drop()`, `item_here()`, `is_carrying()` | 6 |
-  | Count and remember | `let`, changing a variable, `print`, the first comparison | 6 |
+  | Count and remember | `let`, changing a variable, `print`, the first comparison, a variable to fix | 7 |
   | Do the math | `/`, `*`, `%`, `==`, the multiples, `>` between two counts | 10 |
   | Teach the robot | `function`, parameters, `return` | 12 |
   | Challenges | every idea mixed, in rules for any map | 8 |

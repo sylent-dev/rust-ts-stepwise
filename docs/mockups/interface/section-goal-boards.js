@@ -73,12 +73,12 @@ SECTIONS.push(["The bubble of the goal", () => `
     ${goalBoard("The longest words, the column grown to them: 16. Blue doors", BLUE_DOORS)}
     ${goalBoard("A keyword, a line, then the longest keys: 19. Corner to corner", CORNER_TO_CORNER)}
     ${goalBoard("A keyword, two signs, a line, then a panel without keys: 31. As high as far", AS_HIGH_AS_FAR)}
-    ${goalBoard("A sign alone: 52. Small, medium, large", SMALL_MEDIUM_LARGE)}
+    ${goalBoard("A sign alone: 53. Small, medium, large", SMALL_MEDIUM_LARGE)}
     ${goalBoard("Nothing new, no column: 6. Bug hunt", BUG_HUNT)}
   </div>
   <div class="goal-boards goal-hints">
     ${goalBoard("The hint shown, in place of its button: 1. First steps", HINT_FIRST_STEPS)}
-    ${goalBoard("Without a column: 41. Garland", HINT_GARLAND)}
-    ${goalBoard("The longest hint: 58. Where am I?", HINT_WHERE_AM_I)}
+    ${goalBoard("Without a column: 42. Garland", HINT_GARLAND)}
+    ${goalBoard("The longest hint: 59. Where am I?", HINT_WHERE_AM_I)}
   </div>
   <div class="goal-real"><span class="goal-board-title">With the interface behind: the first visit of a level, 1280 × 720</span>${firstVisitWindow()}</div>`]);

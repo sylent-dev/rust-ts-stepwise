@@ -24,7 +24,7 @@ import {
  * The last level of the website, which moves as the levels are written: its number, which is the
  * count of the levels, and the stable name of the level before it, which opens it once done.
  */
-const LAST_LEVEL = { number: 66, levelBefore: 'the-snail' };
+const LAST_LEVEL = { number: 67, levelBefore: 'the-snail' };
 
 /**
  * Tell me how far, the first level whose goal reads the console: its number, and the stable name of
@@ -38,7 +38,7 @@ const TELL_ME_HOW_FAR = { number: 32, levelBefore: 'as-high-as-far' };
  * the function that paints its squares, written above them.
  */
 const TWO_SUNNY_SQUARES = {
-	number: 47,
+	number: 48,
 	levelBefore: 'fizz-buzz',
 	startingCode:
 		'# Write the function square() above these lines\nsquare()\nrepeat 6:\n    forward()\nsquare()\n',

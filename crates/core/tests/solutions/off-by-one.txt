@@ -1,0 +1,8 @@
+let doors = 0
+while front_is_clear():
+    forward()
+    if not left_is_clear() and not right_is_clear():
+        doors = doors + 1
+turn_right()
+repeat doors:
+    forward()

@@ -52,11 +52,18 @@ struct ProgramToFix {
 }
 
 /// The levels whose starting code is a program to fix.
-const PROGRAMS_TO_FIX: &[ProgramToFix] = &[ProgramToFix {
-    level: "bug-hunt",
-    errors: &["line 3: UnknownFunction { name: \"foward\" }"],
-    checks_fixed: &[("foward()", "forward()")],
-}];
+const PROGRAMS_TO_FIX: &[ProgramToFix] = &[
+    ProgramToFix {
+        level: "bug-hunt",
+        errors: &["line 3: UnknownFunction { name: \"foward\" }"],
+        checks_fixed: &[("foward()", "forward()")],
+    },
+    ProgramToFix {
+        level: "off-by-one",
+        errors: &["line 6: UnknownName { name: \"dors\" }"],
+        checks_fixed: &[("dors + 1", "doors + 1")],
+    },
+];
 
 /// The stable names of the draft levels, deployed before step 23: a browser may keep progress
 /// under them, which would pass to a new level of the same name.
@@ -301,6 +308,33 @@ while doors < 3:
     forward()
     if not left_is_clear():
         doors = doors + 1
+",
+    },
+    WrongWay {
+        level: "off-by-one",
+        mistake: "walks to the bottom of the passage, without the count",
+        refused_on: &[1, 2, 3],
+        program: "\
+while front_is_clear():
+    forward()
+turn_right()
+while front_is_clear():
+    forward()
+",
+    },
+    WrongWay {
+        level: "off-by-one",
+        mistake: "counts a door by the wall on one side only",
+        refused_on: &[1, 3],
+        program: "\
+let doors = 0
+while front_is_clear():
+    forward()
+    if not left_is_clear():
+        doors = doors + 1
+turn_right()
+repeat doors:
+    forward()
 ",
     },
     WrongWay {
