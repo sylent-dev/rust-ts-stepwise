@@ -50,7 +50,7 @@ LEVELS.push({
   title: "Blue doors",
   title_fr: "Les portes bleues",
   goal: "Paint every door blue, and nothing else: a door has a wall on the robot's left <b>and</b> a wall on its right. <code>left_is_clear()</code> and <code>right_is_clear()</code> read the cells on either side, as <code>front_is_clear()</code> reads the one in front. <code>not</code> turns a condition around: <code>not left_is_clear()</code> is true when the cell on the left is a wall. <code>and</code> joins two conditions, and is true when both are. To paint one cell, put the brush down and lift it at once: it paints its cell as soon as it is down.",
-  hint: "A wall on one side only is not a door.",
+  hint: "Look at the cells that the map flags after the run: what stands on either side of each?",
   brings: { words: ["left_is_clear()", "right_is_clear()", "not", "and"], commands: [], elements: [] },
   starting_code: `
 # Paint every door blue, on every map
@@ -113,7 +113,7 @@ LEVELS.push({
   title: "Street lights",
   title_fr: "Éclairage public",
   goal: "Paint yellow every cell where a street opens on the robot's left <b>or</b> on its right, and nothing else. <code>or</code> joins two conditions, and is true when one of them is true, or both.",
-  hint: "A crossroads opens on both sides: it is a turning too.",
+  hint: "Look at the turnings that the map flags: on which side does each open, and is your condition true there?",
   brings: { words: ["or"], commands: [], elements: [] },
   starting_code: `
 # Paint every turning yellow, on every map
@@ -133,7 +133,7 @@ LEVELS.push({
   title: "Two colors, one path",
   title_fr: "Deux couleurs, un chemin",
   goal: "A path in yellow and blue, different on each map: follow it to the square at its end. A sensor reads one color: join two of them with <code>or</code>, as in <code>front_is(yellow) or front_is(blue)</code>.",
-  hint: "The robot follows the path as it followed the red one, whatever the color of the cell it reads.",
+  hint: "Press <b>Step</b> up to where the robot leaves the path: which color, on which side, did your conditions not read?",
   brings: { words: [], commands: [], elements: [] },
   starting_code: `
 # Follow the path to the square, on every map

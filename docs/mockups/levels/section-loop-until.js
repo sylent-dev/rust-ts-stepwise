@@ -8,7 +8,7 @@ LEVELS.push({
   title: "Corner to corner",
   title_fr: "D'un coin à l'autre",
   goal: "Go to the far corner of the room, never the same size. <code>while</code> runs its block as long as its condition is true: it checks the condition before each round, and stops as soon as it is false. No count to find. A loop whose condition stays true never ends: <b>Pause</b> stops the robot where it is, and <b>Reset</b> puts the map back to its start.",
-  hint: "Walk to the wall in front, turn, then walk to the next wall: the same loop twice.",
+  hint: "Where does the robot stop on each map, and which way is the far corner from there?",
   brings: { words: ["while"], commands: [["Pause", "Ctrl+Enter"], ["Reset", "Ctrl+Shift+Enter"]], elements: [] },
   starting_code: `
 # Go to the far corner of the room, on every map
@@ -112,7 +112,7 @@ LEVELS.push({
   title: "Blue frame",
   title_fr: "Le cadre bleu",
   goal: "Paint the border of the room blue, all around, and nothing else: the room is never the same size. A <code>while</code> can go in the block of a <code>repeat</code>, as a <code>repeat</code> went in another.",
-  hint: "The square of Sunny square, its sides ending at a wall rather than after a count.",
+  hint: "Your sunny square had sides of four cells: what ends a side here?",
   brings: { words: [], commands: [], elements: [] },
   starting_code: `
 # Paint the border of the room, on every map
@@ -147,7 +147,7 @@ LEVELS.push({
   title: "Wave after wave",
   title_fr: "Vague après vague",
   goal: "Ride the waves, then go along the hall to the square: a different number of waves on each map. A wave starts where the way goes up on the robot's left.",
-  hint: "The block of Small waves, in a <code>while</code>: one round for each wave, as long as the robot can climb. Then a second <code>while</code> for the hall.",
+  hint: "Your <code>repeat</code> of Small waves counted the waves: how many are there on each map, and what can the robot see instead of counting?",
   brings: { words: [], commands: [], elements: [] },
   starting_code: `
 # Ride the waves, then along the hall, on every map
@@ -210,7 +210,7 @@ LEVELS.push({
   title: "Stop at blue",
   title_fr: "Stop au bleu",
   goal: "Paint the hall yellow up to the blue mark, without painting over it; on a map without a mark, up to the wall. <code>break</code> leaves the loop at once, wherever it stands in the block.",
-  hint: "The brush paints the cell the robot moves into: look in front before each step.",
+  hint: "Watch the robot with <b>Step</b> as it nears the blue mark: does it look at the cell in front before it steps onto it, or after?",
   brings: { words: ["break"], commands: [], elements: [] },
   starting_code: `
 # Paint the hall yellow up to the blue mark, on every map
@@ -246,7 +246,7 @@ LEVELS.push({
   title: "No red left, again",
   title_fr: "Décapage, le retour",
   goal: "Erase the red path again, never the same length. <code>while true</code> runs its block until a <code>break</code> leaves it: the loop ends where the path ends, when no red is left in front of the robot, on its left or on its right. <code>right_is(red)</code> is true when the cell on its right is red. The path is long: <b>Speed</b>, in the status bar, makes the robot go faster.",
-  hint: "The rounds of No red left, with a fourth case: no red around, the loop is done.",
+  hint: "Watch the robot at the end of the path: what does your program make it do there?",
   brings: { words: ["true", "right_is()"], commands: [["Speed", ""]], elements: [] },
   starting_code: `
 # Erase the red path to its end, on every map
@@ -286,7 +286,7 @@ LEVELS.push({
   title: "To the top",
   title_fr: "Tout en haut",
   goal: "Climb the staircase, then go along the landing to the square: a different number of steps on each map. <code>while true</code> runs its block until a <code>break</code> leaves it, wherever the <code>break</code> stands in the block.",
-  hint: "Each round: a step forward, then the climb. When there is nothing to climb on the left after the step forward, the staircase is done.",
+  hint: "In each round, does the robot learn that the staircase is over before its step forward, or after?",
   brings: { words: [], commands: [], elements: [] },
   starting_code: `
 # Climb the staircase, then along the landing, on every map
