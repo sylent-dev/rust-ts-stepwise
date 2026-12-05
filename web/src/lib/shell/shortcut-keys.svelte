@@ -5,7 +5,8 @@
      it is what a row says, a screen reader reads it, an arrow by its character, and keys pressed
      one after the other are a sentence (`Esc, then Tab`). In a sentence that names the keys to
      press, a goal, each key stands on its cap, and a screen reader reads them with the sentence
-     (see Code in a message in docs/design-system.md). -->
+     (see Code in a message in docs/design-system.md); under a command in the column **New** of a
+     goal too, in the colors of that dark side. -->
 <script lang="ts">
 	import Icon from '#lib/icon.svelte';
 	import { currentPlatform } from '#lib/platform.ts';
@@ -15,11 +16,10 @@
 		/** Whether a screen reader reads it: where nothing else tells it the shortcut. */
 		spoken?: boolean;
 		/**
-		 * Whether it is in the color of what comes second, as beside a command in a menu; otherwise
-		 * in the color of the text around it, on the dark side of a goal, where that gray wouldn't
-		 * read.
+		 * Whether it lies on the dark side of a goal, the column **New**, in its colors: the gray of
+		 * what comes second wouldn't read there.
 		 */
-		weak?: boolean;
+		side?: boolean;
 	} & (
 		| {
 				/** A shortcut, or keys pressed one after the other, written as a sentence. */
@@ -33,7 +33,7 @@
 		  }
 	);
 
-	let { shortcut, spoken = false, weak = true, caps = false }: Props = $props();
+	let { shortcut, spoken = false, side = false, caps = false }: Props = $props();
 
 	const parts = $derived<KeyPart[]>(
 		typeof shortcut === 'string' ? [{ text: shortcut }] : keyParts(shortcut, currentPlatform())
@@ -42,7 +42,7 @@
 
 <!-- Each key and each `+` in an element of its own: a row lays them out side by side, and no
      space of this markup is drawn between two of them. -->
-<kbd class:caps class:weak aria-hidden={spoken ? undefined : 'true'}>
+<kbd class:caps class:side aria-hidden={spoken ? undefined : 'true'}>
 	{#each parts as part, index (index)}
 		{#if index > 0}
 			<span class="plus">+</span>
@@ -60,12 +60,9 @@
 	kbd {
 		display: flex;
 		align-items: center;
+		color: var(--weak);
 		font: var(--weight-text) var(--size-small) var(--font-text);
 		white-space: nowrap;
-	}
-
-	.weak {
-		color: var(--weak);
 	}
 
 	/* The drawing of an arrow, on the line of the letters beside it. */
@@ -95,5 +92,16 @@
 		font-weight: var(--weight-control);
 		line-height: 16px;
 		min-height: 1lh;
+	}
+
+	/* On the dark side of a goal, the same in both themes: the `+` in what comes second there, each
+	   cap in the color of the text of the side, its edge lighter. */
+	.side {
+		color: var(--goal-side-weak);
+	}
+
+	.side > span:not(.plus) {
+		border-color: var(--goal-side-key-edge);
+		color: var(--on-goal-side);
 	}
 </style>

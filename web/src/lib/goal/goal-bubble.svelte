@@ -9,8 +9,8 @@
      learner has earned the hint, **Show hint** comes under the goal; asked, the hint takes its
      place, in a block of the tint of the bubble of the title, and stays there. On the right, a
      dark column, **New**, lists what the level brings: the words of the language, each on its
-     chip, then the commands of the screen, each with its keys under it; a level that brings
-     nothing has no column. **Read the manual** comes with step 22. -->
+     chip, then, after a thin line, the commands of the screen, each name in bold with its keys on
+     their caps under it, as the goal marks them; a level that brings nothing has no column. **Read the manual** comes with step 22. -->
 <script lang="ts">
 	import { logo, worldElements } from '#lib/elements.ts';
 	import { t } from '#lib/i18n.ts';
@@ -199,22 +199,24 @@
 			{/if}
 		</div>
 		{#if bringsSomething}
-			<aside class="new" aria-labelledby={newId}>
+			<!-- A part of the bubble under its title, as a list of the panel of the commands: a group,
+			     never a landmark of the page. -->
+			<div class="new" role="group" aria-labelledby={newId}>
 				<h3 id={newId}>{t('goal-new')}</h3>
 				<ul>
 					{#each words as word (word)}
-						<li><code>{word}</code></li>
+						<li class="word"><code>{word}</code></li>
 					{/each}
 					{#each commandRows as { name, label, keys } (name)}
-						<li>
-							{label}
+						<li class="command">
+							<strong>{label}</strong>
 							{#if keys}
-								<ShortcutKeys shortcut={keys} spoken weak={false} />
+								<ShortcutKeys shortcut={keys} spoken caps side />
 							{/if}
 						</li>
 					{/each}
 				</ul>
-			</aside>
+			</div>
 		{/if}
 	</div>
 	<div class="close">
@@ -348,14 +350,15 @@
 		background: var(--goal-link-hover);
 	}
 
-	/* What is new: a dark column, its title in the cyan of the eyes of the robot, 132 pixels wide,
-	   as the mock-up draws it. */
+	/* What is new: a dark column, its title in the cyan of the eyes of the robot, 132 pixels wide
+	   at least, as the mock-up draws it, growing to its longest word or keys, the goal giving it
+	   room: `right_is_clear()` is wider. */
 	.new {
 		display: flex;
 		flex: none;
 		flex-direction: column;
 		gap: var(--space-6);
-		width: 132px;
+		min-width: 132px;
 		box-sizing: border-box;
 		padding: var(--space-16) var(--space-12);
 		background: var(--goal-side);
@@ -379,11 +382,24 @@
 		list-style: none;
 	}
 
-	/* A command of the screen: its name, then its keys under it, smaller. */
+	/* A command of the screen: its name in bold, then its keys on their caps under it. */
 	li {
 		display: flex;
 		flex-direction: column;
 		align-items: flex-start;
+		gap: var(--space-2);
+	}
+
+	strong {
+		font-weight: var(--weight-strong);
+	}
+
+	/* The commands after the words, a thin line between them, as between two groups of rows of a
+	   menu. */
+	.word + .command {
+		margin-top: var(--space-4);
+		padding-top: var(--space-8);
+		border-top: 1px solid var(--goal-side-line);
 	}
 
 	/* A word of the language, alone on its line, in the font of the code as the list of the

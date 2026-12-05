@@ -2,8 +2,8 @@
 // time a level opens, the code keeping the keyboard, and never again; the place of the level, its
 // number and **Level › Goal** open it; Escape, ×, a press elsewhere, **Let's go**, a program that
 // starts and the command menu close it; the keys of a goal stand on their caps; its column New
-// lists what the level brings. On the first levels of the website, First steps, Mixed-up lines
-// and Bug hunt (`web/levels/chapters.toml`).
+// lists what the level brings, and grows to its longest word. On levels of the website, First
+// steps, Mixed-up lines, Bug hunt and Blue doors (`web/levels/chapters.toml`).
 import type { Page } from '@playwright/test';
 import { codeOf, codeText, expect, keyCaps, panelOf, test, writeCode } from './test-support.ts';
 
@@ -142,27 +142,27 @@ test('The goal gives the keys of the screen to its text, each on its cap, never 
 	const bubble = bubbleOf(page, 'Mixed-up lines');
 	await expect(bubble).toBeVisible();
 
-	expect(await keyCaps(bubble)).toEqual([
+	expect(await keyCaps(bubble.getByRole('paragraph'))).toEqual([
 		['Alt', '↑'],
 		['Alt', '↓']
 	]);
 	await expect(bubble).not.toContainText('move-line');
 });
 
-test('The column New lists what the level brings, each word on its chip and each command with its keys; a level that brings nothing has none', async ({
+test('The column New lists what the level brings, each word on its chip and each command with its keys on their caps; a level that brings nothing has none', async ({
 	page
 }) => {
 	await openLevel(page, 1);
-	const column = bubbleOf(page).getByRole('complementary', { name: 'New' });
+	const column = bubbleOf(page).getByRole('group', { name: 'New' });
 	await expect(column).toBeVisible();
 	await expect(column.getByRole('listitem')).toHaveText([
 		'#',
 		'forward()',
-		/^Run\s*Ctrl\+\s*Enter$/
+		/^Run\s*Ctrl\s*\+\s*Enter$/
 	]);
 	await expect(column.locator('code')).toHaveText(['#', 'forward()']);
-	// The keys, under the name of their command: no space between them is drawn.
-	await expect(column.locator('kbd')).toHaveText([/^\s*Ctrl\+\s*Enter\s*$/]);
+	await expect(column.locator('strong')).toHaveText(['Run']);
+	expect(await keyCaps(column)).toEqual([['Ctrl', 'Enter']]);
 	// The cross on the column closes the bubble as it does without it.
 	await bubbleOf(page).getByRole('button', { name: 'Close' }).click();
 	await expect(bubbleOf(page)).toBeHidden();
@@ -178,7 +178,28 @@ test('The column New lists what the level brings, each word on its chip and each
 	];
 	await openLevel(page, 6, Object.fromEntries(before.map((name) => [name, done])));
 	await expect(bubbleOf(page, 'Bug hunt')).toBeVisible();
-	await expect(bubbleOf(page, 'Bug hunt').getByRole('complementary')).toHaveCount(0);
+	await expect(bubbleOf(page, 'Bug hunt').getByRole('group', { name: 'New' })).toHaveCount(0);
+});
+
+test('The column New grows to its longest word: no chip of Blue doors leaves it', async ({
+	page
+}) => {
+	await openLevel(page, 16, { 'no-red-left': { done: true, passed: {} } });
+	const column = bubbleOf(page, 'Blue doors').getByRole('group', { name: 'New' });
+	await expect(column.locator('code')).toHaveText([
+		'left_is_clear()',
+		'right_is_clear()',
+		'not',
+		'and'
+	]);
+	const outside = await column.evaluate((side) => {
+		const right =
+			side.getBoundingClientRect().right - parseFloat(getComputedStyle(side).paddingRight);
+		return [...side.querySelectorAll('code')]
+			.filter((chip) => chip.getBoundingClientRect().right > right)
+			.map((chip) => chip.textContent);
+	});
+	expect(outside).toEqual([]);
 });
 
 test('A press on the chapter of the place opens the goal: the whole place is its button', async ({
