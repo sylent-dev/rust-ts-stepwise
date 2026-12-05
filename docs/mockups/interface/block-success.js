@@ -30,18 +30,24 @@ const usedKind = word => SUCCESS_KEYWORDS.includes(word) ? "keyword"
 const successUsed = used => `<div class="used-code"><span># You used</span><div>${used.map(word =>
   `<i class="is-${usedKind(word)}">${word}</i>`).join("")}</div></div>`;
 
-// The two other choices, along the bottom, without a line, in the tone of the header.
-const successButtons = next => `<button type="button" class="goal-go"><span>${next ? `Next level: ${next}` : "All levels"}</span></button>
-    <div class="success-others"><button type="button">Stay on this level</button>${next ? '<button type="button">All levels</button>' : ""}</div>`;
+// The two other choices, along the bottom, without a line: Stay on this level in the tone of the
+// header, All levels in the tone of the header under the pointer (decided on 2026-12-05).
+// `hovered` names the one drawn under the pointer, stay or levels.
+const successButtons = (next, hovered) => {
+  const lit = name => hovered === name ? " is-hovered" : "";
+  return `<button type="button" class="goal-go"><span>${next ? `Next level: ${next}` : "All levels"}</span></button>
+    <div class="success-others"><button type="button" class="success-stay${lit("stay")}"><span>Stay on this level</span></button>${next
+      ? `<button type="button" class="success-levels${lit("levels")}">${levelsHoverIcon()}<span>All levels</span></button>` : ""}</div>`;
+};
 
 // `number` goes in the title; `level` and `maps` are the line under it, `used` the ideas the learner used, `lines` and `steps`
 // its numbers, `next` the title of the next level, and nothing more of it: the learner discovers it by
 // going on. The last level of the game has none, and the main button goes back to all the levels. The
 // code of a level is never shown here: the codes are for the teacher.
-// `buttons` names an open look of the two other buttons (section-success-looks.js).
-function appSuccess(panel, buttons) {
-  const { number, level, maps, used, lines, steps, next } = panel;
-  return `<div class="app-popup app-success look-buttons-${buttons ?? "band"}">
+// `hovered` names the button drawn under the pointer, stay or levels.
+function appSuccess(panel) {
+  const { number, level, maps, used, lines, steps, next, hovered } = panel;
+  return `<div class="app-popup app-success ${levelsHoverClass()}">
     <div class="success-top">
       <div class="success-band"></div>
       <div class="success-crossing"><img src="world-elements/daylight/robot.svg" alt=""><img src="world-elements/daylight/eyes-lit.svg" alt=""></div>
@@ -50,7 +56,7 @@ function appSuccess(panel, buttons) {
     <p class="success-level"><b>${level}</b>${maps ? ` · <span>${maps}</span>` : ""}</p>
     <p class="success-numbers"><b>${lines}</b> lines · <b>${steps}</b> steps${maps ? " on the last map" : ""}</p>
     ${successUsed(used)}
-    ${buttons ? BUTTON_LOOKS[buttons].draw(next) : successButtons(next)}
+    ${successButtons(next, hovered)}
   </div>`;
 }
 

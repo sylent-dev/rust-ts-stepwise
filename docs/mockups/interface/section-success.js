@@ -8,7 +8,7 @@ const LAST_PLACE = { chapter: "Functions", title: "Paint the town", number: 20 }
 const successOver = (panel, place) => passedWindow({ header: { place }, maps: { shown: 3, passed: [1, 2, 3] }, state: "Ended · level done", message: "Map 3 passed. Level done!", overlay: `<div class="app-veil">${panel}</div>` });
 
 SECTIONS.push(["Success panel", () => `
-  ${successLooksOpen()}
+  ${successHoverOpen()}
   <h3>The panel over the level</h3>
   <button type="button" class="page-replay" onclick="replaySuccess()">Replay the appearance</button>
   <div class="page-row">
