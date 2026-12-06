@@ -10,6 +10,9 @@
 // Set aside on the mock-up: a stroke that thins, splats, liquid ink without drips, splashes, a spray, ink
 // that spreads, the red, the yellow and the blue of the map braided or in turns; a flip, a spin, a hop
 // and a swing of the robot as it becomes the head.
+// Being explored (the owner, 2026-12-06): the speed of the robot along a cubic Bézier curve, as the CSS
+// cubic-bezier(), beside the profile tuned; the controls "Robot speed", "Robot travel" and the four values
+// of the curve, a slider let go playing the scene again, and the curves to try of the section.
 
 const TITLE_SCENE = {
   travel: 2000, // the robot on its way, from coming in to parking
@@ -184,6 +187,54 @@ function titleProfile(travel, braking) {
   for (let index = 1; index <= steps; index += 1) table.push(table[index - 1] + speed((index - 0.5) / steps));
   return table.map(value => value / table[steps]);
 }
+// The same along a cubic Bézier curve, as the CSS cubic-bezier(x1, y1, x2, y2): with its four values
+// between 0 and 1, the robot never goes back.
+function titleBezierProfile([x1, y1, x2, y2]) {
+  const along = (first, second, s) => 3 * first * s * (1 - s) ** 2 + 3 * second * s * s * (1 - s) + s ** 3;
+  return Array.from({ length: 601 }, (_, index) => {
+    let [low, high] = [0, 1];
+    for (let round = 0; round < 30; round += 1) {
+      const s = (low + high) / 2;
+      if (along(x1, x2, s) < index / 600) low = s; else high = s;
+    }
+    return along(y1, y2, (low + high) / 2);
+  });
+}
+const titleBezierPoints = () => ["x1", "y1", "x2", "y2"].map(key => Number(chosen[key]));
+const titleSpeedProfile = () => chosen.speed === "bezier" ? titleBezierProfile(titleBezierPoints()) : titleProfile(Number(chosen.travel), TITLE_SCENE.braking);
+
+// The curve explored, beside the profile tuned, in gray: how far along its way the robot is over time,
+// with the handles of the Bézier curve, and its speed, 1 being its mean speed.
+function titleSpeedPlot() {
+  const size = 150;
+  const tuned = titleProfile(Number(chosen.travel), TITLE_SCENE.braking);
+  const profile = titleSpeedProfile();
+  const speeds = table => table.map((_, index) => {
+    const [before, after] = [Math.max(0, index - 1), Math.min(table.length - 1, index + 1)];
+    return (table[after] - table[before]) * (table.length - 1) / (after - before);
+  });
+  const top = Math.max(2, ...speeds(profile), ...speeds(tuned));
+  const line = (values, left, scale, color) => `<path d="${values.filter((_, index) => index % 5 === 0).map((value, index) =>
+    `${index ? "L" : "M"} ${left + index * 5 / 600 * size} ${170 - value / scale * size}`).join(" ")}" fill="none" stroke="${color}" stroke-width="2"/>`;
+  const panel = (left, title) => `<rect x="${left}" y="20" width="${size}" height="${size}" fill="none" stroke="#3a3f45"/><text x="${left}" y="14">${title}</text><text x="${left + size}" y="186" text-anchor="end">time</text>`;
+  const [x1, y1, x2, y2] = titleBezierPoints();
+  const point = (x, y) => [30 + x * size, 170 - y * size];
+  const handles = chosen.speed === "bezier" ? [[0, 0, x1, y1], [1, 1, x2, y2]].map(([fromX, fromY, x, y]) =>
+    `<line x1="${point(fromX, fromY)[0]}" y1="${point(fromX, fromY)[1]}" x2="${point(x, y)[0]}" y2="${point(x, y)[1]}" stroke="#dee2e6"/><circle cx="${point(x, y)[0]}" cy="${point(x, y)[1]}" r="4" fill="#dee2e6"/>`).join("") : "";
+  return `<svg width="380" height="190" font-size="11" fill="#adb5bd" aria-hidden="true">
+    ${panel(30, "distance")}${line(tuned, 30, 1, "#6c757d")}${line(profile, 30, 1, "#ffb300")}${handles}
+    ${panel(215, "speed")}<line x1="215" x2="${215 + size}" y1="${170 - size / top}" y2="${170 - size / top}" stroke="#3a3f45" stroke-dasharray="3 3"/>${line(speeds(tuned), 215, top, "#6c757d")}${line(speeds(profile), 215, top, "#ffb300")}
+  </svg>`;
+}
+
+// A curve to try: its four values on the sliders, and the scene played again with it.
+function titleSpeedPreset(points) {
+  chosen.speed = "bezier";
+  ["x1", "y1", "x2", "y2"].forEach((key, index) => { chosen[key] = String(points[index]); });
+  keepInAddress();
+  render();
+}
+
 // The distance at a time, and the time at which the robot passes a distance.
 function titleDistance(time, length, { travel, profile }) {
   const at = Math.min(1, Math.max(0, time / travel)) * (profile.length - 1);
@@ -219,8 +270,8 @@ function titleScenePlay(screen) {
   if (!screen.isConnected || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   screen.dataset.scene = "playing";
   const run = screen.titleSceneRun;
-  const { travel } = TITLE_SCENE;
-  const timing = { travel, profile: titleProfile(travel, TITLE_SCENE.braking) };
+  const travel = Number(chosen.travel);
+  const timing = { travel, profile: titleSpeedProfile() };
   const stage = screen.querySelector(".title-stage");
   const head = screen.querySelector(".title-name img");
   const word = screen.querySelector(".title-name span");
@@ -321,6 +372,15 @@ new MutationObserver(() => document.querySelectorAll(".title-window.is-scene:not
 })).observe(document.getElementById("sheet"), { childList: true });
 
 const titleSceneReplay = () => document.querySelectorAll(".title-window.is-scene").forEach(titleScenePlay);
+
+// A slider of the speed redraws its curve as it moves, and plays the scene again once let go.
+const TITLE_SPEED_SLIDERS = ["travel", "x1", "y1", "x2", "y2"];
+document.getElementById("tabs").addEventListener("input", event => {
+  if (TITLE_SPEED_SLIDERS.includes(event.target.dataset.variant)) document.querySelectorAll(".title-speed").forEach(plot => { plot.innerHTML = titleSpeedPlot(); });
+});
+document.getElementById("tabs").addEventListener("change", event => {
+  if (TITLE_SPEED_SLIDERS.includes(event.target.dataset.variant)) titleSceneReplay();
+});
 
 // A click on the screen, or a key, ends the scene at once.
 document.addEventListener("click", event => {

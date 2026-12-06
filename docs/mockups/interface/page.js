@@ -4,6 +4,12 @@
 // is a list and `range` a slider, both setting the CSS `variable` at once, without redrawing the page.
 const VARIANTS = {
   theme: { label: "Style", options: Object.fromEntries(Object.entries(INTERFACE_STYLES).map(([key, style]) => [key, style.title])), fallback: Object.keys(INTERFACE_STYLES)[0] },
+  speed: { label: "Robot speed", options: { tuned: "1 · Tuned profile", bezier: "2 · Bézier curve" }, fallback: "tuned" },
+  travel: { label: "Robot travel", range: { min: 1500, max: 3500, step: 100 }, unit: " ms", fallback: "2000" },
+  x1: { label: "Bézier x1", range: { min: 0, max: 1, step: 0.01 }, fallback: "0.7" },
+  y1: { label: "y1", range: { min: 0, max: 1, step: 0.01 }, fallback: "0.15" },
+  x2: { label: "x2", range: { min: 0, max: 1, step: 0.01 }, fallback: "0.9" },
+  y2: { label: "y2", range: { min: 0, max: 1, step: 0.01 }, fallback: "1" },
 };
 
 const params = new URLSearchParams(location.search);
