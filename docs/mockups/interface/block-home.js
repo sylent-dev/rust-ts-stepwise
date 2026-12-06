@@ -2,34 +2,34 @@
 
 // [title, number of maps] of each level; the titles are samples until the levels are designed.
 const HOME_CHAPTERS = [
-  { name: "First steps", idea: "forward(), turn_left(), turn_right()", levels: [["Hello, robot", 1], ["Around the wall", 1], ["The long way", 1]] },
-  { name: "Repeat", idea: "repeat and its block", levels: [["Again and again", 1], ["The corridor", 2], ["Stairs", 2]] },
-  { name: "Paint", idea: "the brush and the eraser", levels: [["First stroke", 1], ["The eraser", 2]] },
-  { name: "Decide", idea: "if, else if, else, the sensors", levels: [["Look ahead", 2], ["Left or right", 3], ["The fork", 2]] },
-  { name: "Loop until", idea: "while, not, break", levels: [["Until the wall", 2], ["Spiral", 1]] },
-  { name: "Carry", idea: "pick_up(), drop()", levels: [["Pick it up", 2], ["Delivery", 3]] },
-  { name: "Remember", idea: "let, print", levels: [["Count the steps", 2], ["Keep the score", 2]] },
-  { name: "Functions", idea: "function, parameters, return", levels: [["Paint a square", 3], ["Two squares", 3], ["Paint the town", 2]] },
+  { name: "First steps", levels: [["Hello, robot", 1], ["Around the wall", 1], ["The long way", 1]] },
+  { name: "Repeat", levels: [["Again and again", 1], ["The corridor", 2], ["Stairs", 2]] },
+  { name: "Paint", levels: [["First stroke", 1], ["The eraser", 2]] },
+  { name: "Decide", levels: [["Look ahead", 2], ["Left or right", 3], ["The fork", 2]] },
+  { name: "Loop until", levels: [["Until the wall", 2], ["Spiral", 1]] },
+  { name: "Carry", levels: [["Pick it up", 2], ["Delivery", 3]] },
+  { name: "Remember", levels: [["Count the steps", 2], ["Keep the score", 2]] },
+  { name: "Functions", levels: [["Paint a square", 3], ["Two squares", 3], ["Paint the town", 2]] },
 ];
 
 // Four more chapters, to see the path once it no longer fits.
 const HOME_MORE = [...HOME_CHAPTERS, ...["Go further", "Long roads", "Big maps", "Grand tour"].map(name => (
-  { name, idea: "a chapter added later", levels: [["First of them", 1], ["Second of them", 2], ["Third of them", 1]] }))];
+  { name, levels: [["First of them", 1], ["Second of them", 2], ["Third of them", 1]] }))];
 
-// The levels of the game, as web/levels/ holds them on 2026-12-06: the title of each chapter, its idea, and
-// [title, number of maps] of each level.
+// The levels of the game, as web/levels/ holds them on 2026-12-06: the title of each chapter, and [title,
+// number of maps] of each level.
 const HOME_GAME = [
-  { name: "Hello, robot", idea: "`forward()`, `turn_left()`, `turn_right()`", levels: [["First steps", 1], ["Around the corner", 1], ["Mixed-up lines", 1]] },
-  { name: "Again and again", idea: "`repeat`, the blocks, the indentation", levels: [["A long way", 1], ["Step by step", 1], ["Bug hunt", 1], ["Big waves", 1], ["Small waves", 1]] },
-  { name: "Colors", idea: "the brush, the eraser, the colors", levels: [["Red carpet", 1], ["Sunny square", 1], ["Oops, wrong row", 1]] },
-  { name: "Look and decide", idea: "`if`, `else if`, `else`, the sensors", levels: [["Where is the wall?", 3], ["Always left", 3], ["On the red line", 3], ["No red left", 3]] },
-  { name: "And, or, not", idea: "`not`, `and`, `or`, the conditions combined", levels: [["Blue doors", 3], ["Street lights", 3], ["Two colors, one path", 3]] },
-  { name: "Keep going", idea: "`while`, `break`", levels: [["Corner to corner", 3], ["Blue frame", 3], ["Wave after wave", 3], ["Stop at blue", 3], ["No red left, again", 3], ["To the top", 3]] },
-  { name: "Special delivery", idea: "`pick_up()`, `drop()`, `item_here()`, `is_carrying()`", levels: [["First delivery", 3], ["Which side?", 3], ["Fetch!", 3], ["Take the red path", 3], ["Empty or full?", 3], ["Everything in its place", 3]] },
-  { name: "Count and remember", idea: "`let`, the variables, `print()`, the comparisons", levels: [["As high as far", 3], ["Tell me how far", 3], ["Copy and paste", 3], ["Just as far", 3], ["Door number three", 3], ["Off by one", 3], ["Bigger and bigger", 3]] },
-  { name: "Do the math", idea: "`*`, `/`, `%`, the multiples, `>`", levels: [["Halfway", 3], ["Twice as high", 3], ["Right in the middle", 3], ["Square meters", 3], ["Garland", 3], ["Blue dots", 3], ["Red and yellow dots", 3], ["Odd or even", 3], ["The vote", 3], ["Fizz buzz", 3]] },
-  { name: "Teach the robot", idea: "`function`, the parameters, `return`", levels: [["Two sunny squares", 1], ["The four corners", 3, "The program is written, its lines locked: it walks around the room and calls `corner()` in each corner. Write the function above it, so that each call paints a small blue square of side two in its corner. The room is never the same size."], ["Over the hill", 1], ["Delivery day", 3], ["Parameterized upgrade", 1], ["Small, medium, large", 1], ["The flag", 1], ["Is it a door?", 3], ["Is it even?", 3], ["Measuring tape", 3], ["The lost count", 3], ["Your own flag", 3], ["Where am I?", 3]] },
-  { name: "Challenges", idea: "every idea mixed, in rules for any map", levels: [["Follow the signs", 3], ["The longer side", 3], ["Cinnamon roll", 3], ["Keep the rhythm", 3], ["Dashed line", 3], ["New record!", 3], ["The snail", 3], ["Escape the maze", 3]] },
+  { name: "Hello, robot", levels: [["First steps", 1], ["Around the corner", 1], ["Mixed-up lines", 1]] },
+  { name: "Again and again", levels: [["A long way", 1], ["Step by step", 1], ["Bug hunt", 1], ["Big waves", 1], ["Small waves", 1]] },
+  { name: "Colors", levels: [["Red carpet", 1], ["Sunny square", 1], ["Oops, wrong row", 1]] },
+  { name: "Look and decide", levels: [["Where is the wall?", 3], ["Always left", 3], ["On the red line", 3], ["No red left", 3]] },
+  { name: "And, or, not", levels: [["Blue doors", 3], ["Street lights", 3], ["Two colors, one path", 3]] },
+  { name: "Keep going", levels: [["Corner to corner", 3], ["Blue frame", 3], ["Wave after wave", 3], ["Stop at blue", 3], ["No red left, again", 3], ["To the top", 3]] },
+  { name: "Special delivery", levels: [["First delivery", 3], ["Which side?", 3], ["Fetch!", 3], ["Take the red path", 3], ["Empty or full?", 3], ["Everything in its place", 3]] },
+  { name: "Count and remember", levels: [["As high as far", 3], ["Tell me how far", 3], ["Copy and paste", 3], ["Just as far", 3], ["Door number three", 3], ["Off by one", 3], ["Bigger and bigger", 3]] },
+  { name: "Do the math", levels: [["Halfway", 3], ["Twice as high", 3], ["Right in the middle", 3], ["Square meters", 3], ["Garland", 3], ["Blue dots", 3], ["Red and yellow dots", 3], ["Odd or even", 3], ["The vote", 3], ["Fizz buzz", 3]] },
+  { name: "Teach the robot", levels: [["Two sunny squares", 1], ["The four corners", 3, "The program is written, its lines locked: it walks around the room and calls `corner()` in each corner. Write the function above it, so that each call paints a small blue square of side two in its corner. The room is never the same size."], ["Over the hill", 1], ["Delivery day", 3], ["Parameterized upgrade", 1], ["Small, medium, large", 1], ["The flag", 1], ["Is it a door?", 3], ["Is it even?", 3], ["Measuring tape", 3], ["The lost count", 3], ["Your own flag", 3], ["Where am I?", 3]] },
+  { name: "Challenges", levels: [["Follow the signs", 3], ["The longer side", 3], ["Cinnamon roll", 3], ["Keep the rhythm", 3], ["Dashed line", 3], ["New record!", 3], ["The snail", 3], ["Escape the maze", 3]] },
 ];
 
 const HOME_TO_PLAY = 18;
@@ -57,11 +57,11 @@ const HOME_FIRST_ROW = 98;
 // The end of the rows where the path turns after a stone, on the side its row goes.
 const homeTurnAt = stone => stone.direction > 0 ? HOME_RANGE[1] : HOME_RANGE[0];
 
-// The band of a chapter: its rectangle, 52 pixels past its stones and the turns it holds.
+// The band of a chapter: its rectangle, 52 pixels past its stones and the turns it holds, its name above them.
 const homeBand = (stones, extra, turns) => ({
   left: Math.min(...stones.map(stone => stone.x), ...turns) - 52,
   right: Math.max(...stones.map(stone => stone.x), ...turns) + 52,
-  top: Math.min(...stones.map(stone => stone.y)) - 82,
+  top: Math.min(...stones.map(stone => stone.y)) - 72,
   bottom: Math.max(...stones.map(stone => stone.y)) + 30,
   ...extra,
 });
@@ -228,10 +228,11 @@ function homePanel(chapters, stone, code, map = homeFirstMap(stone)) {
   </aside>`;
 }
 
-// A band, with the name and the idea of its chapter, whose code is on chips.
+// A band, with the name of its chapter alone: the learner meets the words of the language in its levels
+// (decided on 2026-12-06, rather than the idea of the chapter beside it, *"repeat, the blocks"*).
 const homeMarks = text => text.replace(/`([^`]+)`/g, '<code class="text-code">$1</code>');
 const homeBandHtml = ({ left, right, top, bottom, chapter, number }) =>
-  `<div class="home-band" style="left:${left}px;top:${top}px;width:${right - left}px;height:${bottom - top}px"><b>${number}. ${chapter.name}</b><span>${homeMarks(chapter.idea)}</span></div>`;
+  `<div class="home-band" style="left:${left}px;top:${top}px;width:${right - left}px;height:${bottom - top}px"><b>${number}. ${chapter.name}</b></div>`;
 
 // `chosen` is the level shown on the right, `tip` a stone hovered, `long` the path with more levels
 // than fit, `game` the 68 levels of the game, `partial` the level to play whose first map has passed, `code` the state of the field of a code, `size` the window in pixels, `done` the last level
