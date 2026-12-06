@@ -10,12 +10,12 @@ use std::fmt;
 use crate::interpreter::MAX_TEXT_LENGTH;
 use crate::world::{BuildError, MAX_COLUMNS, MAX_ROWS, Point};
 
-use super::MAX_MAPS;
 use super::build::{FLOOR, WALL};
 use super::chapters::ChaptersError;
 use super::file::FORMAT_VERSION;
 use super::goals::GoalsError;
 use super::stroke::StrokeError;
+use super::{MAX_MAPS, MapElement};
 
 /// Why a file of the levels can't be read.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -76,6 +76,8 @@ pub enum LevelErrorKind {
     UnknownWord(String),
     /// A name of a command brought that isn't in kebab-case, as written.
     CommandName(String),
+    /// A name of an element brought that names no element of a map, as written.
+    UnknownElement(String),
     /// A word or a command brought twice, as written the second time.
     BroughtTwice(String),
     /// The map can't be built: its size, or an item, a paint or the robot on a wall or
@@ -165,6 +167,17 @@ impl fmt::Display for LevelErrorKind {
                 f,
                 "`{name}` is not in kebab-case, as the name of a command of the screen is"
             ),
+            Self::UnknownElement(name) => {
+                let names: Vec<_> = MapElement::ALL
+                    .into_iter()
+                    .map(MapElement::as_str)
+                    .collect();
+                write!(
+                    f,
+                    "`{name}` is not an element of a map, expected one of: {}",
+                    names.join(", ")
+                )
+            }
             Self::BroughtTwice(name) => write!(f, "the level brings `{name}` twice"),
             Self::Map(error) => write_build_error(f, *error),
             Self::Stroke(error) => write_stroke_error(f, *error),

@@ -109,6 +109,12 @@ export { chapters, type Chapter } from '#lib/wasm/stepwise.js';
  * call it afterwards. What it gives (`maps()`, `world()`) are plain objects, built again at each
  * call: read them once and keep them, in a component in `$state.raw`, since a world is never
  * changed but replaced whole, and `$state` would wrap each of its cells in a proxy.
+ *
+ * The elements of a map, as its legend lists them, are a union of the names of their drawings
+ * (`goal-item`): each map gives those it shows, in the order of the legend (`elements`), as the
+ * sandbox does (`elements()`), and a level those it shows first in the game, which its legend
+ * marks *New* (`newElements()`). A table keyed by them, written `satisfies Record<MapElement, …>`,
+ * names every element.
  */
 export {
 	Level,
@@ -118,6 +124,7 @@ export {
 	type Direction,
 	type Goals,
 	type LevelMap,
+	type MapElement,
 	type Paint,
 	type PaintGoal,
 	type Point,

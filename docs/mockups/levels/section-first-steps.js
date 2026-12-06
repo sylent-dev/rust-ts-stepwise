@@ -9,7 +9,7 @@ LEVELS.push({
   title_fr: "Premiers pas",
   goal: "Bring the robot onto the square, three cells ahead. The robot moves on the floor and bumps into the walls. Each line <code>forward()</code> moves it one cell: write the lines it needs, then press <b>Run</b> to watch your program.",
   hint: "Press <b>Run</b>: where does the robot stop, and why there?",
-  brings: { words: ["#", "forward()"], commands: [["Run", "Ctrl+Enter"]], elements: ["floor", "wall", "robot", "stand"] },
+  brings: { words: ["#", "forward()"], commands: [["Run", "Ctrl+Enter"]], elements: ["floor", "wall", "robot", "stand", "missed"] },
   starting_code: `
 # Bring the robot onto the square
 # A line that starts with # is a comment: the robot skips it

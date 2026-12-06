@@ -1,7 +1,8 @@
 //! The levels and the sandbox, for the interface (see *Levels and progression* and *Sandbox*
 //! in `specs.md`): [`Level`] and [`Sandbox`] read a file and keep what the core checked in it,
-//! give as data the code it starts with, what it brings, the world of each map and the goals to
-//! mark, and start a program on one of their maps. [`chapters`] reads the order of the levels.
+//! give as data the code it starts with, what it brings, the world of each map, the goals to
+//! mark and the elements of its legend, and start a program on one of their maps. [`chapters`]
+//! reads the order of the levels.
 
 use serde::Serialize;
 use stepwise_core::{level, run};
@@ -66,8 +67,24 @@ impl Level {
         self.0.new_commands().to_vec()
     }
 
+    /// The elements of the map that the level shows first in the game, which its legend marks
+    /// *New*, in the order of the file, each once.
+    ///
+    /// # Errors
+    ///
+    /// It throws when an element can't be made a JavaScript value, which none of them does.
+    #[wasm_bindgen(js_name = newElements)]
+    pub fn new_elements(&self) -> Result<Vec<Ts<MapElement>>, JsError> {
+        self.0
+            .new_elements()
+            .iter()
+            .map(|&element| Ok(Ts::from_rust(&MapElement::from(element))?))
+            .collect()
+    }
+
     /// The maps of the level, from one to three, in the order of the file: each with its
-    /// world as it starts and its goals to mark. They are built again at each call.
+    /// world as it starts, its goals to mark and the elements of its legend. They are built
+    /// again at each call.
     ///
     /// # Errors
     ///
@@ -148,6 +165,20 @@ impl Sandbox {
         Ok(Ts::from_rust(&World::from(self.0.world()))?)
     }
 
+    /// The elements that the map of the sandbox shows, which its legend lists, in its order,
+    /// each once.
+    ///
+    /// # Errors
+    ///
+    /// It throws when an element can't be made a JavaScript value, which none of them does.
+    pub fn elements(&self) -> Result<Vec<Ts<MapElement>>, JsError> {
+        self.0
+            .elements()
+            .into_iter()
+            .map(|element| Ok(Ts::from_rust(&MapElement::from(element))?))
+            .collect()
+    }
+
     /// Starts the program of `source` in the sandbox: a run paused before its first line, on
     /// its own copy of the world, which stays as it starts.
     ///
@@ -220,13 +251,57 @@ fn refused(error: &level::LevelError) -> JsError {
     JsError::new(&error.to_string())
 }
 
-/// A map of a level: the world as it starts, and the goals to mark on it.
+/// A map of a level: the world as it starts, the goals to mark on it, and the elements that its
+/// legend lists.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Tsify)]
 pub struct LevelMap {
     /// The world as it starts.
     pub world: World,
     /// The goals the map marks.
     pub goals: Goals,
+    /// The elements that the map shows, in the order of the legend, each once.
+    pub elements: Vec<MapElement>,
+}
+
+/// An element of a map, as the legend lists it (see *Map* in `specs.md`), by the name that a
+/// level file writes, the name of its drawing (`goal-item`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Tsify)]
+#[serde(rename_all = "kebab-case")]
+pub enum MapElement {
+    /// A floor cell.
+    Floor,
+    /// A wall.
+    Wall,
+    /// The paint of a cell, wherever the robot paints.
+    Paint,
+    /// A cell to paint in a color.
+    GoalPaint,
+    /// An item, on a cell or carried by the robot.
+    Item,
+    /// A cell where an item should lie.
+    GoalItem,
+    /// The robot.
+    Robot,
+    /// The cell where the robot should stand.
+    GoalStand,
+    /// The flag of a goal not met, planted on its cell once a run has ended.
+    GoalMissed,
+}
+
+impl From<level::MapElement> for MapElement {
+    fn from(element: level::MapElement) -> Self {
+        match element {
+            level::MapElement::Floor => Self::Floor,
+            level::MapElement::Wall => Self::Wall,
+            level::MapElement::Paint => Self::Paint,
+            level::MapElement::GoalPaint => Self::GoalPaint,
+            level::MapElement::Item => Self::Item,
+            level::MapElement::GoalItem => Self::GoalItem,
+            level::MapElement::Robot => Self::Robot,
+            level::MapElement::GoalStand => Self::GoalStand,
+            level::MapElement::GoalMissed => Self::GoalMissed,
+        }
+    }
 }
 
 /// The goals of a map that have a cell, where the map marks them before the program runs.
@@ -262,6 +337,7 @@ impl From<&level::LevelMap> for LevelMap {
         Self {
             world: map.world().into(),
             goals: map.goals().into(),
+            elements: map.elements().into_iter().map(MapElement::from).collect(),
         }
     }
 }
@@ -285,6 +361,9 @@ impl From<&level::Goals> for Goals {
 mod tests {
     use stepwise_core::level;
 
+    use super::MapElement::{
+        self, Floor, GoalItem, GoalMissed, GoalPaint, GoalStand, Item, Paint, Robot, Wall,
+    };
     use super::{Chapter, Goals, Level, LevelMap, PaintGoal, Sandbox, chapter_list};
     use crate::world::Direction::{self, East, North, South, West};
     use crate::world::{Color, Point};
@@ -458,6 +537,32 @@ robot = { at = [0, 0], facing = "north" }
                 paints: Vec::new(),
                 items_at: vec![at(4, 0), at(3, 0)],
             }
+        );
+    }
+
+    #[test]
+    fn each_map_gives_the_elements_of_its_legend_in_their_order() {
+        let elements: Vec<_> = maps(LEVEL).into_iter().map(|map| map.elements).collect();
+        assert_eq!(
+            elements,
+            [
+                vec![Floor, Paint, GoalPaint, Robot, GoalStand, GoalMissed],
+                vec![Floor, Wall, Item, GoalItem, Robot, GoalMissed],
+            ]
+        );
+    }
+
+    #[test]
+    fn each_element_of_the_core_crosses_as_itself() {
+        let crossed: Vec<_> = level::MapElement::ALL
+            .into_iter()
+            .map(MapElement::from)
+            .collect();
+        assert_eq!(
+            crossed,
+            [
+                Floor, Wall, Paint, GoalPaint, Item, GoalItem, Robot, GoalStand, GoalMissed
+            ]
         );
     }
 

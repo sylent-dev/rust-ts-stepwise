@@ -7,7 +7,7 @@ use std::collections::HashSet;
 use super::chapters::{Chapter, Chapters, is_stable_name};
 use super::file::{ChaptersFile, GoalsFile, LevelFile, MapFile, SandboxFile, StrokeFile, point};
 use super::stroke::{Stroke, StrokeError};
-use super::{Goals, Level, LevelError, LevelErrorKind, LevelMap, MAX_MAPS, Sandbox};
+use super::{Goals, Level, LevelError, LevelErrorKind, LevelMap, MAX_MAPS, MapElement, Sandbox};
 use crate::notion::Notion;
 use crate::world::{Map, Point, Robot, World};
 
@@ -33,6 +33,7 @@ pub(super) fn level(file: LevelFile) -> Result<Level, LevelError> {
         .transpose()?;
     let new_words = new_words(file.new_words).map_err(LevelError::file)?;
     let new_commands = new_commands(file.new_commands).map_err(LevelError::file)?;
+    let new_elements = new_elements(file.new_elements).map_err(LevelError::file)?;
     let maps = (1..)
         .zip(file.maps)
         .map(|(number, map)| level_map(map).map_err(|kind| LevelError::map(number, kind)))
@@ -42,6 +43,7 @@ pub(super) fn level(file: LevelFile) -> Result<Level, LevelError> {
         locked_code,
         new_words,
         new_commands,
+        new_elements,
         maps,
     })
 }
@@ -74,6 +76,21 @@ fn new_commands(commands: Vec<String>) -> Result<Vec<String>, LevelErrorKind> {
         }
     }
     Ok(commands)
+}
+
+/// The elements named `names`, each an element of a map, and each once.
+fn new_elements(names: Vec<String>) -> Result<Vec<MapElement>, LevelErrorKind> {
+    let mut elements = Vec::with_capacity(names.len());
+    for name in names {
+        let Some(element) = MapElement::from_name(&name) else {
+            return Err(LevelErrorKind::UnknownElement(name));
+        };
+        if elements.contains(&element) {
+            return Err(LevelErrorKind::BroughtTwice(name));
+        }
+        elements.push(element);
+    }
+    Ok(elements)
 }
 
 /// The lines of `code` from the line `line`, numbered from 1, to its end; `None` when `code`

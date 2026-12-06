@@ -1,7 +1,9 @@
 //! The tests of the level files: what they hold, what they refuse, and the goals checked on a
 //! world.
 
-use super::{GoalNotMet, GoalsError, Level, LevelError, LevelErrorKind, Sandbox, StrokeError};
+use super::{
+    GoalNotMet, GoalsError, Level, LevelError, LevelErrorKind, MapElement, Sandbox, StrokeError,
+};
 use crate::color::Color;
 use crate::interpreter::MAX_TEXT_LENGTH;
 use crate::world::{BuildError, Cell, Direction, Point, World};
@@ -452,10 +454,34 @@ mod brought {
     }
 
     #[test]
+    fn the_elements_are_read_in_their_order() {
+        let level = bringing("new_elements = ['goal-stand', 'floor', 'goal-missed']").unwrap();
+        assert_eq!(
+            level.new_elements(),
+            [
+                MapElement::GoalStand,
+                MapElement::Floor,
+                MapElement::GoalMissed
+            ]
+        );
+    }
+
+    #[test]
     fn a_level_brings_nothing_by_default() {
         let level = level(&small(""));
         assert_eq!(level.new_words(), []);
         assert_eq!(level.new_commands(), [""; 0]);
+        assert_eq!(level.new_elements(), []);
+    }
+
+    #[test]
+    fn an_element_that_is_none_is_refused_as_written() {
+        for name in ["goal_item", "Wall", "slot", ""] {
+            assert_eq!(
+                brought_error(&format!("new_elements = ['floor', '{name}']")),
+                LevelErrorKind::UnknownElement(name.to_owned())
+            );
+        }
     }
 
     #[test]
@@ -488,6 +514,10 @@ mod brought {
             brought_error("new_commands = ['step', 'step']"),
             LevelErrorKind::BroughtTwice("step".to_owned())
         );
+        assert_eq!(
+            brought_error("new_elements = ['wall', 'floor', 'wall']"),
+            LevelErrorKind::BroughtTwice("wall".to_owned())
+        );
         // A word and a command of the same name are two things.
         let level = bringing("new_words = ['if']\nnew_commands = ['if']").unwrap();
         assert_eq!(level.new_words(), [Notion::Keyword(Keyword::If)]);
@@ -509,11 +539,20 @@ mod brought {
             sentence("new_words = ['+', '+']"),
             "the level brings `+` twice"
         );
+        assert_eq!(
+            sentence("new_elements = ['slot']"),
+            "`slot` is not an element of a map, expected one of: floor, wall, paint, goal-paint, \
+             item, goal-item, robot, goal-stand, goal-missed"
+        );
     }
 
     #[test]
     fn the_sandbox_brings_nothing() {
-        for field in ["new_words = ['if']", "new_commands = ['run']"] {
+        for field in [
+            "new_words = ['if']",
+            "new_commands = ['run']",
+            "new_elements = ['floor']",
+        ] {
             let source = format!("version = 1\nstarting_code = ''\n{field}\n\n[map]\n{SMALL}");
             let LevelErrorKind::Syntax(message) = Sandbox::from_toml(&source).unwrap_err().kind
             else {
@@ -521,6 +560,109 @@ mod brought {
             };
             assert!(message.contains("unknown field"), "{message}");
         }
+    }
+}
+
+mod elements {
+    use super::*;
+    use MapElement::{Floor, GoalItem, GoalMissed, GoalPaint, GoalStand, Item, Paint, Robot, Wall};
+
+    /// The elements of the one map of a level whose map is `map`.
+    #[track_caller]
+    fn elements(map: &str) -> Vec<MapElement> {
+        level(map).maps()[0].elements()
+    }
+
+    #[test]
+    fn each_element_has_a_name_that_names_it() {
+        for element in MapElement::ALL {
+            assert_eq!(MapElement::from_name(element.as_str()), Some(element));
+        }
+        assert_eq!(MapElement::from_name("goal_item"), None);
+    }
+
+    #[test]
+    fn the_elements_are_in_the_order_of_the_legend() {
+        let mut sorted = MapElement::ALL;
+        sorted.sort();
+        assert_eq!(sorted, MapElement::ALL);
+    }
+
+    #[test]
+    fn a_map_of_floor_shows_the_floor_the_robot_and_its_goals() {
+        assert_eq!(elements(&small("")), [Floor, Robot, GoalStand, GoalMissed]);
+    }
+
+    #[test]
+    fn a_wall_shows() {
+        let walled = small("").replace("....\n....", "....\n.##.");
+        assert_eq!(
+            elements(&walled),
+            [Floor, Wall, Robot, GoalStand, GoalMissed]
+        );
+    }
+
+    #[test]
+    fn a_map_with_every_element_lists_them_in_their_order() {
+        let map = format!(
+            "{}items = [[1, 1]]\npaints = [{{ color = 'red', path = [[0, 1]] }}]\n\
+             [maps.goals]\nrobot_at = [3, 0]\nitems_at = [[2, 0]]\n\
+             paints = [{{ color = 'blue', path = [[2, 1]] }}]\n",
+            SMALL.replace("....\n....", "....\n...#")
+        );
+        assert_eq!(elements(&map), MapElement::ALL);
+    }
+
+    #[test]
+    fn the_paint_shows_where_the_robot_paints_before_any_lies_on_the_map() {
+        let to_paint = small_with_goals("paints = [{ color = 'red', path = [[1, 0], [2, 0]] }]");
+        assert_eq!(
+            elements(&to_paint),
+            [Floor, Paint, GoalPaint, Robot, GoalMissed]
+        );
+    }
+
+    #[test]
+    fn the_paint_on_the_map_shows_without_a_goal_to_paint() {
+        let painted = small("paints = [{ color = 'yellow', path = [[0, 1], [1, 1]] }]");
+        assert_eq!(
+            elements(&painted),
+            [Floor, Paint, Robot, GoalStand, GoalMissed]
+        );
+    }
+
+    #[test]
+    fn the_items_and_their_slots_show() {
+        let carry = format!("{SMALL}items = [[1, 0]]\n[maps.goals]\nitems_at = [[3, 1]]\n");
+        assert_eq!(elements(&carry), [Floor, Item, GoalItem, Robot, GoalMissed]);
+    }
+
+    #[test]
+    fn an_item_carried_by_the_robot_shows() {
+        let carried = SMALL.replace("facing = \"east\"", "facing = \"east\", carrying = true");
+        assert_eq!(
+            elements(&format!("{carried}{STAND_TOP_RIGHT}")),
+            [Floor, Item, Robot, GoalStand, GoalMissed]
+        );
+    }
+
+    #[test]
+    fn a_goal_without_a_cell_plants_no_flag() {
+        let carry = format!("{SMALL}items = [[1, 0]]\n[maps.goals]\ncarrying = true\n");
+        assert_eq!(elements(&carry), [Floor, Item, Robot]);
+        assert_eq!(
+            elements(&small_with_goals("last_printed = 'done'")),
+            [Floor, Robot]
+        );
+    }
+
+    #[test]
+    fn the_cells_painted_in_excess_plant_their_flags() {
+        let painted = format!(
+            "{SMALL}paints = [{{ color = 'red', path = [[0, 1]] }}]\n\
+             [maps.goals]\nnothing_else_painted = true\n"
+        );
+        assert_eq!(elements(&painted), [Floor, Paint, Robot, GoalMissed]);
     }
 }
 
@@ -1229,6 +1371,21 @@ paints = [{ color = "yellow", path = [[0, 1], [0, 0], [1, 0]] }]
         assert!(map.has_item(Point::new(2, 1)));
         assert!(map.passage(Point::new(0, 0), Direction::South));
         assert_eq!(sandbox.world().robot().direction(), Direction::South);
+    }
+
+    #[test]
+    fn the_sandbox_shows_its_elements_without_goals() {
+        let sandbox = Sandbox::from_toml(SANDBOX).unwrap();
+        assert_eq!(
+            sandbox.elements(),
+            [
+                MapElement::Floor,
+                MapElement::Wall,
+                MapElement::Paint,
+                MapElement::Item,
+                MapElement::Robot
+            ]
+        );
     }
 
     #[test]

@@ -110,6 +110,16 @@ impl Goals {
         &self.items_at
     }
 
+    /// Whether a goal has a cell, where the map plants its flag once a run has ended without
+    /// meeting it: where to stand, the paints, the cells painted in excess, the items. What the
+    /// robot carries and the last line printed have none.
+    pub(super) const fn mark_cells(&self) -> bool {
+        self.robot_at.is_some()
+            || !self.paint_cells.is_empty()
+            || self.nothing_else_painted
+            || !self.items_at.is_empty()
+    }
+
     /// Every goal not met on `world`, `last_printed` the last line that the program printed, as
     /// the console shows it, none when it printed nothing, in the order of the goals: where to
     /// stand, the paints, the cells painted in excess (row by row), the items, what the robot

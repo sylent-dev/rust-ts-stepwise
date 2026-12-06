@@ -3,6 +3,7 @@ version = 1
 
 new_words = ["#", "forward()"]
 new_commands = ["run"]
+new_elements = ["floor", "wall", "robot", "goal-stand", "goal-missed"]
 
 starting_code = '''
 # Bring the robot onto the square

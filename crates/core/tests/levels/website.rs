@@ -8,7 +8,8 @@
 //! refuse fails it. A level that locks its last lines starts with the calls of the functions to
 //! write, which the checks don't find yet, and its solution and its wrong ways keep those lines, as
 //! the editor does. What a level brings, a word or a command, no other level brings, and the words
-//! it brings are those that its solution is the first of the game to use.
+//! it brings are those that its solution is the first of the game to use; the elements it brings
+//! are those that its maps are the first of the game to show.
 
 use std::collections::{BTreeSet, HashMap, HashSet};
 use std::fmt::Debug;
@@ -18,7 +19,9 @@ use std::path::{Path, PathBuf};
 use stepwise_core::checker::CheckErrorKind;
 use stepwise_core::color::Color;
 use stepwise_core::interpreter::RuntimeErrorKind;
-use stepwise_core::level::{Chapter, Chapters, GoalNotMet, Level, Sandbox, is_stable_name};
+use stepwise_core::level::{
+    Chapter, Chapters, GoalNotMet, Level, MapElement, Sandbox, is_stable_name,
+};
 use stepwise_core::notion::Notion;
 use stepwise_core::parser::SyntaxError;
 use stepwise_core::program::{Checked, Refused, check};
@@ -1355,6 +1358,37 @@ fn each_level_brings_the_words_its_solution_uses_first() {
         }
         known.extend(used);
         known.extend(brought.iter().copied());
+    }
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
+}
+
+/// The legend of each level marks *New* exactly the elements that its maps are the first of the
+/// game to show, in the order of the chapters (decided on 2026-12-06): an element shown first and
+/// not marked would reach the learner unannounced, and an element marked that its maps don't show
+/// would be brought by a level that doesn't show it. The interface reads one level at a time, and
+/// can't find them itself: its file names them.
+#[test]
+fn each_level_brings_the_elements_its_maps_show_first() {
+    let mut known = BTreeSet::new();
+    let mut failures = Vec::new();
+    for name in &levels_in_game_order() {
+        let level = read_level(name);
+        let shown: BTreeSet<MapElement> =
+            level.maps().iter().flat_map(|map| map.elements()).collect();
+        let first: BTreeSet<_> = shown.difference(&known).copied().collect();
+        let brought: BTreeSet<_> = level.new_elements().iter().copied().collect();
+        if brought != first {
+            let names = |elements: &BTreeSet<MapElement>| {
+                let names: Vec<_> = elements.iter().map(|element| element.as_str()).collect();
+                format!("[{}]", names.join(", "))
+            };
+            failures.push(format!(
+                "{name}: its maps are the first to show {}, while its file brings {}",
+                names(&first),
+                names(&brought)
+            ));
+        }
+        known.extend(shown);
     }
     assert!(failures.is_empty(), "{}", failures.join("\n"));
 }

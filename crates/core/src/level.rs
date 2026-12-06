@@ -5,6 +5,7 @@
 
 mod build;
 mod chapters;
+mod element;
 mod error;
 mod file;
 mod goals;
@@ -14,6 +15,7 @@ mod stroke;
 mod tests;
 
 pub use chapters::{Chapter, Chapters, ChaptersError, is_stable_name};
+pub use element::MapElement;
 pub use error::{LevelError, LevelErrorKind};
 pub use goals::{GoalNotMet, Goals, GoalsError};
 pub use stroke::StrokeError;
@@ -32,6 +34,7 @@ pub struct Level {
     locked_code: Option<String>,
     new_words: Vec<Notion>,
     new_commands: Vec<String>,
+    new_elements: Vec<MapElement>,
     maps: Vec<LevelMap>,
 }
 
@@ -78,6 +81,13 @@ impl Level {
         &self.new_commands
     }
 
+    /// The elements of the map that the level shows first in the game, in the order of the
+    /// file, which its legend marks *New* (see *Map* in `specs.md`). Each once.
+    #[must_use]
+    pub fn new_elements(&self) -> &[MapElement] {
+        &self.new_elements
+    }
+
     /// The maps of the level, from one to [`MAX_MAPS`], in the order of the file.
     #[must_use]
     pub fn maps(&self) -> &[LevelMap] {
@@ -103,6 +113,12 @@ impl LevelMap {
     #[must_use]
     pub const fn goals(&self) -> &Goals {
         &self.goals
+    }
+
+    /// The elements that the map shows, each once, in the order of the legend, which lists them.
+    #[must_use]
+    pub fn elements(&self) -> Vec<MapElement> {
+        element::shown(&self.world, Some(&self.goals))
     }
 }
 
@@ -146,5 +162,11 @@ impl Sandbox {
     #[must_use]
     pub const fn world(&self) -> &World {
         &self.world
+    }
+
+    /// The elements that its map shows, each once, in the order of the legend, which lists them.
+    #[must_use]
+    pub fn elements(&self) -> Vec<MapElement> {
+        element::shown(&self.world, None)
     }
 }

@@ -11,6 +11,7 @@ import {
 	Sandbox,
 	type Cell,
 	type ForeignWord,
+	type MapElement,
 	type Span,
 	type StretchKind,
 	usedWords
@@ -359,6 +360,59 @@ items_at = [[0, 0]]
 		]);
 	});
 
+	it('gives the elements of each map in the order of the legend, by the names of their drawings', () => {
+		using level = new Level(LEVEL);
+		// The paint lies on the first map and is to paint there; the robot carries the item of
+		// the second one.
+		expect(level.maps().map((map) => map.elements)).toStrictEqual([
+			[
+				'floor',
+				'wall',
+				'paint',
+				'goal-paint',
+				'item',
+				'goal-item',
+				'robot',
+				'goal-stand',
+				'goal-missed'
+			],
+			['floor', 'item', 'goal-item', 'robot', 'goal-missed']
+		]);
+	});
+
+	it('gives the elements that it shows first, as its file names them', () => {
+		using level = new Level(LEVEL);
+		expect(level.newElements()).toStrictEqual([]);
+		using bringing = new Level(
+			LEVEL.replace('starting_code', "new_elements = ['goal-item', 'item']\nstarting_code")
+		);
+		expect(bringing.newElements()).toStrictEqual(['goal-item', 'item']);
+	});
+
+	it('gives elements that a table of the interface is keyed by', () => {
+		// A table that names every element: one more in the core, and this line no longer
+		// compiles.
+		const drawn = {
+			floor: 'floor',
+			wall: 'wall',
+			paint: 'a stroke',
+			'goal-paint': 'a stroke',
+			item: 'item',
+			'goal-item': 'goalItem',
+			robot: 'robot',
+			'goal-stand': 'goalStand',
+			'goal-missed': 'goalMissed'
+		} satisfies Record<MapElement, string>;
+		using level = new Level(LEVEL);
+		expect(level.maps()[1]?.elements.map((element) => drawn[element])).toEqual([
+			'floor',
+			'item',
+			'goalItem',
+			'robot',
+			'goalMissed'
+		]);
+	});
+
 	it('gives cells that TypeScript tells apart by their type', () => {
 		using level = new Level(LEVEL);
 		const cells = level.maps()[0]?.world.cells ?? [];
@@ -392,6 +446,12 @@ describe('the file of the sandbox', () => {
 			cells: [{ type: 'floor', item: false }, { type: 'wall' }],
 			robot: { position: { x: 0, y: 0 }, direction: 'north', carrying: false }
 		});
+	});
+
+	it('gives the elements of its map, without goals', () => {
+		const small = `version = 1\nstarting_code = '# Try'\n\n[map]\nterrain = '.#'\nrobot = { at = [0, 0], facing = "north" }\n`;
+		using sandbox = new Sandbox(small);
+		expect(sandbox.elements()).toStrictEqual(['floor', 'wall', 'robot']);
 	});
 
 	it('reads the file of the website, whatever its map becomes', () => {
