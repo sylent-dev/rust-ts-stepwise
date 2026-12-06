@@ -36,7 +36,10 @@
 .app-window .home-stone.is-done { background: var(--passed); color: var(--on-passed); border: 0; }
 .app-window .home-stone.is-play { background: var(--robot-body); color: var(--robot-ink); border: 3.5px solid var(--accent); }
 .app-window .home-stone.is-locked { background: var(--home-locked-stone); color: var(--weak); border: 0; }
-.app-window .home-stone:hover { z-index: 4; }
+/* Each stone keeps the layers of its face to itself (z-index 0): the number of the next stone, a layer of the
+   face, came over the title of the stone chosen under the pointer (found by the owner on 2026-12-06). */
+.app-window .home-stone { z-index: 0; }
+.app-window .home-stone:hover, .app-window .home-stone.is-tip { z-index: 4; }
 /* The robot stays on top of the stone it stands on; the other stones keep their title over it. */
 .app-window .home-stone[aria-pressed="true"]:hover { z-index: 1; }
 

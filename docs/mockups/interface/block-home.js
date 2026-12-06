@@ -333,16 +333,14 @@ document.addEventListener("click", event => {
   if (clicked) homeChoose(clicked);
 });
 
-// Still open: the arrows on the path (page.js, `homeKeys`). `path`: → and ↓ choose the next level, ← and ↑
-// the level before, whichever way its row goes. `screen`: the robot goes where the arrow points, ← and →
-// along its row, ↑ and ↓ to the nearest stone of the row above or below. Home and End, the first and the
-// last level, in both.
+// The arrows move the robot where they point and choose the level it reaches: ← and → along its row, ↑ and ↓
+// to the nearest stone of the row above or below; Home and End, the first and the last level (the owner,
+// 2026-12-06, over arrows that follow the path, → the next level whichever way its row goes).
 const HOME_KEYS = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowDown: [0, 1], ArrowUp: [0, -1] };
 function homeKeyTarget(stones, stone, key) {
   if (key === "Home") return stones[0];
   if (key === "End") return stones.at(-1);
   const [dx, dy] = HOME_KEYS[key];
-  if (chosen.homeKeys === "path") return stones[stone.number - 1 + (dx || dy)];
   if (dx) {
     const along = stones.filter(other => other.y === stone.y && Math.sign(other.x - stone.x) === dx);
     return along.sort((a, b) => Math.abs(a.x - stone.x) - Math.abs(b.x - stone.x))[0];
