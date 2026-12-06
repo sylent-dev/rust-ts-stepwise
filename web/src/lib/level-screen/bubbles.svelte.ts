@@ -3,8 +3,8 @@
 // of its hint, under the place of the level, which take the place of each other; the legend of
 // the map, under its button, which takes the place of the bubble of the goal, and the other way
 // round, the two covering each other on a narrow window, and which leaves the offer where it is;
-// the command menu, at the cursor of the code, which the bubble of the goal and the legend would
-// cover: one of them at a time. A program that starts closes the bubbles, and another level too,
+// the command menu, at the cursor of the code, which the bubbles would cover: it opens alone and
+// closes as one of them opens. A program that starts closes the bubbles, and another level too,
 // whose goal opens by itself the first time. Without a page, so that each rule is tested; the
 // level screen draws them, and keeps what they change in the progress.
 

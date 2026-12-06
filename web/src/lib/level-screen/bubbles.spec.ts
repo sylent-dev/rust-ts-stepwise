@@ -39,6 +39,15 @@ describe('the bubbles beside the work', () => {
 		expect(asked).toEqual(['close', 'close']);
 	});
 
+	it('show the offer of the hint in place of the bubble of the goal, closing the command menu', () => {
+		const { shown, asked } = bubbles();
+		shown.openGoal();
+		shown.offerHint();
+		expect(seen(shown)).toEqual({ under: 'offer', legend: false });
+		expect(shown.goal).toBe(false);
+		expect(asked).toEqual(['close', 'close']);
+	});
+
 	it('leave the offer of the hint beside the legend, whichever comes first', () => {
 		const { shown } = bubbles();
 		shown.offerHint();
@@ -61,6 +70,10 @@ describe('the bubbles beside the work', () => {
 		expect(seen(shown)).toEqual({ under: 'offer', legend: false });
 		shown.close('offer');
 		expect(seen(shown)).toEqual({ under: undefined, legend: false });
+		// The offer, closing as the goal shows in its place, leaves the goal open.
+		shown.openGoal();
+		shown.close('offer');
+		expect(seen(shown)).toEqual({ under: 'goal', legend: false });
 	});
 
 	it('close every bubble as the command menu opens, which they would cover', () => {

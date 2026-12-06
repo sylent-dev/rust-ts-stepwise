@@ -56,6 +56,15 @@ function commandsOf(page: Page): Locator {
 	return page.getByRole('listbox', { name: 'Commands' });
 }
 
+/**
+ * Chooses the row `row` of the menu `menu` of the header with the keys alone, so that no press
+ * elsewhere closes a bubble first.
+ */
+async function chooseWithKeys(page: Page, menu: string, row: string): Promise<void> {
+	await page.getByRole('menuitem', { name: menu, exact: true }).press('Enter');
+	await page.getByRole('menu').getByRole('menuitem', { name: row, exact: true }).press('Enter');
+}
+
 /** The names of the elements that the legend lists, in its order. */
 async function listed(page: Page): Promise<string[]> {
 	return legendOf(page).getByRole('listitem').locator('strong').allTextContents();
@@ -115,10 +124,11 @@ test('A level marks the elements that it shows first alone, and the legend follo
 		.toEqual(['Floor', 'Wall', 'Item', 'Item slot', 'Robot', 'Goal not met']);
 	expect(await marked(page)).toEqual(['Item', 'Item slot']);
 
-	// The row between the tabs and the button is elsewhere.
+	// The row between the tabs and the button is elsewhere: a press halfway between them.
 	const tab = await page.getByRole('tab', { name: 'Map 3' }).boundingBox();
-	if (!tab) throw new Error('the tab of the third map is drawn');
-	await page.mouse.click(tab.x + tab.width + 40, tab.y + tab.height / 2);
+	const button = await buttonOf(page).boundingBox();
+	if (!tab || !button) throw new Error('the last tab and the button are drawn');
+	await page.mouse.click((tab.x + tab.width + button.x) / 2, tab.y + tab.height / 2);
 	await expect(legendOf(page)).toBeHidden();
 });
 
@@ -188,17 +198,14 @@ test('The legend takes the place of the bubble of the goal, and the other way ro
 }) => {
 	await openFirstLevel(page, { legendSeen: true });
 	const goal = page.getByRole('dialog', { name: 'First steps' });
-	const place = page
-		.getByRole('heading', { level: 1 })
-		.getByRole('button', { name: 'First steps' });
 
+	// With the keys, since a press elsewhere would close either bubble by itself.
 	await buttonOf(page).click();
-	await place.click();
+	await chooseWithKeys(page, 'Level', 'Goal');
 	await expect(goal).toBeVisible();
 	await expect(legendOf(page)).toBeHidden();
 
-	await page.getByRole('menuitem', { name: 'Help', exact: true }).click();
-	await page.getByRole('menu').getByRole('menuitem', { name: 'Legend of the map' }).click();
+	await chooseWithKeys(page, 'Help', 'Legend of the map');
 	await expect(legendOf(page)).toBeVisible();
 	await expect(goal).toBeHidden();
 });
@@ -207,8 +214,10 @@ test('The legend takes the place of the command menu, which it would cover, and 
 	page
 }) => {
 	await openFirstLevel(page, { legendSeen: true });
-	await buttonOf(page).click();
+	// The click on the button leaves the keyboard in the code.
 	await codeOf(page).click();
+	await buttonOf(page).click();
+	await expect(legendOf(page)).toBeVisible();
 	await page.keyboard.press('Control+Space');
 	await expect(commandsOf(page)).toBeVisible();
 	await expect(legendOf(page)).toBeHidden();
@@ -243,14 +252,27 @@ test('Another level closes the legend of the level before', async ({ page }) => 
 	await buttonOf(page).click();
 	await expect(legendOf(page)).toBeVisible();
 
-	// With the keys, so that no press elsewhere closes the legend first: Goal, then Next level, the
-	// level before being greyed.
-	await page.getByRole('menuitem', { name: 'Level', exact: true }).focus();
-	await page.keyboard.press('Enter');
-	await page.keyboard.press('ArrowDown');
-	await page.keyboard.press('Enter');
+	await chooseWithKeys(page, 'Level', 'Next level');
 	await expect(page.getByRole('heading', { level: 1 })).toContainText('Around the corner');
 	await expect(legendOf(page)).toBeHidden();
+});
+
+test('The Escape that ends the places of a statement closes the legend too, being the Escape of the code', async ({
+	page
+}) => {
+	await openSandbox(page);
+	await writeCode(page, '');
+	await page.keyboard.type('rep');
+	await page.keyboard.press('Control+Space');
+	await page.keyboard.press('Enter');
+	await buttonOf(page).click();
+	await expect(legendOf(page)).toBeVisible();
+
+	await page.keyboard.press('Escape');
+	await expect(legendOf(page)).toBeHidden();
+	// The places have ended: Tab leaves the code.
+	await page.keyboard.press('Tab');
+	await expect(control(page, 'Run')).toBeFocused();
 });
 
 test('The sandbox has its legend, without a dot nor an element marked new', async ({ page }) => {
