@@ -177,9 +177,9 @@ The layout of each screen is decided with the wireframes, then the mock-up. The 
 The first screen, at `/`, as games open (decided on 2026-12-06, rather than the path of every level at once): a calm start for a learner who discovers Stepwise, and the time to set the theme and the sounds before playing. Its look is decided in the mock-up of step 21h1, its scene from the sketches of the owner (step 21h4).
 
 - **The name** of Stepwise, large, in the middle of the screen, and under it one button: **Play** as long as no level has been opened, then **Continue**, so that a learner who comes back sees that the game kept their progress (the settings alone don't count: a learner who only chose the theme still sees **Play**). Both lead to the home screen, never straight into a level, so that the learner sees where they stand before going on: the home screen opens on the first level not done, the robot on its stone.
-- **Settings** opens from it, as from the header of the other screens.
+- **Settings** opens from a gear in its top right corner, where the header of the level screen puts it, and nothing else stands on the screen, so that it stays as light as it can: **Sandbox** and **Manual** are on the home screen (decided on 2026-12-06, over a menu of a game under **Play** and a row of links).
 - **A short scene** plays when it opens, drawn first by the owner (step 21h4).
-- What else it holds (**Sandbox**, **Manual**) and how the home screen leads back to it are decided in the mock-up of step 21h1.
+- How the home screen leads back to it is decided in the mock-up of step 21h1.
 - **No choice of language** while the interface is in English alone: it comes with the French translation (see the [backlog](docs/backlog.md)).
 
 ### Home screen
