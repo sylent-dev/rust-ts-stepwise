@@ -191,7 +191,7 @@ function homeWindow({ chosen: level = HOME_TO_PLAY, tip, long = false, code = "e
   const shown = stones[level - 1];
   return `<div class="app-window home-window" data-done="${done}" data-open="${open}" ${long ? "data-long" : ""} style="width:${size[0]}px;height:${size[1]}px">
     <header class="app-header">
-      ${appWordmark(21)}
+      <a class="home-name" title="Title screen">${appWordmark(21)}</a>
       <span class="home-count">${done} of ${stones.length} levels done</span>
       <nav class="home-links">${["Sandbox", "Manual", "Settings"].map(item => `<button type="button" class="app-menu ${settings && item === "Settings" ? "is-open" : ""}">${item}</button>`).join("")}</nav>
       <div class="app-progress"><i style="width:${(100 * done / stones.length).toFixed(1)}%"></i></div>

@@ -142,3 +142,8 @@
   .home-stone, .home-robot, .home-number, .home-disc::before, .home-disc::after, .home-map::before, .home-map::after, .home-unlock, .home-unlock::before, .home-unlock::after { animation: none !important; transition: none !important; }
   .home-code.is-right .home-unlock::after { display: none; }
 }
+
+/* The logo and the name lead back to the title screen, the only way back to it (decided on 2026-12-06):
+   under the pointer, the hover of a band over the height of the header, as the name of the manual. */
+a.home-name { align-self: stretch; display: flex; align-items: center; margin-left: calc(-1 * var(--space-12)); padding: 0 var(--space-12); color: inherit; text-decoration: none; cursor: pointer; }
+a.home-name:hover { background: var(--band-hover); }
