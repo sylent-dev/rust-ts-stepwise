@@ -40,6 +40,10 @@ pub(super) struct LevelFile {
     /// them.
     #[serde(default)]
     pub(super) new_commands: Vec<String>,
+    /// The elements of the map that the level shows first, by their names, which its legend
+    /// marks *New*.
+    #[serde(default)]
+    pub(super) new_elements: Vec<String>,
     #[serde(default)]
     pub(super) maps: Vec<MapFile>,
 }
