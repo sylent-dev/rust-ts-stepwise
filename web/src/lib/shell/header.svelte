@@ -4,6 +4,8 @@
      that has a header, so not on the manual. -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
+	import { resolve } from '$app/paths';
+	import { t } from '#lib/i18n.ts';
 	import type { LevelsDone } from '#lib/progress/progress.ts';
 	import ProgressBar from './progress-bar.svelte';
 	import StorageBanner from './storage-banner.svelte';
@@ -12,14 +14,20 @@
 	interface Props {
 		/** The levels done, and how many there are: the bar of the progress. */
 		progress?: LevelsDone;
+		/** Whether the name leads back to the title screen: the home screen's, the only way back. */
+		leadsBack?: boolean;
 		children?: Snippet;
 	}
 
-	let { progress, children }: Props = $props();
+	let { progress, leadsBack = false, children }: Props = $props();
 </script>
 
 <header class:with-progress={progress !== undefined}>
-	<Wordmark />
+	{#if leadsBack}
+		<a class="back" href={resolve('')} title={t('screen-title')}><Wordmark /></a>
+	{:else}
+		<Wordmark />
+	{/if}
 	{@render children?.()}
 	{#if progress}<ProgressBar done={progress.done} total={progress.total} />{/if}
 </header>
@@ -44,5 +52,22 @@
 	.with-progress {
 		height: var(--header-height-with-progress);
 		padding-bottom: var(--progress-height);
+	}
+
+	/* The name that leads back to the title screen lights up under the pointer over the height of
+	   the header above its bar, from its left edge, as the mock-up draws it (decided on
+	   2026-12-06). */
+	.back {
+		align-self: stretch;
+		display: flex;
+		align-items: center;
+		margin-left: calc(-1 * var(--space-12));
+		padding: 0 var(--space-12);
+		color: inherit;
+		text-decoration: none;
+	}
+
+	.back:hover {
+		background: var(--band-hover);
 	}
 </style>

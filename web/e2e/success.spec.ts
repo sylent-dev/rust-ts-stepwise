@@ -113,7 +113,10 @@ test('The panel comes once the robot has hopped, and says the level, its numbers
 	]);
 	await expect(panel.getByRole('button', { name: 'Next level: 3. Mixed-up lines' })).toBeFocused();
 	await expect(panel.getByRole('button', { name: 'Stay on this level' })).toBeVisible();
-	await expect(panel.getByRole('link', { name: 'All levels' })).toHaveAttribute('href', /\/$/);
+	await expect(panel.getByRole('link', { name: 'All levels' })).toHaveAttribute(
+		'href',
+		/\/levels$/
+	);
 });
 
 test('Enter opens the next level, with the keyboard in its code', async ({ page }) => {
@@ -169,7 +172,7 @@ test('Stay on this level, Escape and a click on the veil close it, the keyboard 
 test('All levels opens the home screen', async ({ page }) => {
 	await passAroundTheCorner(page);
 	await panelOf(page, 2).getByRole('link', { name: 'All levels' }).click();
-	await expect(page).toHaveURL(/\/$/);
+	await expect(page).toHaveURL(/\/levels$/);
 });
 
 test('The panel comes once the robot has hopped, even at Instant, not before', async ({ page }) => {
@@ -256,5 +259,5 @@ test('After the last level of the game, All levels is the main button', async ({
 	await expect(panel.getByRole('button', { name: 'Stay on this level' })).toBeVisible();
 	await expect(panel.getByRole('link', { name: 'All levels' })).toHaveCount(0);
 	await page.keyboard.press('Enter');
-	await expect(page).toHaveURL(/\/$/);
+	await expect(page).toHaveURL(/\/levels$/);
 });

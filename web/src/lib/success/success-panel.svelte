@@ -50,7 +50,7 @@
 	/** Opens the next level, or the home screen after the last level of the game. */
 	function goOn() {
 		open = false;
-		if (success.next === undefined) void goto(resolve(''));
+		if (success.next === undefined) void goto(resolve('levels'));
 		else onnext();
 	}
 
@@ -90,7 +90,7 @@
 				{t('success-stay')}
 			</button>
 			{#if success.next !== undefined}
-				<a class="other levels" href={resolve('')}>{t('screen-home')}</a>
+				<a class="other levels" href={resolve('levels')}>{t('screen-home')}</a>
 			{/if}
 		</div>
 	</div>

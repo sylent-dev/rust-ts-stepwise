@@ -1,119 +1,65 @@
-<!-- The home screen. Until the path through the levels is drawn (step 21h), it lists them under
-     their chapters, a level still locked without its link; its header says how many are done and
-     draws the bar of the progress. -->
+<!-- The title screen, the first one, as games open (see Title screen in specs.md): the name of
+     Stepwise, large, and one button, **Play** until the learner has opened a level, then
+     **Continue**, both leading to the home screen; the gear of the settings in the top right
+     corner, and nothing else, so that it stays as light as it can. The banner of a browser that
+     refuses to save goes at its top. Its scene, the robot that paints the name and becomes the
+     head, comes at step 21h4. -->
 <script lang="ts">
+	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { t } from '#lib/i18n.ts';
-	import { chapterMessage, inChapters, levelMessage } from '#lib/levels/levels.ts';
 	import { currentProgress } from '#lib/progress/current-progress.svelte.ts';
-	import { isOpen, levelsDone } from '#lib/progress/progress.ts';
+	import { openedALevel } from '#lib/progress/progress.ts';
 	import SettingsButton from '#lib/settings/settings-button.svelte';
-	import Header from '#lib/shell/header.svelte';
-	import type { PageProps } from './$types';
-
-	let { data }: PageProps = $props();
-
-	/** The stable names of the levels, in their order. */
-	const names = $derived(data.levels.map(({ name }) => name));
-
-	/** The levels done, and how many there are. */
-	const progress = $derived(levelsDone(currentProgress(), names));
-
-	/** The chapters, in their order, each with its levels. */
-	const chapters = $derived(inChapters(data.levels));
+	import BarButton from '#lib/shell/bar-button.svelte';
+	import StorageBanner from '#lib/shell/storage-banner.svelte';
+	import Wordmark from '#lib/shell/wordmark.svelte';
 </script>
 
 <svelte:head>
 	<title>{t('app-name')}</title>
 </svelte:head>
 
-<Header {progress}>
-	<!-- A screen reader hears it from the bar of the progress. -->
-	<p class="done" aria-hidden="true">{t('progress-done', { ...progress })}</p>
-	<nav>
-		<a class="band-item" href={resolve('sandbox')}>{t('screen-sandbox')}</a>
-		<a class="band-item" href={resolve('manual')}>{t('screen-manual')}</a>
-		<SettingsButton />
-	</nav>
-</Header>
-<main>
-	{#each chapters as { chapter, levels } (chapter)}
-		<section>
-			<h2>{t(chapterMessage(chapter, 'title'))}</h2>
-			<ol>
-				{#each levels as { number, name } (name)}
-					{@const text = t('screen-level', { number, title: t(levelMessage(name, 'title')) })}
-					<li>
-						{#if isOpen(currentProgress(), names, number)}
-							<a href={resolve(`levels/${String(number)}`)}>{text}</a>
-						{:else}
-							<span>{text}</span>
-						{/if}
-					</li>
-				{/each}
-			</ol>
-		</section>
-	{/each}
+<StorageBanner />
+<main class="home-ground">
+	<div class="center">
+		<h1><Wordmark large /></h1>
+		<!-- It doesn't take the keyboard as the screen opens: its ring would show at once, where the
+		     mock-up draws the screen at rest. Tab reaches it first. -->
+		<BarButton alone onclick={() => void goto(resolve('levels'))}>
+			{openedALevel(currentProgress()) ? t('title-continue') : t('title-play')}
+		</BarButton>
+	</div>
+	<div class="gear">
+		<SettingsButton gear />
+	</div>
 </main>
 
 <style>
-	/* How many levels are done, in the middle of the header. */
-	.done {
-		position: absolute;
-		left: 50%;
-		margin: 0;
-		transform: translateX(-50%);
-		color: var(--weak);
-	}
-
-	/* The links of the home screen, at the right end of the header. */
-	nav {
-		display: flex;
-		gap: var(--space-2);
-		margin-left: auto;
-	}
-
 	main {
-		padding: var(--space-40);
-		overflow: auto;
-		background: var(--surface);
+		position: relative;
+		flex: 1;
+		min-height: 0;
+		display: grid;
+		place-items: center;
 	}
 
-	h2 {
-		margin: 0 0 var(--space-8);
-		color: var(--weak);
-		font-size: var(--size-label);
-		font-weight: var(--weight-strong);
-		letter-spacing: var(--tracking-label);
-		text-transform: uppercase;
+	/* The name over its button, which is as wide as the mock-up draws it. */
+	.center {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		width: 280px;
 	}
 
-	section + section {
-		margin-top: var(--space-24);
+	h1 {
+		margin: 0 0 var(--space-40);
 	}
 
-	ol {
-		margin: 0;
-		padding: 0;
-		list-style: none;
-	}
-
-	li a,
-	li span {
-		display: inline-block;
-		padding: var(--space-6) var(--space-12);
-		border-radius: var(--radius);
-		color: var(--text);
-		font-size: var(--size-lead);
-		font-weight: var(--weight-strong);
-		text-decoration: none;
-	}
-
-	li span {
-		color: var(--weak);
-	}
-
-	li a:hover {
-		background: var(--hover);
+	/* The gear, where the header of a level puts it. */
+	.gear {
+		position: absolute;
+		top: var(--space-12);
+		right: var(--space-12);
 	}
 </style>

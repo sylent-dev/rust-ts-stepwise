@@ -179,6 +179,15 @@ export function levelToPlay(
 	return undefined;
 }
 
+/**
+ * Whether the learner has opened a level, which the title screen tells by **Continue** in place of
+ * **Play**: a level opened keeps its progress, even before any map passes; the settings alone
+ * don't count.
+ */
+export function openedALevel(progress: Progress): boolean {
+	return progress.size > 0;
+}
+
 /** The levels done among the levels of the game, and how many there are. */
 export interface LevelsDone {
 	readonly done: number;

@@ -47,7 +47,7 @@ export function levelMenus(
 			name: t('menu-level'),
 			rows: [
 				...level,
-				{ kind: 'link', id: 'all-levels', label: t('screen-home'), to: '' },
+				{ kind: 'link', id: 'all-levels', label: t('screen-home'), to: 'levels' },
 				sandbox,
 				SEPARATOR,
 				command('restore-starting-code')

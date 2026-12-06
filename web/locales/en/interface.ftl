@@ -29,6 +29,9 @@ tab-title = { $page } · { app-name }
 
 ## The screens, as their links, their menus and their titles name them.
 
+# The first screen, with the name of Stepwise, as games open: the tip of the name of the home
+# screen, which leads back to it.
+screen-title = Title screen
 # The home screen, named after what it lists.
 screen-home = All levels
 # A level: `18. Paint a square`.
@@ -37,6 +40,12 @@ screen-home = All levels
 screen-level = { $number }. { $title }
 screen-sandbox = Sandbox
 screen-manual = Manual
+
+## The title screen: its one button, which leads to the home screen, **Play** until the learner
+## has opened a level, then **Continue**.
+
+title-play = Play
+title-continue = Continue
 
 ## The bar of the progress, along the bottom of the header of a level and of the home screen.
 

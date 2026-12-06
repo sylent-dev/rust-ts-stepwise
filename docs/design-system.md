@@ -135,7 +135,7 @@ Two themes, chosen in the settings: **Day Desk**, light, by default, and **Night
 | `--on-offer` | `--text` | `--on-goal-side` | Its words. |
 | `--offer-link`, `--offer-link-hover` | `--accent-text`, `--text` | `--accent`, `--accent-hover` | The words of the offer that are its links: the amber of a text where the amber of **Let's go** wouldn't read, in the strong weight, without a line under them. |
 | `--offer-edge` | `#8a5a0040` | `#ffffff40` | The edge of 1 pixel of its bubble, at 25 % of its color, strongest beside the robot and gone at 60 % of the width, tuned by the owner with sliders on the mock-up. |
-| `--home-ground` | `#e1e5ea` | `#262c35` | The ground under the path of the levels: the floor of the map in Day Desk. |
+| `--home-ground` | `#e1e5ea` | `#262c35` | The ground under the path of the levels, and of the title screen: the floor of the map in Day Desk. The class `home-ground` (`web/src/lib/styles/ground.css`) draws it with its grid, cells of 40 pixels. |
 | `--home-line` | `#cad1da` | `#36404d` | Its grid, drawn at half strength. |
 | `--home-five` | `#22293520` | `#ffffff14` | Its line every five cells. |
 | `--home-band` | `#ffffff8c` | `#1e232bd9` | The band of a chapter, which lets the ground show through. |
