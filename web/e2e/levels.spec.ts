@@ -10,11 +10,13 @@ import {
 	control,
 	editorSays,
 	expect,
+	levelsDone,
 	lineOf,
 	litPadlocks,
 	menuName,
 	padlocks,
 	panelOf,
+	saveProgress,
 	stateOf,
 	test,
 	writeCode
@@ -61,11 +63,10 @@ const AROUND_THE_CORNER =
  */
 async function openLevel(page: Page, number: number, done: string[] = []): Promise<void> {
 	await page.goto('');
-	await page.evaluate((names) => {
+	await page.evaluate(() => {
 		localStorage.setItem('stepwise.settings', JSON.stringify({ speed: 'instant', version: 1 }));
-		const levels = Object.fromEntries(names.map((name) => [name, { done: true, passed: {} }]));
-		localStorage.setItem('stepwise.progress', JSON.stringify({ levels, version: 1 }));
-	}, done);
+	});
+	await saveProgress(page, levelsDone(done));
 	await page.goto(`levels/${String(number)}`);
 }
 
@@ -100,13 +101,7 @@ test('A level still locked, opened by its address, names the level to play, and 
 
 	const other = await page.context().newPage();
 	await other.goto('');
-	await other.evaluate(() => {
-		const done = { done: true, passed: {} };
-		localStorage.setItem(
-			'stepwise.progress',
-			JSON.stringify({ levels: { 'first-steps': done, 'around-the-corner': done }, version: 1 })
-		);
-	});
+	await saveProgress(other, levelsDone(['first-steps', 'around-the-corner']));
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Mixed-up lines');
 	await expect(codeOf(page)).toBeVisible();
 });

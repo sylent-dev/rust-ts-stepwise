@@ -18,38 +18,28 @@
 ### once (**{ command-run }**); and a shortcut between double brackets, by the name of its row in
 ### the panel **Keyboard shortcuts**, a command (`[[move-line-up]]`) or keys of the editor
 ### (`[[indent-lines]]`): the interface draws its keys, as this computer names them. A title is
-### drawn as it is written, without marks; the idea of a chapter has its marks but no shortcut;
-### the goal and the hint of a level have all three. Each message holds on one line: Fluent can't
-### go on with a message on a line that starts with an asterisk.
+### drawn as it is written, without marks; the goal and the hint of a level have all three. Each
+### message holds on one line: Fluent can't go on with a message on a line that starts with an
+### asterisk.
 ###
 ### A text that names another level reads its title from its message, as a command is named
 ### (`{ level-sunny-square-title }`): a title is written once, and follows when it changes.
 
-## The chapters, in the order of the list: their title, and their idea, as the band of the chapter
-## on the home screen says it.
+## The chapters, in the order of the list: their title, on the band of the chapter on the home
+## screen and in the header of its levels. No idea beside it: the learner meets the words of the
+## language in its levels, and the path doesn't tell ahead where each comes (the owner, 2026-12-06).
 
 chapter-first-steps-title = Hello, robot
-chapter-first-steps-idea = `forward()`, `turn_left()`, `turn_right()`
 chapter-repeat-title = Again and again
-chapter-repeat-idea = `repeat`, the blocks, the indentation
 chapter-paint-title = Colors
-chapter-paint-idea = the brush, the eraser, the colors
 chapter-decide-title = Look and decide
-chapter-decide-idea = `if`, `else if`, `else`, the sensors
 chapter-combine-title = And, or, not
-chapter-combine-idea = `not`, `and`, `or`, the conditions combined
 chapter-loop-until-title = Keep going
-chapter-loop-until-idea = `while`, `break`
 chapter-carry-title = Special delivery
-chapter-carry-idea = `pick_up()`, `drop()`, `item_here()`, `is_carrying()`
 chapter-remember-title = Count and remember
-chapter-remember-idea = `let`, the variables, `print()`, the comparisons
 chapter-calculate-title = Do the math
-chapter-calculate-idea = `*`, `/`, `%`, the multiples, `>`
 chapter-functions-title = Teach the robot
-chapter-functions-idea = `function`, the parameters, `return`
 chapter-challenges-title = Challenges
-chapter-challenges-idea = every idea mixed, in rules for any map
 
 ## The levels, in the order of the list: their title, their goal and their hint, if they have one.
 

@@ -15,7 +15,7 @@ import { keyParts } from '#lib/shell/commands.ts';
 import { rowKeys, type ShortcutRow } from '#lib/shell/shortcuts.ts';
 import { textMarks } from '#lib/shell/text-marks.ts';
 import { LEVEL_COMMANDS, levelCommands } from './level-commands.ts';
-import { levelShortcuts } from './level-shortcuts.ts';
+import { levelShortcutKeys, levelShortcuts } from './level-shortcuts.ts';
 import { NEW_COMMAND_NAMES, newCommandRows } from './new-commands.ts';
 import { editorFor, programFor, screenWith } from './test-support.ts';
 
@@ -140,6 +140,14 @@ describe('rowKeys', () => {
 		expect(keys.get('unindent-lines')).toEqual({ key: 'Tab', shift: true });
 		expect(keys.get('run')).toEqual({ key: 'Enter', ctrl: true });
 		expect(keys.has('leave-editor')).toBe(false);
+	});
+
+	it('are the same away from the level screen, for the goal on the home screen', () => {
+		for (const platform of ['other', 'mac', 'chromeos'] as const satisfies readonly Platform[]) {
+			expect(levelShortcutKeys(platform)).toStrictEqual(
+				rowKeys(levelShortcuts(levelCommands(screenWith(), platform)))
+			);
+		}
 	});
 });
 

@@ -47,6 +47,34 @@ screen-manual = Manual
 title-play = Play
 title-continue = Continue
 
+## The home screen: the path of the levels, a stone for each, in the bands of their chapters, and
+## on the right the level chosen, with its one button.
+
+# The path, for a screen reader: the arrows choose a level on it.
+home-path-name = Levels
+# A stone, for a screen reader, which hears its state: the title shows on hover alone.
+# $level (String): the level, `screen-level`: `18. Paint a square`.
+# $state (String): `done`, `open` (the level to play, or a level opened by a code) or `locked`.
+home-stone = { $state ->
+        [done] { $level }, done
+        [locked] { $level }, locked
+       *[open] { $level }, to play
+    }
+# The number of a chapter, over its name on its band, in small capitals: `CHAPTER IV`.
+# $number (String): its number, in Roman numerals.
+home-band-number = Chapter { $number }
+# The chapter of the level chosen, at the top of its panel, numbered as its band:
+# `Chapter IV · Look and decide`. A screen reader hears it in figures, `Chapter 4 · Look and
+# decide`, at the top of the panel, and after each stone of the chapter, from its band.
+# $number (String or Number): its number, in Roman numerals as the screen shows it, in figures as
+#     a screen reader hears it: some read Roman numerals letter by letter.
+# $title (String): its title, a message of `levels.ftl`.
+home-chapter = Chapter { $number } · { $title }
+# The button that opens the level chosen.
+home-play = Play
+# The button in its place on a level locked, greyed.
+home-locked = Locked
+
 ## The bar of the progress, along the bottom of the header of a level and of the home screen.
 
 # Its name, for a screen reader.

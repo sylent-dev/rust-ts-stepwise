@@ -277,16 +277,6 @@
 		background: var(--band);
 	}
 
-	/* Said, never shown: the size of one pixel, cut away, as a text for a screen reader alone. */
-	.said {
-		position: absolute;
-		width: 1px;
-		height: 1px;
-		overflow: hidden;
-		clip-path: inset(50%);
-		white-space: nowrap;
-	}
-
 	.keys {
 		flex: none;
 		display: flex;

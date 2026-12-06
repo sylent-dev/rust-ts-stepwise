@@ -1,0 +1,101 @@
+import { describe, expect, it } from 'vitest';
+import type { Progress } from '#lib/progress/progress.ts';
+import { level } from '#lib/progress/test-support.ts';
+import {
+	chapterDone,
+	firstChosen,
+	lastOpen,
+	romanNumeral,
+	squaresPassed,
+	stoneState
+} from './path-levels.ts';
+
+const LEVELS = ['first', 'second', 'third', 'fourth'];
+
+/** The progress of these levels done, by their stable names. */
+function done(...names: string[]): Progress {
+	return new Map(names.map((name) => [name, level({ 1: 'forward()\n' }, true)]));
+}
+
+describe('the state of a stone', () => {
+	it('is done, open or locked as its level', () => {
+		const progress = done('first');
+		expect(LEVELS.map((_, index) => stoneState(progress, LEVELS, index + 1))).toStrictEqual([
+			'done',
+			'open',
+			'locked',
+			'locked'
+		]);
+	});
+
+	it('is open for a level after a level done, a level not done before them', () => {
+		const progress = done('first', 'third');
+		expect(LEVELS.map((_, index) => stoneState(progress, LEVELS, index + 1))).toStrictEqual([
+			'done',
+			'open',
+			'done',
+			'open'
+		]);
+	});
+});
+
+describe('the squares of a level', () => {
+	const SQUARE = 'repeat 4:\n    forward()\n';
+
+	it('are teal for the maps that the code of the level has passed', () => {
+		const partial = level({ 1: SQUARE, 2: 'forward()\n' });
+		expect(squaresPassed(partial, SQUARE, 3)).toStrictEqual(new Set([1]));
+	});
+
+	it('are all teal for a level done, even once its code has changed', () => {
+		const finished = level({ 1: SQUARE, 2: SQUARE }, true);
+		expect(squaresPassed(finished, 'forward()\n', 2)).toStrictEqual(new Set([1, 2]));
+	});
+});
+
+describe('a chapter done', () => {
+	it('has every level done', () => {
+		expect(chapterDone(done('first', 'second'), ['first', 'second'])).toBe(true);
+		expect(chapterDone(done('first', 'third'), ['first', 'second'])).toBe(false);
+	});
+
+	it('is not done once a level is only started', () => {
+		const progress = new Map([['first', level({ 1: 'forward()\n' })]]);
+		expect(chapterDone(progress, ['first'])).toBe(false);
+	});
+});
+
+describe('the path painted', () => {
+	it('reaches the last level open', () => {
+		expect(lastOpen(new Map(), LEVELS)).toBe(1);
+		expect(lastOpen(done('first', 'second'), LEVELS)).toBe(3);
+		expect(lastOpen(done('first', 'third'), LEVELS)).toBe(4);
+		expect(lastOpen(done(...LEVELS), LEVELS)).toBe(4);
+	});
+});
+
+describe('the level chosen as the screen opens', () => {
+	it('is the first level not done', () => {
+		expect(firstChosen(new Map(), LEVELS)).toBe(1);
+		expect(firstChosen(done('first', 'third'), LEVELS)).toBe(2);
+	});
+
+	it('is the last level once every level is done', () => {
+		expect(firstChosen(done(...LEVELS), LEVELS)).toBe(4);
+	});
+});
+
+describe('the number of a chapter', () => {
+	it('is written in Roman numerals', () => {
+		expect([1, 4, 9, 11, 14, 39, 40, 99].map(romanNumeral)).toStrictEqual([
+			'I',
+			'IV',
+			'IX',
+			'XI',
+			'XIV',
+			'XXXIX',
+			'XL',
+			'XCIX'
+		]);
+	});
+});

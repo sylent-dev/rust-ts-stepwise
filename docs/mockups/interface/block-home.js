@@ -2,19 +2,19 @@
 
 // [title, number of maps] of each level; the titles are samples until the levels are designed.
 const HOME_CHAPTERS = [
-  { name: "First steps", idea: "forward(), turn_left(), turn_right()", levels: [["Hello, robot", 1], ["Around the wall", 1], ["The long way", 1]] },
-  { name: "Repeat", idea: "repeat and its block", levels: [["Again and again", 1], ["The corridor", 2], ["Stairs", 2]] },
-  { name: "Paint", idea: "the brush and the eraser", levels: [["First stroke", 1], ["The eraser", 2]] },
-  { name: "Decide", idea: "if, else if, else, the sensors", levels: [["Look ahead", 2], ["Left or right", 3], ["The fork", 2]] },
-  { name: "Loop until", idea: "while, not, break", levels: [["Until the wall", 2], ["Spiral", 1]] },
-  { name: "Carry", idea: "pick_up(), drop()", levels: [["Pick it up", 2], ["Delivery", 3]] },
-  { name: "Remember", idea: "let, print", levels: [["Count the steps", 2], ["Keep the score", 2]] },
-  { name: "Functions", idea: "function, parameters, return", levels: [["Paint a square", 3], ["Two squares", 3], ["Paint the town", 2]] },
+  { name: "First steps", levels: [["Hello, robot", 1], ["Around the wall", 1], ["The long way", 1]] },
+  { name: "Repeat", levels: [["Again and again", 1], ["The corridor", 2], ["Stairs", 2]] },
+  { name: "Paint", levels: [["First stroke", 1], ["The eraser", 2]] },
+  { name: "Decide", levels: [["Look ahead", 2], ["Left or right", 3], ["The fork", 2]] },
+  { name: "Loop until", levels: [["Until the wall", 2], ["Spiral", 1]] },
+  { name: "Carry", levels: [["Pick it up", 2], ["Delivery", 3]] },
+  { name: "Remember", levels: [["Count the steps", 2], ["Keep the score", 2]] },
+  { name: "Functions", levels: [["Paint a square", 3], ["Two squares", 3], ["Paint the town", 2]] },
 ];
 
 // Four more chapters, to see the path once it no longer fits.
 const HOME_MORE = [...HOME_CHAPTERS, ...["Go further", "Long roads", "Big maps", "Grand tour"].map(name => (
-  { name, idea: "a chapter added later", levels: [["First of them", 1], ["Second of them", 2], ["Third of them", 1]] }))];
+  { name, levels: [["First of them", 1], ["Second of them", 2], ["Third of them", 1]] }))];
 
 const HOME_TO_PLAY = 18;
 const HOME_MAPS_PASSED = 1;
@@ -22,49 +22,83 @@ const HOME_MAPS_PASSED = 1;
 // every level up to its own without marking them done.
 let homeDone = HOME_TO_PLAY - 1;
 let homeOpen = HOME_TO_PLAY;
+// The level to play whose first maps have passed.
+let homePartial = HOME_TO_PLAY;
 const homeStatus = number => number <= homeDone ? "done" : number <= homeOpen ? "play" : "locked";
 
-// The rows of the path: stones 105 apart, 24 more between two chapters. A chapter that doesn't fit
-// goes to the next row, which starts under the end of the previous one, after a half-turn.
-const HOME_STEP = 105;
-const HOME_GAP = 129;
+// The rows of the path: stones 100 apart, 24 more between two chapters, in rows from 100 to 800 pixels:
+// eight stones at most, so that the eight levels of Challenges hold in one. The path turns at the ends of
+// the rows only: a chapter that doesn't fit in the room left on its row starts the next row, the path
+// running on to the end of its row and turning there. A chapter longer than a row, as Do the math and
+// Teach the robot, starts a row and has rows of its own, in one tall band, the next chapter starting a
+// row after it (decided on 2026-12-06, over a band that bends around the turn and closer stones).
+const HOME_STEP = 100;
+const HOME_CHAPTER_GAP = 24;
 const HOME_ROW = 130;
 const HOME_RANGE = [100, 800];
 const HOME_FIRST_ROW = 98;
 
+// The end of the rows where the path turns after a stone, on the side its row goes.
+const homeTurnAt = stone => stone.direction > 0 ? HOME_RANGE[1] : HOME_RANGE[0];
+
+// The band of a chapter: its rectangle, 52 pixels past its stones and the turns it holds, its name above them,
+// and 2 pixels of room under the squares of the maps, which touched its edge (the owner, 2026-12-06).
+const homeBand = (stones, extra, turns) => ({
+  left: Math.min(...stones.map(stone => stone.x), ...turns) - 52,
+  right: Math.max(...stones.map(stone => stone.x), ...turns) + 52,
+  top: Math.min(...stones.map(stone => stone.y)) - 86,
+  bottom: Math.max(...stones.map(stone => stone.y)) + 32,
+  ...extra,
+});
+
 function homeLayout(chapters) {
+  const [left, right] = HOME_RANGE;
   const stones = [];
   const bands = [];
-  let [x, y, direction, number] = [HOME_RANGE[0], HOME_FIRST_ROW, 1, 0];
+  let [x, y, direction, number, empty, alone] = [left, HOME_FIRST_ROW, 1, 0, true, false];
+  // The room from the last stone to the end of its row, and the next row, which starts at the end where the path turns.
+  const room = () => direction > 0 ? right - x : x - left;
+  const turn = () => { y += HOME_ROW; direction = -direction; x = direction > 0 ? left : right; empty = true; };
   chapters.forEach((chapter, index) => {
-    const length = (chapter.levels.length - 1) * HOME_STEP;
-    const start = x + direction * HOME_GAP;
-    const end = start + direction * length;
-    if (index > 0 && end >= HOME_RANGE[0] && end <= HOME_RANGE[1]) x = start;
-    else if (index > 0) { y += HOME_ROW; direction = -direction; }
-    const first = x;
-    chapter.levels.forEach(([title, maps], place) => {
-      x = first + direction * place * HOME_STEP;
+    const span = (chapter.levels.length - 1) * HOME_STEP;
+    const longer = span > right - left;
+    if (!empty) {
+      const gap = HOME_STEP + HOME_CHAPTER_GAP;
+      if (room() >= gap + span && !alone && !longer) x += direction * gap;
+      else turn();
+    }
+    alone = longer;
+    const own = [];
+    chapter.levels.forEach(([title, maps, goal], place) => {
+      if (place > 0) {
+        if (room() >= HOME_STEP) x += direction * HOME_STEP;
+        else turn();
+      }
       number += 1;
-      stones.push({ number, title, maps, x, y, chapter: index, direction });
+      empty = false;
+      const stone = { number, title, maps, goal, x, y, chapter: index, direction };
+      stones.push(stone);
+      own.push(stone);
     });
-    bands.push({ left: Math.min(first, x) - 52, right: Math.max(first, x) + 52, top: y - 82, chapter, number: index + 1 });
+    const last = Math.max(...own.map(stone => stone.y));
+    bands.push(homeBand(own, { chapter: chapter.name, number: index + 1, done: own.every(stone => homeStatus(stone.number) === "done") }, own.filter(stone => stone.y !== last).map(homeTurnAt)));
   });
   return { stones, bands, height: y + 46 };
 }
 
-// The stretch of the path from a stone to the next: a line, or a half-turn on the side the row was going.
-const homePiece = (from, to) => from.y === to.y ? `L${to.x} ${to.y}` : `A${HOME_ROW / 2} ${HOME_ROW / 2} 0 0 ${from.direction > 0 ? 1 : 0} ${to.x} ${to.y}`;
+// The stretch of the path from a stone to the next: a line, or on to the end of the row, a half-turn, and
+// back to the first stone of the next row, which stands at that end.
+const homePiece = (from, to) => from.y === to.y ? `L${to.x} ${to.y}` : `L${homeTurnAt(from)} ${from.y}A${HOME_ROW / 2} ${HOME_ROW / 2} 0 0 ${from.direction > 0 ? 1 : 0} ${homeTurnAt(from)} ${to.y}L${to.x} ${to.y}`;
 const homeStretch = stones => stones.length < 2 ? "" : `M${stones[0].x} ${stones[0].y}${stones.slice(1).map((stone, index) => homePiece(stones[index], stone)).join("")}`;
 
 // One small square per map, astride the bottom of the stone.
 const homeSquares = ({ number, maps }) => `<span class="home-squares">${Array.from({ length: maps }, (_, index) => {
   const status = homeStatus(number);
-  const passed = status === "done" || (number === HOME_TO_PLAY && status === "play" && index < HOME_MAPS_PASSED);
+  const passed = status === "done" || (number === homePartial && status === "play" && index < HOME_MAPS_PASSED);
   return `<i class="${passed ? "is-passed" : status === "locked" ? "is-locked" : ""}"></i>`;
 }).join("")}</span>`;
 
-const homeStone = (stone, chosen, tip) => `<button type="button" class="home-stone is-${homeStatus(stone.number)} ${stone.number === tip ? "is-tip" : ""} ${stone.x > 640 ? "is-tip-left" : ""}" style="left:${stone.x}px;top:${stone.y}px" data-level="${stone.number}" aria-pressed="${stone.number === chosen}"><span class="home-disc"><span class="home-number">${stone.number}</span></span>${homeSquares(stone)}<span class="home-tip">${stone.number}. ${stone.title}</span></button>`;
+const homeStone = (stone, chosen, tip) => `<button type="button" class="home-stone is-${homeStatus(stone.number)} ${stone.number === tip ? "is-tip" : ""} ${stone.x > 640 ? "is-tip-left" : ""}" style="left:${stone.x}px;top:${stone.y}px" data-level="${stone.number}" aria-pressed="${stone.number === chosen}" tabindex="${stone.number === chosen ? 0 : -1}"><span class="home-disc"><span class="home-number">${stone.number}</span></span>${homeSquares(stone)}<span class="home-tip">${stone.number}. ${stone.title}</span></button>`;
 
 const homeRobotPlace = stone => `left:${stone.x}px;top:${stone.y - 22}px`;
 
@@ -130,12 +164,12 @@ const HOME_GOALS = {
 };
 
 // The map shown when a level is chosen: the first one of a level done, the first not passed of the level to play.
-const homeFirstMap = ({ number, maps }) => number === HOME_TO_PLAY && homeStatus(number) === "play" ? Math.min(HOME_MAPS_PASSED, maps - 1) : 0;
+const homeFirstMap = ({ number, maps }) => number === homePartial && homeStatus(number) === "play" ? Math.min(HOME_MAPS_PASSED, maps - 1) : 0;
 
 // A tile is a button only when there is a map to choose: more than one, in a level open.
 const homeMapChips = ({ number, maps }, shown) => `<div class="home-maps">${Array.from({ length: maps }, (_, index) => {
   const status = homeStatus(number);
-  const passed = status === "done" || (number === HOME_TO_PLAY && status === "play" && index < HOME_MAPS_PASSED);
+  const passed = status === "done" || (number === homePartial && status === "play" && index < HOME_MAPS_PASSED);
   const state = passed ? "is-passed" : status === "locked" ? "is-locked" : "";
   if (status === "locked" || maps === 1) return `<span class="home-map ${state} ${status === "locked" ? "" : "is-shown"}">Map ${index + 1}</span>`;
   return `<button type="button" class="home-map ${state} ${index === shown ? "is-shown" : ""}" data-map="${index}" aria-pressed="${index === shown}">Map ${index + 1}</button>`;
@@ -165,12 +199,14 @@ const HOME_BUTTONS = {
   locked: () => '<button type="button" class="home-go is-locked" disabled>Locked</button>',
 };
 
+// The chapter at the top of the panel, numbered as its band, in Roman numerals (the owner, 2026-12-06, over
+// its figure, "10. Teach the robot", and its name alone, as the header of a level).
 function homePanel(chapters, stone, code, map = homeFirstMap(stone)) {
   const status = homeStatus(stone.number);
   const toPlay = homeLayout(chapters).stones[homeOpen - 1];
-  const text = status === "locked" ? `Finish ${toPlay.number}. ${toPlay.title} to unlock this level.` : HOME_GOALS[status];
+  const text = status === "locked" ? `Finish ${toPlay.number}. ${toPlay.title} to unlock this level.` : stone.goal ? homeMarks(stone.goal) : HOME_GOALS[status];
   return `<aside class="home-panel">
-    <p class="home-chapter">${stone.chapter + 1}. ${chapters[stone.chapter].name}</p>
+    <p class="home-chapter">Chapter ${homeRoman(stone.chapter + 1)} · ${chapters[stone.chapter].name}</p>
     <h3>${stone.number}. ${stone.title}</h3>
     <div class="home-scene is-${status}">${HOME_SCENES[status](map)}</div>
     <p class="home-goal">${text}</p>
@@ -179,17 +215,32 @@ function homePanel(chapters, stone, code, map = homeFirstMap(stone)) {
   </aside>`;
 }
 
+// A band, with the name of its chapter, without its idea: the learner meets the words of the language in
+// its levels (decided on 2026-12-06, rather than the idea of the chapter beside it, *"repeat, the blocks"*).
+const homeMarks = text => text.replace(/`([^`]+)`/g, '<code class="text-code">$1</code>');
+// Its number in Roman numerals, in small capitals over its name, in the amber of the path once every level
+// of the chapter is done (decided on 2026-12-06, over eleven other looks: a faint numeral, signposts,
+// ribbons, milestones, badges…).
+const homeBandHtml = ({ left, right, top, bottom, chapter, number, done }) =>
+  `<div class="home-band ${done ? "is-done" : ""}" style="left:${left}px;top:${top}px;width:${right - left}px;height:${bottom - top}px"><small>Chapter ${homeRoman(number)}</small><b>${chapter}</b></div>`;
+// A number in Roman numerals, up to 39: enough for the chapters.
+const homeRoman = number => [[10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"]].reduce(([left, text], [value, letters]) => {
+  while (left >= value) { left -= value; text += letters; }
+  return [left, text];
+}, [number, ""])[1];
+
 // `chosen` is the level shown on the right, `tip` a stone hovered, `long` the path with more levels
-// than fit, `code` the state of the field of a code, `size` the window in pixels, `done` the last level
+// than fit, `game` the 68 levels of the game, `partial` the level to play whose first map has passed, `code` the state of the field of a code, `size` the window in pixels, `done` the last level
 // done and `open` the last level open. `banner` goes under the header, `overlay` over the screen, and
 // `settings` marks the link of the settings as open.
-function homeWindow({ chosen: level = HOME_TO_PLAY, tip, long = false, code = "empty", size = [1280, 720], done = HOME_TO_PLAY - 1, open = HOME_TO_PLAY, banner = "", overlay = "", settings = false } = {}) {
+function homeWindow({ chosen: level = HOME_TO_PLAY, tip, long = false, game = false, partial = HOME_TO_PLAY, code = "empty", size = [1280, 720], done = HOME_TO_PLAY - 1, open = HOME_TO_PLAY, banner = "", overlay = "", settings = false } = {}) {
   homeDone = done;
   homeOpen = open;
-  const chapters = long ? HOME_MORE : HOME_CHAPTERS;
+  homePartial = partial;
+  const chapters = homeChapters({ long, game });
   const { stones, bands, height } = homeLayout(chapters);
   const shown = stones[level - 1];
-  return `<div class="app-window home-window" data-done="${done}" data-open="${open}" ${long ? "data-long" : ""} style="width:${size[0]}px;height:${size[1]}px">
+  return `<div class="app-window home-window" data-done="${done}" data-open="${open}" data-partial="${partial}" ${long ? "data-long" : ""} ${game ? "data-game" : ""} style="width:${size[0]}px;height:${size[1]}px">
     <header class="app-header">
       <a class="home-name" title="Title screen">${appWordmark(21)}</a>
       <span class="home-count">${done} of ${stones.length} levels done</span>
@@ -199,7 +250,7 @@ function homeWindow({ chosen: level = HOME_TO_PLAY, tip, long = false, code = "e
     ${banner}
     <div class="home-stage"><div class="home-center">
       <div class="home-scroll"><div class="home-path" style="height:${height}px">
-        ${bands.map(({ left, right, top, chapter, number }) => `<div class="home-band" style="left:${left}px;top:${top}px;width:${right - left}px"><b>${number}. ${chapter.name}</b><span>${chapter.idea}</span></div>`).join("")}
+        ${bands.map(homeBandHtml).join("")}
         <svg class="home-line" aria-hidden="true">
           <path class="is-ghost" d="${homeStretch(stones.slice(open - 1))}"/>
           <path d="${homeStretch(stones.slice(0, open))}"/>
@@ -214,10 +265,12 @@ function homeWindow({ chosen: level = HOME_TO_PLAY, tip, long = false, code = "e
 }
 
 // The windows don't share their progress: a click takes back the one of its window before drawing.
+const homeChapters = ({ long, game }) => long ? HOME_MORE : game ? HOME_GAME : HOME_CHAPTERS;
 function homeScreenChapters(screen) {
   homeDone = Number(screen.dataset.done);
   homeOpen = Number(screen.dataset.open);
-  return "long" in screen.dataset ? HOME_MORE : HOME_CHAPTERS;
+  homePartial = Number(screen.dataset.partial);
+  return homeChapters({ long: "long" in screen.dataset, game: "game" in screen.dataset });
 }
 
 // The field of a code: the button lights up as soon as the code is right, whatever its case. A wrong code
@@ -238,7 +291,7 @@ function homeTryCode(box) {
   if (!homeCodeIsRight(box)) { homeShowCode(box, "wrong"); return; }
   const screen = box.closest(".home-window");
   const stone = homeScreenStone(screen);
-  screen.outerHTML = homeWindow({ chosen: stone.number, done: Number(screen.dataset.done), open: Math.max(stone.number, Number(screen.dataset.open)), long: "long" in screen.dataset, size: [parseInt(screen.style.width, 10), parseInt(screen.style.height, 10)] });
+  screen.outerHTML = homeWindow({ chosen: stone.number, done: Number(screen.dataset.done), open: Math.max(stone.number, Number(screen.dataset.open)), partial: Number(screen.dataset.partial), long: "long" in screen.dataset, game: "game" in screen.dataset, size: [parseInt(screen.style.width, 10), parseInt(screen.style.height, 10)] });
 }
 
 document.addEventListener("input", event => {
@@ -264,14 +317,55 @@ document.addEventListener("click", event => {
 });
 
 // A click on a stone chooses its level: the robot goes there and the panel shows it; only Play opens it.
-document.addEventListener("click", event => {
-  const clicked = event.target.closest?.(".home-stone");
-  if (!clicked) return;
+// The path is one stop of Tab: the stone chosen alone takes the keyboard.
+function homeChoose(clicked) {
   const screen = clicked.closest(".home-window");
   if (!screen) return;
   const chapters = homeScreenChapters(screen);
   const stone = homeLayout(chapters).stones[Number(clicked.dataset.level) - 1];
-  screen.querySelectorAll(".home-stone").forEach(other => other.setAttribute("aria-pressed", other === clicked));
+  screen.querySelectorAll(".home-stone").forEach(other => {
+    other.setAttribute("aria-pressed", other === clicked);
+    other.tabIndex = other === clicked ? 0 : -1;
+  });
   screen.querySelector(".home-robot").style.cssText = homeRobotPlace(stone);
   screen.querySelector(".home-panel").outerHTML = homePanel(chapters, stone, "empty");
+}
+document.addEventListener("click", event => {
+  const clicked = event.target.closest?.(".home-stone");
+  if (clicked) homeChoose(clicked);
 });
+
+// The arrows move the robot where they point and choose the level it reaches: ← and → along its row, ↑ and ↓
+// to the nearest stone of the row above or below; Home and End, the first and the last level (the owner,
+// 2026-12-06, over arrows that follow the path, → the next level whichever way its row goes).
+const HOME_KEYS = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowDown: [0, 1], ArrowUp: [0, -1] };
+function homeKeyTarget(stones, stone, key) {
+  if (key === "Home") return stones[0];
+  if (key === "End") return stones.at(-1);
+  const [dx, dy] = HOME_KEYS[key];
+  if (dx) {
+    const along = stones.filter(other => other.y === stone.y && Math.sign(other.x - stone.x) === dx);
+    return along.sort((a, b) => Math.abs(a.x - stone.x) - Math.abs(b.x - stone.x))[0];
+  }
+  const row = stones.filter(other => other.y === stone.y + dy * HOME_ROW);
+  return row.sort((a, b) => Math.abs(a.x - stone.x) - Math.abs(b.x - stone.x))[0];
+}
+document.addEventListener("keydown", event => {
+  const pressed = event.target.closest?.(".home-window .home-stone");
+  if (!pressed || !(event.key in HOME_KEYS || event.key === "Home" || event.key === "End")) return;
+  event.preventDefault();
+  const screen = pressed.closest(".home-window");
+  const stones = homeLayout(homeScreenChapters(screen)).stones;
+  const target = homeKeyTarget(stones, stones[Number(pressed.dataset.level) - 1], event.key);
+  if (!target) return;
+  const next = screen.querySelector(`.home-stone[data-level="${target.number}"]`);
+  homeChoose(next);
+  next.focus();
+});
+
+// The path opens scrolled to the level chosen, in the middle of its height when it doesn't fit.
+new MutationObserver(() => document.querySelectorAll(".home-scroll:not([data-placed])").forEach(scroll => {
+  scroll.dataset.placed = "";
+  const robot = scroll.querySelector(".home-robot");
+  scroll.scrollTop = robot.offsetTop - scroll.clientHeight / 2 + 20;
+})).observe(document.getElementById("sheet"), { childList: true, subtree: true });

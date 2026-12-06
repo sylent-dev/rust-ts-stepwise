@@ -317,6 +317,11 @@ items_at = [[0, 0]]
 		expect(level.startingCode()).toBe('# Paint the corner\nrepeat 2:\n    forward()\n');
 	});
 
+	it('counts its maps without building them', () => {
+		using level = new Level(LEVEL);
+		expect(level.mapCount()).toBe(2);
+	});
+
 	it('gives the world of each map as plain objects', () => {
 		using level = new Level(LEVEL);
 		const empty: Cell = { type: 'floor', item: false };

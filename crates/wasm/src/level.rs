@@ -82,6 +82,14 @@ impl Level {
             .collect()
     }
 
+    /// How many maps the level has, from one to three, without building them: the home screen
+    /// draws a square for each, under the stone of every level.
+    #[wasm_bindgen(js_name = mapCount)]
+    #[must_use]
+    pub fn map_count(&self) -> usize {
+        self.0.maps().len()
+    }
+
     /// The maps of the level, from one to three, in the order of the file: each with its
     /// world as it starts, its goals to mark and the elements of its legend. They are built
     /// again at each call.
@@ -453,6 +461,12 @@ robot = { at = [0, 0], facing = "north" }
     fn a_file_of_chapters_that_is_not_valid_says_why() {
         let error = chapter_list("version = 1\nchapters = []\n").expect_err("no chapter");
         assert_eq!(error.to_string(), "the list has no chapter");
+    }
+
+    #[test]
+    fn a_level_counts_its_maps() {
+        let level = Level::new(LEVEL).expect("a valid level file");
+        assert_eq!(level.map_count(), 2);
     }
 
     #[test]
