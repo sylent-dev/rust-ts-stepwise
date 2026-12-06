@@ -11,6 +11,7 @@ import {
 	expect,
 	leanOn,
 	menuName,
+	openLevelWith,
 	stateOf,
 	stepsRun,
 	test,
@@ -49,17 +50,10 @@ async function openLevel(
 	number: number,
 	names: { before: string; level: string }
 ): Promise<void> {
-	await page.goto('');
-	await page.evaluate(({ before, level }) => {
-		localStorage.setItem('stepwise.settings', JSON.stringify({ speed: 'instant', version: 1 }));
-		const levels = {
-			[before]: { done: true, passed: {} },
-			[level]: { goalSeen: true, passed: {} }
-		};
-		localStorage.setItem('stepwise.progress', JSON.stringify({ levels, version: 1 }));
-	}, names);
-	await page.goto(`levels/${String(number)}`);
-	await expect(codeOf(page)).toBeVisible();
+	await openLevelWith(page, number, {
+		[names.before]: { done: true, passed: {} },
+		[names.level]: { goalSeen: true, passed: {} }
+	});
 }
 
 /** Opens level 2, Around the corner, and runs its solution: the level is done. */

@@ -39,6 +39,52 @@ export async function openSandbox(page: Page): Promise<void> {
 	await expect(codeOf(page)).toBeVisible();
 }
 
+/**
+ * Opens the level numbered `number` by its address, followed by `search` (`?map=2`), once its code
+ * can be typed, the progress of the levels as `levels` says, by their stable names; at the speed
+ * **Instant**, so that a program ends at once, unless `instant` is false. The progress is saved in
+ * a browser that has none yet, so that a second tab keeps what the page has saved since, unless
+ * `replace` asks to write it over the one that the browser holds.
+ */
+export async function openLevelWith(
+	page: Page,
+	number: number,
+	levels: Record<string, unknown>,
+	{
+		instant = true,
+		search = '',
+		replace = false
+	}: { instant?: boolean; search?: string; replace?: boolean } = {}
+): Promise<void> {
+	if (instant) {
+		await page.addInitScript(() => {
+			localStorage.setItem('stepwise.settings', JSON.stringify({ speed: 'instant', version: 1 }));
+		});
+	}
+	await page.goto('');
+	await page.evaluate(
+		({ saved, over }) => {
+			if (!over && localStorage.getItem('stepwise.progress') !== null) return;
+			localStorage.setItem('stepwise.progress', JSON.stringify({ levels: saved, version: 1 }));
+		},
+		{ saved: levels, over: replace }
+	);
+	await page.goto(`levels/${String(number)}${search}`);
+	await expect(codeOf(page)).toBeVisible();
+}
+
+/** The progress of a level as the browser keeps it, by its stable name; nothing without one. */
+export async function savedLevel(page: Page, name: string): Promise<unknown> {
+	return page.evaluate((level) => {
+		const saved: unknown = JSON.parse(localStorage.getItem('stepwise.progress') ?? 'null');
+		if (typeof saved !== 'object' || saved === null || !('levels' in saved)) return undefined;
+		const { levels } = saved;
+		if (typeof levels !== 'object' || levels === null) return undefined;
+		const found: unknown = Object.entries(levels).find(([named]) => named === level)?.[1];
+		return found;
+	}, name);
+}
+
 /** The code editor. */
 export function codeOf(page: Page): Locator {
 	return page.getByRole('textbox', { name: 'Your code' });

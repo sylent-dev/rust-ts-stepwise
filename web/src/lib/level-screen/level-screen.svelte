@@ -26,7 +26,12 @@
      neither the robot nor the menu. Each program that **Run** starts is a try, kept in the
      progress: at the end of the third that fails, the robot offers the hint of the level, once,
      which then waits in the bubble of the goal under **Show hint** (see Goal in specs.md). Once a
-     program makes the level done, the success panel shows, when the robot has hopped. -->
+     program makes the level done, the success panel shows, when the robot has hopped. The button
+     **Legend**, above the map, and **Help › Legend of the map** open the legend of the map shown,
+     which takes the place of the bubble of the goal and of the command menu, and the other way
+     round; a program that starts closes it. Its button carries a dot until the legend of a level
+     that brings new elements has been seen, which the progress keeps (see Map in specs.md). The
+     rules between what opens beside the work are those of `Bubbles` (bubbles.svelte.ts). -->
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { goto } from '$app/navigation';
@@ -50,6 +55,7 @@
 		keepGoalSeen,
 		keepHintOffered,
 		keepHintShown,
+		keepLegendSeen,
 		keepPass,
 		keepTry,
 		levelProgress
@@ -74,13 +80,14 @@
 	import { pageSounds } from '#lib/sounds/page-sounds.ts';
 	import SuccessPanel from '#lib/success/success-panel.svelte';
 	import { successOf, type Success } from '#lib/success/success.ts';
+	import { Bubbles } from './bubbles.svelte.ts';
 	import { levelCommands, type Side } from './level-commands.ts';
 	import { levelMenus, type LevelScreenKind } from './level-menus.ts';
 	import { goalNotes, passedNote } from './level-notes.ts';
 	import { levelShortcuts } from './level-shortcuts.ts';
 	import { LockFlash } from './lock-flash.svelte.ts';
 	import MapBlock from './map-block.svelte';
-	import MapTabs from './map-tabs.svelte';
+	import MapRow from './map-row.svelte';
 	import { newCommandRows } from './new-commands.ts';
 	import { PanelTabs } from './panel-tabs.svelte.ts';
 	import Panels from './panels.svelte';
@@ -163,31 +170,14 @@
 	/** Which of the console and the variables the panels under the map show, below 1,600 pixels. */
 	const tabs = new PanelTabs();
 
-	/**
-	 * What shows under the place of a level, one at a time: the bubble of the goal, or the offer
-	 * of the hint, which take the place of each other.
-	 */
-	type Under = 'goal' | 'offer';
-
-	/** What shows under the place of the level; nothing by default. */
-	let under = $state<Under>();
+	/** The command menu, in the editor of the level shown. */
+	const commandMenu = new CommandMenu();
 
 	/**
-	 * Shows `what` under the place of the level, in place of the other one. The command menu, which
-	 * it would cover, closes.
+	 * What opens beside the work without blocking it: the bubble of the goal, the offer of the
+	 * hint, the legend of the map and the command menu, with the rules between them.
 	 */
-	function showUnder(what: Under) {
-		commandMenu.close();
-		under = what;
-	}
-
-	/** Whether the bubble of the goal of a level shows. */
-	const goalOpen = $derived(under === 'goal');
-
-	/** Closes `what`, if it shows under the place of the level: what closes itself says so here. */
-	function closeUnder(what: Under) {
-		if (under === what) under = undefined;
-	}
+	const bubbles = new Bubbles(commandMenu);
 
 	/** Whether the bubble of the goal takes the keyboard as it shows: the keys opened it. */
 	let goalKeys = $state(false);
@@ -238,9 +228,7 @@
 						onStart: () => {
 							editing?.settleBreakpoints();
 							tabs.started();
-							// The bubble of the goal would hide the robot; the offer of the hint is
-							// refused.
-							under = undefined;
+							bubbles.programStarted();
 						},
 						onTry: () => {
 							if (screen === 'level') keepTry(ground.name);
@@ -337,7 +325,7 @@
 	function tryFailed(name: string) {
 		if (hint === undefined || !offersHint(levelProgress(name))) return;
 		keepHintOffered(name);
-		showUnder('offer');
+		bubbles.offerHint();
 	}
 
 	/**
@@ -362,7 +350,7 @@
 	 */
 	function acceptHint(byKeys: boolean) {
 		askHint();
-		openGoal();
+		bubbles.openGoal();
 		goalKeys = byKeys;
 	}
 
@@ -380,6 +368,9 @@
 
 	/** The id of the bubble of the goal, which its place and its number open. */
 	const goalId = `${id}-goal`;
+
+	/** The id of the legend of the map, which its button opens. */
+	const legendId = `${id}-legend`;
 
 	/** The tabs of the maps of a level of more than one map: how many, and the one shown. */
 	const mapTabs = $derived(
@@ -475,9 +466,6 @@
 		return editing && { text: editing.text, breakpoints: editing.breakpoints };
 	}
 
-	/** The command menu, in the editor of the level shown. */
-	const commandMenu = new CommandMenu();
-
 	/**
 	 * Whether the code of the level that the menu **Level** opens takes the keyboard once its
 	 * editor is there, as any row of a menu gives the keyboard back to the code. A plain field,
@@ -496,16 +484,17 @@
 
 	// The editor of the level shown has just arrived, one per level (`{#key}` below). The bubble of
 	// the goal opens by itself the first time the learner opens a level, and never again, and the
-	// one of another level closes (see Level screen in specs.md). The code then takes the keyboard,
-	// so that the learner may type at once while the goal shows, as when the menu **Level** opened
-	// the level. One effect, so that no order between two effects carries the field.
+	// bubbles of another level close (see Level screen in specs.md). The code then takes the
+	// keyboard, so that the learner may type at once while the goal shows, as when the menu
+	// **Level** opened the level. One effect, so that no order between two effects carries the
+	// field.
 	$effect(() => {
 		const arrived = editing;
 		if (!arrived) return;
 		untrack(() => {
 			const name = shownName;
 			const first = screen === 'level' && name !== undefined && !levelProgress(name).goalSeen;
-			under = first ? 'goal' : undefined;
+			bubbles.levelArrived(first);
 			if (first) keepGoalSeen(name);
 			if (first || focusArrivingCode) {
 				focusArrivingCode = false;
@@ -515,32 +504,46 @@
 	});
 
 	/**
-	 * Opens the bubble of the goal, which would cover the command menu: the menu closes, and the
-	 * offer of the hint, at its place, which **Show hint** takes over. A program that starts, or
-	 * the command menu, closes the bubble in turn.
-	 */
-	function openGoal() {
-		showUnder('goal');
-	}
-
-	/**
 	 * The place of the level or its number opens the bubble of the goal, or closes it; the bubble
 	 * takes the keyboard when the keys opened it.
 	 */
 	function toggleGoal(byKeys: boolean) {
-		if (goalOpen) {
-			closeUnder('goal');
+		if (bubbles.goal) {
+			bubbles.close('goal');
 			return;
 		}
-		openGoal();
+		bubbles.openGoal();
 		goalKeys = byKeys;
 	}
+
+	/**
+	 * Opens the legend of the map (see `Bubbles` for what it closes). The legend of a level is
+	 * kept as seen, which takes the dot off its button.
+	 */
+	function openLegend() {
+		bubbles.openLegend();
+		if (screen === 'level' && shownName !== undefined && !levelProgress(shownName).legendSeen) {
+			keepLegendSeen(shownName);
+		}
+	}
+
+	/**
+	 * Whether the button **Legend** carries its dot: the level shown brings new elements, and its
+	 * legend hasn't been seen yet. The sandbox brings none.
+	 */
+	const legendDot = $derived(
+		playground !== undefined &&
+			playground.newElements.length > 0 &&
+			!levelProgress(playground.name).legendSeen
+	);
 
 	/** The commands of the screen: the rows of its menus run them, and its shortcuts. */
 	const commands = levelCommands(
 		{
 			hasGoal: () => goal !== undefined,
-			showGoal: openGoal,
+			showGoal: () => {
+				bubbles.openGoal();
+			},
 			canGoTo: (side) => beside?.[side] !== undefined,
 			goTo,
 			editing: () => editing,
@@ -556,13 +559,14 @@
 				restoring = true;
 			},
 			program: () => program.current,
+			hasLegend: () => playground !== undefined,
+			showLegend: openLegend,
 			showShortcuts: () => {
 				showingShortcuts = true;
 			},
 			canOpenCommands: () => editing !== undefined && program.current?.locked !== true,
 			toggleCommands: () => {
-				under = undefined;
-				commandMenu.toggle();
+				bubbles.toggleMenu();
 			}
 		},
 		currentPlatform()
@@ -635,11 +639,15 @@
 			{chapter}
 			{number}
 			icon={screen === 'sandbox' ? 'diamond' : undefined}
-			goal={goal === undefined ? undefined : { open: goalOpen, bubble: goalId, toggle: toggleGoal }}
+			goal={goal === undefined
+				? undefined
+				: { open: bubbles.goal, bubble: goalId, toggle: toggleGoal }}
 		/>
 		{#if goal !== undefined}
 			<GoalBubble
-				bind:open={() => goalOpen, (open) => (open ? openGoal() : closeUnder('goal'))}
+				bind:open={
+					() => bubbles.goal, (open) => (open ? bubbles.openGoal() : bubbles.close('goal'))
+				}
 				bind:takeKeys={goalKeys}
 				id={goalId}
 				{title}
@@ -649,7 +657,7 @@
 				{brought}
 				onshowhint={askHint}
 				onstart={() => {
-					closeUnder('goal');
+					bubbles.close('goal');
 					editing?.focus();
 				}}
 			/>
@@ -657,7 +665,7 @@
 		{#if hint !== undefined}
 			<HintOffer
 				bind:open={
-					() => under === 'offer', (open) => (open ? showUnder('offer') : closeUnder('offer'))
+					() => bubbles.offer, (open) => (open ? bubbles.offerHint() : bubbles.close('offer'))
 				}
 				onaccept={acceptHint}
 				onleave={() => {
@@ -718,15 +726,24 @@
 			/>
 		</div>
 		<div class="map">
-			{#if mapTabs}
-				<MapTabs
-					count={mapTabs.count}
-					shown={mapTabs.shown}
-					passed={passedMaps}
-					panel={mapPanel}
-					onchoose={(map: number) => onchoosemap?.(map)}
-				/>
-			{/if}
+			<MapRow
+				tabs={mapTabs && {
+					count: mapTabs.count,
+					shown: mapTabs.shown,
+					passed: passedMaps,
+					panel: mapPanel,
+					onchoose: (map: number) => onchoosemap?.(map)
+				}}
+				legend={playground && {
+					id: legendId,
+					elements: playground.elements,
+					fresh: playground.newElements,
+					dot: legendDot
+				}}
+				bind:legendOpen={
+					() => bubbles.legend, (open) => (open ? openLegend() : bubbles.close('legend'))
+				}
+			/>
 			<MapBlock
 				scene={program.current?.played}
 				goals={playground?.goals}

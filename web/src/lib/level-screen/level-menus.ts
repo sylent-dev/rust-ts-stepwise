@@ -93,6 +93,7 @@ export function levelMenus(
 					tab: MANUAL_TAB
 				},
 				SEPARATOR,
+				command('legend-of-the-map'),
 				command('keyboard-shortcuts')
 			]
 		}

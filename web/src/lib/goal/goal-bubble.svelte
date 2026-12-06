@@ -240,7 +240,7 @@
 	   stands over the code and the map, under a menu of the header and the number of the level. */
 	.bubble {
 		position: absolute;
-		z-index: var(--layer-goal);
+		z-index: var(--layer-bubble);
 		top: calc(100% + var(--space-8));
 		left: var(--crossing, 50%);
 		width: 500px;

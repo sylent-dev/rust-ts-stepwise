@@ -90,7 +90,7 @@
 	   the map, as the bubble of the goal, which it never shows with. */
 	.zone {
 		position: absolute;
-		z-index: var(--layer-goal);
+		z-index: var(--layer-bubble);
 		top: calc(100% + var(--space-8) + 2px);
 		left: var(--crossing, 50%);
 		transform: translateX(-50%);

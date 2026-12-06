@@ -10,7 +10,9 @@ import {
 	codeText,
 	control,
 	expect,
+	openLevelWith,
 	openSandbox,
+	savedLevel,
 	stateOf,
 	test,
 	writeCode
@@ -57,25 +59,14 @@ async function openLevel(
 	saved: Record<string, unknown> = {},
 	last = false
 ): Promise<void> {
-	await page.addInitScript(() => {
-		localStorage.setItem('stepwise.settings', JSON.stringify({ speed: 'instant', version: 1 }));
-	});
-	await page.goto('');
-	await page.evaluate(
-		({ name, level, before }) => {
-			if (localStorage.getItem('stepwise.progress') !== null) return;
-			const levels = {
-				...(before === undefined ? {} : { [before]: { done: true, passed: {} } }),
-				[name]: { goalSeen: true, ...level }
-			};
-			localStorage.setItem('stepwise.progress', JSON.stringify({ levels, version: 1 }));
-		},
-		last
-			? { name: LAST_LEVEL.name, level: saved, before: LAST_LEVEL.levelBefore }
-			: { name: NAME, level: saved, before: undefined }
-	);
-	await page.goto(`levels/${String(last ? LAST_LEVEL.number : 1)}`);
-	await expect(codeOf(page)).toBeVisible();
+	if (last) {
+		await openLevelWith(page, LAST_LEVEL.number, {
+			[LAST_LEVEL.levelBefore]: { done: true, passed: {} },
+			[LAST_LEVEL.name]: { goalSeen: true, ...saved }
+		});
+	} else {
+		await openLevelWith(page, 1, { [NAME]: { goalSeen: true, ...saved } });
+	}
 }
 
 /** Writes `code`, then runs it with **Run**, until the status bar says how it ended. */
@@ -115,18 +106,6 @@ function showHint(page: Page): Locator {
 	return bubbleOf(page).getByRole('button', { name: 'Show hint' });
 }
 
-/** The progress of the level as the browser keeps it: its tries, its hint offered and shown. */
-async function savedLevel(page: Page): Promise<unknown> {
-	return page.evaluate((name) => {
-		const saved: unknown = JSON.parse(localStorage.getItem('stepwise.progress') ?? 'null');
-		if (typeof saved !== 'object' || saved === null || !('levels' in saved)) return undefined;
-		const { levels } = saved;
-		if (typeof levels !== 'object' || levels === null || !(name in levels)) return undefined;
-		const level: unknown = Object.entries(levels).find(([found]) => found === name)?.[1];
-		return level;
-	}, NAME);
-}
-
 /** What the progress of the level says of its hint. */
 function hintSaved(tries: number, hintOffered: boolean, hintShown = false) {
 	return { tries, hintOffered, hintShown };
@@ -138,19 +117,19 @@ test('Three tries that fail earn the offer, never sooner, and a program that Ste
 	await openLevel(page);
 	await failTry(page);
 	await failTry(page);
-	await expect.poll(() => savedLevel(page)).toMatchObject(hintSaved(2, false));
+	await expect.poll(() => savedLevel(page, NAME)).toMatchObject(hintSaved(2, false));
 
 	// A program that Step starts is no try, even once Resume has played it to its end.
 	await control(page, 'Step').click();
 	await control(page, 'Resume').click();
 	await expect(stateOf(page)).toHaveText('Ended · goal not met');
 	await expect(offerOf(page)).toBeHidden();
-	await expect.poll(() => savedLevel(page)).toMatchObject(hintSaved(2, false));
+	await expect.poll(() => savedLevel(page, NAME)).toMatchObject(hintSaved(2, false));
 
 	// The third try: the robot offers the hint, the code keeping the keyboard.
 	await failTry(page);
 	await expect(offerOf(page)).toContainText('Stuck? I can give you a hint.');
-	await expect.poll(() => savedLevel(page)).toMatchObject(hintSaved(3, true));
+	await expect.poll(() => savedLevel(page, NAME)).toMatchObject(hintSaved(3, true));
 	await expect(codeOf(page)).toBeFocused();
 	await page.keyboard.press('End');
 	await page.keyboard.type('X');
@@ -162,7 +141,7 @@ test('A map passed brings no offer, even from the third try', async ({ page }) =
 	await openLevel(page, { tries: 4 });
 	await runCode(page, PASSING, 'Ended · level done');
 	await expect(offerOf(page)).toBeHidden();
-	await expect.poll(() => savedLevel(page)).toMatchObject(hintSaved(5, false));
+	await expect.poll(() => savedLevel(page, NAME)).toMatchObject(hintSaved(5, false));
 });
 
 test('A code that the checks refuse is a try that fails', async ({ page }) => {
@@ -170,7 +149,7 @@ test('A code that the checks refuse is a try that fails', async ({ page }) => {
 	await writeCode(page, 'forward(\n');
 	await control(page, 'Run').click();
 	await expect(offerOf(page)).toBeVisible();
-	await expect.poll(() => savedLevel(page)).toMatchObject(hintSaved(3, true));
+	await expect.poll(() => savedLevel(page, NAME)).toMatchObject(hintSaved(3, true));
 });
 
 test('The word hint opens the goal with the hint shown, which stays there; the robot never offers it again', async ({
@@ -183,7 +162,7 @@ test('The word hint opens the goal with the hint shown, which stays there; the r
 	await expect(bubbleOf(page)).toContainText(HINT);
 	await expect(showHint(page)).toHaveCount(0);
 	await expect(codeOf(page)).toBeFocused();
-	await expect.poll(() => savedLevel(page)).toMatchObject(hintSaved(3, true, true));
+	await expect.poll(() => savedLevel(page, NAME)).toMatchObject(hintSaved(3, true, true));
 
 	await page.reload();
 	await expect(codeOf(page)).toBeVisible();
@@ -201,7 +180,7 @@ test('Escape refuses the offer: Show hint waits in the bubble, and shows the hin
 	await failTry(page);
 	await page.keyboard.press('Escape');
 	await expect(offerOf(page)).toBeHidden();
-	await expect.poll(() => savedLevel(page)).toMatchObject(hintSaved(3, true));
+	await expect.poll(() => savedLevel(page, NAME)).toMatchObject(hintSaved(3, true));
 	await failTry(page);
 	await expect(offerOf(page)).toBeHidden();
 
@@ -210,7 +189,7 @@ test('Escape refuses the offer: Show hint waits in the bubble, and shows the hin
 	await showHint(page).click();
 	await expect(bubbleOf(page)).toContainText(HINT);
 	await expect(showHint(page)).toHaveCount(0);
-	await expect.poll(() => savedLevel(page)).toMatchObject(hintSaved(4, true, true));
+	await expect.poll(() => savedLevel(page, NAME)).toMatchObject(hintSaved(4, true, true));
 });
 
 test('× refuses the offer, and a reload never makes it again', async ({ page }) => {

@@ -1,7 +1,8 @@
 // The progress of the learner through the levels (see Levels and progression in specs.md): for each
 // level, the code that passed each of its maps, whether it is done, every map passed with the same
 // code, whether the bubble of its goal has opened by itself, once, and how its hint goes: the tries
-// that earn it, the offer of the robot, made once, and the hint once asked (see Level screen). A tab of
+// that earn it, the offer of the robot, made once, and the hint once asked (see Level screen), and
+// whether its legend has been seen, which takes the dot off its button (see Map). A tab of
 // a map is teal while the code is the very text that passed it, so that undoing back to that text
 // brings the teal back (decided on 2026-11-25). A level done stays done, whatever its code becomes.
 // Nothing here knows how it is saved (saved-progress.ts).
@@ -28,6 +29,11 @@ export interface LevelProgress {
 	readonly hintOffered: boolean;
 	/** Whether the learner has asked for the hint: it stays shown in the bubble of the goal. */
 	readonly hintShown: boolean;
+	/**
+	 * Whether the legend of the map has opened, which marks the elements that the level shows first:
+	 * its button no longer carries its dot.
+	 */
+	readonly legendSeen: boolean;
 }
 
 /**
@@ -36,14 +42,18 @@ export interface LevelProgress {
  */
 export type Progress = ReadonlyMap<string, LevelProgress>;
 
-/** The progress of a level that no map has passed yet, whose goal hasn't shown, never tried. */
+/**
+ * The progress of a level that no map has passed yet, whose goal and legend haven't shown, never
+ * tried.
+ */
 export const NOT_STARTED: LevelProgress = {
 	done: false,
 	passed: new Map(),
 	goalSeen: false,
 	tries: 0,
 	hintOffered: false,
-	hintShown: false
+	hintShown: false,
+	legendSeen: false
 };
 
 /** The progress of a level, by its stable name. */
@@ -54,6 +64,11 @@ export function progressOf(progress: Progress, level: string): LevelProgress {
 /** The progress with the one of a level in place of what it held. */
 export function withLevel(progress: Progress, level: string, kept: LevelProgress): Progress {
 	return new Map([...progress, [level, kept]]);
+}
+
+/** A level once the legend of its map has opened. */
+export function seeLegend(level: LevelProgress): LevelProgress {
+	return { ...level, legendSeen: true };
 }
 
 /** A level once the bubble of its goal has opened by itself. */

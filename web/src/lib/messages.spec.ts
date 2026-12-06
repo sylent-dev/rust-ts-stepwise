@@ -27,6 +27,7 @@ import {
 import { ERROR_PARTS, ERROR_SUBJECTS, errorMessage } from '#lib/errors/error-text.ts';
 import { RUNTIME_ERROR_SUBJECTS } from '#lib/errors/runtime-error-text.ts';
 import { COMMAND_TEXTS, commandMessage } from '#lib/level-screen/level-commands.ts';
+import { ELEMENT_PARTS, elementMessage, MAP_ELEMENTS } from '#lib/legend/legend.ts';
 import { chapters } from '#lib/core/core.ts';
 import { levelFile, loadTestCore } from '#lib/core/test-support.ts';
 import {
@@ -78,6 +79,12 @@ const FAMILIES: Readonly<Record<string, Family>> = {
 	soundsMessage: { prefix: 'sounds-', names: SOUNDS.map(soundsMessage) },
 	adviceMessage: { prefix: 'window-advice-', names: WINDOW_ADVICES.map(adviceMessage) },
 	commandMessage: { prefix: 'command-', names: COMMAND_TEXTS.map(commandMessage) },
+	elementMessage: {
+		prefix: 'legend-element-',
+		names: MAP_ELEMENTS.flatMap((element) =>
+			ELEMENT_PARTS.map((part) => elementMessage(element, part))
+		)
+	},
 	keyMessage: { prefix: 'key-', names: KEY_NAMES.map(keyMessage) },
 	categoryMessage: { prefix: 'commands-category-', names: CATEGORIES.map(categoryMessage) },
 	wordMessage: {

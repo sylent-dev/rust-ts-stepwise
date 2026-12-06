@@ -3,7 +3,8 @@
 // runs. The rows of the menus (level-menus.ts) and the shortcuts of the screen read them here. A
 // command arrives with the step that codes it: the edits of the editor first, then **Restore
 // starting code**, then the three of the program, then **Keyboard shortcuts**, then the two of
-// the breakpoints, then **Commands**, then **Previous level** and **Next level**, then **Goal**.
+// the breakpoints, then **Commands**, then **Previous level** and **Next level**, then **Goal**,
+// then **Legend of the map**.
 
 import { EDITS, type Edit, type Editing } from '#lib/editor/edits.ts';
 import { t } from '#lib/i18n.ts';
@@ -27,6 +28,7 @@ export const LEVEL_COMMANDS = [
 	'run',
 	'step',
 	'reset',
+	'legend-of-the-map',
 	'keyboard-shortcuts'
 ] as const;
 
@@ -71,6 +73,10 @@ export interface CommandTarget {
 	confirmRestore(): void;
 	/** The program of the screen; nothing until the core has given the map. */
 	program(): ProgramControls | undefined;
+	/** Whether the legend of the map can open: the core has given the map. */
+	hasLegend(): boolean;
+	/** Opens the legend of the map, or leaves it open. */
+	showLegend(): void;
 	/** Opens the panel of the keyboard shortcuts. */
 	showShortcuts(): void;
 	/** Whether the command menu can open: there is an editor, and its code can be changed. */
@@ -260,7 +266,18 @@ export function levelCommands(target: CommandTarget, platform: Platform): LevelC
 				target.program()?.reset();
 			}
 		},
-		// No shortcut, as the other commands of the menu **Help**: few shortcuts to learn.
+		// No shortcut, as the other commands of the menu **Help**: few shortcuts to learn. The button
+		// **Legend** above the map opens it too, with a click or with the keyboard.
+		'legend-of-the-map': {
+			id: 'legend-of-the-map',
+			label: t(commandMessage('legend-of-the-map')),
+			get enabled() {
+				return target.hasLegend();
+			},
+			run() {
+				target.showLegend();
+			}
+		},
 		'keyboard-shortcuts': {
 			id: 'keyboard-shortcuts',
 			label: t(commandMessage('keyboard-shortcuts')),

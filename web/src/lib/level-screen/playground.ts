@@ -2,7 +2,7 @@
 // the sandbox, the level screen without goal. In the core, `Level` and `Sandbox` stay two types,
 // since a map of a level without goal must not exist; the screen reads both as one, here.
 
-import type { Goals, Level, Run, Sandbox, World } from '#lib/core/core.ts';
+import type { Goals, Level, MapElement, Run, Sandbox, World } from '#lib/core/core.ts';
 import { SANDBOX } from '#lib/levels/levels.ts';
 import { isNewCommand, type NewCommand } from './new-commands.ts';
 
@@ -43,6 +43,13 @@ export interface Playground {
 	readonly lockedCode?: string | undefined;
 	/** What the level brings; the sandbox brings nothing, having no goal. */
 	readonly brought?: LevelNews;
+	/** The elements that the map shows, in the order of its legend. */
+	readonly elements: readonly MapElement[];
+	/**
+	 * The elements that the level shows first in the game, which its legend marks *New*; none in
+	 * the sandbox.
+	 */
+	readonly newElements: readonly MapElement[];
 	/**
 	 * Starts a program on the map, paused before its first line, on its own copy of the world.
 	 * Check the text first: it throws for a program that has errors.
@@ -67,6 +74,8 @@ export function levelPlayground(name: string, level: Level, map: number): Playgr
 		startingCode: level.startingCode(),
 		lockedCode: level.lockedCode(),
 		brought: brought(level),
+		elements: found.elements,
+		newElements: level.newElements(),
 		start: (text) => level.start(map, text)
 	};
 }
@@ -85,6 +94,8 @@ export function sandboxPlayground(sandbox: Sandbox): Playground {
 		name: SANDBOX,
 		world: sandbox.world(),
 		startingCode: sandbox.startingCode(),
+		elements: sandbox.elements(),
+		newElements: [],
 		start: (text) => sandbox.start(text)
 	};
 }

@@ -117,6 +117,8 @@ command-pause = Pause
 command-resume = Resume
 command-step = Step
 command-reset = Reset
+# In the menu Help, and the title of the legend that it opens.
+command-legend-of-the-map = Legend of the map
 # In the menu Help, and the title of the panel that it opens.
 command-keyboard-shortcuts = Keyboard shortcuts
 
@@ -711,6 +713,39 @@ map-tab = Map { $map }
 # Read to a screen reader on the tab of a map that the code as it is now has passed, which its
 # teal shows.
 map-tab-passed = Passed with this code
+
+## The legend of the map, in a bubble under its button, against the right end of the row above
+## the map: each element of the map shown, its drawing, its name and one sentence.
+
+# The button that opens it.
+legend-button = Legend
+# Read to a screen reader on the button while it carries its dot: the level has elements that the
+# game shows for the first time, and its legend hasn't opened yet.
+legend-button-new = New elements
+legend-title = { command-legend-of-the-map }
+legend-close = Close
+# Beside the name of an element that the level shows first in the game, in small capitals.
+legend-new = New
+# The name and the sentence of each element: `legend-element-<element>-<part>`
+# (`elementMessage`), the element as a level file names it.
+legend-element-floor-name = Floor
+legend-element-floor-text = The robot can move on it.
+legend-element-wall-name = Wall
+legend-element-wall-text = The robot bumps into it.
+legend-element-paint-name = Paint
+legend-element-paint-text = Left by the brush of the robot.
+legend-element-goal-paint-name = Paint to do
+legend-element-goal-paint-text = Paint this cell in this color.
+legend-element-item-name = Item
+legend-element-item-text = The robot can pick it up and drop it.
+legend-element-goal-item-name = Item slot
+legend-element-goal-item-text = Drop an item here.
+legend-element-robot-name = Robot
+legend-element-robot-text = Its eyes show where it faces.
+legend-element-goal-stand-name = Where to stand
+legend-element-goal-stand-text = End the program here.
+legend-element-goal-missed-name = Goal not met
+legend-element-goal-missed-text = Shown after a run that missed it.
 # The name of the code in the editor, for a screen reader.
 editor-name = Your code
 # Read to a screen reader when the learner tries to change a locked line of the starting code,
