@@ -1,11 +1,9 @@
 // The tabs of the page and its sections. The address keeps the choices (?theme=…).
 
 // One control per open decision; `fallback` is the choice shown by default. Tabs by default; `select`
-// is a list and `range` a slider, both setting the CSS `variable` at once, without redrawing the page,
-// unless `redraw` asks for it, for a choice that changes texts.
+// is a list and `range` a slider, both setting the CSS `variable` at once, without redrawing the page.
 const VARIANTS = {
   theme: { label: "Style", options: Object.fromEntries(Object.entries(INTERFACE_STYLES).map(([key, style]) => [key, style.title])), fallback: Object.keys(INTERFACE_STYLES)[0] },
-  chapterLook: { label: "Chapters", select: true, redraw: true, options: HOME_BAND_LOOKS, fallback: "today" },
 };
 
 const params = new URLSearchParams(location.search);
@@ -58,6 +56,5 @@ document.getElementById("tabs").addEventListener("input", event => {
   if (VARIANTS[variant].range) event.target.nextElementSibling.value = chosen[variant] + (VARIANTS[variant].unit ?? "");
   keepInAddress();
   applyVariables();
-  if (VARIANTS[variant].redraw) render();
 });
 document.getElementById("file-warning").hidden = location.protocol !== "file:";

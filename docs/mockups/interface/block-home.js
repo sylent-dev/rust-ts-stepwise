@@ -45,7 +45,7 @@ const homeTurnAt = stone => stone.direction > 0 ? HOME_RANGE[1] : HOME_RANGE[0];
 const homeBand = (stones, extra, turns) => ({
   left: Math.min(...stones.map(stone => stone.x), ...turns) - 52,
   right: Math.max(...stones.map(stone => stone.x), ...turns) + 52,
-  top: Math.min(...stones.map(stone => stone.y)) - 72,
+  top: Math.min(...stones.map(stone => stone.y)) - 86,
   bottom: Math.max(...stones.map(stone => stone.y)) + 30,
   ...extra,
 });
@@ -80,7 +80,7 @@ function homeLayout(chapters) {
       own.push(stone);
     });
     const last = Math.max(...own.map(stone => stone.y));
-    bands.push(homeBand(own, { chapter: chapter.name, number: index + 1, state: homeChapterState(own) }, own.filter(stone => stone.y !== last).map(homeTurnAt)));
+    bands.push(homeBand(own, { chapter: chapter.name, number: index + 1, done: own.every(stone => homeStatus(stone.number) === "done") }, own.filter(stone => stone.y !== last).map(homeTurnAt)));
   });
   return { stones, bands, height: y + 46 };
 }
@@ -212,14 +212,15 @@ function homePanel(chapters, stone, code, map = homeFirstMap(stone)) {
   </aside>`;
 }
 
-// A band, with the name of its chapter alone: the learner meets the words of the language in its levels
-// (decided on 2026-12-06, rather than the idea of the chapter beside it, *"repeat, the blocks"*).
+// A band, with the name of its chapter, without its idea: the learner meets the words of the language in
+// its levels (decided on 2026-12-06, rather than the idea of the chapter beside it, *"repeat, the blocks"*).
 const homeMarks = text => text.replace(/`([^`]+)`/g, '<code class="text-code">$1</code>');
-// Still open: its look (block-home-looks.js), so its number is also written in Roman numerals, its paint
-// and its hue given in turn, and its state told: done, holding the level to play, or locked.
-const homeBandHtml = ({ left, right, top, bottom, chapter, number, state }) =>
-  `<div class="home-band is-${state}" data-roman="${homeRoman(number)}" data-paint="${["red", "yellow", "blue"][(number - 1) % 3]}" style="left:${left}px;top:${top}px;width:${right - left}px;height:${bottom - top}px;--hue:${(number * 47) % 360}"><span class="home-band-label"><i class="home-band-number" data-roman="${homeRoman(number)}">${number}</i><b class="home-band-name">${chapter}</b></span></div>`;
-const homeChapterState = stones => stones.every(stone => homeStatus(stone.number) === "done") ? "done" : stones.some(stone => homeStatus(stone.number) === "play") ? "play" : "locked";
+// Its number in Roman numerals, in small capitals over its name, in the amber of the path once every level
+// of the chapter is done (decided on 2026-12-06, over eleven other looks: a faint numeral, signposts,
+// ribbons, milestones, badges…).
+const homeBandHtml = ({ left, right, top, bottom, chapter, number, done }) =>
+  `<div class="home-band ${done ? "is-done" : ""}" style="left:${left}px;top:${top}px;width:${right - left}px;height:${bottom - top}px"><small>Chapter ${homeRoman(number)}</small><b>${chapter}</b></div>`;
+// A number in Roman numerals, up to 39: enough for the chapters.
 const homeRoman = number => [[10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"]].reduce(([left, text], [value, letters]) => {
   while (left >= value) { left -= value; text += letters; }
   return [left, text];
@@ -229,14 +230,14 @@ const homeRoman = number => [[10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"]
 // than fit, `game` the 68 levels of the game, `partial` the level to play whose first map has passed, `code` the state of the field of a code, `size` the window in pixels, `done` the last level
 // done and `open` the last level open. `banner` goes under the header, `overlay` over the screen, and
 // `settings` marks the link of the settings as open.
-function homeWindow({ chosen: level = HOME_TO_PLAY, tip, long = false, game = false, partial = HOME_TO_PLAY, look = homeLook(), code = "empty", size = [1280, 720], done = HOME_TO_PLAY - 1, open = HOME_TO_PLAY, banner = "", overlay = "", settings = false } = {}) {
+function homeWindow({ chosen: level = HOME_TO_PLAY, tip, long = false, game = false, partial = HOME_TO_PLAY, code = "empty", size = [1280, 720], done = HOME_TO_PLAY - 1, open = HOME_TO_PLAY, banner = "", overlay = "", settings = false } = {}) {
   homeDone = done;
   homeOpen = open;
   homePartial = partial;
   const chapters = homeChapters({ long, game });
   const { stones, bands, height } = homeLayout(chapters);
   const shown = stones[level - 1];
-  return `<div class="app-window home-window" data-done="${done}" data-open="${open}" data-partial="${partial}" data-band-look="${look}" ${long ? "data-long" : ""} ${game ? "data-game" : ""} style="width:${size[0]}px;height:${size[1]}px">
+  return `<div class="app-window home-window" data-done="${done}" data-open="${open}" data-partial="${partial}" ${long ? "data-long" : ""} ${game ? "data-game" : ""} style="width:${size[0]}px;height:${size[1]}px">
     <header class="app-header">
       <a class="home-name" title="Title screen">${appWordmark(21)}</a>
       <span class="home-count">${done} of ${stones.length} levels done</span>
@@ -287,7 +288,7 @@ function homeTryCode(box) {
   if (!homeCodeIsRight(box)) { homeShowCode(box, "wrong"); return; }
   const screen = box.closest(".home-window");
   const stone = homeScreenStone(screen);
-  screen.outerHTML = homeWindow({ chosen: stone.number, done: Number(screen.dataset.done), open: Math.max(stone.number, Number(screen.dataset.open)), partial: Number(screen.dataset.partial), look: screen.dataset.bandLook, long: "long" in screen.dataset, game: "game" in screen.dataset, size: [parseInt(screen.style.width, 10), parseInt(screen.style.height, 10)] });
+  screen.outerHTML = homeWindow({ chosen: stone.number, done: Number(screen.dataset.done), open: Math.max(stone.number, Number(screen.dataset.open)), partial: Number(screen.dataset.partial), long: "long" in screen.dataset, game: "game" in screen.dataset, size: [parseInt(screen.style.width, 10), parseInt(screen.style.height, 10)] });
 }
 
 document.addEventListener("input", event => {
