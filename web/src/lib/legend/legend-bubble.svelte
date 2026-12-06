@@ -3,8 +3,8 @@
      gives, with its drawing, its name and one sentence, those that the level shows first marked
      *New*. It blocks nothing, as the bubble of the goal: the learner may keep it open while
      typing, and it leaves the keyboard where it is. Escape, ×, or a press elsewhere closes it, but
-     in the row above the map, where its button opens and closes it itself and a tab of the maps
-     shows another map under it. It is there at once, without a motion (see Motion in
+     on its button, which opens and closes it itself, and on a tab of the maps, which shows another
+     map under it. It is there at once, without a motion (see Motion in
      docs/design-system.md). The link to the section **The map** of the manual comes with step
      22. -->
 <script lang="ts">
@@ -23,30 +23,26 @@
 		/** The elements that the level shows first in the game, marked *New*. */
 		fresh: readonly MapElement[];
 		/**
-		 * The row above the map, which holds its button and the tabs of the maps: a press there
-		 * leaves it open.
+		 * Whether a press on `target` leaves it open: on its button, which opens and closes it
+		 * itself, or on a tab of the maps.
 		 */
-		row: HTMLElement | undefined;
+		keepsOpen: (target: Node) => boolean;
+		/** It closes while the keyboard is in it, whatever closes it: its button takes it back. */
+		onleave: () => void;
 		/** Whether it shows. It closes itself, and says so here. */
 		open: boolean;
 	}
 
-	let { id, elements, fresh, row, open = $bindable() }: Props = $props();
+	let { id, elements, fresh, keepsOpen, onleave, open = $bindable() }: Props = $props();
 
 	const titleId = $derived(`${id}-title`);
 
 	let root = $state<HTMLElement>();
 
-	/** Its button, which takes the keyboard back when the legend closes while it holds it. */
-	function button(): HTMLElement | undefined {
-		const found = document.querySelector(`[aria-controls="${CSS.escape(id)}"]`);
-		return found instanceof HTMLElement ? found : undefined;
-	}
-
-	// It closes while the keyboard is in it, whatever closes it: the keyboard goes back to its
-	// button, before the browser drops it as the legend hides.
+	// It closes while the keyboard is in it: the keyboard goes back to its button, before the
+	// browser drops it as the legend hides.
 	$effect.pre(() => {
-		if (!open && root?.contains(document.activeElement)) button()?.focus();
+		if (!open && root?.contains(document.activeElement)) onleave();
 	});
 
 	/**
@@ -63,11 +59,11 @@
 		event.preventDefault();
 	}
 
-	/** A press elsewhere closes it, but in the row above the map. */
+	/** A press elsewhere closes it, but on what leaves it open. */
 	function onpress(event: PointerEvent) {
 		const target = event.target;
 		if (!open || !(target instanceof Node) || !screenInReach()) return;
-		if (root?.contains(target) || row?.contains(target)) return;
+		if (root?.contains(target) || keepsOpen(target)) return;
 		open = false;
 	}
 
@@ -110,13 +106,13 @@
 </div>
 
 <style>
-	/* Under the row above the map, 8 pixels under it and from the right end of the window; 340
+	/* Under the row above the map, 4 pixels under it and 8 from the right end of the window; 340
 	   pixels wide, as the mock-up draws it. It stands over the map and the panels under it, under
 	   a menu of the header. */
 	.bubble {
 		position: absolute;
 		z-index: var(--layer-bubble);
-		top: calc(100% + var(--space-8));
+		top: calc(100% + var(--space-4));
 		right: var(--space-8);
 		width: 340px;
 		box-sizing: border-box;

@@ -21,9 +21,11 @@
 		panel: string;
 		/** Shows a map, by its number. */
 		onchoose: (map: number) => void;
+		/** The list of the tabs itself. */
+		element?: HTMLElement | undefined;
 	}
 
-	let { count, shown, passed, panel, onchoose }: Props = $props();
+	let { count, shown, passed, panel, onchoose, element = $bindable() }: Props = $props();
 
 	const maps = $derived(mapNumbers(count));
 
@@ -42,7 +44,7 @@
 	}
 </script>
 
-<div class="tabs" role="tablist" aria-label={t('map-tabs-name')}>
+<div bind:this={element} class="tabs" role="tablist" aria-label={t('map-tabs-name')}>
 	{#each maps as map (map)}
 		{@const isShown = map === shown}
 		<button

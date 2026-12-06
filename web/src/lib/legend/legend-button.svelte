@@ -15,9 +15,11 @@
 		dot: boolean;
 		/** Opens the legend, or closes it. */
 		ontoggle: () => void;
+		/** The button itself, which takes the keyboard back as the legend closes. */
+		element?: HTMLButtonElement | undefined;
 	}
 
-	let { legend, open, dot, ontoggle }: Props = $props();
+	let { legend, open, dot, ontoggle, element = $bindable() }: Props = $props();
 
 	const dotId = $derived(`${legend}-dot`);
 
@@ -28,6 +30,7 @@
 </script>
 
 <button
+	bind:this={element}
 	type="button"
 	class="legend"
 	aria-expanded={open}

@@ -7,7 +7,7 @@ import { elementMessage, layersOf, MAP_ELEMENTS } from './legend.ts';
 
 loadTestCore();
 
-/** A map that shows every element: a wall, paint laid and to do, an item and its slot, the robot. */
+/** A map that shows every element: a wall, paint laid and to do, an item and its slot, a robot. */
 const EVERY_ELEMENT = `version = 1
 starting_code = '''
 # Look around

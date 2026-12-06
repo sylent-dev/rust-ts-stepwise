@@ -1,8 +1,9 @@
 <!-- The row above the map of a level, and of the sandbox (see Level screen in specs.md): the tabs
      of the maps of a level of more than one map, against its left end and without gaps, and the
      button **Legend** against its right end, all on its whole height. The legend of the map opens
-     under it; a press in the row leaves the legend open, so that a tab shows another map under
-     it, whose elements it lists then. -->
+     under it; a press on a tab leaves the legend open, so that it lists the elements of the map
+     that the tab shows. The button waits for the map: until the core has given it, the legend
+     would have nothing to list. -->
 <script lang="ts">
 	import type { ComponentProps } from 'svelte';
 	import type { MapElement } from '#lib/core/core.ts';
@@ -10,39 +11,61 @@
 	import LegendButton from '#lib/legend/legend-button.svelte';
 	import MapTabs from './map-tabs.svelte';
 
-	interface Props {
-		/** The tabs of the maps, for a level of more than one map. */
-		tabs?: ComponentProps<typeof MapTabs> | undefined;
-		/** The id of the legend, which its button names. */
-		legend: string;
+	/** The legend of the map shown. */
+	interface Legend {
+		/** Its id, which its button names. */
+		id: string;
 		/** The elements of the map shown, in the order of the legend. */
 		elements: readonly MapElement[];
 		/** The elements that the level shows first in the game, which the legend marks *New*. */
 		fresh: readonly MapElement[];
 		/** Whether the button carries its dot: the level has new elements, not seen yet. */
 		dot: boolean;
+	}
+
+	interface Props {
+		/** The tabs of the maps, for a level of more than one map. */
+		tabs?: ComponentProps<typeof MapTabs> | undefined;
+		/** The legend of the map shown, once the core has given the map. */
+		legend?: Legend | undefined;
 		/** Whether the legend shows. Its button opens and closes it, and it closes itself. */
 		legendOpen: boolean;
 	}
 
-	let { tabs, legend, elements, fresh, dot, legendOpen = $bindable() }: Props = $props();
+	let { tabs, legend, legendOpen = $bindable() }: Props = $props();
 
-	let row = $state<HTMLElement>();
+	let tabList = $state<HTMLElement>();
+	let button = $state<HTMLButtonElement>();
+
+	/** A press on the button or on a tab leaves the legend open. */
+	function keepsOpen(target: Node): boolean {
+		return button?.contains(target) === true || tabList?.contains(target) === true;
+	}
 </script>
 
-<div class="row" bind:this={row}>
+<div class="row">
 	{#if tabs}
-		<MapTabs {...tabs} />
+		<MapTabs {...tabs} bind:element={tabList} />
 	{/if}
-	<LegendButton
-		{legend}
-		open={legendOpen}
-		{dot}
-		ontoggle={() => {
-			legendOpen = !legendOpen;
-		}}
-	/>
-	<LegendBubble id={legend} {elements} {fresh} {row} bind:open={legendOpen} />
+	{#if legend}
+		<LegendButton
+			bind:element={button}
+			legend={legend.id}
+			open={legendOpen}
+			dot={legend.dot}
+			ontoggle={() => {
+				legendOpen = !legendOpen;
+			}}
+		/>
+		<LegendBubble
+			id={legend.id}
+			elements={legend.elements}
+			fresh={legend.fresh}
+			{keepsOpen}
+			onleave={() => button?.focus()}
+			bind:open={legendOpen}
+		/>
+	{/if}
 </div>
 
 <style>

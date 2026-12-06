@@ -3,7 +3,16 @@
 // wall?, the first level of more than one map: a walk to the wall, on three maps
 // (`web/levels/where-is-the-wall.toml`).
 import type { Page } from '@playwright/test';
-import { codeOf, control, expect, panelOf, stateOf, test, writeCode } from './test-support.ts';
+import {
+	codeOf,
+	control,
+	expect,
+	openLevelWith,
+	panelOf,
+	stateOf,
+	test,
+	writeCode
+} from './test-support.ts';
 
 /** The number of the level of these tests. */
 const LEVEL = 12;
@@ -25,20 +34,8 @@ const NAME = 'where-is-the-wall';
  * since.
  */
 async function openLevel(page: Page, search = ''): Promise<void> {
-	await page.addInitScript(() => {
-		localStorage.setItem('stepwise.settings', JSON.stringify({ speed: 'instant', version: 1 }));
-	});
-	await page.goto('');
-	await page.evaluate(
-		({ before, name }) => {
-			if (localStorage.getItem('stepwise.progress') !== null) return;
-			const levels = { [before]: { done: true, passed: {} }, [name]: { goalSeen: true } };
-			localStorage.setItem('stepwise.progress', JSON.stringify({ levels, version: 1 }));
-		},
-		{ before: BEFORE, name: NAME }
-	);
-	await page.goto(`levels/${String(LEVEL)}${search}`);
-	await expect(codeOf(page)).toBeVisible();
+	const levels = { [BEFORE]: { done: true, passed: {} }, [NAME]: { goalSeen: true } };
+	await openLevelWith(page, LEVEL, levels, { search });
 }
 
 /** The tab of a map, by its number. */

@@ -125,7 +125,7 @@
 					y={at.y}
 					{color}
 					{passages}
-					left={motion && paintAt(motion.after, at) === color ? fadeOut(progress) : 1}
+					remaining={motion && paintAt(motion.after, at) === color ? fadeOut(progress) : 1}
 				/>
 			{/if}
 		{/each}

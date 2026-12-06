@@ -12,18 +12,18 @@
 		color: Color;
 		passages: readonly Direction[];
 		/** How much of the mark is left, from 1 down to 0 as it fades once the cell is painted. */
-		left?: number;
+		remaining?: number;
 	}
 
-	let { x, y, color, passages, left = 1 }: Props = $props();
+	let { x, y, color, passages, remaining = 1 }: Props = $props();
 </script>
 
-<g style:--left={left}>
+<g style:--remaining={remaining}>
 	<PaintStroke {x} {y} {color} {passages} />
 </g>
 
 <style>
 	g {
-		opacity: calc(0.35 * var(--left));
+		opacity: calc(0.35 * var(--remaining));
 	}
 </style>

@@ -1,48 +1,36 @@
 // The legend of the map (see Map in specs.md): the button **Legend**, against the right end of the
 // row above the map, and **Help › Legend of the map** open it in a bubble under the button, which
 // lists the elements of the map shown, those that the level shows first marked *New*. Escape, × or
-// a press elsewhere closes it, but in the row above the map, where a tab shows another map under
-// it; a program that starts closes it, and it takes the place of the bubble of the goal, and the
-// other way round. The button carries a dot until the legend of a level that brings new elements
-// has been seen, which the progress keeps. At the speed **Instant**, so that a program ends at once.
+// a press elsewhere closes it, but on its button and on a tab of the maps, which shows another map
+// under it; a program that starts closes it, and so does another level; it takes the place of the
+// bubble of the goal and of the command menu, and the other way round. The button carries a dot
+// until the legend of a level that brings new elements has been seen, which the progress keeps. At
+// the speed **Instant**, so that a program ends at once.
 import type { Locator, Page } from '@playwright/test';
 import {
 	codeOf,
 	control,
 	expect,
+	openLevelWith,
 	openSandbox,
 	panelOf,
+	savedLevel,
 	stateOf,
 	test,
 	writeCode
 } from './test-support.ts';
 
-/**
- * Opens the level numbered `number`, its progress and the one of the others as `levels` says, at
- * the speed **Instant**, once the code can be typed. The progress is saved once, in a browser that
- * has none yet: a reload keeps what the page has saved since.
- */
-async function openLevel(page: Page, number: number, levels: object): Promise<void> {
-	await page.addInitScript(() => {
-		localStorage.setItem('stepwise.settings', JSON.stringify({ speed: 'instant', version: 1 }));
-	});
-	await page.goto('');
-	await page.evaluate((saved) => {
-		if (localStorage.getItem('stepwise.progress') !== null) return;
-		localStorage.setItem('stepwise.progress', JSON.stringify({ levels: saved, version: 1 }));
-	}, levels);
-	await page.goto(`levels/${String(number)}`);
-	await expect(codeOf(page)).toBeVisible();
-}
+/** The stable name of the first level, First steps. */
+const FIRST = 'first-steps';
 
-/** The first level, First steps, whose goal has opened by itself already. */
+/** The first level, whose goal has opened by itself already, its progress as `progress` says. */
 async function openFirstLevel(page: Page, progress: object = {}): Promise<void> {
-	await openLevel(page, 1, { 'first-steps': { goalSeen: true, ...progress } });
+	await openLevelWith(page, 1, { [FIRST]: { goalSeen: true, ...progress } });
 }
 
 /** First delivery, the first level of Carry, which brings the item and its slot. */
 async function openFirstDelivery(page: Page): Promise<void> {
-	await openLevel(page, 25, {
+	await openLevelWith(page, 25, {
 		'to-the-top': { done: true, passed: {} },
 		'first-delivery': { goalSeen: true }
 	});
@@ -56,6 +44,16 @@ function legendOf(page: Page): Locator {
 /** The button that opens it. */
 function buttonOf(page: Page): Locator {
 	return page.getByRole('button', { name: 'Legend', exact: true });
+}
+
+/** The dot of the button. */
+function dotOf(page: Page): Locator {
+	return buttonOf(page).locator('.dot');
+}
+
+/** The command menu, at the cursor of the code. */
+function commandsOf(page: Page): Locator {
+	return page.getByRole('listbox', { name: 'Commands' });
 }
 
 /** The names of the elements that the legend lists, in its order. */
@@ -72,20 +70,6 @@ async function marked(page: Page): Promise<string[]> {
 		.allTextContents();
 }
 
-/** What the browser keeps of the legend of the first level: whether it has been seen. */
-async function legendSeen(page: Page): Promise<unknown> {
-	return page.evaluate(() => {
-		const saved: unknown = JSON.parse(localStorage.getItem('stepwise.progress') ?? 'null');
-		if (typeof saved !== 'object' || saved === null || !('levels' in saved)) return undefined;
-		const { levels } = saved;
-		if (typeof levels !== 'object' || levels === null || !('first-steps' in levels))
-			return undefined;
-		const level: unknown = Object.entries(levels).find(([name]) => name === 'first-steps')?.[1];
-		if (typeof level !== 'object' || level === null || !('legendSeen' in level)) return undefined;
-		return level.legendSeen;
-	});
-}
-
 /** The elements of the map of the first level, all new there. */
 const FIRST_ELEMENTS = ['Floor', 'Wall', 'Robot', 'Where to stand', 'Goal not met'];
 
@@ -93,7 +77,7 @@ test('The first level marks every element new, and its button carries a dot unti
 	page
 }) => {
 	await openFirstLevel(page);
-	await expect(page.locator('.dot')).toBeVisible();
+	await expect(dotOf(page)).toBeVisible();
 	await expect(buttonOf(page)).toHaveAccessibleDescription('New elements');
 	await expect(legendOf(page)).toBeHidden();
 
@@ -105,14 +89,14 @@ test('The first level marks every element new, and its button carries a dot unti
 	await expect(buttonOf(page)).toHaveAttribute('aria-expanded', 'true');
 	expect(await listed(page)).toEqual(FIRST_ELEMENTS);
 	expect(await marked(page)).toEqual(FIRST_ELEMENTS);
-	await expect(page.locator('.dot')).toBeHidden();
+	await expect(dotOf(page)).toHaveCount(0);
 	await expect(buttonOf(page)).toHaveAccessibleDescription('');
-	expect(await legendSeen(page)).toBe(true);
+	expect(await savedLevel(page, FIRST)).toMatchObject({ legendSeen: true });
 
 	await page.reload();
 	await expect(codeOf(page)).toBeVisible();
 	await expect(legendOf(page)).toBeHidden();
-	await expect(page.locator('.dot')).toBeHidden();
+	await expect(dotOf(page)).toHaveCount(0);
 });
 
 test('A level marks the elements that it shows first alone, and the legend follows the tab of the maps, which keeps it open', async ({
@@ -130,6 +114,12 @@ test('A level marks the elements that it shows first alone, and the legend follo
 		.poll(() => listed(page))
 		.toEqual(['Floor', 'Wall', 'Item', 'Item slot', 'Robot', 'Goal not met']);
 	expect(await marked(page)).toEqual(['Item', 'Item slot']);
+
+	// The row between the tabs and the button is elsewhere.
+	const tab = await page.getByRole('tab', { name: 'Map 3' }).boundingBox();
+	if (!tab) throw new Error('the tab of the third map is drawn');
+	await page.mouse.click(tab.x + tab.width + 40, tab.y + tab.height / 2);
+	await expect(legendOf(page)).toBeHidden();
 });
 
 test('Escape, × and a press elsewhere close the legend, and so does a program that starts', async ({
@@ -213,6 +203,22 @@ test('The legend takes the place of the bubble of the goal, and the other way ro
 	await expect(goal).toBeHidden();
 });
 
+test('The legend takes the place of the command menu, which it would cover, and the other way round', async ({
+	page
+}) => {
+	await openFirstLevel(page, { legendSeen: true });
+	await buttonOf(page).click();
+	await codeOf(page).click();
+	await page.keyboard.press('Control+Space');
+	await expect(commandsOf(page)).toBeVisible();
+	await expect(legendOf(page)).toBeHidden();
+
+	await buttonOf(page).click();
+	await expect(legendOf(page)).toBeVisible();
+	await expect(commandsOf(page)).toBeHidden();
+	await expect(codeOf(page)).toBeFocused();
+});
+
 test('Escape closes the legend before the offer of the hint, which waits for the next one', async ({
 	page
 }) => {
@@ -232,9 +238,24 @@ test('Escape closes the legend before the offer of the hint, which waits for the
 	await expect(offer).toBeHidden();
 });
 
+test('Another level closes the legend of the level before', async ({ page }) => {
+	await openFirstLevel(page, { legendSeen: true, done: true, passed: {} });
+	await buttonOf(page).click();
+	await expect(legendOf(page)).toBeVisible();
+
+	// With the keys, so that no press elsewhere closes the legend first: Goal, then Next level, the
+	// level before being greyed.
+	await page.getByRole('menuitem', { name: 'Level', exact: true }).focus();
+	await page.keyboard.press('Enter');
+	await page.keyboard.press('ArrowDown');
+	await page.keyboard.press('Enter');
+	await expect(page.getByRole('heading', { level: 1 })).toContainText('Around the corner');
+	await expect(legendOf(page)).toBeHidden();
+});
+
 test('The sandbox has its legend, without a dot nor an element marked new', async ({ page }) => {
 	await openSandbox(page);
-	await expect(page.locator('.dot')).toBeHidden();
+	await expect(dotOf(page)).toHaveCount(0);
 	await buttonOf(page).click();
 	expect(await listed(page)).toEqual(['Floor', 'Wall', 'Paint', 'Item', 'Robot']);
 	expect(await marked(page)).toEqual([]);

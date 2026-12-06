@@ -28,9 +28,10 @@
      which then waits in the bubble of the goal under **Show hint** (see Goal in specs.md). Once a
      program makes the level done, the success panel shows, when the robot has hopped. The button
      **Legend**, above the map, and **Help › Legend of the map** open the legend of the map shown,
-     which takes the place of the bubble of the goal, and the other way round; a program that
-     starts closes it. Its button carries a dot until the legend of a level that brings new
-     elements has been seen, which the progress keeps (see Map in specs.md). -->
+     which takes the place of the bubble of the goal and of the command menu, and the other way
+     round; a program that starts closes it. Its button carries a dot until the legend of a level
+     that brings new elements has been seen, which the progress keeps (see Map in specs.md). The
+     rules between what opens beside the work are those of `Bubbles` (bubbles.svelte.ts). -->
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { goto } from '$app/navigation';
@@ -79,6 +80,7 @@
 	import { pageSounds } from '#lib/sounds/page-sounds.ts';
 	import SuccessPanel from '#lib/success/success-panel.svelte';
 	import { successOf, type Success } from '#lib/success/success.ts';
+	import { Bubbles } from './bubbles.svelte.ts';
 	import { levelCommands, type Side } from './level-commands.ts';
 	import { levelMenus, type LevelScreenKind } from './level-menus.ts';
 	import { goalNotes, passedNote } from './level-notes.ts';
@@ -168,39 +170,17 @@
 	/** Which of the console and the variables the panels under the map show, below 1,600 pixels. */
 	const tabs = new PanelTabs();
 
-	/**
-	 * What shows under the place of a level, one at a time: the bubble of the goal, or the offer
-	 * of the hint, which take the place of each other.
-	 */
-	type Under = 'goal' | 'offer';
-
-	/** What shows under the place of the level; nothing by default. */
-	let under = $state<Under>();
+	/** The command menu, in the editor of the level shown. */
+	const commandMenu = new CommandMenu();
 
 	/**
-	 * Shows `what` under the place of the level, in place of the other one. The command menu, which
-	 * it would cover, closes, and the legend of the map, which the bubble of the goal would cover on
-	 * a narrow window.
+	 * What opens beside the work without blocking it: the bubble of the goal, the offer of the
+	 * hint, the legend of the map and the command menu, with the rules between them.
 	 */
-	function showUnder(what: Under) {
-		commandMenu.close();
-		if (what === 'goal') legendOpen = false;
-		under = what;
-	}
-
-	/** Whether the bubble of the goal of a level shows. */
-	const goalOpen = $derived(under === 'goal');
-
-	/** Closes `what`, if it shows under the place of the level: what closes itself says so here. */
-	function closeUnder(what: Under) {
-		if (under === what) under = undefined;
-	}
+	const bubbles = new Bubbles(commandMenu);
 
 	/** Whether the bubble of the goal takes the keyboard as it shows: the keys opened it. */
 	let goalKeys = $state(false);
-
-	/** Whether the legend of the map shows. */
-	let legendOpen = $state(false);
 
 	/**
 	 * The lines of the breakpoints of the code shown, which the program reads at each of its
@@ -248,10 +228,7 @@
 						onStart: () => {
 							editing?.settleBreakpoints();
 							tabs.started();
-							// The bubble of the goal and the legend would hide the robot; the offer of
-							// the hint is refused.
-							under = undefined;
-							legendOpen = false;
+							bubbles.programStarted();
 						},
 						onTry: () => {
 							if (screen === 'level') keepTry(ground.name);
@@ -348,7 +325,7 @@
 	function tryFailed(name: string) {
 		if (hint === undefined || !offersHint(levelProgress(name))) return;
 		keepHintOffered(name);
-		showUnder('offer');
+		bubbles.offerHint();
 	}
 
 	/**
@@ -373,7 +350,7 @@
 	 */
 	function acceptHint(byKeys: boolean) {
 		askHint();
-		openGoal();
+		bubbles.openGoal();
 		goalKeys = byKeys;
 	}
 
@@ -489,9 +466,6 @@
 		return editing && { text: editing.text, breakpoints: editing.breakpoints };
 	}
 
-	/** The command menu, in the editor of the level shown. */
-	const commandMenu = new CommandMenu();
-
 	/**
 	 * Whether the code of the level that the menu **Level** opens takes the keyboard once its
 	 * editor is there, as any row of a menu gives the keyboard back to the code. A plain field,
@@ -510,17 +484,17 @@
 
 	// The editor of the level shown has just arrived, one per level (`{#key}` below). The bubble of
 	// the goal opens by itself the first time the learner opens a level, and never again, and the
-	// one of another level closes, as its legend (see Level screen in specs.md). The code then takes the keyboard,
-	// so that the learner may type at once while the goal shows, as when the menu **Level** opened
-	// the level. One effect, so that no order between two effects carries the field.
+	// bubbles of another level close (see Level screen in specs.md). The code then takes the
+	// keyboard, so that the learner may type at once while the goal shows, as when the menu
+	// **Level** opened the level. One effect, so that no order between two effects carries the
+	// field.
 	$effect(() => {
 		const arrived = editing;
 		if (!arrived) return;
 		untrack(() => {
 			const name = shownName;
 			const first = screen === 'level' && name !== undefined && !levelProgress(name).goalSeen;
-			under = first ? 'goal' : undefined;
-			legendOpen = false;
+			bubbles.levelArrived(first);
 			if (first) keepGoalSeen(name);
 			if (first || focusArrivingCode) {
 				focusArrivingCode = false;
@@ -530,36 +504,24 @@
 	});
 
 	/**
-	 * Opens the bubble of the goal, which would cover the command menu: the menu closes, and the
-	 * offer of the hint, at its place, which **Show hint** takes over. A program that starts, or
-	 * the command menu, closes the bubble in turn.
-	 */
-	function openGoal() {
-		showUnder('goal');
-	}
-
-	/**
 	 * The place of the level or its number opens the bubble of the goal, or closes it; the bubble
 	 * takes the keyboard when the keys opened it.
 	 */
 	function toggleGoal(byKeys: boolean) {
-		if (goalOpen) {
-			closeUnder('goal');
+		if (bubbles.goal) {
+			bubbles.close('goal');
 			return;
 		}
-		openGoal();
+		bubbles.openGoal();
 		goalKeys = byKeys;
 	}
 
 	/**
-	 * Opens the legend of the map, which takes the place of the bubble of the goal: the two cover
-	 * each other on a narrow window. The offer of the hint stays where it is, and so does the
-	 * command menu, which the legend doesn't cover. The legend of a level is kept as seen, which
-	 * takes the dot off its button.
+	 * Opens the legend of the map (see `Bubbles` for what it closes). The legend of a level is
+	 * kept as seen, which takes the dot off its button.
 	 */
 	function openLegend() {
-		closeUnder('goal');
-		legendOpen = true;
+		bubbles.openLegend();
 		if (screen === 'level' && shownName !== undefined && !levelProgress(shownName).legendSeen) {
 			keepLegendSeen(shownName);
 		}
@@ -579,7 +541,9 @@
 	const commands = levelCommands(
 		{
 			hasGoal: () => goal !== undefined,
-			showGoal: openGoal,
+			showGoal: () => {
+				bubbles.openGoal();
+			},
 			canGoTo: (side) => beside?.[side] !== undefined,
 			goTo,
 			editing: () => editing,
@@ -602,8 +566,7 @@
 			},
 			canOpenCommands: () => editing !== undefined && program.current?.locked !== true,
 			toggleCommands: () => {
-				under = undefined;
-				commandMenu.toggle();
+				bubbles.toggleMenu();
 			}
 		},
 		currentPlatform()
@@ -676,11 +639,15 @@
 			{chapter}
 			{number}
 			icon={screen === 'sandbox' ? 'diamond' : undefined}
-			goal={goal === undefined ? undefined : { open: goalOpen, bubble: goalId, toggle: toggleGoal }}
+			goal={goal === undefined
+				? undefined
+				: { open: bubbles.goal, bubble: goalId, toggle: toggleGoal }}
 		/>
 		{#if goal !== undefined}
 			<GoalBubble
-				bind:open={() => goalOpen, (open) => (open ? openGoal() : closeUnder('goal'))}
+				bind:open={
+					() => bubbles.goal, (open) => (open ? bubbles.openGoal() : bubbles.close('goal'))
+				}
 				bind:takeKeys={goalKeys}
 				id={goalId}
 				{title}
@@ -690,7 +657,7 @@
 				{brought}
 				onshowhint={askHint}
 				onstart={() => {
-					closeUnder('goal');
+					bubbles.close('goal');
 					editing?.focus();
 				}}
 			/>
@@ -698,7 +665,7 @@
 		{#if hint !== undefined}
 			<HintOffer
 				bind:open={
-					() => under === 'offer', (open) => (open ? showUnder('offer') : closeUnder('offer'))
+					() => bubbles.offer, (open) => (open ? bubbles.offerHint() : bubbles.close('offer'))
 				}
 				onaccept={acceptHint}
 				onleave={() => {
@@ -767,11 +734,15 @@
 					panel: mapPanel,
 					onchoose: (map: number) => onchoosemap?.(map)
 				}}
-				legend={legendId}
-				elements={playground?.elements ?? []}
-				fresh={playground?.newElements ?? []}
-				dot={legendDot}
-				bind:legendOpen={() => legendOpen, (open) => (open ? openLegend() : (legendOpen = false))}
+				legend={playground && {
+					id: legendId,
+					elements: playground.elements,
+					fresh: playground.newElements,
+					dot: legendDot
+				}}
+				bind:legendOpen={
+					() => bubbles.legend, (open) => (open ? openLegend() : bubbles.close('legend'))
+				}
 			/>
 			<MapBlock
 				scene={program.current?.played}

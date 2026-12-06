@@ -5,7 +5,16 @@
 // lists what the level brings, and grows to its longest word. On levels of the website, First
 // steps, Mixed-up lines, Bug hunt and Blue doors (`web/levels/chapters.toml`).
 import type { Page } from '@playwright/test';
-import { codeOf, codeText, expect, keyCaps, panelOf, test, writeCode } from './test-support.ts';
+import {
+	codeOf,
+	codeText,
+	expect,
+	keyCaps,
+	openLevelWith,
+	panelOf,
+	test,
+	writeCode
+} from './test-support.ts';
 
 /** The title of the first level, which its bubble says, and which its place shows. */
 const FIRST = 'First steps';
@@ -14,13 +23,12 @@ const FIRST = 'First steps';
  * Opens the level of this number by its address, in a browser whose progress holds `levels`, as
  * the progress saves them, by their stable names, once the code can be typed.
  */
-async function openLevel(page: Page, number: number, levels: object = {}): Promise<void> {
-	await page.goto('');
-	await page.evaluate((saved) => {
-		localStorage.setItem('stepwise.progress', JSON.stringify({ levels: saved, version: 1 }));
-	}, levels);
-	await page.goto(`levels/${String(number)}`);
-	await expect(codeOf(page)).toBeVisible();
+async function openLevel(
+	page: Page,
+	number: number,
+	levels: Record<string, unknown> = {}
+): Promise<void> {
+	await openLevelWith(page, number, levels, { instant: false, replace: true });
 }
 
 /** The first level, whose goal has opened by itself already. */
