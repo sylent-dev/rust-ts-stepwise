@@ -2,6 +2,9 @@
 // The scene and the goal of a level are those of the three samples, 18, 13 and 19.
 
 SECTIONS.push(["Home screen", () => `
+  <h3>Open: the chapter in the panel</h3>
+  <p class="motion-intro">The band of a chapter numbers it in Roman numerals, <i>CHAPTER X</i>, while the top of the panel still writes <i>10. Teach the robot</i>, and the header of a level its name alone. Choose with the tabs <b>Chapter in the panel</b>: 30 keeps the figure, 31 takes the Roman numeral of the band, 32 keeps the name alone, as the header of a level.</p>
+  <div class="page-slot"><span>1280 × 720, the panel of level 49</span>${homeWindow({ game: true, chosen: 49, done: 48, open: 49, partial: 49 })}</div>
   <h3>The 68 levels of the game</h3>
   <p class="motion-intro">A row holds eight stones, and the path turns at its ends only. A chapter that fits in a row never goes around a turn; a longer one, as <i>Do the math</i> (10 levels) and <i>Teach the robot</i> (13), starts a row and has rows of its own, in one tall band. A band shows the number of its chapter in Roman numerals, in the amber of the path once the chapter is done, over its name. The learner is at the second level of <i>Teach the robot</i>; the scene of the panel is still the sample of the windows below. The path opens scrolled to the level chosen. It is one stop of <b>Tab</b>, the stone chosen: the arrows then move the robot where they point and choose the level it reaches, ← and → along its row, ↑ and ↓ to the nearest stone of the row above or below; <b>Home</b> and <b>End</b> choose the first and the last level, and <b>Tab</b> leads to the panel.</p>
   <div class="page-row">
