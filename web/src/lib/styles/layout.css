@@ -27,10 +27,10 @@
 	/* The column of the code of the level screen, whose tips and command menu open over the
 	   map and the panels beside it: under what opens from the header. */
 	--layer-code: 5;
-	/* The bubble of the goal of a level, which stays open beside the work, and the offer of its
-	   hint, at its place: over the code and the map, under a menu of the header that opens over
-	   them. */
-	--layer-goal: 8;
+	/* The bubbles that stay open beside the work: the goal of a level and the offer of its hint,
+	   at its place, under the header, and the legend of the map, under its button: over the code,
+	   the map and the panels, under a menu of the header that opens over them. */
+	--layer-bubble: 8;
 	/* What opens from a control, over the blocks of the screen: a menu of the header. */
 	--layer-pop: 10;
 	/* The number of a level, on the crossing of the header and the two columns: over the code

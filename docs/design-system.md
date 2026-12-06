@@ -316,7 +316,7 @@ What stands over the screen has a layer: its place in the stacking order, by its
 | Token | Value | Role |
 |---|---|---|
 | `--layer-code` | `5` | The column of the code of the level screen, whose tips and command menu open over the map and the panels beside it (step 20a): under what opens from the header. |
-| `--layer-goal` | `8` | The bubble of the goal of a level, which stays open beside the work, the code taking the keyboard (step 21e2), and the offer of its hint, at its place (step 21e3a): over the code and the map, under a menu of the header that the keyboard opens over them. |
+| `--layer-bubble` | `8` | The bubbles that stay open beside the work, the code taking the keyboard: the goal of a level (step 21e2) and the offer of its hint, at its place (step 21e3a), under the header, and the legend of the map, under its button (step 21g2): over the code, the map and the panels, under a menu of the header that the keyboard opens over them. |
 | `--layer-pop` | `10` | What opens from a control, over the blocks of the screen: a menu of the header. |
 | `--layer-level-number` | `15` | The number of a level in its amber circle, on the crossing of the header and the two columns: over the code and the map that meet under it, and over the bubble of the goal and the offer of the hint, which open from the header (step 21e). Written beside the place of the level, which keeps its own order by its `transform`. |
 | `--layer-screen-message` | `20` | A message of the application in place of the screen: over the screen and what it opened. |
