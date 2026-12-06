@@ -1,6 +1,6 @@
 // What the path of the home screen shows of each level (see Home screen in specs.md): the state of
-// its stone, the squares of its maps that have passed, how far the path is painted, the level
-// chosen as the screen opens, and the number of a chapter on its band. Without a page, so that
+// its stone, the squares of its maps that have passed, whether its chapter is done, how far the
+// path is painted, the level chosen as the screen opens, and the number of a chapter on its band. Without a page, so that
 // each case is tested; the path draws them (home-path.svelte).
 
 import { mapNumbers } from '#lib/levels/level-maps.ts';

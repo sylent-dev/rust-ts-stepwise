@@ -64,8 +64,10 @@ home-stone = { $state ->
 # $number (String): its number, in Roman numerals.
 home-band-number = Chapter { $number }
 # The chapter of the level chosen, at the top of its panel, numbered as its band:
-# `Chapter IV · Look and decide`.
-# $number (String): its number, in Roman numerals.
+# `Chapter IV · Look and decide`. A screen reader hears it in figures, `Chapter 4 · Look and
+# decide`, at the top of the panel, and after each stone of the chapter, from its band.
+# $number (String or Number): its number, in Roman numerals as the screen shows it, in figures as
+#     a screen reader hears it: some read Roman numerals letter by letter.
 # $title (String): its title, a message of `levels.ftl`.
 home-chapter = Chapter { $number } · { $title }
 # The button that opens the level chosen.

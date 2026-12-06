@@ -13,6 +13,8 @@
 	interface Props {
 		/** Its chapter, numbered as its band: `Chapter IV · Look and decide`. */
 		chapter: string;
+		/** The same, as a screen reader hears it, in figures: `Chapter 4 · Look and decide`. */
+		chapterSaid: string;
 		/** The level: `18. Paint a square`. */
 		level: string;
 		content: PanelContent;
@@ -21,13 +23,15 @@
 		onplay: () => void;
 	}
 
-	let { chapter, level, content, shortcuts, onplay }: Props = $props();
+	let { chapter, chapterSaid, level, content, shortcuts, onplay }: Props = $props();
 
 	const heading = $props.id();
 </script>
 
 <aside class="panel" aria-labelledby={heading}>
-	<p class="chapter">{chapter}</p>
+	<p class="chapter">
+		<span aria-hidden="true">{chapter}</span><span class="said">{chapterSaid}</span>
+	</p>
 	<h2 id={heading}>{level}</h2>
 	{#if content.kind === 'open'}
 		<p class="goal"><MarkedText text={content.goal} {shortcuts} /></p>

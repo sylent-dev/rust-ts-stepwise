@@ -4,7 +4,7 @@
 // steps, Around the corner, Mixed-up lines, then the four of Again and again.
 import { readdirSync } from 'node:fs';
 import type { Locator, Page } from '@playwright/test';
-import { expect, levelsDone, saveProgress, test } from './test-support.ts';
+import { codeOf, expect, levelsDone, saveProgress, test } from './test-support.ts';
 
 /**
  * The stable names of the levels of the website, in the order of their files: neither the sandbox
@@ -40,7 +40,7 @@ test('The screen opens on the first level not done, which Play opens', async ({ 
 	await expect(panel(page)).toHaveAccessibleName('2. Around the corner');
 	await expect(panel(page).getByText('Chapter I · Hello, robot')).toBeVisible();
 	// A screen reader hears the chapter after the level, from its band.
-	await expect(stone(page, 2)).toHaveAccessibleDescription(/^Chapter I\s+Hello, robot$/i);
+	await expect(stone(page, 2)).toHaveAccessibleDescription('Chapter 1 · Hello, robot');
 
 	await panel(page).getByRole('button', { name: 'Play' }).click();
 	await expect(page).toHaveURL(/\/levels\/2$/);
@@ -102,9 +102,10 @@ test('The path is one stop of Tab, and the arrows move the robot where they poin
 });
 
 test('A click on a stone reaches it under the title of the stone before it', async ({ page }) => {
-	await openHome(page, ['first-steps']);
+	await openHome(page, []);
 	// The title of 1 passes over 2, its neighbor: the pointer goes from one to the other at once.
 	await stone(page, 1).hover();
+	await expect(stone(page, 2)).not.toBeChecked();
 	await stone(page, 2).click();
 	await expect(stone(page, 2)).toBeChecked();
 });
@@ -125,4 +126,27 @@ test('The goal names its shortcuts by their keys, as on the level screen', async
 	await expect(panel(page).getByText('Put them back in order')).toBeVisible();
 	await expect(panel(page)).not.toContainText('move-line-up');
 	await expect(panel(page).locator('kbd').first()).toBeVisible();
+});
+
+/** How many scripts that the page at `address` loads hold the code editor, once `ready` shows. */
+async function editorScripts(page: Page, address: string, ready: Locator): Promise<number> {
+	const scripts: Promise<string>[] = [];
+	page.on('response', (response) => {
+		if (new URL(response.url()).pathname.endsWith('.js')) scripts.push(response.text());
+	});
+	await page.goto(address);
+	await expect(ready).toBeVisible();
+	const loaded = await Promise.all(scripts);
+	return loaded.filter((script) => script.includes('cm-content')).length;
+}
+
+// The home screen reads the keys of the commands of a level, which hold the names of the edits:
+// those live apart from the editor (`editor/edit-names.ts`), so that it doesn't load CodeMirror.
+test('The home screen loads nothing of the code editor', async ({ page }) => {
+	expect(await editorScripts(page, 'levels', page.getByRole('radiogroup'))).toBe(0);
+});
+
+// Without it, the test above could pass for nothing: the editor holds what it looks for.
+test('A level loads the code editor, which the home screen leaves out', async ({ page }) => {
+	expect(await editorScripts(page, 'levels/1', codeOf(page))).toBeGreaterThan(0);
 });

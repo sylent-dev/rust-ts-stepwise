@@ -44,7 +44,10 @@
 
 	const layout = $derived(layOutPath(chapters.map((chapter) => chapter.levels.length)));
 
-	/** What names the band of a chapter, by its place: the description of its stones. */
+	/**
+	 * What a screen reader hears of the band of a chapter, by its place, in figures: the
+	 * description of its stones.
+	 */
 	const id = $props.id();
 	const bandId = (chapter: number): string => `${id}-chapter-${String(chapter)}`;
 
@@ -82,6 +85,10 @@
 					...band,
 					number: t('home-band-number', { number: romanNumeral(band.chapter + 1) }),
 					name: t(chapterMessage(chapter.chapter, 'title')),
+					said: t('home-chapter', {
+						number: band.chapter + 1,
+						title: t(chapterMessage(chapter.chapter, 'title'))
+					}),
 					done: chapterDone(
 						progress,
 						chapter.levels.map(({ name }) => name)
@@ -132,7 +139,6 @@
 	>
 		{#each bands as band (band.chapter)}
 			<div
-				id={bandId(band.chapter)}
 				class="band"
 				class:done={band.done}
 				style:left="{band.left}px"
@@ -140,8 +146,11 @@
 				style:width="{band.width}px"
 				style:height="{band.height}px"
 			>
-				<small>{band.number}</small>
-				<b>{band.name}</b>
+				<!-- Some screen readers read Roman numerals letter by letter: they hear the number in
+				     figures. -->
+				<small aria-hidden="true">{band.number}</small>
+				<b aria-hidden="true">{band.name}</b>
+				<span id={bandId(band.chapter)} class="said">{band.said}</span>
 			</div>
 		{/each}
 		<svg class="line" aria-hidden="true">

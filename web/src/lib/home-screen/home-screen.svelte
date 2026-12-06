@@ -14,6 +14,7 @@
 	import { SMALLEST_WINDOW } from '#lib/shell/window-size.ts';
 	import HomePath from './home-path.svelte';
 	import LevelPanel from './level-panel.svelte';
+	import type { PanelContent } from './level-panel.ts';
 	import type { PathLevel } from './path-level-files.ts';
 	import { firstChosen, romanNumeral } from './path-levels.ts';
 
@@ -53,22 +54,22 @@
 	 */
 	const panel = $derived.by(() => {
 		const level = levels[chosen - 1];
-		const chapter = chapters.findIndex(({ chapter }) => chapter === level?.chapter);
-		if (level === undefined || chapter === -1) return undefined;
+		if (level === undefined) return undefined;
+		const place = chapters.findIndex(({ chapter }) => chapter === level.chapter);
 		const before = levelToPlay(progress, names, level.number);
 		const toPlay = before === undefined ? undefined : levels[before - 1];
-		if (before !== undefined && toPlay === undefined) return undefined;
+		if (place === -1 || (before !== undefined && toPlay === undefined)) return undefined;
+		const content: PanelContent =
+			toPlay === undefined
+				? { kind: 'open', goal: t(levelMessage(level.name, 'goal')) }
+				: { kind: 'locked', toPlay: levelText(toPlay) };
+		const title = t(chapterMessage(level.chapter, 'title'));
 		return {
 			number: level.number,
-			chapter: t('home-chapter', {
-				number: romanNumeral(chapter + 1),
-				title: t(chapterMessage(level.chapter, 'title'))
-			}),
+			chapter: t('home-chapter', { number: romanNumeral(place + 1), title }),
+			chapterSaid: t('home-chapter', { number: place + 1, title }),
 			level: levelText(level),
-			content:
-				toPlay === undefined
-					? ({ kind: 'open', goal: t(levelMessage(level.name, 'goal')) } as const)
-					: ({ kind: 'locked', toPlay: levelText(toPlay) } as const)
+			content
 		};
 	});
 </script>
@@ -85,13 +86,13 @@
 			}}
 		/>
 		{#if panel}
-			{@const { number } = panel}
 			<LevelPanel
 				chapter={panel.chapter}
+				chapterSaid={panel.chapterSaid}
 				level={panel.level}
 				content={panel.content}
 				{shortcuts}
-				onplay={() => void goto(resolve(`levels/${String(number)}`))}
+				onplay={() => void goto(resolve(`levels/${String(panel.number)}`))}
 			/>
 		{/if}
 	</div>
