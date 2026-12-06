@@ -2,8 +2,8 @@
 // The scene and the goal of a level are those of the three samples, 18, 13 and 19.
 
 SECTIONS.push(["Home screen", () => `
-  <h3>Open: the stones 100 pixels apart, so that a row holds eight</h3>
-  <p class="motion-intro">The 68 levels of the game. A chapter that fits in a row never goes around a turn; a longer one, as <i>Do the math</i> (10 levels) and <i>Teach the robot</i> (13), starts a row and has rows of its own, in one tall band (decided on 2026-12-06). The stones are 100 pixels apart rather than 105, so that a row holds eight and the eight levels of <i>Challenges</i> fit in one. The learner is at the second level of <i>Teach the robot</i>; the scene of the panel is still the sample of the windows below. The path opens scrolled to the level chosen.</p>
+  <h3>The 68 levels of the game</h3>
+  <p class="motion-intro">A row holds eight stones, and the path turns at its ends only. A chapter that fits in a row never goes around a turn; a longer one, as <i>Do the math</i> (10 levels) and <i>Teach the robot</i> (13), starts a row and has rows of its own, in one tall band. A band shows the name of its chapter alone. The learner is at the second level of <i>Teach the robot</i>; the scene of the panel is still the sample of the windows below. The path opens scrolled to the level chosen.</p>
   <div class="page-row">
     <div class="page-slot"><span>1280 × 720, as the screen opens: the path scrolls</span>${homeWindow({ game: true, chosen: 49, done: 48, open: 49, partial: 49 })}</div>
     <div class="page-slot"><span>The whole path, in a window tall enough to hold it</span>${homeWindow({ game: true, chosen: 49, done: 48, open: 49, partial: 49, size: [1280, Math.max(720, homeLayout(HOME_GAME).height + 140)] })}</div>
