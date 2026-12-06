@@ -1,0 +1,117 @@
+// The home screen (see Home screen in specs.md): the path of the levels, a stone for each, which the
+// arrows move along where they point, and on the right the level chosen, its goal and its one
+// button. On the first levels of the website, in their order (`web/levels/chapters.toml`): First
+// steps, Around the corner, Mixed-up lines, then the four of Again and again.
+import { readdirSync } from 'node:fs';
+import type { Locator, Page } from '@playwright/test';
+import { expect, test } from './test-support.ts';
+
+/**
+ * The stable names of the levels of the website, in the order of their files: neither the sandbox
+ * nor the list of the chapters. As many as the path has stones.
+ */
+const LEVELS = readdirSync(new URL('../levels', import.meta.url))
+	.filter((file) => file.endsWith('.toml') && file !== 'sandbox.toml' && file !== 'chapters.toml')
+	.map((file) => file.replace(/\.toml$/, ''));
+
+/** Opens the home screen, the levels of `done` done, by their stable names. */
+async function openHome(page: Page, done: readonly string[]): Promise<void> {
+	await page.goto('');
+	await page.evaluate((names) => {
+		const levels = Object.fromEntries(names.map((name) => [name, { done: true, passed: {} }]));
+		localStorage.setItem('stepwise.progress', JSON.stringify({ levels, version: 1 }));
+	}, done);
+	await page.goto('levels');
+}
+
+/** The stone of a level on the path, by its number. */
+function stone(page: Page, number: number): Locator {
+	return page.getByRole('radio', { name: new RegExp(`^${String(number)}\\. `) });
+}
+
+/** The panel of the level chosen. */
+function panel(page: Page): Locator {
+	return page.getByRole('complementary');
+}
+
+test('The screen opens on the first level not done, which Play opens', async ({ page }) => {
+	await openHome(page, ['first-steps']);
+	await expect(stone(page, 2)).toBeChecked();
+	await expect(stone(page, 2)).toHaveAccessibleName('2. Around the corner, to play');
+	await expect(stone(page, 1)).toHaveAccessibleName('1. First steps, done');
+	await expect(stone(page, 3)).toHaveAccessibleName('3. Mixed-up lines, locked');
+	await expect(panel(page)).toHaveAccessibleName('2. Around the corner');
+	await expect(panel(page).getByText('1. Hello, robot')).toBeVisible();
+
+	await panel(page).getByRole('button', { name: 'Play' }).click();
+	await expect(page).toHaveURL(/\/levels\/2$/);
+});
+
+test('A click chooses a level; a level locked names the level to finish first', async ({
+	page
+}) => {
+	await openHome(page, ['first-steps']);
+	await stone(page, 5).click();
+	await expect(stone(page, 5)).toBeChecked();
+	await expect(stone(page, 2)).not.toBeChecked();
+	await expect(panel(page).getByText('2. Again and again')).toBeVisible();
+	await expect(
+		panel(page).getByText('Finish 2. Around the corner to unlock this level.')
+	).toBeVisible();
+	await expect(panel(page).getByRole('button', { name: 'Locked' })).toBeDisabled();
+	await expect(panel(page).getByRole('button', { name: 'Play' })).toHaveCount(0);
+
+	// A level done opens as the level to play.
+	await stone(page, 1).click();
+	await panel(page).getByRole('button', { name: 'Play' }).click();
+	await expect(page).toHaveURL(/\/levels\/1$/);
+});
+
+test('The path is one stop of Tab, and the arrows move the robot where they point', async ({
+	page
+}) => {
+	await openHome(page, []);
+	// The name, the three links of the header, then the stone chosen alone.
+	await page.getByTitle('Title screen').focus();
+	for (const name of ['Sandbox', 'Manual', 'Settings']) {
+		await page.keyboard.press('Tab');
+		await expect(page.locator(':focus')).toHaveAccessibleName(name);
+	}
+	await page.keyboard.press('Tab');
+	await expect(stone(page, 1)).toBeFocused();
+
+	// The first row goes right, 1 to 3; the second comes back, 8 on the left of 4.
+	const moves = [
+		['ArrowRight', 2],
+		['ArrowDown', 8],
+		['ArrowUp', 3],
+		['ArrowLeft', 2],
+		['End', LEVELS.length],
+		['Home', 1]
+	] as const;
+	for (const [key, number] of moves) {
+		await page.keyboard.press(key);
+		await expect(stone(page, number)).toBeChecked();
+		await expect(stone(page, number)).toBeFocused();
+	}
+	// Nothing above the first row: the robot stays.
+	await page.keyboard.press('ArrowUp');
+	await expect(stone(page, 1)).toBeFocused();
+
+	await page.keyboard.press('Tab');
+	await expect(panel(page).getByRole('button', { name: 'Play' })).toBeFocused();
+});
+
+test('Once every level is done, the screen opens on the last one', async ({ page }) => {
+	await openHome(page, LEVELS);
+	await expect(stone(page, LEVELS.length)).toBeChecked();
+	await expect(panel(page).getByRole('button', { name: 'Play' })).toBeVisible();
+});
+
+test('The goal names its shortcuts by their keys, as on the level screen', async ({ page }) => {
+	await openHome(page, ['first-steps', 'around-the-corner']);
+	await expect(panel(page)).toHaveAccessibleName('3. Mixed-up lines');
+	await expect(panel(page).getByText('Put them back in order')).toBeVisible();
+	await expect(panel(page)).not.toContainText('move-line-up');
+	await expect(panel(page).locator('kbd').first()).toBeVisible();
+});

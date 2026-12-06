@@ -230,15 +230,14 @@ function proseOf(text: string): string {
 
 /**
  * How the screen draws each part of a level and of a chapter (see `locales/en/levels.ftl`): a
- * title as it is written, the idea of a chapter with its marks on the home screen, the goal and
- * the hint of a level with the keys of the screen, in the bubble of the goal. A new part is
- * refused until it is placed.
+ * title as it is written, the goal and the hint of a level with the keys of the screen, in the
+ * bubble of the goal. A new part is refused until it is placed.
  */
 const LEVEL_DRAWINGS = { title: 'plain', goal: 'keys', hint: 'keys' } satisfies Record<
 	LevelPart,
 	Drawing
 >;
-const CHAPTER_DRAWINGS = { title: 'plain', idea: 'marks' } satisfies Record<ChapterPart, Drawing>;
+const CHAPTER_DRAWINGS = { title: 'plain' } satisfies Record<ChapterPart, Drawing>;
 
 describe('the texts of the levels of the website', () => {
 	const chapterNames = chapters(levelFile(CHAPTERS)).map(({ name }) => name);

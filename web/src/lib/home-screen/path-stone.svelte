@@ -1,0 +1,185 @@
+<!-- The stone of a level on the path (see Home screen in specs.md): its number on a disc, filled
+     when the level is done, bold when it is open, flat slate when it is locked; one small square
+     per map astride its bottom, teal once passed; its title beside it on hover. A click chooses
+     its level; the path is one stop of Tab, the stone chosen, as a group of radio buttons. -->
+<script lang="ts">
+	import { mapNumbers } from '#lib/levels/level-maps.ts';
+	import type { StoneState } from './path-levels.ts';
+
+	interface Props {
+		/** The stone, for the path that gives it the focus. */
+		element?: HTMLButtonElement | undefined;
+		number: number;
+		/** The level, as its title shows it on hover: `18. Paint a square`. */
+		title: string;
+		/** What a screen reader hears of it: the level and its state. */
+		label: string;
+		state: StoneState;
+		/** How many maps the level has, and those whose square is teal. */
+		mapCount: number;
+		passed: ReadonlySet<number>;
+		/** Its center, in the pixels of the path. */
+		x: number;
+		y: number;
+		/** Whether its title shows on its left: near the right end of the path. */
+		titleLeft: boolean;
+		chosen: boolean;
+		onchoose: () => void;
+		onkeydown: (event: KeyboardEvent) => void;
+	}
+
+	let {
+		element = $bindable(),
+		number,
+		title,
+		label,
+		state,
+		mapCount,
+		passed,
+		x,
+		y,
+		titleLeft,
+		chosen,
+		onchoose,
+		onkeydown
+	}: Props = $props();
+</script>
+
+<button
+	bind:this={element}
+	type="button"
+	role="radio"
+	aria-checked={chosen}
+	aria-label={label}
+	tabindex={chosen ? 0 : -1}
+	class="stone {state}"
+	class:title-left={titleLeft}
+	style:left="{x}px"
+	style:top="{y}px"
+	onclick={onchoose}
+	{onkeydown}
+>
+	<span class="disc"><span class="number">{number}</span></span>
+	<span class="squares">
+		{#each mapNumbers(mapCount) as map (map)}
+			<i class:passed={passed.has(map)}></i>
+		{/each}
+	</span>
+	<span class="title" aria-hidden="true">{title}</span>
+</button>
+
+<style>
+	/* A disc of 44 pixels, placed by its center (see Spacing in docs/design-system.md). It keeps
+	   the layers of its face to itself: the number of the next stone came over the title of the
+	   stone chosen under the pointer (found by the owner on 2026-12-06). Under the pointer, it
+	   stands over the others, its title over the robot; the stone chosen keeps the robot over it,
+	   which stands astride its top. These are the order of the path, not layers of the screen. */
+	.stone {
+		position: absolute;
+		z-index: 0;
+		box-sizing: border-box;
+		width: 44px;
+		height: 44px;
+		margin: -22px 0 0 -22px;
+		padding: 0;
+		border: 0;
+		border-radius: 50%;
+		font: var(--weight-strong) var(--size-lead) / 1 var(--font-text);
+		cursor: pointer;
+	}
+
+	.stone:hover {
+		z-index: 4;
+	}
+
+	.stone[aria-checked='true']:hover {
+		z-index: 1;
+	}
+
+	.done {
+		background: var(--passed);
+		color: var(--on-passed);
+	}
+
+	/* The level to play: the white of the robot, ringed with the amber of the path, 3.5 pixels
+	   as the mock-up draws it. */
+	.open {
+		border: 3.5px solid var(--accent);
+		background: var(--robot-body);
+		color: var(--robot-ink);
+	}
+
+	.locked {
+		background: var(--home-locked-stone);
+		color: var(--weak);
+	}
+
+	/* Its face, clipped to its circle, with its number. */
+	.disc {
+		position: absolute;
+		inset: 0;
+		display: grid;
+		place-items: center;
+		overflow: hidden;
+		border-radius: 50%;
+	}
+
+	/* One square of 12 pixels per map, astride the bottom of the stone, 38 pixels under the top of
+	   its box, as the mock-up draws them: 3.5 pixels less on the ring of the level to play. A rim
+	   of the ground detaches them from the stone and the path. */
+	.squares {
+		position: absolute;
+		top: 38px;
+		left: 50%;
+		display: flex;
+		gap: var(--space-4);
+		transform: translateX(-50%);
+	}
+
+	.open .squares {
+		top: 34.5px;
+	}
+
+	i {
+		box-sizing: border-box;
+		width: 12px;
+		height: 12px;
+		border-radius: var(--radius-mark);
+		background: var(--idle);
+		box-shadow: 0 0 0 2px var(--home-rim);
+	}
+
+	i.passed {
+		background: var(--passed);
+	}
+
+	.locked i {
+		background: var(--home-locked-stone);
+	}
+
+	/* Its title, on hover, beside it: on its right, or on its left near the right end. */
+	.title {
+		display: none;
+		position: absolute;
+		top: 50%;
+		left: calc(100% + var(--space-8));
+		padding: var(--space-4) var(--space-8);
+		border: var(--pop-border);
+		border-radius: var(--radius);
+		background: var(--pop);
+		box-shadow: var(--pop-shadow);
+		color: var(--text);
+		font: var(--weight-control) var(--size-text) / var(--line-title) var(--font-text);
+		white-space: nowrap;
+		transform: translateY(-50%);
+	}
+
+	.title-left .title {
+		right: calc(100% + var(--space-8));
+		left: auto;
+	}
+
+	.stone:hover .title {
+		display: block;
+	}
+</style>

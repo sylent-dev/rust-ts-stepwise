@@ -236,6 +236,7 @@ In pixels, as the whole layout: the zoom of the browser scales them together.
 |---|---|---|
 | `--tracking-label` | `0.05em` | The spacing of the letters of a title in capitals. |
 
+- The number of a chapter on its band of the home screen, *CHAPTER IV*, is spaced `0.12em`, wider than a label, tuned by eye on the mock-up (the owner, 2026-12-06, over eleven other looks).
 - **Figures of one width** (`font-variant-numeric: tabular-nums`) where a number changes in place: the status bar, whose steps count up while a program runs, and the size of the window in the message that asks for a larger one. The code already has them.
 
 ## Spacing

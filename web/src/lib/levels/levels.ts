@@ -134,10 +134,10 @@ export function levelMessage(name: string, part: LevelPart): string {
 }
 
 /**
- * What every chapter says, each part in a message of its own: its title, in the header of its
- * levels, and its idea, which its band on the home screen says beside its title.
+ * What every chapter says, each part in a message of its own: its title, on its band on the home
+ * screen and in the header of its levels.
  */
-export const CHAPTER_PARTS = ['title', 'idea'] as const;
+export const CHAPTER_PARTS = ['title'] as const;
 
 /** A part of what a chapter says. */
 export type ChapterPart = (typeof CHAPTER_PARTS)[number];
