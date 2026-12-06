@@ -41,12 +41,13 @@ const HOME_FIRST_ROW = 98;
 // The end of the rows where the path turns after a stone, on the side its row goes.
 const homeTurnAt = stone => stone.direction > 0 ? HOME_RANGE[1] : HOME_RANGE[0];
 
-// The band of a chapter: its rectangle, 52 pixels past its stones and the turns it holds, its name above them.
+// The band of a chapter: its rectangle, 52 pixels past its stones and the turns it holds, its name above them,
+// and 2 pixels of room under the squares of the maps, which touched its edge (the owner, 2026-12-06).
 const homeBand = (stones, extra, turns) => ({
   left: Math.min(...stones.map(stone => stone.x), ...turns) - 52,
   right: Math.max(...stones.map(stone => stone.x), ...turns) + 52,
   top: Math.min(...stones.map(stone => stone.y)) - 86,
-  bottom: Math.max(...stones.map(stone => stone.y)) + 30,
+  bottom: Math.max(...stones.map(stone => stone.y)) + 32,
   ...extra,
 });
 
