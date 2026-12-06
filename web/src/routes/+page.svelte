@@ -5,7 +5,8 @@
      refuses to save goes at its top. Its scene, the robot that paints the name and becomes the
      head, comes at step 21h4. -->
 <script lang="ts">
-	import { goto } from '$app/navigation';
+	import { onMount } from 'svelte';
+	import { goto, preloadData } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { t } from '#lib/i18n.ts';
 	import { currentProgress } from '#lib/progress/current-progress.svelte.ts';
@@ -14,6 +15,12 @@
 	import BarButton from '#lib/shell/bar-button.svelte';
 	import StorageBanner from '#lib/shell/storage-banner.svelte';
 	import Wordmark from '#lib/shell/wordmark.svelte';
+
+	// The home screen waits for the core in its `load`: it loads while the title shows, so that
+	// Play opens it at once. A core that can't load is said by the home screen, as before.
+	onMount(() => {
+		void preloadData(resolve('levels'));
+	});
 </script>
 
 <svelte:head>
@@ -25,7 +32,8 @@
 	<div class="center">
 		<h1><Wordmark large /></h1>
 		<!-- It doesn't take the keyboard as the screen opens: its ring would show at once, where the
-		     mock-up draws the screen at rest. Tab reaches it first. -->
+		     mock-up draws the screen at rest, and a screen reader starts with the title of the page.
+		     Tab reaches it first, after the × of the banner of the storage when it shows. -->
 		<BarButton alone onclick={() => void goto(resolve('levels'))}>
 			{openedALevel(currentProgress()) ? t('title-continue') : t('title-play')}
 		</BarButton>

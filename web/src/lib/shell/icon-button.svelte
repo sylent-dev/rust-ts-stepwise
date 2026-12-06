@@ -13,10 +13,11 @@
 	import ShortcutKeys from './shortcut-keys.svelte';
 
 	/**
-	 * Where the button stands: a band (the header), what opens over the screen (a panel), the dark
-	 * side of a goal, which lists what is new, the banner of a browser that refuses to save, the
-	 * words of the robot that offers the hint, or the corner of the code, where the controls of a
-	 * program float over it.
+	 * Where the button stands: a band (the header, and the ground of the title screen, whose gear
+	 * lights up as in a band), what opens over the screen (a panel), the dark side of a goal,
+	 * which lists what is new, the banner of a browser that refuses to save, the words of the
+	 * robot that offers the hint, or the corner of the code, where the controls of a program
+	 * float over it.
 	 */
 	type Zone = 'band' | 'pop' | 'side' | 'banner' | 'offer' | 'code';
 

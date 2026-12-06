@@ -3,19 +3,19 @@
    of 40 pixels, its lines at half strength, a stronger line every five cells, as the map; the
    grid is centered in the screen, as the mock-up draws it. */
 .home-ground {
-	--cell: 40px;
-	--line: color-mix(in srgb, var(--home-line) 50%, transparent);
+	--ground-cell: 40px;
+	--ground-line: color-mix(in srgb, var(--home-line) 50%, transparent);
 
 	background-color: var(--home-ground);
 	background-image:
 		linear-gradient(90deg, var(--home-five) 2px, transparent 0),
 		linear-gradient(var(--home-five) 2px, transparent 0),
-		linear-gradient(90deg, var(--line) 1px, transparent 0),
-		linear-gradient(var(--line) 1px, transparent 0);
+		linear-gradient(90deg, var(--ground-line) 1px, transparent 0),
+		linear-gradient(var(--ground-line) 1px, transparent 0);
 	background-position: center;
 	background-size:
-		calc(var(--cell) * 5) calc(var(--cell) * 5),
-		calc(var(--cell) * 5) calc(var(--cell) * 5),
-		var(--cell) var(--cell),
-		var(--cell) var(--cell);
+		calc(var(--ground-cell) * 5) calc(var(--ground-cell) * 5),
+		calc(var(--ground-cell) * 5) calc(var(--ground-cell) * 5),
+		var(--ground-cell) var(--ground-cell),
+		var(--ground-cell) var(--ground-cell);
 }

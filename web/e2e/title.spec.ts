@@ -25,6 +25,14 @@ test('Once a level has been opened, the title screen says Continue', async ({ pa
 	await page.goto('');
 	await expect(page.getByRole('button', { name: 'Continue' })).toBeVisible();
 	await expect(page.getByRole('button', { name: 'Play' })).toHaveCount(0);
+	await page.getByRole('button', { name: 'Continue' }).click();
+	await expect(page).toHaveURL(/\/levels$/);
+});
+
+test('The core loads while the title shows, before Play', async ({ page }) => {
+	const core = page.waitForRequest(/\.wasm$/);
+	await page.goto('');
+	await core;
 });
 
 test('The settings alone leave Play', async ({ page }) => {

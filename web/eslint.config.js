@@ -216,7 +216,7 @@ export default defineConfig(
 				{
 					selector: "CallExpression[callee.name='resolve'] > Literal[value=/^\\//]",
 					message:
-						"Write an address as what follows the root of the website: `resolve('sandbox')`, `resolve('')` for the home screen."
+						"Write an address as what follows the root of the website: `resolve('levels')`, `resolve('')` for the title screen."
 				},
 				{
 					selector:

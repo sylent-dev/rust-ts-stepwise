@@ -1,6 +1,7 @@
 <!-- The banner of a browser that refuses to save (see Error handling in specs.md): one line
-     across the whole width, under the header. Pale amber, without icon: a warning, not an
-     error. × hides it until the page is loaded again. -->
+     across the whole width, under the header, or at the top of the title screen, which has none.
+     Pale amber, without icon: a warning, not an error. × hides it until the page is loaded
+     again. -->
 <script lang="ts" module>
 	/**
 	 * Whether the learner hid the banner. That choice can't be saved either: it holds while the
