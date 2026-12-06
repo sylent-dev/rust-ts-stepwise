@@ -1,15 +1,15 @@
 // The progress as a browser keeps it (see Local files in specs.md): under one name, each level by
 // its stable name, whether it is done, the code that passed each of its maps, whether the bubble of
-// its goal has opened by itself, its tries, and whether its hint was offered and shown, beside the
-// version of their shape:
+// its goal has opened by itself, its tries, whether its hint was offered and shown, and whether its
+// legend has been seen, beside the version of their shape:
 // `{"levels":{"paint-a-square":{"done":true,"passed":{"1":"forward()\n"},"goalSeen":true,
-// "tries":4,"hintOffered":true,"hintShown":false}},"version":1}`.
+// "tries":4,"hintOffered":true,"hintShown":false,"legendSeen":true}},"version":1}`.
 // A level whose progress can't be read is a level not started; a field that can't be read takes its
 // default, and a map whose number or code can't be read is a map not passed.
 //
 // The shape is a contract between the versions of the website, as the one of the code is
 // (lib/code/saved-code.ts): a field added to a level later (`goalSeen`, the tries and the hint, the
-// levels opened by a code at step 21i) is read alone and takes its default when it is missing,
+// legend seen, the levels opened by a code at step 21i) is read alone and takes its default when it is missing,
 // without a new version. A save writes back the other levels as they were, and keeps beside the
 // level saved the fields that this version doesn't know: a tab still open on the version before
 // drops nothing that a newer one added. The store never writes over a newer version
@@ -63,7 +63,8 @@ function levelFrom(saved: unknown): LevelProgress {
 		goalSeen: saved.goalSeen === true,
 		tries: triesFrom(saved.tries),
 		hintOffered: saved.hintOffered === true,
-		hintShown: saved.hintShown === true
+		hintShown: saved.hintShown === true,
+		legendSeen: saved.legendSeen === true
 	};
 }
 
@@ -93,7 +94,8 @@ export function saveLevelProgress(store: Store, level: string, progress: LevelPr
 				goalSeen: progress.goalSeen,
 				tries: progress.tries,
 				hintOffered: progress.hintOffered,
-				hintShown: progress.hintShown
+				hintShown: progress.hintShown,
+				legendSeen: progress.legendSeen
 			}
 		}
 	});

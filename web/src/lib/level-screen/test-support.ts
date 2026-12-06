@@ -56,10 +56,10 @@ export function programFor(
 
 /**
  * What a screen gives its commands: the editor shown, if any, whether its code has something
- * to restore, and its program, if any. It counts the goals, the confirmations, the panels of the
- * shortcuts and the command menus it was asked to open, and lists the levels it was asked to
- * open; it has a goal, the menu can open while there is an editor, and no level beside it is
- * open.
+ * to restore, and its program, if any. It counts the goals, the legends, the confirmations, the
+ * panels of the shortcuts and the command menus it was asked to open, and lists the levels it was
+ * asked to open; it has a goal, a legend once it has a program, as the core gives both with the
+ * map, the menu can open while there is an editor, and no level beside it is open.
  */
 export function screenWith(
 	editing: () => Editing | undefined = () => undefined,
@@ -67,6 +67,7 @@ export function screenWith(
 	program: () => ProgramControls | undefined = () => undefined
 ): CommandTarget & {
 	goals: number;
+	legends: number;
 	confirmations: number;
 	shortcutPanels: number;
 	commandMenus: number;
@@ -74,6 +75,7 @@ export function screenWith(
 } {
 	const screen = {
 		goals: 0,
+		legends: 0,
 		confirmations: 0,
 		shortcutPanels: 0,
 		commandMenus: 0,
@@ -92,6 +94,10 @@ export function screenWith(
 			screen.confirmations += 1;
 		},
 		program,
+		hasLegend: () => program() !== undefined,
+		showLegend: () => {
+			screen.legends += 1;
+		},
 		showShortcuts: () => {
 			screen.shortcutPanels += 1;
 		},

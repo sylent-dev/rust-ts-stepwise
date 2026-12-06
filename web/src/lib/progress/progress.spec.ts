@@ -14,6 +14,7 @@ import {
 	passMap,
 	progressOf,
 	seeGoal,
+	seeLegend,
 	showHint,
 	withLevel,
 	type Progress
@@ -32,7 +33,8 @@ describe('the progress of a level', () => {
 			goalSeen: false,
 			tries: 0,
 			hintOffered: false,
-			hintShown: false
+			hintShown: false,
+			legendSeen: false
 		});
 	});
 
@@ -62,6 +64,14 @@ describe('the progress of a level', () => {
 		const seen = seeGoal(level({ 1: OTHER }));
 		expect(seen).toEqual(level({ 1: OTHER }, false, true));
 		expect(passMap(seen, 1, SQUARE, 1)).toEqual(level({ 1: SQUARE }, true, true));
+	});
+
+	it('remembers that its legend has been seen, whatever passes after', () => {
+		const seen = seeLegend(level({ 1: OTHER }));
+		expect(seen).toEqual(level({ 1: OTHER }, false, false, { legendSeen: true }));
+		expect(passMap(seen, 1, SQUARE, 1)).toEqual(
+			level({ 1: SQUARE }, true, false, { legendSeen: true })
+		);
 	});
 
 	it('stays done once a map passes with another code', () => {

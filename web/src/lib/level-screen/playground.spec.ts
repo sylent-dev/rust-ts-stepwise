@@ -11,9 +11,10 @@ loadTestCore();
 
 /**
  * A level of two corridors whose goal is to stand on a cell: two steps east of the robot on the
- * first map, one step west of it on the second.
+ * first map, one step west of it on the second, beside a wall.
  */
 const level = new Level(`version = 1
+new_elements = ["floor", "wall", "robot", "goal-stand", "goal-missed"]
 starting_code = '''
 # Walk to the mark
 '''
@@ -26,11 +27,11 @@ robot = { at = [0, 0], facing = "east" }
 robot_at = [2, 0]
 
 [[maps]]
-terrain = '.....'
-robot = { at = [4, 0], facing = "west" }
+terrain = '#.....'
+robot = { at = [5, 0], facing = "west" }
 
 [maps.goals]
-robot_at = [3, 0]
+robot_at = [4, 0]
 `);
 /** A corridor without goal. */
 const sandbox = new Sandbox(`version = 1
@@ -59,10 +60,18 @@ describe('the playground of a map of a level', () => {
 		expect(second?.name).toBe('walk-to-the-mark');
 		expect(second?.startingCode).toBe('# Walk to the mark\n');
 		expect(second?.world).toEqual(level.maps()[1]?.world);
-		expect(second?.world.width).toBe(5);
-		expect(second?.goals?.robotAt).toEqual({ x: 3, y: 0 });
+		expect(second?.world.width).toBe(6);
+		expect(second?.goals?.robotAt).toEqual({ x: 4, y: 0 });
 		// Numbered from 1, as its tab names it.
 		expect(second?.mapNumber).toBe(2);
+	});
+
+	it('holds the elements of its map, and those that the level shows first', () => {
+		const first = levelPlayground('walk-to-the-mark', level, 0);
+		const second = levelPlayground('walk-to-the-mark', level, 1);
+		expect(first?.elements).toEqual(['floor', 'robot', 'goal-stand', 'goal-missed']);
+		expect(second?.elements).toEqual(['floor', 'wall', 'robot', 'goal-stand', 'goal-missed']);
+		expect(second?.newElements).toEqual(['floor', 'wall', 'robot', 'goal-stand', 'goal-missed']);
 	});
 
 	it('starts a program on its map, with the goals of that map', () => {
@@ -71,7 +80,7 @@ describe('the playground of a map of a level', () => {
 		using onSecond = levelPlayground('walk-to-the-mark', level, 1)?.start('forward()\n');
 		expect(onFirst && finish(onFirst)?.type).toBe('goals-not-met');
 		expect(onSecond && finish(onSecond)?.type).toBe('passed');
-		expect(onSecond?.world().robot.position).toEqual({ x: 3, y: 0 });
+		expect(onSecond?.world().robot.position).toEqual({ x: 4, y: 0 });
 	});
 
 	it('starts a program when `start` is called on its own, away from the playground', () => {
@@ -106,6 +115,11 @@ describe('the playground of the sandbox', () => {
 		expect(playground.world).toEqual(sandbox.world());
 		expect(playground.goals).toBeUndefined();
 		expect(playground.mapNumber).toBeUndefined();
+	});
+
+	it('holds the elements of its map, none of them new', () => {
+		expect(playground.elements).toEqual(['floor', 'robot']);
+		expect(playground.newElements).toEqual([]);
 	});
 
 	it('starts a program on its map, which ends without goal to meet', () => {

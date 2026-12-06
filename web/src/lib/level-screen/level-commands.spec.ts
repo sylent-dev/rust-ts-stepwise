@@ -98,6 +98,7 @@ describe('levelCommands', () => {
 			'Run',
 			'Step',
 			'Reset',
+			'Legend of the map',
 			'Keyboard shortcuts'
 		]);
 	});
@@ -333,6 +334,20 @@ describe('levelCommands', () => {
 		expect([shortcuts.shortcut, shortcuts.alsoHeard]).toEqual([undefined, undefined]);
 	});
 
+	it('opens the legend of the map once the screen has its map, without a shortcut of its own', () => {
+		let program: ProgramControls | undefined = undefined;
+		const screen = screenWith(undefined, false, () => program);
+		const legend = levelCommands(screen, 'other')['legend-of-the-map'];
+
+		expect(legend.enabled).toBe(false);
+		program = programFor();
+		expect(legend.enabled).toBe(true);
+		legend.run();
+
+		expect(screen.legends).toBe(1);
+		expect([legend.shortcut, legend.alsoHeard]).toEqual([undefined, undefined]);
+	});
+
 	it('gives Restore starting code no shortcut, since it asks before it acts', () => {
 		const restore = levelCommands(screenWith(), 'other')['restore-starting-code'];
 
@@ -358,6 +373,7 @@ describe('levelCommands', () => {
 			'Ctrl+Enter',
 			'F10',
 			'Ctrl+Shift+Enter',
+			undefined,
 			undefined
 		]);
 	});

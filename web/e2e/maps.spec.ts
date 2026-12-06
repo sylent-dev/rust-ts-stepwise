@@ -124,7 +124,8 @@ test('A map passed turns its tab teal; every map passed with the same code, the 
 				goalSeen: true,
 				tries: 3,
 				hintOffered: false,
-				hintShown: false
+				hintShown: false,
+				legendSeen: false
 			}
 		},
 		version: 1

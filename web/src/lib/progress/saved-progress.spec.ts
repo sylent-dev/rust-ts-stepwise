@@ -20,7 +20,11 @@ describe('the progress saved', () => {
 	it('comes back as it was saved, each level under its stable name', () => {
 		const { store, held } = storeWith(PROGRESS_KEY);
 		saveLevelProgress(store, 'paint-a-square', level({ 1: 'forward()\n', 2: 'forward()\n' }, true));
-		const tried = level({ 2: 'turn_left()\n' }, false, true, { tries: 4, hintOffered: true });
+		const tried = level({ 2: 'turn_left()\n' }, false, true, {
+			tries: 4,
+			hintOffered: true,
+			legendSeen: true
+		});
 		saveLevelProgress(store, 'two-squares', tried);
 
 		expect(loadProgress(store)).toEqual(
@@ -37,7 +41,8 @@ describe('the progress saved', () => {
 					goalSeen: false,
 					tries: 0,
 					hintOffered: false,
-					hintShown: false
+					hintShown: false,
+					legendSeen: false
 				},
 				'two-squares': {
 					done: false,
@@ -45,7 +50,8 @@ describe('the progress saved', () => {
 					goalSeen: true,
 					tries: 4,
 					hintOffered: true,
-					hintShown: false
+					hintShown: false,
+					legendSeen: true
 				}
 			},
 			version: 1
@@ -115,6 +121,11 @@ describe('the progress saved', () => {
 			level({}, false, false, { tries: 3 })
 		],
 		[
+			'a legend seen that is not a boolean, the field of step 21g2',
+			'{"done":false,"passed":{},"legendSeen":"yes"}',
+			level({})
+		],
+		[
 			'maps whose number or code can’t be read',
 			'{"done":false,"passed":{"0":"a","01":"b","-1":"c","1.5":"d","x":"e","2":3,"3":"forward()"}}',
 			level({ 3: 'forward()' })
@@ -140,7 +151,8 @@ describe('the progress saved', () => {
 					goalSeen: false,
 					tries: 0,
 					hintOffered: false,
-					hintShown: false
+					hintShown: false,
+					legendSeen: false
 				}
 			},
 			version: 1
@@ -163,7 +175,8 @@ describe('the progress saved', () => {
 					goalSeen: false,
 					tries: 0,
 					hintOffered: false,
-					hintShown: false
+					hintShown: false,
+					legendSeen: false
 				}
 			},
 			version: 1
