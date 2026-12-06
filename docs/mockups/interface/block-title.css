@@ -29,8 +29,3 @@
 .title-window.is-scene:not([data-scene="played"]) :is(.title-name img, .title-play) { opacity: 0; }
 .title-window.is-scene:not([data-scene="played"]) .title-name span { clip-path: inset(0 100% 0 0); }
 .title-window.is-scene:not([data-scene="played"]) .title-grid { opacity: 0; }
-
-/* Being explored: the plot of the speed of the robot and the curves to try, beside the scene. */
-.title-explore { display: flex; align-items: flex-start; gap: 24px; margin-bottom: 12px; }
-.title-presets { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
-.title-presets .page-replay { margin: 0; }
