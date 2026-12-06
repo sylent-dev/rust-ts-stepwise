@@ -98,7 +98,7 @@ const homeSquares = ({ number, maps }) => `<span class="home-squares">${Array.fr
   return `<i class="${passed ? "is-passed" : status === "locked" ? "is-locked" : ""}"></i>`;
 }).join("")}</span>`;
 
-const homeStone = (stone, chosen, tip) => `<button type="button" class="home-stone is-${homeStatus(stone.number)} ${stone.number === tip ? "is-tip" : ""} ${stone.x > 640 ? "is-tip-left" : ""}" style="left:${stone.x}px;top:${stone.y}px" data-level="${stone.number}" aria-pressed="${stone.number === chosen}"><span class="home-disc"><span class="home-number">${stone.number}</span></span>${homeSquares(stone)}<span class="home-tip">${stone.number}. ${stone.title}</span></button>`;
+const homeStone = (stone, chosen, tip) => `<button type="button" class="home-stone is-${homeStatus(stone.number)} ${stone.number === tip ? "is-tip" : ""} ${stone.x > 640 ? "is-tip-left" : ""}" style="left:${stone.x}px;top:${stone.y}px" data-level="${stone.number}" aria-pressed="${stone.number === chosen}" tabindex="${stone.number === chosen ? 0 : -1}"><span class="home-disc"><span class="home-number">${stone.number}</span></span>${homeSquares(stone)}<span class="home-tip">${stone.number}. ${stone.title}</span></button>`;
 
 const homeRobotPlace = stone => `left:${stone.x}px;top:${stone.y - 22}px`;
 
@@ -315,16 +315,52 @@ document.addEventListener("click", event => {
 });
 
 // A click on a stone chooses its level: the robot goes there and the panel shows it; only Play opens it.
-document.addEventListener("click", event => {
-  const clicked = event.target.closest?.(".home-stone");
-  if (!clicked) return;
+// The path is one stop of Tab: the stone chosen alone takes the keyboard.
+function homeChoose(clicked) {
   const screen = clicked.closest(".home-window");
   if (!screen) return;
   const chapters = homeScreenChapters(screen);
   const stone = homeLayout(chapters).stones[Number(clicked.dataset.level) - 1];
-  screen.querySelectorAll(".home-stone").forEach(other => other.setAttribute("aria-pressed", other === clicked));
+  screen.querySelectorAll(".home-stone").forEach(other => {
+    other.setAttribute("aria-pressed", other === clicked);
+    other.tabIndex = other === clicked ? 0 : -1;
+  });
   screen.querySelector(".home-robot").style.cssText = homeRobotPlace(stone);
   screen.querySelector(".home-panel").outerHTML = homePanel(chapters, stone, "empty");
+}
+document.addEventListener("click", event => {
+  const clicked = event.target.closest?.(".home-stone");
+  if (clicked) homeChoose(clicked);
+});
+
+// Still open: the arrows on the path (page.js, `homeKeys`). `path`: → and ↓ choose the next level, ← and ↑
+// the level before, whichever way its row goes. `screen`: the robot goes where the arrow points, ← and →
+// along its row, ↑ and ↓ to the nearest stone of the row above or below. Home and End, the first and the
+// last level, in both.
+const HOME_KEYS = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowDown: [0, 1], ArrowUp: [0, -1] };
+function homeKeyTarget(stones, stone, key) {
+  if (key === "Home") return stones[0];
+  if (key === "End") return stones.at(-1);
+  const [dx, dy] = HOME_KEYS[key];
+  if (chosen.homeKeys === "path") return stones[stone.number - 1 + (dx || dy)];
+  if (dx) {
+    const along = stones.filter(other => other.y === stone.y && Math.sign(other.x - stone.x) === dx);
+    return along.sort((a, b) => Math.abs(a.x - stone.x) - Math.abs(b.x - stone.x))[0];
+  }
+  const row = stones.filter(other => other.y === stone.y + dy * HOME_ROW);
+  return row.sort((a, b) => Math.abs(a.x - stone.x) - Math.abs(b.x - stone.x))[0];
+}
+document.addEventListener("keydown", event => {
+  const pressed = event.target.closest?.(".home-window .home-stone");
+  if (!pressed || !(event.key in HOME_KEYS || event.key === "Home" || event.key === "End")) return;
+  event.preventDefault();
+  const screen = pressed.closest(".home-window");
+  const stones = homeLayout(homeScreenChapters(screen)).stones;
+  const target = homeKeyTarget(stones, stones[Number(pressed.dataset.level) - 1], event.key);
+  if (!target) return;
+  const next = screen.querySelector(`.home-stone[data-level="${target.number}"]`);
+  homeChoose(next);
+  next.focus();
 });
 
 // The path opens scrolled to the level chosen, in the middle of its height when it doesn't fit.
