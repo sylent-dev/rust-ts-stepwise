@@ -5,9 +5,12 @@
 <script lang="ts">
 	import { logo } from '#lib/elements.ts';
 	import { t } from '#lib/i18n.ts';
+
+	/** `large`: the name of the title screen, rather than the one of a band. */
+	let { large = false }: { large?: boolean } = $props();
 </script>
 
-<span class="wordmark">
+<span class="wordmark" class:large>
 	<img src={logo} alt="" />
 	<span>{t('app-name')}</span>
 </span>
@@ -29,6 +32,19 @@
 		font: var(--weight-strong) 21px / 1 var(--font-name);
 		text-transform: lowercase;
 		white-space: nowrap;
+	}
+
+	/* On the title screen, the size of the title of a game, larger on a large screen, as the
+	   mock-up draws it at 1280 and at 1920 pixels wide: tuned by eye, as the size in a band. */
+	.large {
+		top: 0;
+		font-size: 96px;
+	}
+
+	@media (min-width: 1600px) {
+		.large {
+			font-size: 120px;
+		}
 	}
 
 	/* The head stands on the baseline, then goes down until its middle meets the one of the

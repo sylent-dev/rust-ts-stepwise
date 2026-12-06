@@ -135,7 +135,7 @@ Two themes, chosen in the settings: **Day Desk**, light, by default, and **Night
 | `--on-offer` | `--text` | `--on-goal-side` | Its words. |
 | `--offer-link`, `--offer-link-hover` | `--accent-text`, `--text` | `--accent`, `--accent-hover` | The words of the offer that are its links: the amber of a text where the amber of **Let's go** wouldn't read, in the strong weight, without a line under them. |
 | `--offer-edge` | `#8a5a0040` | `#ffffff40` | The edge of 1 pixel of its bubble, at 25 % of its color, strongest beside the robot and gone at 60 % of the width, tuned by the owner with sliders on the mock-up. |
-| `--home-ground` | `#e1e5ea` | `#262c35` | The ground under the path of the levels: the floor of the map in Day Desk. |
+| `--home-ground` | `#e1e5ea` | `#262c35` | The ground under the path of the levels, and of the title screen: the floor of the map in Day Desk. The class `home-ground` (`web/src/lib/styles/ground.css`) draws it with its grid, cells of 40 pixels. |
 | `--home-line` | `#cad1da` | `#36404d` | Its grid, drawn at half strength. |
 | `--home-five` | `#22293520` | `#ffffff14` | Its line every five cells. |
 | `--home-band` | `#ffffff8c` | `#1e232bd9` | The band of a chapter, which lets the ground show through. |
@@ -365,6 +365,7 @@ Little moves in the interface, so that what moves is seen: the robot on the map 
 
 A scene tells a small story in several moves. It keeps its durations and its delays, written in its block, and takes its curves from the tokens:
 
+- **The title screen**, in about three seconds (tuned by the owner on the mock-up, 2026-12-06): the robot on its way in 2 seconds, on the curve `cubic-bezier(0.75, 0.05, 0.55, 0.9)`: from almost still, the first quarter of the time for 6 % of the way, its top speed at two thirds of the time, then easing off, parking still moving a little; it becomes the head in 640, then **Play** comes down 10 pixels into its place as it fades in, in 420; the grid of the ground appears over the whole scene. Its ink, 0.8 times as wide as the letters are tall, goes piece by piece, each piece staying 1.2 seconds at most, and is gone once the head is there; the look of the ink (its drops, its drips, the blur that makes it liquid) is written in its block of the mock-up, `block-title-scene.js`.
 - **The robot of the home screen**: it looks around every 7 seconds, peeks left and right from the level under the pointer every 2.2 seconds, slides to the level chosen in 450 milliseconds, and is tossed by a level done in 850.
 - **The success panel**, in about two seconds: the band painted in one second, its title, the head that drops in 550 milliseconds, on a curve of its own, a fall, then its face drawn.
 - **An example of the manual**: a step every 700 milliseconds; **Run** comes back in 800.
@@ -373,7 +374,7 @@ A scene tells a small story in several moves. It keeps its durations and its del
 
 ### Less motion
 
-For a learner who asked their system for less motion (`prefers-reduced-motion`), nothing moves in the interface: a main button only lights up under the pointer, nothing pops, the robot of the home screen stays still, the success panel is there at once. A change of tone stays, since nothing moves: the flash, the bar of **Clear all progress**. The map has rules of its own (see [Animations](../specs.md#animations)).
+For a learner who asked their system for less motion (`prefers-reduced-motion`), nothing moves in the interface: a main button only lights up under the pointer, nothing pops, the robot of the home screen stays still, the title screen and the success panel are there at once. A change of tone stays, since nothing moves: the flash, the bar of **Clear all progress**. The map has rules of its own (see [Animations](../specs.md#animations)).
 
 ## Messages
 

@@ -4,7 +4,8 @@
      covering the button behind it, once the pointer has moved over it: a button that appears
      under a pointer left still is under the pointer at once for the browser, and its robot would
      cross it on its own (the success panel, which comes by itself). What it holds is its text;
-     the rest goes to the button. -->
+     the rest goes to the button. Alone, it stands by itself rather than against the sides of a
+     panel: **Play** of the title screen. -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import type { HTMLButtonAttributes } from 'svelte/elements';
@@ -13,11 +14,20 @@
 	interface Props extends HTMLButtonAttributes {
 		/** The button, for the one that gives it the focus. */
 		element?: HTMLButtonElement | undefined;
+		/** Whether it stands alone, rounded and with the shadow of a control. */
+		alone?: boolean;
 		/** Its text. */
 		children: Snippet;
 	}
 
-	let { element = $bindable(), children, onpointermove, onpointerleave, ...rest }: Props = $props();
+	let {
+		element = $bindable(),
+		alone = false,
+		children,
+		onpointermove,
+		onpointerleave,
+		...rest
+	}: Props = $props();
 
 	/**
 	 * Whether the pointer has moved over it since it came, which lets its robot cross it; it waits
@@ -34,6 +44,7 @@
 	bind:this={element}
 	type="button"
 	class:crosses
+	class:alone
 	style:--crossing-robot={crossingRobot}
 	{...rest}
 	onpointermove={(event) => {
@@ -64,6 +75,11 @@
 		background: var(--accent);
 		color: var(--on-accent);
 		font: var(--weight-strong) var(--size-title) var(--font-name);
+	}
+
+	.alone {
+		border-radius: var(--radius);
+		box-shadow: var(--control-shadow);
 	}
 
 	/* Its text over the paint, under the robot. */

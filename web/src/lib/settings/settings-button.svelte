@@ -1,6 +1,6 @@
-<!-- What opens the settings from a header (see Settings in specs.md): their name among the
-     links of the home screen, a gear at the right end of the header of a level. It stays lit
-     while its panel is open. -->
+<!-- What opens the settings (see Settings in specs.md): their name among the links of the home
+     screen, a gear at the right end of the header of a level, or in the corner of the title
+     screen, which has no header. It stays lit while its panel is open. -->
 <script lang="ts">
 	import { t } from '#lib/i18n.ts';
 	import IconButton from '#lib/shell/icon-button.svelte';
@@ -37,7 +37,7 @@
 <SettingsPanel bind:open />
 
 <style>
-	/* The gear stands at the right end of its header. */
+	/* The gear stands at the right end of its header; the title screen places it itself. */
 	.end {
 		margin-left: auto;
 	}

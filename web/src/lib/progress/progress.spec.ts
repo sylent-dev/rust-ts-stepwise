@@ -10,6 +10,7 @@ import {
 	NOT_STARTED,
 	offerHint,
 	offersHint,
+	openedALevel,
 	passedEvery,
 	passMap,
 	progressOf,
@@ -253,5 +254,16 @@ describe('the levels done', () => {
 	it('leave out a level that the list no longer has, and a level not done', () => {
 		const progress = new Map([...doneWith('a', 'gone'), ['b', level({ 1: SQUARE })]]);
 		expect(levelsDone(progress, LEVELS).done).toBe(1);
+	});
+});
+
+describe('a level opened', () => {
+	it('is none before the learner opens a level', () => {
+		expect(openedALevel(new Map())).toBe(false);
+	});
+
+	it('is any level the progress keeps, even one at its start', () => {
+		expect(openedALevel(new Map([['b', NOT_STARTED]]))).toBe(true);
+		expect(openedALevel(doneWith('a'))).toBe(true);
 	});
 });

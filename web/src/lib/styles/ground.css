@@ -1,0 +1,21 @@
+/* The ground of the title screen, and of the home screen under the path of the levels: the grid of
+   the map, in the tones of each theme (see Goal and home screen in docs/design-system.md). A cell
+   of 40 pixels, its lines at half strength, a stronger line every five cells, as the map; the
+   grid is centered in the screen, as the mock-up draws it. */
+.home-ground {
+	--ground-cell: 40px;
+	--ground-line: color-mix(in srgb, var(--home-line) 50%, transparent);
+
+	background-color: var(--home-ground);
+	background-image:
+		linear-gradient(90deg, var(--home-five) 2px, transparent 0),
+		linear-gradient(var(--home-five) 2px, transparent 0),
+		linear-gradient(90deg, var(--ground-line) 1px, transparent 0),
+		linear-gradient(var(--ground-line) 1px, transparent 0);
+	background-position: center;
+	background-size:
+		calc(var(--ground-cell) * 5) calc(var(--ground-cell) * 5),
+		calc(var(--ground-cell) * 5) calc(var(--ground-cell) * 5),
+		var(--ground-cell) var(--ground-cell),
+		var(--ground-cell) var(--ground-cell);
+}

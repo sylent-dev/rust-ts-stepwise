@@ -15,5 +15,5 @@
 
 <ScreenMessage title={t('locked-title')}>
 	<p>{t('locked-text', { level: toPlay })}</p>
-	<a class="button is-main screen-message-action" href={resolve('')}>{t('screen-home')}</a>
+	<a class="button is-main screen-message-action" href={resolve('levels')}>{t('screen-home')}</a>
 </ScreenMessage>

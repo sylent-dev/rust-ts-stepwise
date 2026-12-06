@@ -96,7 +96,7 @@ test('A level still locked, opened by its address, names the level to play, and 
 	await expect(page.getByRole('heading', { name: 'This level is locked' })).toBeVisible();
 	await expect(page.getByText('Finish 1. First steps to unlock this level.')).toBeVisible();
 	await expect(page).toHaveTitle('This level is locked · Stepwise');
-	await expect(page.getByRole('link', { name: 'All levels' })).toHaveAttribute('href', /\/$/);
+	await expect(page.getByRole('link', { name: 'All levels' })).toHaveAttribute('href', /\/levels$/);
 
 	const other = await page.context().newPage();
 	await other.goto('');
