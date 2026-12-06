@@ -72,7 +72,9 @@
 .home-squares i.is-locked { background: var(--home-locked-stone); }
 
 /* Its title, on hover. */
-.home-tip { display: none; position: absolute; left: calc(100% + var(--space-8)); top: 50%; padding: var(--space-4) var(--space-8); background: var(--pop); color: var(--text); border: var(--pop-border); border-radius: var(--radius); box-shadow: var(--pop-shadow); font: var(--weight-control) var(--size-text)/var(--line-title) var(--font-text); white-space: nowrap; transform: translateY(-50%); }
+/* It takes no pointer: it passes over the next stone, which a click must reach (found by the review of
+   2026-12-06). */
+.home-tip { display: none; pointer-events: none; position: absolute; left: calc(100% + var(--space-8)); top: 50%; padding: var(--space-4) var(--space-8); background: var(--pop); color: var(--text); border: var(--pop-border); border-radius: var(--radius); box-shadow: var(--pop-shadow); font: var(--weight-control) var(--size-text)/var(--line-title) var(--font-text); white-space: nowrap; transform: translateY(-50%); }
 .home-stone.is-tip-left .home-tip { left: auto; right: calc(100% + var(--space-8)); }
 .home-stone:hover .home-tip, .home-stone.is-tip .home-tip { display: block; }
 

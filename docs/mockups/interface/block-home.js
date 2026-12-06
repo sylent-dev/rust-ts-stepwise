@@ -199,19 +199,14 @@ const HOME_BUTTONS = {
   locked: () => '<button type="button" class="home-go is-locked" disabled>Locked</button>',
 };
 
-// Open: the chapter at the top of the panel, which the band of the path numbers in Roman numerals.
-const HOME_CHAPTER_LINES = {
-  arabic: (number, name) => `${number}. ${name}`,
-  roman: (number, name) => `Chapter ${homeRoman(number)} · ${name}`,
-  name: (number, name) => name,
-};
-
+// The chapter at the top of the panel, numbered as its band, in Roman numerals (the owner, 2026-12-06, over
+// its figure, "10. Teach the robot", and its name alone, as the header of a level).
 function homePanel(chapters, stone, code, map = homeFirstMap(stone)) {
   const status = homeStatus(stone.number);
   const toPlay = homeLayout(chapters).stones[homeOpen - 1];
   const text = status === "locked" ? `Finish ${toPlay.number}. ${toPlay.title} to unlock this level.` : stone.goal ? homeMarks(stone.goal) : HOME_GOALS[status];
   return `<aside class="home-panel">
-    <p class="home-chapter">${HOME_CHAPTER_LINES[chosen.homeChapter](stone.chapter + 1, chapters[stone.chapter].name)}</p>
+    <p class="home-chapter">Chapter ${homeRoman(stone.chapter + 1)} · ${chapters[stone.chapter].name}</p>
     <h3>${stone.number}. ${stone.title}</h3>
     <div class="home-scene is-${status}">${HOME_SCENES[status](map)}</div>
     <p class="home-goal">${text}</p>
