@@ -3,15 +3,15 @@
 // down past the end of the name, loops back below, and comes up to the place of the head of the logo,
 // speeding up all the way and braking only at the very end. Its paint goes behind it, and the letters of
 // the name, already there under the paint, show one by one. Parked, the robot takes the shapes of the
-// head, swinging a little (decided on 2026-12-06, over a flip, a spin and a hop). Play starts to fade in,
-// coming down a little, half a second before the robot parks, and ends with the head, so that the whole
-// screen is there at once. The grid of the ground appears slowly the whole time. A click or a key ends it
+// head, swinging a little (decided on 2026-12-06, over a flip, a spin and a hop). Once the head is there,
+// Play fades in, coming down a little (the owner, 2026-12-06, after trying it half a second before the
+// robot parks, with the head). The grid of the ground appears slowly the whole time. A click or a key ends it
 // at once; for a learner who asked for less motion, the screen is there at once.
 // Still open: how the paint goes (the control "Paint trail"), and the values tuned by eye of the sliders of
 // the robot and of the ink; a tab chosen, or a slider let go, plays the scene again.
 
 const TITLE_SCENE = {
-  playEarly: 500, // how long before the robot parks Play starts to fade in
+  play: 420, // Play fading in once the head is there
   grid: 3600, // the grid appearing
   morph: 640, // the robot taking the shapes of the head
   step: 2, // pixels between two points of the paint
@@ -395,11 +395,6 @@ function titleScenePlay(screen) {
   screen.querySelector(".title-grid").animate([{ opacity: 0 }, { opacity: 1 }], { duration: TITLE_SCENE.grid, easing: "ease-in-out", fill: "both" });
   robot.style.visibility = "visible";
 
-  // Play comes down into its place from half a second before the robot parks to the end of the morph.
-  const play = screen.querySelector(".title-play");
-  play.animate([{ opacity: 0, transform: "translateY(-10px)" }, { opacity: 1, transform: "none" }],
-    { delay: Math.max(0, travel - TITLE_SCENE.playEarly), duration: TITLE_SCENE.playEarly + TITLE_SCENE.morph, easing: "ease-out", fill: "both" });
-
   const pointAt = distance => {
     const at = way.getPointAtLength(distance);
     const before = way.getPointAtLength(Math.max(0, distance - 1));
@@ -412,12 +407,13 @@ function titleScenePlay(screen) {
     return `translate(${x - 70}px, ${y - 70}px) rotate(${angle * 180 / Math.PI + 90}deg)`;
   };
 
-  // Parked, the robot becomes the head; the scene ends once Play is in its place.
+  // Parked, the robot becomes the head, then Play comes down into its place.
   const arrive = () => {
     const showHead = () => { head.style.opacity = "1"; headShown = true; };
-    titleMorph({ robot, head, stage, center, twist: Number(chosen.twist), run, screen, showHead })
-      .then(() => Promise.all(play.getAnimations().map(animation => animation.finished)))
-      .then(() => { if (run === screen.titleSceneRun) titleSceneEnd(screen); }).catch(() => {});
+    titleMorph({ robot, head, stage, center, twist: Number(chosen.twist), run, screen, showHead }).then(() => {
+      if (run !== screen.titleSceneRun) return;
+      return screen.querySelector(".title-play").animate([{ opacity: 0, transform: "translateY(-10px)" }, { opacity: 1, transform: "none" }], { duration: TITLE_SCENE.play, easing: "ease-out" }).finished;
+    }).then(() => { if (run === screen.titleSceneRun) titleSceneEnd(screen); }).catch(() => {});
   };
 
   const start = performance.now();
