@@ -42,40 +42,31 @@ let homeOpen = HOME_TO_PLAY;
 let homePartial = HOME_TO_PLAY;
 const homeStatus = number => number <= homeDone ? "done" : number <= homeOpen ? "play" : "locked";
 
-// The rows of the path: stones 105 apart, 24 more between two chapters, in rows from 100 to 800 pixels:
-// seven stones at most. The path turns at the ends of the rows only: a chapter that doesn't fit in the room
-// left on its row starts the next row, the path running on to the end of its row and turning there.
-const HOME_STEP = 105;
+// The rows of the path: stones 100 apart, 24 more between two chapters, in rows from 100 to 800 pixels:
+// eight stones at most, so that the eight levels of Challenges hold in one. The path turns at the ends of
+// the rows only: a chapter that doesn't fit in the room left on its row starts the next row, the path
+// running on to the end of its row and turning there. A chapter longer than a row, as Do the math and
+// Teach the robot, starts a row and has rows of its own, in one tall band, the next chapter starting a
+// row after it (decided on 2026-12-06, over a band that bends around the turn and closer stones).
+const HOME_STEP = 100;
 const HOME_CHAPTER_GAP = 24;
 const HOME_ROW = 130;
 const HOME_RANGE = [100, 800];
 const HOME_FIRST_ROW = 98;
 
-// Still open: the way to lay out a chapter longer than a row, as the chapters of 10 and 13 levels of the
-// game (page.js, `homePath`). `block`: a chapter that fits in a row never goes around a turn; a longer one
-// starts a row and has rows of its own, in one tall band. `ribbon`: every chapter fills the rows as they
-// come, and the band of a chapter cut by a turn bends around it. `close`: the stones 58 pixels apart, so
-// that the longest chapter fits in a row, and no chapter goes around a turn.
-const HOME_CLOSE_STEP = 58;
-const homePathLayout = () => typeof chosen === "undefined" ? "block" : chosen.homePath;
-
 // The end of the rows where the path turns after a stone, on the side its row goes.
 const homeTurnAt = stone => stone.direction > 0 ? HOME_RANGE[1] : HOME_RANGE[0];
 
-// The band of a chapter: its rectangle, from its stones and the turns it holds, 52 pixels past its stones,
-// 29 when they are closer, so that two bands keep some room between them.
-const homeMargin = () => homePathLayout() === "close" ? 29 : 52;
-const homeBand = (stones, extra = {}, xs = []) => ({
-  left: Math.min(...stones.map(stone => stone.x), ...xs) - homeMargin(),
-  right: Math.max(...stones.map(stone => stone.x), ...xs) + homeMargin(),
+// The band of a chapter: its rectangle, 52 pixels past its stones and the turns it holds.
+const homeBand = (stones, extra, turns) => ({
+  left: Math.min(...stones.map(stone => stone.x), ...turns) - 52,
+  right: Math.max(...stones.map(stone => stone.x), ...turns) + 52,
   top: Math.min(...stones.map(stone => stone.y)) - 82,
   bottom: Math.max(...stones.map(stone => stone.y)) + 30,
   ...extra,
 });
 
 function homeLayout(chapters) {
-  const layout = homePathLayout();
-  const step = layout === "close" ? HOME_CLOSE_STEP : HOME_STEP;
   const [left, right] = HOME_RANGE;
   const stones = [];
   const bands = [];
@@ -84,19 +75,18 @@ function homeLayout(chapters) {
   const room = () => direction > 0 ? right - x : x - left;
   const turn = () => { y += HOME_ROW; direction = -direction; x = direction > 0 ? left : right; empty = true; };
   chapters.forEach((chapter, index) => {
-    const span = (chapter.levels.length - 1) * step;
+    const span = (chapter.levels.length - 1) * HOME_STEP;
     const longer = span > right - left;
     if (!empty) {
-      const gap = step + HOME_CHAPTER_GAP;
-      const fits = room() >= gap && (layout === "ribbon" || room() >= gap + span);
-      if (fits && !alone && !(layout === "block" && longer)) x += direction * gap;
+      const gap = HOME_STEP + HOME_CHAPTER_GAP;
+      if (room() >= gap + span && !alone && !longer) x += direction * gap;
       else turn();
     }
-    alone = layout === "block" && longer;
+    alone = longer;
     const own = [];
     chapter.levels.forEach(([title, maps, goal], place) => {
       if (place > 0) {
-        if (room() >= step) x += direction * step;
+        if (room() >= HOME_STEP) x += direction * HOME_STEP;
         else turn();
       }
       number += 1;
@@ -105,25 +95,8 @@ function homeLayout(chapters) {
       stones.push(stone);
       own.push(stone);
     });
-    const rows = [...new Set(own.map(stone => stone.y))];
-    if (layout !== "ribbon" || rows.length === 1) {
-      bands.push(homeBand(own, { chapter, number: index + 1 }, rows.length > 1 ? own.filter(stone => stone.y !== rows.at(-1)).map(homeTurnAt) : []));
-      return;
-    }
-    // A ribbon: a piece per row, the name on the first, joined at each turn by the room between them.
-    rows.forEach((row, place) => {
-      const piece = own.filter(stone => stone.y === row);
-      const last = piece.at(-1);
-      const into = place < rows.length - 1;
-      const band = homeBand(piece, { chapter, number: index + 1, piece: place, corners: [] }, into ? [homeTurnAt(last)] : []);
-      const side = stone => stone.direction > 0 ? "right" : "left";
-      if (place > 0) band.corners.push(`top-${side(own.findLast(stone => stone.y === rows[place - 1]))}`);
-      if (into) {
-        band.corners.push(`bottom-${side(last)}`);
-        bands.push({ joint: true, left: homeTurnAt(last) - 52, right: homeTurnAt(last) + 52, top: band.bottom, bottom: band.bottom + HOME_ROW - 112 });
-      }
-      bands.push(band);
-    });
+    const last = Math.max(...own.map(stone => stone.y));
+    bands.push(homeBand(own, { chapter, number: index + 1 }, own.filter(stone => stone.y !== last).map(homeTurnAt)));
   });
   return { stones, bands, height: y + 46 };
 }
@@ -255,13 +228,10 @@ function homePanel(chapters, stone, code, map = homeFirstMap(stone)) {
   </aside>`;
 }
 
-// A band: its name and its idea on its first piece; a joint fills the room between two pieces of a ribbon.
+// A band, with the name and the idea of its chapter, whose code is on chips.
 const homeMarks = text => text.replace(/`([^`]+)`/g, '<code class="text-code">$1</code>');
-const homeBandHtml = ({ left, right, top, bottom, chapter, number, piece = 0, corners = [], joint = false }) => {
-  const place = `left:${left}px;top:${top}px;width:${right - left}px;height:${bottom - top}px;${corners.map(corner => `border-${corner}-radius:0;`).join("")}`;
-  if (joint) return `<div class="home-band is-joint" style="${place}"></div>`;
-  return `<div class="home-band" style="${place}">${piece === 0 ? `<b>${number}. ${chapter.name}</b><span>${homeMarks(chapter.idea)}</span>` : ""}</div>`;
-};
+const homeBandHtml = ({ left, right, top, bottom, chapter, number }) =>
+  `<div class="home-band" style="left:${left}px;top:${top}px;width:${right - left}px;height:${bottom - top}px"><b>${number}. ${chapter.name}</b><span>${homeMarks(chapter.idea)}</span></div>`;
 
 // `chosen` is the level shown on the right, `tip` a stone hovered, `long` the path with more levels
 // than fit, `game` the 68 levels of the game, `partial` the level to play whose first map has passed, `code` the state of the field of a code, `size` the window in pixels, `done` the last level
