@@ -4,7 +4,7 @@
 // steps, Around the corner, Mixed-up lines, then the four of Again and again.
 import { readdirSync } from 'node:fs';
 import type { Locator, Page } from '@playwright/test';
-import { expect, test } from './test-support.ts';
+import { expect, levelsDone, saveProgress, test } from './test-support.ts';
 
 /**
  * The stable names of the levels of the website, in the order of their files: neither the sandbox
@@ -17,10 +17,7 @@ const LEVELS = readdirSync(new URL('../levels', import.meta.url))
 /** Opens the home screen, the levels of `done` done, by their stable names. */
 async function openHome(page: Page, done: readonly string[]): Promise<void> {
 	await page.goto('');
-	await page.evaluate((names) => {
-		const levels = Object.fromEntries(names.map((name) => [name, { done: true, passed: {} }]));
-		localStorage.setItem('stepwise.progress', JSON.stringify({ levels, version: 1 }));
-	}, done);
+	await saveProgress(page, levelsDone(done));
 	await page.goto('levels');
 }
 
@@ -41,7 +38,9 @@ test('The screen opens on the first level not done, which Play opens', async ({ 
 	await expect(stone(page, 1)).toHaveAccessibleName('1. First steps, done');
 	await expect(stone(page, 3)).toHaveAccessibleName('3. Mixed-up lines, locked');
 	await expect(panel(page)).toHaveAccessibleName('2. Around the corner');
-	await expect(panel(page).getByText('1. Hello, robot')).toBeVisible();
+	await expect(panel(page).getByText('Chapter I · Hello, robot')).toBeVisible();
+	// A screen reader hears the chapter after the level, from its band.
+	await expect(stone(page, 2)).toHaveAccessibleDescription(/^Chapter I\s+Hello, robot$/i);
 
 	await panel(page).getByRole('button', { name: 'Play' }).click();
 	await expect(page).toHaveURL(/\/levels\/2$/);
@@ -54,7 +53,7 @@ test('A click chooses a level; a level locked names the level to finish first', 
 	await stone(page, 5).click();
 	await expect(stone(page, 5)).toBeChecked();
 	await expect(stone(page, 2)).not.toBeChecked();
-	await expect(panel(page).getByText('2. Again and again')).toBeVisible();
+	await expect(panel(page).getByText('Chapter II · Again and again')).toBeVisible();
 	await expect(
 		panel(page).getByText('Finish 2. Around the corner to unlock this level.')
 	).toBeVisible();
@@ -102,9 +101,21 @@ test('The path is one stop of Tab, and the arrows move the robot where they poin
 	await expect(panel(page).getByRole('button', { name: 'Play' })).toBeFocused();
 });
 
-test('Once every level is done, the screen opens on the last one', async ({ page }) => {
+test('A click on a stone reaches it under the title of the stone before it', async ({ page }) => {
+	await openHome(page, ['first-steps']);
+	// The title of 1 passes over 2, its neighbor: the pointer goes from one to the other at once.
+	await stone(page, 1).hover();
+	await stone(page, 2).click();
+	await expect(stone(page, 2)).toBeChecked();
+});
+
+test('Once every level is done, the screen opens on the last one, the path scrolled to it', async ({
+	page
+}) => {
 	await openHome(page, LEVELS);
 	await expect(stone(page, LEVELS.length)).toBeChecked();
+	await expect(stone(page, LEVELS.length)).toBeInViewport();
+	await expect(stone(page, 1)).not.toBeInViewport();
 	await expect(panel(page).getByRole('button', { name: 'Play' })).toBeVisible();
 });
 

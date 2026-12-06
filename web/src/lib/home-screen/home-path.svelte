@@ -9,75 +9,92 @@
 	import { openingCode } from '#lib/code/current-code.ts';
 	import { worldElements } from '#lib/elements.ts';
 	import { t } from '#lib/i18n.ts';
-	import { chapterMessage, inChapters, levelMessage } from '#lib/levels/levels.ts';
+	import { chapterMessage, type ChapterLevels, levelMessage } from '#lib/levels/levels.ts';
 	import { progressOf, type Progress } from '#lib/progress/progress.ts';
-	import type { PathLevel } from './home-levels.ts';
 	import {
 		layOutPath,
 		PATH_WIDTH,
 		pathKey,
 		pathThrough,
+		ROBOT_RISE,
 		stoneFrom,
 		titleOnLeft,
 		type Stone
 	} from './path-layout.ts';
-	import { lastOpen, romanNumeral, squaresPassed, stoneState } from './path-levels.ts';
+	import type { PathLevel } from './path-level-files.ts';
+	import { chapterDone, lastOpen, romanNumeral, squaresPassed, stoneState } from './path-levels.ts';
 	import PathStone from './path-stone.svelte';
 
 	interface Props {
-		/** The levels, in their order. */
-		levels: readonly PathLevel[];
+		/** The chapters, in their order, each with its levels in their order. */
+		chapters: readonly ChapterLevels<PathLevel>[];
 		progress: Progress;
 		/** The number of the level chosen. */
 		chosen: number;
 		onchoose: (number: number) => void;
 	}
 
-	let { levels, progress, chosen, onchoose }: Props = $props();
+	let { chapters, progress, chosen, onchoose }: Props = $props();
 
-	/** The stable names of the levels, in their order. */
+	/** The levels, in their order. */
+	const levels = $derived(chapters.flatMap((chapter) => chapter.levels));
+
+	/** Their stable names, in their order. */
 	const names = $derived(levels.map(({ name }) => name));
-
-	const chapters = $derived(inChapters(levels));
 
 	const layout = $derived(layOutPath(chapters.map((chapter) => chapter.levels.length)));
 
-	/** Each level as its stone shows it, in their order. */
+	/** What names the band of a chapter, by its place: the description of its stones. */
+	const id = $props.id();
+	const bandId = (chapter: number): string => `${id}-chapter-${String(chapter)}`;
+
+	/** Each stone of the path, its place and what it shows, in the order of the levels. */
 	const stones = $derived(
-		levels.map((level) => {
+		layout.stones.flatMap((place) => {
+			const level = levels[place.number - 1];
+			if (level === undefined) return [];
 			const state = stoneState(progress, names, level.number);
 			const title = t('screen-level', {
 				number: level.number,
 				title: t(levelMessage(level.name, 'title'))
 			});
 			const code = openingCode(level.name, level.startingCode).text;
-			return {
-				level,
-				state,
-				title,
-				label: t('home-stone', { level: title, state }),
-				passed: squaresPassed(progressOf(progress, level.name), code, level.mapCount)
-			};
+			return [
+				{
+					place,
+					level,
+					state,
+					title,
+					label: t('home-stone', { level: title, state }),
+					passed: squaresPassed(progressOf(progress, level.name), code, level.mapCount)
+				}
+			];
 		})
 	);
 
 	/** The band of each chapter, its number and its name, in the amber of the path once done. */
 	const bands = $derived(
-		layout.bands.map((band) => {
+		layout.bands.flatMap((band) => {
 			const chapter = chapters[band.chapter];
-			return {
-				...band,
-				number: t('home-band-number', { number: romanNumeral(band.chapter + 1) }),
-				name: chapter ? t(chapterMessage(chapter.chapter, 'title')) : '',
-				done: chapter?.levels.every(({ number }) => stones[number - 1]?.state === 'done') ?? false
-			};
+			if (chapter === undefined) return [];
+			return [
+				{
+					...band,
+					number: t('home-band-number', { number: romanNumeral(band.chapter + 1) }),
+					name: t(chapterMessage(chapter.chapter, 'title')),
+					done: chapterDone(
+						progress,
+						chapter.levels.map(({ name }) => name)
+					)
+				}
+			];
 		})
 	);
 
 	/** The line of the path: painted up to the last level open, a ghost from there. */
 	const painted = $derived(lastOpen(progress, names));
 
-	/** The stone of the level chosen, where the robot stands. */
+	/** The place of the level chosen, where the robot stands. */
 	const shown = $derived(layout.stones[chosen - 1]);
 
 	/** The stones, by the place of their level, for the arrows that give one the focus. */
@@ -87,7 +104,9 @@
 
 	// The path opens scrolled to the level chosen, its robot in the middle of the height.
 	onMount(() => {
-		if (scroller && shown) scroller.scrollTop = shown.y - 20 - scroller.clientHeight / 2;
+		if (scroller && shown) {
+			scroller.scrollTop = shown.y - ROBOT_RISE - scroller.clientHeight / 2;
+		}
 	});
 
 	/** Moves the robot where an arrow points from `from`, and gives its stone the focus. */
@@ -113,6 +132,7 @@
 	>
 		{#each bands as band (band.chapter)}
 			<div
+				id={bandId(band.chapter)}
 				class="band"
 				class:done={band.done}
 				style:left="{band.left}px"
@@ -128,29 +148,27 @@
 			<path class="ghost" d={pathThrough(layout.stones.slice(painted - 1))} />
 			<path d={pathThrough(layout.stones.slice(0, painted))} />
 		</svg>
-		{#each layout.stones as stone, index (stone.number)}
-			{@const shownAs = stones[index]}
-			{#if shownAs}
-				<PathStone
-					bind:element={buttons[index]}
-					number={stone.number}
-					title={shownAs.title}
-					label={shownAs.label}
-					state={shownAs.state}
-					mapCount={shownAs.level.mapCount}
-					passed={shownAs.passed}
-					x={stone.x}
-					y={stone.y}
-					titleLeft={titleOnLeft(stone)}
-					chosen={stone.number === chosen}
-					onchoose={() => {
-						onchoose(stone.number);
-					}}
-					onkeydown={(event: KeyboardEvent) => {
-						move(event, stone);
-					}}
-				/>
-			{/if}
+		{#each stones as stone (stone.place.number)}
+			<PathStone
+				bind:element={buttons[stone.place.number - 1]}
+				number={stone.place.number}
+				title={stone.title}
+				label={stone.label}
+				describedby={bandId(stone.place.chapter)}
+				state={stone.state}
+				mapCount={stone.level.mapCount}
+				passed={stone.passed}
+				x={stone.place.x}
+				y={stone.place.y}
+				titleLeft={titleOnLeft(stone.place)}
+				chosen={stone.place.number === chosen}
+				onchoose={() => {
+					onchoose(stone.place.number);
+				}}
+				onkeydown={(event: KeyboardEvent) => {
+					move(event, stone.place);
+				}}
+			/>
 		{/each}
 		{#if shown}
 			<img
@@ -158,7 +176,7 @@
 				src={worldElements.robot}
 				alt=""
 				style:left="{shown.x}px"
-				style:top="{shown.y - 22}px"
+				style:top="{shown.y - ROBOT_RISE}px"
 			/>
 		{/if}
 	</div>

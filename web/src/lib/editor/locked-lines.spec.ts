@@ -2,7 +2,8 @@ import { type EditorState, Text, Transaction } from '@codemirror/state';
 import { EditorView } from '@codemirror/view';
 import { describe, expect, it } from 'vitest';
 import { loadTestCore } from '#lib/core/test-support.ts';
-import { applyEdit, type Edit } from './edits.ts';
+import type { Edit } from './edit-names.ts';
+import { applyEdit } from './edits.ts';
 import {
 	LIGHT_HOLD,
 	litPadlocks,

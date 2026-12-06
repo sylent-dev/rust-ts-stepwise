@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { levelOf, loadTestCore } from '#lib/core/test-support.ts';
 import type { LevelEntry } from '#lib/levels/levels.ts';
-import { readPathLevels } from './home-levels.ts';
+import { readPathLevels } from './path-level-files.ts';
 
 loadTestCore();
 

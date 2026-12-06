@@ -6,7 +6,8 @@
 // the breakpoints, then **Commands**, then **Previous level** and **Next level**, then **Goal**,
 // then **Legend of the map**.
 
-import { EDITS, type Edit, type Editing } from '#lib/editor/edits.ts';
+import { EDITS, type Edit } from '#lib/editor/edit-names.ts';
+import type { Editing } from '#lib/editor/edits.ts';
 import { t } from '#lib/i18n.ts';
 import type { Platform } from '#lib/platform.ts';
 import type { ScreenCommand, Shortcut } from '#lib/shell/commands.ts';

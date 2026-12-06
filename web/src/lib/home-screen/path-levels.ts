@@ -43,6 +43,14 @@ export function squaresPassed(
 }
 
 /**
+ * Whether every level of a chapter is done, by their stable names: its number on its band takes
+ * the amber of the path.
+ */
+export function chapterDone(progress: Progress, chapter: readonly string[]): boolean {
+	return chapter.every((name) => progressOf(progress, name).done);
+}
+
+/**
  * The last level open, up to which the path is painted, a ghost after it: the first level, at
  * least, which is always open.
  */

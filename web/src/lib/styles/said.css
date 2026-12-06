@@ -1,0 +1,10 @@
+/* A text said to a screen reader, never shown: the size of one pixel, cut away. The results of
+   the command menu, the name of the home screen above its panel. */
+.said {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}

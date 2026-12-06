@@ -13,6 +13,7 @@ import {
 	openLevelWith,
 	openSandbox,
 	savedLevel,
+	saveProgress,
 	stateOf,
 	test,
 	writeCode
@@ -269,10 +270,7 @@ test('A level without a hint, of Challenges, offers nothing after three tries th
 	await expect(bubble).toBeVisible();
 	await expect(bubble.getByRole('button', { name: 'Show hint' })).toHaveCount(0);
 
-	await page.evaluate((name) => {
-		const levels = { [name]: { goalSeen: true, done: true, passed: {} } };
-		localStorage.setItem('stepwise.progress', JSON.stringify({ levels, version: 1 }));
-	}, LAST_LEVEL.name);
+	await saveProgress(page, { [LAST_LEVEL.name]: { goalSeen: true, done: true, passed: {} } });
 	await page.reload();
 	await place.click();
 	await expect(bubble).toBeVisible();

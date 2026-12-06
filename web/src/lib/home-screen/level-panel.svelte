@@ -8,21 +8,20 @@
 	import type { Shortcut } from '#lib/shell/commands.ts';
 	import BarButton from '#lib/shell/bar-button.svelte';
 	import MarkedText from '#lib/shell/marked-text.svelte';
+	import type { PanelContent } from './level-panel.ts';
 
 	interface Props {
-		/** Its chapter: `4. Look and decide`. */
+		/** Its chapter, numbered as its band: `Chapter IV · Look and decide`. */
 		chapter: string;
 		/** The level: `18. Paint a square`. */
 		level: string;
-		/** Its goal, with its marks; on a level locked, the level to finish first. */
-		text: string;
+		content: PanelContent;
 		/** The keys of the shortcuts that its goal may name, as the bubble of the goal draws them. */
 		shortcuts: ReadonlyMap<string, Shortcut>;
-		locked: boolean;
 		onplay: () => void;
 	}
 
-	let { chapter, level, text, shortcuts, locked, onplay }: Props = $props();
+	let { chapter, level, content, shortcuts, onplay }: Props = $props();
 
 	const heading = $props.id();
 </script>
@@ -30,14 +29,17 @@
 <aside class="panel" aria-labelledby={heading}>
 	<p class="chapter">{chapter}</p>
 	<h2 id={heading}>{level}</h2>
-	<p class="goal"><MarkedText {text} {shortcuts} /></p>
-	<div class="bottom">
-		{#if locked}
-			<button type="button" class="locked" disabled>{t('home-locked')}</button>
-		{:else}
+	{#if content.kind === 'open'}
+		<p class="goal"><MarkedText text={content.goal} {shortcuts} /></p>
+		<div class="bottom">
 			<BarButton alone onclick={onplay}>{t('home-play')}</BarButton>
-		{/if}
-	</div>
+		</div>
+	{:else}
+		<p class="goal">{t('locked-text', { level: content.toPlay })}</p>
+		<div class="bottom">
+			<button type="button" class="locked" disabled>{t('home-locked')}</button>
+		</div>
+	{/if}
 </aside>
 
 <style>

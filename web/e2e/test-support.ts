@@ -40,6 +40,22 @@ export async function openSandbox(page: Page): Promise<void> {
 }
 
 /**
+ * Saves the progress of the levels as `levels` says, by their stable names, as the browser keeps
+ * it, in place of the one it holds: the page reads it as it opens, or a tab open on the website
+ * as it saves it. The one place of the tests that writes its shape.
+ */
+export async function saveProgress(page: Page, levels: Record<string, unknown>): Promise<void> {
+	await page.evaluate((saved) => {
+		localStorage.setItem('stepwise.progress', JSON.stringify({ levels: saved, version: 1 }));
+	}, levels);
+}
+
+/** The progress of the levels of `names` done, by their stable names, no map passed. */
+export function levelsDone(names: readonly string[]): Record<string, unknown> {
+	return Object.fromEntries(names.map((name) => [name, { done: true, passed: {} }]));
+}
+
+/**
  * Opens the level numbered `number` by its address, followed by `search` (`?map=2`), once its code
  * can be typed, the progress of the levels as `levels` says, by their stable names; at the speed
  * **Instant**, so that a program ends at once, unless `instant` is false. The progress is saved in
@@ -62,13 +78,8 @@ export async function openLevelWith(
 		});
 	}
 	await page.goto('');
-	await page.evaluate(
-		({ saved, over }) => {
-			if (!over && localStorage.getItem('stepwise.progress') !== null) return;
-			localStorage.setItem('stepwise.progress', JSON.stringify({ levels: saved, version: 1 }));
-		},
-		{ saved: levels, over: replace }
-	);
+	const saved = await page.evaluate(() => localStorage.getItem('stepwise.progress') !== null);
+	if (replace || !saved) await saveProgress(page, levels);
 	await page.goto(`levels/${String(number)}${search}`);
 	await expect(codeOf(page)).toBeVisible();
 }

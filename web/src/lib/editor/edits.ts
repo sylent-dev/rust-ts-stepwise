@@ -15,13 +15,8 @@ import {
 } from '@codemirror/commands';
 import { EditorState, type Extension, type StateCommand } from '@codemirror/state';
 import type { Cursor } from './cursor.ts';
+import type { Edit } from './edit-names.ts';
 import { type Changed, followPlace } from './follow.ts';
-
-/** The edits, in the order of their menu. */
-export const EDITS = ['undo', 'redo', 'comment-lines', 'move-line-up', 'move-line-down'] as const;
-
-/** An edit that the screen asks of the editor. */
-export type Edit = (typeof EDITS)[number];
 
 /**
  * The sign that starts a comment, as the commands of CodeMirror ask for it. The core holds the

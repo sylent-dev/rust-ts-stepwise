@@ -6,7 +6,8 @@ import { EditorState, type Transaction } from '@codemirror/state';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { check } from '#lib/core/core.ts';
 import { loadTestCore } from '#lib/core/test-support.ts';
-import { applyEdit, type Edit, EDITS } from './edits.ts';
+import { type Edit, EDITS } from './edit-names.ts';
+import { applyEdit } from './edits.ts';
 import { runLinesOf, showLine } from './run-lines.ts';
 import { editorSetup } from './setup.ts';
 import {

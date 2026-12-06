@@ -1,4 +1,4 @@
-import { readPathLevels } from '#lib/home-screen/home-levels.ts';
+import { readPathLevels } from '#lib/home-screen/path-level-files.ts';
 import { loadLevels } from '#lib/levels/levels.ts';
 import type { PageLoad } from './$types';
 

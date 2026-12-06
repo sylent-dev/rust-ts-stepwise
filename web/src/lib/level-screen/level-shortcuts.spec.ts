@@ -143,7 +143,7 @@ describe('rowKeys', () => {
 	});
 
 	it('are the same away from the level screen, for the goal on the home screen', () => {
-		for (const platform of ['other', 'mac'] as const) {
+		for (const platform of ['other', 'mac', 'chromeos'] as const satisfies readonly Platform[]) {
 			expect(levelShortcutKeys(platform)).toStrictEqual(
 				rowKeys(levelShortcuts(levelCommands(screenWith(), platform)))
 			);

@@ -24,6 +24,18 @@ const ROW_END = 800;
 /** The width of the path, its bands and its half-turns within it. */
 export const PATH_WIDTH = 900;
 
+/**
+ * How far above the center of a stone the robot stands, astride its top: half a stone of 44
+ * pixels.
+ */
+export const ROBOT_RISE = 22;
+
+/**
+ * The room that the title of a stone takes on its right, from its center, as the mock-up keeps it:
+ * half the stone, 8 pixels, and a title of up to 230 pixels.
+ */
+const TITLE_ROOM = 260;
+
 /** The height of the first row, under the number and the name of its chapter. */
 const FIRST_ROW = 98;
 
@@ -157,11 +169,11 @@ export function pathThrough(stones: readonly Stone[]): string {
 }
 
 /**
- * Whether the title of a stone shows on its left, on hover: at the two last places of a row, where
- * it would pass the right edge of the path.
+ * Whether the title of a stone shows on its left, on hover: past 640 pixels, where it would pass
+ * the right edge of the path on its right.
  */
 export function titleOnLeft(stone: Stone): boolean {
-	return stone.x >= ROW_END - STONE_STEP;
+	return stone.x > PATH_WIDTH - TITLE_ROOM;
 }
 
 /** The keys that move the robot on the path. */

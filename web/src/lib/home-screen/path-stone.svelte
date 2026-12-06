@@ -14,6 +14,8 @@
 		title: string;
 		/** What a screen reader hears of it: the level and its state. */
 		label: string;
+		/** The `id` of the band of its chapter, which a screen reader hears after it. */
+		describedby: string;
 		state: StoneState;
 		/** How many maps the level has, and those whose square is teal. */
 		mapCount: number;
@@ -33,6 +35,7 @@
 		number,
 		title,
 		label,
+		describedby,
 		state,
 		mapCount,
 		passed,
@@ -51,6 +54,7 @@
 	role="radio"
 	aria-checked={chosen}
 	aria-label={label}
+	aria-describedby={describedby}
 	tabindex={chosen ? 0 : -1}
 	class="stone {state}"
 	class:title-left={titleLeft}
@@ -157,9 +161,12 @@
 		background: var(--home-locked-stone);
 	}
 
-	/* Its title, on hover, beside it: on its right, or on its left near the right end. */
+	/* Its title, on hover, beside it: on its right, or on its left near the right end. It takes no
+	   pointer: it passes over the next stone, which a click must reach (found by the review of
+	   2026-12-06). */
 	.title {
 		display: none;
+		pointer-events: none;
 		position: absolute;
 		top: 50%;
 		left: calc(100% + var(--space-8));

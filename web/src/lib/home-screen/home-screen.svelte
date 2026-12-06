@@ -12,10 +12,10 @@
 	import { currentProgress } from '#lib/progress/current-progress.svelte.ts';
 	import { levelToPlay } from '#lib/progress/progress.ts';
 	import { SMALLEST_WINDOW } from '#lib/shell/window-size.ts';
-	import type { PathLevel } from './home-levels.ts';
 	import HomePath from './home-path.svelte';
 	import LevelPanel from './level-panel.svelte';
-	import { firstChosen, stoneState } from './path-levels.ts';
+	import type { PathLevel } from './path-level-files.ts';
+	import { firstChosen, romanNumeral } from './path-levels.ts';
 
 	interface Props {
 		/** The levels, in their order. */
@@ -23,6 +23,9 @@
 	}
 
 	let { levels }: Props = $props();
+
+	/** The chapters, in their order, each with its levels: the bands and the panel number them. */
+	const chapters = $derived(inChapters(levels));
 
 	/** The stable names of the levels, in their order. */
 	const names = $derived(levels.map(({ name }) => name));
@@ -35,51 +38,60 @@
 	/** The level chosen: the one picked, or the one the screen opens with. */
 	const chosen = $derived(picked ?? firstChosen(progress, names));
 
-	const level = $derived(levels[chosen - 1]);
-
 	/** The keys of the shortcuts that a goal names, as the level screen gives them. */
 	const shortcuts = levelShortcutKeys(currentPlatform());
 
 	/** A level as a sentence names it: `18. Paint a square`. */
-	function levelText(number: number): string {
-		const name = names[number - 1] ?? '';
+	function levelText({ number, name }: PathLevel): string {
 		return t('screen-level', { number, title: t(levelMessage(name, 'title')) });
 	}
 
-	/** Its chapter, numbered from 1: `4. Look and decide`. */
-	const chapter = $derived.by(() => {
-		const chapters = inChapters(levels).map(({ chapter }) => chapter);
-		const name = level?.chapter ?? '';
-		return t('home-chapter', {
-			number: chapters.indexOf(name) + 1,
-			title: t(chapterMessage(name, 'title'))
-		});
+	/**
+	 * What the panel shows of the level chosen: its chapter, numbered as its band, its title, and
+	 * its goal with **Play**, or on a level locked the level to finish first. Nothing for a number
+	 * that no stone gives.
+	 */
+	const panel = $derived.by(() => {
+		const level = levels[chosen - 1];
+		const chapter = chapters.findIndex(({ chapter }) => chapter === level?.chapter);
+		if (level === undefined || chapter === -1) return undefined;
+		const before = levelToPlay(progress, names, level.number);
+		const toPlay = before === undefined ? undefined : levels[before - 1];
+		if (before !== undefined && toPlay === undefined) return undefined;
+		return {
+			number: level.number,
+			chapter: t('home-chapter', {
+				number: romanNumeral(chapter + 1),
+				title: t(chapterMessage(level.chapter, 'title'))
+			}),
+			level: levelText(level),
+			content:
+				toPlay === undefined
+					? ({ kind: 'open', goal: t(levelMessage(level.name, 'goal')) } as const)
+					: ({ kind: 'locked', toPlay: levelText(toPlay) } as const)
+		};
 	});
-
-	/** The level to finish first, when the level chosen is locked. */
-	const toPlay = $derived(levelToPlay(progress, names, chosen));
 </script>
 
 <main class="home-ground">
+	<h1 class="said">{t('screen-home')}</h1>
 	<div class="center" style:width="{SMALLEST_WINDOW.width}px">
 		<HomePath
-			{levels}
+			{chapters}
 			{progress}
 			{chosen}
 			onchoose={(number: number) => {
 				picked = number;
 			}}
 		/>
-		{#if level}
+		{#if panel}
+			{@const { number } = panel}
 			<LevelPanel
-				{chapter}
-				level={levelText(level.number)}
-				text={toPlay === undefined
-					? t(levelMessage(level.name, 'goal'))
-					: t('locked-text', { level: levelText(toPlay) })}
+				chapter={panel.chapter}
+				level={panel.level}
+				content={panel.content}
 				{shortcuts}
-				locked={stoneState(progress, names, level.number) === 'locked'}
-				onplay={() => void goto(resolve(`levels/${String(level.number)}`))}
+				onplay={() => void goto(resolve(`levels/${String(number)}`))}
 			/>
 		{/if}
 	</div>

@@ -18,8 +18,9 @@
 ### once (**{ command-run }**); and a shortcut between double brackets, by the name of its row in
 ### the panel **Keyboard shortcuts**, a command (`[[move-line-up]]`) or keys of the editor
 ### (`[[indent-lines]]`): the interface draws its keys, as this computer names them. A title is
-### drawn as it is written, without marks; the goal and the hint of a level have all three. Each message holds on one line: Fluent can't
-### go on with a message on a line that starts with an asterisk.
+### drawn as it is written, without marks; the goal and the hint of a level have all three. Each
+### message holds on one line: Fluent can't go on with a message on a line that starts with an
+### asterisk.
 ###
 ### A text that names another level reads its title from its message, as a command is named
 ### (`{ level-sunny-square-title }`): a title is written once, and follows when it changes.

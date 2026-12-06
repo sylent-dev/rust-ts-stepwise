@@ -1,7 +1,8 @@
 // What the tests of the level screen share: what the screen gives its commands and its menus, and
 // an editor that stands for the one on its page. Used by the tests alone.
 
-import { type Edit, type Editing, EDITS } from '#lib/editor/edits.ts';
+import { type Edit, EDITS } from '#lib/editor/edit-names.ts';
+import type { Editing } from '#lib/editor/edits.ts';
 import type { CommandTarget, Side } from './level-commands.ts';
 import type { ProgramControls, RunAction } from './program.ts';
 import type { SpeedSetting } from './speeds.ts';

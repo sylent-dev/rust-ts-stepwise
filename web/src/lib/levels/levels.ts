@@ -68,15 +68,17 @@ export function listLevels(files: LevelFiles, chapters: readonly Chapter[]): Lev
 }
 
 /** The levels of a chapter, in their order. */
-export interface ChapterLevels {
+export interface ChapterLevels<Level extends LevelEntry = LevelEntry> {
 	/** The stable name of the chapter. */
 	chapter: string;
-	levels: LevelEntry[];
+	levels: Level[];
 }
 
 /** The levels, in their order, grouped by their chapters, in their order. */
-export function inChapters(levels: readonly LevelEntry[]): ChapterLevels[] {
-	const chapters: ChapterLevels[] = [];
+export function inChapters<Level extends LevelEntry>(
+	levels: readonly Level[]
+): ChapterLevels<Level>[] {
+	const chapters: ChapterLevels<Level>[] = [];
 	for (const level of levels) {
 		const last = chapters.at(-1);
 		if (last?.chapter === level.chapter) last.levels.push(level);

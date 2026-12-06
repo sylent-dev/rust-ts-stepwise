@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import type { Progress } from '#lib/progress/progress.ts';
 import { level } from '#lib/progress/test-support.ts';
-import { firstChosen, lastOpen, romanNumeral, squaresPassed, stoneState } from './path-levels.ts';
+import {
+	chapterDone,
+	firstChosen,
+	lastOpen,
+	romanNumeral,
+	squaresPassed,
+	stoneState
+} from './path-levels.ts';
 
 const LEVELS = ['first', 'second', 'third', 'fourth'];
 
@@ -43,6 +50,18 @@ describe('the squares of a level', () => {
 	it('are all teal for a level done, even once its code has changed', () => {
 		const finished = level({ 1: SQUARE, 2: SQUARE }, true);
 		expect(squaresPassed(finished, 'forward()\n', 2)).toStrictEqual(new Set([1, 2]));
+	});
+});
+
+describe('a chapter done', () => {
+	it('has every level done', () => {
+		expect(chapterDone(done('first', 'second'), ['first', 'second'])).toBe(true);
+		expect(chapterDone(done('first', 'third'), ['first', 'second'])).toBe(false);
+	});
+
+	it('is not done once a level is only started', () => {
+		const progress = new Map([['first', level({ 1: 'forward()\n' })]]);
+		expect(chapterDone(progress, ['first'])).toBe(false);
 	});
 });
 

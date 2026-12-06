@@ -75,7 +75,7 @@ describe('the layout of the path', () => {
 });
 
 describe('the title of a stone', () => {
-	it('shows on its left at the two last places of a row', () => {
+	it('shows on its left past 640 pixels, where it would pass the right edge of the path', () => {
 		const layout = layOutPath([8]);
 		expect(layout.stones.map(titleOnLeft)).toStrictEqual([
 			false,
@@ -87,6 +87,10 @@ describe('the title of a stone', () => {
 			true,
 			true
 		]);
+		// Two gaps between chapters bring the last stone of the row to 648.
+		const gaps = layOutPath([2, 2, 2]).stones;
+		expect(gaps.map(({ x }) => x)).toStrictEqual([100, 200, 324, 424, 548, 648]);
+		expect(gaps.map(titleOnLeft)).toStrictEqual([false, false, false, false, false, true]);
 	});
 });
 
