@@ -1,0 +1,22 @@
+/* The title screen: the name, large, and Play, in the middle of the ground of the home screen. */
+.title-stage { position: relative; flex: 1; min-height: 0; display: grid; place-items: center; background-color: var(--home-ground); background-image: var(--home-tiles); background-size: var(--home-tile-sizes); background-position: center; }
+.title-center { display: flex; flex-direction: column; align-items: center; width: 280px; }
+/* The name keeps the proportions of the header (block-header.css), at the size of a title of a game. */
+.title-name { margin: 0 0 var(--space-40); font-size: inherit; }
+.title-name .app-name { top: 0; color: var(--text); }
+
+/* Play: the button of Let's go (block-goal.css), with the robot that crosses it on hover. */
+.app-window button.title-play { border-radius: var(--radius); box-shadow: var(--control-shadow); }
+
+/* Variant gear and header: the corner, where the header would put them. */
+.title-corner { position: absolute; top: var(--space-12); right: var(--space-12); }
+nav.title-corner { display: flex; gap: var(--space-2); }
+
+/* Variant menu: a menu of a game, under Play, as wide as it. */
+.title-menu { display: flex; flex-direction: column; gap: var(--space-8); width: 100%; margin-top: var(--space-16); }
+.app-window .title-item { height: 40px; padding: 0; background: var(--band); color: var(--text); border: 0; border-radius: var(--radius); font-weight: var(--weight-control); }
+.app-window .title-item:hover, .app-window .title-item.is-open { background: var(--band-hover); }
+
+/* Variant links: the three links in a row under Play. */
+.title-links { display: flex; justify-content: center; gap: var(--space-4); margin-top: var(--space-16); }
+.app-window .title-links .app-menu:hover, .app-window .title-corner .app-menu:hover, .app-window .title-corner.app-gear:hover { background: var(--band-hover); }
