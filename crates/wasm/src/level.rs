@@ -264,7 +264,7 @@ pub struct LevelMap {
 }
 
 /// An element of a map, as the legend lists it (see *Map* in `specs.md`), by the name that a
-/// level file writes, the name of its drawing (`goal-item`).
+/// level file writes (`goal-item`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Tsify)]
 #[serde(rename_all = "kebab-case")]
 pub enum MapElement {

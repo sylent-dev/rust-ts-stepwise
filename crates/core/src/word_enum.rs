@@ -1,5 +1,6 @@
-//! The lists of words of the language (keywords, built-in functions, colors…): each is an
-//! enum that knows how its values are written.
+//! The lists of words of the language (keywords, built-in functions, colors…), and the other
+//! closed lists written as words (the elements of a map): each is an enum that knows how its
+//! values are written.
 
 /// Defines an enum of words, each variant with the word it is written as, and gives it
 /// `ALL`, `from_word` and `as_str`.

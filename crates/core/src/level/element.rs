@@ -2,68 +2,33 @@
 //! from its world as it starts and the goals it marks, in the order of the legend.
 
 use super::Goals;
+use crate::word_enum::word_enum;
 use crate::world::World;
 
-/// An element of a map, as the legend lists it, in its order: each has its drawing on the sheet
-/// of the world elements and its sentence in the legend.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
-pub enum MapElement {
-    /// A floor cell, where the robot moves.
-    Floor,
-    /// A wall, which the robot bumps into.
-    Wall,
-    /// The paint of a cell, which the brush of the robot leaves.
-    Paint,
-    /// A goal: a cell to paint in a color.
-    GoalPaint,
-    /// An item, which the robot picks up and drops.
-    Item,
-    /// A goal: a cell where an item should lie.
-    GoalItem,
-    /// The robot.
-    Robot,
-    /// A goal: the cell where the robot should stand.
-    GoalStand,
-    /// The flag of a goal not met, which the map plants on its cell once a run has ended.
-    GoalMissed,
-}
-
-impl MapElement {
-    /// Every element, in the order of the legend.
-    pub const ALL: [Self; 9] = [
-        Self::Floor,
-        Self::Wall,
-        Self::Paint,
-        Self::GoalPaint,
-        Self::Item,
-        Self::GoalItem,
-        Self::Robot,
-        Self::GoalStand,
-        Self::GoalMissed,
-    ];
-
-    /// Its name, as a level file writes it (`goal-item`): the name of its drawing.
-    #[must_use]
-    pub const fn as_str(self) -> &'static str {
-        match self {
-            Self::Floor => "floor",
-            Self::Wall => "wall",
-            Self::Paint => "paint",
-            Self::GoalPaint => "goal-paint",
-            Self::Item => "item",
-            Self::GoalItem => "goal-item",
-            Self::Robot => "robot",
-            Self::GoalStand => "goal-stand",
-            Self::GoalMissed => "goal-missed",
-        }
-    }
-
-    /// The element named `name`, as a level file writes it; `None` for a name of none.
-    #[must_use]
-    pub fn from_name(name: &str) -> Option<Self> {
-        Self::ALL
-            .into_iter()
-            .find(|element| element.as_str() == name)
+word_enum! {
+    /// An element of a map, as the legend lists it, in its order, each with its drawing and its
+    /// sentence there. It is written by its name in a level file (`goal-item`): the name of its
+    /// drawing on the sheet of the world elements, or of the paint, which the map draws itself.
+    #[derive(PartialOrd, Ord)]
+    pub enum MapElement {
+        /// A floor cell, where the robot moves.
+        Floor => "floor",
+        /// A wall, which the robot bumps into.
+        Wall => "wall",
+        /// The paint of a cell, which the brush of the robot leaves.
+        Paint => "paint",
+        /// A goal: a cell to paint in a color.
+        GoalPaint => "goal-paint",
+        /// An item, which the robot picks up and drops.
+        Item => "item",
+        /// A goal: a cell where an item should lie.
+        GoalItem => "goal-item",
+        /// The robot.
+        Robot => "robot",
+        /// A goal: the cell where the robot should stand.
+        GoalStand => "goal-stand",
+        /// The flag of a goal not met, which the map plants on its cell once a run has ended.
+        GoalMissed => "goal-missed",
     }
 }
 
@@ -83,7 +48,7 @@ pub(super) fn shown(world: &World, goals: Option<&Goals>) -> Vec<MapElement> {
         MapElement::GoalItem => goals.is_some_and(|goals| !goals.items_at().is_empty()),
         MapElement::Robot => true,
         MapElement::GoalStand => goals.is_some_and(|goals| goals.robot_at().is_some()),
-        MapElement::GoalMissed => goals.is_some_and(Goals::mark_cells),
+        MapElement::GoalMissed => goals.is_some_and(Goals::has_a_cell),
     };
     MapElement::ALL
         .into_iter()

@@ -78,7 +78,7 @@ pub enum LevelErrorKind {
     CommandName(String),
     /// A name of an element brought that names no element of a map, as written.
     UnknownElement(String),
-    /// A word or a command brought twice, as written the second time.
+    /// A word, a command or an element brought twice, as written the second time.
     BroughtTwice(String),
     /// The map can't be built: its size, or an item, a paint or the robot on a wall or
     /// outside it.

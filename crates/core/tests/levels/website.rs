@@ -20,7 +20,7 @@ use stepwise_core::checker::CheckErrorKind;
 use stepwise_core::color::Color;
 use stepwise_core::interpreter::RuntimeErrorKind;
 use stepwise_core::level::{
-    Chapter, Chapters, GoalNotMet, Level, MapElement, Sandbox, is_stable_name,
+    Chapter, Chapters, GoalNotMet, Level, LevelMap, MapElement, Sandbox, is_stable_name,
 };
 use stepwise_core::notion::Notion;
 use stepwise_core::parser::SyntaxError;
@@ -1374,7 +1374,7 @@ fn each_level_brings_the_elements_its_maps_show_first() {
     for name in &levels_in_game_order() {
         let level = read_level(name);
         let shown: BTreeSet<MapElement> =
-            level.maps().iter().flat_map(|map| map.elements()).collect();
+            level.maps().iter().flat_map(LevelMap::elements).collect();
         let first: BTreeSet<_> = shown.difference(&known).copied().collect();
         let brought: BTreeSet<_> = level.new_elements().iter().copied().collect();
         if brought != first {

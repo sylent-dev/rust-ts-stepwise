@@ -2,8 +2,6 @@
 //! the paints and the robot, with the methods of the map, which refuse what can't be; then
 //! the goals, which check their own rules. The list of the chapters checks its own rules too.
 
-use std::collections::HashSet;
-
 use super::chapters::{Chapter, Chapters, is_stable_name};
 use super::file::{ChaptersFile, GoalsFile, LevelFile, MapFile, SandboxFile, StrokeFile, point};
 use super::stroke::{Stroke, StrokeError};
@@ -50,47 +48,44 @@ pub(super) fn level(file: LevelFile) -> Result<Level, LevelError> {
 
 /// The notions written `words`, each a notion of the language, and each once.
 fn new_words(words: Vec<String>) -> Result<Vec<Notion>, LevelErrorKind> {
-    let mut notions = Vec::with_capacity(words.len());
-    let mut seen = HashSet::new();
-    for word in words {
-        let Some(notion) = Notion::from_text(&word) else {
-            return Err(LevelErrorKind::UnknownWord(word));
-        };
-        if !seen.insert(notion) {
-            return Err(LevelErrorKind::BroughtTwice(word));
-        }
-        notions.push(notion);
-    }
-    Ok(notions)
+    each_once(words, |word| {
+        Notion::from_text(word).ok_or_else(|| LevelErrorKind::UnknownWord(word.to_owned()))
+    })
 }
 
 /// The names of the commands `commands`, each in kebab-case, and each once.
 fn new_commands(commands: Vec<String>) -> Result<Vec<String>, LevelErrorKind> {
-    let mut seen = HashSet::new();
-    for command in &commands {
-        if !is_stable_name(command) {
-            return Err(LevelErrorKind::CommandName(command.clone()));
+    each_once(commands, |name| {
+        if is_stable_name(name) {
+            Ok(name.to_owned())
+        } else {
+            Err(LevelErrorKind::CommandName(name.to_owned()))
         }
-        if !seen.insert(command.as_str()) {
-            return Err(LevelErrorKind::BroughtTwice(command.clone()));
-        }
-    }
-    Ok(commands)
+    })
 }
 
 /// The elements named `names`, each an element of a map, and each once.
 fn new_elements(names: Vec<String>) -> Result<Vec<MapElement>, LevelErrorKind> {
-    let mut elements = Vec::with_capacity(names.len());
-    for name in names {
-        let Some(element) = MapElement::from_name(&name) else {
-            return Err(LevelErrorKind::UnknownElement(name));
-        };
-        if elements.contains(&element) {
-            return Err(LevelErrorKind::BroughtTwice(name));
+    each_once(names, |name| {
+        MapElement::from_word(name).ok_or_else(|| LevelErrorKind::UnknownElement(name.to_owned()))
+    })
+}
+
+/// What a level brings, `written` in its file, each read by `read`, and each once: the first
+/// that can't be read, or [`LevelErrorKind::BroughtTwice`] with the text that brings it again.
+fn each_once<T: PartialEq>(
+    written: Vec<String>,
+    read: impl Fn(&str) -> Result<T, LevelErrorKind>,
+) -> Result<Vec<T>, LevelErrorKind> {
+    let mut brought = Vec::with_capacity(written.len());
+    for text in written {
+        let value = read(&text)?;
+        if brought.contains(&value) {
+            return Err(LevelErrorKind::BroughtTwice(text));
         }
-        elements.push(element);
+        brought.push(value);
     }
-    Ok(elements)
+    Ok(brought)
 }
 
 /// The lines of `code` from the line `line`, numbered from 1, to its end; `None` when `code`

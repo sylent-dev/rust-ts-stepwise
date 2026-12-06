@@ -576,9 +576,9 @@ mod elements {
     #[test]
     fn each_element_has_a_name_that_names_it() {
         for element in MapElement::ALL {
-            assert_eq!(MapElement::from_name(element.as_str()), Some(element));
+            assert_eq!(MapElement::from_word(element.as_str()), Some(element));
         }
-        assert_eq!(MapElement::from_name("goal_item"), None);
+        assert_eq!(MapElement::from_word("goal_item"), None);
     }
 
     #[test]

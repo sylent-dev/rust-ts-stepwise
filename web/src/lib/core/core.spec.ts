@@ -360,7 +360,7 @@ items_at = [[0, 0]]
 		]);
 	});
 
-	it('gives the elements of each map in the order of the legend, by the names of their drawings', () => {
+	it('gives the elements of each map in the order of the legend', () => {
 		using level = new Level(LEVEL);
 		// The paint lies on the first map and is to paint there; the robot carries the item of
 		// the second one.
@@ -387,6 +387,24 @@ items_at = [[0, 0]]
 			LEVEL.replace('starting_code', "new_elements = ['goal-item', 'item']\nstarting_code")
 		);
 		expect(bringing.newElements()).toStrictEqual(['goal-item', 'item']);
+	});
+
+	it('gives each element under the name that a level file writes', () => {
+		const names = [
+			'floor',
+			'wall',
+			'paint',
+			'goal-paint',
+			'item',
+			'goal-item',
+			'robot',
+			'goal-stand',
+			'goal-missed'
+		];
+		using level = new Level(
+			LEVEL.replace('starting_code', `new_elements = ${JSON.stringify(names)}\nstarting_code`)
+		);
+		expect(level.newElements()).toStrictEqual(names);
 	});
 
 	it('gives elements that a table of the interface is keyed by', () => {
