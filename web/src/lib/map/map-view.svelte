@@ -11,6 +11,7 @@
 	import { carryAt } from './carry-motion.ts';
 	import Element from './element.svelte';
 	import { CELL, paintAt, placedCells, placedFloors } from './geometry.ts';
+	import GoalStroke from './goal-stroke.svelte';
 	import { fiveLines, wallFaces, wallShadow } from './ground.ts';
 	import { poseAt, restingPose } from './motion.ts';
 	import MovingPaint from './moving-paint.svelte';
@@ -119,12 +120,13 @@
 		     mark of a cell that the step under way paints so fades at the end of the step. -->
 		{#each goals.paints as { at, color, passages } (`${at.x},${at.y}`)}
 			{#if paintAt(world, at) !== color}
-				<g
-					class="goal-paint"
-					style:--met={motion && paintAt(motion.after, at) === color ? fadeOut(progress) : 1}
-				>
-					<PaintStroke x={at.x} y={at.y} {color} {passages} />
-				</g>
+				<GoalStroke
+					x={at.x}
+					y={at.y}
+					{color}
+					{passages}
+					left={motion && paintAt(motion.after, at) === color ? fadeOut(progress) : 1}
+				/>
 			{/if}
 		{/each}
 		{#each goals.itemsAt as { x, y } (`${x},${y}`)}
@@ -180,10 +182,5 @@
 	.ink {
 		fill: var(--robot-ink);
 		opacity: 0.1;
-	}
-
-	/* A cell to paint: the stroke to paint, at 35 %; less as it fades once met. */
-	.goal-paint {
-		opacity: calc(0.35 * var(--met));
 	}
 </style>
