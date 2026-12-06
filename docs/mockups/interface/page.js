@@ -5,7 +5,7 @@
 // unless `redraw` asks for it, for a choice that changes texts.
 const VARIANTS = {
   theme: { label: "Style", options: Object.fromEntries(Object.entries(INTERFACE_STYLES).map(([key, style]) => [key, style.title])), fallback: Object.keys(INTERFACE_STYLES)[0] },
-  chapterNames: { label: "Chapter names", select: true, redraw: true, options: Object.fromEntries(Object.entries(HOME_NAME_SETS).map(([key, set]) => [key, set.title])), fallback: "today" },
+  chapterLook: { label: "Chapters", select: true, redraw: true, options: HOME_BAND_LOOKS, fallback: "today" },
 };
 
 const params = new URLSearchParams(location.search);
