@@ -4,15 +4,6 @@
 // is a list and `range` a slider, both setting the CSS `variable` at once, without redrawing the page.
 const VARIANTS = {
   theme: { label: "Style", options: Object.fromEntries(Object.entries(INTERFACE_STYLES).map(([key, style]) => [key, style.title])), fallback: Object.keys(INTERFACE_STYLES)[0] },
-  trail: { label: "Paint trail", options: { taper: "1 · Thinning", splat: "2 · Splats", goo: "3 · Liquid ink", drips: "4 · Dripping ink", splash: "5 · Splashes", spray: "6 · Spray", runs: "7 · Running ink", braid: "8 · Three inks braided", team: "9 · Team inks", puddle: "10 · Spreading ink" }, fallback: "goo" },
-  travel: { label: "Robot travel", range: { min: 1800, max: 4000, step: 100 }, unit: " ms", fallback: "2600" },
-  braking: { label: "Braking", range: { min: 100, max: 1200, step: 50 }, unit: " ms", fallback: "350" },
-  twist: { label: "Morph twist", range: { min: 0, max: 45, step: 1 }, unit: "°", fallback: "15" },
-  inkWidth: { label: "Ink width", range: { min: 50, max: 140, step: 5 }, unit: " %", fallback: "95" },
-  spread: { label: "Ink spread", range: { min: 0, max: 100, step: 5 }, fallback: "50" },
-  runny: { label: "Viscous → runny", range: { min: 0, max: 100, step: 5 }, fallback: "50" },
-  drips: { label: "Drips", range: { min: 0, max: 100, step: 5 }, fallback: "50" },
-  lasts: { label: "Ink lasts", range: { min: 400, max: 2000, step: 100 }, unit: " ms", fallback: "1200" },
 };
 
 const params = new URLSearchParams(location.search);

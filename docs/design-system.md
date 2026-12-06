@@ -365,6 +365,7 @@ Little moves in the interface, so that what moves is seen: the robot on the map 
 
 A scene tells a small story in several moves. It keeps its durations and its delays, written in its block, and takes its curves from the tokens:
 
+- **The title screen**, in about three seconds (tuned by the owner on the mock-up, 2026-12-06): the robot on its way in 2 seconds, coming in at a third of its top speed and speeding up until it brakes, in the last 900 milliseconds; it becomes the head in 640, then **Play** comes down 10 pixels into its place as it fades in, in 420; the grid of the ground appears over the whole scene. Its ink, 0.8 times as wide as the letters are tall, goes piece by piece, each piece staying 1.2 seconds at most, and is gone once the head is there; the look of the ink (its drops, its drips, the blur that makes it liquid) is written in its block of the mock-up, `block-title-scene.js`.
 - **The robot of the home screen**: it looks around every 7 seconds, peeks left and right from the level under the pointer every 2.2 seconds, slides to the level chosen in 450 milliseconds, and is tossed by a level done in 850.
 - **The success panel**, in about two seconds: the band painted in one second, its title, the head that drops in 550 milliseconds, on a curve of its own, a fall, then its face drawn.
 - **An example of the manual**: a step every 700 milliseconds; **Run** comes back in 800.
@@ -373,7 +374,7 @@ A scene tells a small story in several moves. It keeps its durations and its del
 
 ### Less motion
 
-For a learner who asked their system for less motion (`prefers-reduced-motion`), nothing moves in the interface: a main button only lights up under the pointer, nothing pops, the robot of the home screen stays still, the success panel is there at once. A change of tone stays, since nothing moves: the flash, the bar of **Clear all progress**. The map has rules of its own (see [Animations](../specs.md#animations)).
+For a learner who asked their system for less motion (`prefers-reduced-motion`), nothing moves in the interface: a main button only lights up under the pointer, nothing pops, the robot of the home screen stays still, the title screen and the success panel are there at once. A change of tone stays, since nothing moves: the flash, the bar of **Clear all progress**. The map has rules of its own (see [Animations](../specs.md#animations)).
 
 ## Messages
 

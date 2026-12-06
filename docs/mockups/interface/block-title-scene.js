@@ -1,23 +1,44 @@
-// The scene of the title screen (step 21h4), from the sketch of the owner (2026-12-06): the robot comes
-// in from the left at the height of the name and crosses it, its paint covering the letters; it turns
-// down past the end of the name, loops back below, and comes up to the place of the head of the logo,
-// speeding up all the way and braking only at the very end. Its paint goes behind it, and the letters of
-// the name, already there under the paint, show one by one. Parked, the robot takes the shapes of the
-// head, swinging a little (decided on 2026-12-06, over a flip, a spin and a hop). Once the head is there,
-// Play fades in, coming down a little (the owner, 2026-12-06, after trying it half a second before the
-// robot parks, with the head). The grid of the ground appears slowly the whole time. A click or a key ends it
-// at once; for a learner who asked for less motion, the screen is there at once.
-// Still open: how the paint goes (the control "Paint trail"), and the values tuned by eye of the sliders of
-// the robot and of the ink; a tab chosen, or a slider let go, plays the scene again.
+// The scene of the title screen (step 21h4), from the sketch of the owner, tuned by them on the mock-up
+// (2026-12-06): the robot comes in from the left at the height of the name and crosses it, its ink
+// covering the letters; it turns down past the end of the name, loops back below, and comes up to the
+// place of the head of the logo, speeding up all the way and braking only at the end. Its ink runs: drips
+// run down from the stroke and drops come off their ends; it goes piece by piece, and the letters of the
+// name, already there under it, show one by one. Parked, the robot takes the shapes of the head, without
+// swinging. Once the head is there, Play fades in, coming down a little (after trying it half a second
+// before the robot parks, with the head). The grid of the ground appears slowly the whole time. A click or
+// a key ends it at once; for a learner who asked for less motion, the screen is there at once.
+// Set aside on the mock-up: a stroke that thins, splats, liquid ink without drips, splashes, a spray, ink
+// that spreads, the red, the yellow and the blue of the map braided or in turns; a flip, a spin, a hop
+// and a swing of the robot as it becomes the head.
 
 const TITLE_SCENE = {
-  play: 420, // Play fading in once the head is there
-  grid: 3600, // the grid appearing
+  travel: 2000, // the robot on its way, from coming in to parking
+  braking: 900, // its braking, at the end of its way
   morph: 640, // the robot taking the shapes of the head
-  step: 2, // pixels between two points of the paint
+  play: 420, // Play fading in once the head is there
+  step: 2, // pixels between two points of the ink
 };
 
-// A number between 0 and 1 drawn from a seed, the same at every run, and a smooth wobble along the paint.
+// The ink, tuned by eye by the owner. How viscous it looks is the blur of the filter that makes it liquid
+// (block-title.js).
+const TITLE_INK = {
+  width: 0.8, // for the height of the letters (their font size)
+  piece: 26, // the points of a piece of ink, which goes on its own
+  lasts: 1200, // how long a piece may stay, at most
+  shrink: 320, // how long it takes to shrink away, breaking into drops
+  stray: 0.07, // how far its blobs stray across the stroke, from one side to the other, for its width
+  drops: 0.012, // the share of its points that throw a drop beside it
+  throw: 0.27, // how far past its edge, at most, for its width
+  drips: 0.08, // the share of its points, where it goes across, from which a drip runs down
+  run: [45, 74], // how long a drip runs, in pixels: at least, and at most that much more
+  pace: 1100, // how long a drip takes to run out, slowing down
+  fall: 740, // how fast the drop at its end then falls, in pixels per second squared
+};
+
+// The yellow of the paint of the map.
+const TITLE_YELLOW = "#ffb300";
+
+// A number between 0 and 1 drawn from a seed, the same at every run, and a smooth wobble along the ink.
 const titleRandom = seed => {
   const value = Math.sin(seed * 12.9898 + 78.233) * 43758.5453;
   return value - Math.floor(value);
@@ -27,198 +48,62 @@ const titleClamp = value => Math.max(0, Math.min(1, value));
 
 const titleAge = (point, time) => time - point.at;
 
-// The ink goes piece by piece: each piece of the stroke, `piece` points long, lasts a time of its own (up
-// to the slider "Ink lasts"), then shrinks away in `shrink` milliseconds. Once the robot has parked, every
-// piece is gone by `until`, still one after the other, so that the whole screen is there at once. 1 while
-// it lasts, 0 once gone; `seed` gives another stream of ink pieces of its own.
-function titleLeft(point, time, ink, until, { piece = 26, shrink = 320, seed = 0 } = {}) {
-  const chance = titleRandom(Math.floor(point.index / piece) + 300 + seed * 1000);
-  const end = Math.min(point.at + ink.lasts * (0.5 + 0.5 * chance), until - (1 - chance) * shrink * 1.5);
-  return titleClamp((end - time) / shrink);
+// The ink goes piece by piece: each piece lasts a time of its own, then shrinks away. Once the robot has
+// parked, every piece is gone by `until`, still one after the other, so that the whole screen is there at
+// once. 1 while it lasts, 0 once gone.
+function titleLeft(point, time, until) {
+  const chance = titleRandom(Math.floor(point.index / TITLE_INK.piece) + 300);
+  const end = Math.min(point.at + TITLE_INK.lasts * (0.5 + 0.5 * chance), until - (1 - chance) * TITLE_INK.shrink * 1.5);
+  return titleClamp((end - time) / TITLE_INK.shrink);
 }
 
-const titleDisc = (paint, x, y, radius, color) => {
+const titleDisc = (paint, x, y, radius) => {
   if (radius <= 0.3) return;
-  paint.fillStyle = color;
   paint.beginPath();
   paint.arc(x, y, radius, 0, 2 * Math.PI);
   paint.fill();
 };
 
-// The ink of the stroke: discs along the way, their size wobbling and their place jittering, and drops
-// thrown on its sides, as far as the slider "Ink spread" sends them. `color` gives the ink of a point,
-// `grow` how much a disc has spread since it was laid.
-function titleInk(paint, points, time, ink, until, { wobble = 0.3, jitter = 0.12, drops = 0.05, piece, shrink, seed, color = () => ink.colors.yellow, grow = () => 1 } = {}) {
+// The ink of the stroke: discs along the way, their size wobbling and their place straying a little,
+// which the filter flows into one stroke, and drops thrown on its sides.
+function titleInk(paint, points, time, width, until) {
   for (const point of points) {
-    const left = titleLeft(point, time, ink, until, { piece, shrink, seed });
+    const left = titleLeft(point, time, until);
     if (left <= 0) continue;
-    const tint = color(point);
     if (point.index % 3 === 0) {
-      const shift = (titleRandom(point.index + 100) - 0.5) * jitter * ink.width * ink.spread;
-      titleDisc(paint, point.x + point.nx * shift, point.y + point.ny * shift, ink.width / 2 * (1 - wobble / 2 + wobble * titleWobble(point.index)) * grow(point) * left, tint);
+      const stray = (titleRandom(point.index + 100) - 0.5) * TITLE_INK.stray * width;
+      titleDisc(paint, point.x + point.nx * stray, point.y + point.ny * stray, width / 2 * (0.85 + 0.3 * titleWobble(point.index)) * left);
     }
-    if (titleRandom(point.index + 500) < drops * ink.spread) {
+    if (titleRandom(point.index + 500) < TITLE_INK.drops) {
       const side = titleRandom(point.index + 600) < 0.5 ? -1 : 1;
-      const away = side * (ink.width / 2 + 6 + titleRandom(point.index + 700) * ink.width * 0.45 * ink.spread);
-      titleDisc(paint, point.x + point.nx * away, point.y + point.ny * away, (3 + titleRandom(point.index + 800) * 8) * left, tint);
+      const away = side * (width / 2 + 6 + titleRandom(point.index + 700) * TITLE_INK.throw * width);
+      titleDisc(paint, point.x + point.nx * away, point.y + point.ny * away, (3 + titleRandom(point.index + 800) * 8) * left);
     }
   }
 }
 
-// Drips run down from the lower edge of the stroke where it goes across, as many as the slider "Drips"
-// asks, longer and faster as the ink is runny, slowing down as they run out; with `fall`, a drop comes
-// off the end of each and falls on.
-function titleDrips(paint, points, time, ink, until, { chance = 0.04, reach = [25, 60], fall = false } = {}) {
-  paint.lineCap = "round";
-  const runny = 0.4 + ink.runny * 1.2;
+// Drips run down from the lower edge of the stroke where it goes across, slowing down as they run out,
+// then a drop comes off the end of each and falls on; they go with their piece of ink.
+function titleDrips(paint, points, time, width, until) {
   for (const point of points) {
-    if (titleRandom(point.index + 900) > chance * ink.drips || Math.abs(point.nx) > 0.5) continue;
-    const left = titleLeft(point, time, ink, until);
-    const thick = (7 + titleRandom(point.index + 990) * 8) * left;
+    if (titleRandom(point.index + 900) > TITLE_INK.drips || Math.abs(point.nx) > 0.5) continue;
+    const thick = (7 + titleRandom(point.index + 990) * 8) * titleLeft(point, time, until);
     if (thick <= 0.3) continue;
-    const run = (reach[0] + titleRandom(point.index + 950) * reach[1]) * runny;
-    const pace = 900 / runny;
     const age = titleAge(point, time);
-    const end = point.y + ink.width * 0.38 + run * (1 - Math.pow(1 - titleClamp(age / pace), 2));
-    paint.strokeStyle = ink.colors.yellow;
+    const top = point.y + width * 0.38;
+    const end = top + (TITLE_INK.run[0] + titleRandom(point.index + 950) * TITLE_INK.run[1]) * (1 - Math.pow(1 - titleClamp(age / TITLE_INK.pace), 2));
     paint.lineWidth = thick;
     paint.beginPath();
-    paint.moveTo(point.x, point.y + ink.width * 0.38);
+    paint.moveTo(point.x, top);
     paint.lineTo(point.x, end);
     paint.stroke();
-    titleDisc(paint, point.x, end, thick * 0.7, ink.colors.yellow);
-    if (fall && age > pace) {
-      const fallen = (age - pace) / 1000;
-      titleDisc(paint, point.x, end + 900 * runny * fallen * fallen + 6, thick * 0.55, ink.colors.yellow);
+    titleDisc(paint, point.x, end, thick * 0.7);
+    if (age > TITLE_INK.pace) {
+      const fallen = (age - TITLE_INK.pace) / 1000;
+      titleDisc(paint, point.x, end + TITLE_INK.fall * fallen * fallen + 6, thick * 0.55);
     }
   }
 }
-
-// Splashes: every `every` points, a blob of ink and its drops, which fly out from it as it lands.
-function titleSplashes(paint, points, time, ink, until, every = 60) {
-  for (const point of points) {
-    if (point.index % every !== every / 2) continue;
-    const left = titleLeft(point, time, ink, until);
-    if (left <= 0) continue;
-    const burst = 1 - Math.pow(1 - titleClamp(titleAge(point, time) / 180), 3);
-    titleDisc(paint, point.x, point.y, ink.width * 0.62 * left, ink.colors.yellow);
-    const count = 9 + Math.floor(titleRandom(point.index) * 7);
-    for (let drop = 0; drop < count; drop += 1) {
-      const angle = titleRandom(point.index * 13 + drop) * 2 * Math.PI;
-      const reach = ink.width * (0.5 + titleRandom(point.index * 17 + drop) * 0.6 * ink.spread) * burst;
-      titleDisc(paint, point.x + Math.cos(angle) * reach, point.y + Math.sin(angle) * reach, (4 + titleRandom(point.index * 19 + drop) * 9) * left, ink.colors.yellow);
-    }
-  }
-}
-
-// How the paint goes behind the robot: `draw` paints the points still there, all gone by `until` (once
-// the robot has parked); `goo` passes the layer through the filter that makes the ink liquid: a blur,
-// then a threshold, so that discs close to each other flow into one, and a piece that shrinks breaks
-// into drops. The paint stays opaque, as the paint of the map: it goes by its shape, never by becoming
-// transparent. The sliders of the ink (its width, how far it spreads, how runny it is, its drips, how
-// long it lasts) act on every trail that has what they change.
-const TITLE_TRAILS = {
-  // The stroke thins behind the robot until nothing is left, as a brush lifted off the ground.
-  taper: {
-    draw: (paint, points, time, ink, until) => {
-      paint.strokeStyle = ink.colors.yellow;
-      const fade = ink.lasts * 0.7;
-      const hurry = titleClamp((until - time) / TITLE_SCENE.morph);
-      points.forEach((point, index) => {
-        const before = points[index - 1] ?? point;
-        // A canvas keeps its last width when given 0: a stroke already gone is skipped.
-        const thick = ink.width * hurry * Math.pow(Math.max(0, 1 - titleAge(point, time) / fade), 0.6);
-        if (thick < 0.2) return;
-        paint.lineWidth = thick;
-        paint.beginPath();
-        paint.moveTo(before.x, before.y);
-        paint.lineTo(point.x + 0.1, point.y);
-        paint.stroke();
-      });
-    },
-  },
-  // Splats: blobs of paint, their edges uneven, and drops on the sides.
-  splat: { draw: (paint, points, time, ink, until) => titleInk(paint, points, time, ink, until, { wobble: 0.5, jitter: 0.22, piece: 22, shrink: 160 }) },
-  // Liquid ink: the same blobs flow into one, and each piece breaks into drops as it shrinks away.
-  goo: { goo: true, draw: (paint, points, time, ink, until) => titleInk(paint, points, time, ink, until) },
-  // Liquid ink that drips under the stroke.
-  drips: {
-    goo: true,
-    draw: (paint, points, time, ink, until) => {
-      titleInk(paint, points, time, ink, until);
-      titleDrips(paint, points, time, ink, until);
-    },
-  },
-  // Splashes: the ink lands in splashes along the way, their drops flying out.
-  splash: {
-    goo: true,
-    draw: (paint, points, time, ink, until) => {
-      titleInk(paint, points, time, ink, until, { drops: 0.02 });
-      titleSplashes(paint, points, time, ink, until);
-    },
-  },
-  // A spray: a dense core and a cloud of fine drops around it, as from a can.
-  spray: {
-    draw: (paint, points, time, ink, until) => {
-      for (const point of points) {
-        const left = titleLeft(point, time, ink, until, { piece: 20, shrink: 200 });
-        if (left <= 0) continue;
-        if (point.index % 2 === 0) titleDisc(paint, point.x, point.y, ink.width * 0.34 * left, ink.colors.yellow);
-        for (let drop = 0; drop < 4; drop += 1) {
-          const seed = point.index * 7 + drop;
-          const across = (titleRandom(seed) + titleRandom(seed + 3000) - 1) * ink.width * (0.6 + 0.4 * ink.spread);
-          const along = (titleRandom(seed + 6000) - 0.5) * 4;
-          titleDisc(paint, point.x + point.nx * across + point.ny * along, point.y + point.ny * across - point.nx * along, (0.8 + titleRandom(seed + 9000) * 2.4) * left, ink.colors.yellow);
-        }
-      }
-    },
-  },
-  // Running ink: long drips, a drop coming off the end of each and falling on.
-  runs: {
-    goo: true,
-    draw: (paint, points, time, ink, until) => {
-      titleInk(paint, points, time, ink, until, { drops: 0.02 });
-      titleDrips(paint, points, time, ink, until, { chance: 0.05, reach: [55, 90], fall: true });
-    },
-  },
-  // Three inks, the red, the yellow and the blue of the map, in streams that braid, mixing where they meet.
-  braid: {
-    goo: true,
-    draw: (paint, points, time, ink, until) => {
-      [ink.colors.red, ink.colors.yellow, ink.colors.blue].forEach((color, stream) => {
-        for (const point of points) {
-          if (point.index % 3) continue;
-          const left = titleLeft(point, time, ink, until, { piece: 22 + stream * 7, seed: stream });
-          const shift = Math.sin(point.index * 0.045 + stream * 2.094) * ink.width * 0.3;
-          titleDisc(paint, point.x + point.nx * shift, point.y + point.ny * shift, ink.width * 0.24 * (0.85 + 0.3 * titleWobble(point.index + stream * 50)) * left, color);
-          if (titleRandom(point.index + 500 + stream * 77) < 0.03 * ink.spread) {
-            const away = (titleRandom(point.index + 600 + stream) < 0.5 ? -1 : 1) * (ink.width / 2 + 6 + titleRandom(point.index + 700 + stream) * ink.width * 0.45 * ink.spread);
-            titleDisc(paint, point.x + point.nx * away, point.y + point.ny * away, (3 + titleRandom(point.index + 800 + stream) * 7) * left, color);
-          }
-        }
-      });
-    },
-  },
-  // Team inks: each piece of the stroke in the red, the yellow or the blue of the map, the inks mixing
-  // where two pieces meet.
-  team: {
-    goo: true,
-    draw: (paint, points, time, ink, until) => {
-      const colors = [ink.colors.red, ink.colors.yellow, ink.colors.blue];
-      titleInk(paint, points, time, ink, until, { wobble: 0.5, jitter: 0.2, piece: 18, color: point => colors[Math.floor(titleRandom(Math.floor(point.index / 18) + 4000) * 3)] });
-    },
-  },
-  // Spreading ink: each blob keeps widening a moment after it lands, faster as the ink is runny, as ink
-  // soaking into the ground.
-  puddle: {
-    goo: true,
-    draw: (paint, points, time, ink, until) => titleInk(paint, points, time, ink, until, {
-      wobble: 0.6,
-      jitter: 0.1,
-      grow: point => 0.6 + (0.4 + 0.6 * ink.runny) * (1 - Math.pow(1 - titleClamp(titleAge(point, time) / (500 + 700 * (1 - ink.runny))), 2)),
-    }),
-  },
-};
 
 // A tween driven frame by frame, for what the Web Animations can't move (the shapes of an SVG).
 const titleEase = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
@@ -238,9 +123,9 @@ const titleMix = (from, to, t) => from + (to - from) * t;
 
 // The robot, parked on the place of the head and facing up, takes the shapes of the head: the body
 // widens, the visor slides to the middle, the eyes become the arcs of the logo, the tracks go into the
-// body and the panel becomes the mouth. Meanwhile it swings by `twist` degrees, back past upright, and
-// settles. `showHead` shows the head, which also takes the paint away from under it.
-function titleMorph({ robot, head, stage, center, twist, run, screen, showHead }) {
+// body and the panel becomes the mouth. `showHead` shows the head, which also takes the ink away from
+// under it.
+function titleMorph({ robot, head, stage, center, run, screen, showHead }) {
   const box = head.getBoundingClientRect();
   const scale = box.width / 55 / (140 / 64);
   const left = (70 - box.width / 2) / (140 / 64) - 4.5 * scale;
@@ -263,10 +148,8 @@ function titleMorph({ robot, head, stage, center, twist, run, screen, showHead }
   const eyes = [logo(24, 28.4), logo(40, 28.4)];
   const [mouthX, mouthY] = logo(32, 45);
   robot.style.visibility = "hidden";
-  return titleTween(TITLE_SCENE.morph, (t, linear) => {
+  return titleTween(TITLE_SCENE.morph, t => {
     const m = (from, to) => titleMix(from, to, t);
-    // A swing that dies out: out to `twist`, back past upright, then still.
-    shape.style.transform = `rotate(${twist * Math.sin(2 * Math.PI * linear) * (1 - linear) / 0.77}deg)`;
     set(part("body")[0], { x: m(16, bodyX), y: m(14, bodyY), width: m(32, 52 * scale), height: m(36, 44 * scale), rx: m(9, 14 * scale), "stroke-width": m(1.5, 3 * scale) });
     set(part("visor")[0], { x: m(20, visorX), y: m(18, visorY), width: m(24, 38 * scale), height: m(11, 17 * scale), rx: m(5.5, 8.5 * scale) });
     part("track").forEach((track, index) => set(track, { x: m(index ? 45 : 11, index ? 41 : 15), width: m(8, 0), opacity: 1 - t }));
@@ -336,9 +219,8 @@ function titleScenePlay(screen) {
   if (!screen.isConnected || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   screen.dataset.scene = "playing";
   const run = screen.titleSceneRun;
-  const trail = TITLE_TRAILS[chosen.trail];
-  const travel = Number(chosen.travel);
-  const timing = { travel, profile: titleProfile(travel, Number(chosen.braking)) };
+  const { travel } = TITLE_SCENE;
+  const timing = { travel, profile: titleProfile(travel, TITLE_SCENE.braking) };
   const stage = screen.querySelector(".title-stage");
   const head = screen.querySelector(".title-name img");
   const word = screen.querySelector(".title-name span");
@@ -363,26 +245,15 @@ function titleScenePlay(screen) {
   way.setAttribute("d", titleWay(center, wordBox.right - box.left, box.height));
   const length = way.getTotalLength();
 
-  // The paint, as wide as the name is tall, over the letters.
+  // The ink, over the letters.
   const ratio = devicePixelRatio || 1;
   canvas.width = box.width * ratio;
   canvas.height = box.height * ratio;
-  canvas.style.filter = trail.goo ? "url(#title-goo)" : "";
-  // Viscous ink holds together in threads; runny ink parts into separate drops.
-  screen.querySelector("#title-goo feGaussianBlur").setAttribute("stdDeviation", String(10 - 7 * Number(chosen.runny) / 100));
   const paint = canvas.getContext("2d");
   paint.scale(ratio, ratio);
+  paint.fillStyle = paint.strokeStyle = TITLE_YELLOW;
   paint.lineCap = "round";
-  paint.lineJoin = "round";
-  const paints = getComputedStyle(screen);
-  const ink = {
-    width: parseFloat(getComputedStyle(word).fontSize) * Number(chosen.inkWidth) / 100,
-    spread: Number(chosen.spread) / 50,
-    runny: Number(chosen.runny) / 100,
-    drips: Number(chosen.drips) / 50,
-    lasts: Number(chosen.lasts),
-    colors: Object.fromEntries(["red", "yellow", "blue"].map(color => [color, paints.getPropertyValue(`--paint-${color}`).trim()])),
-  };
+  const width = parseFloat(getComputedStyle(word).fontSize) * TITLE_INK.width;
   const points = [];
   let painted = 0;
   let shown = 0;
@@ -392,7 +263,7 @@ function titleScenePlay(screen) {
   // Everything hidden but the ground; the head keeps the place it takes in the name.
   head.style.opacity = "0";
   word.style.clipPath = "inset(0 100% 0 0)";
-  screen.querySelector(".title-grid").animate([{ opacity: 0 }, { opacity: 1 }], { duration: TITLE_SCENE.grid, easing: "ease-in-out", fill: "both" });
+  screen.querySelector(".title-grid").animate([{ opacity: 0 }, { opacity: 1 }], { duration: travel + TITLE_SCENE.morph + TITLE_SCENE.play, easing: "ease-in-out", fill: "both" });
   robot.style.visibility = "visible";
 
   const pointAt = distance => {
@@ -410,7 +281,7 @@ function titleScenePlay(screen) {
   // Parked, the robot becomes the head, then Play comes down into its place.
   const arrive = () => {
     const showHead = () => { head.style.opacity = "1"; headShown = true; };
-    titleMorph({ robot, head, stage, center, twist: Number(chosen.twist), run, screen, showHead }).then(() => {
+    titleMorph({ robot, head, stage, center, run, screen, showHead }).then(() => {
       if (run !== screen.titleSceneRun) return;
       return screen.querySelector(".title-play").animate([{ opacity: 0, transform: "translateY(-10px)" }, { opacity: 1, transform: "none" }], { duration: TITLE_SCENE.play, easing: "ease-out" }).finished;
     }).then(() => { if (run === screen.titleSceneRun) titleSceneEnd(screen); }).catch(() => {});
@@ -424,12 +295,14 @@ function titleScenePlay(screen) {
     for (; painted + TITLE_SCENE.step <= distance; painted += TITLE_SCENE.step) {
       points.push({ ...pointAt(painted + TITLE_SCENE.step), at: titleTimeAt(painted + TITLE_SCENE.step, length, timing), index: points.length ? points.at(-1).index + 1 : 0 });
     }
-    while (points.length && titleAge(points[0], time) > ink.lasts + 1500) points.shift();
+    while (points.length && titleAge(points[0], time) > TITLE_INK.lasts) points.shift();
     paint.clearRect(0, 0, box.width, box.height);
-    trail.draw(paint, points, time, ink, time < travel ? Infinity : travel + TITLE_SCENE.morph);
-    // The head, once there, covers the paint that still goes under it.
+    const until = time < travel ? Infinity : travel + TITLE_SCENE.morph;
+    titleInk(paint, points, time, width, until);
+    titleDrips(paint, points, time, width, until);
+    // The head, once there, covers the ink that still goes under it.
     if (headShown) paint.clearRect(...headPlace);
-    // A letter shows once the robot has passed its middle, under the paint that covers it.
+    // A letter shows once the robot has passed its middle, under the ink that covers it.
     const robotAt = way.getPointAtLength(distance);
     while (shown < letters.length && distance < length / 2 && robotAt.x >= letters[shown].middle) shown += 1;
     if (shown) word.style.clipPath = shown === letters.length ? "none" : `polygon(-40px -60px, ${letters[shown - 1].right}px -60px, ${letters[shown - 1].right}px 200%, -40px 200%)`;
@@ -448,11 +321,6 @@ new MutationObserver(() => document.querySelectorAll(".title-window.is-scene:not
 })).observe(document.getElementById("sheet"), { childList: true });
 
 const titleSceneReplay = () => document.querySelectorAll(".title-window.is-scene").forEach(titleScenePlay);
-
-// A slider of the scene, once let go, plays it again with its value.
-document.getElementById("tabs").addEventListener("change", event => {
-  if (["travel", "braking", "twist", "inkWidth", "spread", "runny", "drips", "lasts"].includes(event.target.dataset.variant)) titleSceneReplay();
-});
 
 // A click on the screen, or a key, ends the scene at once.
 document.addEventListener("click", event => {

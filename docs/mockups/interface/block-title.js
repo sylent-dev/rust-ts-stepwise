@@ -16,7 +16,7 @@ function titleWindow({ returning = false, size = [1280, 720], banner = "", overl
         <h1 class="title-name">${appWordmark(size[0] > 1600 ? 120 : 96)}</h1>
         <button type="button" class="goal-go title-play"><span>${returning ? "Continue" : "Play"}</span></button>
       </div>
-      ${scene ? '<canvas class="title-paint" aria-hidden="true"></canvas><img class="title-robot" src="world-elements/daylight/robot.svg" alt=""><svg class="title-way" aria-hidden="true"><filter id="title-goo" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="6"/><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 24 -11"/></filter><path/></svg>' : ""}
+      ${scene ? '<canvas class="title-paint" aria-hidden="true"></canvas><img class="title-robot" src="world-elements/daylight/robot.svg" alt=""><svg class="title-way" aria-hidden="true"><filter id="title-goo" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="7.55"/><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 24 -11"/></filter><path/></svg>' : ""}
       <button type="button" class="app-gear title-gear ${settings ? "is-open" : ""}" title="Settings">${ICONS.gear(20)}</button>
     </div>
     ${overlay}
