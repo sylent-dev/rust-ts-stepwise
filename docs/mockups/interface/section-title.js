@@ -1,10 +1,10 @@
-// Section: the title screen (step 21h1) and its scene (step 21h4), still open: its ground is the control
-// "Title ground" at the top of the page.
+// Section: the title screen (step 21h1) and its scene (step 21h4), still open: the paint of the robot and
+// how it becomes the head are the controls "Paint trail" and "Robot to head" at the top of the page.
 
 SECTIONS.push(["Title screen", () => `
   <p class="motion-intro">The first screen, at <code>/</code>, before the home screen. <b>Play</b> as long as no level has been opened, then <b>Continue</b>; both lead to the home screen. The gear opens the settings; the sandbox and the manual are on the home screen. Hover <b>Play</b>: the robot crosses it, as <b>Play</b> of the home screen.</p>
   <h3>The scene, as the screen opens</h3>
-  <p class="motion-intro">From the sketch of the owner: the robot comes in from the left and crosses the name, its paint fading little by little behind it and the letters showing under it one by one, loops back below, and comes up, slowing down, to the place of the head; there it turns to face us and becomes the head, then <b>Play</b> fades in, coming down a little. The grid of the ground appears slowly the whole time; choose with <b>Title ground</b> at the top of the page whether it stays. A click on the screen, or a key, ends the scene at once.</p>
+  <p class="motion-intro">From the sketch of the owner: the robot comes in from the left and crosses the name, its paint going little by little behind it and the letters showing under it one by one, loops back below, and comes up, slowing down, to the place of the head, where it becomes the head. <b>Play</b> starts to fade in, coming down a little, half a second before the robot parks, and ends with the head, so that the whole screen is there at once. The grid of the ground appears slowly the whole time, and stays. Choose at the top of the page how the paint goes (<b>Paint trail</b>) and how the robot becomes the head (<b>Robot to head</b>): a tab chosen plays the scene again. A click on the screen, or a key, ends it at once.</p>
   <button type="button" class="page-replay" onclick="titleSceneReplay()">Play the scene again</button>
   <div class="page-row">
     <div class="page-slot"><span>1280 × 720, the scene, then the screen at rest</span>${titleWindow({ scene: true })}</div>

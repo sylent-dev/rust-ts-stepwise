@@ -1,9 +1,8 @@
 /* The title screen: the name, large, and Play, in the middle of the screen. */
 .title-stage { position: relative; flex: 1; min-height: 0; display: grid; place-items: center; overflow: hidden; background: var(--home-ground); }
-/* The grid of the ground of the home screen, still open (the control "Title ground"): it appears during
-   the scene and stays, or the ground stays plain. */
+/* The grid of the ground of the home screen: it appears during the scene and stays (decided on
+   2026-12-06, over a plain ground). */
 .title-grid { position: absolute; inset: 0; background-image: var(--home-tiles); background-size: var(--home-tile-sizes); background-position: center; }
-:root[data-ground="plain"] .title-grid { display: none; }
 
 .title-center { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; width: 280px; }
 /* The name keeps the proportions of the header (block-header.css), at the size of a title of a game. */
@@ -19,8 +18,10 @@
 
 /* The scene (block-title-scene.js): the paint over the name, the robot over its paint. Until the scene
    starts, the screen shows only its ground. */
-.title-paint { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; pointer-events: none; filter: url(#title-paint-tint); }
+.title-paint { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; pointer-events: none; }
 .title-robot { position: absolute; left: 0; top: 0; z-index: 3; width: 140px; height: 140px; pointer-events: none; visibility: hidden; }
+/* The robot of the variant Morph, drawn part by part while it takes the shapes of the head. */
+.title-morph { position: absolute; z-index: 3; width: 140px; height: 140px; pointer-events: none; }
 .title-way { position: absolute; width: 0; height: 0; visibility: hidden; }
 .title-window.is-scene:not([data-scene="played"]) :is(.title-name img, .title-play) { opacity: 0; }
 .title-window.is-scene:not([data-scene="played"]) .title-name span { clip-path: inset(0 100% 0 0); }
