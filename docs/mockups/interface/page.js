@@ -4,8 +4,10 @@
 // is a list and `range` a slider, both setting the CSS `variable` at once, without redrawing the page.
 const VARIANTS = {
   theme: { label: "Style", options: Object.fromEntries(Object.entries(INTERFACE_STYLES).map(([key, style]) => [key, style.title])), fallback: Object.keys(INTERFACE_STYLES)[0] },
-  trail: { label: "Paint trail", options: { retract: "1 · Erased from its end", taper: "2 · Thinning", brush: "3 · Dry brush", drops: "4 · Drops" }, fallback: "retract" },
-  turn: { label: "Robot to head", options: { flip: "1 · Flip", spin: "2 · Spin", hop: "3 · Hop", morph: "4 · Morph" }, fallback: "morph" },
+  trail: { label: "Paint trail", options: { taper: "1 · Thinning", splat: "2 · Splats", goo: "3 · Liquid ink", drips: "4 · Dripping ink" }, fallback: "goo" },
+  travel: { label: "Robot travel", range: { min: 1800, max: 4000, step: 100 }, unit: " ms", fallback: "2600" },
+  braking: { label: "Braking", range: { min: 100, max: 1200, step: 50 }, unit: " ms", fallback: "350" },
+  twist: { label: "Morph twist", range: { min: 0, max: 45, step: 1 }, unit: "°", fallback: "15" },
 };
 
 const params = new URLSearchParams(location.search);
