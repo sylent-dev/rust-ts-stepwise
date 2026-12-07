@@ -2,7 +2,8 @@
 // specs.md): the map that it shows, first or as a tile chose it, and the code whose final drawing
 // its scene shows. A level done shows its first map, the drawing that the learner's own code left
 // there; the level to play its first map not passed, at its start, as **Play** opens it, a map
-// already passed included (the owner, 2026-12-07); a level locked its first map, at its start.
+// already passed included (the owner, 2026-12-07), its robot waiting; a level locked its first map,
+// at its start.
 // Without a page, so that each case is tested; the scene plays the code (panel-scene.ts), the
 // screen keeps the map that a tile chose (home-screen.svelte).
 
@@ -44,6 +45,11 @@ export interface MapsChoice {
 	readonly drawn: number;
 	/** The code whose final drawing the scene shows; none for the start of the map. */
 	readonly drawnBy: string | undefined;
+	/**
+	 * Whether the robot of the scene waits, looking around: on the level to play alone, whose scene
+	 * shows what **Play** opens; the drawing of a level done and the map of a level locked are still.
+	 */
+	readonly waits: boolean;
 }
 
 /** What the panel reads of a level to choose the maps it shows. */
@@ -72,6 +78,7 @@ export function mapsChoice({ level, state, kept, passed, count, picked }: LevelM
 	return {
 		shown: state === 'locked' ? undefined : drawn,
 		drawn,
-		drawnBy: drawnBy(state, kept, drawn)
+		drawnBy: drawnBy(state, kept, drawn),
+		waits: state === 'open'
 	};
 }

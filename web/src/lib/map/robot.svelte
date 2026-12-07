@@ -1,7 +1,8 @@
 <!-- The robot at its pose, which may lie between two cells or two directions while it moves or
      turns, with its pincer when it comes out, the item of its bay and the item its pincer holds,
      its eyes at the end of a run, and larger with its shadow when it hops (see Animations in
-     specs.md). -->
+     specs.md). Waiting, it looks to one side, then to the other, and blinks now and then (the
+     scene of the level to play on the home screen). -->
 <svelte:options namespace="svg" />
 
 <script lang="ts">
@@ -11,7 +12,12 @@
 	import type { Pose } from './motion.ts';
 	import { HOP_GROWTH, hopShadow, type Eyes } from './run-end.ts';
 
-	let { pose, carry, eyes }: { pose: Pose; carry: Carry; eyes?: Eyes } = $props();
+	let {
+		pose,
+		carry,
+		eyes,
+		waiting = false
+	}: { pose: Pose; carry: Carry; eyes?: Eyes; waiting?: boolean } = $props();
 
 	const shadow = $derived(hopShadow(pose));
 	/** The robot a little larger in a hop, from its middle. */
@@ -22,6 +28,9 @@
 
 	/** The body of the robot in its drawing, without its tracks: the shape of its shadow. */
 	const BODY = { x: 16, y: 14, width: 32, height: 36, rx: 9 } as const;
+
+	/** The eyelids that close over its eyes when it blinks, in the ink of its visor. */
+	const EYELIDS = { x: 22, y: 20, width: 20, height: 7 } as const;
 
 	/** The shadow of the item held, a little lower as the item grows, as if lifted. */
 	const id = $props.id();
@@ -64,27 +73,32 @@
 			<Element name="pincer" />
 		</g>
 	{/if}
-	<Element name="robot" />
-	{#if eyes}
-		<Element name={eyes} />
-	{/if}
-	{#if carry.bay !== undefined}
-		<!-- The item in the middle of the bay, at half its size, or more as the bay swells; fading
+	<g class:waiting>
+		<Element name="robot" />
+		{#if waiting}
+			<rect class="eyelids" {...EYELIDS} />
+		{/if}
+		{#if eyes}
+			<Element name={eyes} />
+		{/if}
+		{#if carry.bay !== undefined}
+			<!-- The item in the middle of the bay, at half its size, or more as the bay swells; fading
 		     in or out with less motion. -->
-		<g transform={itemAt(BAY, carry.bay)} style:opacity={carry.bayOpacity}>
-			<Element name="item" />
-		</g>
-	{/if}
-	{#if carry.held}
-		<defs>
-			<filter id={liftShadow}>
-				<feDropShadow class="lift" dx="0" dy={heldLift} stdDeviation="1" />
-			</filter>
-		</defs>
-		<g transform={itemAt(carry.held.along, carry.held.size)} filter="url(#{liftShadow})">
-			<Element name="item" />
-		</g>
-	{/if}
+			<g transform={itemAt(BAY, carry.bay)} style:opacity={carry.bayOpacity}>
+				<Element name="item" />
+			</g>
+		{/if}
+		{#if carry.held}
+			<defs>
+				<filter id={liftShadow}>
+					<feDropShadow class="lift" dx="0" dy={heldLift} stdDeviation="1" />
+				</filter>
+			</defs>
+			<g transform={itemAt(carry.held.along, carry.held.size)} filter="url(#{liftShadow})">
+				<Element name="item" />
+			</g>
+		{/if}
+	</g>
 </g>
 
 <style>
@@ -98,5 +112,70 @@
 	.lift {
 		flood-color: var(--robot-ink);
 		flood-opacity: 0.33;
+	}
+
+	/* Waiting, it turns on its cell to look to one side, then to the other, every 7 seconds (see
+	   Scenes in docs/design-system.md), and blinks three times in that time, its eyelids hidden
+	   between two blinks. It turns around the middle of its cell, as its pose does. */
+	.waiting {
+		transform-origin: 32px 32px;
+		animation: look 7s var(--ease-move) infinite;
+	}
+
+	@keyframes look {
+		0%,
+		36%,
+		54%,
+		72%,
+		90%,
+		100% {
+			transform: none;
+		}
+
+		41%,
+		49% {
+			transform: rotate(-32deg);
+		}
+
+		77%,
+		85% {
+			transform: rotate(32deg);
+		}
+	}
+
+	.eyelids {
+		fill: var(--robot-ink);
+		opacity: 0;
+		animation: blink 7s linear infinite;
+	}
+
+	@keyframes blink {
+		0%,
+		14%,
+		16.5%,
+		19%,
+		21.5%,
+		62%,
+		64.5%,
+		100% {
+			opacity: 0;
+		}
+
+		15%,
+		15.5%,
+		20%,
+		20.5%,
+		63%,
+		63.5% {
+			opacity: 1;
+		}
+	}
+
+	/* For a learner who asked for less motion, it waits still. */
+	@media (prefers-reduced-motion: reduce) {
+		.waiting,
+		.eyelids {
+			animation: none;
+		}
 	}
 </style>

@@ -92,7 +92,7 @@
 		const kept = progressOf(progress, level.name);
 		const code = openingCode(level.name, level.startingCode).text;
 		const passed = squaresPassed(kept, code, level.mapCount);
-		const { shown, drawn, drawnBy } = mapsChoice({
+		const { shown, drawn, drawnBy, waits } = mapsChoice({
 			level: level.number,
 			state,
 			kept,
@@ -104,7 +104,8 @@
 			count: level.mapCount,
 			shown,
 			passed,
-			scene: sceneMap(level.text, drawn, drawnBy)
+			scene: sceneMap(level.text, drawn, drawnBy),
+			waits
 		};
 	}
 </script>

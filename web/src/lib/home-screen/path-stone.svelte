@@ -1,7 +1,9 @@
 <!-- The stone of a level on the path (see Home screen in specs.md): its number on a disc, filled
      when the level is done, bold when it is open, flat slate when it is locked; one small square
-     per map astride its bottom, teal once passed; its title beside it on hover. A click chooses
-     its level; the path is one stop of Tab, the stone chosen, as a group of radio buttons. -->
+     per map astride its bottom, teal once passed; its title beside it on hover, with a ring
+     around a level done and the visor of the robot over the number of a level open, under the
+     pointer alone, never the keyboard focus. A click chooses its level; the path is one stop of
+     Tab, the stone chosen, as a group of radio buttons. -->
 <script lang="ts">
 	import { mapNumbers } from '#lib/levels/level-maps.ts';
 	import type { StoneState } from './path-levels.ts';
@@ -100,9 +102,18 @@
 		z-index: 1;
 	}
 
+	/* A level done: under the pointer, a thin ring closes around it, the teal of its disc beyond a
+	   rim of the ground, 3 and 5.5 pixels as the mock-up draws it. */
 	.done {
 		background: var(--passed);
 		color: var(--on-passed);
+		transition: box-shadow var(--duration-fade) var(--ease-appear);
+	}
+
+	.done:hover {
+		box-shadow:
+			0 0 0 3px var(--home-rim),
+			0 0 0 5.5px var(--passed);
 	}
 
 	/* The level to play: the white of the robot, ringed with the amber of the path, 3.5 pixels
@@ -126,6 +137,81 @@
 		place-items: center;
 		overflow: hidden;
 		border-radius: 50%;
+	}
+
+	/* A level open: under the pointer, the visor of the robot takes the place of its number, as
+	   the mock-up draws it, 32 by 16 pixels, and pops; its eyes, drawn apart so that they move
+	   alone, pop with it, then search around and blink. The number stands over the face until
+	   then. */
+	.number {
+		position: relative;
+		z-index: 1;
+	}
+
+	.open .disc::before,
+	.open .disc::after {
+		content: '';
+		position: absolute;
+		top: calc(50% - 8px);
+		left: calc(50% - 16px);
+		width: 32px;
+		height: 16px;
+		scale: 0;
+		transition: scale var(--duration-appear) var(--ease-pop);
+	}
+
+	.open .disc::before {
+		border-radius: 8px;
+		background: var(--robot-ink);
+	}
+
+	.open .disc::after {
+		background:
+			radial-gradient(circle at 10px 8px, var(--robot-eyes) 3.4px, transparent 3.9px),
+			radial-gradient(circle at 22px 8px, var(--robot-eyes) 3.4px, transparent 3.9px);
+	}
+
+	.open .number {
+		transition: opacity var(--duration-fade) var(--ease-appear);
+	}
+
+	.open:hover .number {
+		opacity: 0;
+	}
+
+	.open:hover .disc::before,
+	.open:hover .disc::after {
+		scale: 1;
+	}
+
+	.open:hover .disc::after {
+		animation: search 2.2s var(--duration-appear) var(--ease-move) infinite;
+	}
+
+	/* The eyes look left, then right, come back and blink, every 2.2 seconds (see Scenes in
+	   docs/design-system.md). */
+	@keyframes search {
+		0%,
+		12%,
+		84%,
+		96%,
+		100% {
+			transform: none;
+		}
+
+		22%,
+		40% {
+			transform: translateX(-3px);
+		}
+
+		50%,
+		72% {
+			transform: translateX(3px);
+		}
+
+		90% {
+			transform: scaleY(0.12);
+		}
 	}
 
 	/* One square of 12 pixels per map, astride the bottom of the stone, 38 pixels under the top of
@@ -188,5 +274,20 @@
 
 	.stone:hover .title {
 		display: block;
+	}
+
+	/* For a learner who asked for less motion, the ring and the visor are there at once, the eyes
+	   still. */
+	@media (prefers-reduced-motion: reduce) {
+		.done,
+		.open .number,
+		.open .disc::before,
+		.open .disc::after {
+			transition: none;
+		}
+
+		.open:hover .disc::after {
+			animation: none;
+		}
 	}
 </style>

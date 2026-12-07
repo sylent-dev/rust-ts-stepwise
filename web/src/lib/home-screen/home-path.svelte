@@ -3,7 +3,8 @@
      ghost after it; the stone of each level, and the robot astride the stone of the level chosen.
      It is laid out from the list of the levels (path-layout.ts) and scrolls once it no longer fits,
      opened on the level chosen. The path is one stop of Tab, the stone chosen: the arrows move the
-     robot where they point and choose the level it reaches. -->
+     robot where they point and choose the level it reaches. The robot slides to the stone chosen,
+     and hops when the pointer is over the level done it stands on. -->
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { openingCode } from '#lib/code/current-code.ts';
@@ -180,13 +181,9 @@
 			/>
 		{/each}
 		{#if shown}
-			<img
-				class="robot"
-				src={worldElements.robot}
-				alt=""
-				style:left="{shown.x}px"
-				style:top="{shown.y - ROBOT_RISE}px"
-			/>
+			<div class="robot" style:translate="{shown.x}px {shown.y - ROBOT_RISE}px">
+				<img src={worldElements.robot} alt="" />
+			</div>
 		{/if}
 	</div>
 </div>
@@ -261,13 +258,65 @@
 	}
 
 	/* The robot, 36 pixels, placed by its center astride the top of the stone chosen: over that
-	   stone, under the title of another stone under the pointer (path-stone.svelte). */
+	   stone, under the title of another stone under the pointer (path-stone.svelte). It slides to
+	   the stone chosen in 450 milliseconds (see Scenes in docs/design-system.md). */
 	.robot {
 		position: absolute;
+		top: 0;
+		left: 0;
 		z-index: 2;
 		width: 36px;
 		height: 36px;
 		margin: -18px 0 0 -18px;
 		pointer-events: none;
+		transition: translate 450ms var(--ease-move);
+	}
+
+	.robot img {
+		display: block;
+		width: 100%;
+		height: 100%;
+	}
+
+	/* The level done it stands on tosses it, when the pointer is over that stone, so also when a
+	   click has just sent it there, in 850 milliseconds. The stone is a radio of path-stone.svelte,
+	   marked done by its class. */
+	.path:has(:global(.stone.done[aria-checked='true']:hover)) .robot img {
+		animation: tossed 850ms var(--ease-move);
+	}
+
+	@keyframes tossed {
+		0%,
+		12% {
+			transform: none;
+		}
+
+		48% {
+			transform: translateY(-40px) rotate(-10deg);
+		}
+
+		78% {
+			transform: translateY(5px) rotate(4deg);
+		}
+
+		90% {
+			transform: translateY(-5px);
+		}
+
+		100% {
+			transform: none;
+		}
+	}
+
+	/* For a learner who asked for less motion, the robot is on the stone chosen at once, and
+	   stays still. */
+	@media (prefers-reduced-motion: reduce) {
+		.robot {
+			transition: none;
+		}
+
+		.path:has(:global(.stone.done[aria-checked='true']:hover)) .robot img {
+			animation: none;
+		}
 	}
 </style>

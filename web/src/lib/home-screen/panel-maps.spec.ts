@@ -40,7 +40,7 @@ describe('the code whose drawing the scene shows', () => {
 describe('the maps that the panel shows', () => {
 	const kept = level({ 1: 'forward()\n', 2: 'forward()\n' }, true);
 
-	it('show the first map to show, as the level is chosen', () => {
+	it('show the first map to show, as the level is chosen, its robot waiting on the level to play', () => {
 		expect(
 			mapsChoice({
 				level: 12,
@@ -53,11 +53,12 @@ describe('the maps that the panel shows', () => {
 		).toStrictEqual({
 			shown: 2,
 			drawn: 2,
-			drawnBy: undefined
+			drawnBy: undefined,
+			waits: true
 		});
 	});
 
-	it('show the map that a tile chose, with the drawing of its code on a level done', () => {
+	it('show the map that a tile chose, with the still drawing of its code on a level done', () => {
 		expect(
 			mapsChoice({
 				level: 12,
@@ -70,7 +71,8 @@ describe('the maps that the panel shows', () => {
 		).toStrictEqual({
 			shown: 2,
 			drawn: 2,
-			drawnBy: 'forward()\n'
+			drawnBy: 'forward()\n',
+			waits: false
 		});
 	});
 
@@ -87,11 +89,12 @@ describe('the maps that the panel shows', () => {
 		).toStrictEqual({
 			shown: 1,
 			drawn: 1,
-			drawnBy: undefined
+			drawnBy: undefined,
+			waits: true
 		});
 	});
 
-	it('draw the first map of a level locked, without a tile shown', () => {
+	it('draw the first map of a level locked, still, without a tile shown', () => {
 		expect(
 			mapsChoice({
 				level: 12,
@@ -104,7 +107,8 @@ describe('the maps that the panel shows', () => {
 		).toStrictEqual({
 			shown: undefined,
 			drawn: 1,
-			drawnBy: undefined
+			drawnBy: undefined,
+			waits: false
 		});
 	});
 });
