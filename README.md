@@ -57,9 +57,13 @@ Stepwise is a static website, published on GitHub Pages at <https://stepwise.syl
 
 ## License
 
-Licensed under either of
+Stepwise has two licenses, each for its own files:
 
-- Apache License, Version 2.0 ([LICENSE-APACHE](LICENSE-APACHE))
-- MIT license ([LICENSE-MIT](LICENSE-MIT))
+- **The code** is licensed under the GNU Affero General Public License, version 3 only (`AGPL-3.0-only`, see [LICENSE](LICENSE)): a copy, modified or not, stays open source, and one put online gives its code to its players.
+- **The content**, the levels with their texts and the drawings of the world and of the logo, is licensed under the Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International license (`CC BY-NC-ND 4.0`, see [LICENSE-CONTENT](LICENSE-CONTENT), which lists its files): it may be shared with credit, but neither sold nor shared once modified, translations included.
 
-at your option.
+The fonts in `web/static/fonts/` keep their own license, the SIL Open Font License 1.1, beside each file.
+
+**Teachers and trainers**: in addition to the license of the content, you may use Stepwise and its content in your lessons, paid lessons and trainings included: show it, have your learners play it, and put screenshots and unmodified levels in your teaching materials. This permission doesn't cover adapting the levels or any other content, which the license still forbids, nor selling Stepwise or its content apart from your lessons.
+
+For any other use, a translation for instance, ask the author by opening an issue.
