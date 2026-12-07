@@ -2,9 +2,10 @@
      of each chapter, with its number and its name; the line painted up to the last level open, a
      ghost after it; the stone of each level, and the robot astride the stone of the level chosen.
      It is laid out from the list of the levels (path-layout.ts), and the screen scrolls once it no
-     longer fits, opened on the level chosen. The path is one stop of Tab, the stone chosen: the arrows move the
-     robot where they point and choose the level it reaches. The robot slides to the stone chosen,
-     and hops when the pointer is over the level done it stands on. -->
+     longer fits, opened on the level chosen. The path is one stop of Tab, the stone chosen: the
+     arrows move the robot where they point and choose the level it reaches. The robot slides to
+     the stone chosen, at once when an arrow comes while it slides, and a level done tosses it
+     under the pointer. -->
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { openingCode } from '#lib/code/current-code.ts';
@@ -23,7 +24,14 @@
 		type Stone
 	} from './path-layout.ts';
 	import type { PathLevel } from './path-level-files.ts';
-	import { chapterDone, lastOpen, romanNumeral, squaresPassed, stoneState } from './path-levels.ts';
+	import {
+		chapterDone,
+		lastOpen,
+		romanNumeral,
+		squaresPassed,
+		stoneState,
+		type StoneState
+	} from './path-levels.ts';
 	import PathStone from './path-stone.svelte';
 
 	interface Props {
@@ -117,6 +125,21 @@
 		robot?.scrollIntoView({ block: 'center', behavior: 'instant' });
 	});
 
+	/**
+	 * How long the robot slides to the stone chosen, in milliseconds (see Scenes in
+	 * docs/design-system.md).
+	 */
+	const SLIDE_TIME = 450;
+
+	/**
+	 * Whether the robot goes to the stone chosen at once rather than sliding: when an arrow comes
+	 * while it slides, so that it never trails behind the keyboard (the owner, 2026-12-07).
+	 */
+	let jumps = $state(false);
+
+	/** When an arrow last moved the robot, from `performance.now()`. */
+	let movedAt = -Infinity;
+
 	/** Moves the robot where an arrow points from `from`, and gives its stone the focus. */
 	function move(event: KeyboardEvent, from: Stone): void {
 		const key = pathKey(event);
@@ -125,8 +148,32 @@
 		event.preventDefault();
 		const to = stoneFrom(layout.stones, from, key);
 		if (to === undefined) return;
+		const now = performance.now();
+		jumps = now - movedAt < SLIDE_TIME;
+		movedAt = now;
 		onchoose(to.number);
 		buttons[to.number - 1]?.focus();
+	}
+
+	/**
+	 * Whether a level done tosses the robot: it goes on to the end of the toss, the pointer gone
+	 * from the stone included, and nothing tosses it again before.
+	 */
+	let tossed = $state(false);
+
+	/** Tosses the robot, unless it is tossed already or the learner asked for less motion. */
+	function toss(): void {
+		if (!matchMedia('(prefers-reduced-motion: reduce)').matches) tossed = true;
+	}
+
+	/**
+	 * Chooses the level of a stone clicked: a level done tosses the robot that the pointer sends
+	 * there, never the keyboard (Space on the stone).
+	 */
+	function click(place: Stone, state: StoneState, byPointer: boolean): void {
+		jumps = false;
+		onchoose(place.number);
+		if (byPointer && state === 'done') toss();
 	}
 </script>
 
@@ -172,8 +219,11 @@
 				y={stone.place.y}
 				titleLeft={titleOnLeft(stone.place)}
 				chosen={stone.place.number === chosen}
-				onchoose={() => {
-					onchoose(stone.place.number);
+				onchoose={(byPointer: boolean) => {
+					click(stone.place, stone.state, byPointer);
+				}}
+				onpointerenter={() => {
+					if (stone.place.number === chosen && stone.state === 'done') toss();
 				}}
 				onkeydown={(event: KeyboardEvent) => {
 					move(event, stone.place);
@@ -181,8 +231,19 @@
 			/>
 		{/each}
 		{#if shown}
-			<div bind:this={robot} class="robot" style:translate="{shown.x}px {shown.y - ROBOT_RISE}px">
-				<img src={worldElements.robot} alt="" />
+			<div
+				bind:this={robot}
+				class="robot"
+				class:jumps
+				style:translate="{shown.x}px {shown.y - ROBOT_RISE}px"
+				style:--slide-time="{SLIDE_TIME}ms"
+			>
+				<img
+					src={worldElements.robot}
+					alt=""
+					class:tossed
+					onanimationend={() => (tossed = false)}
+				/>
 			</div>
 		{/if}
 	</div>
@@ -257,7 +318,7 @@
 
 	/* The robot, 36 pixels, placed by its center astride the top of the stone chosen: over that
 	   stone, under the title of another stone under the pointer (path-stone.svelte). It slides to
-	   the stone chosen in 450 milliseconds (see Scenes in docs/design-system.md). */
+	   the stone chosen, or goes there at once when an arrow comes while it slides. */
 	.robot {
 		position: absolute;
 		top: 0;
@@ -267,7 +328,11 @@
 		height: 36px;
 		margin: -18px 0 0 -18px;
 		pointer-events: none;
-		transition: translate 450ms var(--ease-move);
+		transition: translate var(--slide-time) var(--ease-move);
+	}
+
+	.jumps {
+		transition: none;
 	}
 
 	.robot img {
@@ -276,10 +341,9 @@
 		height: 100%;
 	}
 
-	/* The level done it stands on tosses it, when the pointer is over that stone, so also when a
-	   click has just sent it there, in 850 milliseconds. The stone is a radio of path-stone.svelte,
-	   marked done by its class. */
-	.path:has(:global(.stone.done[aria-checked='true']:hover)) .robot img {
+	/* The level done it stands on tosses it, in 850 milliseconds, when the pointer comes over that
+	   stone or a click sends it there. */
+	.tossed {
 		animation: tossed 850ms var(--ease-move);
 	}
 
@@ -313,7 +377,7 @@
 			transition: none;
 		}
 
-		.path:has(:global(.stone.done[aria-checked='true']:hover)) .robot img {
+		.tossed {
 			animation: none;
 		}
 	}

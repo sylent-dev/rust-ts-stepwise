@@ -322,7 +322,8 @@ document.addEventListener("click", event => {
 
 // A click on a stone chooses its level: the robot goes there and the panel shows it; only Play opens it.
 // The path is one stop of Tab: the stone chosen alone takes the keyboard.
-function homeChoose(clicked) {
+// `jump` sends the robot there at once, for an arrow that comes while it slides.
+function homeChoose(clicked, jump = false) {
   const screen = clicked.closest(".home-window");
   if (!screen) return;
   const chapters = homeScreenChapters(screen);
@@ -331,12 +332,30 @@ function homeChoose(clicked) {
     other.setAttribute("aria-pressed", other === clicked);
     other.tabIndex = other === clicked ? 0 : -1;
   });
-  screen.querySelector(".home-robot").style.cssText = homeRobotPlace(stone);
+  const robot = screen.querySelector(".home-robot");
+  robot.classList.toggle("is-jumping", jump);
+  robot.style.cssText = homeRobotPlace(stone);
   screen.querySelector(".home-panel").outerHTML = homePanel(chapters, stone, "empty");
 }
+
+// A level done tosses the robot when the mouse comes over its stone chosen, or a click sends it there; the
+// toss goes to its end, the mouse gone included, never started again before. Never by the keyboard.
+function homeToss(screen) {
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) screen.querySelector(".home-robot").classList.add("is-tossed");
+}
+document.addEventListener("animationend", event => {
+  if (event.animationName === "home-thrown") event.target.classList.remove("is-tossed");
+});
+document.addEventListener("pointerover", event => {
+  const stone = event.target.closest?.(".home-window .home-stone.is-done[aria-pressed='true']");
+  if (stone && !stone.contains(event.relatedTarget)) homeToss(stone.closest(".home-window"));
+});
 document.addEventListener("click", event => {
   const clicked = event.target.closest?.(".home-stone");
-  if (clicked) homeChoose(clicked);
+  if (!clicked) return;
+  homeChoose(clicked);
+  // A click of the keyboard counts no press of a button.
+  if (event.detail > 0 && clicked.classList.contains("is-done")) homeToss(clicked.closest(".home-window"));
 });
 
 // The arrows move the robot where they point and choose the level it reaches: ← and → along its row, ↑ and ↓
@@ -363,7 +382,10 @@ document.addEventListener("keydown", event => {
   const target = homeKeyTarget(stones, stones[Number(pressed.dataset.level) - 1], event.key);
   if (!target) return;
   const next = screen.querySelector(`.home-stone[data-level="${target.number}"]`);
-  homeChoose(next);
+  // An arrow that comes while the robot slides, 450 ms, sends it there at once.
+  const now = performance.now();
+  homeChoose(next, now - Number(screen.dataset.movedAt ?? -Infinity) < 450);
+  screen.dataset.movedAt = now;
   next.focus();
 });
 

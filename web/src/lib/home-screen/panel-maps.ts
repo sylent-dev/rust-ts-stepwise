@@ -49,7 +49,7 @@ export interface MapsChoice {
 	 * Whether the robot of the scene waits, looking around: on the level to play alone, whose scene
 	 * shows what **Play** opens; the drawing of a level done and the map of a level locked are still.
 	 */
-	readonly waits: boolean;
+	readonly waiting: boolean;
 }
 
 /** What the panel reads of a level to choose the maps it shows. */
@@ -79,6 +79,6 @@ export function mapsChoice({ level, state, kept, passed, count, picked }: LevelM
 		shown: state === 'locked' ? undefined : drawn,
 		drawn,
 		drawnBy: drawnBy(state, kept, drawn),
-		waits: state === 'open'
+		waiting: state === 'open'
 	};
 }

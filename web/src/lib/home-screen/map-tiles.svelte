@@ -159,8 +159,9 @@
 	   the mock-up draws it: the top of robot.svg at 91 pixels, its body without its tracks, then
 	   its visor drawn again, 34.3 by 15.7 pixels, with eyes of its own that search around. It is
 	   taller than the tile, so it is hidden at rest; the tiles keep their order to themselves, so
-	   that it stands over the panel and behind its tile. Never behind the tile shown, where a
-	   click does nothing (the owner, 2026-12-07). */
+	   that it stands over the panel and behind its tile. It pops as it rises, and goes back
+	   without popping. Never behind the tile shown, where a click does nothing (the owner,
+	   2026-12-07). */
 	[role='tablist'] {
 		isolation: isolate;
 	}
@@ -177,7 +178,7 @@
 		opacity: 0;
 		pointer-events: none;
 		transition:
-			transform var(--duration-appear) var(--ease-pop),
+			transform var(--duration-appear) var(--ease-appear),
 			opacity var(--duration-fade) var(--ease-appear);
 	}
 
@@ -206,6 +207,7 @@
 	[role='tab']:not(.is-shown):hover::after {
 		opacity: 1;
 		transform: translateY(-27px);
+		transition-timing-function: var(--ease-pop), var(--ease-appear);
 	}
 
 	[role='tab']:not(.is-shown):hover::after {

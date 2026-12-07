@@ -40,7 +40,7 @@ describe('the code whose drawing the scene shows', () => {
 describe('the maps that the panel shows', () => {
 	const kept = level({ 1: 'forward()\n', 2: 'forward()\n' }, true);
 
-	it('show the first map to show, as the level is chosen, its robot waiting on the level to play', () => {
+	it('show the first map to show as the level to play is chosen, its robot waiting', () => {
 		expect(
 			mapsChoice({
 				level: 12,
@@ -54,7 +54,7 @@ describe('the maps that the panel shows', () => {
 			shown: 2,
 			drawn: 2,
 			drawnBy: undefined,
-			waits: true
+			waiting: true
 		});
 	});
 
@@ -72,7 +72,7 @@ describe('the maps that the panel shows', () => {
 			shown: 2,
 			drawn: 2,
 			drawnBy: 'forward()\n',
-			waits: false
+			waiting: false
 		});
 	});
 
@@ -90,7 +90,7 @@ describe('the maps that the panel shows', () => {
 			shown: 1,
 			drawn: 1,
 			drawnBy: undefined,
-			waits: true
+			waiting: true
 		});
 	});
 
@@ -108,7 +108,7 @@ describe('the maps that the panel shows', () => {
 			shown: undefined,
 			drawn: 1,
 			drawnBy: undefined,
-			waits: false
+			waiting: false
 		});
 	});
 });

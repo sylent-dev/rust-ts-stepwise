@@ -28,7 +28,10 @@
 		/** Whether its title shows on its left: near the right end of the path. */
 		titleLeft: boolean;
 		chosen: boolean;
-		onchoose: () => void;
+		/** Chooses its level, on a click of the pointer or of the keyboard (Space). */
+		onchoose: (byPointer: boolean) => void;
+		/** The pointer comes over it. */
+		onpointerenter: () => void;
 		onkeydown: (event: KeyboardEvent) => void;
 	}
 
@@ -46,6 +49,7 @@
 		titleLeft,
 		chosen,
 		onchoose,
+		onpointerenter,
 		onkeydown
 	}: Props = $props();
 </script>
@@ -62,7 +66,11 @@
 	class:title-left={titleLeft}
 	style:left="{x}px"
 	style:top="{y}px"
-	onclick={onchoose}
+	onclick={(event) => {
+		// A click of the keyboard counts no press of a button.
+		onchoose(event.detail > 0);
+	}}
+	{onpointerenter}
 	{onkeydown}
 >
 	<span class="disc"><span class="number">{number}</span></span>
@@ -141,8 +149,8 @@
 
 	/* A level open: under the pointer, the visor of the robot takes the place of its number, as
 	   the mock-up draws it, 32 by 16 pixels, and pops; its eyes, drawn apart so that they move
-	   alone, pop with it, then search around and blink. The number stands over the face until
-	   then. */
+	   alone, pop with it, then search around and blink; they go back without popping, which would
+	   take them past nothing. The number stands over the face until then. */
 	.number {
 		position: relative;
 		z-index: 1;
@@ -157,7 +165,7 @@
 		width: 32px;
 		height: 16px;
 		scale: 0;
-		transition: scale var(--duration-appear) var(--ease-pop);
+		transition: scale var(--duration-appear) var(--ease-appear);
 	}
 
 	.open .disc::before {
@@ -182,6 +190,7 @@
 	.open:hover .disc::before,
 	.open:hover .disc::after {
 		scale: 1;
+		transition-timing-function: var(--ease-pop);
 	}
 
 	.open:hover .disc::after {

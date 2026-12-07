@@ -68,11 +68,14 @@ function tile(page: Page, map: number): Locator {
 	return panel(page).getByRole('tab', { name: `Map ${String(map)}` });
 }
 
+/** The scene of the panel: the map of the level chosen. */
+function scene(page: Page): Locator {
+	return panel(page).getByRole('img', { name: 'The map' });
+}
+
 /** The cell of the robot in the scene of the panel, `x,y`: 64 units a cell. */
 async function robotCell(page: Page): Promise<string> {
-	const robot = panel(page)
-		.getByRole('img', { name: 'The map' })
-		.locator('g[transform*="rotate("]');
+	const robot = scene(page).locator('g[transform*="rotate("]');
 	const transform = (await robot.first().getAttribute('transform')) ?? '';
 	const [, x = '', y = ''] = /translate\(([-\d.]+) ([-\d.]+)\)/.exec(transform) ?? [];
 	return `${String(Number(x) / 64)},${String(Number(y) / 64)}`;
@@ -296,23 +299,24 @@ async function motionsIn(within: Locator): Promise<string[]> {
 	});
 }
 
-/** The scene of the panel: the map of the level chosen. */
-function scene(page: Page): Locator {
-	return panel(page).getByRole('img', { name: 'The map' });
-}
-
-test('The robot slides to the stone chosen, and a level done tosses it under the pointer', async ({
+test('The robot slides to the stone chosen, and a level done tosses it to the end', async ({
 	page
 }) => {
 	await openHome(page, FIRST_LEVELS);
 	const path = page.getByRole('radiogroup');
+	// A level done that the robot doesn't stand on: its ring, never the toss.
+	await stone(page, 9).hover();
+	await expect(stone(page, 9)).not.toHaveCSS('box-shadow', 'none');
+	expect(await motionsIn(path)).not.toContain('tossed');
+
 	await stone(page, 9).click();
 	expect(await motionsIn(path)).toEqual(expect.arrayContaining(['translate', 'tossed']));
-
-	// The level to play takes the visor of the robot, whose eyes search around.
+	// The toss goes on once the pointer has left the stone; the level to play takes the visor of
+	// the robot, whose eyes search around.
 	await stone(page, 12).hover();
+	expect(await motionsIn(path)).toContain('tossed');
 	await expect.poll(() => motionsIn(path)).toContain('search');
-	expect(await motionsIn(path)).not.toContain('tossed');
+	await expect.poll(() => motionsIn(path)).not.toContain('tossed');
 
 	// The keyboard moves the robot, never tosses it: the pointer isn't over the stone.
 	await stone(page, 9).focus();
@@ -321,6 +325,10 @@ test('The robot slides to the stone chosen, and a level done tosses it under the
 	const moved = await motionsIn(path);
 	expect(moved).toContain('translate');
 	expect(moved).not.toContain('tossed');
+	// An arrow that comes while the robot slides sends it there at once.
+	await page.keyboard.press('ArrowRight');
+	await expect(stone(page, 11)).toBeFocused();
+	expect(await motionsIn(path)).not.toContain('translate');
 });
 
 test('The robot of the scene waits on the level to play, its head rising behind a tile', async ({
@@ -335,6 +343,9 @@ test('The robot of the scene waits on the level to play, its head rising behind 
 	// Never behind the tile shown, where a click does nothing.
 	await tile(page, 1).hover();
 	expect(await motionsIn(tiles)).not.toContain('search');
+	expect(
+		await tile(page, 1).evaluate((element) => getComputedStyle(element, '::before').opacity)
+	).toBe('0');
 
 	// A level done shows its drawing, still.
 	await stone(page, 11).click();

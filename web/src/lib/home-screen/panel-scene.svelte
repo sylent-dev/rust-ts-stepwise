@@ -13,10 +13,10 @@
 		/** The id of the tile of the map shown, when the tiles are tabs: the scene is their panel. */
 		tab: string | undefined;
 		/** Whether its robot waits, looking around: on the level to play. */
-		waits: boolean;
+		waiting: boolean;
 	}
 
-	let { map, id, tab, waits }: Props = $props();
+	let { map, id, tab, waiting }: Props = $props();
 
 	/** The room the map has, inside the margin of the scene. */
 	let room = $state<DOMRectReadOnly>();
@@ -34,7 +34,7 @@
 			scene={{ world: map.world }}
 			goals={map.goals}
 			side={sceneSide(room, map.world)}
-			waiting={waits}
+			{waiting}
 		/>
 	{/if}
 </div>

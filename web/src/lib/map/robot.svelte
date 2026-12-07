@@ -12,12 +12,18 @@
 	import type { Pose } from './motion.ts';
 	import { HOP_GROWTH, hopShadow, type Eyes } from './run-end.ts';
 
-	let {
-		pose,
-		carry,
-		eyes,
-		waiting = false
-	}: { pose: Pose; carry: Carry; eyes?: Eyes; waiting?: boolean } = $props();
+	interface Props {
+		/** Its place and its direction, between two cells or two directions while it moves. */
+		pose: Pose;
+		/** Its pincer, the item of its bay and the item its pincer holds. */
+		carry: Carry;
+		/** Its eyes at the end of a run; its own cyan ones otherwise. */
+		eyes?: Eyes;
+		/** Whether it waits, looking around and blinking. */
+		waiting?: boolean;
+	}
+
+	let { pose, carry, eyes, waiting = false }: Props = $props();
 
 	const shadow = $derived(hopShadow(pose));
 	/** The robot a little larger in a hop, from its middle. */
@@ -73,7 +79,8 @@
 			<Element name="pincer" />
 		</g>
 	{/if}
-	<g class:waiting>
+	<!-- Waiting, it turns around the middle of its cell, as its pose does. -->
+	<g class:waiting style:transform-origin={waiting ? `${MIDDLE}px ${MIDDLE}px` : undefined}>
 		<Element name="robot" />
 		{#if waiting}
 			<rect class="eyelids" {...EYELIDS} />
@@ -83,7 +90,7 @@
 		{/if}
 		{#if carry.bay !== undefined}
 			<!-- The item in the middle of the bay, at half its size, or more as the bay swells; fading
-		     in or out with less motion. -->
+			     in or out with less motion. -->
 			<g transform={itemAt(BAY, carry.bay)} style:opacity={carry.bayOpacity}>
 				<Element name="item" />
 			</g>
@@ -116,9 +123,8 @@
 
 	/* Waiting, it turns on its cell to look to one side, then to the other, every 7 seconds (see
 	   Scenes in docs/design-system.md), and blinks three times in that time, its eyelids hidden
-	   between two blinks. It turns around the middle of its cell, as its pose does. */
+	   between two blinks. */
 	.waiting {
-		transform-origin: 32px 32px;
 		animation: look 7s var(--ease-move) infinite;
 	}
 
