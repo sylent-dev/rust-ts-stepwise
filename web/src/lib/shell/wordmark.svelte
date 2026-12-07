@@ -6,13 +6,21 @@
 	import { logo } from '#lib/elements.ts';
 	import { t } from '#lib/i18n.ts';
 
-	/** `large`: the name of the title screen, rather than the one of a band. */
-	let { large = false }: { large?: boolean } = $props();
+	interface Props {
+		/** The name of the title screen, rather than the one of a band. */
+		large?: boolean;
+		/** The head of the logo, for the scene of the title screen, which moves it. */
+		head?: HTMLImageElement | undefined;
+		/** The name itself, whose letters the scene of the title screen shows one by one. */
+		name?: HTMLSpanElement | undefined;
+	}
+
+	let { large = false, head = $bindable(), name = $bindable() }: Props = $props();
 </script>
 
 <span class="wordmark" class:large>
-	<img src={logo} alt="" />
-	<span>{t('app-name')}</span>
+	<img src={logo} alt="" bind:this={head} />
+	<span bind:this={name}>{t('app-name')}</span>
 </span>
 
 <style>

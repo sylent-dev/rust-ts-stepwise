@@ -23,8 +23,10 @@
    between viscous, which holds in threads, and runny, which parts into drops. */
 .title-paint { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; pointer-events: none; filter: url(#title-goo); }
 .title-robot { position: absolute; left: 0; top: 0; z-index: 3; width: 140px; height: 140px; pointer-events: none; visibility: hidden; }
-/* The robot drawn part by part while it takes the shapes of the head. */
-.title-morph { position: absolute; z-index: 3; width: 140px; height: 140px; pointer-events: none; }
+/* The robot drawn part by part while it takes the shapes of the head (robot-to-logo.svg), laid over
+   the head, as large as it. */
+.title-morph { position: absolute; z-index: 3; pointer-events: none; }
+.title-morph svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .title-way { position: absolute; width: 0; height: 0; visibility: hidden; }
 .title-window.is-scene:not([data-scene="played"]) :is(.title-name img, .title-play) { opacity: 0; }
 .title-window.is-scene:not([data-scene="played"]) .title-name span { clip-path: inset(0 100% 0 0); }

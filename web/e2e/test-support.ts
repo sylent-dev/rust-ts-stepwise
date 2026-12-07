@@ -357,3 +357,16 @@ export async function keyCaps(text: Locator): Promise<string[][]> {
 			)
 		);
 }
+
+/**
+ * The title screen, which says where its scene stands: `waiting` for the fonts, `playing`,
+ * `arriving` once the head is there, or `played`, the screen at rest.
+ */
+export function titleScreen(page: Page): Locator {
+	return page.locator('main[data-scene]');
+}
+
+/** The robot of the scene of the title screen, in the page only while the scene plays. */
+export function sceneRobot(page: Page): Locator {
+	return titleScreen(page).locator('img.robot');
+}
