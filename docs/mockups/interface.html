@@ -62,6 +62,7 @@
 <script src="interface/themes.js"></script>
 <script src="interface/keys.js"></script>
 <script src="interface/block-home-game.js"></script>
+<script src="interface/drawings.js"></script>
 <script src="interface/page.js"></script>
 <script src="world-elements/map.js"></script>
 <script src="interface/icons.js"></script>
@@ -131,8 +132,10 @@
 <script src="interface/section-motion.js"></script>
 <script src="interface/section-focus.js"></script>
 <script src="interface/section-keys.js"></script>
-<script>render();
-// The name is aligned on the measured capitals of its font: draw again once the fonts have loaded.
-document.fonts.ready.then(render);</script>
+<script>drawingsLoaded.then(() => {
+  render();
+  // The name is aligned on the measured capitals of its font: draw again once the fonts have loaded.
+  document.fonts.ready.then(render);
+});</script>
 </body>
 </html>

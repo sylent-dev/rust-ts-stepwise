@@ -26,6 +26,16 @@ export { default as logoDisappointed } from '../../../docs/mockups/world-element
 export { default as logoDisappointedDrawing } from '../../../docs/mockups/world-elements/daylight/logo-disappointed.svg?raw';
 
 /**
+ * The robot that becomes the head of the logo, as texts that a component writes in its page, so
+ * that its styles and its script reach each shape, which those of an image can't: on the title
+ * screen, and with its eyes lit on the success panel. Each is drawn as it ends, the logo, its
+ * animation bringing each shape from the robot, whose text the title screen reads too.
+ */
+export { default as robotDrawing } from '../../../docs/mockups/world-elements/daylight/robot.svg?raw';
+export { default as robotToLogoDrawing } from '../../../docs/mockups/world-elements/daylight/robot-to-logo.svg?raw';
+export { default as robotToLogoLitDrawing } from '../../../docs/mockups/world-elements/daylight/robot-to-logo-lit.svg?raw';
+
+/**
  * The drawings that the map stacks in a cell, each a square of 64 units drawn for one cell (see
  * Look of the world in specs.md). The robot looks north; its eyes at the end of a run, its pincer
  * and the item it carries are drawn over it.

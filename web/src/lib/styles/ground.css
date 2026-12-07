@@ -1,12 +1,23 @@
 /* The ground of the title screen, and of the home screen under the path of the levels: the grid of
    the map, in the tones of each theme (see Goal and home screen in docs/design-system.md). A cell
    of 40 pixels, its lines at half strength, a stronger line every five cells, as the map; the
-   grid is centered in the screen, as the mock-up draws it. */
+   grid is centered in the screen, as the mock-up draws it. The grid is a layer of its own, under
+   what the screen holds, so that the title screen fades it in alone while its scene plays. It
+   covers the ground and never scrolls: a screen that scrolls does it in a block inside. */
 .home-ground {
 	--ground-cell: 40px;
 	--ground-line: color-mix(in srgb, var(--home-line) 50%, transparent);
 
+	position: relative;
+	isolation: isolate;
 	background-color: var(--home-ground);
+}
+
+.home-ground::before {
+	content: '';
+	position: absolute;
+	inset: 0;
+	z-index: -1;
 	background-image:
 		linear-gradient(90deg, var(--home-five) 2px, transparent 0),
 		linear-gradient(var(--home-five) 2px, transparent 0),
@@ -18,4 +29,5 @@
 		calc(var(--ground-cell) * 5) calc(var(--ground-cell) * 5),
 		var(--ground-cell) var(--ground-cell),
 		var(--ground-cell) var(--ground-cell);
+	pointer-events: none;
 }

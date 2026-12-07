@@ -5,7 +5,7 @@
      learner who asked for less motion sees the end at once. The reference is the section *Success
      panel* of docs/mockups/interface.html. -->
 <script lang="ts">
-	import { worldElements } from '#lib/elements.ts';
+	import { robotToLogoLitDrawing, worldElements } from '#lib/elements.ts';
 
 	interface Props {
 		/** The title of the panel. */
@@ -21,56 +21,11 @@
 	<div class="stroke"></div>
 	<div class="heading">
 		<h2 id={titleId}>{title}</h2>
-		<!-- The robot that becomes the logo: the shapes of robot.svg and eyes-lit.svg, and
-		     those of logo.svg, in the same grid of 64 units, in the colors of these drawings.
-		     The attributes are the logo, so that it stays when nothing moves; the animations
-		     below start from the robot. Its tracks end hidden under the head. -->
-		<svg class="head" viewBox="0 0 64 64" aria-hidden="true">
-			<rect x="11" y="15" width="8" height="34" rx="3" fill="#222935" />
-			<rect x="45" y="15" width="8" height="34" rx="3" fill="#222935" />
-			<rect
-				class="head-body"
-				x="6"
-				y="11"
-				width="52"
-				height="44"
-				rx="14"
-				fill="#fff"
-				stroke="#222935"
-				stroke-width="3"
-			/>
-			<rect class="head-bay" x="21" y="32" width="22" height="15" rx="3.5" fill="#d5dbe3" />
-			<rect class="head-visor" x="13" y="20" width="38" height="17" rx="8.5" fill="#222935" />
-			<circle class="head-dot" cx="26.5" cy="23.5" r="3.4" fill="#ffd23f" />
-			<circle class="head-dot" cx="37.5" cy="23.5" r="3.4" fill="#ffd23f" />
-			<path
-				class="head-line"
-				pathLength="1"
-				d="M19.5 30.5 Q24 24 28.5 30.5"
-				fill="none"
-				stroke="#3fc3ff"
-				stroke-width="3.2"
-				stroke-linecap="round"
-			/>
-			<path
-				class="head-line"
-				pathLength="1"
-				d="M35.5 30.5 Q40 24 44.5 30.5"
-				fill="none"
-				stroke="#3fc3ff"
-				stroke-width="3.2"
-				stroke-linecap="round"
-			/>
-			<path
-				class="head-line"
-				pathLength="1"
-				d="M23 43 Q32 50 41 43"
-				fill="none"
-				stroke="#222935"
-				stroke-width="3"
-				stroke-linecap="round"
-			/>
-		</svg>
+		<!-- The robot that becomes the logo, its eyes lit: drawn as it ends, the logo, so that it
+		     stays when nothing moves; the animations below start from the robot. Its tracks end
+		     hidden under the head. -->
+		<!-- eslint-disable-next-line svelte/no-at-html-tags -- a drawing of the application, never a text that comes from outside -->
+		<div class="head" aria-hidden="true">{@html robotToLogoLitDrawing}</div>
 	</div>
 	<!-- After the title, so that the robot leaves in front of the title that appears behind it. -->
 	<div class="crossing">
@@ -178,6 +133,12 @@
 		animation: drop var(--drop) var(--drop-delay) var(--drop-ease) both;
 	}
 
+	.head :global(svg) {
+		display: block;
+		width: 100%;
+		height: 100%;
+	}
+
 	@keyframes drop {
 		0% {
 			transform: translateY(-96px);
@@ -193,8 +154,9 @@
 	}
 
 	/* 3. It becomes the logo: the body grows into the head, the visor widens, the bay and the
-	   round eyes fade, and the happy eyes and the smile are drawn. */
-	.head-body {
+	   round eyes fade, and the happy eyes and the smile are drawn. The bay and the round eyes are
+	   drawn hidden, as they end. */
+	.head :global(.body) {
 		animation: body var(--face) var(--face-delay) var(--ease-move) both;
 	}
 
@@ -209,7 +171,7 @@
 		}
 	}
 
-	.head-visor {
+	.head :global(.visor) {
 		animation: visor var(--face) var(--face-delay) var(--ease-move) both;
 	}
 
@@ -223,9 +185,7 @@
 		}
 	}
 
-	.head-bay,
-	.head-dot {
-		opacity: 0;
+	.head :global(:is(.bay, .eye)) {
 		animation: gone var(--face-gone) var(--face-delay) var(--ease-appear) both;
 	}
 
@@ -235,7 +195,7 @@
 		}
 	}
 
-	.head-line {
+	.head :global(.line) {
 		stroke-dasharray: 1;
 		animation: draw var(--smile) var(--smile-delay) var(--ease-appear) both;
 	}
@@ -252,13 +212,14 @@
 	}
 
 	/* Nothing moves for a learner who asked for less motion: the top is there at once, as it
-	   ends. */
+	   ends. The shapes of the head are named as their animations name them, so that this rule,
+	   which comes after them, weighs as much and wins. */
 	@media (prefers-reduced-motion: reduce) {
 		.stroke,
 		.crossing,
 		h2,
 		.head,
-		.head * {
+		.head :global(:is(.body, .visor, .bay, .eye, .line)) {
 			animation: none;
 		}
 	}

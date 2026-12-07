@@ -36,7 +36,6 @@ const TITLE_INK = {
   drips: 0.08, // the share of its points, where it goes across, from which a drip runs down
   run: [45, 74], // how long a drip runs, in pixels: at least, and at most that much more
   pace: 1100, // how long a drip takes to run out, slowing down
-  fall: 740, // how fast the drop at its end then falls, in pixels per second squared
 };
 
 // The yellow of the paint of the map.
@@ -87,7 +86,8 @@ function titleInk(paint, points, time, width, until) {
 }
 
 // Drips run down from the lower edge of the stroke where it goes across, slowing down as they run out,
-// then a drop comes off the end of each and falls on; they go with their piece of ink.
+// a drop at the end of each; they go with their piece of ink. A drop that came off and fell on was set
+// aside at step 21h4: the filter that makes the ink liquid wiped it out, too small.
 function titleDrips(paint, points, time, width, until) {
   for (const point of points) {
     if (titleRandom(point.index + 900) > TITLE_INK.drips || Math.abs(point.nx) > 0.5) continue;
@@ -102,10 +102,6 @@ function titleDrips(paint, points, time, width, until) {
     paint.lineTo(point.x, end);
     paint.stroke();
     titleDisc(paint, point.x, end, thick * 0.7);
-    if (age > TITLE_INK.pace) {
-      const fallen = (age - TITLE_INK.pace) / 1000;
-      titleDisc(paint, point.x, end + TITLE_INK.fall * fallen * fallen + 6, thick * 0.55);
-    }
   }
 }
 
@@ -126,46 +122,73 @@ function titleTween(duration, update, run, screen) {
 const titleMix = (from, to, t) => from + (to - from) * t;
 
 // The robot, parked on the place of the head and facing up, takes the shapes of the head: the body
-// widens, the visor slides to the middle, the eyes become the arcs of the logo, the tracks go into the
-// body and the panel becomes the mouth. `showHead` shows the head, which also takes the ink away from
-// under it.
-function titleMorph({ robot, head, stage, center, run, screen, showHead }) {
-  const box = head.getBoundingClientRect();
-  const scale = box.width / 55 / (140 / 64);
-  const left = (70 - box.width / 2) / (140 / 64) - 4.5 * scale;
-  const top = (70 - box.height / 2) / (140 / 64) - 9.5 * scale;
-  const logo = (x, y) => [x * scale + left, y * scale + top];
-  stage.insertAdjacentHTML("beforeend", `<svg class="title-morph" viewBox="0 0 64 64" style="left:${center[0] - 70}px;top:${center[1] - 70}px" aria-hidden="true">
-    <rect data-part="track" x="11" y="15" width="8" height="34" rx="3" fill="#222935"/><rect data-part="track" x="45" y="15" width="8" height="34" rx="3" fill="#222935"/>
-    <rect data-part="body" x="16" y="14" width="32" height="36" rx="9" fill="#fff" stroke="#222935" stroke-width="1.5"/><rect data-part="visor" x="20" y="18" width="24" height="11" rx="5.5" fill="#222935"/>
-    <circle data-part="eye" cx="26.5" cy="23.5" r="2.8" fill="#3fc3ff"/><circle data-part="eye" cx="37.5" cy="23.5" r="2.8" fill="#3fc3ff"/>
-    <rect data-part="panel" x="21" y="32" width="22" height="15" rx="3.5" fill="#d5dbe3"/>
-    <g data-part="face" transform="matrix(${scale} 0 0 ${scale} ${left} ${top})" fill="none" stroke-linecap="round" opacity="0">
-      <path d="M19.5 30.5 Q24 24 28.5 30.5" stroke="#3fc3ff" stroke-width="3.2"/><path d="M35.5 30.5 Q40 24 44.5 30.5" stroke="#3fc3ff" stroke-width="3.2"/>
-      <path data-part="mouth" d="M23 43 Q32 50 41 43" stroke="#222935" stroke-width="3" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>
-    </g></svg>`);
+// widens, the visor slides to the middle, the eyes go under the arcs of the logo, the tracks go into
+// the body and the bay becomes the mouth. Its shapes start as robot.svg draws them and end as
+// robot-to-logo.svg does, each read from its file (drawings.js), the drawing laid over the head and
+// growing from the size of the robot to the size of the head. The face of the logo comes in from 45 %
+// of the way, the mouth drawn from half of it. `showHead` shows the head.
+const TITLE_MOVED = ["x", "y", "width", "height", "rx", "cx", "cy", "r", "stroke-width", "opacity"];
+// The parts of robot.svg, in the order it draws them, each named as robot-to-logo.svg names it.
+const TITLE_ROBOT_PARTS = ["track left", "track right", "body", "visor", "eye left", "eye right", "bay"];
+const titleShapes = drawing => [...drawing.matchAll(/<(?:rect|circle|path)\b([^>]*?)\/>/g)]
+  .map(([, attributes]) => new Map([...attributes.matchAll(/([\w-]+)="([^"]*)"/g)].map(([, name, value]) => [name, value])));
+const titleFigures = shape => new Map(TITLE_MOVED.filter(name => shape.has(name)).map(name => [name, Number(shape.get(name))]));
+const titleBox = drawing => {
+  const [x, y, width, height] = /viewBox="([^"]*)"/.exec(drawing)[1].trim().split(/[\s,]+/).map(Number);
+  return { x, y, width, height };
+};
+
+// Where the robot parks, its center, and how the drawing of the morph grows, laid over the head: the
+// robot and the head share the grid of their drawings.
+function titlePlace(head, size) {
+  const robot = titleBox(DRAWINGS.robot);
+  const morph = titleBox(DRAWINGS["robot-to-logo"]);
+  const unit = head.width / morph.width;
+  const origin = [(robot.x + robot.width / 2 - morph.x) * unit, (robot.y + robot.height / 2 - morph.y) * unit];
+  return { park: [head.x + origin[0], head.y + origin[1]], grow: size / robot.width / unit, origin };
+}
+
+function titleMorph({ robot, stage, headPlace, place, run, screen, showHead }) {
+  const [left, top, width, height] = headPlace;
+  stage.insertAdjacentHTML("beforeend", `<div class="title-morph" aria-hidden="true">${DRAWINGS["robot-to-logo"]}</div>`);
   const shape = stage.querySelector(".title-morph");
-  const part = name => shape.querySelectorAll(`[data-part="${name}"]`);
-  const set = (element, values) => Object.entries(values).forEach(([key, value]) => element.setAttribute(key, value));
-  const [bodyX, bodyY] = logo(6, 11);
-  const [visorX, visorY] = logo(13, 20);
-  const eyes = [logo(24, 28.4), logo(40, 28.4)];
-  const [mouthX, mouthY] = logo(32, 45);
+  const start = new Map(titleShapes(DRAWINGS.robot).map((figures, index) => [TITLE_ROBOT_PARTS[index], titleFigures(figures)]));
+  const end = new Map(titleShapes(DRAWINGS["robot-to-logo"]).filter(figures => figures.has("class")).map(figures => [figures.get("class"), titleFigures(figures)]));
+  const face = shape.querySelector(".face");
+  const mouth = shape.querySelector(".mouth");
+  mouth.style.strokeDasharray = "1";
+  const after = (t, from) => Math.max(0, (t - from) / (1 - from));
+  const update = t => {
+    for (const [part, from] of start) {
+      const to = end.get(part);
+      const element = [...shape.querySelectorAll("[class]")].find(found => found.getAttribute("class") === part);
+      if (!to || !element) continue;
+      for (const name of new Set([...from.keys(), ...to.keys()])) {
+        element.setAttribute(name, titleMix(from.get(name) ?? 1, to.get(name) ?? 1, t));
+      }
+    }
+    face.setAttribute("opacity", after(t, 0.45));
+    mouth.setAttribute("stroke-dashoffset", 1 - after(t, 0.5));
+    // Grown around the center of the robot by the size of its box rather than by a transform, so that
+    // it is drawn sharp at every size.
+    const scale = titleMix(place.grow, 1, t);
+    Object.assign(shape.style, {
+      left: `${left + place.origin[0] * (1 - scale)}px`, top: `${top + place.origin[1] * (1 - scale)}px`,
+      width: `${width * scale}px`, height: `${height * scale}px`,
+    });
+  };
+  // The robot gives way to its drawing in the same frame, drawn as the robot.
+  update(0);
   robot.style.visibility = "hidden";
-  return titleTween(TITLE_SCENE.morph, t => {
-    const m = (from, to) => titleMix(from, to, t);
-    set(part("body")[0], { x: m(16, bodyX), y: m(14, bodyY), width: m(32, 52 * scale), height: m(36, 44 * scale), rx: m(9, 14 * scale), "stroke-width": m(1.5, 3 * scale) });
-    set(part("visor")[0], { x: m(20, visorX), y: m(18, visorY), width: m(24, 38 * scale), height: m(11, 17 * scale), rx: m(5.5, 8.5 * scale) });
-    part("track").forEach((track, index) => set(track, { x: m(index ? 45 : 11, index ? 41 : 15), width: m(8, 0), opacity: 1 - t }));
-    part("eye").forEach((eye, index) => set(eye, { cx: m(index ? 37.5 : 26.5, eyes[index][0]), cy: m(23.5, eyes[index][1]), r: m(2.8, 0.4) * (1 - Math.max(0, t - 0.6) / 0.4) }));
-    set(part("panel")[0], { x: m(21, mouthX - 2), y: m(32, mouthY - 1), width: m(22, 4), height: m(15, 2), rx: m(3.5, 1), opacity: 1 - t });
-    set(part("face")[0], { opacity: Math.max(0, (t - 0.45) / 0.55) });
-    set(part("mouth")[0], { "stroke-dashoffset": 1 - Math.max(0, (t - 0.5) / 0.5) });
-  }, run, screen).then(() => {
+  return titleTween(TITLE_SCENE.morph, update, run, screen).then(() => {
     showHead();
     shape.remove();
   });
 }
+
+// The lengths of the way, in pixels: where it comes in, left of the stage; how far it goes past the end
+// of the name; the radius of its last turn, up.
+const TITLE_WAY = { start: -120, past: 40, up: 110 };
 
 // The way of the robot, in the pixels of the stage: in from the left on the line of the head, past the
 // end of the name, a half-turn down, back along the bottom, a quarter turn up, and up to the head.
@@ -173,9 +196,9 @@ function titleWay(head, nameEnd, height) {
   const [x, y] = head;
   const turn = (height - 70 - y) / 2;
   const bottom = y + 2 * turn;
-  const up = 110;
-  const end = nameEnd + 40;
-  return `M -120 ${y} L ${end} ${y} A ${turn} ${turn} 0 0 1 ${end} ${bottom} L ${x + up} ${bottom} A ${up} ${up} 0 0 1 ${x} ${bottom - up} L ${x} ${y}`;
+  const { start, past, up } = TITLE_WAY;
+  const end = nameEnd + past;
+  return `M ${start} ${y} L ${end} ${y} A ${turn} ${turn} 0 0 1 ${end} ${bottom} L ${x + up} ${bottom} A ${up} ${up} 0 0 1 ${x} ${bottom - up} L ${x} ${y}`;
 }
 
 // How far along its way the robot is, from 0 to 1, at each of 600 moments of its travel, along a cubic
@@ -240,8 +263,8 @@ function titleScenePlay(screen) {
   const box = stage.getBoundingClientRect();
   const headBox = head.getBoundingClientRect();
   const wordBox = word.getBoundingClientRect();
-  const center = [headBox.left + headBox.width / 2 - box.left, headBox.top + headBox.height / 2 - box.top];
-  const headPlace = [headBox.left - box.left - 2, headBox.top - box.top - 2, headBox.width + 4, headBox.height + 4];
+  const headPlace = [headBox.left - box.left, headBox.top - box.top, headBox.width, headBox.height];
+  const parking = titlePlace({ x: headPlace[0], y: headPlace[1], width: headBox.width }, robot.offsetWidth);
   const text = word.firstChild;
   const letters = Array.from(text.textContent, (_, index) => {
     const range = document.createRange();
@@ -250,8 +273,10 @@ function titleScenePlay(screen) {
     const letter = range.getBoundingClientRect();
     return { middle: letter.left + letter.width / 2 - box.left, right: letter.right - wordBox.left };
   });
-  way.setAttribute("d", titleWay(center, wordBox.right - box.left, box.height));
+  way.setAttribute("d", titleWay(parking.park, wordBox.right - box.left, box.height));
   const length = way.getTotalLength();
+  // The first part of the way, from the left of the screen to past the end of the name (titleWay).
+  const acrossName = wordBox.right - box.left + TITLE_WAY.past - TITLE_WAY.start;
 
   // The ink, over the letters.
   const ratio = devicePixelRatio || 1;
@@ -264,8 +289,6 @@ function titleScenePlay(screen) {
   const width = parseFloat(getComputedStyle(word).fontSize) * TITLE_INK.width;
   const points = [];
   let painted = 0;
-  let shown = 0;
-  let headShown = false;
   let arrived = false;
 
   // Everything hidden but the ground; the head keeps the place it takes in the name.
@@ -288,8 +311,8 @@ function titleScenePlay(screen) {
 
   // Parked, the robot becomes the head, then Play comes down into its place.
   const arrive = () => {
-    const showHead = () => { head.style.opacity = "1"; headShown = true; };
-    titleMorph({ robot, head, stage, center, run, screen, showHead }).then(() => {
+    const showHead = () => { head.style.opacity = "1"; };
+    titleMorph({ robot, stage, headPlace, place: parking, run, screen, showHead }).then(() => {
       if (run !== screen.titleSceneRun) return;
       return screen.querySelector(".title-play").animate([{ opacity: 0, transform: "translateY(-10px)" }, { opacity: 1, transform: "none" }], { duration: TITLE_SCENE.play, easing: "ease-out" }).finished;
     }).then(() => { if (run === screen.titleSceneRun) titleSceneEnd(screen); }).catch(() => {});
@@ -308,11 +331,10 @@ function titleScenePlay(screen) {
     const until = time < travel ? Infinity : travel + TITLE_SCENE.morph;
     titleInk(paint, points, time, width, until);
     titleDrips(paint, points, time, width, until);
-    // The head, once there, covers the ink that still goes under it.
-    if (headShown) paint.clearRect(...headPlace);
-    // A letter shows once the robot has passed its middle, under the ink that covers it.
-    const robotAt = way.getPointAtLength(distance);
-    while (shown < letters.length && distance < length / 2 && robotAt.x >= letters[shown].middle) shown += 1;
+    // A letter shows once the robot has passed its middle, under the ink that covers it: read on the
+    // first part of the way, which crosses the name, so that a frame that comes late shows them all.
+    const across = way.getPointAtLength(Math.min(distance, acrossName));
+    const shown = letters.filter(letter => letter.middle <= across.x).length;
     if (shown) word.style.clipPath = shown === letters.length ? "none" : `polygon(-40px -60px, ${letters[shown - 1].right}px -60px, ${letters[shown - 1].right}px 200%, -40px 200%)`;
     if (time < travel) robot.style.transform = place(distance);
     else if (!arrived) { arrived = true; robot.style.transform = place(length); arrive(); }
