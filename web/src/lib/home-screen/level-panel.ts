@@ -19,6 +19,8 @@ export interface PanelMaps {
 	readonly passed: ReadonlySet<number>;
 	/** The map that the scene draws; nothing for a map that the level doesn't have. */
 	readonly scene: SceneMap | undefined;
+	/** Whether the robot of the scene waits, looking around: on the level to play. */
+	readonly waiting: boolean;
 }
 
 /**

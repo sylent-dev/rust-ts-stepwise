@@ -28,9 +28,14 @@
 		goals?: Goals;
 		/** The side of a cell, in pixels. */
 		side: number;
+		/**
+		 * Whether the robot waits on the map at rest, looking around and blinking: the scene of the
+		 * level to play on the home screen.
+		 */
+		waiting?: boolean;
 	}
 
-	let { scene, goals, side }: Props = $props();
+	let { scene, goals, side, waiting = false }: Props = $props();
 
 	const world = $derived(scene.world);
 	const motion = $derived(scene.motion);
@@ -150,7 +155,7 @@
 		{/if}
 	{/each}
 
-	<Robot {pose} {carry} {eyes} />
+	<Robot {pose} {carry} {eyes} {waiting} />
 
 	<!-- Over the robot, planted from the foot of their pole, one after the other. -->
 	{#each flags as { x, y }, index (`${x},${y}`)}

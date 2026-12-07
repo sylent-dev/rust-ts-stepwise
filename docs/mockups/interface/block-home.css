@@ -12,11 +12,15 @@
 .home-count { position: absolute; left: 50%; transform: translateX(-50%); color: var(--weak); }
 .home-links { display: flex; gap: var(--space-2); margin-left: auto; }
 
-/* The path and the panel keep their size, centered in the window. */
-.home-stage { flex: 1; min-height: 0; display: flex; justify-content: center; background-color: var(--home-ground); background-image: var(--home-tiles); background-size: var(--home-tile-sizes); background-position: center; }
-.home-center { flex: none; display: flex; align-items: center; width: 1280px; height: 100%; }
-.home-scroll { flex: none; display: flex; flex-direction: column; width: 900px; height: 100%; overflow: hidden auto; }
+/* The path and the panel keep their size, centered in the window. The whole stage scrolls, as a page, its
+   bar at the right edge of the window, so that the wheel scrolls the path from anywhere; the panel stays in
+   the middle of the height (the owner, 2026-12-07, over a bar between the path and the panel). The stage is
+   a container, so that the panel takes its height. */
+.home-stage { flex: 1; min-height: 0; overflow: hidden auto; container-type: size; background-color: var(--home-ground); background-image: var(--home-tiles); background-size: var(--home-tile-sizes); background-position: center; }
+.home-center { display: flex; width: 1280px; min-height: 100%; margin: 0 auto; }
+.home-scroll { flex: none; display: flex; flex-direction: column; width: 900px; }
 .home-path { position: relative; flex: none; width: 900px; margin: auto 0; }
+.home-side { position: sticky; top: 0; display: flex; align-items: center; height: 100cqh; }
 
 /* A chapter: a light band behind its stones, with its number and its name, as tall as its rows (block-home.js). */
 .home-band { position: absolute; box-sizing: border-box; padding: var(--space-6) var(--space-8); background: var(--home-band); border-radius: var(--radius); }
@@ -49,19 +53,22 @@
 
 
 /* On hover, a thin ring closes around a level done. The robot hops on the level done it stands on when the
-   mouse is over it, so also when a click has just sent it there. */
+   mouse comes over it, so also when a click has just sent it there, and its hop goes to its end once the
+   mouse has left (block-home.js; 2026-12-07, where the hover alone cut it as the mouse went to Play). */
 .home-stone.is-done { transition: box-shadow var(--duration-fade) var(--ease-appear); }
 .home-stone.is-done:hover { box-shadow: 0 0 0 3px var(--home-rim), 0 0 0 5.5px var(--passed); }
-.home-path:has(.home-stone.is-done[aria-pressed="true"]:hover) .home-robot { animation: home-thrown .85s var(--ease-move); }
+.home-robot.is-tossed { animation: home-thrown .85s var(--ease-move); }
 @keyframes home-thrown { 0%, 12% { transform: none; } 48% { transform: translateY(-40px) rotate(-10deg); } 78% { transform: translateY(5px) rotate(4deg); } 90% { transform: translateY(-5px); } 100% { transform: none; } }
 
-/* On hover, the level to play takes the visor of the robot instead of its number: its eyes search around. */
-.home-stone.is-play .home-disc::before { content: ""; position: absolute; left: calc(50% - 16px); top: calc(50% - 8px); width: 32px; height: 16px; background: var(--robot-ink); border-radius: 8px; transform: scale(0); transition: transform var(--duration-appear) var(--ease-pop); }
-.home-stone.is-play .home-disc::after { content: ""; position: absolute; left: calc(50% - 16px); top: calc(50% - 8px); width: 32px; height: 16px; background: radial-gradient(circle at 10px 8px, var(--robot-eyes) 3.4px, transparent 3.9px), radial-gradient(circle at 22px 8px, var(--robot-eyes) 3.4px, transparent 3.9px); opacity: 0; }
+/* On hover, the level to play takes the visor of the robot instead of its number: its eyes search around.
+   The eyes pop with the visor, rather than showing whole on the white of the stone before it (2026-12-07). */
+.home-stone.is-play .home-disc::before { content: ""; position: absolute; left: calc(50% - 16px); top: calc(50% - 8px); width: 32px; height: 16px; background: var(--robot-ink); border-radius: 8px; scale: 0; transition: scale var(--duration-appear) var(--ease-appear); }
+.home-stone.is-play .home-disc::after { content: ""; position: absolute; left: calc(50% - 16px); top: calc(50% - 8px); width: 32px; height: 16px; background: radial-gradient(circle at 10px 8px, var(--robot-eyes) 3.4px, transparent 3.9px), radial-gradient(circle at 22px 8px, var(--robot-eyes) 3.4px, transparent 3.9px); scale: 0; transition: scale var(--duration-appear) var(--ease-appear); }
 .home-stone.is-play .home-number { transition: opacity var(--duration-fade) var(--ease-appear); }
 .home-stone.is-play:hover .home-number { opacity: 0; }
-.home-stone.is-play:hover .home-disc::before { transform: none; }
-.home-stone.is-play:hover .home-disc::after { opacity: 1; animation: home-search 2.2s var(--duration-appear) var(--ease-move) infinite; }
+/* They pop as they come, and go back without popping, which would take them past nothing (2026-12-07). */
+.home-stone.is-play:hover .home-disc::before { scale: 1; transition-timing-function: var(--ease-pop); }
+.home-stone.is-play:hover .home-disc::after { scale: 1; transition-timing-function: var(--ease-pop); animation: home-search 2.2s var(--duration-appear) var(--ease-move) infinite; }
 @keyframes home-search { 0%, 12%, 100% { transform: none; } 22%, 40% { transform: translateX(-3px); } 50%, 72% { transform: translateX(3px); } 84% { transform: none; } 90% { transform: scaleY(.12); } 96% { transform: none; } }
 
 /* One small square per map, astride the bottom of the stone: green once passed, grey until then. */
@@ -78,8 +85,11 @@
 .home-stone.is-tip-left .home-tip { left: auto; right: calc(100% + var(--space-8)); }
 .home-stone:hover .home-tip, .home-stone.is-tip .home-tip { display: block; }
 
-/* The robot, astride the top of the stone of the level chosen: it walks to the stone clicked. */
+/* The robot, astride the top of the stone of the level chosen: it slides to the stone chosen, or goes there at
+   once in a run of arrows, each less than a slide after the one before, so that it never trails behind the
+   keyboard; the first arrow of a run, and one after a pause, slide (the owner, 2026-12-07). */
 .home-robot { position: absolute; z-index: 2; width: 36px; height: 36px; margin: -18px 0 0 -18px; pointer-events: none; transition: left .45s var(--ease-move), top .45s var(--ease-move); }
+.home-robot.is-jumping { transition: none; }
 
 /* The level chosen. */
 .home-panel { flex: none; display: flex; flex-direction: column; box-sizing: border-box; width: 360px; height: 640px; padding: var(--space-16) var(--space-16) var(--space-16); background: var(--surface); box-shadow: var(--map-shadow); }
@@ -136,13 +146,15 @@
 
 /* On hover, the head of the robot rises from behind a tile that can be chosen, its eyes searching: its body
    only, without its tracks, with some white under the visor. It is taller than the tile, so it is hidden at
-   rest; the tiles keep a stacking context of their own, so that it stays above the panel and behind its tile. */
+   rest; the tiles keep a stacking context of their own, so that it stays above the panel and behind its tile.
+   Never behind the tile shown, where a click does nothing (the owner, 2026-12-07, over every tile). */
 .home-maps { isolation: isolate; }
-.home-map[data-map]::before, .home-map[data-map]::after { content: ""; position: absolute; z-index: -1; pointer-events: none; opacity: 0; transition: transform var(--duration-appear) var(--ease-pop), opacity var(--duration-fade) var(--ease-appear); }
+.home-map[data-map]::before, .home-map[data-map]::after { content: ""; position: absolute; z-index: -1; pointer-events: none; opacity: 0; transition: transform var(--duration-appear) var(--ease-appear), opacity var(--duration-fade) var(--ease-appear); }
 .home-map[data-map]::before { left: calc(50% - 24px); top: 0; width: 48px; height: 29px; background: url(../world-elements/daylight/robot.svg) -21.5px -18.5px / 91px 91px no-repeat; border-radius: 14px 14px 0 0; }
 .home-map[data-map]::after { left: calc(50% - 17.1px); top: 7.2px; width: 34.3px; height: 15.7px; background: radial-gradient(circle at 9.3px 7.9px, var(--robot-eyes) 4px, transparent 4.5px), radial-gradient(circle at 25px 7.9px, var(--robot-eyes) 4px, transparent 4.5px), var(--robot-ink); border-radius: 7.9px; }
-.home-map[data-map]:hover::before { opacity: 1; transform: translateY(-27px); }
-.home-map[data-map]:hover::after { opacity: 1; transform: translateY(-27px); animation: home-tile-eyes 2.2s var(--duration-appear) var(--ease-move) infinite; }
+/* The head pops as it rises, and goes back without popping. */
+.home-map[data-map]:not(.is-shown):hover::before { opacity: 1; transform: translateY(-27px); transition-timing-function: var(--ease-pop), var(--ease-appear); }
+.home-map[data-map]:not(.is-shown):hover::after { opacity: 1; transform: translateY(-27px); transition-timing-function: var(--ease-pop), var(--ease-appear); animation: home-tile-eyes 2.2s var(--duration-appear) var(--ease-move) infinite; }
 @keyframes home-tile-eyes { 0%, 12%, 100% { background-position: 0 0, 0 0; } 22%, 40% { background-position: -3px 0, -3px 0; } 50%, 72% { background-position: 3px 0, 3px 0; } 84% { background-position: 0 0, 0 0; } }
 .app-window button.home-go { display: flex; align-items: center; justify-content: center; gap: var(--space-8); width: 100%; height: 50px; margin-top: var(--space-12); padding: 0; font-size: var(--size-lead); }
 /* Play: the button of Let's go (block-goal.css), with the robot that crosses it on hover. */

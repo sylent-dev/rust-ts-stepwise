@@ -43,7 +43,7 @@
 	</p>
 	<h2 id={heading}>{level}</h2>
 	{#if maps.scene}
-		<PanelScene map={maps.scene} id={scene} {tab} />
+		<PanelScene map={maps.scene} id={scene} {tab} waiting={maps.waiting} />
 	{/if}
 	{#if content.kind === 'open'}
 		<p class="goal"><MarkedText text={content.goal} {shortcuts} /></p>

@@ -262,7 +262,7 @@ function homeWindow({ chosen: level = HOME_TO_PLAY, tip, long = false, game = fa
         ${stones.map(stone => homeStone(stone, level, tip)).join("")}
         <img class="home-robot" src="world-elements/daylight/robot.svg" alt="" style="${homeRobotPlace(shown)}">
       </div></div>
-      ${homePanel(chapters, shown, code)}
+      <div class="home-side">${homePanel(chapters, shown, code)}</div>
     </div></div>
     ${overlay}
   </div>`;
@@ -322,7 +322,8 @@ document.addEventListener("click", event => {
 
 // A click on a stone chooses its level: the robot goes there and the panel shows it; only Play opens it.
 // The path is one stop of Tab: the stone chosen alone takes the keyboard.
-function homeChoose(clicked) {
+// `jump` sends the robot there at once, for an arrow in a run of arrows.
+function homeChoose(clicked, jump = false) {
   const screen = clicked.closest(".home-window");
   if (!screen) return;
   const chapters = homeScreenChapters(screen);
@@ -331,12 +332,30 @@ function homeChoose(clicked) {
     other.setAttribute("aria-pressed", other === clicked);
     other.tabIndex = other === clicked ? 0 : -1;
   });
-  screen.querySelector(".home-robot").style.cssText = homeRobotPlace(stone);
+  const robot = screen.querySelector(".home-robot");
+  robot.classList.toggle("is-jumping", jump);
+  robot.style.cssText = homeRobotPlace(stone);
   screen.querySelector(".home-panel").outerHTML = homePanel(chapters, stone, "empty");
 }
+
+// A level done tosses the robot when the mouse comes over its stone chosen, or a click sends it there; the
+// toss goes to its end, the mouse gone included, never started again before. Never by the keyboard.
+function homeToss(screen) {
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) screen.querySelector(".home-robot").classList.add("is-tossed");
+}
+document.addEventListener("animationend", event => {
+  if (event.animationName === "home-thrown") event.target.classList.remove("is-tossed");
+});
+document.addEventListener("pointerover", event => {
+  const stone = event.target.closest?.(".home-window .home-stone.is-done[aria-pressed='true']");
+  if (stone && !stone.contains(event.relatedTarget)) homeToss(stone.closest(".home-window"));
+});
 document.addEventListener("click", event => {
   const clicked = event.target.closest?.(".home-stone");
-  if (clicked) homeChoose(clicked);
+  if (!clicked) return;
+  homeChoose(clicked);
+  // A click of the keyboard counts no press of a button.
+  if (event.detail > 0 && clicked.classList.contains("is-done")) homeToss(clicked.closest(".home-window"));
 });
 
 // The arrows move the robot where they point and choose the level it reaches: ← and → along its row, ↑ and ↓
@@ -363,13 +382,17 @@ document.addEventListener("keydown", event => {
   const target = homeKeyTarget(stones, stones[Number(pressed.dataset.level) - 1], event.key);
   if (!target) return;
   const next = screen.querySelector(`.home-stone[data-level="${target.number}"]`);
-  homeChoose(next);
+  // An arrow less than a slide, 450 ms, after the one before sends the robot there at once.
+  const now = performance.now();
+  homeChoose(next, now - Number(screen.dataset.movedAt ?? -Infinity) < 450);
+  screen.dataset.movedAt = now;
   next.focus();
 });
 
-// The path opens scrolled to the level chosen, in the middle of its height when it doesn't fit.
-new MutationObserver(() => document.querySelectorAll(".home-scroll:not([data-placed])").forEach(scroll => {
-  scroll.dataset.placed = "";
-  const robot = scroll.querySelector(".home-robot");
-  scroll.scrollTop = robot.offsetTop - scroll.clientHeight / 2 + 20;
+// The path opens scrolled to the level chosen, in the middle of its height when it doesn't fit: the stage
+// scrolls, the path standing at its top.
+new MutationObserver(() => document.querySelectorAll(".home-stage:not([data-placed])").forEach(stage => {
+  stage.dataset.placed = "";
+  const robot = stage.querySelector(".home-robot");
+  stage.scrollTop = robot.offsetTop - stage.clientHeight / 2 + 20;
 })).observe(document.getElementById("sheet"), { childList: true, subtree: true });

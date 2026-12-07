@@ -1,8 +1,10 @@
 <!-- The home screen under its header (see Home screen in specs.md): the path of the levels on the
      left, the level chosen on the right, both keeping their size, centered in the window, on the
-     grid of the ground. It opens with the first level not done chosen, or the last one once every
-     level is done; a click or an arrow on the path chooses another, a tile of the panel another of
-     its maps, and only **Play** opens it, on the map shown. -->
+     grid of the ground. The whole screen scrolls, as a page, its bar at the right edge of the
+     window, the panel staying in the middle of the height. It opens with the first level not done
+     chosen, or the last one once every level is done; a click or an arrow on the path chooses
+     another, a tile of the panel another of its maps, and only **Play** opens it, on the map
+     shown. -->
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
@@ -92,7 +94,7 @@
 		const kept = progressOf(progress, level.name);
 		const code = openingCode(level.name, level.startingCode).text;
 		const passed = squaresPassed(kept, code, level.mapCount);
-		const { shown, drawn, drawnBy } = mapsChoice({
+		const { shown, drawn, drawnBy, waiting } = mapsChoice({
 			level: level.number,
 			state,
 			kept,
@@ -104,7 +106,8 @@
 			count: level.mapCount,
 			shown,
 			passed,
-			scene: sceneMap(level.text, drawn, drawnBy)
+			scene: sceneMap(level.text, drawn, drawnBy),
+			waiting
 		};
 	}
 </script>
@@ -122,37 +125,50 @@
 			}}
 		/>
 		{#if panel}
-			<LevelPanel
-				chapter={panel.chapter}
-				chapterSaid={panel.chapterSaid}
-				level={panel.level}
-				content={panel.content}
-				maps={panel.maps}
-				{shortcuts}
-				onshow={(map: number) => {
-					pickedMap = { level: panel.number, map };
-				}}
-				onplay={() =>
-					void goto(resolve(`levels/${String(panel.number)}${mapQuery(panel.maps.shown ?? 1)}`))}
-			/>
+			<div class="side">
+				<LevelPanel
+					chapter={panel.chapter}
+					chapterSaid={panel.chapterSaid}
+					level={panel.level}
+					content={panel.content}
+					maps={panel.maps}
+					{shortcuts}
+					onshow={(map: number) => {
+						pickedMap = { level: panel.number, map };
+					}}
+					onplay={() =>
+						void goto(resolve(`levels/${String(panel.number)}${mapQuery(panel.maps.shown ?? 1)}`))}
+				/>
+			</div>
 		{/if}
 	</div>
 </main>
 
 <style>
+	/* The whole screen scrolls, so that its bar stands at the right edge of the window, rather
+	   than between the path and the panel, and the wheel scrolls the path from anywhere (the
+	   owner, 2026-12-07). It is a container, so that the panel takes its height. */
 	main {
 		flex: 1;
 		min-height: 0;
-		display: flex;
-		justify-content: center;
+		overflow: hidden auto;
+		container-type: size;
 	}
 
-	/* The path and the panel, in the width of the smallest window, the panel in the middle of the
-	   height; a larger window leaves the room around them to the ground. */
+	/* The path and the panel, in the width of the smallest window, at least as high as the
+	   screen; a larger window leaves the room around them to the ground. */
 	.center {
-		flex: none;
+		display: flex;
+		min-height: 100%;
+		margin: 0 auto;
+	}
+
+	/* The panel stays in the middle of the height while the path scrolls. */
+	.side {
+		position: sticky;
+		top: 0;
 		display: flex;
 		align-items: center;
-		height: 100%;
+		height: 100cqh;
 	}
 </style>

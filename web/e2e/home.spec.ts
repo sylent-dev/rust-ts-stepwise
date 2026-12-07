@@ -68,11 +68,14 @@ function tile(page: Page, map: number): Locator {
 	return panel(page).getByRole('tab', { name: `Map ${String(map)}` });
 }
 
+/** The scene of the panel: the map of the level chosen. */
+function scene(page: Page): Locator {
+	return panel(page).getByRole('img', { name: 'The map' });
+}
+
 /** The cell of the robot in the scene of the panel, `x,y`: 64 units a cell. */
 async function robotCell(page: Page): Promise<string> {
-	const robot = panel(page)
-		.getByRole('img', { name: 'The map' })
-		.locator('g[transform*="rotate("]');
+	const robot = scene(page).locator('g[transform*="rotate("]');
 	const transform = (await robot.first().getAttribute('transform')) ?? '';
 	const [, x = '', y = ''] = /translate\(([-\d.]+) ([-\d.]+)\)/.exec(transform) ?? [];
 	return `${String(Number(x) / 64)},${String(Number(y) / 64)}`;
@@ -165,6 +168,17 @@ test('Once every level is done, the screen opens on the last one, the path scrol
 	await expect(stone(page, LEVELS.length)).toBeInViewport();
 	await expect(stone(page, 1)).not.toBeInViewport();
 	await expect(panel(page).getByRole('button', { name: 'Play' })).toBeVisible();
+});
+
+// The whole screen scrolls, its bar at the right edge of the window, rather than the path alone.
+test('The wheel over the panel scrolls the path, the panel staying in place', async ({ page }) => {
+	await openHome(page, LEVELS);
+	await expect(stone(page, 1)).not.toBeInViewport();
+	const before = await panel(page).boundingBox();
+	await panel(page).hover();
+	await page.mouse.wheel(0, -5000);
+	await expect(stone(page, 1)).toBeInViewport();
+	expect(await panel(page).boundingBox()).toEqual(before);
 });
 
 test('The goal names its shortcuts by their keys, as on the level screen', async ({ page }) => {
@@ -262,6 +276,107 @@ test('A level locked shows its first map, its tiles choosing nothing', async ({ 
 		- list "The maps":
 		  - listitem: Map 1
 	`);
+});
+
+/**
+ * The motions that play in `within` once the next frame is drawn: the names of its animations,
+ * without the mark that Svelte gives them, and the properties of its transitions; those of the
+ * pseudo-elements of what it holds included.
+ */
+async function motionsIn(within: Locator): Promise<string[]> {
+	return within.evaluate(async (element) => {
+		await new Promise((drawn) => {
+			requestAnimationFrame(() => requestAnimationFrame(drawn));
+		});
+		return document.getAnimations().flatMap((animation) => {
+			const target = animation.effect instanceof KeyframeEffect ? animation.effect.target : null;
+			if (target === null || !element.contains(target)) return [];
+			if (animation instanceof CSSAnimation) {
+				return [animation.animationName.replace(/^svelte-\w+-/, '')];
+			}
+			return animation instanceof CSSTransition ? [animation.transitionProperty] : [];
+		});
+	});
+}
+
+test('The robot slides to the stone chosen, and a level done tosses it to the end', async ({
+	page
+}) => {
+	await openHome(page, FIRST_LEVELS);
+	const path = page.getByRole('radiogroup');
+	// A level done that the robot doesn't stand on: its ring, never the toss.
+	await stone(page, 9).hover();
+	await expect(stone(page, 9)).not.toHaveCSS('box-shadow', 'none');
+	expect(await motionsIn(path)).not.toContain('tossed');
+
+	await stone(page, 9).click();
+	expect(await motionsIn(path)).toEqual(expect.arrayContaining(['translate', 'tossed']));
+	// The toss goes on once the pointer has left the stone; the level to play takes the visor of
+	// the robot, whose eyes search around.
+	await stone(page, 12).hover();
+	expect(await motionsIn(path)).toContain('tossed');
+	await expect.poll(() => motionsIn(path)).toContain('search');
+	await expect.poll(() => motionsIn(path)).not.toContain('tossed');
+
+	// The keyboard moves the robot, never tosses it: the pointer isn't over the stone.
+	await stone(page, 9).focus();
+	await page.keyboard.press('ArrowRight');
+	await expect(stone(page, 10)).toBeFocused();
+	const moved = await motionsIn(path);
+	expect(moved).toContain('translate');
+	expect(moved).not.toContain('tossed');
+	// An arrow that comes less than a slide after the one before sends it there at once.
+	await page.keyboard.press('ArrowRight');
+	await expect(stone(page, 11)).toBeFocused();
+	expect(await motionsIn(path)).not.toContain('translate');
+
+	// Space on the stone chosen, a level done: the keyboard never tosses the robot.
+	await page.keyboard.press('Space');
+	expect(await motionsIn(path)).not.toContain('tossed');
+	// The pointer that comes over it does: the toss of the click has ended, and let it go.
+	await stone(page, 11).hover();
+	expect(await motionsIn(path)).toContain('tossed');
+});
+
+test('The robot of the scene waits on the level to play, its head rising behind a tile', async ({
+	page
+}) => {
+	await openHome(page, FIRST_LEVELS);
+	expect(await motionsIn(scene(page))).toEqual(expect.arrayContaining(['look', 'blink']));
+
+	const tiles = panel(page).getByRole('tablist');
+	await tile(page, 2).hover();
+	expect(await motionsIn(tiles)).toContain('search');
+	// Never behind the tile shown, where a click does nothing.
+	await tile(page, 1).hover();
+	expect(await motionsIn(tiles)).not.toContain('search');
+	expect(
+		await tile(page, 1).evaluate((element) => getComputedStyle(element, '::before').opacity)
+	).toBe('0');
+
+	// A level done shows its drawing, still.
+	await stone(page, 11).click();
+	expect(await motionsIn(scene(page))).toEqual([]);
+});
+
+test('Nothing moves on the home screen for a learner who asked for less motion', async ({
+	page
+}) => {
+	await page.emulateMedia({ reducedMotion: 'reduce' });
+	await openHome(page, FIRST_LEVELS);
+	expect(await motionsIn(scene(page))).toEqual([]);
+	await tile(page, 2).hover();
+	expect(await motionsIn(panel(page))).toEqual([]);
+	// The head is there at once, still.
+	expect(
+		await tile(page, 2).evaluate((element) => getComputedStyle(element, '::before').opacity)
+	).toBe('1');
+
+	const path = page.getByRole('radiogroup');
+	await stone(page, 12).hover();
+	expect(await motionsIn(path)).toEqual([]);
+	await stone(page, 9).click();
+	expect(await motionsIn(path)).toEqual([]);
 });
 
 /** How many scripts that the page at `address` loads hold the code editor, once `ready` shows. */
