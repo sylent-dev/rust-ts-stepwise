@@ -1,14 +1,16 @@
 <!-- The level chosen, on the right of the home screen (see Home screen in specs.md): its chapter,
-     its number and its title, its goal, and one button at the bottom, **Play**, or **Locked**,
-     greyed, on a level locked, whose goal gives way to the level to finish first. Only **Play**
-     opens the level, so that the learner reads the goal first. The scene of its map and the tiles
-     of its maps come at step 21h2b, the field of a code at step 21i. -->
+     its number and its title, the scene of the map shown, its goal, then at the bottom the tiles of
+     its maps and one button, **Play**, or **Locked**, greyed, on a level locked, whose goal gives
+     way to the level to finish first. Only **Play** opens the level, on the map shown, so that the
+     learner reads the goal first. The field of a code comes at step 21i. -->
 <script lang="ts">
 	import { t } from '#lib/i18n.ts';
 	import type { Shortcut } from '#lib/shell/commands.ts';
 	import BarButton from '#lib/shell/bar-button.svelte';
 	import MarkedText from '#lib/shell/marked-text.svelte';
-	import type { PanelContent } from './level-panel.ts';
+	import { tileId, tilesAreTabs, type PanelContent, type PanelMaps } from './level-panel.ts';
+	import MapTiles from './map-tiles.svelte';
+	import PanelScene from './panel-scene.svelte';
 
 	interface Props {
 		/** Its chapter, numbered as its band: `Chapter IV · Look and decide`. */
@@ -18,14 +20,21 @@
 		/** The level: `18. Paint a square`. */
 		level: string;
 		content: PanelContent;
+		maps: PanelMaps;
 		/** The keys of the shortcuts that its goal may name, as the bubble of the goal draws them. */
 		shortcuts: ReadonlyMap<string, Shortcut>;
+		/** Shows a map, by its number, when a tile is clicked. */
+		onshow: (map: number) => void;
 		onplay: () => void;
 	}
 
-	let { chapter, chapterSaid, level, content, shortcuts, onplay }: Props = $props();
+	let { chapter, chapterSaid, level, content, maps, shortcuts, onshow, onplay }: Props = $props();
 
 	const heading = $props.id();
+	const scene = `${heading}-scene`;
+
+	/** The tile of the map shown, when the tiles are tabs: the scene is its panel. */
+	const tab = $derived(tilesAreTabs(maps) ? tileId(scene, maps.shown) : undefined);
 </script>
 
 <aside class="panel" aria-labelledby={heading}>
@@ -33,17 +42,28 @@
 		<span aria-hidden="true">{chapter}</span><span class="said">{chapterSaid}</span>
 	</p>
 	<h2 id={heading}>{level}</h2>
+	{#if maps.scene}
+		<PanelScene map={maps.scene} id={scene} {tab} />
+	{/if}
 	{#if content.kind === 'open'}
 		<p class="goal"><MarkedText text={content.goal} {shortcuts} /></p>
-		<div class="bottom">
-			<BarButton alone onclick={onplay}>{t('home-play')}</BarButton>
-		</div>
 	{:else}
 		<p class="goal">{t('locked-text', { level: content.toPlay })}</p>
-		<div class="bottom">
-			<button type="button" class="locked" disabled>{t('home-locked')}</button>
-		</div>
 	{/if}
+	<div class="bottom">
+		<MapTiles
+			count={maps.count}
+			shown={maps.shown}
+			passed={maps.passed}
+			{scene}
+			onchoose={onshow}
+		/>
+		{#if content.kind === 'open'}
+			<BarButton alone onclick={onplay}>{t('home-play')}</BarButton>
+		{:else}
+			<button type="button" class="locked" disabled>{t('home-locked')}</button>
+		{/if}
+	</div>
 </aside>
 
 <style>
@@ -73,15 +93,19 @@
 	}
 
 	.goal {
-		margin: 0;
+		margin: var(--space-12) 0 0;
 		line-height: var(--line-text);
 	}
 
-	/* Its one button, at the bottom of the panel, 50 pixels high as **Play**. */
+	/* The tiles of the maps and the one button, at the bottom of the panel. */
 	.bottom {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-12);
 		margin-top: auto;
 	}
 
+	/* 50 pixels high, as **Play**. */
 	.locked {
 		display: block;
 		width: 100%;

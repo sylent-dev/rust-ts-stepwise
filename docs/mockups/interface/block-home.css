@@ -85,7 +85,11 @@
 .home-panel { flex: none; display: flex; flex-direction: column; box-sizing: border-box; width: 360px; height: 640px; padding: var(--space-16) var(--space-16) var(--space-16); background: var(--surface); box-shadow: var(--map-shadow); }
 .home-chapter { margin: 0; color: var(--weak); font-size: var(--size-small); }
 .home-panel h3 { margin: var(--space-2) 0 var(--space-12); color: var(--text); font: var(--weight-strong) var(--size-title)/var(--line-title) var(--font-text); letter-spacing: 0; text-transform: none; }
+/* The scene: the whole map, its cells filling it 8 pixels inside its edges, up to 40 pixels (decided on
+   2026-12-07, over 64 as on the level screen, which made the robot of a small room three times the one of
+   the hall, and 32, which left a small room lost in the scene). */
 .home-scene { flex: none; display: grid; height: 240px; }
+.home-scene-map { display: grid; --scene-cell: min(round(down, calc(312px / var(--map-columns)), 1px), round(down, calc(224px / var(--map-rows)), 1px), 40px); }
 /* The robot of the level to play waits: it looks to one side, then to the other, and blinks now and then. */
 .home-scene.is-play .app-robot > * { animation: home-look 7s var(--ease-move) infinite; }
 @keyframes home-look { 0%, 36%, 54%, 72%, 90%, 100% { transform: none; } 41%, 49% { transform: rotate(-32deg); } 77%, 85% { transform: rotate(32deg); } }
@@ -93,6 +97,7 @@
 .home-scene.is-play .app-robot > .home-eyelids { animation: home-look 7s var(--ease-move) infinite, home-blink 7s linear infinite; }
 @keyframes home-blink { 0%, 14%, 16.5%, 19%, 21.5%, 62%, 64.5%, 100% { opacity: 0; } 15%, 15.5%, 20%, 20.5%, 63%, 63.5% { opacity: 1; } }
 .home-goal { margin: var(--space-12) 0 0; line-height: var(--line-text); }
+.app-window.home-scene-sample { width: 360px; height: 640px; }
 
 /* The field of a code, on a locked level. */
 .home-code { margin-top: var(--space-12); }

@@ -50,6 +50,19 @@ export async function saveProgress(page: Page, levels: Record<string, unknown>):
 	}, levels);
 }
 
+/**
+ * Saves the code of the levels as `texts` says, by their stable names, without breakpoints, as the
+ * browser keeps it, in place of the one it holds: each level opens on its text.
+ */
+export async function saveCode(page: Page, texts: Record<string, string>): Promise<void> {
+	await page.evaluate((saved) => {
+		const levels = Object.fromEntries(
+			Object.entries(saved).map(([name, text]) => [name, { text }])
+		);
+		localStorage.setItem('stepwise.code', JSON.stringify({ levels, version: 1 }));
+	}, texts);
+}
+
 /** The progress of the levels of `names` done, by their stable names, no map passed. */
 export function levelsDone(names: readonly string[]): Record<string, unknown> {
 	return Object.fromEntries(names.map((name) => [name, { done: true, passed: {} }]));

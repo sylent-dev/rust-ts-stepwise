@@ -2,9 +2,9 @@
 // arrows move along where they point, and on the right the level chosen, its goal and its one
 // button. On the first levels of the website, in their order (`web/levels/chapters.toml`): First
 // steps, Around the corner, Mixed-up lines, then the four of Again and again.
-import { readdirSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import type { Locator, Page } from '@playwright/test';
-import { codeOf, expect, levelsDone, saveProgress, test } from './test-support.ts';
+import { codeOf, expect, levelsDone, saveCode, saveProgress, test } from './test-support.ts';
 
 /**
  * The stable names of the levels of the website, in the order of their files: neither the sandbox
@@ -14,10 +14,42 @@ const LEVELS = readdirSync(new URL('../levels', import.meta.url))
 	.filter((file) => file.endsWith('.toml') && file !== 'sandbox.toml' && file !== 'chapters.toml')
 	.map((file) => file.replace(/\.toml$/, ''));
 
-/** Opens the home screen, the levels of `done` done, by their stable names. */
-async function openHome(page: Page, done: readonly string[]): Promise<void> {
+/** The levels of the first three chapters, in their order, by their stable names. */
+const FIRST_LEVELS = [
+	'first-steps',
+	'around-the-corner',
+	'mixed-up-lines',
+	'a-long-way',
+	'step-by-step',
+	'bug-hunt',
+	'big-waves',
+	'small-waves',
+	'red-carpet',
+	'sunny-square',
+	'oops-wrong-row'
+];
+
+/** The solution of a level, which the tests of the core play, by its stable name. */
+function solution(name: string): string {
+	return readFileSync(
+		new URL(`../../crates/core/tests/solutions/${name}.txt`, import.meta.url),
+		'utf8'
+	);
+}
+
+/**
+ * Opens the home screen, the levels of `done` done, by their stable names, the progress of others
+ * as `more` says and their code as `code` says.
+ */
+async function openHome(
+	page: Page,
+	done: readonly string[],
+	more: Record<string, unknown> = {},
+	code: Record<string, string> = {}
+): Promise<void> {
 	await page.goto('');
-	await saveProgress(page, levelsDone(done));
+	await saveProgress(page, { ...levelsDone(done), ...more });
+	await saveCode(page, code);
 	await page.goto('levels');
 }
 
@@ -29,6 +61,21 @@ function stone(page: Page, number: number): Locator {
 /** The panel of the level chosen. */
 function panel(page: Page): Locator {
 	return page.getByRole('complementary');
+}
+
+/** The tile of a map in the panel, when the tiles are tabs, by its number. */
+function tile(page: Page, map: number): Locator {
+	return panel(page).getByRole('tab', { name: `Map ${String(map)}` });
+}
+
+/** The cell of the robot in the scene of the panel, `x,y`: 64 units a cell. */
+async function robotCell(page: Page): Promise<string> {
+	const robot = panel(page)
+		.getByRole('img', { name: 'The map' })
+		.locator('g[transform*="rotate("]');
+	const transform = (await robot.first().getAttribute('transform')) ?? '';
+	const [, x = '', y = ''] = /translate\(([-\d.]+) ([-\d.]+)\)/.exec(transform) ?? [];
+	return `${String(Number(x) / 64)},${String(Number(y) / 64)}`;
 }
 
 test('The screen opens on the first level not done, which Play opens', async ({ page }) => {
@@ -126,6 +173,95 @@ test('The goal names its shortcuts by their keys, as on the level screen', async
 	await expect(panel(page).getByText('Put them back in order')).toBeVisible();
 	await expect(panel(page)).not.toContainText('move-line-up');
 	await expect(panel(page).locator('kbd').first()).toBeVisible();
+});
+
+test('The scene shows the start of the level to play, and the drawing of a level done', async ({
+	page
+}) => {
+	await openHome(page, [], {
+		'first-steps': { done: true, passed: { 1: solution('first-steps') } }
+	});
+	await expect(panel(page)).toHaveAccessibleName('2. Around the corner');
+	await expect.poll(() => robotCell(page)).toBe('1,3');
+	// A level of one map: its tile tells it, and shows nothing else.
+	await expect(panel(page).getByRole('tab')).toHaveCount(0);
+	await expect(panel(page).getByRole('list', { name: 'The maps' })).toMatchAriaSnapshot(`
+		- list "The maps":
+		  - listitem: Map 1
+	`);
+
+	// The robot that the learner's code brought onto the square.
+	await stone(page, 1).click();
+	await expect.poll(() => robotCell(page)).toBe('4,1');
+	// Its name heard once, with the state that its teal shows.
+	await expect(panel(page).getByRole('list', { name: 'The maps' })).toMatchAriaSnapshot(`
+		- list "The maps":
+		  - listitem: Map 1, passed
+	`);
+});
+
+test('A tile shows another map of a level done, which Play opens', async ({ page }) => {
+	const code = solution('where-is-the-wall');
+	await openHome(page, FIRST_LEVELS, {
+		'where-is-the-wall': { done: true, passed: { 1: code, 2: code, 3: code } }
+	});
+	await stone(page, 12).click();
+	await expect(tile(page, 1)).toHaveAttribute('aria-selected', 'true');
+	await expect(tile(page, 1)).toHaveAccessibleDescription('Passed');
+	await expect(panel(page).getByRole('tabpanel')).toBeVisible();
+	await expect.poll(() => robotCell(page)).toBe('9,1');
+
+	await tile(page, 3).click();
+	await expect(tile(page, 3)).toHaveAttribute('aria-selected', 'true');
+	await expect.poll(() => robotCell(page)).toBe('2,1');
+	// The tiles are tabs: the arrows show the map beside.
+	await page.keyboard.press('ArrowLeft');
+	await expect(tile(page, 2)).toBeFocused();
+	await expect.poll(() => robotCell(page)).toBe('5,1');
+
+	// Another level shows its own first map.
+	await stone(page, 13).click();
+	await stone(page, 12).click();
+	await expect(tile(page, 1)).toHaveAttribute('aria-selected', 'true');
+
+	await tile(page, 2).click();
+	await panel(page).getByRole('button', { name: 'Play' }).click();
+	await expect(page).toHaveURL(/\/levels\/12\?map=2$/);
+});
+
+test('The level to play shows its first map not passed, a map passed at its start', async ({
+	page
+}) => {
+	const code = 'forward()\n';
+	await openHome(
+		page,
+		FIRST_LEVELS,
+		{ 'where-is-the-wall': { done: false, passed: { 1: code } } },
+		{ 'where-is-the-wall': code }
+	);
+	await expect(panel(page)).toHaveAccessibleName('12. Where is the wall?');
+	await expect(tile(page, 2)).toHaveAttribute('aria-selected', 'true');
+	await expect(tile(page, 1)).toHaveAccessibleDescription('Passed');
+	await expect(tile(page, 2)).toHaveAccessibleDescription('');
+
+	// The map passed shows its start, as Play opens it, the code kept.
+	await tile(page, 1).click();
+	await expect.poll(() => robotCell(page)).toBe('0,1');
+	await panel(page).getByRole('button', { name: 'Play' }).click();
+	await expect(page).toHaveURL(/\/levels\/12$/);
+	await expect(codeOf(page)).toHaveText(code.trim());
+});
+
+test('A level locked shows its first map, its tiles choosing nothing', async ({ page }) => {
+	await openHome(page, ['first-steps']);
+	await stone(page, 4).click();
+	await expect(panel(page).getByRole('button', { name: 'Locked' })).toBeDisabled();
+	await expect.poll(() => robotCell(page)).toBe('0,1');
+	await expect(panel(page).getByRole('tab')).toHaveCount(0);
+	await expect(panel(page).getByRole('list', { name: 'The maps' })).toMatchAriaSnapshot(`
+		- list "The maps":
+		  - listitem: Map 1
+	`);
 });
 
 /** How many scripts that the page at `address` loads hold the code editor, once `ready` shows. */
