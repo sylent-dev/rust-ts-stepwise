@@ -1,22 +1,27 @@
 <!-- The home screen under its header (see Home screen in specs.md): the path of the levels on the
      left, the level chosen on the right, both keeping their size, centered in the window, on the
      grid of the ground. It opens with the first level not done chosen, or the last one once every
-     level is done; a click or an arrow on the path chooses another, and only **Play** opens it. -->
+     level is done; a click or an arrow on the path chooses another, a tile of the panel another of
+     its maps, and only **Play** opens it, on the map shown. -->
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
+	import { openingCode } from '#lib/code/current-code.ts';
 	import { t } from '#lib/i18n.ts';
 	import { levelShortcutKeys } from '#lib/level-screen/level-shortcuts.ts';
+	import { mapQuery } from '#lib/levels/level-maps.ts';
 	import { chapterMessage, inChapters, levelMessage } from '#lib/levels/levels.ts';
 	import { currentPlatform } from '#lib/platform.ts';
 	import { currentProgress } from '#lib/progress/current-progress.svelte.ts';
-	import { levelToPlay } from '#lib/progress/progress.ts';
+	import { levelToPlay, progressOf } from '#lib/progress/progress.ts';
 	import { SMALLEST_WINDOW } from '#lib/shell/window-size.ts';
 	import HomePath from './home-path.svelte';
 	import LevelPanel from './level-panel.svelte';
-	import type { PanelContent } from './level-panel.ts';
+	import type { PanelContent, PanelMaps } from './level-panel.ts';
+	import { drawnBy, firstShown } from './panel-maps.ts';
+	import { sceneMap } from './panel-scene.ts';
 	import type { PathLevel } from './path-level-files.ts';
-	import { firstChosen, romanNumeral } from './path-levels.ts';
+	import { firstChosen, romanNumeral, squaresPassed, stoneState } from './path-levels.ts';
 
 	interface Props {
 		/** The levels, in their order. */
@@ -38,6 +43,9 @@
 
 	/** The level chosen: the one picked, or the one the screen opens with. */
 	const chosen = $derived(picked ?? firstChosen(progress, names));
+
+	/** The map of the level chosen that a tile has shown, once one has, until another level is chosen. */
+	let pickedMap: number | undefined = $state();
 
 	/** The keys of the shortcuts that a goal names, as the level screen gives them. */
 	const shortcuts = levelShortcutKeys(currentPlatform());
@@ -69,9 +77,29 @@
 			chapter: t('home-chapter', { number: romanNumeral(place + 1), title }),
 			chapterSaid: t('home-chapter', { number: place + 1, title }),
 			level: levelText(level),
-			content
+			content,
+			maps: panelMaps(level)
 		};
 	});
+
+	/**
+	 * The maps of a level, as the panel shows them: their tiles teal as its squares on the path, the
+	 * one a tile has shown or the one the level opens on, and the scene of that map, at its start or
+	 * as the learner's own code left it on a level done.
+	 */
+	function panelMaps(level: PathLevel): PanelMaps {
+		const state = stoneState(progress, names, level.number);
+		const kept = progressOf(progress, level.name);
+		const code = openingCode(level.name, level.startingCode).text;
+		const passed = squaresPassed(kept, code, level.mapCount);
+		const shown = pickedMap ?? firstShown(state, passed, level.mapCount);
+		return {
+			count: level.mapCount,
+			shown: state === 'locked' ? undefined : shown,
+			passed,
+			scene: sceneMap(level.text, shown, drawnBy(state, kept, shown))
+		};
+	}
 </script>
 
 <main class="home-ground">
@@ -83,6 +111,7 @@
 			{chosen}
 			onchoose={(number: number) => {
 				picked = number;
+				pickedMap = undefined;
 			}}
 		/>
 		{#if panel}
@@ -91,8 +120,13 @@
 				chapterSaid={panel.chapterSaid}
 				level={panel.level}
 				content={panel.content}
+				maps={panel.maps}
 				{shortcuts}
-				onplay={() => void goto(resolve(`levels/${String(panel.number)}`))}
+				onshow={(map: number) => {
+					pickedMap = map;
+				}}
+				onplay={() =>
+					void goto(resolve(`levels/${String(panel.number)}${mapQuery(panel.maps.shown ?? 1)}`))}
 			/>
 		{/if}
 	</div>

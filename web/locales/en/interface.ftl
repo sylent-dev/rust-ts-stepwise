@@ -74,6 +74,9 @@ home-chapter = Chapter { $number } · { $title }
 home-play = Play
 # The button in its place on a level locked, greyed.
 home-locked = Locked
+# Read to a screen reader on the tile of a map passed, which its teal shows: by the code the level
+# opens on, or by any code once the level is done.
+home-map-passed = Passed
 
 ## The bar of the progress, along the bottom of the header of a level and of the home screen.
 

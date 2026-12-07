@@ -15,9 +15,10 @@ const MAP =
 	"terrain = '''\n...\n'''\nrobot = { at = [0, 0], facing = \"east\" }\n\n[maps.goals]\nrobot_at = [2, 0]\n";
 
 describe('readPathLevels', () => {
-	it('gives each level its maps and its starting code', async () => {
-		const [found] = await readPathLevels([entry(levelOf(MAP, MAP))]);
-		expect(found).toMatchObject({ name: 'paint', mapCount: 2, startingCode: '' });
+	it('gives each level its maps, its starting code and the text of its file', async () => {
+		const text = levelOf(MAP, MAP);
+		const [found] = await readPathLevels([entry(text)]);
+		expect(found).toMatchObject({ name: 'paint', mapCount: 2, startingCode: '', text });
 	});
 
 	it('fails on a file that isn’t valid', async () => {
