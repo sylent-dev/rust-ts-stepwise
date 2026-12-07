@@ -102,8 +102,12 @@ const homeStone = (stone, chosen, tip) => `<button type="button" class="home-sto
 
 const homeRobotPlace = stone => `left:${stone.x}px;top:${stone.y - 22}px`;
 
-// The three scenes of the panel, the cells a little smaller than on the level screen.
-const HOME_CELL = 32;
+// A map in the scene of the panel: its cells fill the scene up to 40 pixels (block-home.css), from its
+// columns and its rows.
+const homeSceneMap = (rows, marks, links) =>
+  `<div class="home-scene-map" style="--map-columns:${rows[0].length};--map-rows:${rows.length}">${appRowsWorld(rows, marks, 0, links).replaceAll("--cell:0px", "--cell:var(--scene-cell)")}</div>`;
+
+// The three scenes of the samples.
 const homeFloor = (walls = []) => Array.from({ length: 7 }, (_, y) => Array.from({ length: 10 }, (_, x) => walls.includes(`${x},${y}`) ? "#" : ".").join(""));
 
 // The spiral of the learner, from the center of the map to its border.
@@ -130,13 +134,13 @@ function homeSquareMap(map) {
   const marks = {};
   cells.forEach((cell, index) => { marks[cell] = { goalPaint: "red", goalAround: squareGoalSides(index) }; });
   marks[cells[0]].robot = "east";
-  return appRowsWorld(homeFloor(walls), marks, HOME_CELL);
+  return homeSceneMap(homeFloor(walls), marks);
 }
 
 function homeSpiral(map) {
   const cells = homeSpiralCells();
   const rows = homeFloor(HOME_MAPS[map].spiral).map((row, y) => [...row].map((char, x) => cells.includes(`${x},${y}`) ? "b" : char).join(""));
-  return appRowsWorld(rows, { [cells.at(-1)]: { robot: "north" } }, HOME_CELL, pathLinks(...cells));
+  return homeSceneMap(rows, { [cells.at(-1)]: { robot: "north" } }, pathLinks(...cells));
 }
 
 // The ring of a square of side 3 cells, from its top left corner.
@@ -146,7 +150,7 @@ function homeTwoSquares() {
   const marks = { "4,5": { robot: "east" } };
   for (const cell of homeRing(1, 1)) marks[cell] = { goalPaint: "red" };
   for (const cell of homeRing(6, 2)) marks[cell] = { goalPaint: "blue" };
-  return appRowsWorld(homeFloor(["5,0", "5,1", "9,6"]), marks, HOME_CELL);
+  return homeSceneMap(homeFloor(["5,0", "5,1", "9,6"]), marks);
 }
 
 // Eyelids over the eyes of the robot, to blink while it waits (block-home.css).
