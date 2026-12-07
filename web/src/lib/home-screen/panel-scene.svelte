@@ -4,8 +4,7 @@
      tabs. -->
 <script lang="ts">
 	import MapView from '#lib/map/map-view.svelte';
-	import type { SceneMap } from './panel-scene.ts';
-	import { sceneSide } from './panel-scene.ts';
+	import { sceneSide, type SceneMap } from './panel-scene.ts';
 
 	interface Props {
 		map: SceneMap;

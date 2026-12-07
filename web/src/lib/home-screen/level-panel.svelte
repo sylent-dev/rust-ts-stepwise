@@ -34,9 +34,7 @@
 	const scene = `${heading}-scene`;
 
 	/** The tile of the map shown, when the tiles are tabs: the scene is its panel. */
-	const tab = $derived(
-		tilesAreTabs(maps) && maps.shown !== undefined ? tileId(scene, maps.shown) : undefined
-	);
+	const tab = $derived(tilesAreTabs(maps) ? tileId(scene, maps.shown) : undefined);
 </script>
 
 <aside class="panel" aria-labelledby={heading}>

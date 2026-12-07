@@ -1,9 +1,11 @@
 // The maps of the level chosen, as the panel of the home screen shows them (see Home screen in
-// specs.md): the map that it shows first, and the code whose final drawing its scene shows. A level
+// specs.md): the map that it shows, first or as a tile chose it, and the code whose final drawing
+// its scene shows. A level
 // done shows its first map, the drawing that the learner's own code left there; the level to play
 // its first map not passed, at its start, as **Play** opens it, a map already passed included (the
 // owner, 2026-12-07); a level locked its first map, at its start. Without a page, so that each case
-// is tested; the scene plays the code (panel-scene.ts).
+// is tested; the scene plays the code (panel-scene.ts), the screen keeps the map that a tile chose
+// (home-screen.svelte).
 
 import { mapToTry, type LevelProgress } from '#lib/progress/progress.ts';
 import type { StoneState } from './path-levels.ts';
@@ -23,4 +25,46 @@ export function firstShown(state: StoneState, passed: ReadonlySet<number>, count
  */
 export function drawnBy(state: StoneState, level: LevelProgress, map: number): string | undefined {
 	return state === 'done' ? level.passed.get(map) : undefined;
+}
+
+/**
+ * A map that a tile has shown, by its number from 1, with the number of the level it belongs to:
+ * it holds for that level alone, so that a level chosen otherwise, by the progress that another
+ * tab saves, opens on its own first map.
+ */
+export interface PickedMap {
+	readonly level: number;
+	readonly map: number;
+}
+
+/** The maps of a level, as the panel shows them, before the core draws the scene. */
+export interface MapsChoice {
+	/** The map whose tile is shown, by its number from 1; none on a level locked. */
+	readonly shown: number | undefined;
+	/** The map that the scene draws, by its number from 1. */
+	readonly drawn: number;
+	/** The code whose final drawing the scene shows; none for the start of the map. */
+	readonly drawnBy: string | undefined;
+}
+
+/**
+ * The maps of the level numbered `level`, of `count` maps, as the panel shows them: the one that
+ * `picked` holds for it, else the first one to show, its tiles teal for `passed`; on a level
+ * locked, its first map, without a tile shown.
+ */
+export function mapsChoice(
+	level: number,
+	state: StoneState,
+	kept: LevelProgress,
+	passed: ReadonlySet<number>,
+	count: number,
+	picked: PickedMap | undefined
+): MapsChoice {
+	const chosen = state !== 'locked' && picked?.level === level ? picked.map : undefined;
+	const drawn = chosen ?? firstShown(state, passed, count);
+	return {
+		shown: state === 'locked' ? undefined : drawn,
+		drawn,
+		drawnBy: drawnBy(state, kept, drawn)
+	};
 }

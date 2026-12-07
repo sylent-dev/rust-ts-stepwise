@@ -25,8 +25,10 @@ export interface PanelMaps {
  * Whether the tiles of the maps are tabs, whose panel is the scene: on a level open of more than
  * one map, where a click on one shows its map.
  */
-export function tilesAreTabs({ count, shown }: Pick<PanelMaps, 'count' | 'shown'>): boolean {
-	return shown !== undefined && count > 1;
+export function tilesAreTabs(
+	maps: Pick<PanelMaps, 'count' | 'shown'>
+): maps is Pick<PanelMaps, 'count'> & { readonly shown: number } {
+	return maps.shown !== undefined && maps.count > 1;
 }
 
 /** The id of the tile of the map numbered `map`, from the id of the scene. */

@@ -72,7 +72,7 @@
 		<span id={passedId} hidden>{t('home-map-passed')}</span>
 	</div>
 {:else}
-	<ul class="tiles">
+	<ul class="tiles" aria-label={t('map-tabs-name')}>
 		{#each maps as map (map)}
 			<li
 				class="tile"
@@ -80,9 +80,13 @@
 				class:is-passed={passed.has(map)}
 				class:is-locked={shown === undefined}
 			>
-				{t('map-tab', { map })}{#if passed.has(map)}<span class="said"
-						>, {t('home-map-passed')}</span
-					>{/if}
+				{#if passed.has(map)}
+					<span aria-hidden="true">{t('map-tab', { map })}</span><span class="said"
+						>{t('home-map-tile-passed', { map })}</span
+					>
+				{:else}
+					{t('map-tab', { map })}
+				{/if}
 			</li>
 		{/each}
 	</ul>

@@ -18,7 +18,7 @@
 	import HomePath from './home-path.svelte';
 	import LevelPanel from './level-panel.svelte';
 	import type { PanelContent, PanelMaps } from './level-panel.ts';
-	import { drawnBy, firstShown } from './panel-maps.ts';
+	import { mapsChoice, type PickedMap } from './panel-maps.ts';
 	import { sceneMap } from './panel-scene.ts';
 	import type { PathLevel } from './path-level-files.ts';
 	import { firstChosen, romanNumeral, squaresPassed, stoneState } from './path-levels.ts';
@@ -44,8 +44,8 @@
 	/** The level chosen: the one picked, or the one the screen opens with. */
 	const chosen = $derived(picked ?? firstChosen(progress, names));
 
-	/** The map of the level chosen that a tile has shown, once one has, until another level is chosen. */
-	let pickedMap: number | undefined = $state();
+	/** The map that a tile has shown, with its level, until a stone is chosen. */
+	let pickedMap: PickedMap | undefined = $state();
 
 	/** The keys of the shortcuts that a goal names, as the level screen gives them. */
 	const shortcuts = levelShortcutKeys(currentPlatform());
@@ -56,9 +56,9 @@
 	}
 
 	/**
-	 * What the panel shows of the level chosen: its chapter, numbered as its band, its title, and
-	 * its goal with **Play**, or on a level locked the level to finish first. Nothing for a number
-	 * that no stone gives.
+	 * What the panel shows of the level chosen: its chapter, numbered as its band, its title, its
+	 * goal with **Play**, or on a level locked the level to finish first, and its maps, the one
+	 * shown and its scene. Nothing for a number that no stone gives.
 	 */
 	const panel = $derived.by(() => {
 		const level = levels[chosen - 1];
@@ -92,12 +92,19 @@
 		const kept = progressOf(progress, level.name);
 		const code = openingCode(level.name, level.startingCode).text;
 		const passed = squaresPassed(kept, code, level.mapCount);
-		const shown = pickedMap ?? firstShown(state, passed, level.mapCount);
+		const { shown, drawn, drawnBy } = mapsChoice(
+			level.number,
+			state,
+			kept,
+			passed,
+			level.mapCount,
+			pickedMap
+		);
 		return {
 			count: level.mapCount,
-			shown: state === 'locked' ? undefined : shown,
+			shown,
 			passed,
-			scene: sceneMap(level.text, shown, drawnBy(state, kept, shown))
+			scene: sceneMap(level.text, drawn, drawnBy)
 		};
 	}
 </script>
@@ -123,7 +130,7 @@
 				maps={panel.maps}
 				{shortcuts}
 				onshow={(map: number) => {
-					pickedMap = map;
+					pickedMap = { level: panel.number, map };
 				}}
 				onplay={() =>
 					void goto(resolve(`levels/${String(panel.number)}${mapQuery(panel.maps.shown ?? 1)}`))}
