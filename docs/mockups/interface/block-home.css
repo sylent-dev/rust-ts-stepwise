@@ -136,13 +136,14 @@
 
 /* On hover, the head of the robot rises from behind a tile that can be chosen, its eyes searching: its body
    only, without its tracks, with some white under the visor. It is taller than the tile, so it is hidden at
-   rest; the tiles keep a stacking context of their own, so that it stays above the panel and behind its tile. */
+   rest; the tiles keep a stacking context of their own, so that it stays above the panel and behind its tile.
+   Never behind the tile shown, where a click does nothing (the owner, 2026-12-07, over every tile). */
 .home-maps { isolation: isolate; }
 .home-map[data-map]::before, .home-map[data-map]::after { content: ""; position: absolute; z-index: -1; pointer-events: none; opacity: 0; transition: transform var(--duration-appear) var(--ease-pop), opacity var(--duration-fade) var(--ease-appear); }
 .home-map[data-map]::before { left: calc(50% - 24px); top: 0; width: 48px; height: 29px; background: url(../world-elements/daylight/robot.svg) -21.5px -18.5px / 91px 91px no-repeat; border-radius: 14px 14px 0 0; }
 .home-map[data-map]::after { left: calc(50% - 17.1px); top: 7.2px; width: 34.3px; height: 15.7px; background: radial-gradient(circle at 9.3px 7.9px, var(--robot-eyes) 4px, transparent 4.5px), radial-gradient(circle at 25px 7.9px, var(--robot-eyes) 4px, transparent 4.5px), var(--robot-ink); border-radius: 7.9px; }
-.home-map[data-map]:hover::before { opacity: 1; transform: translateY(-27px); }
-.home-map[data-map]:hover::after { opacity: 1; transform: translateY(-27px); animation: home-tile-eyes 2.2s var(--duration-appear) var(--ease-move) infinite; }
+.home-map[data-map]:not(.is-shown):hover::before { opacity: 1; transform: translateY(-27px); }
+.home-map[data-map]:not(.is-shown):hover::after { opacity: 1; transform: translateY(-27px); animation: home-tile-eyes 2.2s var(--duration-appear) var(--ease-move) infinite; }
 @keyframes home-tile-eyes { 0%, 12%, 100% { background-position: 0 0, 0 0; } 22%, 40% { background-position: -3px 0, -3px 0; } 50%, 72% { background-position: 3px 0, 3px 0; } 84% { background-position: 0 0, 0 0; } }
 .app-window button.home-go { display: flex; align-items: center; justify-content: center; gap: var(--space-8); width: 100%; height: 50px; margin-top: var(--space-12); padding: 0; font-size: var(--size-lead); }
 /* Play: the button of Let's go (block-goal.css), with the robot that crosses it on hover. */
