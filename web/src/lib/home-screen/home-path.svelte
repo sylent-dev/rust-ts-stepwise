@@ -4,10 +4,11 @@
      It is laid out from the list of the levels (path-layout.ts), and the screen scrolls once it no
      longer fits, opened on the level chosen. The path is one stop of Tab, the stone chosen: the
      arrows move the robot where they point and choose the level it reaches. The robot slides to
-     the stone chosen, at once when an arrow comes while it slides, and a level done tosses it
-     under the pointer. -->
+     the stone chosen, at once in a run of arrows, and a level done tosses it under the
+     pointer. -->
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { on } from 'svelte/events';
 	import { openingCode } from '#lib/code/current-code.ts';
 	import { worldElements } from '#lib/elements.ts';
 	import { t } from '#lib/i18n.ts';
@@ -132,8 +133,9 @@
 	const SLIDE_TIME = 450;
 
 	/**
-	 * Whether the robot goes to the stone chosen at once rather than sliding: when an arrow comes
-	 * while it slides, so that it never trails behind the keyboard (the owner, 2026-12-07).
+	 * Whether the robot goes to the stone chosen at once rather than sliding: in a run of arrows,
+	 * each less than a slide after the one before, so that it never trails behind the keyboard; the
+	 * first arrow of a run, and one after a pause, slide (the owner, 2026-12-07).
 	 */
 	let jumps = $state(false);
 
@@ -164,6 +166,24 @@
 	/** Tosses the robot, unless it is tossed already or the learner asked for less motion. */
 	function toss(): void {
 		if (!matchMedia('(prefers-reduced-motion: reduce)').matches) tossed = true;
+	}
+
+	/**
+	 * Lets the next toss come once this one is over, at its end or cut short: asking for less
+	 * motion during a toss cancels it, and its class left would toss the robot again by itself
+	 * once the learner no longer asks. `animationcancel` is heard by hand: Svelte knows no
+	 * attribute for it on an image.
+	 */
+	function landing(image: HTMLImageElement): () => void {
+		const landed = (): void => {
+			tossed = false;
+		};
+		const ended = on(image, 'animationend', landed);
+		const cancelled = on(image, 'animationcancel', landed);
+		return () => {
+			ended();
+			cancelled();
+		};
 	}
 
 	/**
@@ -238,12 +258,7 @@
 				style:translate="{shown.x}px {shown.y - ROBOT_RISE}px"
 				style:--slide-time="{SLIDE_TIME}ms"
 			>
-				<img
-					src={worldElements.robot}
-					alt=""
-					class:tossed
-					onanimationend={() => (tossed = false)}
-				/>
+				<img src={worldElements.robot} alt="" class:tossed {@attach landing} />
 			</div>
 		{/if}
 	</div>
@@ -318,7 +333,7 @@
 
 	/* The robot, 36 pixels, placed by its center astride the top of the stone chosen: over that
 	   stone, under the title of another stone under the pointer (path-stone.svelte). It slides to
-	   the stone chosen, or goes there at once when an arrow comes while it slides. */
+	   the stone chosen, or goes there at once in a run of arrows. */
 	.robot {
 		position: absolute;
 		top: 0;

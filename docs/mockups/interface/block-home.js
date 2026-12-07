@@ -322,7 +322,7 @@ document.addEventListener("click", event => {
 
 // A click on a stone chooses its level: the robot goes there and the panel shows it; only Play opens it.
 // The path is one stop of Tab: the stone chosen alone takes the keyboard.
-// `jump` sends the robot there at once, for an arrow that comes while it slides.
+// `jump` sends the robot there at once, for an arrow in a run of arrows.
 function homeChoose(clicked, jump = false) {
   const screen = clicked.closest(".home-window");
   if (!screen) return;
@@ -382,7 +382,7 @@ document.addEventListener("keydown", event => {
   const target = homeKeyTarget(stones, stones[Number(pressed.dataset.level) - 1], event.key);
   if (!target) return;
   const next = screen.querySelector(`.home-stone[data-level="${target.number}"]`);
-  // An arrow that comes while the robot slides, 450 ms, sends it there at once.
+  // An arrow less than a slide, 450 ms, after the one before sends the robot there at once.
   const now = performance.now();
   homeChoose(next, now - Number(screen.dataset.movedAt ?? -Infinity) < 450);
   screen.dataset.movedAt = now;

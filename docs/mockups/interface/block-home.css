@@ -86,8 +86,8 @@
 .home-stone:hover .home-tip, .home-stone.is-tip .home-tip { display: block; }
 
 /* The robot, astride the top of the stone of the level chosen: it slides to the stone chosen, or goes there at
-   once when an arrow comes while it slides, so that it never trails behind the keyboard (the owner,
-   2026-12-07). */
+   once in a run of arrows, each less than a slide after the one before, so that it never trails behind the
+   keyboard; the first arrow of a run, and one after a pause, slide (the owner, 2026-12-07). */
 .home-robot { position: absolute; z-index: 2; width: 36px; height: 36px; margin: -18px 0 0 -18px; pointer-events: none; transition: left .45s var(--ease-move), top .45s var(--ease-move); }
 .home-robot.is-jumping { transition: none; }
 

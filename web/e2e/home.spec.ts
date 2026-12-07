@@ -325,10 +325,17 @@ test('The robot slides to the stone chosen, and a level done tosses it to the en
 	const moved = await motionsIn(path);
 	expect(moved).toContain('translate');
 	expect(moved).not.toContain('tossed');
-	// An arrow that comes while the robot slides sends it there at once.
+	// An arrow that comes less than a slide after the one before sends it there at once.
 	await page.keyboard.press('ArrowRight');
 	await expect(stone(page, 11)).toBeFocused();
 	expect(await motionsIn(path)).not.toContain('translate');
+
+	// Space on the stone chosen, a level done: the keyboard never tosses the robot.
+	await page.keyboard.press('Space');
+	expect(await motionsIn(path)).not.toContain('tossed');
+	// The pointer that comes over it does: the toss of the click has ended, and let it go.
+	await stone(page, 11).hover();
+	expect(await motionsIn(path)).toContain('tossed');
 });
 
 test('The robot of the scene waits on the level to play, its head rising behind a tile', async ({
