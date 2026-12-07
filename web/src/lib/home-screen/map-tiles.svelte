@@ -31,6 +31,14 @@
 	/** Whether a tile shows its map: on a level open of more than one map. */
 	const tabs = $derived(tilesAreTabs({ count, shown }));
 
+	/**
+	 * Whether the tile of a map is teal, and says so: never on a level locked, whose tiles are flat
+	 * slate, even with a map that a code passed before.
+	 */
+	function isPassed(map: number): boolean {
+		return shown !== undefined && passed.has(map);
+	}
+
 	/** The id of the sentence that tells a screen reader that a map has passed, which the teal shows. */
 	const passedId = $derived(`${scene}-passed`);
 
@@ -56,11 +64,11 @@
 				role="tab"
 				class="tile"
 				class:is-shown={isShown}
-				class:is-passed={passed.has(map)}
+				class:is-passed={isPassed(map)}
 				id={tileId(scene, map)}
 				aria-selected={isShown}
 				aria-controls={scene}
-				aria-describedby={passed.has(map) ? passedId : undefined}
+				aria-describedby={isPassed(map) ? passedId : undefined}
 				tabindex={isShown ? 0 : -1}
 				bind:this={buttons[map]}
 				{onkeydown}
@@ -77,10 +85,10 @@
 			<li
 				class="tile"
 				class:is-shown={map === shown}
-				class:is-passed={passed.has(map)}
+				class:is-passed={isPassed(map)}
 				class:is-locked={shown === undefined}
 			>
-				{#if passed.has(map)}
+				{#if isPassed(map)}
 					<span aria-hidden="true">{t('map-tab', { map })}</span><span class="said"
 						>{t('home-map-tile-passed', { map })}</span
 					>

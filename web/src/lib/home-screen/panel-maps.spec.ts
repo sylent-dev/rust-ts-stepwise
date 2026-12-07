@@ -41,7 +41,16 @@ describe('the maps that the panel shows', () => {
 	const kept = level({ 1: 'forward()\n', 2: 'forward()\n' }, true);
 
 	it('show the first map to show, as the level is chosen', () => {
-		expect(mapsChoice(12, 'open', level({}), new Set([1]), 3, undefined)).toStrictEqual({
+		expect(
+			mapsChoice({
+				level: 12,
+				state: 'open',
+				kept: level({}),
+				passed: new Set([1]),
+				count: 3,
+				picked: undefined
+			})
+		).toStrictEqual({
 			shown: 2,
 			drawn: 2,
 			drawnBy: undefined
@@ -49,7 +58,16 @@ describe('the maps that the panel shows', () => {
 	});
 
 	it('show the map that a tile chose, with the drawing of its code on a level done', () => {
-		expect(mapsChoice(12, 'done', kept, new Set([1, 2]), 2, { level: 12, map: 2 })).toStrictEqual({
+		expect(
+			mapsChoice({
+				level: 12,
+				state: 'done',
+				kept,
+				passed: new Set([1, 2]),
+				count: 2,
+				picked: { level: 12, map: 2 }
+			})
+		).toStrictEqual({
 			shown: 2,
 			drawn: 2,
 			drawnBy: 'forward()\n'
@@ -57,7 +75,16 @@ describe('the maps that the panel shows', () => {
 	});
 
 	it('leave aside a map that a tile chose on another level', () => {
-		expect(mapsChoice(13, 'open', level({}), new Set(), 2, { level: 12, map: 3 })).toStrictEqual({
+		expect(
+			mapsChoice({
+				level: 13,
+				state: 'open',
+				kept: level({}),
+				passed: new Set(),
+				count: 2,
+				picked: { level: 12, map: 3 }
+			})
+		).toStrictEqual({
 			shown: 1,
 			drawn: 1,
 			drawnBy: undefined
@@ -65,7 +92,16 @@ describe('the maps that the panel shows', () => {
 	});
 
 	it('draw the first map of a level locked, without a tile shown', () => {
-		expect(mapsChoice(12, 'locked', level({}), new Set(), 3, { level: 12, map: 3 })).toStrictEqual({
+		expect(
+			mapsChoice({
+				level: 12,
+				state: 'locked',
+				kept: level({}),
+				passed: new Set(),
+				count: 3,
+				picked: { level: 12, map: 3 }
+			})
+		).toStrictEqual({
 			shown: undefined,
 			drawn: 1,
 			drawnBy: undefined

@@ -92,14 +92,14 @@
 		const kept = progressOf(progress, level.name);
 		const code = openingCode(level.name, level.startingCode).text;
 		const passed = squaresPassed(kept, code, level.mapCount);
-		const { shown, drawn, drawnBy } = mapsChoice(
-			level.number,
+		const { shown, drawn, drawnBy } = mapsChoice({
+			level: level.number,
 			state,
 			kept,
 			passed,
-			level.mapCount,
-			pickedMap
-		);
+			count: level.mapCount,
+			picked: pickedMap
+		});
 		return {
 			count: level.mapCount,
 			shown,

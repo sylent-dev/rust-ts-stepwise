@@ -79,7 +79,7 @@ home-locked = Locked
 # name, `map-tab`.
 home-map-passed = Passed
 # The same, on a tile that only tells a map, read whole in place of its name: the one map of a
-# level done.
+# level done. A tile of a level locked never says it, its tiles flat slate.
 # $map (Number): the number of the map among those of the level, from 1.
 home-map-tile-passed = Map { $map }, passed
 

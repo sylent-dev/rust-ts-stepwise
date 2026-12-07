@@ -185,13 +185,19 @@ test('The scene shows the start of the level to play, and the drawing of a level
 	await expect.poll(() => robotCell(page)).toBe('1,3');
 	// A level of one map: its tile tells it, and shows nothing else.
 	await expect(panel(page).getByRole('tab')).toHaveCount(0);
-	await expect(panel(page).getByRole('list', { name: 'The maps' })).toBeVisible();
-	await expect(panel(page).getByRole('listitem')).toHaveText(['Map 1']);
+	await expect(panel(page).getByRole('list', { name: 'The maps' })).toMatchAriaSnapshot(`
+		- list "The maps":
+		  - listitem: Map 1
+	`);
 
 	// The robot that the learner's code brought onto the square.
 	await stone(page, 1).click();
 	await expect.poll(() => robotCell(page)).toBe('4,1');
-	await expect(panel(page).getByRole('listitem')).toContainText('Map 1, passed');
+	// Its name heard once, with the state that its teal shows.
+	await expect(panel(page).getByRole('list', { name: 'The maps' })).toMatchAriaSnapshot(`
+		- list "The maps":
+		  - listitem: Map 1, passed
+	`);
 });
 
 test('A tile shows another map of a level done, which Play opens', async ({ page }) => {
@@ -252,7 +258,10 @@ test('A level locked shows its first map, its tiles choosing nothing', async ({ 
 	await expect(panel(page).getByRole('button', { name: 'Locked' })).toBeDisabled();
 	await expect.poll(() => robotCell(page)).toBe('0,1');
 	await expect(panel(page).getByRole('tab')).toHaveCount(0);
-	await expect(panel(page).getByRole('listitem')).toHaveText(['Map 1']);
+	await expect(panel(page).getByRole('list', { name: 'The maps' })).toMatchAriaSnapshot(`
+		- list "The maps":
+		  - listitem: Map 1
+	`);
 });
 
 /** How many scripts that the page at `address` loads hold the code editor, once `ready` shows. */
