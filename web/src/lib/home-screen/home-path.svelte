@@ -1,8 +1,8 @@
 <!-- The path of the levels, on the left of the home screen (see Home screen in specs.md): the band
      of each chapter, with its number and its name; the line painted up to the last level open, a
      ghost after it; the stone of each level, and the robot astride the stone of the level chosen.
-     It is laid out from the list of the levels (path-layout.ts) and scrolls once it no longer fits,
-     opened on the level chosen. The path is one stop of Tab, the stone chosen: the arrows move the
+     It is laid out from the list of the levels (path-layout.ts), and the screen scrolls once it no
+     longer fits, opened on the level chosen. The path is one stop of Tab, the stone chosen: the arrows move the
      robot where they point and choose the level it reaches. The robot slides to the stone chosen,
      and hops when the pointer is over the level done it stands on. -->
 <script lang="ts">
@@ -108,20 +108,20 @@
 	/** The stones, by the place of their level, for the arrows that give one the focus. */
 	const buttons: (HTMLButtonElement | undefined)[] = $state([]);
 
-	let scroller: HTMLElement | undefined = $state();
+	/** The robot, which the screen opens scrolled to. */
+	let robot: HTMLElement | undefined = $state();
 
-	// The path opens scrolled to the level chosen, its robot in the middle of the height.
+	// The screen opens scrolled to the level chosen, its robot in the middle of the height,
+	// whichever block scrolls.
 	onMount(() => {
-		if (scroller && shown) {
-			scroller.scrollTop = shown.y - ROBOT_RISE - scroller.clientHeight / 2;
-		}
+		robot?.scrollIntoView({ block: 'center', behavior: 'instant' });
 	});
 
 	/** Moves the robot where an arrow points from `from`, and gives its stone the focus. */
 	function move(event: KeyboardEvent, from: Stone): void {
 		const key = pathKey(event);
 		if (key === undefined) return;
-		// Even where it points to no stone: the arrows would scroll the path.
+		// Even where it points to no stone: the arrows would scroll the screen.
 		event.preventDefault();
 		const to = stoneFrom(layout.stones, from, key);
 		if (to === undefined) return;
@@ -130,7 +130,7 @@
 	}
 </script>
 
-<div class="scroller" bind:this={scroller} style:width="{PATH_WIDTH}px">
+<div class="column" style:width="{PATH_WIDTH}px">
 	<div
 		class="path"
 		role="radiogroup"
@@ -181,7 +181,7 @@
 			/>
 		{/each}
 		{#if shown}
-			<div class="robot" style:translate="{shown.x}px {shown.y - ROBOT_RISE}px">
+			<div bind:this={robot} class="robot" style:translate="{shown.x}px {shown.y - ROBOT_RISE}px">
 				<img src={worldElements.robot} alt="" />
 			</div>
 		{/if}
@@ -189,14 +189,12 @@
 </div>
 
 <style>
-	/* The path keeps its width, and scrolls once it is taller than the window; shorter, it stands
-	   in the middle of the height. */
-	.scroller {
+	/* The path keeps its width; taller than the window, it makes the screen scroll, and shorter,
+	   it stands in the middle of the height. */
+	.column {
 		flex: none;
 		display: flex;
 		flex-direction: column;
-		height: 100%;
-		overflow: hidden auto;
 	}
 
 	/* It keeps the order of its stones and its robot to itself: no layer of the screen. */

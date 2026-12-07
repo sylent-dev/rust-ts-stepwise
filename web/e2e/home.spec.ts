@@ -167,6 +167,17 @@ test('Once every level is done, the screen opens on the last one, the path scrol
 	await expect(panel(page).getByRole('button', { name: 'Play' })).toBeVisible();
 });
 
+// The whole screen scrolls, its bar at the right edge of the window, rather than the path alone.
+test('The wheel over the panel scrolls the path, the panel staying in place', async ({ page }) => {
+	await openHome(page, LEVELS);
+	await expect(stone(page, 1)).not.toBeInViewport();
+	const before = await panel(page).boundingBox();
+	await panel(page).hover();
+	await page.mouse.wheel(0, -5000);
+	await expect(stone(page, 1)).toBeInViewport();
+	expect(await panel(page).boundingBox()).toEqual(before);
+});
+
 test('The goal names its shortcuts by their keys, as on the level screen', async ({ page }) => {
 	await openHome(page, ['first-steps', 'around-the-corner']);
 	await expect(panel(page)).toHaveAccessibleName('3. Mixed-up lines');

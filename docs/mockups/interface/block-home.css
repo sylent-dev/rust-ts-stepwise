@@ -12,11 +12,15 @@
 .home-count { position: absolute; left: 50%; transform: translateX(-50%); color: var(--weak); }
 .home-links { display: flex; gap: var(--space-2); margin-left: auto; }
 
-/* The path and the panel keep their size, centered in the window. */
-.home-stage { flex: 1; min-height: 0; display: flex; justify-content: center; background-color: var(--home-ground); background-image: var(--home-tiles); background-size: var(--home-tile-sizes); background-position: center; }
-.home-center { flex: none; display: flex; align-items: center; width: 1280px; height: 100%; }
-.home-scroll { flex: none; display: flex; flex-direction: column; width: 900px; height: 100%; overflow: hidden auto; }
+/* The path and the panel keep their size, centered in the window. The whole stage scrolls, as a page, its
+   bar at the right edge of the window, so that the wheel scrolls the path from anywhere; the panel stays in
+   the middle of the height (the owner, 2026-12-07, over a bar between the path and the panel). The stage is
+   a container, so that the panel takes its height. */
+.home-stage { flex: 1; min-height: 0; overflow: hidden auto; container-type: size; background-color: var(--home-ground); background-image: var(--home-tiles); background-size: var(--home-tile-sizes); background-position: center; }
+.home-center { display: flex; width: 1280px; min-height: 100%; margin: 0 auto; }
+.home-scroll { flex: none; display: flex; flex-direction: column; width: 900px; }
 .home-path { position: relative; flex: none; width: 900px; margin: auto 0; }
+.home-side { position: sticky; top: 0; display: flex; align-items: center; height: 100cqh; }
 
 /* A chapter: a light band behind its stones, with its number and its name, as tall as its rows (block-home.js). */
 .home-band { position: absolute; box-sizing: border-box; padding: var(--space-6) var(--space-8); background: var(--home-band); border-radius: var(--radius); }

@@ -262,7 +262,7 @@ function homeWindow({ chosen: level = HOME_TO_PLAY, tip, long = false, game = fa
         ${stones.map(stone => homeStone(stone, level, tip)).join("")}
         <img class="home-robot" src="world-elements/daylight/robot.svg" alt="" style="${homeRobotPlace(shown)}">
       </div></div>
-      ${homePanel(chapters, shown, code)}
+      <div class="home-side">${homePanel(chapters, shown, code)}</div>
     </div></div>
     ${overlay}
   </div>`;
@@ -367,9 +367,10 @@ document.addEventListener("keydown", event => {
   next.focus();
 });
 
-// The path opens scrolled to the level chosen, in the middle of its height when it doesn't fit.
-new MutationObserver(() => document.querySelectorAll(".home-scroll:not([data-placed])").forEach(scroll => {
-  scroll.dataset.placed = "";
-  const robot = scroll.querySelector(".home-robot");
-  scroll.scrollTop = robot.offsetTop - scroll.clientHeight / 2 + 20;
+// The path opens scrolled to the level chosen, in the middle of its height when it doesn't fit: the stage
+// scrolls, the path standing at its top.
+new MutationObserver(() => document.querySelectorAll(".home-stage:not([data-placed])").forEach(stage => {
+  stage.dataset.placed = "";
+  const robot = stage.querySelector(".home-robot");
+  stage.scrollTop = robot.offsetTop - stage.clientHeight / 2 + 20;
 })).observe(document.getElementById("sheet"), { childList: true, subtree: true });
