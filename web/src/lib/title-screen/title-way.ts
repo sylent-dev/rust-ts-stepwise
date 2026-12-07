@@ -91,6 +91,17 @@ export function wayPoint(way: Way, distance: number): WayPoint {
 	return last;
 }
 
+/**
+ * How many letters the robot has passed at a distance along the way, from the middle of each
+ * letter, in the pixels of the screen: the first part of the way crosses the name, so that a frame
+ * that comes late, the robot already far past the name, still shows them all.
+ */
+export function lettersPassed(middles: readonly number[], way: Way, distance: number): number {
+	const across = way.parts[0]?.length ?? 0;
+	const { x } = wayPoint(way, Math.min(distance, across));
+	return middles.filter((middle) => middle <= x).length;
+}
+
 function pointOn(part: Line | Arc, along: number): WayPoint {
 	if (part.kind === 'line') {
 		const share = part.length > 0 ? along / part.length : 0;

@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { timeDone, titleWay, wayDone, wayPoint, type Curve } from './title-way.ts';
+import { SCENE } from './title-scene.ts';
+import { lettersPassed, timeDone, titleWay, wayDone, wayPoint } from './title-way.ts';
 
-/** The curve of the scene of the title screen (title-scene.ts). */
-const SPEED: Curve = [0.75, 0.05, 0.55, 0.9];
+const SPEED = SCENE.speed;
 
 describe('the way of the robot', () => {
 	// A screen of 1280 × 720, the head at 440 × 320, the name ending at 820, a robot of 140.
@@ -61,6 +61,34 @@ describe('the way of the robot', () => {
 		for (let distance = 0; distance <= low.length; distance += 5) {
 			expect(wayPoint(low, distance).y).toBeGreaterThanOrEqual(320 - 1e-9);
 		}
+	});
+});
+
+describe('the letters that the robot has passed', () => {
+	const way = titleWay({ x: 440, y: 320 }, 820, 720, 140);
+	const middles = [520, 580, 640, 700, 760, 800];
+
+	it('are those whose middle it has passed, along the name', () => {
+		expect(lettersPassed(middles, way, 0)).toBe(0);
+		const across = way.parts[0]?.length ?? 0;
+		// At 650 pixels from the left edge of the screen.
+		expect(lettersPassed(middles, way, 650 + 120)).toBe(3);
+		expect(lettersPassed(middles, way, across)).toBe(middles.length);
+	});
+
+	it('are all of them once it has left the name, at any frame, however late', () => {
+		const across = way.parts[0]?.length ?? 0;
+		for (const distance of [across, across + 1, (across + way.length) / 2, way.length]) {
+			expect(lettersPassed(middles, way, distance)).toBe(middles.length);
+		}
+	});
+
+	it('are all of them in a wide screen, whose way crosses the name past half its length', () => {
+		const wide = titleWay({ x: 1100, y: 320 }, 1900, 720, 140);
+		const far = [1180, 1300, 1500, 1700, 1880];
+		const across = wide.parts[0]?.length ?? 0;
+		expect(across).toBeGreaterThan(wide.length / 2);
+		expect(lettersPassed(far, wide, across)).toBe(far.length);
 	});
 });
 

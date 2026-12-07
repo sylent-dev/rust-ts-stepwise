@@ -14,6 +14,7 @@ import {
 	openLevelWith,
 	stateOf,
 	stepsRun,
+	successHead,
 	test,
 	writeCode
 } from './test-support.ts';
@@ -260,4 +261,17 @@ test('After the last level of the game, All levels is the main button', async ({
 	await expect(panel.getByRole('link', { name: 'All levels' })).toHaveCount(0);
 	await page.keyboard.press('Enter');
 	await expect(page).toHaveURL(/\/levels$/);
+});
+
+test.describe('For a learner who asked for less motion', () => {
+	test.use({ reducedMotion: 'reduce' });
+
+	test('the head of the panel is the logo at once, nothing moving', async ({ page }) => {
+		await passAroundTheCorner(page);
+		const head = successHead(panelOf(page, 2));
+		await expect(head).toBeVisible();
+		expect(await head.evaluate((element) => element.getAnimations({ subtree: true }).length)).toBe(
+			0
+		);
+	});
 });

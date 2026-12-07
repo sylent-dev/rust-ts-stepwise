@@ -1,9 +1,16 @@
 // The title screen (see Title screen in specs.md): the first screen, at `/`, with the name of
 // Stepwise and one button, **Play** until the learner has opened a level, then **Continue**, both
 // leading to the home screen, at `/levels`, whose name leads back; the gear opens the settings.
-// Its scene plays each time it opens, but for a learner who asked for less motion, as the browser
-// of these tests asks, but for those of the scene.
-import { expect, openLevelWith, sceneRobot, test, titleScreen } from './test-support.ts';
+// Its scene plays each time it opens, except for a learner who asked for less motion; these tests
+// ask for less motion, except those of the scene.
+import {
+	expect,
+	expectTitleAtRest,
+	openLevelWith,
+	sceneRobot,
+	test,
+	titleScreen
+} from './test-support.ts';
 
 test.use({ reducedMotion: 'reduce' });
 
@@ -78,8 +85,28 @@ test.describe('The scene', () => {
 		await expect(titleScreen(page)).toHaveAttribute('data-scene', 'playing');
 		await expect(sceneRobot(page)).toBeVisible();
 		await expect(titleScreen(page)).toHaveAttribute('data-scene', 'played', { timeout: 6000 });
-		await expect(sceneRobot(page)).toHaveCount(0);
-		await expect(page.getByRole('button', { name: 'Play' })).toHaveCSS('opacity', '1');
+		await expectTitleAtRest(page);
+	});
+
+	test('leaves the whole name when a frame comes late, the robot far past it', async ({ page }) => {
+		await page.clock.install();
+		await page.goto('');
+		await expect(titleScreen(page)).toHaveAttribute('data-scene', 'playing');
+		await page.clock.pauseAt(await page.evaluate(() => Date.now() + 10));
+		await page.clock.runFor(300);
+		// The next frame comes 2.5 seconds later, as after a tab left a moment.
+		await page.clock.fastForward(2500);
+		await page.clock.resume();
+		await expect(titleScreen(page)).toHaveAttribute('data-scene', 'played');
+		await expectTitleAtRest(page);
+	});
+
+	test('ends at once when the window changes its size', async ({ page }) => {
+		await page.goto('');
+		await expect(titleScreen(page)).toHaveAttribute('data-scene', 'playing');
+		await page.setViewportSize({ width: 1400, height: 800 });
+		await expect(titleScreen(page)).toHaveAttribute('data-scene', 'played');
+		await expectTitleAtRest(page);
 	});
 
 	test('ends at once at a click, which never plays while Play is hidden', async ({ page }) => {
@@ -89,7 +116,7 @@ test.describe('The scene', () => {
 		await page.getByRole('button', { name: 'Play' }).click({ force: true });
 		await expect(titleScreen(page)).toHaveAttribute('data-scene', 'played');
 		await expect(page).not.toHaveURL(/\/levels$/);
-		await expect(sceneRobot(page)).toHaveCount(0);
+		await expectTitleAtRest(page);
 		await page.getByRole('button', { name: 'Play' }).click();
 		await expect(page).toHaveURL(/\/levels$/);
 	});

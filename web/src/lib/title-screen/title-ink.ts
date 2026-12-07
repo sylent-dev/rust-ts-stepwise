@@ -1,25 +1,54 @@
 // The ink of the robot in the scene of the title screen (see Title screen in specs.md), tuned by eye
 // by the owner on the mock-up (block-title-scene.js of the mock-up of the interface, 2026-12-06):
 // a stroke of discs along the way, which a filter of the page flows into one liquid stroke, drops
-// thrown on its sides, and drips that run down from it. It goes piece by piece, each piece lasting
-// a time of its own, and is all gone once the head is there. The same at every run: its chances
-// are drawn from the place of each point along the way.
+// thrown on its sides, and drips that run down from it, a drop at the end of each. It goes piece
+// by piece, each piece lasting a time of its own, and is all gone once the head is there. The same
+// at every run: its chances are drawn from the place of each point along the way. Its sizes are
+// those of letters of 96 pixels, and grow with the name.
 
-/** The ink, for a stroke 0.8 times as wide as the letters are tall. */
+/** The ink, for letters of 96 pixels: its sizes grow with the name. */
 export const INK = {
-	width: 0.8, // for the height of the letters (their font size)
-	step: 2, // pixels between two points of the ink
-	piece: 26, // the points of a piece of ink, which goes on its own
-	lasts: 1200, // how long a piece may stay, at most, in milliseconds
-	shrink: 320, // how long it takes to shrink away, breaking into drops
-	stray: 0.07, // how far its blobs stray across the stroke, from one side to the other, for its width
-	drops: 0.012, // the share of its points that throw a drop beside it
-	throw: 0.27, // how far past its edge, at most, for its width
-	drips: 0.08, // the share of its points, where it goes across, from which a drip runs down
-	run: [45, 74], // how long a drip runs, in pixels: at least, and at most that much more
-	pace: 1100, // how long a drip takes to run out, slowing down
-	fall: 740 // how fast the drop at its end then falls, in pixels per second squared
+	/** The size of the letters that the ink was tuned for, in pixels. */
+	letters: 96,
+	/** The width of the stroke, for the height of the letters (their font size). */
+	width: 0.8,
+	/** The pixels between two points of the ink, along the way. */
+	step: 2,
+	/** The points of a piece of ink, which goes on its own. */
+	piece: 26,
+	/** How long a piece may stay, at most, in milliseconds. */
+	lasts: 1200,
+	/** How long it takes to shrink away, breaking into drops, in milliseconds. */
+	shrink: 320,
+	/** How far its blobs stray across the stroke, from one side to the other, for its width. */
+	stray: 0.07,
+	/** The share of its points that throw a drop beside it. */
+	drops: 0.012,
+	/** How far past its edge a drop lands, at least, in pixels. */
+	gap: 6,
+	/** How much farther, at most, for its width. */
+	throw: 0.27,
+	/** The radius of a drop, at least, and at most that much more, in pixels. */
+	drop: [3, 8],
+	/** The share of its points, where it goes across, from which a drip runs down. */
+	drips: 0.08,
+	/** How thick a drip is, at least, and at most that much more, in pixels. */
+	thick: [7, 8],
+	/** How long a drip runs, at least, and at most that much more, in pixels. */
+	run: [45, 74],
+	/** How long a drip takes to run out, slowing down, in milliseconds. */
+	pace: 1100,
+	/**
+	 * The blur of the filter that makes it liquid, in pixels: how viscous it looks, between an ink
+	 * that holds in threads and one that parts into drops.
+	 */
+	blur: 7.55
 } as const;
+
+/** The blur of the filter that makes the ink liquid, for letters of this size, in pixels. */
+export function inkBlur(letters: number): number {
+	return (INK.blur * letters) / INK.letters;
+}
 
 /**
  * A point of the ink: where the robot passed, the normal of its way there (`nx`, `ny`, to its
@@ -79,15 +108,17 @@ function disc(paint: InkPaint, x: number, y: number, radius: number): void {
 
 /**
  * The stroke: discs along the way, their size wobbling and their place straying a little, and drops
- * thrown on its sides. `width`, the width of the stroke, in pixels.
+ * thrown on its sides. `letters`, the size of the letters of the name, in pixels.
  */
 export function drawInk(
 	paint: InkPaint,
 	points: readonly InkPoint[],
 	time: number,
-	width: number,
+	letters: number,
 	until: number
 ): void {
+	const width = letters * INK.width;
+	const grow = letters / INK.letters;
 	for (const point of points) {
 		const left = inkLeft(point, time, until);
 		if (left <= 0) continue;
@@ -98,8 +129,9 @@ export function drawInk(
 		}
 		if (chance(point.index + 500) < INK.drops) {
 			const side = chance(point.index + 600) < 0.5 ? -1 : 1;
-			const away = side * (width / 2 + 6 + chance(point.index + 700) * INK.throw * width);
-			const radius = (3 + chance(point.index + 800) * 8) * left;
+			const away =
+				side * (width / 2 + INK.gap * grow + chance(point.index + 700) * INK.throw * width);
+			const radius = (INK.drop[0] + chance(point.index + 800) * INK.drop[1]) * grow * left;
 			disc(paint, point.x + point.nx * away, point.y + point.ny * away, radius);
 		}
 	}
@@ -107,32 +139,33 @@ export function drawInk(
 
 /**
  * The drips: they run down from the lower edge of the stroke where it goes across, slowing down as
- * they run out, then a drop comes off the end of each and falls on; they go with their piece.
+ * they run out, a drop at the end of each; they go with their piece. `letters`, the size of the
+ * letters of the name, in pixels.
  */
 export function drawDrips(
 	paint: InkPaint,
 	points: readonly InkPoint[],
 	time: number,
-	width: number,
+	letters: number,
 	until: number
 ): void {
+	const width = letters * INK.width;
+	const grow = letters / INK.letters;
 	for (const point of points) {
 		if (chance(point.index + 900) > INK.drips || Math.abs(point.nx) > 0.5) continue;
-		const thick = (7 + chance(point.index + 990) * 8) * inkLeft(point, time, until);
+		const thick =
+			(INK.thick[0] + chance(point.index + 990) * INK.thick[1]) *
+			grow *
+			inkLeft(point, time, until);
 		if (thick <= 0.3) continue;
-		const age = time - point.at;
 		const top = point.y + width * 0.38;
-		const length = INK.run[0] + chance(point.index + 950) * INK.run[1];
-		const end = top + length * (1 - (1 - clamp(age / INK.pace)) ** 2);
+		const length = (INK.run[0] + chance(point.index + 950) * INK.run[1]) * grow;
+		const end = top + length * (1 - (1 - clamp((time - point.at) / INK.pace)) ** 2);
 		paint.lineWidth = thick;
 		paint.beginPath();
 		paint.moveTo(point.x, top);
 		paint.lineTo(point.x, end);
 		paint.stroke();
 		disc(paint, point.x, end, thick * 0.7);
-		if (age > INK.pace) {
-			const fallen = (age - INK.pace) / 1000;
-			disc(paint, point.x, end + INK.fall * fallen * fallen + 6, thick * 0.55);
-		}
 	}
 }

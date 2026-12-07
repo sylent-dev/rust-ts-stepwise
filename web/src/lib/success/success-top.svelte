@@ -212,13 +212,14 @@
 	}
 
 	/* Nothing moves for a learner who asked for less motion: the top is there at once, as it
-	   ends. */
+	   ends. The shapes of the head are named as their animations name them, so that this rule,
+	   which comes after them, weighs as much and wins. */
 	@media (prefers-reduced-motion: reduce) {
 		.stroke,
 		.crossing,
 		h2,
 		.head,
-		.head :global(*) {
+		.head :global(:is(.body, .visor, .bay, .eye, .line)) {
 			animation: none;
 		}
 	}

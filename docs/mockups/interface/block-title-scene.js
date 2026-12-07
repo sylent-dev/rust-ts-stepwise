@@ -36,7 +36,6 @@ const TITLE_INK = {
   drips: 0.08, // the share of its points, where it goes across, from which a drip runs down
   run: [45, 74], // how long a drip runs, in pixels: at least, and at most that much more
   pace: 1100, // how long a drip takes to run out, slowing down
-  fall: 740, // how fast the drop at its end then falls, in pixels per second squared
 };
 
 // The yellow of the paint of the map.
@@ -87,7 +86,8 @@ function titleInk(paint, points, time, width, until) {
 }
 
 // Drips run down from the lower edge of the stroke where it goes across, slowing down as they run out,
-// then a drop comes off the end of each and falls on; they go with their piece of ink.
+// a drop at the end of each; they go with their piece of ink. A drop that came off and fell on was set
+// aside at step 21h4: the filter that makes the ink liquid wiped it out, too small.
 function titleDrips(paint, points, time, width, until) {
   for (const point of points) {
     if (titleRandom(point.index + 900) > TITLE_INK.drips || Math.abs(point.nx) > 0.5) continue;
@@ -102,10 +102,6 @@ function titleDrips(paint, points, time, width, until) {
     paint.lineTo(point.x, end);
     paint.stroke();
     titleDisc(paint, point.x, end, thick * 0.7);
-    if (age > TITLE_INK.pace) {
-      const fallen = (age - TITLE_INK.pace) / 1000;
-      titleDisc(paint, point.x, end + TITLE_INK.fall * fallen * fallen + 6, thick * 0.55);
-    }
   }
 }
 
@@ -154,7 +150,7 @@ function titlePlace(head, size) {
 
 function titleMorph({ robot, stage, headPlace, place, run, screen, showHead }) {
   const [left, top, width, height] = headPlace;
-  stage.insertAdjacentHTML("beforeend", `<div class="title-morph" aria-hidden="true" style="left:${left}px;top:${top}px;width:${width}px;height:${height}px;transform-origin:${place.origin[0]}px ${place.origin[1]}px">${DRAWINGS["robot-to-logo"]}</div>`);
+  stage.insertAdjacentHTML("beforeend", `<div class="title-morph" aria-hidden="true">${DRAWINGS["robot-to-logo"]}</div>`);
   const shape = stage.querySelector(".title-morph");
   const start = new Map(titleShapes(DRAWINGS.robot).map((figures, index) => [TITLE_ROBOT_PARTS[index], titleFigures(figures)]));
   const end = new Map(titleShapes(DRAWINGS["robot-to-logo"]).filter(figures => figures.has("class")).map(figures => [figures.get("class"), titleFigures(figures)]));
@@ -162,11 +158,10 @@ function titleMorph({ robot, stage, headPlace, place, run, screen, showHead }) {
   const mouth = shape.querySelector(".mouth");
   mouth.style.strokeDasharray = "1";
   const after = (t, from) => Math.max(0, (t - from) / (1 - from));
-  robot.style.visibility = "hidden";
-  return titleTween(TITLE_SCENE.morph, t => {
+  const update = t => {
     for (const [part, from] of start) {
       const to = end.get(part);
-      const element = shape.querySelector(`.${part.split(" ").join(".")}`);
+      const element = [...shape.querySelectorAll("[class]")].find(found => found.getAttribute("class") === part);
       if (!to || !element) continue;
       for (const name of new Set([...from.keys(), ...to.keys()])) {
         element.setAttribute(name, titleMix(from.get(name) ?? 1, to.get(name) ?? 1, t));
@@ -174,8 +169,18 @@ function titleMorph({ robot, stage, headPlace, place, run, screen, showHead }) {
     }
     face.setAttribute("opacity", after(t, 0.45));
     mouth.setAttribute("stroke-dashoffset", 1 - after(t, 0.5));
-    shape.style.transform = `scale(${titleMix(place.grow, 1, t)})`;
-  }, run, screen).then(() => {
+    // Grown around the center of the robot by the size of its box rather than by a transform, so that
+    // it is drawn sharp at every size.
+    const scale = titleMix(place.grow, 1, t);
+    Object.assign(shape.style, {
+      left: `${left + place.origin[0] * (1 - scale)}px`, top: `${top + place.origin[1] * (1 - scale)}px`,
+      width: `${width * scale}px`, height: `${height * scale}px`,
+    });
+  };
+  // The robot gives way to its drawing in the same frame, drawn as the robot.
+  update(0);
+  robot.style.visibility = "hidden";
+  return titleTween(TITLE_SCENE.morph, update, run, screen).then(() => {
     showHead();
     shape.remove();
   });
@@ -266,6 +271,8 @@ function titleScenePlay(screen) {
   });
   way.setAttribute("d", titleWay(parking.park, wordBox.right - box.left, box.height));
   const length = way.getTotalLength();
+  // The first part of the way, from the left of the screen to past the end of the name (titleWay).
+  const acrossName = wordBox.right - box.left + 40 + 120;
 
   // The ink, over the letters.
   const ratio = devicePixelRatio || 1;
@@ -278,7 +285,6 @@ function titleScenePlay(screen) {
   const width = parseFloat(getComputedStyle(word).fontSize) * TITLE_INK.width;
   const points = [];
   let painted = 0;
-  let shown = 0;
   let arrived = false;
 
   // Everything hidden but the ground; the head keeps the place it takes in the name.
@@ -321,9 +327,10 @@ function titleScenePlay(screen) {
     const until = time < travel ? Infinity : travel + TITLE_SCENE.morph;
     titleInk(paint, points, time, width, until);
     titleDrips(paint, points, time, width, until);
-    // A letter shows once the robot has passed its middle, under the ink that covers it.
-    const robotAt = way.getPointAtLength(distance);
-    while (shown < letters.length && distance < length / 2 && robotAt.x >= letters[shown].middle) shown += 1;
+    // A letter shows once the robot has passed its middle, under the ink that covers it: read on the
+    // first part of the way, which crosses the name, so that a frame that comes late shows them all.
+    const across = way.getPointAtLength(Math.min(distance, acrossName));
+    const shown = letters.filter(letter => letter.middle <= across.x).length;
     if (shown) word.style.clipPath = shown === letters.length ? "none" : `polygon(-40px -60px, ${letters[shown - 1].right}px -60px, ${letters[shown - 1].right}px 200%, -40px 200%)`;
     if (time < travel) robot.style.transform = place(distance);
     else if (!arrived) { arrived = true; robot.style.transform = place(length); arrive(); }

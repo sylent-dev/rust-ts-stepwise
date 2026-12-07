@@ -9,7 +9,7 @@
 // the grid of the ground over the whole scene.
 
 import { robotDrawing, robotToLogoDrawing } from '#lib/elements.ts';
-import { drawDrips, drawInk, INK, type InkPoint } from './title-ink.ts';
+import { drawDrips, drawInk, INK, inkBlur, type InkPoint } from './title-ink.ts';
 import {
 	drawingBox,
 	morphFrame,
@@ -18,7 +18,15 @@ import {
 	robotFigures,
 	type MorphPlace
 } from './title-morph.ts';
-import { timeDone, titleWay, wayDone, wayPoint, type Curve, type Way } from './title-way.ts';
+import {
+	lettersPassed,
+	timeDone,
+	titleWay,
+	wayDone,
+	wayPoint,
+	type Curve,
+	type Way
+} from './title-way.ts';
 
 /** The durations of the scene, in milliseconds, and the size of its robot. */
 export const SCENE = {
@@ -66,7 +74,23 @@ export interface SceneParts {
 	readonly robot: HTMLImageElement;
 	/** What holds the drawing of the robot that becomes the head (robot-to-logo.svg). */
 	readonly morph: HTMLElement;
+	/** The blur of the filter that makes the ink liquid, which grows with the name. */
+	readonly blur: SVGElement;
 }
+
+/** What the scene tells the screen. */
+export interface SceneEvents {
+	/** The head is there: the screen brings **Play**. */
+	readonly onArrived: () => void;
+	/** A frame threw: the screen is left at rest, and the error written for the developer. */
+	readonly onFailed: (error: unknown) => void;
+}
+
+/**
+ * The room that the clip of the name leaves around the letters shown, in pixels: left of its box,
+ * where the round of the `s` passes it, and above it; below, as much as the name is high.
+ */
+const LETTER_ROOM = { left: 40, above: 60 } as const;
 
 /** Hides what the scene shows: the head of the logo and the letters of the name. */
 export function hideForScene({ head, name }: SceneParts): void {
@@ -102,43 +126,52 @@ function lettersOf(name: HTMLElement, screen: DOMRect): Letter[] {
 	});
 }
 
-/** The shapes of the drawing of the morph, by the name of their part. */
+/**
+ * The shapes of the drawing of the morph, by the name of their part: their class, as the drawing
+ * writes it, which is how its figures were read (`namedFigures`).
+ */
 function morphShapes(morph: HTMLElement): Map<string, Element> {
 	const shapes = new Map<string, Element>();
-	for (const part of HEAD_END.keys()) {
-		const shape = morph.querySelector(`.${part.split(' ').join('.')}`);
-		if (shape !== null) shapes.set(part, shape);
+	for (const shape of morph.querySelectorAll('[class]')) {
+		const part = shape.getAttribute('class');
+		if (part !== null && HEAD_END.has(part)) shapes.set(part, shape);
 	}
 	return shapes;
 }
 
+const px = (value: number): string => `${String(value)}px`;
+
 /**
- * Plays the scene on the parts of the screen, the head and the letters already hidden, and tells
- * `onArrived` once the head is there. Returns what ends it at once, leaving the screen at rest, or
- * `undefined` when it can't play (a drawing that doesn't read, a page without a canvas): the screen
+ * Plays the scene on the parts of the screen, the head and the letters already hidden. Returns
+ * what ends it at once, leaving the screen at rest, as its end does; or `undefined` when it can't
+ * play (a drawing that doesn't read, a page without a canvas, a head not drawn yet): the screen
  * then shows at rest.
  */
-export function playTitleScene(parts: SceneParts, onArrived: () => void): (() => void) | undefined {
-	const { screen, head, name, canvas, robot, morph } = parts;
+export function playTitleScene(
+	parts: SceneParts,
+	{ onArrived, onFailed }: SceneEvents
+): (() => void) | undefined {
+	const { screen, head, name, canvas, robot, morph, blur } = parts;
 	const paint = canvas.getContext('2d');
 	const drawing = morph.querySelector('svg');
+	const headBox = head.getBoundingClientRect();
 	if (
 		paint === null ||
 		drawing === null ||
 		ROBOT_BOX === undefined ||
 		MORPH_BOX === undefined ||
-		ROBOT_START.size === 0
+		ROBOT_START.size === 0 ||
+		headBox.width === 0
 	)
 		return undefined;
 
 	// Where the head and the letters stand, in the pixels of the screen.
 	const stage = screen.getBoundingClientRect();
-	const headBox = head.getBoundingClientRect();
 	const nameBox = name.getBoundingClientRect();
 	const letters = lettersOf(name, stage);
-	const fontSize = parseFloat(getComputedStyle(name).fontSize);
-	const size = fontSize * SCENE.robot;
-	const width = fontSize * INK.width;
+	const middles = letters.map(({ middle }) => middle);
+	const letterSize = parseFloat(getComputedStyle(name).fontSize);
+	const size = letterSize * SCENE.robot;
 	const headPlace = { x: headBox.left - stage.left, y: headBox.top - stage.top };
 	const place: MorphPlace = morphPlace(
 		{ ...headPlace, width: headBox.width, height: headBox.height },
@@ -157,17 +190,11 @@ export function playTitleScene(parts: SceneParts, onArrived: () => void): (() =>
 		.getPropertyValue('--paint-yellow')
 		.trim();
 	paint.lineCap = 'round';
+	blur.setAttribute('stdDeviation', String(inkBlur(letterSize)));
 
-	// The robot, and the drawing of the morph laid over the head, hidden until the robot parks.
-	robot.style.width = robot.style.height = `${String(size)}px`;
+	// The robot, and the drawing of the morph, hidden until the robot parks.
+	robot.style.width = robot.style.height = px(size);
 	robot.style.visibility = 'visible';
-	Object.assign(morph.style, {
-		left: `${String(headPlace.x)}px`,
-		top: `${String(headPlace.y)}px`,
-		width: `${String(headBox.width)}px`,
-		height: `${String(headBox.height)}px`,
-		transformOrigin: `${String(place.origin.x)}px ${String(place.origin.y)}px`
-	});
 	const shapes = morphShapes(morph);
 	const face = morph.querySelector('.face');
 	const mouth = morph.querySelector<SVGElement>('.mouth');
@@ -175,9 +202,11 @@ export function playTitleScene(parts: SceneParts, onArrived: () => void): (() =>
 
 	const robotAt = (distance: number): string => {
 		const { x, y, angle } = wayPoint(way, distance);
-		return `translate(${String(x - size / 2)}px, ${String(y - size / 2)}px) rotate(${String(angle + Math.PI / 2)}rad)`;
+		return `translate(${px(x - size / 2)}, ${px(y - size / 2)}) rotate(${String(angle + Math.PI / 2)}rad)`;
 	};
 
+	// The drawing of the morph, laid over the head and grown around the center of the robot by the
+	// size of its box rather than by a transform, so that it is drawn sharp at every size.
 	const showMorph = (progress: number): void => {
 		const frame = morphFrame(ROBOT_START, HEAD_END, place.grow, easeInOut(progress));
 		for (const [part, figures] of frame.parts) {
@@ -186,22 +215,29 @@ export function playTitleScene(parts: SceneParts, onArrived: () => void): (() =>
 		}
 		face?.setAttribute('opacity', String(frame.face));
 		mouth?.setAttribute('stroke-dashoffset', String(frame.mouth));
-		morph.style.transform = `scale(${String(frame.scale)})`;
+		Object.assign(morph.style, {
+			left: px(headPlace.x + place.origin.x * (1 - frame.scale)),
+			top: px(headPlace.y + place.origin.y * (1 - frame.scale)),
+			width: px(headBox.width * frame.scale),
+			height: px(headBox.height * frame.scale)
+		});
 	};
 
 	// The points of the ink still on the screen, and how many points the robot has left.
 	const points: InkPoint[] = [];
 	let count = 0;
 	let painted = 0;
-	let shown = 0;
 	let parked = false;
 	let arrived = false;
 	let first: number | undefined;
-	let asked = 0;
+	let frameRequest = 0;
 
-	const frame = (now: number): void => {
-		first ??= now;
-		const time = now - first;
+	const end = (): void => {
+		cancelAnimationFrame(frameRequest);
+		showAtRest(parts);
+	};
+
+	const draw = (time: number): void => {
 		const distance = way.length * wayDone(SCENE.speed, time / SCENE.travel);
 		for (; painted + INK.step <= distance; painted += INK.step) {
 			const along = painted + INK.step;
@@ -213,41 +249,49 @@ export function playTitleScene(parts: SceneParts, onArrived: () => void): (() =>
 		while (points[0] !== undefined && time - points[0].at > INK.lasts) points.shift();
 		const until = time < SCENE.travel ? Infinity : SCENE.travel + SCENE.morph;
 		paint.clearRect(0, 0, stage.width, stage.height);
-		drawInk(paint, points, time, width, until);
-		drawDrips(paint, points, time, width, until);
+		drawInk(paint, points, time, letterSize, until);
+		drawDrips(paint, points, time, letterSize, until);
 
 		// A letter shows once the robot has passed its middle, under the ink that covers it.
-		const { x } = wayPoint(way, distance);
-		while (distance < way.length / 2 && x >= (letters[shown]?.middle ?? Infinity)) shown += 1;
+		const shown = lettersPassed(middles, way, distance);
 		const last = letters[shown - 1];
 		if (shown === letters.length) name.style.clipPath = '';
-		else if (last !== undefined)
-			name.style.clipPath = `polygon(-40px -60px, ${String(last.right)}px -60px, ${String(last.right)}px 200%, -40px 200%)`;
-
-		if (time < SCENE.travel) robot.style.transform = robotAt(distance);
-		else if (!arrived) {
-			// Parked, the robot becomes the head, then the head itself takes its place.
-			if (!parked) {
-				parked = true;
-				robot.style.visibility = '';
-				morph.style.visibility = 'visible';
-			}
-			const progress = Math.min(1, (time - SCENE.travel) / SCENE.morph);
-			showMorph(progress);
-			if (progress >= 1) {
-				arrived = true;
-				head.style.opacity = '';
-				morph.style.visibility = '';
-				onArrived();
-			}
+		else if (last !== undefined) {
+			const { left, above } = LETTER_ROOM;
+			name.style.clipPath = `polygon(${px(-left)} ${px(-above)}, ${px(last.right)} ${px(-above)}, ${px(last.right)} 200%, ${px(-left)} 200%)`;
 		}
-		// The ink is all gone once the head is there: nothing moves after it.
-		if (!arrived) asked = requestAnimationFrame(frame);
-	};
-	asked = requestAnimationFrame(frame);
 
-	return () => {
-		cancelAnimationFrame(asked);
+		if (time < SCENE.travel) {
+			robot.style.transform = robotAt(distance);
+			return;
+		}
+		// Parked, the robot becomes the head, then the head itself takes its place.
+		if (!parked) {
+			parked = true;
+			robot.style.visibility = '';
+			morph.style.visibility = 'visible';
+		}
+		const progress = Math.min(1, (time - SCENE.travel) / SCENE.morph);
+		showMorph(progress);
+		if (progress < 1) return;
+		// The ink is all gone once the head is there: nothing moves after it, and the screen is at
+		// rest, as a scene ended at once leaves it, whatever frames were missed.
+		arrived = true;
 		showAtRest(parts);
+		onArrived();
 	};
+
+	const frame = (now: number): void => {
+		first ??= now;
+		try {
+			draw(now - first);
+		} catch (error) {
+			end();
+			onFailed(error);
+			return;
+		}
+		if (!arrived) frameRequest = requestAnimationFrame(frame);
+	};
+	frameRequest = requestAnimationFrame(frame);
+	return end;
 }

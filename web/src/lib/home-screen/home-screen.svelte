@@ -1,10 +1,10 @@
 <!-- The home screen under its header (see Home screen in specs.md): the path of the levels on the
      left, the level chosen on the right, both keeping their size, centered in the window, on the
      grid of the ground. The whole screen scrolls over the ground, as a page, its bar at the right
-     edge of the window, the panel staying in the middle of the height. It opens with the first level not done
-     chosen, or the last one once every level is done; a click or an arrow on the path chooses
-     another, a tile of the panel another of its maps, and only **Play** opens it, on the map
-     shown. -->
+     edge of the window, the panel staying in the middle of the height. It opens with the first
+     level not done chosen, or the last one once every level is done; a click or an arrow on the
+     path chooses another, a tile of the panel another of its maps, and only **Play** opens it, on
+     the map shown. -->
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';

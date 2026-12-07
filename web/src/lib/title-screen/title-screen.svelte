@@ -26,8 +26,9 @@
 	} from './title-scene.ts';
 
 	/**
-	 * Where the scene stands: waiting for the fonts and the robot, so that the letters are measured
-	 * in their font; playing; the head there and **Play** coming; or ended, the screen at rest.
+	 * Where the scene stands: waiting for the fonts, the head and the robot, so that the letters are
+	 * measured in their font; playing; the head there and **Play** coming; or ended, the screen at
+	 * rest.
 	 */
 	type Scene = 'waiting' | 'playing' | 'arriving' | 'played';
 
@@ -46,6 +47,7 @@
 	let canvas: HTMLCanvasElement | undefined = $state();
 	let robot: HTMLImageElement | undefined = $state();
 	let morph: HTMLElement | undefined = $state();
+	let blur: SVGElement | undefined = $state();
 
 	/** The parts of the screen that the scene moves, read as it starts. */
 	let parts: SceneParts | undefined;
@@ -59,24 +61,28 @@
 		void preloadData(resolve('levels'));
 
 		if (scene !== 'waiting') return;
-		if (!screen || !head || !name || !canvas || !robot || !morph) {
+		if (!screen || !head || !name || !canvas || !robot || !morph || !blur) {
 			scene = 'played';
 			return;
 		}
-		const found: SceneParts = { screen, head, name, canvas, robot, morph };
+		const found: SceneParts = { screen, head, name, canvas, robot, morph, blur };
 		parts = found;
 		hideForScene(found);
 		let gone = false;
-		Promise.all([document.fonts.ready, robot.decode()]).then(
-			() => {
+		// It waits for all that it measures: the letters in their font, the head, the robot.
+		Promise.all([document.fonts.ready, head.decode(), robot.decode()])
+			.then(() => {
 				if (gone || scene !== 'waiting') return;
-				stop = playTitleScene(found, () => (scene = 'arriving'));
+				stop = playTitleScene(found, {
+					onArrived: () => (scene = 'arriving'),
+					onFailed: failed
+				});
 				if (stop === undefined) endScene();
 				else scene = 'playing';
-			},
-			// A robot that can't load leaves the screen at rest.
-			endScene
-		);
+			})
+			// A drawing that can't load, or a scene that throws as it starts, leaves the screen at
+			// rest.
+			.catch(failed);
 		return () => {
 			gone = true;
 			stop?.();
@@ -86,10 +92,16 @@
 	/** Ends the scene at once, leaving the screen at rest: a click, a key, a window resized. */
 	function endScene() {
 		if (scene === 'played') return;
-		stop?.();
+		if (stop) stop();
+		else if (parts) showAtRest(parts);
 		stop = undefined;
-		if (parts) showAtRest(parts);
 		scene = 'played';
+	}
+
+	/** The scene couldn't play to its end: the screen at rest, and the error for the developer. */
+	function failed(error: unknown) {
+		console.warn('title: the scene could not play', error);
+		endScene();
 	}
 </script>
 
@@ -126,12 +138,12 @@
 		<img class="robot" src={worldElements.robot} alt="" bind:this={robot} />
 		<!-- eslint-disable-next-line svelte/no-at-html-tags -- a drawing of the application, never a text that comes from outside -->
 		<div class="morph" bind:this={morph} aria-hidden="true">{@html robotToLogoDrawing}</div>
-		<!-- What makes the ink liquid, tuned by the owner on the mock-up: a blur, then a threshold, so
-		     that blobs close to each other flow into one and a piece that shrinks breaks into drops,
-		     between an ink that holds in threads and one that parts into drops. -->
+		<!-- What makes the ink liquid, tuned by the owner on the mock-up: a blur, whose size the scene
+		     gives (title-ink.ts), then a threshold, so that blobs close to each other flow into one
+		     and a piece that shrinks breaks into drops. It filters the box of the canvas alone. -->
 		<svg class="filters" aria-hidden="true">
-			<filter id="title-ink" color-interpolation-filters="sRGB">
-				<feGaussianBlur stdDeviation="7.55" />
+			<filter id="title-ink" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB">
+				<feGaussianBlur bind:this={blur} />
 				<feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 24 -11" />
 			</filter>
 		</svg>
