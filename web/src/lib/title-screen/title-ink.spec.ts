@@ -5,31 +5,38 @@ import {
 	INK,
 	inkBlur,
 	inkLeft,
+	inkStep,
 	type InkPaint,
 	type InkPoint
 } from './title-ink.ts';
+
+/** A call made to the canvas: its name and its figures. */
+interface PaintCall {
+	readonly name: string;
+	readonly figures: readonly unknown[];
+}
 
 /**
  * A canvas that writes down each call made to it, with its figures, and each width of a line, and
  * counts the discs and the lines drawn.
  */
-function countingPaint(): InkPaint & { calls: string[]; discs: number; lines: number } {
-	const calls: string[] = [];
+function countingPaint(): InkPaint & { calls: PaintCall[]; discs: number; lines: number } {
+	const calls: PaintCall[] = [];
 	const call =
 		(name: string) =>
 		(...figures: unknown[]) => {
-			calls.push(`${name}${JSON.stringify(figures)}`);
+			calls.push({ name, figures });
 		};
 	return {
 		calls,
 		get discs() {
-			return calls.filter((written) => written.startsWith('arc[')).length;
+			return calls.filter(({ name }) => name === 'arc').length;
 		},
 		get lines() {
-			return calls.filter((written) => written.startsWith('lineTo[')).length;
+			return calls.filter(({ name }) => name === 'lineTo').length;
 		},
 		set lineWidth(width: number) {
-			calls.push(`lineWidth = ${String(width)}`);
+			calls.push({ name: 'lineWidth', figures: [width] });
 		},
 		get lineWidth() {
 			return 0;
@@ -43,11 +50,15 @@ function countingPaint(): InkPaint & { calls: string[]; discs: number; lines: nu
 	};
 }
 
-/** The points of a stroke across the screen, the robot passing one every 4 milliseconds. */
-function stroke(count: number): InkPoint[] {
+/**
+ * The points of a stroke across the screen, the robot passing one every 4 milliseconds, for
+ * letters of this size: its points as far apart as the scene puts them, at a height that grows with
+ * them.
+ */
+function stroke(count: number, letters: number = INK.letters): InkPoint[] {
 	return Array.from({ length: count }, (_, index) => ({
-		x: index * INK.step,
-		y: 300,
+		x: index * inkStep(letters),
+		y: (300 * letters) / INK.letters,
 		nx: 0,
 		ny: 1,
 		at: index * 4,
@@ -109,17 +120,34 @@ describe('the ink', () => {
 		expect(first.calls).toEqual(second.calls);
 	});
 
-	it('grows with the name: its drips, its drops and its blur', () => {
-		const [small, large] = [countingPaint(), countingPaint()];
-		drawDrips(small, points, 900, 96, Infinity);
-		drawDrips(large, points, 900, 192, Infinity);
-		const widths = (paint: { calls: string[] }) =>
-			paint.calls
-				.filter((written) => written.startsWith('lineWidth'))
-				.map((written) => Number(written.split('= ')[1]));
-		expect(widths(small).length).toBeGreaterThan(0);
-		expect(widths(large)).toEqual(widths(small).map((width) => width * 2));
-		expect(inkBlur(96)).toBe(INK.blur);
-		expect(inkBlur(120)).toBeCloseTo(INK.blur * 1.25);
+	it('grows with the name as one drawing: for letters twice as large, the same ink twice as large', () => {
+		// Early enough that every piece is whole: no shape too small to draw at one size alone.
+		const time = 280;
+		const ink = (letters: number): PaintCall[] => {
+			const paint = countingPaint();
+			const points = stroke(300, letters);
+			drawInk(paint, points, time, letters, Infinity);
+			drawDrips(paint, points, time, letters, Infinity);
+			return paint.calls;
+		};
+		const small = ink(INK.letters);
+		const drawn = new Set(small.map(({ name }) => name));
+		expect(drawn).toEqual(
+			new Set(['beginPath', 'arc', 'fill', 'lineWidth', 'moveTo', 'lineTo', 'stroke'])
+		);
+		// Every figure doubles, but the angles of a disc.
+		const twice = small.map(({ name, figures }) => ({
+			name,
+			figures: figures.map((figure, index) =>
+				typeof figure !== 'number' || (name === 'arc' && index > 2) ? figure : figure * 2
+			)
+		}));
+		expect(ink(2 * INK.letters)).toEqual(twice);
+	});
+
+	it('blurs more for larger letters, as much as they grow', () => {
+		expect(inkBlur(INK.letters)).toBe(INK.blur);
+		expect(inkBlur(120)).toBeCloseTo((INK.blur * 120) / INK.letters);
+		expect(inkStep(INK.letters)).toBe(INK.step);
 	});
 });

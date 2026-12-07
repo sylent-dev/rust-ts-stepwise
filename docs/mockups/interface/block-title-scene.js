@@ -186,15 +186,19 @@ function titleMorph({ robot, stage, headPlace, place, run, screen, showHead }) {
   });
 }
 
+// The lengths of the way, in pixels: where it comes in, left of the stage; how far it goes past the end
+// of the name; the radius of its last turn, up.
+const TITLE_WAY = { start: -120, past: 40, up: 110 };
+
 // The way of the robot, in the pixels of the stage: in from the left on the line of the head, past the
 // end of the name, a half-turn down, back along the bottom, a quarter turn up, and up to the head.
 function titleWay(head, nameEnd, height) {
   const [x, y] = head;
   const turn = (height - 70 - y) / 2;
   const bottom = y + 2 * turn;
-  const up = 110;
-  const end = nameEnd + 40;
-  return `M -120 ${y} L ${end} ${y} A ${turn} ${turn} 0 0 1 ${end} ${bottom} L ${x + up} ${bottom} A ${up} ${up} 0 0 1 ${x} ${bottom - up} L ${x} ${y}`;
+  const { start, past, up } = TITLE_WAY;
+  const end = nameEnd + past;
+  return `M ${start} ${y} L ${end} ${y} A ${turn} ${turn} 0 0 1 ${end} ${bottom} L ${x + up} ${bottom} A ${up} ${up} 0 0 1 ${x} ${bottom - up} L ${x} ${y}`;
 }
 
 // How far along its way the robot is, from 0 to 1, at each of 600 moments of its travel, along a cubic
@@ -272,7 +276,7 @@ function titleScenePlay(screen) {
   way.setAttribute("d", titleWay(parking.park, wordBox.right - box.left, box.height));
   const length = way.getTotalLength();
   // The first part of the way, from the left of the screen to past the end of the name (titleWay).
-  const acrossName = wordBox.right - box.left + 40 + 120;
+  const acrossName = wordBox.right - box.left + TITLE_WAY.past - TITLE_WAY.start;
 
   // The ink, over the letters.
   const ratio = devicePixelRatio || 1;

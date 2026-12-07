@@ -9,7 +9,7 @@
 // the grid of the ground over the whole scene.
 
 import { robotDrawing, robotToLogoDrawing } from '#lib/elements.ts';
-import { drawDrips, drawInk, INK, inkBlur, type InkPoint } from './title-ink.ts';
+import { drawDrips, drawInk, INK, inkBlur, inkStep, type InkPoint } from './title-ink.ts';
 import {
 	drawingBox,
 	morphFrame,
@@ -172,6 +172,7 @@ export function playTitleScene(
 	const middles = letters.map(({ middle }) => middle);
 	const letterSize = parseFloat(getComputedStyle(name).fontSize);
 	const size = letterSize * SCENE.robot;
+	const step = inkStep(letterSize);
 	const headPlace = { x: headBox.left - stage.left, y: headBox.top - stage.top };
 	const place: MorphPlace = morphPlace(
 		{ ...headPlace, width: headBox.width, height: headBox.height },
@@ -239,8 +240,8 @@ export function playTitleScene(
 
 	const draw = (time: number): void => {
 		const distance = way.length * wayDone(SCENE.speed, time / SCENE.travel);
-		for (; painted + INK.step <= distance; painted += INK.step) {
-			const along = painted + INK.step;
+		for (; painted + step <= distance; painted += step) {
+			const along = painted + step;
 			const { x, y, angle } = wayPoint(way, along);
 			const at = SCENE.travel * timeDone(SCENE.speed, along / way.length);
 			points.push({ x, y, nx: -Math.sin(angle), ny: Math.cos(angle), at, index: count });

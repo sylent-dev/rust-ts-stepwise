@@ -51,6 +51,14 @@ export function inkBlur(letters: number): number {
 }
 
 /**
+ * The pixels between two points of the ink, for letters of this size: farther apart for larger
+ * letters, so that its pieces, its drops and its drips, counted in points, grow with the rest.
+ */
+export function inkStep(letters: number): number {
+	return (INK.step * letters) / INK.letters;
+}
+
+/**
  * A point of the ink: where the robot passed, the normal of its way there (`nx`, `ny`, to its
  * right), when it passed, in milliseconds from the start of the scene, and its number along the
  * way, from 0.

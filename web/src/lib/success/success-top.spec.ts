@@ -3,11 +3,7 @@
 // them, which this test holds, so that a robot drawn again changes the panel too.
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-
-/** The text of a file, from this folder. */
-function fileText(path: string): string {
-	return readFileSync(new URL(path, import.meta.url), 'utf8');
-}
+import { robotDrawing } from '#lib/elements.ts';
 
 /** The figures of each shape of a drawing, in its order. */
 function shapeFigures(drawing: string): Map<string, number>[] {
@@ -36,11 +32,9 @@ function keyframeStart(component: string, name: string): Map<string, number> {
 }
 
 describe('the head of the success panel', () => {
-	const component = fileText('./success-top.svelte');
+	const component = readFileSync(new URL('./success-top.svelte', import.meta.url), 'utf8');
 	// The shapes of robot.svg: its two tracks, its body, its visor, its eyes, its bay.
-	const [, , body, visor] = shapeFigures(
-		fileText('../../../../docs/mockups/world-elements/daylight/robot.svg')
-	);
+	const [, , body, visor] = shapeFigures(robotDrawing);
 
 	it.each([
 		['body', body],

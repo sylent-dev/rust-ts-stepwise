@@ -89,10 +89,12 @@ test.describe('The scene', () => {
 	});
 
 	test('leaves the whole name when a frame comes late, the robot far past it', async ({ page }) => {
-		await page.clock.install();
+		// The clock stopped before the page opens, so that the frames move only by hand: a pause
+		// asked once the scene plays could come after the time it names.
+		await page.clock.install({ time: 0 });
+		await page.clock.pauseAt(1000);
 		await page.goto('');
 		await expect(titleScreen(page)).toHaveAttribute('data-scene', 'playing');
-		await page.clock.pauseAt(await page.evaluate(() => Date.now() + 10));
 		await page.clock.runFor(300);
 		// The next frame comes 2.5 seconds later, as after a tab left a moment.
 		await page.clock.fastForward(2500);
