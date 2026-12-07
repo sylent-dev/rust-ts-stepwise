@@ -127,6 +127,11 @@ Follow [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.
 - `rust-version` in `Cargo.toml` is the minimum Rust version: CI also builds with it. Raise it when a dependency or a language feature needs a newer Rust.
 - The `wasm-bindgen` crate is pinned to an exact version (`=x.y.z` in `Cargo.toml`): the command-line tool that generates the JavaScript glue must match it exactly. Update both together.
 
+## Licenses
+
+- The code is under `AGPL-3.0-only` (`LICENSE`), the content under CC BY-NC-ND 4.0 (`LICENSE-CONTENT`, which lists its files: the levels, their texts and their solutions, the drawings of the world elements and of the logo); each license covers its own files, never the same ones (see Licenses in `docs/technical-choices.md`).
+- Content stays in the folders of that list: a drawing of the robot or of the logo is never written in a component or in a script of a mock-up, but read from its file (`web/src/lib/elements.ts`); a new kind of content (the manual, the music) joins the list in the pull request that adds it.
+
 ## Releases
 
 - Stepwise is a website: there is no release workflow. Each merge into `main` is deployed to GitHub Pages (set up by step 4d, see `docs/github-pages-usage.md`).

@@ -57,13 +57,15 @@ Stepwise is a static website, published on GitHub Pages at <https://stepwise.syl
 
 ## License
 
+Copyright (C) 2026 Aunim HASSAN
+
 Stepwise has two licenses, each for its own files:
 
-- **The code** is licensed under the GNU Affero General Public License, version 3 only (`AGPL-3.0-only`, see [LICENSE](LICENSE)): a copy, modified or not, stays open source, and one put online gives its code to its players.
-- **The content**, the levels with their texts and the drawings of the world and of the logo, is licensed under the Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International license (`CC BY-NC-ND 4.0`, see [LICENSE-CONTENT](LICENSE-CONTENT), which lists its files): it may be shared with credit, but neither sold nor shared once modified, translations included.
+- **The code** is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License as published by the Free Software Foundation, version 3 only (`AGPL-3.0-only`, see [LICENSE](LICENSE)). It comes without any warranty; see the license for details. A copy, modified or not, stays under the same license with its source code, and a modified copy put online offers its source code to its players.
+- **The content**, the levels with their texts and their solutions, and the drawings of the world elements and of the logo, is licensed under the Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International license (`CC BY-NC-ND 4.0`, see [LICENSE-CONTENT](LICENSE-CONTENT), which lists its files): it may be shared with credit, for a non-commercial purpose only, and never once modified, translations included.
 
-The fonts in `web/static/fonts/` keep their own license, the SIL Open Font License 1.1, beside each file.
+The fonts in `web/static/fonts/` keep their own license, the SIL Open Font License 1.1, whose text lies beside each font.
 
-**Teachers and trainers**: in addition to the license of the content, you may use Stepwise and its content in your lessons, paid lessons and trainings included: show it, have your learners play it, and put screenshots and unmodified levels in your teaching materials. This permission doesn't cover adapting the levels or any other content, which the license still forbids, nor selling Stepwise or its content apart from your lessons.
+**Teachers and trainers**, and the schools and companies they teach for, may also use Stepwise and its content in their live lessons, paid ones included: the additional permission at the top of [LICENSE-CONTENT](LICENSE-CONTENT) says what it covers.
 
-For any other use, a translation for instance, ask the author by opening an issue.
+For a use that neither license nor this permission allows, a translation for instance, ask the author by opening an issue.

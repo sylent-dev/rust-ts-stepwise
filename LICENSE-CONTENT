@@ -1,35 +1,57 @@
 Stepwise: the license of the content
 ====================================
 
-Copyright (c) 2026 Aunim HASSAN
+Copyright (C) 2026 Aunim HASSAN
 
 The content of Stepwise is licensed under the Creative Commons
 Attribution-NonCommercial-NoDerivatives 4.0 International Public License
-(CC BY-NC-ND 4.0), whose text follows this list, and online at
+(CC BY-NC-ND 4.0), whose text follows, and online at
 https://creativecommons.org/licenses/by-nc-nd/4.0/legalcode
 
 The content is the files and folders below, and only them:
 
 - web/levels/: the levels and their chapters (their maps, their goals, their
-  starting code, their solutions)
+  starting code), and the map of the sandbox
+- crates/core/tests/solutions/: the solutions of the levels, one per level,
+  kept beside the tests so that the website never serves them
 - web/locales/*/levels.ftl: the texts of the levels and of their chapters
   (their titles, their goals, their hints)
 - docs/mockups/world-elements/daylight/: the drawings of the world elements
   (the floor, the walls, the goals, the item, the robot) and of the logo
 - web/static/favicon.svg: the head of the robot, in the tab of the browser
 - docs/mockups/levels.html and docs/mockups/levels/: the mock-up where the
-  levels were designed
+  levels were designed, its scripts and styles included
 
-To credit it: "Stepwise, by Aunim HASSAN", with a link to
-https://github.com/sylent-dev/rust-ts-stepwise
+To credit it: "Stepwise" by Aunim HASSAN
+(https://github.com/sylent-dev/rust-ts-stepwise), licensed under
+CC BY-NC-ND 4.0.
 
 Everything else in this repository is code, licensed under the GNU Affero
 General Public License, version 3 only (AGPL-3.0-only, see LICENSE), apart
-from the fonts in web/static/fonts/, each under the SIL Open Font License 1.1
-beside its file.
+from the fonts in web/static/fonts/, each under the SIL Open Font License 1.1,
+whose text lies beside each font.
 
-Teachers and trainers have an additional permission, given in the section
-License of README.md.
+
+Additional permission for teachers and trainers
+-----------------------------------------------
+
+In addition to the license below, teachers and trainers, and the schools and
+companies they teach for, may use Stepwise and its content in their lessons
+given live, in a room or online, paid lessons and trainings included:
+
+- show Stepwise, and have their learners play it;
+- give their learners teaching materials that hold screenshots and unmodified
+  levels, with the credit above.
+
+This permission doesn't cover:
+
+- sharing a level or any other content once modified or translated, which the
+  license below still forbids;
+- selling the content, or Stepwise with its content, apart from the lessons:
+  a book or a recorded course sold on its own needs the author's permission.
+
+For a use that neither the license below nor this permission allows, ask the
+author by opening an issue: https://github.com/sylent-dev/rust-ts-stepwise/issues
 
 
 Attribution-NonCommercial-NoDerivatives 4.0 International
