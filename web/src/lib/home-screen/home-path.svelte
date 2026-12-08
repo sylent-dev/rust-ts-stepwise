@@ -5,7 +5,8 @@
      longer fits, opened on the level chosen. The path is one stop of Tab, the stone chosen: the
      arrows move the robot where they point and choose the level it reaches. The robot slides to
      the stone chosen, at once in a run of arrows, and a level done tosses it under the pointer.
-     The code of a level, typed in the panel, chooses it too: its stone comes into sight. -->
+     The code of a level, typed in the panel, chooses it too, and the screen brings its stone into
+     sight (`reveal`). -->
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { on } from 'svelte/events';
@@ -139,13 +140,6 @@
 	 */
 	let jumps = $state(false);
 
-	/**
-	 * The level that the path chose last, by an arrow or a click: a level that something else
-	 * chooses, the code of a level typed in the panel, comes into sight, and the robot slides
-	 * there even after a run of arrows.
-	 */
-	let choseHere: number | undefined = $state();
-
 	/** When an arrow last moved the robot, from `performance.now()`. */
 	let movedAt = -Infinity;
 
@@ -160,26 +154,40 @@
 		const now = performance.now();
 		jumps = now - movedAt < SLIDE_TIME;
 		movedAt = now;
-		choseHere = to.number;
 		onchoose(to.number);
 		buttons[to.number - 1]?.focus();
 	}
 
-	/** The level chosen when its stone last came into sight: none before the screen opens. */
-	let inSight: number | undefined;
-
-	// The stone chosen comes into the middle of the height, as the screen opens, when something
-	// else than the path chooses it: the code of a level typed in the panel, maybe far on the
-	// path. The screen scrolls there unless the learner asked for less motion. A click or an arrow
-	// chooses a stone in sight already.
-	$effect(() => {
-		const stone = buttons[chosen - 1];
-		if (inSight !== undefined && inSight !== chosen && choseHere !== chosen) {
-			const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-			stone?.scrollIntoView({ block: 'center', behavior: still ? 'instant' : 'smooth' });
+	/**
+	 * Whether a stone shows whole, with the robot that would stand on it, in the block that
+	 * scrolls the screen: the robot rises above the top of the stone, less than `ROBOT_RISE`.
+	 */
+	function inSight(stone: HTMLElement): boolean {
+		let block = stone.parentElement;
+		while (block !== null && !/auto|scroll/.test(getComputedStyle(block).overflowY)) {
+			block = block.parentElement;
 		}
-		inSight = chosen;
-	});
+		const view = block?.getBoundingClientRect() ?? { top: 0, bottom: innerHeight };
+		const box = stone.getBoundingClientRect();
+		return box.top - ROBOT_RISE >= view.top && box.bottom <= view.bottom;
+	}
+
+	/**
+	 * Brings into sight the stone of the level numbered `number`, which the panel is choosing by
+	 * the code of a level, before the robot goes there. A stone in sight stays where it is, the
+	 * robot sliding to it as after a click. A stone out of sight comes into the middle of the
+	 * height, as the screen opens, and the robot is there at once, as in a run of arrows: sliding
+	 * while the screen scrolls, it would first run away from its stone (seen in the review of the
+	 * animations of step 21i2). The screen scrolls at once for a learner who asked for less motion.
+	 */
+	export function reveal(number: number): void {
+		const stone = buttons[number - 1];
+		if (stone === undefined) return;
+		jumps = !inSight(stone);
+		if (!jumps) return;
+		const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+		stone.scrollIntoView({ block: 'center', behavior: still ? 'instant' : 'smooth' });
+	}
 
 	/**
 	 * Whether a level done tosses the robot: it goes on to the end of the toss, the pointer gone
@@ -216,7 +224,6 @@
 	 */
 	function click(place: Stone, state: StoneState, byPointer: boolean): void {
 		jumps = false;
-		choseHere = place.number;
 		onchoose(place.number);
 		if (byPointer && state === 'done') toss();
 	}
@@ -279,7 +286,7 @@
 			<div
 				bind:this={robot}
 				class="robot"
-				class:jumps={jumps && choseHere === chosen}
+				class:jumps
 				style:translate="{shown.x}px {shown.y - ROBOT_RISE}px"
 				style:--slide-time="{SLIDE_TIME}ms"
 			>

@@ -45,6 +45,9 @@
 	/** The level that the learner has chosen, once they have. */
 	let picked: number | undefined = $state();
 
+	/** The path, which brings the stone of the level of a code into sight. */
+	let path: ReturnType<typeof HomePath> | undefined = $state();
+
 	/** The level chosen: the one picked, or the one the screen opens with. */
 	const chosen = $derived(picked ?? firstChosen(progress, names));
 
@@ -100,17 +103,24 @@
 		};
 	}
 
+	/** Chooses a level: its panel shows the map it opens on. */
+	function choose(number: number): void {
+		picked = number;
+		pickedMap = undefined;
+	}
+
 	/**
 	 * Opens the level of a right code, and every level before it, then chooses it: the robot goes
-	 * there, and its panel shows **Play**. The level chosen first stays locked when it comes after
-	 * it (decided on 2026-12-08).
+	 * there, its stone in sight, and its panel shows **Play**. The level chosen first stays locked
+	 * when it comes after it (decided on 2026-12-08).
 	 */
 	function unlock(number: number): void {
 		const level = levels[number - 1];
 		if (level === undefined) return;
 		if (!isOpen(progress, names, number)) keepOpenedByCode(level.name);
-		picked = number;
-		pickedMap = undefined;
+		// eslint-disable-next-line @typescript-eslint/no-unsafe-call -- ESLint doesn't read what a component exports; svelte-check types it.
+		path?.reveal(number);
+		choose(number);
 	}
 
 	/**
@@ -145,15 +155,7 @@
 	<div class="scroll">
 		<h1 class="said">{t('screen-home')}</h1>
 		<div class="center" style:width="{SMALLEST_WINDOW.width}px">
-			<HomePath
-				{chapters}
-				{progress}
-				{chosen}
-				onchoose={(number: number) => {
-					picked = number;
-					pickedMap = undefined;
-				}}
-			/>
+			<HomePath bind:this={path} {chapters} {progress} {chosen} onchoose={choose} />
 			{#if panel}
 				<div class="side">
 					<LevelPanel
@@ -170,7 +172,7 @@
 							void goto(
 								resolve(`levels/${String(panel.number)}${mapQuery(panel.maps.shown ?? 1)}`)
 							)}
-						findcode={findCode}
+						{findCode}
 						onunlock={unlock}
 					/>
 				</div>

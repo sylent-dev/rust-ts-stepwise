@@ -12,12 +12,12 @@
 
 	interface Props {
 		/** The level of a code typed, if a level has it. */
-		find: (typed: string) => CodeMatch | undefined;
+		findCode: (typed: string) => CodeMatch | undefined;
 		/** Opens the level of a right code, by its number. */
 		onunlock: (number: number) => void;
 	}
 
-	let { find, onunlock }: Props = $props();
+	let { findCode, onunlock }: Props = $props();
 
 	const id = $props.id();
 	const field = `${id}-field`;
@@ -30,7 +30,7 @@
 	let refused = $state(false);
 
 	/** The level of the code typed, as soon as it is right. */
-	const match = $derived(find(typed));
+	const match = $derived(findCode(typed));
 
 	/** The note under the field. */
 	const said = $derived.by(() => {
@@ -84,7 +84,8 @@
 		<button
 			type="button"
 			class="button unlock"
-			class:crosses
+			class:robot-crossing={match !== undefined}
+			class:is-pointed={crosses}
 			style:--crossing-robot={crossingRobot}
 			onclick={unlock}
 			onpointermove={() => {
@@ -144,20 +145,21 @@
 		color: var(--passed-text);
 	}
 
-	/* Gray at rest, as a button with a text; it keeps the order of its paint, its text and its
-	   robot to itself. */
+	/* Gray at rest, as a button with a text. A right code lights it up with a small pop, in the
+	   amber of **Play**, and the robot crosses it under the pointer as it crosses **Play**
+	   (styles/crossing.css), at the height of this button: a robot of 28 pixels, 2 pixels under
+	   its top, which starts 34 pixels before the button, the paint ending 16 pixels after its left
+	   edge, as the mock-up tunes them by eye. */
 	.unlock {
-		position: relative;
-		isolation: isolate;
+		--crossing-size: 28px;
+		--crossing-top: 2px;
+		--crossing-start: 34px;
+		--crossing-lead: 16px;
 		flex: 1;
 		padding-block: 0;
-		overflow: hidden;
 	}
 
-	/* A right code lights it up with a small pop, in the amber of **Play**. */
 	.right .unlock {
-		background: var(--accent);
-		color: var(--on-accent);
 		font-weight: var(--weight-strong);
 		animation: light-up var(--duration-appear) var(--ease-pop);
 	}
@@ -166,64 +168,6 @@
 		from {
 			transform: scale(0.9);
 		}
-	}
-
-	/* Its text over the paint, under the robot. */
-	span {
-		position: relative;
-		z-index: 1;
-	}
-
-	/* Under the pointer, the robot of the map crosses it, its paint covering the button behind it,
-	   as on **Play**, at the height of this button: a robot of 28 pixels, 2 pixels under its top,
-	   which starts 34 pixels before the button, the paint ending 16 pixels after its left edge, as
-	   the mock-up tunes them by eye. When the pointer leaves, they fade together where they are,
-	   then go back to the left, unseen. */
-	.right .unlock::before,
-	.right .unlock::after {
-		content: '';
-		position: absolute;
-		pointer-events: none;
-	}
-
-	.right .unlock::before {
-		z-index: -1;
-		inset: 0 calc(100% + 16px) 0 0;
-		opacity: 0;
-		background: var(--accent-hover);
-		transition:
-			opacity var(--duration-appear) var(--ease-appear),
-			right 0s var(--duration-appear);
-	}
-
-	.right .unlock::after {
-		z-index: 2;
-		top: 2px;
-		left: -34px;
-		width: 28px;
-		height: 28px;
-		opacity: 0;
-		transform: rotate(90deg);
-		background: var(--crossing-robot) center / contain no-repeat;
-		transition:
-			opacity var(--duration-appear) var(--ease-appear),
-			left 0s var(--duration-appear);
-	}
-
-	.right .crosses:hover::before {
-		right: -16px;
-		opacity: 1;
-		transition:
-			right var(--duration-stroke) var(--ease-stroke),
-			opacity 0s;
-	}
-
-	.right .crosses:hover::after {
-		left: calc(100% + 4px);
-		opacity: 1;
-		transition:
-			left var(--duration-stroke) var(--ease-stroke),
-			opacity 0s;
 	}
 
 	p {
@@ -244,15 +188,6 @@
 	@media (prefers-reduced-motion: reduce) {
 		.right .unlock {
 			animation: none;
-		}
-
-		.right .unlock::before,
-		.right .unlock::after {
-			display: none;
-		}
-
-		.right .crosses:hover {
-			background: var(--accent-hover);
 		}
 	}
 </style>

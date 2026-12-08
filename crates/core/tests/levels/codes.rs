@@ -25,10 +25,13 @@ fn guide_file() -> PathBuf {
 /// The heading of the guide from which it lists the codes, to its end.
 const CODES_HEADING: &str = "## The codes\n";
 
-/// The texts of the levels and of their chapters in English, by the names of their messages:
-/// the messages of one line (`level-first-steps-title = First steps`), as the titles are.
-fn english_texts() -> HashMap<String, String> {
-    let file = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../web/locales/en/levels.ftl");
+/// The texts of an English file of messages of the interface (`levels.ftl`), by the names of
+/// their messages: the messages of one line (`level-first-steps-title = First steps`), as the
+/// titles are.
+fn english_texts(name: &str) -> HashMap<String, String> {
+    let file = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../web/locales/en")
+        .join(name);
     let source =
         fs::read_to_string(&file).unwrap_or_else(|error| panic!("{}: {error}", file.display()));
     source
@@ -43,7 +46,7 @@ fn english_texts() -> HashMap<String, String> {
 #[track_caller]
 fn text<'a>(texts: &'a HashMap<String, String>, name: &str) -> &'a str {
     let Some(text) = texts.get(name) else {
-        panic!("no message {name} in levels.ftl");
+        panic!("no message {name} in its file of messages");
     };
     text
 }
@@ -80,7 +83,7 @@ fn roman(number: usize) -> String {
 /// its band (`### Chapter IV · Look and decide`), then a table of its levels, each with its
 /// number, its title and its code.
 fn codes_section() -> String {
-    let texts = english_texts();
+    let texts = english_texts("levels.ftl");
     let mut lines = Vec::new();
     let mut number = 0;
     for (index, chapter) in game_chapters().chapters().iter().enumerate() {
@@ -133,10 +136,13 @@ fn each_word_of_the_codes_serves_one_code() {
     assert!(twice.is_empty(), "words of two codes: {twice:?}");
 }
 
-/// The letters of a code, as the field of the home screen compares them (`codeLetters` in
-/// `web/src/lib/home-screen/level-codes.ts`): `GREENOWL`.
+/// The letters of a code in capital letters, as the field of the home screen compares them
+/// (`codeLetters` in `web/src/lib/home-screen/level-codes.ts`): `GREENOWL`.
 fn letters(code: &str) -> String {
-    code.chars().filter(char::is_ascii_alphabetic).collect()
+    code.chars()
+        .filter(char::is_ascii_alphabetic)
+        .map(|letter| letter.to_ascii_uppercase())
+        .collect()
 }
 
 #[test]
@@ -152,14 +158,31 @@ fn no_two_codes_have_the_same_letters() {
     assert!(twice.is_empty(), "codes of the same letters: {twice:?}");
 }
 
+/// The example that the field of a level locked shows while it is empty, which no level may have:
+/// the interface never shows a code.
 #[test]
-fn the_letters_of_a_code_leave_out_its_hyphen() {
+fn no_level_has_the_code_of_the_example() {
+    let texts = english_texts("interface.ftl");
+    let example = letters(text(&texts, "home-code-example"));
+    let taken: Vec<String> = levels_in_game_order()
+        .into_iter()
+        .filter(|name| letters(read_level(name).level_code()) == example)
+        .collect();
+    assert!(
+        taken.is_empty(),
+        "the example of the field is the code of {taken:?}"
+    );
+}
+
+#[test]
+fn the_letters_of_a_code_are_capitals_without_its_hyphen() {
     assert_eq!(letters("GREEN-OWL"), "GREENOWL");
+    assert_eq!(letters("green owl"), "GREENOWL");
 }
 
 #[test]
 fn no_code_takes_a_word_of_the_title_of_its_level() {
-    let texts = english_texts();
+    let texts = english_texts("levels.ftl");
     let mut taken = Vec::new();
     for name in levels_in_game_order() {
         let title = text(&texts, &format!("level-{name}-title")).to_uppercase();

@@ -10,6 +10,7 @@
 	import type { Shortcut } from '#lib/shell/commands.ts';
 	import BarButton from '#lib/shell/bar-button.svelte';
 	import MarkedText from '#lib/shell/marked-text.svelte';
+	import { releasedEnter } from '#lib/shell/release-enter.ts';
 	import CodeField from './code-field.svelte';
 	import {
 		tileId,
@@ -36,7 +37,7 @@
 		onshow: (map: number) => void;
 		onplay: () => void;
 		/** The level of a code typed in the field of a level locked, if a level has it. */
-		findcode: (typed: string) => CodeMatch | undefined;
+		findCode: (typed: string) => CodeMatch | undefined;
 		/** Opens the level of a right code, by its number, and chooses it. */
 		onunlock: (number: number) => void;
 	}
@@ -50,12 +51,20 @@
 		shortcuts,
 		onshow,
 		onplay,
-		findcode,
+		findCode,
 		onunlock
 	}: Props = $props();
 
 	/** **Play**, which takes the keyboard once a code has opened the level. */
 	let play: HTMLButtonElement | undefined = $state();
+
+	/**
+	 * Enter plays once let go, after a press on **Play** itself (release-enter.ts): Enter held on
+	 * the field of a code would reach it, since it takes the keyboard as the code opens the level.
+	 */
+	const enter = releasedEnter(() => {
+		onplay();
+	});
 
 	/**
 	 * Opens the level of a right code, then gives the keyboard to **Play** in place of the field,
@@ -90,7 +99,7 @@
 		<!-- Empty again on each level locked chosen. -->
 		{#key level}
 			<CodeField
-				find={findcode}
+				{findCode}
 				onunlock={(number: number) => {
 					void unlock(number);
 				}}
@@ -106,7 +115,7 @@
 			onchoose={onshow}
 		/>
 		{#if content.kind === 'open'}
-			<BarButton bind:element={play} alone onclick={onplay}>{t('home-play')}</BarButton>
+			<BarButton bind:element={play} alone {...enter} onclick={onplay}>{t('home-play')}</BarButton>
 		{:else}
 			<button type="button" class="locked" disabled>{t('home-locked')}</button>
 		{/if}

@@ -1,7 +1,8 @@
 // The home screen (see Home screen in specs.md): the path of the levels, a stone for each, which the
 // arrows move along where they point, and on the right the level chosen, its goal and its one
-// button, and on a level locked the field of a level code. On the first levels of the website, in their order (`web/levels/chapters.toml`): First
-// steps, Around the corner, Mixed-up lines, then the four of Again and again.
+// button, and on a level locked the field of a level code. On the first levels of the website, in
+// their order (`web/levels/chapters.toml`): First steps, Around the corner, Mixed-up lines, then the
+// four of Again and again.
 import { readdirSync, readFileSync } from 'node:fs';
 import type { Locator, Page } from '@playwright/test';
 import {
@@ -446,6 +447,18 @@ test('The code of a level opens it and every level before it, whatever its case'
 	await expect(stone(page, 4)).toBeChecked();
 	await expect(stone(page, 4)).toHaveAccessibleName('4. A long way, to play');
 
+	// Enter held on the field opens the level alone: **Play**, which takes the keyboard, plays once
+	// Enter is let go after a press of its own.
+	await stone(page, 5).click();
+	await codeField(page).fill('calm kite');
+	await page.keyboard.down('Enter');
+	await page.keyboard.down('Enter');
+	await page.keyboard.up('Enter');
+	await expect(panel(page).getByRole('button', { name: 'Play' })).toBeFocused();
+	await expect(stone(page, 5)).toHaveAccessibleName('5. Step by step, to play');
+	await expect(page).toHaveURL(/\/levels$/);
+
+	await stone(page, 4).click();
 	await panel(page).getByRole('button', { name: 'Play' }).press('Enter');
 	await expect(page).toHaveURL(/\/levels\/4$/);
 	await expect(codeOf(page)).toBeVisible();
@@ -459,9 +472,15 @@ test('The code of another level chooses that level, the robot sliding there', as
 	await expect(codeField(page)).toHaveAccessibleDescription(
 		'Right code: it unlocks 3. Mixed-up lines.'
 	);
-	await panel(page).getByRole('button', { name: 'Unlock' }).click();
+	// Its stone in sight, the screen doesn't scroll, and the robot slides there. Clicked by its
+	// place: to reach a button of the panel, which stays in place, Playwright would scroll the
+	// screen first, as no pointer does.
+	const before = await stone(page, 3).boundingBox();
+	const unlock = await panel(page).getByRole('button', { name: 'Unlock' }).boundingBox();
+	await page.mouse.click((unlock?.x ?? 0) + 10, (unlock?.y ?? 0) + 10);
 	await expect(stone(page, 3)).toBeChecked();
 	expect(await motionsIn(path)).toContain('translate');
+	expect(await stone(page, 3).boundingBox()).toEqual(before);
 	await expect(panel(page)).toHaveAccessibleName('3. Mixed-up lines');
 	await expect(panel(page).getByRole('button', { name: 'Play' })).toBeFocused();
 	await expect(stone(page, 5)).toHaveAccessibleName('5. Step by step, locked');
@@ -478,12 +497,17 @@ test('The code of another level chooses that level, the robot sliding there', as
 	expect(await savedLevel(page, 'around-the-corner')).toBeUndefined();
 });
 
-test('The code of a level far on the path brings its stone into sight', async ({ page }) => {
+// Sliding while the screen scrolls, the robot would first run away from its stone.
+test('The code of a level far on the path brings its stone into sight, the robot there at once', async ({
+	page
+}) => {
 	await openHome(page, []);
+	const path = page.getByRole('radiogroup');
 	await stone(page, 60).click();
 	await codeField(page).fill('sleepy cat');
 	await codeField(page).press('Enter');
 	await expect(stone(page, 3)).toBeChecked();
+	expect(await motionsIn(path)).not.toContain('translate');
 	await expect(stone(page, 3)).toBeInViewport();
 	await expect(stone(page, 60)).not.toBeInViewport();
 });
