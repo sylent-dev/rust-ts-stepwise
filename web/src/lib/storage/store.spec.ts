@@ -90,6 +90,20 @@ describe('a store', () => {
 		expect(onRefused).not.toHaveBeenCalled();
 	});
 
+	it('removes what is saved under a name, whatever its version, and that alone', () => {
+		const backend = memoryBackend({
+			'stepwise.code': '{"levels":{},"version":7}',
+			'stepwise.settings': '{"theme":"night-desk","version":1}'
+		});
+		const { store, onRefused } = open(backend);
+		store.remove('code');
+		expect(backend.held).toEqual({ 'stepwise.settings': '{"theme":"night-desk","version":1}' });
+		// Nothing saved under a name: nothing to remove, and nothing said.
+		store.remove('code');
+		expect(Object.keys(backend.held)).toEqual(['stepwise.settings']);
+		expect(onRefused).not.toHaveBeenCalled();
+	});
+
 	it('replaces what it couldn’t read at the next save', () => {
 		const { store } = open(memoryBackend({ 'stepwise.settings': '{"theme":"night-de' }));
 		store.write('settings', 1, { theme: 'day-desk' });
@@ -107,7 +121,8 @@ describe('a store whose browser refuses to save', () => {
 		expect(store.read('settings', 1)).toBeUndefined();
 		store.write('settings', 1, { theme: 'night-desk' });
 		expect(store.read('settings', 1)).toBeUndefined();
-		// Reported once, when it opened: a save says nothing more.
+		store.remove('settings');
+		// Reported once, when it opened: a save or a removal says nothing more.
 		expect(onRefused).toHaveBeenCalledOnce();
 	});
 
@@ -118,6 +133,7 @@ describe('a store whose browser refuses to save', () => {
 		expect(onRefused).toHaveBeenCalledOnce();
 		expect(store.read('settings', 1)).toBeUndefined();
 		store.write('settings', 1, {});
+		store.remove('settings');
 		expect(onRefused).toHaveBeenCalledOnce();
 	});
 

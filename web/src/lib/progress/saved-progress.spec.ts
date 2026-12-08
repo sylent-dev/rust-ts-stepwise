@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { storeWith } from '#lib/storage/test-support.ts';
-import { loadProgress, PROGRESS_KEY, saveLevelProgress } from './saved-progress.ts';
+import { clearProgress, loadProgress, PROGRESS_KEY, saveLevelProgress } from './saved-progress.ts';
 import { level } from './test-support.ts';
 
 /** What the storage holds under the key of the progress, read back as an object. */
@@ -197,6 +197,18 @@ describe('the progress saved', () => {
 		const { store } = storeWith(PROGRESS_KEY, '{"levels":{"paint-a-squ');
 		saveLevelProgress(store, 'paint-a-square', level({ 1: 'forward()' }));
 
+		expect(loadProgress(store)).toEqual(new Map([['paint-a-square', level({ 1: 'forward()' })]]));
+	});
+
+	it('is cleared whole, whatever its version, as at a first visit', () => {
+		const { store, held } = storeWith(
+			PROGRESS_KEY,
+			'{"levels":{"paint-a-square":{"done":true}},"version":2}'
+		);
+		clearProgress(store);
+
+		expect(held).toEqual({});
+		saveLevelProgress(store, 'paint-a-square', level({ 1: 'forward()' }));
 		expect(loadProgress(store)).toEqual(new Map([['paint-a-square', level({ 1: 'forward()' })]]));
 	});
 });

@@ -31,6 +31,11 @@ export interface Store {
 	 * newer one, without a word.
 	 */
 	write(name: string, version: number, fields: object): void;
+	/**
+	 * Removes what is saved under a name, whatever the version of its shape: **Clear all
+	 * progress** clears what a newer version saved too, as the learner asked.
+	 */
+	remove(name: string): void;
 }
 
 /** The key of `localStorage` that holds what is saved under a name: `stepwise.settings`. */
@@ -95,6 +100,14 @@ export function openStore(open: () => Backend, onRefused: () => void): Store {
 				backend.setItem(keyOf(name), JSON.stringify({ ...fields, version }));
 			} catch {
 				onRefused();
+			}
+		},
+		remove(name) {
+			try {
+				backend?.removeItem(keyOf(name));
+			} catch {
+				// A browser that refuses the storage was reported when the store opened, and
+				// holds nothing to remove.
 			}
 		}
 	};

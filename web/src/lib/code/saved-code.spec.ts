@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { openStore } from '#lib/storage/store.ts';
 import { memoryBackend, storeWith } from '#lib/storage/test-support.ts';
-import { forgetCode, loadCode, saveCode } from './saved-code.ts';
+import { CODE_KEY, forgetCode, forgetCodeBut, loadCode, saveCode } from './saved-code.ts';
 
 /** The key of `localStorage` that holds the code of the levels. */
-const KEY = 'stepwise.code';
+const KEY = CODE_KEY;
 
 /** What the storage holds under the key of the code, read back as an object. */
 function heldCode(held: Record<string, string>): unknown {
@@ -12,6 +12,10 @@ function heldCode(held: Record<string, string>): unknown {
 }
 
 describe('the code saved', () => {
+	it('is under the key of the code', () => {
+		expect(CODE_KEY).toBe('stepwise.code');
+	});
+
 	it('is nothing for a level at a first visit', () => {
 		expect(loadCode(storeWith(KEY).store, 'paint-a-square')).toBeUndefined();
 	});
@@ -74,6 +78,40 @@ describe('the code saved', () => {
 			levels: { sandbox: { text: 'turn_left()', breakpoints: [] } },
 			version: 1
 		});
+	});
+
+	it('forgets the code of every level but the one kept, with what it doesn’t know', () => {
+		const { store, held } = storeWith(
+			KEY,
+			'{"levels":{"paint-a-square":{"text":"forward()"},"sandbox":{"text":"back()","folded":[2]}},"version":1}'
+		);
+		forgetCodeBut(store, 'sandbox');
+
+		expect(loadCode(store, 'paint-a-square')).toBeUndefined();
+		expect(heldCode(held)).toEqual({
+			levels: { sandbox: { text: 'back()', folded: [2] } },
+			version: 1
+		});
+	});
+
+	it('forgets the code of every level, and leaves nothing, when the one kept has none', () => {
+		const { store, held } = storeWith(
+			KEY,
+			'{"levels":{"paint-a-square":{"text":"forward()"}},"version":1}'
+		);
+		forgetCodeBut(store, 'sandbox');
+
+		expect(held).toEqual({});
+	});
+
+	it('forgets the code of a newer version whole, which it can’t read', () => {
+		const { store, held } = storeWith(
+			KEY,
+			'{"levels":{"paint-a-square":{"text":"forward()"},"sandbox":{"text":"back()"}},"version":2}'
+		);
+		forgetCodeBut(store, 'sandbox');
+
+		expect(held).toEqual({});
 	});
 
 	it.each([

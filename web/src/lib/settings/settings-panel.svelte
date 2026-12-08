@@ -1,12 +1,12 @@
 <!-- The panel of the settings (see Settings in specs.md): a row per setting, its name and its
      sentence on the left, its control on the right. A change applies at once and is saved; the
      sounds turned on play the sound of a success once, so that the learner hears at once that
-     they work, and how loud. A row arrives with the step that codes its setting: **Clear all
-     progress** with the levels (step 21). -->
+     they work, and how loud. **Clear all progress** stands alone at its end. -->
 <script lang="ts">
 	import { t } from '#lib/i18n.ts';
 	import Panel from '#lib/shell/panel.svelte';
 	import { pageSounds } from '#lib/sounds/page-sounds.ts';
+	import ClearProgressButton from './clear-progress-button.svelte';
 	import { chooseSounds, chooseTheme, settings } from './current-settings.svelte.ts';
 	import Segments from './segments.svelte';
 	import { SOUNDS, soundsMessage, themeMessage, THEMES, type SoundsValue } from './settings.ts';
@@ -50,6 +50,9 @@
 				onchoose={chooseSoundsValue}
 			/>
 		</div>
+		<div class="row is-end">
+			<ClearProgressButton />
+		</div>
 	</div>
 </Panel>
 
@@ -67,6 +70,11 @@
 		gap: var(--space-24);
 		padding: var(--space-16) 0;
 		border-top: 1px solid var(--hover);
+	}
+
+	/* **Clear all progress**, alone at the end of the panel, on the side of the controls. */
+	.is-end {
+		justify-content: flex-end;
 	}
 
 	b {

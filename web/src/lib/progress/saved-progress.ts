@@ -103,3 +103,11 @@ export function saveLevelProgress(store: Store, level: string, progress: LevelPr
 		}
 	});
 }
+
+/**
+ * Clears the progress of every level, whatever the version of what is saved (**Clear all
+ * progress**): the browser keeps nothing of it, as at a first visit.
+ */
+export function clearProgress(store: Store): void {
+	store.remove(NAME);
+}

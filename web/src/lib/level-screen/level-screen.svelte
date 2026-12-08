@@ -4,7 +4,8 @@
      its own tone. A route gives it what it plays on, and it wires the rest:
      the same for a level and for the sandbox. The code of each level is saved as the learner
      changes it, with its breakpoints, and comes back with the level, until **Restore starting
-     code** puts the level back in its first state (see Code editor in specs.md). **Run** plays that
+     code** puts the level back in its first state (see Code editor in specs.md), or **Clear all
+     progress** every level, here or in another tab (see Settings in specs.md). **Run** plays that
      code on the map shown, at the speed of the settings, which **Run › Speed** chooses (see Running
      a program in specs.md), and pauses it on its breakpoints; the editor lights the line of its
      next step, and marks the line where an error stopped it, and its three controls stand in the
@@ -58,7 +59,8 @@
 		keepLegendSeen,
 		keepPass,
 		keepTry,
-		levelProgress
+		levelProgress,
+		onCleared
 	} from '#lib/progress/current-progress.svelte.ts';
 	import {
 		hintEarned,
@@ -602,17 +604,32 @@
 	}
 
 	/**
-	 * Puts the level shown back in its first state, once the learner has confirmed: its program
-	 * ends, as by **Reset**, its code is forgotten, and the editor opens again on its starting
-	 * code, without breakpoints and with nothing to undo. The console forgets what it said of the
-	 * code that is gone.
+	 * Puts the level shown back in its first state, once the learner has confirmed: its code is
+	 * forgotten, and the screen starts again on its starting code.
 	 */
 	function restore() {
 		if (!playground) return;
-		program.current?.restore();
 		restoreCode(playground.name);
-		editing?.reopen(playground.startingCode);
+		startAgain(playground);
 	}
+
+	/**
+	 * Starts the screen again on the starting code of what it plays on, its code forgotten: its
+	 * program ends, as by **Reset**, and the editor opens again on that code, without breakpoints
+	 * and with nothing to undo. The console forgets what it said of the code that is gone.
+	 */
+	function startAgain(ground: Playground) {
+		program.current?.restore();
+		editing?.reopen(ground.startingCode);
+	}
+
+	// Every level back in its first state, by **Clear all progress** here or in another tab, which
+	// forgot their code: a level starts again on its starting code, while the sandbox keeps its own.
+	$effect(() =>
+		onCleared(() => {
+			if (playground && screen === 'level') startAgain(playground);
+		})
+	);
 
 	/** What the confirmation asks: a level is named by its number and its title. */
 	const restoreQuestion = $derived(

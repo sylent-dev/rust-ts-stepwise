@@ -4,7 +4,8 @@
      of the browser, nor loading the page again: SvelteKit keeps that address in `page.shallow`, so
      the address alone says which map is shown. An address with a map that the level doesn't have
      shows its first map, and loses that parameter. A level still locked shows a message in its
-     place, until it opens (see Error handling in specs.md). -->
+     place, until it opens (see Error handling in specs.md); one that **Clear all progress** locks
+     from its own screen leads to the home screen (see Settings in specs.md). -->
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
@@ -17,7 +18,7 @@
 	import { mapAt, mapQuery } from '#lib/levels/level-maps.ts';
 	import { chapterMessage, levelMessage } from '#lib/levels/levels.ts';
 	import LockedLevel from '#lib/levels/locked-level.svelte';
-	import { currentProgress } from '#lib/progress/current-progress.svelte.ts';
+	import { currentProgress, onCleared } from '#lib/progress/current-progress.svelte.ts';
 	import { isOpen, levelsDone, levelToPlay } from '#lib/progress/progress.ts';
 	import type { PageProps } from './$types';
 
@@ -31,8 +32,27 @@
 
 	const title = $derived(t(levelMessage(shownLevel.name, 'title')));
 
+	/**
+	 * Whether the screen is leading to the home screen, since **Clear all progress**, here, has
+	 * locked its level: it stays as it is meanwhile, the panel of the settings saying that the
+	 * progress is cleared, rather than the message of a level locked.
+	 */
+	let leaving = $state(false);
+
 	/** Whether the level is open; a level still locked shows a message in its place. */
-	const open = $derived(isOpen(currentProgress(), names, shownLevel.number));
+	const open = $derived(leaving || isOpen(currentProgress(), names, shownLevel.number));
+
+	// The learner who clears the progress from the screen of a level that it locks lands on the
+	// home screen, whose path back at its start says what happened (decided on 2026-12-08): the
+	// message of a level locked would be an error for a gesture wanted. Another tab, which asked
+	// nothing, shows that message, which says why.
+	$effect(() =>
+		onCleared((here) => {
+			if (!here || isOpen(currentProgress(), names, shownLevel.number)) return;
+			leaving = true;
+			void goto(resolve('levels'), { replaceState: true });
+		})
+	);
 
 	/** The level of this number, as a sentence names it (`3. The long way`); none past the last. */
 	function levelSentence(number: number | undefined): string | undefined {

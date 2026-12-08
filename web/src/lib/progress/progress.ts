@@ -48,6 +48,9 @@ export interface LevelProgress {
  */
 export type Progress = ReadonlyMap<string, LevelProgress>;
 
+/** The progress of a browser that has never opened a level, or once it is cleared. */
+export const NO_PROGRESS: Progress = new Map();
+
 /**
  * The progress of a level that no map has passed yet, whose goal and legend haven't shown, never
  * tried, never opened by its code.
