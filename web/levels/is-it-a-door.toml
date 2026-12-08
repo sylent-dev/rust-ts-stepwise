@@ -1,5 +1,6 @@
 # `return`: a sensor of the learner's own, the condition of Blue doors returned.
 version = 1
+level_code = "HEAVY-GUITAR"
 
 new_words = ["return"]
 

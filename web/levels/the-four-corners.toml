@@ -1,5 +1,6 @@
 # A function called in a loop, four times: it ends where it started, so that the walk goes on.
 version = 1
+level_code = "ROUND-CACTUS"
 
 starting_code = '''
 # Write the function corner() above these lines

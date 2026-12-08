@@ -1,5 +1,6 @@
 # Two measures multiplied and printed, counted in cells rather than in steps: the fencepost.
 version = 1
+level_code = "CLEVER-OTTER"
 
 starting_code = '''
 # Print the number of cells of the room, on every map

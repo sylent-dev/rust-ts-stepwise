@@ -1,6 +1,7 @@
 # The floor as a program and the robot as its interpreter: the sign in front, read at each
 # round, turns it or stops it, `while true` and `break`.
 version = 1
+level_code = "FLUFFY-HEN"
 
 starting_code = '''
 # Follow the signs to the red one, on every map

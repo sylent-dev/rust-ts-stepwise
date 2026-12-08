@@ -418,6 +418,7 @@ mod tests {
     /// Two maps: a corridor with an item to bring to its end, then a shorter one to walk.
     const LEVEL: &str = r#"
 version = 1
+level_code = "GREEN-OWL"
 starting_code = ''
 
 [[maps]]

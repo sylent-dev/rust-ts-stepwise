@@ -1,5 +1,6 @@
 # `else`: the corridor turns left, never at the same place.
 version = 1
+level_code = "PROUD-EAGLE"
 
 new_words = ["else"]
 

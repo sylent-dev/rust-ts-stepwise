@@ -10,7 +10,7 @@ use std::fmt;
 use crate::interpreter::MAX_TEXT_LENGTH;
 use crate::world::{BuildError, MAX_COLUMNS, MAX_ROWS, Point};
 
-use super::build::{FLOOR, WALL};
+use super::build::{CODE_WORD_LETTERS, FLOOR, WALL};
 use super::chapters::ChaptersError;
 use super::file::FORMAT_VERSION;
 use super::goals::GoalsError;
@@ -48,6 +48,8 @@ pub enum LevelErrorKind {
     Syntax(String),
     /// Another version of the format than the one this core reads.
     Version(u32),
+    /// A level code that isn't two words of capital letters joined by a hyphen, as written.
+    LevelCodeShape(String),
     /// No map, or more than [`MAX_MAPS`].
     MapCount(usize),
     /// A row of the terrain that isn't as long as the first one.
@@ -133,6 +135,13 @@ impl fmt::Display for LevelErrorKind {
             Self::Version(version) => write!(
                 f,
                 "the file has version {version}, while this core reads version {FORMAT_VERSION}"
+            ),
+            Self::LevelCodeShape(code) => write!(
+                f,
+                "`{code}` is not a level code: two words of {} to {} capital letters from A to Z, \
+                 joined by a hyphen, as `GREEN-OWL`",
+                CODE_WORD_LETTERS.start(),
+                CODE_WORD_LETTERS.end()
             ),
             Self::MapCount(count) => write!(
                 f,

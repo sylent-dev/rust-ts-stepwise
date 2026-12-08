@@ -1,6 +1,7 @@
 # A measure copied: the length of the upper hall, painted on the lower row, the cell of the
 # passage included.
 version = 1
+level_code = "WINDY-CANDLE"
 
 starting_code = '''
 # Paint a line as long as the upper hall, on every map

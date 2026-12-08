@@ -1,5 +1,6 @@
 # A parameter in a computation: the side of a square, its steps one less, `-`.
 version = 1
+level_code = "GRUMPY-SHEEP"
 
 new_words = ["-"]
 

@@ -29,9 +29,12 @@ export function levelFile(name: string): string {
 	return readFileSync(fileFromHere('..', '..', '..', 'levels', `${name}.toml`), 'utf8');
 }
 
-/** The file of a level without starting code, from the body of each of its `[[maps]]` tables. */
+/**
+ * The file of a level without starting code, from the body of each of its `[[maps]]` tables, its
+ * code the one of the examples.
+ */
 export function levelOf(...maps: string[]): string {
-	return `version = 1\nstarting_code = ''\n${maps.map((map) => `\n[[maps]]\n${map}`).join('')}`;
+	return `version = 1\nlevel_code = "GREEN-OWL"\nstarting_code = ''\n${maps.map((map) => `\n[[maps]]\n${map}`).join('')}`;
 }
 
 /** The file of a sandbox without starting code, from the body of its `[map]` table. */

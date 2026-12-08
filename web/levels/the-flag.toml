@@ -1,6 +1,7 @@
 # Several parameters: the color and the length of each stripe, the robot left where the next
 # call expects it.
 version = 1
+level_code = "BOUNCY-PONY"
 
 starting_code = '''
 # Write the function stripe(color, length) above these lines

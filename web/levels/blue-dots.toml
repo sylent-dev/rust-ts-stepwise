@@ -1,5 +1,6 @@
 # `% 3`: every third cell painted, and the breakpoints.
 version = 1
+level_code = "FANCY-TEAPOT"
 
 new_commands = ["toggle-breakpoint"]
 

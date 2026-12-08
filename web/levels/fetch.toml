@@ -1,5 +1,6 @@
 # First delivery the other way: a half-turn, then back past the start to the slot behind it.
 version = 1
+level_code = "SECRET-RADIO"
 
 starting_code = '''
 # Bring the item back to the slot, on every map

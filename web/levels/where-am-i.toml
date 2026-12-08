@@ -1,5 +1,6 @@
 # A function that returns a count, written once and called twice: the coordinates printed.
 version = 1
+level_code = "STICKY-HONEY"
 
 starting_code = '''
 # Find the center of the room and print its coordinates, on every map

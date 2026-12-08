@@ -129,7 +129,7 @@ Follow [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.
 
 ## Licenses
 
-- The code is under `AGPL-3.0-only` (`LICENSE`), the content under CC BY-NC-ND 4.0 (`LICENSE-CONTENT`, which lists its files: the levels, their texts and their solutions, the drawings of the world elements and of the logo); each license covers its own files, never the same ones (see Licenses in `docs/technical-choices.md`).
+- The code is under `AGPL-3.0-only` (`LICENSE`), the content under CC BY-NC-ND 4.0 (`LICENSE-CONTENT`, which lists its files: the levels, their texts and their solutions, the drawings of the world elements and of the logo, the guide for the teachers); each license covers its own files, never the same ones (see Licenses in `docs/technical-choices.md`).
 - Content stays in the folders of that list: a drawing of the robot or of the logo is never written in a component or in a script of a mock-up, but read from its file (`web/src/lib/elements.ts`); a new kind of content (the manual, the music) joins the list in the pull request that adds it.
 
 ## Releases

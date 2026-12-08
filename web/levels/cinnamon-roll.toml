@@ -1,6 +1,7 @@
 # The spiral of Bigger and bigger, tighter: the side grows every second turn, a count of the
 # turns and `%`.
 version = 1
+level_code = "HUGE-TULIP"
 
 starting_code = '''
 # Paint the tight spiral up to the wall, on every map

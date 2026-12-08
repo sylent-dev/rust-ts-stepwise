@@ -9,6 +9,7 @@ loadTestCore();
 
 /** A map that shows every element: a wall, paint laid and to do, an item and its slot, a robot. */
 const EVERY_ELEMENT = `version = 1
+level_code = "GREEN-OWL"
 starting_code = '''
 # Look around
 '''

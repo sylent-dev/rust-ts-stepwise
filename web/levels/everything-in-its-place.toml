@@ -1,5 +1,6 @@
 # One loop that picks up and drops, what the robot carries saying which: its first memory.
 version = 1
+level_code = "FROZEN-BANANA"
 
 starting_code = '''
 # Move every item one cell to the right, on every map

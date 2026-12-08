@@ -1,5 +1,6 @@
 # A parameter: `walk(steps)` moves the robot as many cells as each call says.
 version = 1
+level_code = "SPICY-CRAB"
 
 new_words = ["parameters"]
 

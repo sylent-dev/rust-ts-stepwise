@@ -1,5 +1,6 @@
 # The record: the longest stripe so far, replaced by a greater one, then printed.
 version = 1
+level_code = "SNEAKY-CHEESE"
 
 starting_code = '''
 # Print the length of the longest red stripe, on every map

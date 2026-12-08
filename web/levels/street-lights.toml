@@ -1,5 +1,6 @@
 # `or`: a turning is a street open on the left or on the right, the mirror of Blue doors.
 version = 1
+level_code = "CRISPY-TOAST"
 
 new_words = ["or"]
 

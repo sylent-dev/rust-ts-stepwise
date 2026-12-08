@@ -1,5 +1,6 @@
 # A `repeat` in a `repeat`: the sides of a square.
 version = 1
+level_code = "LOUD-PIANO"
 
 new_words = ["yellow"]
 

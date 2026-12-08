@@ -1,5 +1,6 @@
 # The remainder of a count, and `here_is()`: the way chosen by the parity of the red cells.
 version = 1
+level_code = "SUPER-ROCKET"
 
 new_words = ["here_is()"]
 

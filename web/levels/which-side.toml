@@ -1,5 +1,6 @@
 # A delivery that turns: after the item, a sensor of the sides chooses the turn.
 version = 1
+level_code = "MAGIC-LAMP"
 
 starting_code = '''
 # Bring the item to the end of the side corridor, on every map

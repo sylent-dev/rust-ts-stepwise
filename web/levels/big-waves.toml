@@ -1,5 +1,6 @@
 # A long block, and Step to watch each of its lines run at each round.
 version = 1
+level_code = "QUICK-FOX"
 
 new_commands = ["step"]
 
