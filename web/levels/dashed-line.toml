@@ -1,5 +1,6 @@
 # The brush as a mode, lifted and put down by two tests of the remainder.
 version = 1
+code = "DIZZY-DOG"
 
 starting_code = '''
 # A dashed line to the wall, on every map

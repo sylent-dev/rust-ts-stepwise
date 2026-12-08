@@ -1,6 +1,7 @@
 # The loop and a half: the staircase of Step by step, of any height, left by a `break` in the
 # middle of a round.
 version = 1
+code = "SOFT-SCARF"
 
 starting_code = '''
 # Climb the staircase, then along the landing, on every map

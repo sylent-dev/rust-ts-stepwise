@@ -1,6 +1,7 @@
 # `or` on the sensors of a color: the path of No red left, in yellow and blue, followed to its
 # end.
 version = 1
+code = "CRAZY-CLOCK"
 
 starting_code = '''
 # Follow the path to the square, on every map

@@ -1,5 +1,6 @@
 # `>` between two counts: the way chosen by the color of more cells, a tie a case of its own.
 version = 1
+code = "POLITE-RABBIT"
 
 new_words = [">"]
 

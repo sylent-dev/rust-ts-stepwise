@@ -1,5 +1,6 @@
 # The hand on the wall: a rule that finds the exit of any maze without a loop, the finale.
 version = 1
+code = "BUSY-TAXI"
 
 starting_code = '''
 # Find the red door of the maze, on every map

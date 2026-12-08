@@ -1,5 +1,6 @@
 # `*`: As high as far, the climb twice as high.
 version = 1
+code = "NOISY-DUCK"
 
 new_words = ["*"]
 

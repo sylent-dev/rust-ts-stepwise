@@ -1,5 +1,6 @@
 # `is_carrying()`: the first half of a delivery runs only when the robot carries nothing.
 version = 1
+code = "SILVER-MOON"
 
 new_words = ["is_carrying()"]
 

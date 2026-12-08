@@ -279,6 +279,7 @@ describe('a level file', () => {
 	// Two maps: a corner to paint, with an item to bring back; then a corridor, the item carried.
 	const LEVEL = `
 version = 1
+code = "GREEN-OWL"
 
 starting_code = '''
 # Paint the corner

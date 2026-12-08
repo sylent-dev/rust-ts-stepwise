@@ -1,5 +1,6 @@
 # The first level of several maps: `if` and the first sensor, `front_is_clear()`.
 version = 1
+code = "SHY-MOUSE"
 
 new_words = ["if", "front_is_clear()"]
 new_commands = ["commands"]

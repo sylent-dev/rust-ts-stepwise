@@ -1,6 +1,7 @@
 # `not` and `and`, with the sensors of the sides: a door is a wall on the left and a wall on
 # the right.
 version = 1
+code = "SALTY-SHARK"
 
 new_words = ["left_is_clear()", "right_is_clear()", "not", "and"]
 

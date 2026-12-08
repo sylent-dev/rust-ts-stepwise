@@ -1,6 +1,7 @@
 # A program to fix: a variable mistyped, which the checks find, then a count that starts at 1,
 # which the run shows, the robot one cell under the square.
 version = 1
+code = "RUSTY-BIKE"
 
 starting_code = '''
 # Two mistakes: the editor underlines one, the run shows the other

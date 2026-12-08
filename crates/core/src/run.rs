@@ -118,6 +118,7 @@ mod tests {
     /// A corridor of three cells, to walk to its end.
     const LEVEL: &str = r#"
 version = 1
+code = "GREEN-OWL"
 starting_code = ''
 
 [[maps]]
@@ -131,6 +132,7 @@ robot_at = [2, 0]
     /// The corridor of [`LEVEL`], where the program must also end by printing `2`.
     const LEVEL_PRINTING: &str = r#"
 version = 1
+code = "GREEN-OWL"
 starting_code = ''
 
 [[maps]]

@@ -1,5 +1,6 @@
 # `return` of a count: a function that moves the robot and answers, its variables its own.
 version = 1
+code = "CUTE-MONKEY"
 
 starting_code = '''
 # Write the function walk_to_wall() above these lines

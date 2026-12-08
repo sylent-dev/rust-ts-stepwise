@@ -1,5 +1,6 @@
 # The items measured: the steps to the item, then as many to carry it to its slot.
 version = 1
+code = "STORMY-WHALE"
 
 starting_code = '''
 # Carry the item as far again, on every map

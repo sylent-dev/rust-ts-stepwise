@@ -1,6 +1,7 @@
 # The first `break`: two reasons to stop, the wall in the condition and the blue mark in the
 # block.
 version = 1
+code = "ANGRY-GOOSE"
 
 new_words = ["break"]
 

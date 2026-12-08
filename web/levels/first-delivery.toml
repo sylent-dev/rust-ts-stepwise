@@ -1,6 +1,7 @@
 # The first item and the first slot: `pick_up()`, `drop()` and `item_here()`, the item never at
 # the same place.
 version = 1
+code = "SHINY-CROWN"
 
 new_words = ["pick_up()", "drop()", "item_here()"]
 new_elements = ["item", "goal-item"]

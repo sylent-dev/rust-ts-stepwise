@@ -1,5 +1,6 @@
 # The first comparison, `<`: the doors counted, the walk stopped on the third.
 version = 1
+code = "DUSTY-BOOT"
 
 new_words = ["<"]
 

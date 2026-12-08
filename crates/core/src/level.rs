@@ -26,10 +26,11 @@ use crate::world::World;
 /// The most maps a level has: the same task on different ground.
 pub const MAX_MAPS: usize = 3;
 
-/// A level: the code it starts with, its locked lines, what it brings, and its maps, which the
-/// same program must all pass.
+/// A level: its level code, the code it starts with, its locked lines, what it brings, and its
+/// maps, which the same program must all pass.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Level {
+    code: String,
     starting_code: String,
     locked_code: Option<String>,
     new_words: Vec<Notion>,
@@ -47,6 +48,15 @@ impl Level {
     /// map or goals that can't be (see [`LevelErrorKind`]).
     pub fn from_toml(source: &str) -> Result<Self, LevelError> {
         build::level(file::parse(source)?)
+    }
+
+    /// The code of the level, which opens it and every level before it, without marking them
+    /// done (see *Levels and progression* in `specs.md`): two English words of capital letters,
+    /// joined by a hyphen, `GREEN-OWL`, as the guide for the teachers lists them. The interface
+    /// never shows it.
+    #[must_use]
+    pub fn code(&self) -> &str {
+        &self.code
     }
 
     /// The code the learner starts with.

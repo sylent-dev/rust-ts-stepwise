@@ -1,5 +1,6 @@
 # `/`: the walk to the wall counted, then half of it walked back.
 version = 1
+code = "JOLLY-DONKEY"
 
 new_words = ["/"]
 

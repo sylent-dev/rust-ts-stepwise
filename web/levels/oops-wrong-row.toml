@@ -1,5 +1,6 @@
 # The eraser as a mode, on the first map that starts painted.
 version = 1
+code = "WILD-HORSE"
 
 new_words = ["start_erasing()", "stop_erasing()", "blue"]
 

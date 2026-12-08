@@ -8,9 +8,12 @@ use crate::color::Color;
 use crate::interpreter::MAX_TEXT_LENGTH;
 use crate::world::{BuildError, Cell, Direction, Point, World};
 
+/// The code of the levels of these tests.
+const CODE: &str = "GREEN-OWL";
+
 /// A level file with these maps, each the body of a `[[maps]]` table.
 fn source(maps: &[&str]) -> String {
-    let mut source = String::from("version = 1\nstarting_code = ''\n");
+    let mut source = format!("version = 1\ncode = \"{CODE}\"\nstarting_code = ''\n");
     for map in maps {
         source.push_str("\n[[maps]]\n");
         source.push_str(map);
@@ -90,6 +93,7 @@ mod reading {
 
     const EXAMPLE: &str = r#"
 version = 1
+code = "GREEN-OWL"
 
 starting_code = '''
 # Paint a square of side 3
@@ -121,6 +125,12 @@ nothing_else_painted = true
 items_at = [[1, 2]]
 carrying = false
 "#;
+
+    #[test]
+    fn the_code_is_kept_as_written() {
+        let level = Level::from_toml(EXAMPLE).unwrap();
+        assert_eq!(level.code(), "GREEN-OWL");
+    }
 
     #[test]
     fn the_starting_code_is_kept_as_written() {
@@ -336,6 +346,84 @@ items_at = [[5, 0], [3, 0]]
                 );
             }
         }
+    }
+}
+
+mod code {
+    use super::*;
+
+    /// A level of one map whose code is `code`, as written in its file.
+    fn with_code(code: &str) -> Result<Level, LevelError> {
+        Level::from_toml(&source(&[&small("")]).replace(CODE, code))
+    }
+
+    #[test]
+    fn a_code_is_two_words_of_three_to_six_capital_letters() {
+        for code in ["OWL-CAT", "GREEN-OWL", "SLEEPY-TURTLE", "ABCDEF-ABC"] {
+            assert_eq!(
+                with_code(code).map(|level| level.code().to_owned()),
+                Ok(code.to_owned())
+            );
+        }
+    }
+
+    #[test]
+    fn a_code_of_another_shape_is_refused_as_written() {
+        for code in [
+            "",
+            "GREEN",
+            "GREENOWL",
+            "GREEN OWL",
+            "GREEN_OWL",
+            "GREEN-OWL-CAT",
+            "GREEN--OWL",
+            "-OWL",
+            "GREEN-",
+            "green-owl",
+            "Green-Owl",
+            "GO-OWL",
+            "GREEN-OX",
+            "GREENER-OWL",
+            "GREEN-0WL",
+            "ÉTÉ-OWL",
+            " GREEN-OWL",
+        ] {
+            let error = with_code(code).unwrap_err();
+            assert_eq!(error.map, None, "{error}");
+            assert_eq!(
+                error.kind,
+                LevelErrorKind::CodeShape(code.to_owned()),
+                "{code:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_level_without_a_code_is_refused() {
+        let source = source(&[&small("")]).replace(&format!("code = \"{CODE}\"\n"), "");
+        let LevelErrorKind::Syntax(message) = file_error(&source) else {
+            panic!("a syntax error");
+        };
+        assert!(message.contains("code"), "{message}");
+    }
+
+    #[test]
+    fn the_error_says_what_a_code_is() {
+        assert_eq!(
+            with_code("green owl").unwrap_err().to_string(),
+            "`green owl` is not a level code: two words of 3 to 6 capital letters from A to Z, \
+             joined by a hyphen, as `GREEN-OWL`"
+        );
+    }
+
+    #[test]
+    fn the_sandbox_has_no_code() {
+        let source =
+            format!("version = 1\ncode = \"{CODE}\"\nstarting_code = ''\n\n[map]\n{SMALL}");
+        let LevelErrorKind::Syntax(message) = Sandbox::from_toml(&source).unwrap_err().kind else {
+            panic!("a syntax error");
+        };
+        assert!(message.contains("unknown field"), "{message}");
     }
 }
 

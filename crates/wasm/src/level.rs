@@ -379,6 +379,7 @@ mod tests {
     /// A level of two maps: a square to paint, then a corridor with an item to carry.
     const LEVEL: &str = r#"
 version = 1
+code = "GREEN-OWL"
 
 starting_code = '''
 # Paint a square

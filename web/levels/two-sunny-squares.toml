@@ -1,6 +1,7 @@
 # `function`: the program given, its calls of `square()` locked, the function written above
 # them.
 version = 1
+code = "MESSY-COOKIE"
 
 new_words = ["function"]
 

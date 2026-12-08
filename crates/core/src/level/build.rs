@@ -2,6 +2,8 @@
 //! the paints and the robot, with the methods of the map, which refuse what can't be; then
 //! the goals, which check their own rules. The list of the chapters checks its own rules too.
 
+use std::ops::RangeInclusive;
+
 use super::chapters::{Chapter, Chapters, is_stable_name};
 use super::file::{ChaptersFile, GoalsFile, LevelFile, MapFile, SandboxFile, StrokeFile, point};
 use super::stroke::{Stroke, StrokeError};
@@ -15,8 +17,12 @@ pub(super) const WALL: char = '#';
 /// A floor cell, in the terrain of a map.
 pub(super) const FLOOR: char = '.';
 
+/// The letters of each of the two words of a level code: few enough to dictate.
+pub(super) const CODE_WORD_LETTERS: RangeInclusive<usize> = 3..=6;
+
 /// A level, its maps numbered from 1 in its errors.
 pub(super) fn level(file: LevelFile) -> Result<Level, LevelError> {
+    let code = level_code(file.code).map_err(LevelError::file)?;
     let count = file.maps.len();
     if !(1..=MAX_MAPS).contains(&count) {
         return Err(LevelError::file(LevelErrorKind::MapCount(count)));
@@ -37,6 +43,7 @@ pub(super) fn level(file: LevelFile) -> Result<Level, LevelError> {
         .map(|(number, map)| level_map(map).map_err(|kind| LevelError::map(number, kind)))
         .collect::<Result<_, _>>()?;
     Ok(Level {
+        code,
         starting_code: file.starting_code,
         locked_code,
         new_words,
@@ -44,6 +51,19 @@ pub(super) fn level(file: LevelFile) -> Result<Level, LevelError> {
         new_elements,
         maps,
     })
+}
+
+/// The code of a level as written, two words of [`CODE_WORD_LETTERS`] capital letters from A to
+/// Z joined by one hyphen: `GREEN-OWL`.
+fn level_code(code: String) -> Result<String, LevelErrorKind> {
+    let is_word = |word: &str| {
+        CODE_WORD_LETTERS.contains(&word.len())
+            && word.bytes().all(|byte| byte.is_ascii_uppercase())
+    };
+    match code.split_once('-') {
+        Some((first, second)) if is_word(first) && is_word(second) => Ok(code),
+        _ => Err(LevelErrorKind::CodeShape(code)),
+    }
 }
 
 /// The notions written `words`, each a notion of the language, and each once.

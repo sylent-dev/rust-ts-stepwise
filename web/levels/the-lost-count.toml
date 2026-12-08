@@ -1,6 +1,7 @@
 # A program to fix: a call without its value, which the checks find, then a count that the
 # function raises in its parameter alone, which the run shows, the robot at the top of the corridor.
 version = 1
+code = "FAMOUS-VIOLIN"
 
 starting_code = '''
 # Two mistakes: the editor underlines one, the run shows the other

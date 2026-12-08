@@ -1,5 +1,6 @@
 # Two counts and two divisions: the center of a room of any size.
 version = 1
+code = "GENTLE-ZEBRA"
 
 starting_code = '''
 # Find the center of the room, on every map

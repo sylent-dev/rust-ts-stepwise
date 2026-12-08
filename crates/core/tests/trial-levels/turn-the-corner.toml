@@ -1,6 +1,7 @@
 # A trial level for the tests of the core (see ../programs.rs), not a level of the website: a
 # corridor that turns, to the right on one map and to the left on the other.
 version = 1
+code = "TRIAL-SIX"
 
 starting_code = '''
 # Go to the end of the corridor
