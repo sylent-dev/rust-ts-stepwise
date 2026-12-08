@@ -1,0 +1,95 @@
+/* A main button that the robot of the map crosses under the pointer, its paint covering the button
+   behind it (see Motion in docs/design-system.md): **Let's go**, **Next level** and **Play**, the
+   bar of shell/bar-button.svelte, and **Unlock** once the code typed is right
+   (home-screen/code-field.svelte). It is in the amber of a main button. It keeps the order of its paint, its text and its
+   robot to itself, so that the paint lies behind them, and behind the ring of the keyboard. The
+   robot crosses only once the pointer has moved over the button (`is-pointed`, which the
+   component gives): a button that appears, or lights up, under a pointer left still would be
+   crossed on its own. The component also gives the drawing of the robot, read from its file
+   (`--crossing-robot`, from lib/elements.ts), and may give its size, as on a bar 50 pixels high by
+   default: the robot (`--crossing-size`), how far under the top of the button it crosses
+   (`--crossing-top`), how far before its left edge it starts (`--crossing-start`), and how far
+   after the left edge of the robot its paint ends (`--crossing-lead`), so that its center and the
+   edge of the paint keep together, as the mock-up tunes them. */
+.robot-crossing {
+	position: relative;
+	isolation: isolate;
+	overflow: hidden;
+}
+
+/* On a button with a text (**Unlock**), it takes the place of its gray by its two classes, rather
+   than by the order of the files. */
+.robot-crossing,
+.button.robot-crossing {
+	background: var(--accent);
+	color: var(--on-accent);
+}
+
+/* Its text over the paint, under the robot. */
+.robot-crossing > span {
+	position: relative;
+	z-index: 1;
+}
+
+/* Under the pointer, the robot crosses the button at its own size, over the text, and leaves by
+   the right; the paint behind it covers the whole button. When the pointer leaves, the robot and
+   the paint fade together where they are, then go back to the left, unseen: a pointer that comes
+   back meanwhile sets them off again from there, together. */
+.robot-crossing::before,
+.robot-crossing::after {
+	content: '';
+	position: absolute;
+	pointer-events: none;
+}
+
+.robot-crossing::before {
+	z-index: -1;
+	inset: 0 calc(100% + var(--crossing-lead, 26px)) 0 0;
+	opacity: 0;
+	background: var(--accent-hover);
+	transition:
+		opacity var(--duration-appear) var(--ease-appear),
+		right 0s var(--duration-appear);
+}
+
+.robot-crossing::after {
+	z-index: 2;
+	top: var(--crossing-top, 3px);
+	left: calc(-1 * var(--crossing-start, 52px));
+	width: var(--crossing-size, 44px);
+	height: var(--crossing-size, 44px);
+	opacity: 0;
+	transform: rotate(90deg);
+	background: var(--crossing-robot) center / contain no-repeat;
+	transition:
+		opacity var(--duration-appear) var(--ease-appear),
+		left 0s var(--duration-appear);
+}
+
+.robot-crossing.is-pointed:hover::before {
+	right: calc(-1 * var(--crossing-lead, 26px));
+	opacity: 1;
+	transition:
+		right var(--duration-stroke) var(--ease-stroke),
+		opacity 0s;
+}
+
+.robot-crossing.is-pointed:hover::after {
+	left: calc(100% + 4px);
+	opacity: 1;
+	transition:
+		left var(--duration-stroke) var(--ease-stroke),
+		opacity 0s;
+}
+
+/* Nothing moves for a learner who asked for less motion: the button only lights up. */
+@media (prefers-reduced-motion: reduce) {
+	.robot-crossing::before,
+	.robot-crossing::after {
+		display: none;
+	}
+
+	.robot-crossing.is-pointed:hover {
+		background: var(--accent-hover);
+	}
+}

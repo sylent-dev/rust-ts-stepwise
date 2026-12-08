@@ -62,12 +62,17 @@ export function lastOpen(progress: Progress, levels: readonly string[]): number 
 }
 
 /**
- * The level chosen as the screen opens: the first level not done, which is open, or the last
- * level once every level is done (the owner, 2026-12-06).
+ * The level chosen as the screen opens: the last level open that isn't done, so that a learner
+ * whose teacher gave the code of a level goes on from it, and one behind whom a later version
+ * added a level goes on where they were (decided on 2026-12-08, over the first level not done,
+ * the same level until a code opens one); the last level once every level is done (the owner,
+ * 2026-12-06).
  */
 export function firstChosen(progress: Progress, levels: readonly string[]): number {
-	const index = levels.findIndex((name) => !progressOf(progress, name).done);
-	return index === -1 ? Math.max(levels.length, 1) : index + 1;
+	for (let number = levels.length; number >= 1; number -= 1) {
+		if (stoneState(progress, levels, number) === 'open') return number;
+	}
+	return Math.max(levels.length, 1);
 }
 
 /** The figures of the Roman numerals, from the largest. */

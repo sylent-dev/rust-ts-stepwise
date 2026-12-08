@@ -41,6 +41,14 @@ impl Level {
         self.0.starting_code().to_owned()
     }
 
+    /// The code of the level, as its file writes it (`GREEN-OWL`): the home screen opens the
+    /// level whose code the learner types, and never shows it.
+    #[wasm_bindgen(js_name = levelCode)]
+    #[must_use]
+    pub fn level_code(&self) -> String {
+        self.0.level_code().to_owned()
+    }
+
     /// The locked lines of the starting code, from the first one to its end, as they are
     /// written, which the code of the learner always ends with; nothing for a level that locks
     /// nothing.
@@ -474,6 +482,12 @@ robot = { at = [0, 0], facing = "north" }
     fn a_level_gives_its_starting_code_as_written() {
         let level = Level::new(LEVEL).expect("a valid level file");
         assert_eq!(level.starting_code(), "# Paint a square\n");
+    }
+
+    #[test]
+    fn a_level_gives_its_code_as_written() {
+        let level = Level::new(LEVEL).expect("a valid level file");
+        assert_eq!(level.level_code(), "GREEN-OWL");
     }
 
     #[test]

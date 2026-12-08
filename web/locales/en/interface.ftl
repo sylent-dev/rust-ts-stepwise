@@ -74,6 +74,25 @@ home-chapter = Chapter { $number } · { $title }
 home-play = Play
 # The button in its place on a level locked, greyed.
 home-locked = Locked
+# The field of a level code, under the sentence of a level locked: the code of a level opens it
+# and every level before it. The teacher gives it; the interface never shows a code.
+home-code-label = Have a code?
+# What the field shows while it is empty: the shape of a code, two words joined by a hyphen,
+# never the code of a level.
+home-code-example = GREEN-OWL
+# The button beside the field, which opens the level of the code typed, as Enter does.
+home-code-unlock = Unlock
+# Under the field, while it is empty or a code is being typed.
+home-code-about = A code unlocks its level and every level before it.
+# Under the field, as soon as the code typed is right, whatever its case.
+# $level (String): the level of the code, `screen-level`: `19. Two squares`.
+home-code-right = Right code: it unlocks { $level }.
+# The same, for the code of a level that is open already.
+# $level (String): the level of the code, `screen-level`.
+home-code-open = Right code: { $level } is open already.
+# Under the field, once Unlock or Enter has tried a code that no level has. It goes as soon as the
+# learner types again.
+home-code-wrong = No level has this code. Check its two words.
 # Read to a screen reader on the tile of a map passed, which its teal shows: by the code the level
 # opens on, or by any code once the level is done. A tile that shows its map hears it after its
 # name, `map-tab`.

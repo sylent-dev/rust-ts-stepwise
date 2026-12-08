@@ -6,6 +6,10 @@ Stepwise opens its levels in order: a level done opens the next one. Each level 
 
 The interface never shows the codes, so that a learner can't pass one on to a classmate who hasn't finished the levels before it. They are listed here alone, where anyone who looks can read them: the codes add friction, not security.
 
+## Where to type a code
+
+On the home screen (**All levels**), choose a locked level on the path: under its sentence, type the code in the field **Have a code?**, then **Unlock** or Enter. The case doesn't matter, nor the hyphen: `green owl` and `greenowl` work as `GREEN-OWL` does. The field turns teal as soon as the code is right, and names its level; any locked level will do, since the code opens its own level, and every level before it. The levels opened stay open in that browser, without being marked done.
+
 ## When to give a code
 
 - To the whole class, to open the level of the day.

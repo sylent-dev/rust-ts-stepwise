@@ -75,9 +75,24 @@ describe('the path painted', () => {
 });
 
 describe('the level chosen as the screen opens', () => {
-	it('is the first level not done', () => {
+	it('is the last level open that isn’t done', () => {
 		expect(firstChosen(new Map(), LEVELS)).toBe(1);
-		expect(firstChosen(done('first', 'third'), LEVELS)).toBe(2);
+		expect(firstChosen(done('first', 'second'), LEVELS)).toBe(3);
+		// A later version added the second level, before the third that the learner did.
+		expect(firstChosen(done('first', 'third'), LEVELS)).toBe(4);
+	});
+
+	it('is the level opened by a code, the levels before it left to play', () => {
+		const opened = new Map([['third', level({}, false, false, { openedByCode: true })]]);
+		expect(firstChosen(opened, LEVELS)).toBe(3);
+		expect(firstChosen(new Map([...opened, ...done('first')]), LEVELS)).toBe(3);
+	});
+
+	it('is the level after a level opened by a code, once it is done', () => {
+		const opened = new Map([
+			['second', level({ 1: 'forward()\n' }, true, false, { openedByCode: true })]
+		]);
+		expect(firstChosen(opened, LEVELS)).toBe(3);
 	});
 
 	it('is the last level once every level is done', () => {

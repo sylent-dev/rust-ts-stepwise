@@ -1,13 +1,24 @@
 // What the panel of the level chosen shows (level-panel.svelte): under its title, the goal of a
 // level open, with **Play**, or the level to finish first on a level locked, with **Locked**, one
-// value, so that a goal never stands over **Locked**, nor **Play** under the level to finish; and
-// its maps, the one shown in the scene and a tile for each.
+// value, so that a goal never stands over **Locked**, nor **Play** under the level to finish; the
+// level of a code typed in the field of a level locked; and its maps, the one shown in the scene
+// and a tile for each.
 
 import type { SceneMap } from './panel-scene.ts';
 
 export type PanelContent =
 	| { readonly kind: 'open'; readonly goal: string }
 	| { readonly kind: 'locked'; readonly toPlay: string };
+
+/** The level of a code typed in the field of a level locked, as its note names it. */
+export interface CodeMatch {
+	/** Its number, from 1. */
+	readonly number: number;
+	/** The level, as a sentence names it: `19. Two squares`. */
+	readonly level: string;
+	/** Whether it is open already: the code opens nothing more. */
+	readonly open: boolean;
+}
 
 /** The maps of the level chosen, as the scene and the tiles show them. */
 export interface PanelMaps {

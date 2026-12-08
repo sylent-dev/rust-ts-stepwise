@@ -2,7 +2,8 @@
 // level, the code that passed each of its maps, whether it is done, every map passed with the same
 // code, whether the bubble of its goal has opened by itself, once, and how its hint goes: the tries
 // that earn it, the offer of the robot, made once, and the hint once asked (see Level screen), and
-// whether its legend has been seen, which takes the dot off its button (see Map). A tab of
+// whether its legend has been seen, which takes the dot off its button (see Map), and whether its
+// code has opened it, and every level before it (see Level codes). A tab of
 // a map is teal while the code is the very text that passed it, so that undoing back to that text
 // brings the teal back (decided on 2026-11-25). A level done stays done, whatever its code becomes.
 // Nothing here knows how it is saved (saved-progress.ts).
@@ -34,6 +35,11 @@ export interface LevelProgress {
 	 * its button no longer carries its dot.
 	 */
 	readonly legendSeen: boolean;
+	/**
+	 * Whether the learner has entered its code, which opens it and every level before it, without
+	 * marking them done: only this level keeps it, so that a level added later before it opens too.
+	 */
+	readonly openedByCode: boolean;
 }
 
 /**
@@ -44,7 +50,7 @@ export type Progress = ReadonlyMap<string, LevelProgress>;
 
 /**
  * The progress of a level that no map has passed yet, whose goal and legend haven't shown, never
- * tried.
+ * tried, never opened by its code.
  */
 export const NOT_STARTED: LevelProgress = {
 	done: false,
@@ -53,7 +59,8 @@ export const NOT_STARTED: LevelProgress = {
 	tries: 0,
 	hintOffered: false,
 	hintShown: false,
-	legendSeen: false
+	legendSeen: false,
+	openedByCode: false
 };
 
 /** The progress of a level, by its stable name. */
@@ -69,6 +76,11 @@ export function withLevel(progress: Progress, level: string, kept: LevelProgress
 /** A level once the legend of its map has opened. */
 export function seeLegend(level: LevelProgress): LevelProgress {
 	return { ...level, legendSeen: true };
+}
+
+/** A level once the learner has entered its code: it is open, and every level before it. */
+export function openByCode(level: LevelProgress): LevelProgress {
+	return { ...level, openedByCode: true };
 }
 
 /** A level once the bubble of its goal has opened by itself. */
@@ -150,16 +162,18 @@ export function mapToTry(passed: ReadonlySet<number>, count: number): number | u
 
 /**
  * Whether the level numbered `number`, from 1, among `levels`, the stable names of the levels in
- * their order, is open: the first, a level done, or a level whose level before it is done. A level
- * added later after a level done is so open, and the learner goes on where they were (decided on
- * 2026-11-28). Not a level of the list: never.
+ * their order, is open: the first, a level done, a level whose level before it is done, or a
+ * level whose code, or the code of a level after it, the learner has entered. A level added later
+ * after a level done is so open, and the learner goes on where they were (decided on 2026-11-28).
+ * Not a level of the list: never.
  */
 export function isOpen(progress: Progress, levels: readonly string[], number: number): boolean {
 	const name = levels[number - 1];
 	if (name === undefined) return false;
 	if (number === 1 || progressOf(progress, name).done) return true;
 	const before = levels[number - 2];
-	return before !== undefined && progressOf(progress, before).done;
+	if (before !== undefined && progressOf(progress, before).done) return true;
+	return levels.slice(number - 1).some((later) => progressOf(progress, later).openedByCode);
 }
 
 /**
