@@ -76,7 +76,8 @@
 	}
 
 	/* The red that fills the button from the left, its text turning white with it, over the gray
-	   button; it goes back at once. */
+	   button; it goes back in a moment. It goes back in a transition, never none: its
+	   `transitionrun` is what tells the button that the bar is no longer full. */
 	.fill {
 		position: absolute;
 		inset: 0;
@@ -103,6 +104,16 @@
 	.clear:focus-visible .fill {
 		outline: var(--focus-ring);
 		outline-offset: var(--focus-offset);
+	}
+
+	/* In the colors that the system forces, the bar would take the color of the button: it takes the
+	   one of what is chosen, by the names of the system, since it is the only sign of the wait. */
+	@media (forced-colors: active) {
+		.fill {
+			forced-color-adjust: none;
+			background: Highlight;
+			color: HighlightText;
+		}
 	}
 
 	/* Once cleared: gray again, a check before its words. */

@@ -624,7 +624,7 @@ settings-clear = Clear all progress
 # The button once pressed, the progress cleared.
 settings-clear-done = Progress cleared
 # What a screen reader hears of the button, which it can't see fill.
-settings-clear-note = Stay on it 2 seconds, until it fills, then press it.
+settings-clear-note = Stay on it for 2 seconds, then press it.
 # What a screen reader hears once the progress is cleared.
 settings-clear-done-note = Every level is back at its start.
 

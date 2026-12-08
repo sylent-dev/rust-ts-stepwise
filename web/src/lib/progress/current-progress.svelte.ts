@@ -7,7 +7,7 @@
 // saves or clears.
 
 import { restoreCodeBut } from '#lib/code/current-code.ts';
-import { SANDBOX } from '#lib/levels/levels.ts';
+import { SANDBOX } from '#lib/levels/sandbox.ts';
 import { store } from '#lib/storage/browser-store.svelte.ts';
 import {
 	addTry,
@@ -99,7 +99,12 @@ let clearedListeners: readonly OnCleared[] = [];
 
 /**
  * Calls `listener` each time every level goes back to its first state, here or in another tab,
- * once the progress is cleared: what it gives stops that.
+ * once the progress is cleared: at once, before the screens are drawn again, in no given order,
+ * and maybe more than once for a clearing made in another tab, once for each key that it removed
+ * (see `clearedBy` in saved-progress.ts). So a listener does the same when it is called twice, and
+ * never draws the screen at once (`flushSync`): the route of a level that the clearing locks
+ * counts on it, to lead to the home screen before the message of a level locked is drawn. What it
+ * gives stops that.
  */
 export function onCleared(listener: OnCleared): () => void {
 	clearedListeners = [...clearedListeners, listener];

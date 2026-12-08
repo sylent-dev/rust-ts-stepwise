@@ -25,7 +25,10 @@ const NAME = 'code';
 /** The version of the shape of what is saved. */
 const VERSION = 1;
 
-/** The key of `localStorage` that holds the code: **Clear all progress** in another tab removes it. */
+/**
+ * The key of `localStorage` that holds the code: **Clear all progress** removes it, which nothing
+ * else does, and another tab takes that for a clearing (`clearedBy` of the progress).
+ */
 export const CODE_KEY = keyOf(NAME);
 
 /** What is saved for each level, by its stable name: nothing when it can't be read. */

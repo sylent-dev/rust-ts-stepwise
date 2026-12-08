@@ -625,9 +625,16 @@
 
 	// Every level back in its first state, by **Clear all progress** here or in another tab, which
 	// forgot their code: a level starts again on its starting code, while the sandbox keeps its own.
+	// What the screen shows of the progress before goes with it: the offer of a hint earned by the
+	// tries cleared, and the success panel, whose next level is locked again in another tab, or
+	// still waiting. What the screen derives from the progress follows it by itself.
 	$effect(() =>
 		onCleared(() => {
-			if (playground && screen === 'level') startAgain(playground);
+			if (!playground || screen !== 'level') return;
+			startAgain(playground);
+			bubbles.close('offer');
+			clearTimeout(successWait);
+			successOpen = false;
 		})
 	);
 

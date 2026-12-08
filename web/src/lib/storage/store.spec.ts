@@ -145,6 +145,16 @@ describe('a store whose browser refuses to save', () => {
 		expect(store.read('settings', 1)).toEqual({ theme: 'night-desk', version: 1 });
 	});
 
+	it('reports a removal that the browser refuses', () => {
+		const backend = memoryBackend({ 'stepwise.progress': '{"levels":{},"version":1}' });
+		const { store, onRefused } = open(backend);
+		backend.removeItem = () => {
+			throw new DOMException('The operation is insecure.', 'SecurityError');
+		};
+		store.remove('progress');
+		expect(onRefused).toHaveBeenCalledOnce();
+	});
+
 	it('reports the first save that fails, when the storage fills up during a visit', () => {
 		const backend = memoryBackend();
 		const { store, onRefused } = open(backend);

@@ -4,7 +4,7 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { Level, Sandbox, type Outcome, type Run } from '#lib/core/core.ts';
 import { loadTestCore } from '#lib/core/test-support.ts';
-import { SANDBOX } from '#lib/levels/levels.ts';
+import { SANDBOX } from '#lib/levels/sandbox.ts';
 import { levelPlayground, sandboxPlayground } from './playground.ts';
 
 loadTestCore();

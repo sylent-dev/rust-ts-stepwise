@@ -68,9 +68,7 @@ test('A passing click clears nothing; a click once the bar is full clears every 
 	const settings = await openSettings(page);
 	const button = clearButton(settings);
 	await expect(button).toHaveAccessibleName('Clear all progress');
-	await expect(button).toHaveAccessibleDescription(
-		'Stay on it 2 seconds, until it fills, then press it.'
-	);
+	await expect(button).toHaveAccessibleDescription('Stay on it for 2 seconds, then press it.');
 	await button.click();
 	await expect(button).toHaveAccessibleName('Clear all progress');
 	expect(await held(page, 'progress')).not.toBeNull();
@@ -138,6 +136,38 @@ test('From the screen of a level that it locks, the learner lands on the home sc
 	await expect(page).toHaveURL(/\/levels$/);
 	await expect(stone(page, 1)).toBeChecked();
 	await expect(page.getByRole('heading', { name: 'This level is locked' })).toHaveCount(0);
+
+	// The home screen took the place of the level in the history: Back never leads to it, locked.
+	await page.goBack();
+	await expect(page).not.toHaveURL(/\/levels\/3$/);
+});
+
+test('Leaving the button empties its bar: a click or a key on the way back clears nothing', async ({
+	page
+}) => {
+	await openLevelWith(page, 1, {});
+	const settings = await openSettings(page);
+	const button = clearButton(settings);
+	await button.hover();
+	await expectFull(button);
+	await page.mouse.move(0, 0);
+	await expect(button).toHaveCSS('cursor', 'default');
+	await button.click();
+	await expect(button).toHaveAccessibleName('Clear all progress');
+
+	// The same with the keyboard: the focus leaves the full bar, then comes back.
+	await page.mouse.move(0, 0);
+	await button.focus();
+	await page.keyboard.press('Shift+Tab');
+	await page.keyboard.press('Tab');
+	await expect(button).toBeFocused();
+	await expectFull(button);
+	await page.keyboard.press('Shift+Tab');
+	await expect(button).toHaveCSS('cursor', 'default');
+	await page.keyboard.press('Tab');
+	await page.keyboard.press('Enter');
+	await expect(button).toHaveAccessibleName('Clear all progress');
+	expect(await held(page, 'progress')).not.toBeNull();
 });
 
 test('The screen of the first level starts again on its starting code, the panel still open', async ({

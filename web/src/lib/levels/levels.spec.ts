@@ -23,11 +23,11 @@ import {
 	loadLevels,
 	OPTIONAL_LEVEL_PARTS,
 	readLevels,
-	SANDBOX,
 	sandboxFile,
 	sandboxIn,
 	type LevelFiles
 } from './levels.ts';
+import { SANDBOX } from './sandbox.ts';
 
 loadTestCore();
 

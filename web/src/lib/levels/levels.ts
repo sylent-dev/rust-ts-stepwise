@@ -4,6 +4,7 @@
 // loaded. The sandbox lives in the same folder and is not a level.
 
 import { chapters as readChapters, loadCore, type Chapter } from '#lib/core/core.ts';
+import { SANDBOX } from './sandbox.ts';
 
 /** A level of the website. */
 export interface LevelEntry {
@@ -22,9 +23,6 @@ export interface LevelEntry {
 
 /** The files of a folder of levels as Vite lists them: a way to read each, by its path. */
 export type LevelFiles = Record<string, () => Promise<string>>;
-
-/** The stable name of the sandbox: the name of its file, and of what is saved for it. */
-export const SANDBOX = 'sandbox';
 
 /** The name of the file of the chapters, which lists the levels in their order. */
 export const CHAPTERS = 'chapters';

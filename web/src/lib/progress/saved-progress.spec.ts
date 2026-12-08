@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { storeWith } from '#lib/storage/test-support.ts';
-import { clearProgress, loadProgress, PROGRESS_KEY, saveLevelProgress } from './saved-progress.ts';
+import { CODE_KEY } from '#lib/code/saved-code.ts';
+import {
+	clearedBy,
+	clearProgress,
+	loadProgress,
+	PROGRESS_KEY,
+	saveLevelProgress
+} from './saved-progress.ts';
 import { level } from './test-support.ts';
 
 /** What the storage holds under the key of the progress, read back as an object. */
@@ -210,5 +217,28 @@ describe('the progress saved', () => {
 		expect(held).toEqual({});
 		saveLevelProgress(store, 'paint-a-square', level({ 1: 'forward()' }));
 		expect(loadProgress(store)).toEqual(new Map([['paint-a-square', level({ 1: 'forward()' })]]));
+	});
+});
+
+describe('a change that another tab makes to the storage', () => {
+	it.each([
+		['removes the progress', PROGRESS_KEY, null],
+		['removes the code', CODE_KEY, null],
+		['clears everything that the browser saved', null, null]
+	])('clears the progress when it %s', (_, key, newValue) => {
+		expect(clearedBy(key, newValue)).toBe(true);
+	});
+
+	it.each([
+		['saves the progress', PROGRESS_KEY, '{"levels":{},"version":1}'],
+		[
+			'saves the code, the one of the sandbox written back too',
+			CODE_KEY,
+			'{"levels":{},"version":1}'
+		],
+		['removes the settings', 'stepwise.settings', null],
+		['removes the key that a tab opening writes to try the storage', 'stepwise.probe', null]
+	])('leaves the progress when it %s', (_, key, newValue) => {
+		expect(clearedBy(key, newValue)).toBe(false);
 	});
 });

@@ -33,7 +33,8 @@ export interface Store {
 	write(name: string, version: number, fields: object): void;
 	/**
 	 * Removes what is saved under a name, whatever the version of its shape: **Clear all
-	 * progress** clears what a newer version saved too, as the learner asked.
+	 * progress** clears what a newer version saved too, as the learner asked. A browser that
+	 * refuses is reported, as for a save.
 	 */
 	remove(name: string): void;
 }
@@ -103,11 +104,12 @@ export function openStore(open: () => Backend, onRefused: () => void): Store {
 			}
 		},
 		remove(name) {
+			// Without a storage at all, the refusal was reported when the store opened.
+			if (!backend) return;
 			try {
-				backend?.removeItem(keyOf(name));
+				backend.removeItem(keyOf(name));
 			} catch {
-				// A browser that refuses the storage was reported when the store opened, and
-				// holds nothing to remove.
+				onRefused();
 			}
 		}
 	};

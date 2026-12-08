@@ -34,8 +34,8 @@
 
 	/**
 	 * Whether the screen is leading to the home screen, since **Clear all progress**, here, has
-	 * locked its level: it stays as it is meanwhile, the panel of the settings saying that the
-	 * progress is cleared, rather than the message of a level locked.
+	 * locked its level: it stays as it is meanwhile, a moment, rather than the message of a level
+	 * locked.
 	 */
 	let leaving = $state(false);
 
@@ -50,7 +50,7 @@
 		onCleared((here) => {
 			if (!here || isOpen(currentProgress(), names, shownLevel.number)) return;
 			leaving = true;
-			void goto(resolve('levels'), { replaceState: true });
+			void goto(resolve('levels'), { replace: true });
 		})
 	);
 
