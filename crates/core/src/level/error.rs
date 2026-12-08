@@ -49,7 +49,7 @@ pub enum LevelErrorKind {
     /// Another version of the format than the one this core reads.
     Version(u32),
     /// A level code that isn't two words of capital letters joined by a hyphen, as written.
-    CodeShape(String),
+    LevelCodeShape(String),
     /// No map, or more than [`MAX_MAPS`].
     MapCount(usize),
     /// A row of the terrain that isn't as long as the first one.
@@ -136,7 +136,7 @@ impl fmt::Display for LevelErrorKind {
                 f,
                 "the file has version {version}, while this core reads version {FORMAT_VERSION}"
             ),
-            Self::CodeShape(code) => write!(
+            Self::LevelCodeShape(code) => write!(
                 f,
                 "`{code}` is not a level code: two words of {} to {} capital letters from A to Z, \
                  joined by a hyphen, as `GREEN-OWL`",

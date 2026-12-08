@@ -1,6 +1,6 @@
 # `%` and `==`: the steps counted, the remainder by 2 choosing the color of each cell.
 version = 1
-code = "SMART-PENCIL"
+level_code = "SMART-PENCIL"
 
 new_words = ["%", "=="]
 

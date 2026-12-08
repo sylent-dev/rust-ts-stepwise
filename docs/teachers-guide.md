@@ -13,6 +13,8 @@ The interface never shows the codes, so that a learner can't pass one on to a cl
 - To a learner who changes computer or browser: the progress lives in one browser, on one computer.
 - To a learner who played in a private window, which keeps nothing once it is closed, and where Stepwise can't warn them: the code of their level brings them back to it.
 
+<!-- The codes stay the last section of this guide: crates/core/tests/levels/codes.rs reads them from their heading to the end of the file, and says what they should read once a level is added. -->
+
 ## The codes
 
 ### Chapter I · Hello, robot

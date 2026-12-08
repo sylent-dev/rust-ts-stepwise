@@ -1,6 +1,6 @@
 # `return` and a parameter: a test of a number, which moves nothing.
 version = 1
-code = "EARLY-TRAIN"
+level_code = "EARLY-TRAIN"
 
 starting_code = '''
 # Write the function is_even(number) above these lines

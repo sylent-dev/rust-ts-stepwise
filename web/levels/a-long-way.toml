@@ -1,6 +1,6 @@
 # The first `repeat`, a block of one line.
 version = 1
-code = "LUCKY-FROG"
+level_code = "LUCKY-FROG"
 
 new_words = ["repeat"]
 

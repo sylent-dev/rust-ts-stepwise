@@ -1,7 +1,7 @@
 # An item carried along the red paths of No red left, by the loop of No red left, again, without
 # the eraser.
 version = 1
-code = "GOLDEN-BELL"
+level_code = "GOLDEN-BELL"
 
 starting_code = '''
 # Carry the item along the red path to the slot, on every map

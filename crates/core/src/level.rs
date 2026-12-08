@@ -30,7 +30,12 @@ pub const MAX_MAPS: usize = 3;
 /// maps, which the same program must all pass.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Level {
-    code: String,
+    #[expect(
+        clippy::struct_field_names,
+        reason = "a level code, as the specifications name it: `code` alone reads as the \
+                  program, as `starting_code` does"
+    )]
+    level_code: String,
     starting_code: String,
     locked_code: Option<String>,
     new_words: Vec<Notion>,
@@ -50,13 +55,13 @@ impl Level {
         build::level(file::parse(source)?)
     }
 
-    /// The code of the level, which opens it and every level before it, without marking them
+    /// The level code, which opens the level and every level before it, without marking them
     /// done (see *Levels and progression* in `specs.md`): two English words of capital letters,
     /// joined by a hyphen, `GREEN-OWL`, as the guide for the teachers lists them. The interface
     /// never shows it.
     #[must_use]
-    pub fn code(&self) -> &str {
-        &self.code
+    pub fn level_code(&self) -> &str {
+        &self.level_code
     }
 
     /// The code the learner starts with.

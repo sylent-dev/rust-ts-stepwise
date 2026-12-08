@@ -1,6 +1,6 @@
 # A function of the learner's own, its name and its parameter chosen: no program given.
 version = 1
-code = "COZY-SOFA"
+level_code = "COZY-SOFA"
 
 starting_code = '''
 # Paint the flag, on every map

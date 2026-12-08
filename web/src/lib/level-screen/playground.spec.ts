@@ -14,7 +14,7 @@ loadTestCore();
  * first map, one step west of it on the second, beside a wall.
  */
 const level = new Level(`version = 1
-code = "GREEN-OWL"
+level_code = "GREEN-OWL"
 new_elements = ["floor", "wall", "robot", "goal-stand", "goal-missed"]
 starting_code = '''
 # Walk to the mark

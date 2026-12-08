@@ -1,6 +1,6 @@
 # Two measures and a comparison with three cases, with the functions of Teach the robot.
 version = 1
-code = "SPOOKY-PLANET"
+level_code = "SPOOKY-PLANET"
 
 starting_code = '''
 # The end of the longer side, or the start painted red if equal, on every map

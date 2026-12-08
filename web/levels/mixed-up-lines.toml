@@ -1,6 +1,6 @@
 # The order of the instructions: the right lines given in the wrong order, the robot facing down.
 version = 1
-code = "SLEEPY-CAT"
+level_code = "SLEEPY-CAT"
 
 new_commands = ["move-line-up", "move-line-down"]
 

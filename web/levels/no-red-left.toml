@@ -1,6 +1,6 @@
 # `else if` and `left_is()`: a red path that turns both ways, erased as it is followed.
 version = 1
-code = "SWEET-APPLE"
+level_code = "SWEET-APPLE"
 
 new_words = ["else if", "left_is()"]
 

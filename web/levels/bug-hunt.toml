@@ -1,7 +1,7 @@
 # A program to fix: a name mistyped, which the checks find, then a line left out of the block,
 # which the run shows.
 version = 1
-code = "FUNNY-SOCK"
+level_code = "FUNNY-SOCK"
 
 starting_code = '''
 # Two mistakes: the editor underlines one, the run shows the other

@@ -22,7 +22,7 @@ pub(super) const CODE_WORD_LETTERS: RangeInclusive<usize> = 3..=6;
 
 /// A level, its maps numbered from 1 in its errors.
 pub(super) fn level(file: LevelFile) -> Result<Level, LevelError> {
-    let code = level_code(file.code).map_err(LevelError::file)?;
+    let level_code = level_code(file.level_code).map_err(LevelError::file)?;
     let count = file.maps.len();
     if !(1..=MAX_MAPS).contains(&count) {
         return Err(LevelError::file(LevelErrorKind::MapCount(count)));
@@ -43,7 +43,7 @@ pub(super) fn level(file: LevelFile) -> Result<Level, LevelError> {
         .map(|(number, map)| level_map(map).map_err(|kind| LevelError::map(number, kind)))
         .collect::<Result<_, _>>()?;
     Ok(Level {
-        code,
+        level_code,
         starting_code: file.starting_code,
         locked_code,
         new_words,
@@ -53,7 +53,7 @@ pub(super) fn level(file: LevelFile) -> Result<Level, LevelError> {
     })
 }
 
-/// The code of a level as written, two words of [`CODE_WORD_LETTERS`] capital letters from A to
+/// The level code as written, two words of [`CODE_WORD_LETTERS`] capital letters from A to
 /// Z joined by one hyphen: `GREEN-OWL`.
 fn level_code(code: String) -> Result<String, LevelErrorKind> {
     let is_word = |word: &str| {
@@ -62,7 +62,7 @@ fn level_code(code: String) -> Result<String, LevelErrorKind> {
     };
     match code.split_once('-') {
         Some((first, second)) if is_word(first) && is_word(second) => Ok(code),
-        _ => Err(LevelErrorKind::CodeShape(code)),
+        _ => Err(LevelErrorKind::LevelCodeShape(code)),
     }
 }
 

@@ -1,6 +1,6 @@
 # The first `while`: the walk to the wall, twice, in a room of any size.
 version = 1
-code = "LAZY-CAMEL"
+level_code = "LAZY-CAMEL"
 
 new_words = ["while"]
 new_commands = ["pause", "reset"]

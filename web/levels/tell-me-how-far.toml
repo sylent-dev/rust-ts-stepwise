@@ -1,7 +1,7 @@
 # `print`, and the goal of the console: the count of As high as far, printed rather than
 # climbed.
 version = 1
-code = "SNOWY-GOAT"
+level_code = "SNOWY-GOAT"
 
 new_words = ["print()"]
 

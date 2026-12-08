@@ -1,6 +1,6 @@
 # Fizz buzz in paint: two remainders, `and`, and the order of the cases of `else if`.
 version = 1
-code = "TIDY-SPOON"
+level_code = "TIDY-SPOON"
 
 starting_code = '''
 # Paint the multiples of 3, of 5 and of both, on every map

@@ -30,8 +30,9 @@ struct Header {
 #[serde(deny_unknown_fields)]
 pub(super) struct LevelFile {
     version: u32,
-    /// The code that opens the level and every level before it, as written: `GREEN-OWL`.
-    pub(super) code: String,
+    /// The level code, which opens the level and every level before it, as written:
+    /// `GREEN-OWL`.
+    pub(super) level_code: String,
     pub(super) starting_code: String,
     /// The line of the starting code, from 1, from which every line to its end is locked.
     pub(super) locked_from_line: Option<u32>,

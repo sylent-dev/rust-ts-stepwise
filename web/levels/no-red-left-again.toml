@@ -1,6 +1,6 @@
 # `while true` and `break`: the red path of No red left, of any length.
 version = 1
-code = "SILLY-HAT"
+level_code = "SILLY-HAT"
 
 new_words = ["true", "right_is()"]
 new_commands = ["speed"]

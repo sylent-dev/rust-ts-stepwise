@@ -1,7 +1,8 @@
 //! The level codes of the website (see *Levels and progression* in `specs.md`): two English
 //! words each, which the core checks the shape of. Each word serves one code alone, so that two
 //! codes never look alike; none is a word of the title of its level, so that a code can't be
-//! guessed from it, nor a word of the language. The guide for the teachers lists them, chapter
+//! guessed from it, nor a word of the language, a word of the name of a built-in function
+//! included. The guide for the teachers lists them, chapter
 //! by chapter, with the number and the title of each level, as the interface writes them: it
 //! follows the levels when one is added, or a test says what it should read.
 
@@ -9,7 +10,9 @@ use std::collections::{HashMap, HashSet};
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use stepwise_core::notion::Notion;
+use stepwise_core::builtin::Builtin;
+use stepwise_core::color::Color;
+use stepwise_core::lexer::Keyword;
 
 use crate::website::{game_chapters, levels_in_game_order, read_level};
 
@@ -38,16 +41,32 @@ fn english_texts() -> HashMap<String, String> {
 /// The text of the message `name`, which must exist.
 #[track_caller]
 fn text<'a>(texts: &'a HashMap<String, String>, name: &str) -> &'a str {
-    texts
-        .get(name)
-        .unwrap_or_else(|| panic!("no message {name} in levels.ftl"))
+    let Some(text) = texts.get(name) else {
+        panic!("no message {name} in levels.ftl");
+    };
+    text
 }
 
-/// A number in Roman numerals, as the band of a chapter writes it, up to 39: `IV`.
+/// A number from 1 in Roman numerals, as the band of a chapter writes it (`romanNumeral` in
+/// `web/src/lib/home-screen/path-levels.ts`): `IV`.
 fn roman(number: usize) -> String {
     let mut left = number;
     let mut letters = String::new();
-    for (value, numeral) in [(10, "X"), (9, "IX"), (5, "V"), (4, "IV"), (1, "I")] {
+    for (value, numeral) in [
+        (1000, "M"),
+        (900, "CM"),
+        (500, "D"),
+        (400, "CD"),
+        (100, "C"),
+        (90, "XC"),
+        (50, "L"),
+        (40, "XL"),
+        (10, "X"),
+        (9, "IX"),
+        (5, "V"),
+        (4, "IV"),
+        (1, "I"),
+    ] {
         while left >= value {
             letters.push_str(numeral);
             left -= value;
@@ -73,7 +92,7 @@ fn codes_section() -> String {
         for name in chapter.levels() {
             number += 1;
             let title = text(&texts, &format!("level-{name}-title"));
-            let code = read_level(name).code().to_owned();
+            let code = read_level(name).level_code().to_owned();
             lines.push(format!("| {number}. {title} | `{code}` |"));
         }
     }
@@ -104,7 +123,7 @@ fn each_word_of_the_codes_serves_one_code() {
     let mut levels_of: HashMap<String, String> = HashMap::new();
     let mut twice = Vec::new();
     for name in levels_in_game_order() {
-        for word in read_level(&name).code().split('-') {
+        for word in read_level(&name).level_code().split('-') {
             if let Some(first) = levels_of.insert(word.to_owned(), name.clone()) {
                 twice.push(format!("{word} in {first} and {name}"));
             }
@@ -123,7 +142,7 @@ fn no_code_takes_a_word_of_the_title_of_its_level() {
             .split(|character: char| !character.is_ascii_alphabetic())
             .collect();
         let level = read_level(&name);
-        let code = level.code();
+        let code = level.level_code();
         if code.split('-').any(|word| title_words.contains(word)) {
             taken.push(format!("{name}: {code}"));
         }
@@ -134,17 +153,28 @@ fn no_code_takes_a_word_of_the_title_of_its_level() {
     );
 }
 
+/// The words of the language, in capital letters as a code writes them: its keywords, its
+/// colors, and each word of the names of its built-in functions (`TURN` and `LEFT` of
+/// `turn_left()`).
+fn words_of_the_language() -> HashSet<String> {
+    let builtins = Builtin::ALL.map(Builtin::as_str);
+    Keyword::ALL
+        .map(Keyword::as_str)
+        .into_iter()
+        .chain(Color::ALL.map(Color::as_str))
+        .chain(builtins.iter().flat_map(|name| name.split('_')))
+        .map(str::to_uppercase)
+        .collect()
+}
+
 #[test]
 fn no_code_takes_a_word_of_the_language() {
+    let words = words_of_the_language();
     let mut taken = Vec::new();
     for name in levels_in_game_order() {
         let level = read_level(&name);
-        let code = level.code();
-        let of_the_language = |word: &str| {
-            let word = word.to_lowercase();
-            Notion::from_text(&word).is_some() || Notion::from_text(&format!("{word}()")).is_some()
-        };
-        if code.split('-').any(of_the_language) {
+        let code = level.level_code();
+        if code.split('-').any(|word| words.contains(word)) {
             taken.push(format!("{name}: {code}"));
         }
     }
@@ -156,11 +186,20 @@ fn no_code_takes_a_word_of_the_language() {
 
 #[test]
 fn a_chapter_is_numbered_as_its_band() {
-    let numbers: Vec<_> = [1, 3, 4, 5, 8, 9, 10, 11, 14, 19, 39].map(roman).into();
+    let numbers: Vec<_> = [1, 4, 9, 11, 14, 39, 40, 99].map(roman).into();
     assert_eq!(
         numbers,
-        [
-            "I", "III", "IV", "V", "VIII", "IX", "X", "XI", "XIV", "XIX", "XXXIX"
-        ]
+        ["I", "IV", "IX", "XI", "XIV", "XXXIX", "XL", "XCIX"]
     );
+}
+
+#[test]
+fn the_words_of_the_language_include_those_of_the_built_in_functions() {
+    let words = words_of_the_language();
+    for word in [
+        "REPEAT", "TRUE", "RED", "TURN", "LEFT", "FRONT", "CLEAR", "PICK", "UP",
+    ] {
+        assert!(words.contains(word), "{word}");
+    }
+    assert!(!words.contains("TURN_LEFT"));
 }

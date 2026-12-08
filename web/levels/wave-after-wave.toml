@@ -1,7 +1,7 @@
 # A `while` whose condition the learner finds, the way up on the left: the block of Small waves
 # once for each wave, then a second `while` along the hall.
 version = 1
-code = "HUNGRY-WOLF"
+level_code = "HUNGRY-WOLF"
 
 starting_code = '''
 # Ride the waves, then along the hall, on every map

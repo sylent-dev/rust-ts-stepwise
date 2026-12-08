@@ -1,6 +1,6 @@
 # A block of several lines, and the line after it back to the left.
 version = 1
-code = "CALM-KITE"
+level_code = "CALM-KITE"
 
 new_commands = ["indent-lines", "unindent-lines"]
 

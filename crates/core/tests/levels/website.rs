@@ -1110,7 +1110,10 @@ pub(crate) fn levels_in_game_order() -> Vec<String> {
 pub(crate) fn read_level(name: &str) -> Level {
     let file = levels_folder().join(format!("{name}.toml"));
     let source = fs::read_to_string(&file).expect("a level file");
-    Level::from_toml(&source).unwrap_or_else(|error| panic!("{name}: {error}"))
+    match Level::from_toml(&source) {
+        Ok(level) => level,
+        Err(error) => panic!("{name}: {error}"),
+    }
 }
 
 /// An error told by its line and its kind alone: `line 3: UnknownFunction { … }`.

@@ -1,6 +1,6 @@
 # A `while` in a `repeat`: the square of Sunny square, each side ending at a wall.
 version = 1
-code = "TINY-DRUM"
+level_code = "TINY-DRUM"
 
 starting_code = '''
 # Paint the border of the room, on every map

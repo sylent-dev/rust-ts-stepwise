@@ -1,6 +1,6 @@
 # One count for the whole walk around the room, across its corners, and `% 3`.
 version = 1
-code = "BOLD-GLOVE"
+level_code = "BOLD-GLOVE"
 
 starting_code = '''
 # Every third cell around the room, on every map

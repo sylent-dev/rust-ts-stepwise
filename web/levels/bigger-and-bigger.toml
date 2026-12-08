@@ -1,7 +1,7 @@
 # A variable that sets the length of the next side, in a `while` to the wall: the spiral that
 # grows.
 version = 1
-code = "MUDDY-PIG"
+level_code = "MUDDY-PIG"
 
 starting_code = '''
 # Paint the spiral up to the wall, on every map

@@ -1,6 +1,6 @@
 # The turns: `turn_left()` and `turn_right()`, the left of the robot still the left of the screen.
 version = 1
-code = "BRAVE-LION"
+level_code = "BRAVE-LION"
 
 new_words = ["turn_left()", "turn_right()"]
 

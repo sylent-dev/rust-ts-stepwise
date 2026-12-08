@@ -1,6 +1,6 @@
 # The same idea as Big waves on another shape: a block written again.
 version = 1
-code = "WISE-TURTLE"
+level_code = "WISE-TURTLE"
 
 starting_code = '''
 # Ride the small waves to the square

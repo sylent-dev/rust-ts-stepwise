@@ -1,6 +1,6 @@
 # A remainder in a remainder: every third cell painted, its color taking turns.
 version = 1
-code = "ROYAL-TIGER"
+level_code = "ROYAL-TIGER"
 
 starting_code = '''
 # Every third cell, red then yellow, on every map

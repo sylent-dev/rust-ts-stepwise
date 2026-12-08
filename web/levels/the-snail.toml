@@ -1,6 +1,6 @@
 # A `while` in a `while`, its own paint a wall: the room filled from its edge to its middle.
 version = 1
-code = "TALL-CAKE"
+level_code = "TALL-CAKE"
 
 starting_code = '''
 # Paint the room as a snail, on every map

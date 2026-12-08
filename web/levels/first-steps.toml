@@ -1,6 +1,6 @@
 # The first program: `forward()`, one line per step, and a comment that the robot skips.
 version = 1
-code = "HAPPY-PANDA"
+level_code = "HAPPY-PANDA"
 
 new_words = ["#", "forward()"]
 new_commands = ["run"]

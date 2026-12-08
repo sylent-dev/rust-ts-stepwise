@@ -1,7 +1,7 @@
 # The first variable: the steps of the walk to the wall, counted, then climbed with a `repeat`
 # of that count.
 version = 1
-code = "RAINY-BOAT"
+level_code = "RAINY-BOAT"
 
 new_words = ["let", "=", "+"]
 new_commands = ["variables"]
