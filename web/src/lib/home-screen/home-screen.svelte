@@ -5,7 +5,8 @@
      level open that isn't done chosen, or the last one once every level is done; a click or an
      arrow on the path chooses another, a tile of the panel another of its maps, the code of a
      level typed in the panel of a level locked the level of the code, and only **Play** opens
-     it, on the map shown. -->
+     it, on the map shown. Once **Clear all progress** has put every level back in its first state,
+     here or in another tab, the first level is chosen again. -->
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
@@ -15,7 +16,11 @@
 	import { mapQuery } from '#lib/levels/level-maps.ts';
 	import { chapterMessage, inChapters, levelMessage } from '#lib/levels/levels.ts';
 	import { currentPlatform } from '#lib/platform.ts';
-	import { currentProgress, keepOpenedByCode } from '#lib/progress/current-progress.svelte.ts';
+	import {
+		currentProgress,
+		keepOpenedByCode,
+		onCleared
+	} from '#lib/progress/current-progress.svelte.ts';
 	import { isOpen, levelToPlay, progressOf } from '#lib/progress/progress.ts';
 	import { SMALLEST_WINDOW } from '#lib/shell/window-size.ts';
 	import HomePath from './home-path.svelte';
@@ -122,6 +127,16 @@
 		path?.reveal(number);
 		choose(number);
 	}
+
+	// Every level back in its first state: the screen chooses the level it opens with again, the
+	// first, its stone brought into sight, and forgets the map that a tile showed.
+	$effect(() =>
+		onCleared(() => {
+			path?.reveal(firstChosen(currentProgress(), names));
+			picked = undefined;
+			pickedMap = undefined;
+		})
+	);
 
 	/**
 	 * The maps of a level, as the panel shows them: their tiles teal as its squares on the path, the

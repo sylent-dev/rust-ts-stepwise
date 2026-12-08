@@ -16,7 +16,7 @@
 // version before reads nothing of the new one, and leaves it as it is: the store never writes over
 // a newer version (lib/storage/store.ts).
 
-import { type Fields, hasFields, type Store } from '#lib/storage/store.ts';
+import { type Fields, hasFields, keyOf, type Store } from '#lib/storage/store.ts';
 import type { LevelCode } from './code.ts';
 
 /** The name the code of the levels is saved under. */
@@ -24,6 +24,12 @@ const NAME = 'code';
 
 /** The version of the shape of what is saved. */
 const VERSION = 1;
+
+/**
+ * The key of `localStorage` that holds the code: **Clear all progress** removes it, which nothing
+ * else does, and another tab takes that for a clearing (`clearedBy` of the progress).
+ */
+export const CODE_KEY = keyOf(NAME);
 
 /** What is saved for each level, by its stable name: nothing when it can't be read. */
 function savedLevels(store: Store): Fields {
@@ -59,4 +65,17 @@ export function saveCode(store: Store, level: string, code: LevelCode): void {
 export function forgetCode(store: Store, level: string): void {
 	const others = Object.entries(savedLevels(store)).filter(([name]) => name !== level);
 	store.write(NAME, VERSION, { levels: Object.fromEntries(others) });
+}
+
+/**
+ * Forgets the code of every level but `kept`, the sandbox, which isn't progress (**Clear all
+ * progress**): each level opens on its starting code again. What is saved is removed first,
+ * whatever its version, then the code kept is written back as it was, with the fields that this
+ * version doesn't know. The code kept of a newer version is lost with the rest, which this version
+ * can't read.
+ */
+export function forgetCodeBut(store: Store, kept: string): void {
+	const code: unknown = savedLevels(store)[kept];
+	store.remove(NAME);
+	if (code !== undefined) store.write(NAME, VERSION, { levels: { [kept]: code } });
 }

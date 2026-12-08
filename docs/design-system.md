@@ -161,6 +161,8 @@ Two themes, chosen in the settings: **Day Desk**, light, by default, and **Night
 
 The contrast between a text and its zone hasn't been checked against a rule: see the [backlog](backlog.md) (set aside on 2026-11-16).
 
+When the system forces its own colors (`forced-colors`, the high contrast of Windows), the browser gives every zone and every text the colors of the system, and the design tokens no longer show. Only a sign that would vanish with them keeps a color of its own, by the names of the system: the bar of **Clear all progress**, the only sign of its wait, takes `Highlight` with `HighlightText` (`forced-color-adjust: none`; seen in the review of the animations of step 21i3).
+
 ## Typography
 
 Three fonts, each with one role, and a few sizes, weights and line heights, each with a role too, so that a new screen picks one of them instead of adding its own. The section *Typography* of the mock-up shows each token with its samples. The files of the fonts and their licenses are in [Font sources](font-sources.md).
@@ -370,7 +372,7 @@ A scene tells a small story in several moves. It keeps its durations and its del
 - **The robot of the home screen**: it looks around every 7 seconds in the scene of the level to play, peeks left and right every 2.2 seconds from a level open under the pointer or from behind a tile of the maps, slides to the level chosen in 450 milliseconds, at once for an arrow less than 450 milliseconds after the one before, and is tossed by a level done in 850, always to the end. The visor and the head pop as they come, and go back with `--ease-appear`, where the overshoot would take them past nothing.
 - **The success panel**, in about two seconds: the band painted in one second, its title, the head that drops in 550 milliseconds, on a curve of its own, a fall, then its face drawn.
 - **An example of the manual**: a step every 700 milliseconds; **Run** comes back in 800.
-- **Clear all progress**: the two seconds of its wait, at a steady pace, since its bar measures a time.
+- **Clear all progress**: the two seconds of its wait, at a steady pace, since its bar measures a time; the bar goes back in `--duration-appear` with `--ease-appear` once the pointer or the focus leaves, a transition never left out, since its start tells the button that the bar is no longer full.
 - **A padlock lit**, beside a locked line of a starting code, by a click on its line or on it, or a change refused: it pops to 1.4 times its size and back in 300 milliseconds, with `--ease-move` (its keyframes go out and back, where the overshoot of `--ease-pop` would add a second bounce), turns to the amber of the bar (`--accent`) and holds it 300 milliseconds, then fades back to the color of the numbers in the time the bar takes to fade, four tenths of `--duration-flash`, with `--ease-appear`: shorter than the flash of the bar, so that the code never seems frozen to a learner who goes fast (decided with the owner on 2026-11-30, on the mock-up). With less motion, the amber alone.
 
 ### Less motion

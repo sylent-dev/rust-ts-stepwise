@@ -31,6 +31,12 @@ export interface Store {
 	 * newer one, without a word.
 	 */
 	write(name: string, version: number, fields: object): void;
+	/**
+	 * Removes what is saved under a name, whatever the version of its shape: **Clear all
+	 * progress** clears what a newer version saved too, as the learner asked. A browser that
+	 * refuses is reported, as for a save.
+	 */
+	remove(name: string): void;
 }
 
 /** The key of `localStorage` that holds what is saved under a name: `stepwise.settings`. */
@@ -66,7 +72,7 @@ function savedVersion(backend: Backend, name: string): number {
  * Opens the store of a browser. `open` gives its `localStorage`, and may throw: a browser that
  * blocks the storage refuses even to hand it. `onRefused` is called when the browser refuses to
  * save: while the store opens, when the storage is blocked or already full, then at each save
- * that fails. What was saved before the storage filled up is still read.
+ * or removal that fails. What was saved before the storage filled up is still read.
  */
 export function openStore(open: () => Backend, onRefused: () => void): Store {
 	let backend: Backend | undefined;
@@ -93,6 +99,15 @@ export function openStore(open: () => Backend, onRefused: () => void): Store {
 			try {
 				// The version last: no field can take its place.
 				backend.setItem(keyOf(name), JSON.stringify({ ...fields, version }));
+			} catch {
+				onRefused();
+			}
+		},
+		remove(name) {
+			// Without a storage at all, the refusal was reported when the store opened.
+			if (!backend) return;
+			try {
+				backend.removeItem(keyOf(name));
 			} catch {
 				onRefused();
 			}

@@ -1,10 +1,13 @@
 // The progress of the learner in this browser (see saved-progress.ts): read when the application
 // starts, saved as each map passes, as the goal of a level opens by itself, at each try, as the
 // hint is offered and asked, as the legend of a level is first seen, and as the code of a level
-// opens it. It is held here while the page is open, so that a browser that refuses to save still
+// opens it; cleared with the code of the levels by **Clear all progress** (see Settings in
+// specs.md). It is held here while the page is open, so that a browser that refuses to save still
 // keeps it until the tab closes (see Error handling in specs.md), and it follows what another tab
-// saves.
+// saves or clears.
 
+import { restoreCodeBut } from '#lib/code/current-code.ts';
+import { SANDBOX } from '#lib/levels/sandbox.ts';
 import { store } from '#lib/storage/browser-store.svelte.ts';
 import {
 	addTry,
@@ -16,10 +19,11 @@ import {
 	seeLegend,
 	showHint,
 	withLevel,
+	NO_PROGRESS,
 	type LevelProgress,
 	type Progress
 } from './progress.ts';
-import { loadProgress, saveLevelProgress } from './saved-progress.ts';
+import { clearProgress, loadProgress, saveLevelProgress } from './saved-progress.ts';
 
 let current = $state.raw<Progress>(loadProgress(store));
 
@@ -82,4 +86,46 @@ function keep(level: string, change: (kept: LevelProgress) => LevelProgress): Le
 /** Takes the progress as the browser holds it now: another tab has just saved it. */
 export function followSavedProgress(): void {
 	current = loadProgress(store);
+}
+
+/**
+ * What a screen does once every level is back to its first state: `here` when this tab has
+ * cleared them, rather than another one.
+ */
+export type OnCleared = (here: boolean) => void;
+
+/** The screens that follow the clearing of the progress: not a state, since nothing shows it. */
+let clearedListeners: readonly OnCleared[] = [];
+
+/**
+ * Calls `listener` each time every level goes back to its first state, here or in another tab,
+ * once the progress is cleared: at once, before the screens are drawn again, in no given order,
+ * and maybe more than once for a clearing made in another tab, once for each key that it removed
+ * (see `clearedBy` in saved-progress.ts). So a listener does the same when it is called twice, and
+ * never draws the screen at once (`flushSync`): the route of a level that the clearing locks
+ * counts on it, to lead to the home screen before the message of a level locked is drawn. What it
+ * gives stops that.
+ */
+export function onCleared(listener: OnCleared): () => void {
+	clearedListeners = [...clearedListeners, listener];
+	return () => {
+		clearedListeners = clearedListeners.filter((other) => other !== listener);
+	};
+}
+
+/**
+ * Puts every level back in its first state (**Clear all progress**): its progress and its code are
+ * cleared, the code of the sandbox kept, which isn't progress, and the screens follow.
+ */
+export function clearAllProgress(): void {
+	clearProgress(store);
+	restoreCodeBut(SANDBOX);
+	current = NO_PROGRESS;
+	for (const listener of clearedListeners) listener(true);
+}
+
+/** Takes the progress as the browser holds it now that another tab has cleared it; the screens follow. */
+export function followClearing(): void {
+	current = loadProgress(store);
+	for (const listener of clearedListeners) listener(false);
 }

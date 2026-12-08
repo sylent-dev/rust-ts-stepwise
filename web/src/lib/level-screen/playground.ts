@@ -3,7 +3,7 @@
 // since a map of a level without goal must not exist; the screen reads both as one, here.
 
 import type { Goals, Level, MapElement, Run, Sandbox, World } from '#lib/core/core.ts';
-import { SANDBOX } from '#lib/levels/levels.ts';
+import { SANDBOX } from '#lib/levels/sandbox.ts';
 import { isNewCommand, type NewCommand } from './new-commands.ts';
 
 /**

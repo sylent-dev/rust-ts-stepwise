@@ -54,8 +54,10 @@ new MutationObserver(() => {
 // Clear all progress: alone, gray at rest, since it says what it does and shouldn't call for a click. It
 // turns red from the left as a loading bar while the mouse rests on it (or while it has the focus of the
 // keyboard), and a click only counts once it is full: a danger that a passing click can't set off. That
-// click clears at once, without a confirmation, so its name has no ellipsis.
-const SETTINGS_CLEAR = '<button type="button" class="settings-clear"><span>Clear all progress</span><span class="settings-clear-fill" aria-hidden="true">Clear all progress</span></button>';
+// click clears at once, without a confirmation, so its name has no ellipsis. Its two names stand in the
+// same place, the one not shown hidden, so that the button keeps its size once it says that the
+// progress is cleared (the owner, 2026-12-08).
+const SETTINGS_CLEAR = '<button type="button" class="settings-clear"><span class="settings-clear-names"><span>Clear all progress</span><span>Progress cleared</span></span><span class="settings-clear-fill" aria-hidden="true">Clear all progress</span></button>';
 
 // `sounds` is the state of the setting Sounds, off by default.
 function appSettings({ sounds = false } = {}) {
@@ -85,7 +87,7 @@ document.addEventListener("click", event => {
   }
 });
 
-// The button of Clear all progress is ready once its bar is full; it empties at once when the mouse leaves.
+// The button of Clear all progress is ready once its bar is full; it empties in a moment when the mouse leaves.
 document.addEventListener("transitionend", event => {
   if (event.target.classList?.contains("settings-clear-fill") && event.target.matches(".settings-clear:hover > *, .settings-clear:focus-visible > *")) event.target.parentElement.classList.add("is-ready");
 });
@@ -97,5 +99,4 @@ document.addEventListener("click", event => {
   const button = event.target.closest?.(".settings-clear.is-ready:not(.is-done)");
   if (!button) return;
   button.classList.add("is-done");
-  button.innerHTML = `<span>${ICONS.check(14)} Progress cleared</span>`;
 });

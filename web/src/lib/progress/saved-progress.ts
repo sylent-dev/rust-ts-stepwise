@@ -16,6 +16,7 @@
 // version before drops nothing that a newer one added. The store never writes over a newer
 // version (lib/storage/store.ts).
 
+import { CODE_KEY } from '#lib/code/saved-code.ts';
 import { type Fields, hasFields, keyOf, type Store } from '#lib/storage/store.ts';
 import { NOT_STARTED, type LevelProgress, type Progress } from './progress.ts';
 
@@ -25,7 +26,10 @@ const NAME = 'progress';
 /** The version of the shape of what is saved. */
 const VERSION = 1;
 
-/** The key of `localStorage` that holds the progress: another tab that saves it changes it. */
+/**
+ * The key of `localStorage` that holds the progress: another tab that saves it changes it, and
+ * one that clears it removes it, which nothing else does (`clearedBy`).
+ */
 export const PROGRESS_KEY = keyOf(NAME);
 
 /** What is saved for each level, by its stable name: nothing when it can't be read. */
@@ -102,4 +106,23 @@ export function saveLevelProgress(store: Store, level: string, progress: LevelPr
 			}
 		}
 	});
+}
+
+/**
+ * Clears the progress of every level, whatever the version of what is saved (**Clear all
+ * progress**): the browser keeps nothing of it, as at a first visit.
+ */
+export function clearProgress(store: Store): void {
+	store.remove(NAME);
+}
+
+/**
+ * Whether a change of the storage that another tab has made, by its key and its new value, clears
+ * the progress: **Clear all progress** alone removes the progress or the code, each removed when
+ * there was some, so the change that removes one of them, or nothing more for a clearing that
+ * found the progress missing, says it. Without a key, the browser has cleared everything that
+ * Stepwise saved, which is a clearing too.
+ */
+export function clearedBy(key: string | null, newValue: string | null): boolean {
+	return key === null || (newValue === null && (key === PROGRESS_KEY || key === CODE_KEY));
 }

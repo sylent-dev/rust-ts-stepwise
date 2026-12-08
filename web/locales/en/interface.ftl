@@ -618,6 +618,15 @@ settings-sounds = Sounds
 # The family of the values of Sounds: `sounds-<value>` (`soundsMessage`).
 sounds-off = Off
 sounds-on = On
+# The button that clears the progress, without a sentence: its name says what it does. It fills
+# in red while the pointer or the focus rests on it, and a press counts only once it is full.
+settings-clear = Clear all progress
+# The button once pressed, the progress cleared.
+settings-clear-done = Progress cleared
+# What a screen reader hears of the button, which it can't see fill.
+settings-clear-note = Stay on it for 2 seconds, then press it.
+# What a screen reader hears once the progress is cleared.
+settings-clear-done-note = Every level is back at its start.
 
 ## The panel of the keyboard shortcuts: the titles of its groups, then the rows that the text of
 ## a command doesn't name. Its title is the text of the command that opens it.
