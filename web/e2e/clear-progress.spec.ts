@@ -74,9 +74,12 @@ test('A passing click clears nothing; a click once the bar is full clears every 
 	expect(await held(page, 'progress')).not.toBeNull();
 
 	await expectFull(button);
+	const size = await button.boundingBox();
 	await button.click();
 	await expect(button).toHaveAccessibleName('Progress cleared');
 	await expect(button).toHaveAccessibleDescription('Every level is back at its start.');
+	// It says so in place of its name, at its size, under the pointer.
+	expect(await button.boundingBox()).toEqual(size);
 	expect(await held(page, 'progress')).toBeNull();
 	expect(await held(page, 'code')).toEqual({
 		levels: { sandbox: { text: 'turn_left()\n' } },

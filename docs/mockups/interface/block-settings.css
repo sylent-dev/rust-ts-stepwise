@@ -24,6 +24,13 @@
 .app-window .settings-segments button { position: relative; padding: var(--space-4) var(--space-12); background: none; border: 0; border-radius: var(--radius); color: var(--weak); font-weight: var(--weight-control); white-space: nowrap; }
 .app-window .settings-segments button[aria-pressed="true"] { color: var(--on-chosen); }
 
-/* Once cleared: gray again, a check before its words, and nothing more to click. */
+/* Its two names in the same place, the one not shown hidden: the button keeps the size of the
+   longer once it says that the progress is cleared (the owner, 2026-12-08). */
+.settings-clear-names { display: grid; justify-items: center; }
+.settings-clear-names > * { grid-area: 1 / 1; }
+.settings-clear-names > :last-child, .settings-clear.is-done .settings-clear-names > :first-child { visibility: hidden; }
+.settings-clear.is-done .settings-clear-names > :last-child { visibility: visible; }
+
+/* Once cleared: gray again, its other name in place, without an icon, and nothing more to click. */
 .app-window .settings-clear.is-done { cursor: default; }
-.settings-clear.is-done span { display: flex; align-items: center; gap: var(--space-6); }
+.settings-clear.is-done .settings-clear-fill { display: none; }

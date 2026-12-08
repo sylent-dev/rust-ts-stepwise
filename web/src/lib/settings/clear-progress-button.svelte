@@ -3,12 +3,11 @@
      While the mouse rests on it, or the focus of the keyboard, it turns red from the left as a
      loading bar, and a click counts only once it is full: a danger used so rarely that a passing
      click can't set it off. That click clears at once, without a confirmation, and the button says
-     so, with nothing more to click. The bar answers `:hover` as the browser gives it, so that a
+     so, in place of its name and at its size, with nothing more to click. The bar answers `:hover` as the browser gives it, so that a
      touch screen, which keeps it after a tap, fills the bar at the first tap and clears at the next
      one. -->
 <script lang="ts">
 	import { t } from '#lib/i18n.ts';
-	import Icon from '#lib/icon.svelte';
 	import { clearAllProgress } from '#lib/progress/current-progress.svelte.ts';
 
 	const id = $props.id();
@@ -38,10 +37,14 @@
 	aria-describedby="{id}-note"
 	onclick={clear}
 >
-	{#if cleared}
-		<span class="done"><Icon name="check" size={14} />{t('settings-clear-done')}</span>
-	{:else}
-		{t('settings-clear')}
+	<!-- Its two names in the same place, the one not shown hidden, which a screen reader doesn't
+	     read either: the button keeps the size of the longer once the progress is cleared (the
+	     owner, 2026-12-08). -->
+	<span class="names">
+		<span class:hidden={cleared}>{t('settings-clear')}</span>
+		<span class:hidden={!cleared}>{t('settings-clear-done')}</span>
+	</span>
+	{#if !cleared}
 		<!-- The bar fills as long as the pointer or the focus rests on the button, and empties as
 		     soon as it leaves. Each change starts a transition: the bar is full once the one that
 		     fills it has ended. -->
@@ -116,10 +119,16 @@
 		}
 	}
 
-	/* Once cleared: gray again, a check before its words. */
-	.done {
-		display: flex;
-		align-items: center;
-		gap: var(--space-6);
+	.names {
+		display: grid;
+		justify-items: center;
+	}
+
+	.names > * {
+		grid-area: 1 / 1;
+	}
+
+	.hidden {
+		visibility: hidden;
 	}
 </style>
