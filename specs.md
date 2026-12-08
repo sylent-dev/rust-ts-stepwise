@@ -166,7 +166,7 @@ The errors that depend on the values (a wall in front, a division by zero, a con
 | Home | `/levels` | The path through the levels, grouped by chapter, each locked, open or done; the level chosen; the sandbox, the manual and the settings (see [Home screen](#home-screen)). |
 | Level | `/levels/18` | The code editor with its controls, the map, the console and the variables panel; the goal opens from the header, the legend from a button on the map (see [Level screen](#level-screen)). |
 | Sandbox | `/sandbox` | The level screen without goal, on an open map. |
-| Manual | `/manual` | The manual of the language. |
+| Manual | `/manual/commands` | The manual of the language, a page per section (see [Manual](#manual)). |
 
 The address of a level holds its number, as the interface writes it (`18. Paint a square`): short to say and to share, and the same in every language of the interface. It counts the levels, so a level added later shifts the addresses with the numbers, and the address always says what the screen says. Nothing saved follows it: the progress, the code and the level codes stay under the stable name of each level (decided on 2026-11-17, rather than the stable name in the address: hardly anyone keeps a link to a level, which only opens for a learner who has unlocked it). The maps of a level share its page. An address that leads to none of these screens, mistyped or of a level after the last, shows a message with the way back (see [Error handling](#error-handling)).
 
@@ -364,7 +364,7 @@ The manual of the Stepwise language, on its own page, reachable from every scree
 9. **Errors**: how to read an error message, with the most common ones and how to fix them.
 10. **The map**: every element of the world with its drawing and one sentence: the floor, the wall, the paints, the item, the goal marks, the flag of a goal not met, the robot.
 
-The manual is searchable (a search field filters its sections and commands), and each section has its own address, so that a level, the command menu and an error message can link to it.
+The manual is searchable (a search field filters its sections and commands), and each section has its own address, so that a level, the command menu and an error message can link to it: the name of the section, in English in every language as the words of the language are, and its parts and entries after `#` (`/manual/commands#forward`, `/manual/loops#repeat`); `/manual` shows the first section. A name rather than a number, so that a section added later shifts no link already given (decided on 2026-12-08).
 
 Wireframe: [`docs/wireframes/manual.excalidraw`](docs/wireframes/manual.excalidraw). A page of documentation, laid out as the usual ones of programming languages, so that the learner also learns to read them:
 

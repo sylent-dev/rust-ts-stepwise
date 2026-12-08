@@ -1,0 +1,135 @@
+import { describe, expect, it } from 'vitest';
+import { check, Sandbox } from '#lib/core/core.ts';
+import { loadTestCore } from '#lib/core/test-support.ts';
+import {
+	isSectionName,
+	loadManual,
+	readManual,
+	SECTION_NAMES,
+	type ManualFiles
+} from './manual.ts';
+import {
+	anchorsOf,
+	type Block,
+	type Example,
+	type Inline,
+	type ManualPlace
+} from './manual-section.ts';
+
+loadTestCore();
+
+/** The most steps an example runs: a few dozen, to be followed on its small map. */
+const MAX_STEPS = 200;
+
+/** A folder of the manual whose files are `texts`, by the names of their sections. */
+function folder(texts: Record<string, string>): ManualFiles {
+	return Object.fromEntries(
+		Object.entries(texts).map(([name, text]) => [
+			`/manual/en/${name}.md`,
+			() => Promise.resolve(text)
+		])
+	);
+}
+
+/** The blocks of a section, wherever they stand: before its parts, in a part, in an entry. */
+function blocksOf(section: {
+	blocks: readonly Block[];
+	parts: readonly { blocks: readonly Block[]; entries: readonly { blocks: readonly Block[] }[] }[];
+}): Block[] {
+	return [
+		...section.blocks,
+		...section.parts.flatMap((part) => [
+			...part.blocks,
+			...part.entries.flatMap((entry) => entry.blocks)
+		])
+	];
+}
+
+/** The places that the pieces of a sentence link to. */
+function linksOf(inlines: readonly Inline[]): ManualPlace[] {
+	return inlines.flatMap((inline) => {
+		if (inline.kind === 'link') return [inline.to, ...linksOf(inline.children)];
+		if (inline.kind === 'strong' || inline.kind === 'emphasis') return linksOf(inline.children);
+		return [];
+	});
+}
+
+/** The sentences of a block. */
+function sentencesOf(block: Block): (readonly Inline[])[] {
+	if (block.kind === 'paragraph') return [block.inlines];
+	if (block.kind === 'list') return [...block.items];
+	return [];
+}
+
+describe('the sections of the manual', () => {
+	it('are read from their files, in their order, numbered from 1', async () => {
+		const texts = Object.fromEntries(SECTION_NAMES.map((name) => [name, `# The ${name}`]));
+		const sections = await readManual(folder(texts));
+		expect(sections.map(({ name, number, text }) => [name, number, text.title])).toStrictEqual(
+			SECTION_NAMES.map((name, index) => [name, index + 1, `The ${name}`])
+		);
+	});
+
+	it('fail for a file that is missing, or that the manual cannot read', async () => {
+		await expect(readManual(folder({}))).rejects.toThrow('manual: no file your-first-program.md');
+		const texts = Object.fromEntries(SECTION_NAMES.map((name) => [name, '## No title']));
+		await expect(readManual(folder(texts))).rejects.toThrow('a section starts with its title');
+	});
+
+	it('are known by their names, as an address holds them', () => {
+		expect(isSectionName('commands')).toBe(true);
+		expect(isSectionName('Commands')).toBe(false);
+		expect(isSectionName('')).toBe(false);
+	});
+});
+
+describe('the manual of the website', () => {
+	it('has a file for each section, and none that is not one', () => {
+		const files = Object.keys(import.meta.glob('/manual/en/*.md'));
+		const names = files.map((path) => path.replace(/^\/manual\/en\/|\.md$/g, ''));
+		expect(names.toSorted()).toStrictEqual([...SECTION_NAMES].toSorted());
+	});
+
+	it('links only to sections and anchors that exist', async () => {
+		const sections = await loadManual();
+		const anchors = new Map<string, Set<string>>(
+			sections.map(({ name, text }) => [name, new Set(anchorsOf(text))])
+		);
+		for (const { name, text } of sections) {
+			const sentences = [
+				text.lead,
+				...text.parts.map((part) => part.title),
+				...blocksOf(text).flatMap(sentencesOf)
+			];
+			for (const to of sentences.flatMap(linksOf)) {
+				const there = anchors.get(to.section);
+				expect(there, `${name}: a link to the section ${to.section}`).toBeDefined();
+				if (to.anchor !== undefined) {
+					expect(there?.has(to.anchor), `${name}: a link to ${to.section}#${to.anchor}`).toBe(true);
+				}
+			}
+		}
+	});
+
+	it('has examples that the checks accept, on a map that the core reads, run to their end without error', async () => {
+		const sections = await loadManual();
+		const examples = sections.flatMap(({ name, text }) =>
+			blocksOf(text).flatMap((block): [string, Example][] =>
+				block.kind === 'example' ? [[name, block.example]] : []
+			)
+		);
+		expect(examples.length).toBeGreaterThan(0);
+		for (const [name, { code, map }] of examples) {
+			const where = `${name}: the example ${JSON.stringify(code.split('\n')[0])}`;
+			expect(check(code), where).toStrictEqual([]);
+			using sandbox = Sandbox.fromMap(map);
+			using run = sandbox.start(code);
+			let steps = 0;
+			while (run.line !== undefined && steps < MAX_STEPS) {
+				run.step();
+				steps += 1;
+			}
+			expect(run.outcome(), where).toStrictEqual({ type: 'ended' });
+		}
+	});
+});

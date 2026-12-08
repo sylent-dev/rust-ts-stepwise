@@ -1,0 +1,196 @@
+import { describe, expect, it } from 'vitest';
+import { anchorOf, anchorsOf, nameAnchor } from './manual-section.ts';
+import { readSection } from './read-section.ts';
+
+/** A map of one cell, as an example writes it. */
+const MAP = 'terrain = \'.\'\nrobot = { at = [0, 0], facing = "east" }';
+
+/** An example of `code`, with its map. */
+function example(code: string): string {
+	return `\`\`\`stepwise\n${code}\n\`\`\`\n\n\`\`\`map\n${MAP}\n\`\`\``;
+}
+
+describe('the anchors of the manual', () => {
+	it('join the words of a heading in lowercase, a word of code kept as it is', () => {
+		expect(anchorOf('One instruction per line')).toBe('one-instruction-per-line');
+		expect(anchorOf('else if')).toBe('else-if');
+		expect(anchorOf('and, or, not')).toBe('and-or-not');
+		expect(anchorOf('turn_left()')).toBe('turn_left');
+	});
+
+	it('name an entry by its name without its parentheses', () => {
+		expect(nameAnchor('forward()')).toBe('forward');
+		expect(nameAnchor('start_painting(color)')).toBe('start_painting');
+		expect(nameAnchor('print(value, …)')).toBe('print');
+		expect(nameAnchor('red')).toBe('red');
+	});
+});
+
+describe('a section read from its Markdown', () => {
+	it('has its title, its lead, its parts and their entries', () => {
+		const section = readSection(
+			'commands',
+			[
+				'# Commands',
+				'What they do: `forward()`.',
+				'## Move',
+				'They move the robot.',
+				'### `forward()`',
+				'Moves the robot.',
+				example('forward()'),
+				'### `front_is_clear()` `left_is_clear()`',
+				'**True** when *clear*.',
+				'## Colors'
+			].join('\n\n')
+		);
+		expect(section.title).toBe('Commands');
+		expect(section.lead).toStrictEqual([
+			{ kind: 'text', text: 'What they do: ' },
+			{ kind: 'code', text: 'forward()' },
+			{ kind: 'text', text: '.' }
+		]);
+		expect(section.blocks).toStrictEqual([]);
+		const [move, colors] = section.parts;
+		expect(move?.anchor).toBe('move');
+		expect(move?.title).toStrictEqual([{ kind: 'text', text: 'Move' }]);
+		expect(move?.blocks).toStrictEqual([
+			{ kind: 'paragraph', inlines: [{ kind: 'text', text: 'They move the robot.' }] }
+		]);
+		expect(move?.entries).toStrictEqual([
+			{
+				anchor: 'forward',
+				names: ['forward()'],
+				aliases: [],
+				blocks: [
+					{ kind: 'paragraph', inlines: [{ kind: 'text', text: 'Moves the robot.' }] },
+					{ kind: 'example', example: { code: 'forward()', map: MAP } }
+				]
+			},
+			{
+				anchor: 'front_is_clear',
+				names: ['front_is_clear()', 'left_is_clear()'],
+				aliases: ['left_is_clear'],
+				blocks: [
+					{
+						kind: 'paragraph',
+						inlines: [
+							{ kind: 'strong', children: [{ kind: 'text', text: 'True' }] },
+							{ kind: 'text', text: ' when ' },
+							{ kind: 'emphasis', children: [{ kind: 'text', text: 'clear' }] },
+							{ kind: 'text', text: '.' }
+						]
+					}
+				]
+			}
+		]);
+		expect(colors?.anchor).toBe('colors');
+		expect(anchorsOf(section)).toStrictEqual([
+			'move',
+			'forward',
+			'front_is_clear',
+			'left_is_clear',
+			'colors'
+		]);
+	});
+
+	it('keeps what stands before its first part, and has no lead when a heading follows its title', () => {
+		const section = readSection('first', `# First\n\n## Lines\n\nOne per line.`);
+		expect(section.lead).toStrictEqual([]);
+		expect(section.parts[0]?.blocks).toHaveLength(1);
+		const before = readSection(
+			'first',
+			`# First\n\nThe lead.\n\nBefore.\n\n${example('forward()')}`
+		);
+		expect(before.blocks.map((block) => block.kind)).toStrictEqual(['paragraph', 'example']);
+	});
+
+	it('reads the lists, each item one paragraph', () => {
+		const section = readSection('first', '# First\n\nThe lead.\n\n- one\n- `two`\n\n1. first');
+		expect(section.blocks).toStrictEqual([
+			{
+				kind: 'list',
+				ordered: false,
+				items: [[{ kind: 'text', text: 'one' }], [{ kind: 'code', text: 'two' }]]
+			},
+			{ kind: 'list', ordered: true, items: [[{ kind: 'text', text: 'first' }]] }
+		]);
+	});
+
+	it('reads the links to a place of the manual, in another section or in its own', () => {
+		const section = readSection(
+			'first',
+			'# First\n\n[All](commands), [red](commands#colors) and [here](#lines).'
+		);
+		const links = section.lead.flatMap((inline) => (inline.kind === 'link' ? [inline.to] : []));
+		expect(links).toStrictEqual([
+			{ section: 'commands' },
+			{ section: 'commands', anchor: 'colors' },
+			{ section: 'first', anchor: 'lines' }
+		]);
+	});
+
+	it.each([
+		['a section without its title', '## Move', 'first.md, line 1: a section starts with its title'],
+		['an empty file', '', 'first.md: a section starts with its title'],
+		['a second title', '# First\n\n# Second', 'line 3: a section has one title'],
+		['a deeper heading', '# First\n\n## Move\n\n#### Deeper', 'line 5: a section has one title'],
+		[
+			'an entry outside a part',
+			'# First\n\n### `forward()`',
+			'line 3: an entry `###` stands in a part'
+		],
+		[
+			'an entry named by words',
+			'# First\n\n## Move\n\n### Forward',
+			'line 5: the heading of an entry holds its names alone'
+		],
+		[
+			'an anchor given twice',
+			'# First\n\n## Move\n\n### `move`',
+			'line 5: the anchor `move` is empty, or given twice'
+		],
+		[
+			'an example without its map',
+			'# First\n\n```stepwise\nforward()\n```',
+			'line 3: an example is followed by its map'
+		],
+		[
+			'a map without its example',
+			`# First\n\n\`\`\`map\n${MAP}\n\`\`\``,
+			'line 3: a block of code is an example'
+		],
+		[
+			'a block of another language',
+			'# First\n\n```python\npass\n```',
+			'line 3: a block of code is an example'
+		],
+		['a quote', '# First\n\n> Said.', 'line 3: the manual reads no blockquote'],
+		[
+			'an item of two paragraphs',
+			'# First\n\n- one\n\n  more',
+			'line 3: an item of a list is one paragraph'
+		],
+		[
+			'a picture',
+			'# First\n\n![A robot](robot.svg)',
+			'line 3: the manual reads no image in a sentence'
+		],
+		[
+			'HTML in a sentence',
+			'# First\n\nA <kbd>key</kbd>.',
+			'line 3: the manual reads no html in a sentence'
+		],
+		[
+			'a link out of the manual',
+			'# First\n\n[A site](https://example.com)',
+			'line 3: the link `https://example.com` leads to no place'
+		],
+		[
+			'a link by a path',
+			'# First\n\n[Up](../levels)',
+			'line 3: the link `../levels` leads to no place'
+		]
+	])('refuses %s, with its line', (_, markdown, reason) => {
+		expect(() => readSection('first', markdown)).toThrow(reason);
+	});
+});

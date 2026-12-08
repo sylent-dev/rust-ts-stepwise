@@ -33,9 +33,11 @@
 		 * level to play on the home screen.
 		 */
 		waiting?: boolean;
+		/** Whether it lies flat in the block that holds it, without a shadow: an example of the manual. */
+		flat?: boolean;
 	}
 
-	let { scene, goals, side, waiting = false }: Props = $props();
+	let { scene, goals, side, waiting = false, flat = false }: Props = $props();
 
 	const world = $derived(scene.world);
 	const motion = $derived(scene.motion);
@@ -74,6 +76,7 @@
 	width={world.width * side}
 	height={world.height * side}
 	viewBox="0 0 {world.width * CELL} {world.height * CELL}"
+	class:flat
 	role="img"
 	aria-label={t('map-name')}
 >
@@ -179,6 +182,10 @@
 		display: block;
 		overflow: visible;
 		box-shadow: var(--map-shadow);
+	}
+
+	.flat {
+		box-shadow: none;
 	}
 
 	/* The lines every five cells and the shadows of the walls: the ink of the world at 10 %, the

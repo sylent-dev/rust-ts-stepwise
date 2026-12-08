@@ -1,0 +1,103 @@
+// A section of the manual as the page draws it (see Manual in specs.md): its title, its lead, its
+// parts, each with its entries, and what they say. It knows nothing of the Markdown its file is
+// written in, which read-section.ts reads into it.
+
+/** A place of the manual that a link leads to: a section, by its name, and an anchor in it. */
+export interface ManualPlace {
+	/** The name of the section, as its address writes it: `commands`. */
+	readonly section: string;
+	/** The anchor of a part or of an entry, as the address writes it after `#`: `forward`. */
+	readonly anchor?: string;
+}
+
+/** A piece of a sentence: a text, a word of code, a stress, or a link to a place of the manual. */
+export type Inline =
+	| { readonly kind: 'text'; readonly text: string }
+	| { readonly kind: 'code'; readonly text: string }
+	| { readonly kind: 'strong'; readonly children: readonly Inline[] }
+	| { readonly kind: 'emphasis'; readonly children: readonly Inline[] }
+	| { readonly kind: 'link'; readonly to: ManualPlace; readonly children: readonly Inline[] };
+
+/** An example: its code, and the map where it plays, written as a map of the sandbox. */
+export interface Example {
+	readonly code: string;
+	/** The fields of the map, as the core reads them (`Sandbox.fromMap`). */
+	readonly map: string;
+}
+
+/** What a part or an entry says, in its order: a paragraph, a list, an example. */
+export type Block =
+	| { readonly kind: 'paragraph'; readonly inlines: readonly Inline[] }
+	| {
+			readonly kind: 'list';
+			readonly ordered: boolean;
+			readonly items: readonly (readonly Inline[])[];
+	  }
+	| { readonly kind: 'example'; readonly example: Example };
+
+/**
+ * An entry of a part: a built-in function, or a few that go together, or the colors, with its
+ * names in the margin, written as in a program (`start_painting(color)`).
+ */
+export interface Entry {
+	/** Its anchor: its first name, without what follows it in parentheses (`start_painting`). */
+	readonly anchor: string;
+	/** Its names, as the margin writes them. */
+	readonly names: readonly string[];
+	/** The anchors of its other names, which lead to it too (`left_is_clear`). */
+	readonly aliases: readonly string[];
+	readonly blocks: readonly Block[];
+}
+
+/** A part of a section, under its heading: a category of the commands, a notion. */
+export interface Part {
+	/** Its anchor, from its heading: `move`, `one-instruction-per-line`. */
+	readonly anchor: string;
+	readonly title: readonly Inline[];
+	/** What it says before its entries. */
+	readonly blocks: readonly Block[];
+	readonly entries: readonly Entry[];
+}
+
+/** A section of the manual. */
+export interface ManualSection {
+	readonly title: string;
+	/** The sentence under the title, which says what the section is about, if any. */
+	readonly lead: readonly Inline[];
+	/** What it says before its first part. */
+	readonly blocks: readonly Block[];
+	readonly parts: readonly Part[];
+}
+
+/**
+ * The anchor of a heading, as an address writes it: its words in lowercase, joined by hyphens, a
+ * word of code kept as it is written (`one-instruction-per-line`, `else-if`, `turn_left`).
+ */
+export function anchorOf(text: string): string {
+	return text
+		.toLowerCase()
+		.replace(/[^a-z0-9_]+/g, '-')
+		.replace(/^-|-$/g, '');
+}
+
+/** The anchor of a name of an entry: the name without its parentheses (`start_painting`). */
+export function nameAnchor(name: string): string {
+	return anchorOf(name.replace(/\(.*$/, ''));
+}
+
+/** The text of a heading without its marks, as the anchor and the search read it. */
+export function plainText(inlines: readonly Inline[]): string {
+	return inlines
+		.map((inline) =>
+			inline.kind === 'text' || inline.kind === 'code' ? inline.text : plainText(inline.children)
+		)
+		.join('');
+}
+
+/** The anchors of a section: those of its parts, of its entries and of their other names. */
+export function anchorsOf(section: ManualSection): string[] {
+	return section.parts.flatMap((part) => [
+		part.anchor,
+		...part.entries.flatMap((entry) => [entry.anchor, ...entry.aliases])
+	]);
+}
