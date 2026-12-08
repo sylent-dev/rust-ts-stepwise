@@ -1,13 +1,15 @@
 // The progress of the learner in this browser (see saved-progress.ts): read when the application
 // starts, saved as each map passes, as the goal of a level opens by itself, at each try, as the
-// hint is offered and asked, and as the legend of a level is first seen. It is held here while the
-// page is open, so that a browser that refuses to save still keeps it until the tab closes (see
-// Error handling in specs.md), and it follows what another tab saves.
+// hint is offered and asked, as the legend of a level is first seen, and as the code of a level
+// opens it. It is held here while the page is open, so that a browser that refuses to save still
+// keeps it until the tab closes (see Error handling in specs.md), and it follows what another tab
+// saves.
 
 import { store } from '#lib/storage/browser-store.svelte.ts';
 import {
 	addTry,
 	offerHint,
+	openByCode,
 	passMap,
 	progressOf,
 	seeGoal,
@@ -47,6 +49,11 @@ export function keepGoalSeen(level: string): void {
 /** Keeps that the legend of the map of a level has opened, and saves it. */
 export function keepLegendSeen(level: string): void {
 	keep(level, seeLegend);
+}
+
+/** Keeps that the learner has entered the code of a level, which opens it, and saves it. */
+export function keepOpenedByCode(level: string): void {
+	keep(level, openByCode);
 }
 
 /** Keeps a try more of a level, and saves it. */

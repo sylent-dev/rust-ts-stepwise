@@ -4,8 +4,8 @@
      It is laid out from the list of the levels (path-layout.ts), and the screen scrolls once it no
      longer fits, opened on the level chosen. The path is one stop of Tab, the stone chosen: the
      arrows move the robot where they point and choose the level it reaches. The robot slides to
-     the stone chosen, at once in a run of arrows, and a level done tosses it under the
-     pointer. -->
+     the stone chosen, at once in a run of arrows, and a level done tosses it under the pointer.
+     The code of a level, typed in the panel, chooses it too: its stone comes into sight. -->
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { on } from 'svelte/events';
@@ -139,6 +139,13 @@
 	 */
 	let jumps = $state(false);
 
+	/**
+	 * The level that the path chose last, by an arrow or a click: a level that something else
+	 * chooses, the code of a level typed in the panel, comes into sight, and the robot slides
+	 * there even after a run of arrows.
+	 */
+	let choseHere: number | undefined = $state();
+
 	/** When an arrow last moved the robot, from `performance.now()`. */
 	let movedAt = -Infinity;
 
@@ -153,9 +160,26 @@
 		const now = performance.now();
 		jumps = now - movedAt < SLIDE_TIME;
 		movedAt = now;
+		choseHere = to.number;
 		onchoose(to.number);
 		buttons[to.number - 1]?.focus();
 	}
+
+	/** The level chosen when its stone last came into sight: none before the screen opens. */
+	let inSight: number | undefined;
+
+	// The stone chosen comes into the middle of the height, as the screen opens, when something
+	// else than the path chooses it: the code of a level typed in the panel, maybe far on the
+	// path. The screen scrolls there unless the learner asked for less motion. A click or an arrow
+	// chooses a stone in sight already.
+	$effect(() => {
+		const stone = buttons[chosen - 1];
+		if (inSight !== undefined && inSight !== chosen && choseHere !== chosen) {
+			const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+			stone?.scrollIntoView({ block: 'center', behavior: still ? 'instant' : 'smooth' });
+		}
+		inSight = chosen;
+	});
 
 	/**
 	 * Whether a level done tosses the robot: it goes on to the end of the toss, the pointer gone
@@ -192,6 +216,7 @@
 	 */
 	function click(place: Stone, state: StoneState, byPointer: boolean): void {
 		jumps = false;
+		choseHere = place.number;
 		onchoose(place.number);
 		if (byPointer && state === 'done') toss();
 	}
@@ -254,7 +279,7 @@
 			<div
 				bind:this={robot}
 				class="robot"
-				class:jumps
+				class:jumps={jumps && choseHere === chosen}
 				style:translate="{shown.x}px {shown.y - ROBOT_RISE}px"
 				style:--slide-time="{SLIDE_TIME}ms"
 			>

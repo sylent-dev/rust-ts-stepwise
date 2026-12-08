@@ -1,10 +1,18 @@
 // The home screen (see Home screen in specs.md): the path of the levels, a stone for each, which the
 // arrows move along where they point, and on the right the level chosen, its goal and its one
-// button. On the first levels of the website, in their order (`web/levels/chapters.toml`): First
+// button, and on a level locked the field of a level code. On the first levels of the website, in their order (`web/levels/chapters.toml`): First
 // steps, Around the corner, Mixed-up lines, then the four of Again and again.
 import { readdirSync, readFileSync } from 'node:fs';
 import type { Locator, Page } from '@playwright/test';
-import { codeOf, expect, levelsDone, saveCode, saveProgress, test } from './test-support.ts';
+import {
+	codeOf,
+	expect,
+	levelsDone,
+	saveCode,
+	savedLevel,
+	saveProgress,
+	test
+} from './test-support.ts';
 
 /**
  * The stable names of the levels of the website, in the order of their files: neither the sandbox
@@ -73,6 +81,11 @@ function scene(page: Page): Locator {
 	return panel(page).getByRole('img', { name: 'The map' });
 }
 
+/** The field of a level code, in the panel of a level locked. */
+function codeField(page: Page): Locator {
+	return panel(page).getByRole('textbox', { name: 'Have a code?' });
+}
+
 /** The cell of the robot in the scene of the panel, `x,y`: 64 units a cell. */
 async function robotCell(page: Page): Promise<string> {
 	const robot = scene(page).locator('g[transform*="rotate("]');
@@ -81,7 +94,7 @@ async function robotCell(page: Page): Promise<string> {
 	return `${String(Number(x) / 64)},${String(Number(y) / 64)}`;
 }
 
-test('The screen opens on the first level not done, which Play opens', async ({ page }) => {
+test('The screen opens on the last level open not done, which Play opens', async ({ page }) => {
 	await openHome(page, ['first-steps']);
 	await expect(stone(page, 2)).toBeChecked();
 	await expect(stone(page, 2)).toHaveAccessibleName('2. Around the corner, to play');
@@ -377,6 +390,102 @@ test('Nothing moves on the home screen for a learner who asked for less motion',
 	expect(await motionsIn(path)).toEqual([]);
 	await stone(page, 9).click();
 	expect(await motionsIn(path)).toEqual([]);
+
+	// **Unlock** lights up without its pop, and no robot crosses it.
+	await stone(page, 14).click();
+	await codeField(page).fill('lucky frog');
+	const unlock = panel(page).getByRole('button', { name: 'Unlock' });
+	await unlock.hover();
+	await page.mouse.move(0, 0);
+	await unlock.hover();
+	expect(await motionsIn(panel(page))).toEqual([]);
+	await unlock.click();
+	expect(await motionsIn(path)).toEqual([]);
+});
+
+// The codes of the first levels, as `docs/teachers-guide.md` lists them.
+test('The code of a level opens it and every level before it, whatever its case', async ({
+	page
+}) => {
+	await openHome(page, []);
+	await stone(page, 4).click();
+	await expect(codeField(page)).toHaveAccessibleDescription(
+		'A code unlocks its level and every level before it.'
+	);
+
+	// A code that opens no level shows only on Enter, and goes as soon as the learner types again.
+	await codeField(page).fill('blue owl');
+	await expect(codeField(page)).toHaveAccessibleDescription(
+		'A code unlocks its level and every level before it.'
+	);
+	await codeField(page).press('Enter');
+	await expect(codeField(page)).toHaveAccessibleDescription(
+		'No level has this code. Check its two words.'
+	);
+	await expect(codeField(page)).toHaveAttribute('aria-invalid', 'true');
+	await codeField(page).fill('lucky frog');
+	await expect(codeField(page)).toHaveAttribute('aria-invalid', 'false');
+	await expect(codeField(page)).toHaveAccessibleDescription(
+		'Right code: it unlocks 4. A long way.'
+	);
+	await expect(stone(page, 4)).toHaveAccessibleName('4. A long way, locked');
+
+	// Enter opens it: the field goes, **Play** takes its place and the keyboard.
+	await codeField(page).press('Enter');
+	const play = panel(page).getByRole('button', { name: 'Play' });
+	await expect(play).toBeFocused();
+	await expect(codeField(page)).toHaveCount(0);
+	await expect(stone(page, 4)).toHaveAccessibleName('4. A long way, to play');
+	await expect(stone(page, 2)).toHaveAccessibleName('2. Around the corner, to play');
+	await expect(stone(page, 5)).toHaveAccessibleName('5. Step by step, locked');
+	expect(await savedLevel(page, 'a-long-way')).toMatchObject({ done: false, openedByCode: true });
+	await expect(page.getByText(`0 of ${String(LEVELS.length)} levels done`)).toBeVisible();
+
+	// The screen opens on it again, rather than on the first level, which no one has done.
+	await page.reload();
+	await expect(stone(page, 4)).toBeChecked();
+	await expect(stone(page, 4)).toHaveAccessibleName('4. A long way, to play');
+
+	await panel(page).getByRole('button', { name: 'Play' }).press('Enter');
+	await expect(page).toHaveURL(/\/levels\/4$/);
+	await expect(codeOf(page)).toBeVisible();
+});
+
+test('The code of another level chooses that level, the robot sliding there', async ({ page }) => {
+	await openHome(page, []);
+	const path = page.getByRole('radiogroup');
+	await stone(page, 5).click();
+	await codeField(page).fill('Sleepy-Cat');
+	await expect(codeField(page)).toHaveAccessibleDescription(
+		'Right code: it unlocks 3. Mixed-up lines.'
+	);
+	await panel(page).getByRole('button', { name: 'Unlock' }).click();
+	await expect(stone(page, 3)).toBeChecked();
+	expect(await motionsIn(path)).toContain('translate');
+	await expect(panel(page)).toHaveAccessibleName('3. Mixed-up lines');
+	await expect(panel(page).getByRole('button', { name: 'Play' })).toBeFocused();
+	await expect(stone(page, 5)).toHaveAccessibleName('5. Step by step, locked');
+
+	// The code of a level open already is right too, and leads there.
+	await stone(page, 5).click();
+	await expect(codeField(page)).toHaveValue('');
+	await codeField(page).fill('BRAVELION');
+	await expect(codeField(page)).toHaveAccessibleDescription(
+		'Right code: 2. Around the corner is open already.'
+	);
+	await codeField(page).press('Enter');
+	await expect(stone(page, 2)).toBeChecked();
+	expect(await savedLevel(page, 'around-the-corner')).toBeUndefined();
+});
+
+test('The code of a level far on the path brings its stone into sight', async ({ page }) => {
+	await openHome(page, []);
+	await stone(page, 60).click();
+	await codeField(page).fill('sleepy cat');
+	await codeField(page).press('Enter');
+	await expect(stone(page, 3)).toBeChecked();
+	await expect(stone(page, 3)).toBeInViewport();
+	await expect(stone(page, 60)).not.toBeInViewport();
 });
 
 /** How many scripts that the page at `address` loads hold the code editor, once `ready` shows. */

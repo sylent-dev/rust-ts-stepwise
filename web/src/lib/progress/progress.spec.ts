@@ -10,6 +10,7 @@ import {
 	NOT_STARTED,
 	offerHint,
 	offersHint,
+	openByCode,
 	openedALevel,
 	passedEvery,
 	passMap,
@@ -35,7 +36,8 @@ describe('the progress of a level', () => {
 			tries: 0,
 			hintOffered: false,
 			hintShown: false,
-			legendSeen: false
+			legendSeen: false,
+			openedByCode: false
 		});
 	});
 
@@ -72,6 +74,14 @@ describe('the progress of a level', () => {
 		expect(seen).toEqual(level({ 1: OTHER }, false, false, { legendSeen: true }));
 		expect(passMap(seen, 1, SQUARE, 1)).toEqual(
 			level({ 1: SQUARE }, true, false, { legendSeen: true })
+		);
+	});
+
+	it('remembers that its code has opened it, whatever passes after', () => {
+		const opened = openByCode(level({ 1: OTHER }));
+		expect(opened).toEqual(level({ 1: OTHER }, false, false, { openedByCode: true }));
+		expect(passMap(opened, 1, SQUARE, 1)).toEqual(
+			level({ 1: SQUARE }, true, false, { openedByCode: true })
 		);
 	});
 
@@ -218,6 +228,25 @@ describe('the levels open', () => {
 		expect(openOnes(doneWith('d'))).toEqual([1, 4, 5]);
 	});
 
+	it('are a level opened by its code and every level before it, without marking them done', () => {
+		const opened = new Map([['d', level({}, false, false, { openedByCode: true })]]);
+		expect(openOnes(opened)).toEqual([1, 2, 3, 4]);
+		expect(levelsDone(opened, LEVELS).done).toBe(0);
+	});
+
+	it('go on after a level opened by its code once it is done', () => {
+		const opened = new Map([['d', level({ 1: SQUARE }, true, false, { openedByCode: true })]]);
+		expect(openOnes(opened)).toEqual([1, 2, 3, 4, 5]);
+	});
+
+	it('reach the furthest level opened by a code, whatever the order of the codes', () => {
+		const opened = new Map([
+			['e', level({}, false, false, { openedByCode: true })],
+			['b', level({}, false, false, { openedByCode: true })]
+		]);
+		expect(openOnes(opened)).toEqual([1, 2, 3, 4, 5]);
+	});
+
 	it('hold no number outside the list', () => {
 		const all = doneWith(...LEVELS);
 		expect(isOpen(all, LEVELS, 0)).toBe(false);
@@ -235,6 +264,12 @@ describe('the level to play before a level locked', () => {
 	it('is the level open just before it, even when a level further on is done', () => {
 		expect(levelToPlay(doneWith('d'), LEVELS, 3)).toBe(1);
 		expect(levelToPlay(doneWith('d'), LEVELS, 6)).toBe(5);
+	});
+
+	it('is the level opened by a code before it', () => {
+		const opened = new Map([['c', level({}, false, false, { openedByCode: true })]]);
+		expect(levelToPlay(opened, LEVELS, 5)).toBe(3);
+		expect(levelToPlay(opened, LEVELS, 3)).toBeUndefined();
 	});
 
 	it('is nothing for a level open, or outside the list', () => {

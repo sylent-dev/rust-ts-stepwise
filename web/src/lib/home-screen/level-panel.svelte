@@ -1,14 +1,23 @@
 <!-- The level chosen, on the right of the home screen (see Home screen in specs.md): its chapter,
      its number and its title, the scene of the map shown, its goal, then at the bottom the tiles of
      its maps and one button, **Play**, or **Locked**, greyed, on a level locked, whose goal gives
-     way to the level to finish first. Only **Play** opens the level, on the map shown, so that the
-     learner reads the goal first. The field of a code comes at step 21i. -->
+     way to the level to finish first, and the field of a level code under it. Only **Play** opens
+     the level, on the map shown, so that the learner reads the goal first; a right code typed in
+     the field opens its level, and the keyboard goes to **Play**. -->
 <script lang="ts">
+	import { tick } from 'svelte';
 	import { t } from '#lib/i18n.ts';
 	import type { Shortcut } from '#lib/shell/commands.ts';
 	import BarButton from '#lib/shell/bar-button.svelte';
 	import MarkedText from '#lib/shell/marked-text.svelte';
-	import { tileId, tilesAreTabs, type PanelContent, type PanelMaps } from './level-panel.ts';
+	import CodeField from './code-field.svelte';
+	import {
+		tileId,
+		tilesAreTabs,
+		type CodeMatch,
+		type PanelContent,
+		type PanelMaps
+	} from './level-panel.ts';
 	import MapTiles from './map-tiles.svelte';
 	import PanelScene from './panel-scene.svelte';
 
@@ -26,9 +35,38 @@
 		/** Shows a map, by its number, when a tile is clicked. */
 		onshow: (map: number) => void;
 		onplay: () => void;
+		/** The level of a code typed in the field of a level locked, if a level has it. */
+		findcode: (typed: string) => CodeMatch | undefined;
+		/** Opens the level of a right code, by its number, and chooses it. */
+		onunlock: (number: number) => void;
 	}
 
-	let { chapter, chapterSaid, level, content, maps, shortcuts, onshow, onplay }: Props = $props();
+	let {
+		chapter,
+		chapterSaid,
+		level,
+		content,
+		maps,
+		shortcuts,
+		onshow,
+		onplay,
+		findcode,
+		onunlock
+	}: Props = $props();
+
+	/** **Play**, which takes the keyboard once a code has opened the level. */
+	let play: HTMLButtonElement | undefined = $state();
+
+	/**
+	 * Opens the level of a right code, then gives the keyboard to **Play** in place of the field,
+	 * which goes with it: Enter again plays the level. The panel stays in sight, so the focus
+	 * scrolls nothing, which would stop the path on its way to the stone of the code.
+	 */
+	async function unlock(number: number): Promise<void> {
+		onunlock(number);
+		await tick();
+		play?.focus({ preventScroll: true });
+	}
 
 	const heading = $props.id();
 	const scene = `${heading}-scene`;
@@ -49,6 +87,15 @@
 		<p class="goal"><MarkedText text={content.goal} {shortcuts} /></p>
 	{:else}
 		<p class="goal">{t('locked-text', { level: content.toPlay })}</p>
+		<!-- Empty again on each level locked chosen. -->
+		{#key level}
+			<CodeField
+				find={findcode}
+				onunlock={(number: number) => {
+					void unlock(number);
+				}}
+			/>
+		{/key}
 	{/if}
 	<div class="bottom">
 		<MapTiles
@@ -59,7 +106,7 @@
 			onchoose={onshow}
 		/>
 		{#if content.kind === 'open'}
-			<BarButton alone onclick={onplay}>{t('home-play')}</BarButton>
+			<BarButton bind:element={play} alone onclick={onplay}>{t('home-play')}</BarButton>
 		{:else}
 			<button type="button" class="locked" disabled>{t('home-locked')}</button>
 		{/if}

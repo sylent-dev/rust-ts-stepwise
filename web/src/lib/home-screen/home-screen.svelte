@@ -1,10 +1,11 @@
 <!-- The home screen under its header (see Home screen in specs.md): the path of the levels on the
      left, the level chosen on the right, both keeping their size, centered in the window, on the
      grid of the ground. The whole screen scrolls over the ground, as a page, its bar at the right
-     edge of the window, the panel staying in the middle of the height. It opens with the first
-     level not done chosen, or the last one once every level is done; a click or an arrow on the
-     path chooses another, a tile of the panel another of its maps, and only **Play** opens it, on
-     the map shown. -->
+     edge of the window, the panel staying in the middle of the height. It opens with the last
+     level open that isn't done chosen, or the last one once every level is done; a click or an
+     arrow on the path chooses another, a tile of the panel another of its maps, the code of a
+     level typed in the panel of a level locked the level of the code, and only **Play** opens
+     it, on the map shown. -->
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
@@ -14,12 +15,13 @@
 	import { mapQuery } from '#lib/levels/level-maps.ts';
 	import { chapterMessage, inChapters, levelMessage } from '#lib/levels/levels.ts';
 	import { currentPlatform } from '#lib/platform.ts';
-	import { currentProgress } from '#lib/progress/current-progress.svelte.ts';
-	import { levelToPlay, progressOf } from '#lib/progress/progress.ts';
+	import { currentProgress, keepOpenedByCode } from '#lib/progress/current-progress.svelte.ts';
+	import { isOpen, levelToPlay, progressOf } from '#lib/progress/progress.ts';
 	import { SMALLEST_WINDOW } from '#lib/shell/window-size.ts';
 	import HomePath from './home-path.svelte';
+	import { levelOfCode } from './level-codes.ts';
 	import LevelPanel from './level-panel.svelte';
-	import type { PanelContent, PanelMaps } from './level-panel.ts';
+	import type { CodeMatch, PanelContent, PanelMaps } from './level-panel.ts';
 	import { mapsChoice, type PickedMap } from './panel-maps.ts';
 	import { sceneMap } from './panel-scene.ts';
 	import type { PathLevel } from './path-level-files.ts';
@@ -85,6 +87,33 @@
 	});
 
 	/**
+	 * The level of a code typed in the panel of a level locked, if a level has it: its number, as a
+	 * sentence names it, and whether it is open already.
+	 */
+	function findCode(typed: string): CodeMatch | undefined {
+		const level = levelOfCode(levels, typed);
+		if (level === undefined) return undefined;
+		return {
+			number: level.number,
+			level: levelText(level),
+			open: isOpen(progress, names, level.number)
+		};
+	}
+
+	/**
+	 * Opens the level of a right code, and every level before it, then chooses it: the robot goes
+	 * there, and its panel shows **Play**. The level chosen first stays locked when it comes after
+	 * it (decided on 2026-12-08).
+	 */
+	function unlock(number: number): void {
+		const level = levels[number - 1];
+		if (level === undefined) return;
+		if (!isOpen(progress, names, number)) keepOpenedByCode(level.name);
+		picked = number;
+		pickedMap = undefined;
+	}
+
+	/**
 	 * The maps of a level, as the panel shows them: their tiles teal as its squares on the path, the
 	 * one a tile has shown or the one the level opens on, and the scene of that map, at its start or
 	 * as the learner's own code left it on a level done.
@@ -141,6 +170,8 @@
 							void goto(
 								resolve(`levels/${String(panel.number)}${mapQuery(panel.maps.shown ?? 1)}`)
 							)}
+						findcode={findCode}
+						onunlock={unlock}
 					/>
 				</div>
 			{/if}
