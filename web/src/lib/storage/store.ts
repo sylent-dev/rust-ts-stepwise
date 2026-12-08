@@ -72,7 +72,7 @@ function savedVersion(backend: Backend, name: string): number {
  * Opens the store of a browser. `open` gives its `localStorage`, and may throw: a browser that
  * blocks the storage refuses even to hand it. `onRefused` is called when the browser refuses to
  * save: while the store opens, when the storage is blocked or already full, then at each save
- * that fails. What was saved before the storage filled up is still read.
+ * or removal that fails. What was saved before the storage filled up is still read.
  */
 export function openStore(open: () => Backend, onRefused: () => void): Store {
 	let backend: Backend | undefined;

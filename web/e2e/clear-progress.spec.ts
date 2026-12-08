@@ -137,9 +137,10 @@ test('From the screen of a level that it locks, the learner lands on the home sc
 	await expect(stone(page, 1)).toBeChecked();
 	await expect(page.getByRole('heading', { name: 'This level is locked' })).toHaveCount(0);
 
-	// The home screen took the place of the level in the history: Back never leads to it, locked.
+	// The home screen took the place of the level in the history: Back leads to the screen before
+	// the level, the title screen, never to the level, locked.
 	await page.goBack();
-	await expect(page).not.toHaveURL(/\/levels\/3$/);
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Stepwise');
 });
 
 test('Leaving the button empties its bar: a click or a key on the way back clears nothing', async ({

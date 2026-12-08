@@ -634,6 +634,7 @@
 			startAgain(playground);
 			bubbles.close('offer');
 			clearTimeout(successWait);
+			successWait = undefined;
 			successOpen = false;
 		})
 	);

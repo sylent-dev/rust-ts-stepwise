@@ -161,6 +161,8 @@ Two themes, chosen in the settings: **Day Desk**, light, by default, and **Night
 
 The contrast between a text and its zone hasn't been checked against a rule: see the [backlog](backlog.md) (set aside on 2026-11-16).
 
+When the system forces its own colors (`forced-colors`, the high contrast of Windows), the browser gives every zone and every text the colors of the system, and the design tokens no longer show. Only a sign that would vanish with them keeps a color of its own, by the names of the system: the bar of **Clear all progress**, the only sign of its wait, takes `Highlight` with `HighlightText` (`forced-color-adjust: none`; seen in the review of the animations of step 21i3).
+
 ## Typography
 
 Three fonts, each with one role, and a few sizes, weights and line heights, each with a role too, so that a new screen picks one of them instead of adding its own. The section *Typography* of the mock-up shows each token with its samples. The files of the fonts and their licenses are in [Font sources](font-sources.md).

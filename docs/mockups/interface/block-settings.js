@@ -85,7 +85,7 @@ document.addEventListener("click", event => {
   }
 });
 
-// The button of Clear all progress is ready once its bar is full; it empties at once when the mouse leaves.
+// The button of Clear all progress is ready once its bar is full; it empties in a moment when the mouse leaves.
 document.addEventListener("transitionend", event => {
   if (event.target.classList?.contains("settings-clear-fill") && event.target.matches(".settings-clear:hover > *, .settings-clear:focus-visible > *")) event.target.parentElement.classList.add("is-ready");
 });

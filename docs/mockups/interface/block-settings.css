@@ -12,6 +12,9 @@
 .settings-clear-fill { position: absolute; inset: 0; display: grid; place-items: center; background: var(--danger); color: var(--on-danger); border-radius: inherit; clip-path: inset(0 100% 0 0); transition: clip-path var(--duration-appear) var(--ease-appear); }
 .settings-clear:hover .settings-clear-fill, .settings-clear:focus-visible .settings-clear-fill { clip-path: inset(0 0 0 0); transition: clip-path 2s linear; }
 .app-window .settings-clear.is-ready { cursor: pointer; }
+/* In the colors that the system forces, the bar would take the color of the button: it takes the one
+   of what is chosen, by the names of the system, since it is the only sign of the wait. */
+@media (forced-colors: active) { .settings-clear-fill { forced-color-adjust: none; background: Highlight; color: HighlightText; } }
 
 /* Two segments side by side, the one chosen dark (or light at night). Its fill is one element of the
    group, placed under the segment chosen: at a click, it slides to the other one, and the two texts
