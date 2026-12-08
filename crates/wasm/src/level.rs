@@ -165,6 +165,20 @@ impl Sandbox {
             .map_err(|error| refused(&error))
     }
 
+    /// Reads and checks a map written alone, as an example of the manual writes it: the fields
+    /// of the `[map]` of the sandbox, without a version nor a starting code. The example runs on
+    /// it as a program in the sandbox.
+    ///
+    /// # Errors
+    ///
+    /// It throws when the map isn't valid, with the sentence of the core, as for a level.
+    #[wasm_bindgen(js_name = fromMap)]
+    pub fn from_map(toml: &str) -> Result<Self, JsError> {
+        level::Sandbox::from_map_toml(toml)
+            .map(Self)
+            .map_err(|error| refused(&error))
+    }
+
     /// The code the learner starts with.
     #[wasm_bindgen(js_name = startingCode)]
     #[must_use]
@@ -599,5 +613,16 @@ robot = { at = [0, 0], facing = "north" }
     fn the_sandbox_gives_its_starting_code_as_written() {
         let sandbox = Sandbox::new(SANDBOX).expect("a valid sandbox file");
         assert_eq!(sandbox.starting_code(), "# Try anything here.\n");
+    }
+
+    #[test]
+    fn a_map_alone_is_a_sandbox_that_starts_empty() {
+        let (_, map) = SANDBOX.split_once("[map]\n").expect("a map in the sandbox");
+        let example = Sandbox::from_map(map).expect("a valid map");
+        assert_eq!(example.starting_code(), "");
+        let run = example
+            .run("forward()")
+            .expect("a program the checks accept");
+        assert_eq!(run.line(), Some(1));
     }
 }

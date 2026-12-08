@@ -167,6 +167,17 @@ impl Sandbox {
         build::sandbox(file::parse(source)?)
     }
 
+    /// Reads and checks a map written alone, as an example of the manual writes it: the fields
+    /// of the `[map]` of the sandbox, without its header, nor a version, nor a starting code,
+    /// which stays empty. The program of the example runs on it as in the sandbox.
+    ///
+    /// # Errors
+    ///
+    /// As [`Sandbox::from_toml`], but for the version, which it has none of.
+    pub fn from_map_toml(source: &str) -> Result<Self, LevelError> {
+        build::example(&file::parse_map(source)?)
+    }
+
     /// The code the learner starts with.
     #[must_use]
     pub fn starting_code(&self) -> &str {

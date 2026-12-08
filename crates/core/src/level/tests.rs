@@ -1489,6 +1489,36 @@ paints = [{ color = "yellow", path = [[0, 1], [0, 0], [1, 0]] }]
         );
     }
 
+    /// The `[map]` of [`SANDBOX`], written alone as an example of the manual writes it.
+    fn map_alone() -> String {
+        SANDBOX
+            .split_once("[map]\n")
+            .map(|(_, map)| map.to_owned())
+            .unwrap()
+    }
+
+    #[test]
+    fn a_map_alone_is_a_sandbox_without_starting_code() {
+        let example = Sandbox::from_map_toml(&map_alone()).unwrap();
+        let sandbox = Sandbox::from_toml(SANDBOX).unwrap();
+        assert_eq!(example.starting_code(), "");
+        assert_eq!(example.world(), sandbox.world());
+    }
+
+    #[test]
+    fn a_map_alone_refuses_goals_and_a_version() {
+        let with_goals = format!("{}\n[goals]\nrobot_at = [2, 0]\n", map_alone());
+        assert_eq!(
+            Sandbox::from_map_toml(&with_goals).unwrap_err().kind,
+            LevelErrorKind::GoalsInSandbox
+        );
+        let with_version = format!("version = 1\n{}", map_alone());
+        assert!(matches!(
+            Sandbox::from_map_toml(&with_version).unwrap_err().kind,
+            LevelErrorKind::Syntax(_)
+        ));
+    }
+
     #[test]
     fn the_sandbox_refuses_the_maps_of_a_level() {
         let as_level = SANDBOX.replace("[map]", "[[maps]]");

@@ -175,6 +175,13 @@ pub(super) fn parse<T: DeserializeOwned + Versioned>(source: &str) -> Result<T, 
     }
 }
 
+/// Reads a map written alone, without a version: the examples of the manual, which are written
+/// with the code that reads them and run by its tests.
+pub(super) fn parse_map(source: &str) -> Result<MapFile, LevelError> {
+    toml::from_str(source)
+        .map_err(|error| LevelError::file(LevelErrorKind::Syntax(error.to_string())))
+}
+
 fn check_version(version: u32) -> Result<(), LevelError> {
     if version == FORMAT_VERSION {
         Ok(())
