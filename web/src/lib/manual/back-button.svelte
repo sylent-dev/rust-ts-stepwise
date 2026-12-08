@@ -25,7 +25,7 @@
 	 * only a tab that a page opened; one that refuses says so at once (`window.closed`), and the
 	 * learner is led there in this tab, rather than left on a button that does nothing.
 	 */
-	function close() {
+	function closeTab() {
 		window.close();
 		if (!window.closed) void goto(resolve(path));
 	}
@@ -49,7 +49,7 @@
 		style:--crossing-robot={crossingRobot}
 		onpointermove={() => (crosses = true)}
 		onpointerleave={() => (crosses = false)}
-		onclick={close}
+		onclick={closeTab}
 	>
 		<span>{label}</span>
 	</button>

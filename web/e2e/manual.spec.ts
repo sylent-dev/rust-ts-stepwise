@@ -2,8 +2,17 @@
 // opened and names that level as the tab shows it now, or leads to the home screen in the same tab;
 // the address of a section and of its anchors; the part in view, marked while the text scrolls;
 // the examples, whose lines are never cut.
-import type { Page } from '@playwright/test';
+import { readdirSync } from 'node:fs';
+import type { Locator, Page } from '@playwright/test';
 import { codeOf, expect, levelsDone, openLevelWith, test } from './test-support.ts';
+
+/**
+ * The sections of the manual, by the names of their files, read from the disk, as `manual.ts`
+ * lists them only through Vite. A test of the interface holds that each file is a section.
+ */
+const SECTIONS = readdirSync(new URL('../manual/en', import.meta.url))
+	.filter((file) => file.endsWith('.md'))
+	.map((file) => file.replace(/\.md$/, ''));
 
 /** The column of the sections, on the left. */
 function sections(page: Page) {
@@ -25,18 +34,24 @@ function onThisPage(page: Page) {
 	return page.getByRole('navigation', { name: 'On this page' });
 }
 
-/** Waits until the text, which scrolls smoothly to a part, has stopped. */
-async function scrollEnded(page: Page) {
-	const text = page.getByRole('main');
-	let last = Number.NaN;
-	await expect
-		.poll(async () => {
-			const top = await text.evaluate((block) => block.scrollTop);
-			const still = top === last;
-			last = top;
-			return still;
-		})
-		.toBe(true);
+/**
+ * Runs `act`, which scrolls the text smoothly, and waits until the text has stopped: its
+ * `scrollend`, listened to before `act`, so that the end is never read before the start.
+ */
+async function scrolling(page: Page, act: () => Promise<void>) {
+	const ended = page.getByRole('main').evaluate(
+		(text) =>
+			new Promise<void>((done) => {
+				text.addEventListener('scrollend', () => done(), { once: true });
+			})
+	);
+	await act();
+	await ended;
+}
+
+/** Clicks `link`, a part of the section, and waits until the text has scrolled to it. */
+async function scrollTo(page: Page, link: Locator) {
+	await scrolling(page, () => link.click());
 }
 
 /** The part marked in view in both lists: its title in each. */
@@ -114,19 +129,31 @@ test('An anchor of the address shows its entry, and the part in view is marked w
 	await expect(entry).toBeInViewport();
 	await expectHere(page, 'Move');
 
-	// A part of On this page: the text scrolls to it, and it is marked, in both lists.
-	await onThisPage(page).getByRole('link', { name: 'Colors' }).click();
-	await expect(page.getByRole('heading', { name: 'Colors', level: 2 })).toBeInViewport();
-	await scrollEnded(page);
-	await expectHere(page, 'Colors');
-	await expect(page).toHaveURL(/\/manual\/commands#colors$/);
+	// A part of the column: the text scrolls to it, and it is marked, in both lists.
+	await scrollTo(page, sections(page).getByRole('link', { name: 'Paint' }));
+	await expect(page.getByRole('heading', { name: 'Paint', level: 2 })).toBeInViewport();
+	await expectHere(page, 'Paint');
+	await expect(page).toHaveURL(/\/manual\/commands#paint$/);
 
-	// A part near the end: it is marked, as the address names it.
-	await sections(page).getByRole('link', { name: 'Write' }).click();
+	// A part of On this page, near the end: it is marked, as the address names it.
+	await scrollTo(page, onThisPage(page).getByRole('link', { name: 'Write' }));
 	await expect(page.getByRole('heading', { name: 'Write', level: 2 })).toBeInViewport();
-	await scrollEnded(page);
 	await expectHere(page, 'Write');
 	await expect(page).toHaveURL(/\/manual\/commands#write$/);
+
+	// Back to it from another section: the text shows that place again, marked.
+	await sections(page).getByRole('link', { name: '1. Your first program' }).click();
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('1. Your first program');
+	await page.goBack();
+	await expect(page.getByRole('heading', { name: 'Write', level: 2 })).toBeInViewport();
+	await expectHere(page, 'Write');
+
+	// An anchor changed by the address alone: its part is marked.
+	await page.evaluate(() => {
+		location.hash = 'here_is';
+	});
+	await expect(page.locator('#here_is')).toBeInViewport();
+	await expectHere(page, 'Sense');
 
 	// The learner scrolls the text: the part in view follows it again.
 	await page.getByRole('main').hover();
@@ -146,8 +173,13 @@ test('A part that the text cannot bring up to its top is marked all the same, un
 	await page.goto('manual/your-first-program');
 	await expectHere(page, 'One instruction per line');
 
-	await onThisPage(page).getByRole('link', { name: 'Comments' }).click();
-	await scrollEnded(page);
+	// A key held for a shortcut while the text scrolls moves nothing: the part stays marked.
+	await scrolling(page, async () => {
+		await onThisPage(page).getByRole('link', { name: 'Comments' }).click();
+		await page.keyboard.press('Shift');
+	});
+	const text = page.getByRole('main');
+	expect(await text.evaluate((block) => block.scrollTop)).toBeGreaterThan(0);
 	await expectHere(page, 'Comments');
 
 	await page.getByRole('main').hover();
@@ -164,9 +196,10 @@ test('An entry near the end of the text, opened by its address, marks its part',
 });
 
 test('No line of an example is cut', async ({ page }) => {
-	for (const section of ['your-first-program', 'commands']) {
+	expect(SECTIONS).toContain('commands');
+	for (const section of SECTIONS) {
 		await page.goto(`manual/${section}`);
-		await expect(page.locator('.example pre').first()).toBeVisible();
+		await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 		const cut = await page
 			.locator('.example pre')
 			.evaluateAll((blocks) =>

@@ -13,6 +13,7 @@
 	import InlineText from './inline-text.svelte';
 	import type { Section } from './manual.ts';
 	import TextBlocks from './text-blocks.svelte';
+	import { anchorInSection } from './section-link.ts';
 	import { closesTab, openerAddress, wayBack, wayBackPath, type MatchedPage } from './way-back.ts';
 
 	interface Props {
@@ -95,6 +96,14 @@
 		following = true;
 	}
 
+	/** The keys held for a shortcut, which move nothing pressed alone. */
+	const HELD_KEYS = ['Shift', 'Control', 'Alt', 'AltGraph', 'Meta'];
+
+	/** A key that may move the text: any but a key held for a shortcut. */
+	function releaseByKey(event: KeyboardEvent) {
+		if (!HELD_KEYS.includes(event.key)) release();
+	}
+
 	/**
 	 * Marks the part that the text scrolls to, for `anchor`, a part or an entry of it, as a link or
 	 * the address names it: the part of its heading, or the one that an entry lies in. Without an
@@ -126,10 +135,8 @@
 		}
 		const link = event.target instanceof Element ? event.target.closest('a') : null;
 		if (!link) return;
-		const { target, hash, origin, pathname } = link;
-		if (target !== '' || hash === '' || origin !== location.origin) return;
-		if (pathname !== location.pathname) return;
-		const anchor = hash.slice(1);
+		const anchor = anchorInSection(link, location.href, resolve(`manual/${section.name}`));
+		if (anchor === undefined) return;
 		const place = document.getElementById(anchor);
 		if (!place) return;
 		event.preventDefault();
@@ -139,23 +146,34 @@
 		void goto(resolve(`manual/${section.name}#${anchor}`), { shallow: true, replace: true });
 	}
 
-	// A section that changes is drawn in a new block of text (`text`): at its top, or at the anchor
-	// of its address, whose part is marked.
+	/**
+	 * Shows the place that the address names, and marks its part: in a new block of text, which
+	 * Back and Forward draw at its top, and when the address alone changes its anchor, which the
+	 * browser scrolls to without a word to the page. Without an anchor, marks the part in view.
+	 */
+	function showAddress() {
+		const anchor = location.hash.slice(1);
+		if (anchor !== '') document.getElementById(anchor)?.scrollIntoView();
+		markPart(anchor);
+	}
+
+	// A section that changes is drawn in a new block of text (`text`).
 	$effect(() => {
-		if (text) markPart(location.hash.slice(1));
+		if (text) showAddress();
 	});
 
 	const sectionTitle = (one: Section) =>
 		t('manual-section-title', { number: one.number, title: one.text.title });
 </script>
 
-<!-- A key, a press, the wheel or a touch: the learner may scroll the text themselves. -->
+<!-- A key, a press of the mouse, of a pen or of a finger, the wheel: the learner may scroll the
+     text themselves. -->
 <svelte:window
 	onfocus={readOpener}
-	onkeydown={release}
+	onhashchange={showAddress}
+	onkeydown={releaseByKey}
 	onpointerdown={release}
 	onwheel={release}
-	ontouchstart={release}
 />
 
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions (the clicks of its links, which the keyboard activates as clicks) -->

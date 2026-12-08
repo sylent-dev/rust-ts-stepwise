@@ -190,6 +190,11 @@ describe('a section read from its Markdown', () => {
 			'line 5: the manual reads no table'
 		],
 		[
+			'an anchor badly written',
+			'# First\n\n## Déplacer {#Move}',
+			'line 3: an anchor is written `{#move}`'
+		],
+		[
 			'a part with an anchor alone',
 			'# First\n\n## {#move}',
 			'line 3: the part `move` has no title'

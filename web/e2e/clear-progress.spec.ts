@@ -37,9 +37,10 @@ async function expectFull(button: Locator): Promise<void> {
 }
 
 /**
- * Waits until the bar of the button has emptied. A browser reverses a transition cut short in the
- * time it took to go (CSS Transitions, the reversing shortening factor): coming back while the bar
- * has hardly begun to empty fills it again at once, as it shows, and a click then clears.
+ * Waits until the bar of the button has emptied. A browser shortens a transition that reverses one
+ * cut short, in proportion to how far that one had gone (CSS Transitions, the reversing shortening
+ * factor): coming back while the bar has hardly begun to empty fills it again at once, as it
+ * shows, and a click then clears.
  */
 async function expectEmpty(button: Locator): Promise<void> {
 	await expect(button).toHaveCSS('cursor', 'default');

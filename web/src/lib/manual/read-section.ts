@@ -39,6 +39,9 @@ const MAP = 'map';
 /** An anchor written at the end of the heading of a part: `## Déplacer {#move}`. */
 const WRITTEN_ANCHOR = /\s*\{#([a-z0-9_-]+)\}$/;
 
+/** What is written as an anchor at the end of a heading, well written or not: `{#Move}`. */
+const ANCHOR_LIKE = /\{#[^}]*\}$/;
+
 /** The error for something of the file that the manual can't read, at the line of `node`. */
 type Fail = (node: Nodes | undefined, reason: string) => Error;
 
@@ -122,7 +125,12 @@ function partHeading(node: Heading, name: string, fail: Fail): Pick<ReadPart, 'a
 	const last = title.at(-1);
 	if (last?.kind !== 'text') return fromWords;
 	const written = WRITTEN_ANCHOR.exec(last.text);
-	if (!written) return fromWords;
+	if (!written) {
+		if (ANCHOR_LIKE.test(last.text)) {
+			throw fail(node, 'an anchor is written `{#move}`: lowercase letters, digits, `-` and `_`');
+		}
+		return fromWords;
+	}
 	const [, anchor = ''] = written;
 	const words = last.text.slice(0, written.index);
 	const kept = [...title.slice(0, -1), ...(words === '' ? [] : [{ ...last, text: words }])];

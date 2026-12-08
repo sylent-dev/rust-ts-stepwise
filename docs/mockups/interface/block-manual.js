@@ -221,22 +221,37 @@ const manualScroller = node => node.closest(".manual-window")?.querySelector(".m
 const manualTop = (scroller, target) => target.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop;
 
 // On this page and the categories on the left: the last heading in the top third of the view is marked
-// while scrolling.
+// while scrolling, the last one once the text is at its end.
+const manualMark = (scroller, anchor) => scroller.closest(".manual-window").querySelectorAll(".manual-toc a, .manual-category").forEach(link => link.classList.toggle("is-here", link.dataset.anchor === anchor));
 document.addEventListener("scroll", event => {
   const scroller = event.target;
-  if (!scroller.classList?.contains("manual-content")) return;
+  if (!scroller.classList?.contains("manual-content") || scroller.dataset.asked) return;
   const headings = [...scroller.querySelectorAll("h2[data-anchor]")];
   const atEnd = scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 2;
   const here = atEnd ? headings.at(-1) : headings.filter(heading => manualTop(scroller, heading) - scroller.scrollTop <= scroller.clientHeight / 3).at(-1) ?? headings[0];
-  scroller.closest(".manual-window").querySelectorAll(".manual-toc a, .manual-category").forEach(link => link.classList.toggle("is-here", link.dataset.anchor === here.dataset.anchor));
+  manualMark(scroller, here.dataset.anchor);
 }, true);
 
-// A click on a category scrolls smoothly to its heading.
+// A click on a category scrolls smoothly to its heading, marked at once, and kept marked until the
+// learner scrolls: the text can't bring a heading near its end up to its top, and the headings passed
+// on the way aren't marked one after the other.
 document.addEventListener("click", event => {
   const link = event.target.closest?.(".manual-toc a, .manual-category");
   if (!link) return;
   const scroller = manualScroller(link);
+  if (scroller.classList.contains("manual-content")) {
+    scroller.dataset.asked = link.dataset.anchor;
+    manualMark(scroller, link.dataset.anchor);
+  }
   scroller.scrollTo({ top: manualTop(scroller, scroller.querySelector(`h2[data-anchor="${link.dataset.anchor}"]`)) - 18, behavior: "smooth" });
+});
+
+// A press, the wheel or a key (but one held for a shortcut): the learner may scroll the text, which the
+// mark follows again.
+const manualRelease = () => document.querySelectorAll(".manual-content[data-asked]").forEach(scroller => delete scroller.dataset.asked);
+for (const type of ["pointerdown", "wheel"]) window.addEventListener(type, manualRelease, { passive: true });
+window.addEventListener("keydown", event => {
+  if (!["Shift", "Control", "Alt", "AltGraph", "Meta"].includes(event.key)) manualRelease();
 });
 
 // The search: the list follows what is typed, the arrows move in its results, Enter opens the one
