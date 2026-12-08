@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { check, Sandbox } from '#lib/core/core.ts';
+import { menuEntries } from '#lib/command-menu/words.ts';
+import { check, Sandbox, vocabulary } from '#lib/core/core.ts';
 import { loadTestCore } from '#lib/core/test-support.ts';
 import {
 	isSectionName,
@@ -88,6 +89,23 @@ describe('the manual of the website', () => {
 		const files = Object.keys(import.meta.glob('/manual/en/*.md'));
 		const names = files.map((path) => path.replace(/^\/manual\/en\/|\.md$/g, ''));
 		expect(names.toSorted()).toStrictEqual([...SECTION_NAMES].toSorted());
+	});
+
+	it('names in Commands each built-in function and color as the command menu writes it, in its categories and order', async () => {
+		const commands = (await loadManual()).find(({ name }) => name === 'commands');
+		const written = commands?.text.parts.map((part) => [
+			part.anchor,
+			part.entries.flatMap((entry) => entry.names)
+		]);
+
+		const menu = menuEntries(vocabulary());
+		const categories = ['move', 'paint', 'carry', 'sense', 'write', 'colors'] as const;
+		expect(written).toStrictEqual(
+			categories.map((category) => [
+				category,
+				menu.filter((entry) => entry.category === category).map((entry) => entry.label)
+			])
+		);
 	});
 
 	it('links only to sections and anchors that exist', async () => {

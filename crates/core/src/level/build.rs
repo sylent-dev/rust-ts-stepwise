@@ -131,7 +131,7 @@ pub(super) fn sandbox(file: SandboxFile) -> Result<Sandbox, LevelError> {
 }
 
 /// A map written alone, as an example of the manual writes it: a sandbox without starting code.
-pub(super) fn example(map: &MapFile) -> Result<Sandbox, LevelError> {
+pub(super) fn map_alone(map: &MapFile) -> Result<Sandbox, LevelError> {
     Ok(Sandbox {
         world: open_world(map)?,
         starting_code: String::new(),

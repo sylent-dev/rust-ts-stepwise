@@ -8,7 +8,16 @@
 </script>
 
 <svelte:head>
-	<title>{t('tab-title', { page: t('screen-manual') })}</title>
+	<title>
+		{t('tab-title', {
+			page: t('manual-tab-title', {
+				section: t('manual-section-title', {
+					number: data.section.number,
+					title: data.section.text.title
+				})
+			})
+		})}
+	</title>
 </svelte:head>
 
 <ManualPage manual={data.manual} section={data.section} levels={data.levels} />

@@ -2,19 +2,33 @@
      header of the other screens (see Manual in specs.md): an amber button that the robot crosses
      backward under the pointer, from right to left. It closes the tab of the manual when a tab of
      Stepwise opened it, which shows again (way-back.ts), and leads to the home screen otherwise,
-     in the same tab. -->
+     in the same tab. A browser that refuses to close the tab is led to the same page in it. -->
 <script lang="ts">
+	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { worldElements } from '#lib/elements.ts';
+	import type { WayBackPath } from './way-back.ts';
 
 	interface Props {
 		/** What it says: where it leads. */
 		label: string;
-		/** Whether it closes the tab, rather than leading to the home screen in it. */
+		/** Whether it closes the tab, rather than leading on in it. */
 		closes: boolean;
+		/** Where it leads in the tab of the manual, when it doesn't close it or can't. */
+		path: WayBackPath;
 	}
 
-	let { label, closes }: Props = $props();
+	let { label, closes, path }: Props = $props();
+
+	/**
+	 * Closes the tab of the manual, which shows again the tab that opened it. A browser closes
+	 * only a tab that a page opened; one that refuses says so at once (`window.closed`), and the
+	 * learner is led there in this tab, rather than left on a button that does nothing.
+	 */
+	function close() {
+		window.close();
+		if (!window.closed) void goto(resolve(path));
+	}
 
 	/**
 	 * Whether the pointer has moved over it, which lets its robot cross it, as on the bar of a
@@ -35,7 +49,7 @@
 		style:--crossing-robot={crossingRobot}
 		onpointermove={() => (crosses = true)}
 		onpointerleave={() => (crosses = false)}
-		onclick={() => window.close()}
+		onclick={close}
 	>
 		<span>{label}</span>
 	</button>
@@ -44,7 +58,7 @@
 		class="back robot-crossing is-backward"
 		class:is-pointed={crosses}
 		style:--crossing-robot={crossingRobot}
-		href={resolve('levels')}
+		href={resolve(path)}
 		onpointermove={() => (crosses = true)}
 		onpointerleave={() => (crosses = false)}
 	>

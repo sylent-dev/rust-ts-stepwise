@@ -129,6 +129,25 @@ describe('a section read from its Markdown', () => {
 		]);
 	});
 
+	it('takes the anchor of a part written at the end of its heading, as a translation keeps it', () => {
+		const section = readSection(
+			'commands',
+			'# Commandes\n\n## Déplacer {#move}\n\n## Les `couleurs`   {#colors}\n\n## Écrire'
+		);
+		expect(section.parts.map(({ anchor, title }) => [anchor, title])).toStrictEqual([
+			['move', [{ kind: 'text', text: 'Déplacer' }]],
+			[
+				'colors',
+				[
+					{ kind: 'text', text: 'Les ' },
+					{ kind: 'code', text: 'couleurs' }
+				]
+			],
+			// Without it, the words of a translation give an anchor of their own.
+			['crire', [{ kind: 'text', text: 'Écrire' }]]
+		]);
+	});
+
 	it.each([
 		['a section without its title', '## Move', 'first.md, line 1: a section starts with its title'],
 		['an empty file', '', 'first.md: a section starts with its title'],
@@ -165,6 +184,21 @@ describe('a section read from its Markdown', () => {
 			'line 3: a block of code is an example'
 		],
 		['a quote', '# First\n\n> Said.', 'line 3: the manual reads no blockquote'],
+		[
+			'a table, which CommonMark reads as a paragraph',
+			'# First\n\nThe colors:\n\n| a | b |\n|---|---|\n| 1 | 2 |',
+			'line 5: the manual reads no table'
+		],
+		[
+			'a part with an anchor alone',
+			'# First\n\n## {#move}',
+			'line 3: the part `move` has no title'
+		],
+		[
+			'an anchor written twice',
+			'# First\n\n## Move\n\n## Déplacer {#move}',
+			'line 5: the anchor `move` is empty, or given twice'
+		],
 		[
 			'an item of two paragraphs',
 			'# First\n\n- one\n\n  more',

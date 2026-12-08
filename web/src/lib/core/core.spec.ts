@@ -487,7 +487,9 @@ describe('the file of the sandbox', () => {
 
 	it('throws the error of a file that has goals, or that is the one of a level', () => {
 		const withGoals = sandboxOf(corridor('..', '\n[map.goals]\nrobot_at = [1, 0]\n'));
-		expect(() => new Sandbox(withGoals)).toThrow(new Error('the map of the sandbox has goals'));
+		expect(() => new Sandbox(withGoals)).toThrow(
+			new Error('the map of the sandbox, or of an example, has goals')
+		);
 		expect(() => new Sandbox(levelOf(corridor('..')))).toThrow(/^TOML parse error/);
 	});
 });

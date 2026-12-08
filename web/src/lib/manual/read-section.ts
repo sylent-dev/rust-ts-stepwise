@@ -2,7 +2,9 @@
 // file of `web/manual/en/` is written so (see Manual in docs/technical-choices.md):
 //
 // - its title first, `# Commands`, then its lead, a paragraph, if it has one;
-// - a part under each heading `##`, its anchor from its words (`## Move` gives `#move`);
+// - a part under each heading `##`, its anchor from its words (`## Move` gives `#move`), or
+//   written at its end, which a translation keeps, since an address is the same in every language
+//   (`## Déplacer {#move}`);
 // - in a part, an entry under each heading `###` made of its names alone, each a word of code
 //   (`` ### `front_is_clear()` `left_is_clear()` ``), its anchor from its first name;
 // - paragraphs and lists, with words of code between backquotes, `**strong**`, `*stressed*`, and
@@ -12,9 +14,10 @@
 //   the `[map]` of the sandbox, which the core reads.
 //
 // Anything else (a table, a picture, a quote, HTML, a deeper heading) is refused with its line:
-// the tests read every file, so that the manual never holds what the page can't draw.
+// the tests read every file, so that the manual never holds what the page can't draw. CommonMark
+// knows no table: a line of a paragraph that starts with `|` is refused for it.
 
-import type { Code, Heading, Nodes, PhrasingContent, RootContent } from 'mdast';
+import type { Code, Heading, Nodes, Paragraph, PhrasingContent, RootContent } from 'mdast';
 import { fromMarkdown } from 'mdast-util-from-markdown';
 import {
 	anchorOf,
@@ -32,6 +35,9 @@ const EXAMPLE = 'stepwise';
 
 /** The language of the block that holds the map of the example above it. */
 const MAP = 'map';
+
+/** An anchor written at the end of the heading of a part: `## Déplacer {#move}`. */
+const WRITTEN_ANCHOR = /\s*\{#([a-z0-9_-]+)\}$/;
 
 /** The error for something of the file that the manual can't read, at the line of `node`. */
 type Fail = (node: Nodes | undefined, reason: string) => Error;
@@ -53,8 +59,9 @@ interface ReadPart {
 }
 
 /**
- * Reads the Markdown of the section `name`, which its links to the same section name. It throws an
- * `Error` that names the file, the line and the reason, for what it can't read.
+ * Reads the Markdown of the section `name`, the name that its links to a place of the same
+ * section take. It throws an `Error` that names the file, the line and the reason, for what it
+ * can't read.
  */
 export function readSection(name: string, markdown: string): ManualSection {
 	const fail: Fail = (node, reason) => {
@@ -67,7 +74,7 @@ export function readSection(name: string, markdown: string): ManualSection {
 		throw fail(first, 'a section starts with its title, written `# Title`');
 	}
 	const title = plainText(phrasing(first.children, name, fail));
-	const lead = rest[0]?.type === 'paragraph' ? phrasing(rest[0].children, name, fail) : [];
+	const lead = rest[0]?.type === 'paragraph' ? paragraph(rest[0], name, fail) : [];
 	const body = lead.length > 0 ? rest.slice(1) : rest;
 
 	const blocks: Block[] = [];
@@ -80,17 +87,15 @@ export function readSection(name: string, markdown: string): ManualSection {
 		anchors.add(anchor);
 	};
 
-	for (let index = 0; index < body.length; index += 1) {
-		const node = body[index];
-		if (node === undefined) continue;
+	const nodes = body.values();
+	for (const node of nodes) {
 		const part = parts.at(-1);
 		/** Where what is read goes: the last entry, else the last part, else the section. */
 		const here = part?.entries.at(-1)?.blocks ?? part?.blocks ?? blocks;
 		if (node.type === 'heading' && node.depth === 2) {
-			const heading = phrasing(node.children, name, fail);
-			const anchor = anchorOf(plainText(heading));
+			const { anchor, title } = partHeading(node, name, fail);
 			claim(node, anchor);
-			parts.push({ anchor, title: heading, blocks: [], entries: [] });
+			parts.push({ anchor, title, blocks: [], entries: [] });
 		} else if (node.type === 'heading' && node.depth === 3) {
 			if (!part) throw fail(node, 'an entry `###` stands in a part, under a heading `##`');
 			const names = entryNames(node, fail);
@@ -100,14 +105,29 @@ export function readSection(name: string, markdown: string): ManualSection {
 		} else if (node.type === 'heading') {
 			throw fail(node, 'a section has one title `#`, parts `##` and entries `###`');
 		} else if (node.type === 'code') {
-			here.push({ kind: 'example', example: example(node, body[index + 1], fail) });
-			index += 1;
+			// Its map comes right after it, taken from the same nodes, so that the loop skips it.
+			here.push({ kind: 'example', example: example(node, nodes.next().value, fail) });
 		} else {
 			here.push(block(node, name, fail));
 		}
 	}
 
 	return { title, lead, blocks, parts };
+}
+
+/** The title of a part and its anchor, written at the end of its heading or from its words. */
+function partHeading(node: Heading, name: string, fail: Fail): Pick<ReadPart, 'anchor' | 'title'> {
+	const title = phrasing(node.children, name, fail);
+	const fromWords = { anchor: anchorOf(plainText(title)), title };
+	const last = title.at(-1);
+	if (last?.kind !== 'text') return fromWords;
+	const written = WRITTEN_ANCHOR.exec(last.text);
+	if (!written) return fromWords;
+	const [, anchor = ''] = written;
+	const words = last.text.slice(0, written.index);
+	const kept = [...title.slice(0, -1), ...(words === '' ? [] : [{ ...last, text: words }])];
+	if (kept.length === 0) throw fail(node, `the part \`${anchor}\` has no title`);
+	return { anchor, title: kept };
 }
 
 /** The names of an entry: the words of code of its heading, nothing else but spaces. */
@@ -137,7 +157,7 @@ function example(code: Code, map: RootContent | undefined, fail: Fail): Example 
 /** A paragraph or a list. */
 function block(node: RootContent, name: string, fail: Fail): Block {
 	if (node.type === 'paragraph') {
-		return { kind: 'paragraph', inlines: phrasing(node.children, name, fail) };
+		return { kind: 'paragraph', inlines: paragraph(node, name, fail) };
 	}
 	if (node.type === 'list') {
 		const items = node.children.map((item) => {
@@ -145,11 +165,18 @@ function block(node: RootContent, name: string, fail: Fail): Block {
 			if (only?.type !== 'paragraph' || more.length > 0) {
 				throw fail(item, 'an item of a list is one paragraph');
 			}
-			return phrasing(only.children, name, fail);
+			return paragraph(only, name, fail);
 		});
 		return { kind: 'list', ordered: node.ordered === true, items };
 	}
 	throw fail(node, `the manual reads no ${node.type}`);
+}
+
+/** The pieces of a paragraph: a table, which CommonMark reads as one, is refused. */
+function paragraph(node: Paragraph, name: string, fail: Fail): Inline[] {
+	const table = node.children.some((child) => child.type === 'text' && /^\|/m.test(child.value));
+	if (table) throw fail(node, 'the manual reads no table');
+	return phrasing(node.children, name, fail);
 }
 
 /** The pieces of a sentence. */

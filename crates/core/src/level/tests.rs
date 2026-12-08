@@ -1353,7 +1353,7 @@ mod sentences {
             (LevelErrorKind::DuplicateItem(a), "two items on [0, 1]"),
             (
                 LevelErrorKind::GoalsInSandbox,
-                "the map of the sandbox has goals",
+                "the map of the sandbox, or of an example, has goals",
             ),
             (
                 LevelErrorKind::Map(BuildError::Size {

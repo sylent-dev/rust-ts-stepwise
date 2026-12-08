@@ -5,7 +5,7 @@
 <script lang="ts">
 	import { Sandbox, type World } from '#lib/core/core.ts';
 	import { kept } from '#lib/core/core-ready.svelte.ts';
-	import { codePieces } from '#lib/command-menu/code-text.ts';
+	import { codePieces } from '#lib/editor/code-text.ts';
 	import MapView from '#lib/map/map-view.svelte';
 	import type { Example } from './manual-section.ts';
 

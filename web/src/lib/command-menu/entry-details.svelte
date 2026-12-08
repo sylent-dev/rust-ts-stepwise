@@ -2,12 +2,12 @@
      menu shows it, then, for a word, what it does in one sentence, whose code is on its chip
      (shell/marked-text.svelte), and an example; for a name of the program, what it is and the line
      where it is declared, then that line. Each line of code is colored as the editor colors it
-     (code-text.ts), and a line longer than the details ends with an ellipsis. The manual will show
-     its examples the same way (step 22). -->
+     (editor/code-text.ts, which the examples of the manual read too), and a line longer than the
+     details ends with an ellipsis. -->
 <script lang="ts">
 	import { t } from '#lib/i18n.ts';
 	import MarkedText from '#lib/shell/marked-text.svelte';
-	import { codePieces } from './code-text.ts';
+	import { codePieces } from '#lib/editor/code-text.ts';
 	import { type MenuEntry, wordMessage } from './words.ts';
 
 	interface Props {

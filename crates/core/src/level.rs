@@ -175,7 +175,7 @@ impl Sandbox {
     ///
     /// As [`Sandbox::from_toml`], but for the version, which it has none of.
     pub fn from_map_toml(source: &str) -> Result<Self, LevelError> {
-        build::example(&file::parse_map(source)?)
+        build::map_alone(&file::parse_map(source)?)
     }
 
     /// The code the learner starts with.

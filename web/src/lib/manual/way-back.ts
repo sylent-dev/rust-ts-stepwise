@@ -4,14 +4,15 @@
 // learner who went on to another level there goes back to that level.
 
 import type { match } from '$app/paths';
+import { levelAt, type LevelEntry } from '#lib/levels/levels.ts';
 
 /** A page of the website, as SvelteKit matches an address (`match` of `$app/paths`). */
 export type MatchedPage = Awaited<ReturnType<typeof match>>;
 
 /** Where the manual leads back to. */
 export type WayBack =
-	/** The level of the tab that opened the manual, by its number as its address holds it. */
-	| { readonly to: 'level'; readonly number: string }
+	/** The level of the tab that opened the manual. */
+	| { readonly to: 'level'; readonly level: LevelEntry }
 	/** The sandbox, in the tab that opened the manual. */
 	| { readonly to: 'sandbox' }
 	/**
@@ -21,14 +22,41 @@ export type WayBack =
 	| { readonly to: 'home'; readonly closes: boolean };
 
 /**
- * Where the manual leads back to, from the page of the tab that opened it: nothing when no tab
- * did, `null` when that tab shows no page of Stepwise.
+ * Where the manual leads back to, from the page of the tab that opened it among `levels`.
+ * `opener` is nothing when no tab opened it, `null` when that tab shows no page of Stepwise; a
+ * level that the website doesn't have leads to the home screen.
  */
-export function wayBack(opener: MatchedPage | undefined): WayBack {
+export function wayBack(opener: MatchedPage | undefined, levels: readonly LevelEntry[]): WayBack {
 	if (!opener) return { to: 'home', closes: false };
-	if (opener.id === '/levels/[number]') return { to: 'level', number: opener.params.number };
+	if (opener.id === '/levels/[number]') {
+		const level = levelAt(levels, opener.params.number);
+		return level ? { to: 'level', level } : { to: 'home', closes: true };
+	}
 	if (opener.id === '/sandbox') return { to: 'sandbox' };
 	return { to: 'home', closes: true };
+}
+
+/** Whether the way back closes the tab of the manual, rather than leading on in it. */
+export function closesTab(way: WayBack): boolean {
+	return way.to !== 'home' || way.closes;
+}
+
+/** An address that the way back leads to, as what follows the root of the website. */
+export type WayBackPath = 'levels' | `levels/${string}` | 'sandbox';
+
+/**
+ * The address that the way back leads to: in the tab of the manual when it doesn't close it, or
+ * when the browser refuses to close it.
+ */
+export function wayBackPath(way: WayBack): WayBackPath {
+	switch (way.to) {
+		case 'level':
+			return `levels/${String(way.level.number)}`;
+		case 'sandbox':
+			return 'sandbox';
+		case 'home':
+			return 'levels';
+	}
 }
 
 /**

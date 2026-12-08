@@ -7,13 +7,13 @@
 	import { goto } from '$app/navigation';
 	import { match, resolve } from '$app/paths';
 	import { t } from '#lib/i18n.ts';
-	import { levelAt, levelMessage, type LevelEntry } from '#lib/levels/levels.ts';
+	import { levelMessage, type LevelEntry } from '#lib/levels/levels.ts';
 	import Wordmark from '#lib/shell/wordmark.svelte';
 	import BackButton from './back-button.svelte';
 	import InlineText from './inline-text.svelte';
 	import type { Section } from './manual.ts';
 	import TextBlocks from './text-blocks.svelte';
-	import { openerAddress, wayBack, type MatchedPage, type WayBack } from './way-back.ts';
+	import { closesTab, openerAddress, wayBack, wayBackPath, type MatchedPage } from './way-back.ts';
 
 	interface Props {
 		/** The sections of the manual, in their order. */
@@ -40,21 +40,18 @@
 	}
 	readOpener();
 
-	/** Where the way back leads: the home screen for a level that the address can't name. */
-	const back: WayBack = $derived.by(() => {
-		const way = wayBack(opener);
-		return way.to === 'level' && !levelAt(levels, way.number) ? { to: 'home', closes: true } : way;
-	});
+	/** Where the way back leads. */
+	const back = $derived(wayBack(opener, levels));
 
 	/** Whether the way back closes the tab: the name at the top then leads nowhere. */
-	const closes = $derived(back.to !== 'home' || back.closes);
+	const closes = $derived(closesTab(back));
 
 	const backLabel = $derived.by(() => {
 		switch (back.to) {
 			case 'level': {
-				const level = levelAt(levels, back.number);
-				const title = level ? t(levelMessage(level.name, 'title')) : '';
-				return t('manual-back-level', { level: t('screen-level', { number: back.number, title }) });
+				const { number, name } = back.level;
+				const title = t(levelMessage(name, 'title'));
+				return t('manual-back-level', { level: t('screen-level', { number, title }) });
 			}
 			case 'sandbox':
 				return t('manual-back-sandbox');
@@ -70,11 +67,19 @@
 	let here = $state<string>();
 
 	/**
+	 * Whether the part in view follows the scroll of the text: not once a part has been asked for,
+	 * by a click or by the address, which stays marked until the learner scrolls themselves. The
+	 * text can't bring a part near its end up to its top, which would mark the last one, and the
+	 * parts that it passes on its way would each be marked for an instant.
+	 */
+	let following = true;
+
+	/**
 	 * Marks the part in view: the last one whose heading has gone up past the first third of the
 	 * block, or the last one once the block is scrolled to its end.
 	 */
 	function followScroll() {
-		if (!text) return;
+		if (!text || !following) return;
 		const headings = [...text.querySelectorAll<HTMLElement>('h2[id]')];
 		const atEnd = text.scrollTop + text.clientHeight >= text.scrollHeight - 2;
 		const line = text.getBoundingClientRect().top + text.clientHeight / 3;
@@ -85,34 +90,76 @@
 		here = inView?.id;
 	}
 
+	/** The learner moves the text themselves: the part in view follows it again. */
+	function release() {
+		following = true;
+	}
+
 	/**
-	 * A click on a part of the section, in either list: the text scrolls smoothly to it, at once
-	 * for a learner who asked for less motion, and the address takes its anchor, without a new
-	 * entry in the history. A click that opens another tab is left to the browser.
+	 * Marks the part that the text scrolls to, for `anchor`, a part or an entry of it, as a link or
+	 * the address names it: the part of its heading, or the one that an entry lies in. Without an
+	 * anchor of the text, marks the part in view.
 	 */
-	function scrollToPart(event: MouseEvent, anchor: string) {
+	function markPart(anchor: string) {
+		const target = anchor === '' ? null : document.getElementById(anchor);
+		const top = target?.closest('article > *');
+		if (!text || !target || !top || !text.contains(top)) {
+			release();
+			followScroll();
+			return;
+		}
+		let heading: Element | null = top;
+		while (heading && heading.tagName !== 'H2') heading = heading.previousElementSibling;
+		here = heading?.id ?? text.querySelector('h2[id]')?.id;
+		following = false;
+	}
+
+	/**
+	 * A click on a link to a place of the section shown, in either list or in the text: the text
+	 * scrolls smoothly to it, at once for a learner who asked for less motion, its part marked,
+	 * and the address takes its anchor, without a new entry in the history. A click that opens
+	 * another tab, or a link to another page, is left to the browser and to SvelteKit.
+	 */
+	function followLink(event: MouseEvent) {
 		if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) {
 			return;
 		}
-		const part = document.getElementById(anchor);
-		if (!part) return;
+		const link = event.target instanceof Element ? event.target.closest('a') : null;
+		if (!link) return;
+		const { target, hash, origin, pathname } = link;
+		if (target !== '' || hash === '' || origin !== location.origin) return;
+		if (pathname !== location.pathname) return;
+		const anchor = hash.slice(1);
+		const place = document.getElementById(anchor);
+		if (!place) return;
 		event.preventDefault();
+		markPart(anchor);
 		const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-		part.scrollIntoView({ behavior: still ? 'instant' : 'smooth' });
+		place.scrollIntoView({ behavior: still ? 'instant' : 'smooth' });
 		void goto(resolve(`manual/${section.name}#${anchor}`), { shallow: true, replace: true });
 	}
 
-	// A section that changes is drawn in a new block of text (`text`), at its top or at the anchor
-	// of its address: the part in view is read again once it is drawn.
-	$effect(followScroll);
+	// A section that changes is drawn in a new block of text (`text`): at its top, or at the anchor
+	// of its address, whose part is marked.
+	$effect(() => {
+		if (text) markPart(location.hash.slice(1));
+	});
 
 	const sectionTitle = (one: Section) =>
 		t('manual-section-title', { number: one.number, title: one.text.title });
 </script>
 
-<svelte:window onfocus={readOpener} />
+<!-- A key, a press, the wheel or a touch: the learner may scroll the text themselves. -->
+<svelte:window
+	onfocus={readOpener}
+	onkeydown={release}
+	onpointerdown={release}
+	onwheel={release}
+	ontouchstart={release}
+/>
 
-<div class="manual">
+<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions (the clicks of its links, which the keyboard activates as clicks) -->
+<div class="manual" onclick={followLink}>
 	<nav class="side" aria-label={t('manual-sections')}>
 		{#if closes}
 			<div class="name"><Wordmark /></div>
@@ -134,18 +181,19 @@
 							class="part"
 							class:is-here={part.anchor === here}
 							href="#{part.anchor}"
-							onclick={(event) => scrollToPart(event, part.anchor)}
+							aria-current={part.anchor === here ? 'location' : undefined}
 							><InlineText inlines={part.title} /></a
 						>
 					{/each}
 				{/if}
 			{/each}
 		</div>
-		<BackButton label={backLabel} {closes} />
+		<BackButton label={backLabel} {closes} path={wayBackPath(back)} />
 	</nav>
 
 	{#key section.name}
-		<main class="text" bind:this={text} onscroll={followScroll}>
+		<!-- svelte-ignore a11y_no_noninteractive_tabindex (a block that scrolls is reached by Tab, so that the keyboard scrolls it) -->
+		<main class="text" tabindex="0" bind:this={text} onscroll={followScroll}>
 			<article>
 				<h1>{sectionTitle(section)}</h1>
 				{#if section.text.lead.length > 0}
@@ -175,7 +223,8 @@
 			<a
 				class:is-here={part.anchor === here}
 				href="#{part.anchor}"
-				onclick={(event) => scrollToPart(event, part.anchor)}><InlineText inlines={part.title} /></a
+				aria-current={part.anchor === here ? 'location' : undefined}
+				><InlineText inlines={part.title} /></a
 			>
 		{/each}
 	</nav>
@@ -319,7 +368,9 @@
 		font-variant-ligatures: none;
 	}
 
-	/* On this page: the parts of the section, the one in view marked. */
+	/* On this page: the parts of the section, the one in view marked. Its title, in small
+	   capitals, stands 4 pixels lower than the text, on the line of the title of the section, as
+	   the mock-up tunes it by eye. */
 	.on-this-page {
 		padding: calc(var(--space-40) + 4px) var(--space-16) 0;
 	}

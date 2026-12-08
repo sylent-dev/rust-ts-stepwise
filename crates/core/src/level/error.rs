@@ -70,7 +70,8 @@ pub enum LevelErrorKind {
     },
     /// The same cell twice in the items of a map.
     DuplicateItem(Point),
-    /// Goals in the map of the sandbox, which has none.
+    /// Goals in the map of the sandbox, or in a map written alone as an example writes it, which
+    /// have none.
     GoalsInSandbox,
     /// A line to lock from that isn't a line of the starting code holding code.
     LockedLine(u32),
@@ -161,7 +162,9 @@ impl fmt::Display for LevelErrorKind {
                 cell(*at)
             ),
             Self::DuplicateItem(at) => write!(f, "two items on {}", cell(*at)),
-            Self::GoalsInSandbox => write!(f, "the map of the sandbox has goals"),
+            Self::GoalsInSandbox => {
+                write!(f, "the map of the sandbox, or of an example, has goals")
+            }
             Self::LockedLine(line) => write!(
                 f,
                 "the lines are locked from line {line}, while the starting code has no line {line} \
