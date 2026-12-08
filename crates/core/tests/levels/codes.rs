@@ -1,10 +1,11 @@
 //! The level codes of the website (see *Levels and progression* in `specs.md`): two English
 //! words each, which the core checks the shape of. Each word serves one code alone, so that two
-//! codes never look alike; none is a word of the title of its level, so that a code can't be
+//! codes never look alike, and no two codes have the same letters, which the field of the home
+//! screen compares alone; none is a word of the title of its level, so that a code can't be
 //! guessed from it, nor a word of the language, a word of the name of a built-in function
-//! included. The guide for the teachers lists them, chapter
-//! by chapter, with the number and the title of each level, as the interface writes them: it
-//! follows the levels when one is added, or a test says what it should read.
+//! included. The guide for the teachers lists them, chapter by chapter, with the number and the
+//! title of each level, as the interface writes them: it follows the levels when one is added,
+//! or a test says what it should read.
 
 use std::collections::{HashMap, HashSet};
 use std::fs;
@@ -130,6 +131,30 @@ fn each_word_of_the_codes_serves_one_code() {
         }
     }
     assert!(twice.is_empty(), "words of two codes: {twice:?}");
+}
+
+/// The letters of a code, as the field of the home screen compares them (`codeLetters` in
+/// `web/src/lib/home-screen/level-codes.ts`): `GREENOWL`.
+fn letters(code: &str) -> String {
+    code.chars().filter(char::is_ascii_alphabetic).collect()
+}
+
+#[test]
+fn no_two_codes_have_the_same_letters() {
+    let mut levels_of: HashMap<String, String> = HashMap::new();
+    let mut twice = Vec::new();
+    for name in levels_in_game_order() {
+        let level = read_level(&name);
+        if let Some(first) = levels_of.insert(letters(level.level_code()), name.clone()) {
+            twice.push(format!("{first} and {name}"));
+        }
+    }
+    assert!(twice.is_empty(), "codes of the same letters: {twice:?}");
+}
+
+#[test]
+fn the_letters_of_a_code_leave_out_its_hyphen() {
+    assert_eq!(letters("GREEN-OWL"), "GREENOWL");
 }
 
 #[test]
