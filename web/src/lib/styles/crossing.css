@@ -10,7 +10,8 @@
    default: the robot (`--crossing-size`), how far under the top of the button it crosses
    (`--crossing-top`), how far before its left edge it starts (`--crossing-start`), and how far
    after the left edge of the robot its paint ends (`--crossing-lead`), so that its center and the
-   edge of the paint keep together, as the mock-up tunes them. */
+   edge of the paint keep together, as the mock-up tunes them. Backward (`is-backward`), the same
+   lengths are measured from the right edge. */
 .robot-crossing {
 	position: relative;
 	isolation: isolate;
@@ -79,6 +80,41 @@
 	opacity: 1;
 	transition:
 		left var(--duration-stroke) var(--ease-stroke),
+		opacity 0s;
+}
+
+/* Backward, from right to left, its robot turned left: **Back to…** of the manual, which leads
+   back where the learner came from. The robot starts past the right edge and leaves by the left,
+   its paint covering the button behind it from the right. */
+.robot-crossing.is-backward::before {
+	inset: 0 0 0 calc(100% + var(--crossing-lead, 26px));
+	transition:
+		opacity var(--duration-appear) var(--ease-appear),
+		left 0s var(--duration-appear);
+}
+
+.robot-crossing.is-backward::after {
+	left: auto;
+	right: calc(-1 * var(--crossing-start, 52px));
+	transform: rotate(270deg);
+	transition:
+		opacity var(--duration-appear) var(--ease-appear),
+		right 0s var(--duration-appear);
+}
+
+.robot-crossing.is-backward.is-pointed:hover::before {
+	right: 0;
+	left: calc(-1 * var(--crossing-lead, 26px));
+	transition:
+		left var(--duration-stroke) var(--ease-stroke),
+		opacity 0s;
+}
+
+.robot-crossing.is-backward.is-pointed:hover::after {
+	left: auto;
+	right: calc(100% + 4px);
+	transition:
+		right var(--duration-stroke) var(--ease-stroke),
 		opacity 0s;
 }
 

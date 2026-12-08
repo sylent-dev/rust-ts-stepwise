@@ -124,14 +124,26 @@ fn locked_code(code: &str, line: u32) -> Option<&str> {
 
 /// The sandbox, whose map has no goals.
 pub(super) fn sandbox(file: SandboxFile) -> Result<Sandbox, LevelError> {
-    if file.map.goals.is_some() {
+    Ok(Sandbox {
+        world: open_world(&file.map)?,
+        starting_code: file.starting_code,
+    })
+}
+
+/// A map written alone, as an example of the manual writes it: a sandbox without starting code.
+pub(super) fn map_alone(map: &MapFile) -> Result<Sandbox, LevelError> {
+    Ok(Sandbox {
+        world: open_world(map)?,
+        starting_code: String::new(),
+    })
+}
+
+/// The world of a map without goals, as the sandbox and the examples of the manual have.
+fn open_world(map: &MapFile) -> Result<World, LevelError> {
+    if map.goals.is_some() {
         return Err(LevelError::file(LevelErrorKind::GoalsInSandbox));
     }
-    let world = world(&file.map).map_err(LevelError::file)?;
-    Ok(Sandbox {
-        starting_code: file.starting_code,
-        world,
-    })
+    world(map).map_err(LevelError::file)
 }
 
 /// The chapters, in the order of the file.

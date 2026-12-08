@@ -25,10 +25,11 @@ export default defineConfig({
 	],
 	// The folders the development server may serve besides those SvelteKit allows (`src/`,
 	// `node_modules/`…): the files of the levels, which a level screen loads when it opens (see
-	// src/lib/levels/levels.ts), and the drawings of the world elements, which live with their
-	// sheet (see src/lib/elements.ts). Without it, the address of a level file, under `/levels/`,
-	// would be answered by the page of the level screen.
-	server: { fs: { allow: ['levels', '../docs/mockups/world-elements/daylight'] } },
+	// src/lib/levels/levels.ts), those of the manual, which its page loads (src/lib/manual/manual.ts),
+	// and the drawings of the world elements, which live with their sheet (see src/lib/elements.ts).
+	// Without it, the address of a level file, under `/levels/`, would be answered by the page of
+	// the level screen, and the one of a file of the manual would give its text as it is.
+	server: { fs: { allow: ['levels', 'manual', '../docs/mockups/world-elements/daylight'] } },
 	test: {
 		expect: { requireAssertions: true },
 		// Each test starts with the real functions and with no call counted, whatever the one

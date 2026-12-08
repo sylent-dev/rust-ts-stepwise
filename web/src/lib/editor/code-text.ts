@@ -1,8 +1,9 @@
-// The code of an example of the command menu, each line colored as the editor colors it, by what
-// the core reads of it. The code of its sentences lies on a chip (shell/marked-text.svelte).
+// A line of code written outside the editor, colored as the editor colors it, by what the core
+// reads of it: the examples of the command menu and of the manual. The code of a sentence lies
+// on a chip (shell/marked-text.svelte).
 
 import { classifyLine } from '#lib/core/core.ts';
-import { STRETCH_CLASSES } from '#lib/editor/code-colors.ts';
+import { STRETCH_CLASSES } from './code-colors.ts';
 
 /** A piece of a line of code, with the class of its color (`styles/code.css`) when it takes one. */
 export interface CodePiece {

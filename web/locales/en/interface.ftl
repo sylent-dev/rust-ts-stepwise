@@ -827,3 +827,25 @@ editor-locked-line = Locked line: write your code above it.
 # Under the pointer, on a line too long, underlined with dots: an advice, not an error.
 # $length (Number): the longest line that reads well, in characters.
 editor-long-line = Lines are easier to read under { $length } characters.
+
+## The manual.
+
+# The label of the list of its sections, on the left, for a screen reader.
+manual-sections = Sections of the manual
+# A section, in the list on the left and as the title of its page: `2. Commands`.
+# $number (Number): its number, from 1.
+# $title (String): its title, the first line of its file in `web/manual/`.
+manual-section-title = { $number }. { $title }
+# A section, in the title of the tab, with the name of the manual: `2. Commands · Manual`.
+# $section (String): the section, as its page titles it (`manual-section-title`).
+manual-tab-title = { $section } · { screen-manual }
+# The parts of the section shown, on the right.
+manual-on-this-page = On this page
+# The way back, at the bottom of the column of the sections, when a level opened the manual in a
+# tab of its own: it closes that tab.
+# $level (String): the number and the title of the level (`screen-level`).
+manual-back-level = Back to { $level }
+# The same, when the sandbox opened it.
+manual-back-sandbox = Back to the sandbox
+# The same, to the home screen, named as the menu `Level › All levels`.
+manual-back-home = Back to all levels

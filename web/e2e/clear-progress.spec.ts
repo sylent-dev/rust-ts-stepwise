@@ -36,6 +36,17 @@ async function expectFull(button: Locator): Promise<void> {
 	await expect(button).toHaveCSS('cursor', 'pointer', { timeout: 3_000 });
 }
 
+/**
+ * Waits until the bar of the button has emptied. A browser shortens a transition that reverses one
+ * cut short, in proportion to how far that one had gone (CSS Transitions, the reversing shortening
+ * factor): coming back while the bar has hardly begun to empty fills it again at once, as it
+ * shows, and a click then clears.
+ */
+async function expectEmpty(button: Locator): Promise<void> {
+	await expect(button).toHaveCSS('cursor', 'default');
+	await expect(button.locator('.fill')).toHaveCSS('clip-path', 'inset(0px 100% 0px 0px)');
+}
+
 /** What the browser keeps under a name of Stepwise (`progress`), read back; nothing without it. */
 async function held(page: Page, name: string): Promise<unknown> {
 	return page.evaluate(
@@ -155,7 +166,7 @@ test('Leaving the button empties its bar: a click or a key on the way back clear
 	await button.hover();
 	await expectFull(button);
 	await page.mouse.move(0, 0);
-	await expect(button).toHaveCSS('cursor', 'default');
+	await expectEmpty(button);
 	await button.click();
 	await expect(button).toHaveAccessibleName('Clear all progress');
 
@@ -167,7 +178,7 @@ test('Leaving the button empties its bar: a click or a key on the way back clear
 	await expect(button).toBeFocused();
 	await expectFull(button);
 	await page.keyboard.press('Shift+Tab');
-	await expect(button).toHaveCSS('cursor', 'default');
+	await expectEmpty(button);
 	await page.keyboard.press('Tab');
 	await page.keyboard.press('Enter');
 	await expect(button).toHaveAccessibleName('Clear all progress');
