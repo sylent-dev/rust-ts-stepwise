@@ -21,6 +21,8 @@ The content is the files and folders below, and only them:
 - web/static/favicon.svg: the head of the robot, in the tab of the browser
 - docs/mockups/levels.html and docs/mockups/levels/: the mock-up where the
   levels were designed, its scripts and styles included
+- docs/teachers-guide.md: the guide for the teachers, with the codes of the
+  levels
 
 To credit it: "Stepwise" by Aunim HASSAN
 (https://github.com/sylent-dev/rust-ts-stepwise), licensed under

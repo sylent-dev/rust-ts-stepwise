@@ -1087,14 +1087,17 @@ fn level_names() -> Vec<String> {
         .collect()
 }
 
-/// The stable names of the levels, in the order of the chapters: the order of the game. A level
-/// listed twice is refused with the file.
-fn levels_in_game_order() -> Vec<String> {
+/// The chapters of the game in their order, each with the stable names of its levels in their
+/// order. A level listed twice is refused with the file.
+pub(crate) fn game_chapters() -> Chapters {
     let file = levels_folder().join(format!("{CHAPTERS}.toml"));
     let source = fs::read_to_string(&file).expect("the file of the chapters");
-    let chapters =
-        Chapters::from_toml(&source).unwrap_or_else(|error| panic!("{}: {error}", file.display()));
-    chapters
+    Chapters::from_toml(&source).unwrap_or_else(|error| panic!("{}: {error}", file.display()))
+}
+
+/// The stable names of the levels, in the order of the chapters: the order of the game.
+pub(crate) fn levels_in_game_order() -> Vec<String> {
+    game_chapters()
         .chapters()
         .iter()
         .flat_map(Chapter::levels)
@@ -1104,7 +1107,7 @@ fn levels_in_game_order() -> Vec<String> {
 
 /// The level of the website named `name`, which must be valid.
 #[track_caller]
-fn read_level(name: &str) -> Level {
+pub(crate) fn read_level(name: &str) -> Level {
     let file = levels_folder().join(format!("{name}.toml"));
     let source = fs::read_to_string(&file).expect("a level file");
     Level::from_toml(&source).unwrap_or_else(|error| panic!("{name}: {error}"))
