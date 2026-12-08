@@ -4,7 +4,8 @@
      It is laid out from the list of the levels (path-layout.ts), and the screen scrolls once it no
      longer fits, opened on the level chosen. The path is one stop of Tab, the stone chosen: the
      arrows move the robot where they point and choose the level it reaches. The robot slides to
-     the stone chosen, at once in a run of arrows, and a level done tosses it under the pointer.
+     the stone chosen, at once in a run of arrows or when the screen scrolls to it, and a level
+     done tosses it under the pointer.
      The code of a level, typed in the panel, chooses it too, and the screen brings its stone into
      sight (`reveal`). -->
 <script lang="ts">
@@ -136,7 +137,8 @@
 	/**
 	 * Whether the robot goes to the stone chosen at once rather than sliding: in a run of arrows,
 	 * each less than a slide after the one before, so that it never trails behind the keyboard; the
-	 * first arrow of a run, and one after a pause, slide (the owner, 2026-12-07).
+	 * first arrow of a run, and one after a pause, slide (the owner, 2026-12-07); and to the stone
+	 * of a code that the screen scrolls to (`reveal`).
 	 */
 	let jumps = $state(false);
 

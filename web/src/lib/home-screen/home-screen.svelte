@@ -19,6 +19,7 @@
 	import { isOpen, levelToPlay, progressOf } from '#lib/progress/progress.ts';
 	import { SMALLEST_WINDOW } from '#lib/shell/window-size.ts';
 	import HomePath from './home-path.svelte';
+	import type { PathReveal } from './home-path.ts';
 	import { levelOfCode } from './level-codes.ts';
 	import LevelPanel from './level-panel.svelte';
 	import type { CodeMatch, PanelContent, PanelMaps } from './level-panel.ts';
@@ -46,7 +47,7 @@
 	let picked: number | undefined = $state();
 
 	/** The path, which brings the stone of the level of a code into sight. */
-	let path: ReturnType<typeof HomePath> | undefined = $state();
+	let path: PathReveal | undefined = $state();
 
 	/** The level chosen: the one picked, or the one the screen opens with. */
 	const chosen = $derived(picked ?? firstChosen(progress, names));
@@ -118,7 +119,6 @@
 		const level = levels[number - 1];
 		if (level === undefined) return;
 		if (!isOpen(progress, names, number)) keepOpenedByCode(level.name);
-		// eslint-disable-next-line @typescript-eslint/no-unsafe-call -- ESLint doesn't read what a component exports; svelte-check types it.
 		path?.reveal(number);
 		choose(number);
 	}

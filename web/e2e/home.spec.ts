@@ -477,7 +477,8 @@ test('The code of another level chooses that level, the robot sliding there', as
 	// screen first, as no pointer does.
 	const before = await stone(page, 3).boundingBox();
 	const unlock = await panel(page).getByRole('button', { name: 'Unlock' }).boundingBox();
-	await page.mouse.click((unlock?.x ?? 0) + 10, (unlock?.y ?? 0) + 10);
+	if (before === null || unlock === null) throw new Error('the stone or Unlock isn’t drawn');
+	await page.mouse.click(unlock.x + 10, unlock.y + 10);
 	await expect(stone(page, 3)).toBeChecked();
 	expect(await motionsIn(path)).toContain('translate');
 	expect(await stone(page, 3).boundingBox()).toEqual(before);

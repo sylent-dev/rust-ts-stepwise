@@ -1,5 +1,6 @@
-// Enter that acts once let go, on the button that holds the focus as a panel opens: the action of
-// a confirmation, **Next level** on the success panel.
+// Enter that acts once let go, on the button that holds the focus as a panel opens, or as a key
+// held down moves it there: the action of a confirmation, **Next level** on the success panel,
+// **Play** on the home screen once the code of a level has opened it.
 
 /** What the handlers read of a key: `KeyboardEvent` has it. */
 export interface KeyPress {

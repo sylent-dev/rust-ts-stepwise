@@ -11,7 +11,11 @@
 	import type { HTMLButtonAttributes } from 'svelte/elements';
 	import { worldElements } from '#lib/elements.ts';
 
-	interface Props extends HTMLButtonAttributes {
+	/**
+	 * Its attributes, but a class: its look is the same everywhere, and a class given would take
+	 * the place of `robot-crossing`.
+	 */
+	interface Props extends Omit<HTMLButtonAttributes, 'class'> {
 		/** The button, for the one that gives it the focus. */
 		element?: HTMLButtonElement | undefined;
 		/** Whether it stands alone, rounded and with the shadow of a control. */
