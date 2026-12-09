@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { anchorOf, anchorsOf, nameAnchor } from './manual-section.ts';
+import { anchorOf, anchorsOf, nameAnchor, truthValue } from './manual-section.ts';
 import { readSection } from './read-section.ts';
 
 /** A map of one cell, as an example writes it. */
@@ -23,6 +23,25 @@ describe('the anchors of the manual', () => {
 		expect(nameAnchor('start_painting(color)')).toBe('start_painting');
 		expect(nameAnchor('print(value, …)')).toBe('print');
 		expect(nameAnchor('red')).toBe('red');
+	});
+});
+
+describe('the value of a cell of a table', () => {
+	it('is true or false, written alone as a word of code', () => {
+		expect(truthValue([{ kind: 'code', text: 'true' }])).toBe(true);
+		expect(truthValue([{ kind: 'code', text: 'false' }])).toBe(false);
+	});
+
+	it('is nothing for another word, a text, or more than one piece', () => {
+		expect(truthValue([{ kind: 'code', text: 'a' }])).toBeUndefined();
+		expect(truthValue([{ kind: 'text', text: 'true' }])).toBeUndefined();
+		expect(truthValue([])).toBeUndefined();
+		expect(
+			truthValue([
+				{ kind: 'code', text: 'true' },
+				{ kind: 'text', text: '!' }
+			])
+		).toBeUndefined();
 	});
 });
 
@@ -104,6 +123,19 @@ describe('a section read from its Markdown', () => {
 		expect(before.blocks.map((block) => block.kind)).toStrictEqual(['paragraph', 'example']);
 	});
 
+	it('reads an example that never ends, on purpose', () => {
+		const section = readSection(
+			'loops',
+			`# Loops\n\n\`\`\`stepwise endless\nwhile true:\n    turn_left()\n\`\`\`\n\n\`\`\`map\n${MAP}\n\`\`\``
+		);
+		expect(section.blocks).toStrictEqual([
+			{
+				kind: 'example',
+				example: { code: 'while true:\n    turn_left()', map: MAP, endless: true }
+			}
+		]);
+	});
+
 	it('reads the lists, each item one paragraph', () => {
 		const section = readSection('first', '# First\n\nThe lead.\n\n- one\n- `two`\n\n1. first');
 		expect(section.blocks).toStrictEqual([
@@ -148,6 +180,47 @@ describe('a section read from its Markdown', () => {
 		]);
 	});
 
+	it('reads a table, its results in bold, and the tables that follow one another side by side', () => {
+		const section = readSection(
+			'conditions',
+			[
+				'# Conditions',
+				'## Truth',
+				'| `a` | **`not a`** |\n| --- | --- |\n| `true` | `false` |\n| x | *y* |',
+				'| `b` |\n| --- |\n| `false` |',
+				'Then a sentence.',
+				'| `c` |\n| --- |\n| `true` |'
+			].join('\n\n')
+		);
+		const code = (text: string) => [{ kind: 'code', text }];
+		expect(section.parts[0]?.blocks).toStrictEqual([
+			{
+				kind: 'tables',
+				tables: [
+					{
+						columns: [
+							{ title: code('a'), result: false },
+							{ title: code('not a'), result: true }
+						],
+						rows: [
+							[code('true'), code('false')],
+							[
+								[{ kind: 'text', text: 'x' }],
+								[{ kind: 'emphasis', children: [{ kind: 'text', text: 'y' }] }]
+							]
+						]
+					},
+					{ columns: [{ title: code('b'), result: false }], rows: [[code('false')]] }
+				]
+			},
+			{ kind: 'paragraph', inlines: [{ kind: 'text', text: 'Then a sentence.' }] },
+			{
+				kind: 'tables',
+				tables: [{ columns: [{ title: code('c'), result: false }], rows: [[code('true')]] }]
+			}
+		]);
+	});
+
 	it.each([
 		['a section without its title', '## Move', 'first.md, line 1: a section starts with its title'],
 		['an empty file', '', 'first.md: a section starts with its title'],
@@ -174,6 +247,16 @@ describe('a section read from its Markdown', () => {
 			'line 3: an example is followed by its map'
 		],
 		[
+			'an example marked with another word',
+			`# First\n\n\`\`\`stepwise forever\nforward()\n\`\`\`\n\n\`\`\`map\n${MAP}\n\`\`\``,
+			'line 3: an example is `stepwise`, or `stepwise endless` when it never ends'
+		],
+		[
+			'a map marked with a word',
+			`# First\n\n\`\`\`stepwise\nforward()\n\`\`\`\n\n\`\`\`map endless\n${MAP}\n\`\`\``,
+			'line 7: a map is a block `map`, without a word after it'
+		],
+		[
 			'a map without its example',
 			`# First\n\n\`\`\`map\n${MAP}\n\`\`\``,
 			'line 3: a block of code is an example'
@@ -185,9 +268,24 @@ describe('a section read from its Markdown', () => {
 		],
 		['a quote', '# First\n\n> Said.', 'line 3: the manual reads no blockquote'],
 		[
-			'a table, which CommonMark reads as a paragraph',
-			'# First\n\nThe colors:\n\n| a | b |\n|---|---|\n| 1 | 2 |',
-			'line 5: the manual reads no table'
+			'a table without its line under its headings, read as a paragraph',
+			'# First\n\nThe colors:\n\n| a | b |\n| 1 | 2 |',
+			'line 5: a table has its line `| --- |` under its headings'
+		],
+		[
+			'a table aligned',
+			'# First\n\n| a | b |\n| :-- | --- |\n| 1 | 2 |',
+			'line 3: a table takes no alignment'
+		],
+		[
+			'a row with a cell too few',
+			'# First\n\n| a | b |\n| --- | --- |\n| 1 |',
+			'line 5: a row of this table has 2 cells, one per column'
+		],
+		[
+			'a row with a cell too many',
+			'# First\n\n| a | b |\n| --- | --- |\n| 1 | 2 | 3 |',
+			'line 5: a row of this table has 2 cells, one per column'
 		],
 		[
 			'an anchor badly written',

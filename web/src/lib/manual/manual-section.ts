@@ -23,9 +23,33 @@ export interface Example {
 	readonly code: string;
 	/** The fields of the map, as the core reads them (`Sandbox.fromMap`). */
 	readonly map: string;
+	/**
+	 * Set for an example that never ends, on purpose, which ■ alone stops (*A program that never
+	 * ends*): the tests hold every other example to end.
+	 */
+	readonly endless?: true;
 }
 
-/** What a part or an entry says, in its order: a paragraph, a list, an example. */
+/** A column of a table: its heading, and whether it holds a result. */
+export interface Column {
+	readonly title: readonly Inline[];
+	/**
+	 * Whether it holds what the columns before it give (`a and b` after `a` and `b`), drawn on
+	 * the gray of a band, apart from them.
+	 */
+	readonly result: boolean;
+}
+
+/** A cell of a table: a few words. */
+export type Cell = readonly Inline[];
+
+/** A table: its columns, then its rows, a cell per column. */
+export interface Table {
+	readonly columns: readonly Column[];
+	readonly rows: readonly (readonly Cell[])[];
+}
+
+/** What a part or an entry says, in its order: a paragraph, a list, tables, an example. */
 export type Block =
 	| { readonly kind: 'paragraph'; readonly inlines: readonly Inline[] }
 	| {
@@ -33,6 +57,8 @@ export type Block =
 			readonly ordered: boolean;
 			readonly items: readonly (readonly Inline[])[];
 	  }
+	/** Tables written one after the other, side by side: the truth tables of `and`, `or`, `not`. */
+	| { readonly kind: 'tables'; readonly tables: readonly Table[] }
 	| { readonly kind: 'example'; readonly example: Example };
 
 /**
@@ -78,6 +104,18 @@ export function anchorOf(text: string): string {
 		.toLowerCase()
 		.replace(/[^a-z0-9_]+/g, '-')
 		.replace(/^-|-$/g, '');
+}
+
+/**
+ * The value that a cell of a table holds alone, as a word of code, `true` or `false`, which the
+ * page lights or fades, so that the pattern of a truth table shows at a glance; nothing else.
+ */
+export function truthValue(cell: Cell): boolean | undefined {
+	const [only, ...more] = cell;
+	if (only?.kind !== 'code' || more.length > 0) return undefined;
+	if (only.text === 'true') return true;
+	if (only.text === 'false') return false;
+	return undefined;
 }
 
 /** The anchor of a name of an entry: the name without its parentheses (`start_painting`). */

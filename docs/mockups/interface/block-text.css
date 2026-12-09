@@ -2,7 +2,7 @@
    color of the text, lighter on a dark theme and darker on a light one, which reads on every panel
    (chosen by the owner on 2026-12-01 over the slate of the controls, the colors of the editor and a tint
    of the keywords). Never cut at the end of a line. */
-.app-window .text-code { padding: 1px var(--space-4); border-radius: var(--radius); background: var(--code-chip); color: var(--text); font: var(--weight-code) .92em var(--font-code); font-variant-ligatures: none; white-space: nowrap; }
+.app-window .text-code { padding: 1px var(--space-4); border-radius: var(--radius); background: var(--code-chip); color: var(--text); font: var(--weight-code) var(--size-code-in-text) var(--font-code); font-variant-ligatures: none; white-space: nowrap; }
 /* A shortcut in a text, each key on its cap: an edge of --key-edge, thicker under it, as a key seen from
    the front, its name in the weight of the controls (chosen by the owner on 2026-12-01 over the keys in
    bold, as a command, and over the name of the command written before its keys, which made the

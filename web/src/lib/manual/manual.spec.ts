@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { menuEntries } from '#lib/command-menu/words.ts';
-import { check, Sandbox, vocabulary } from '#lib/core/core.ts';
+import { check, Level, Sandbox, usedWords, vocabulary } from '#lib/core/core.ts';
+import { loadLevels } from '#lib/levels/levels.ts';
 import { loadTestCore } from '#lib/core/test-support.ts';
 import {
 	isSectionName,
@@ -21,6 +22,9 @@ loadTestCore();
 
 /** The most steps an example runs: a few dozen, to be followed on its small map. */
 const MAX_STEPS = 200;
+
+/** The most steps an example runs on the map of a level, larger than its own. */
+const MAX_STEPS_ON_A_LEVEL = 2_000;
 
 /** A folder of the manual whose files are `texts`, by the names of their sections. */
 function folder(texts: Record<string, string>): ManualFiles {
@@ -44,6 +48,23 @@ function blocksOf(section: {
 			...part.entries.flatMap((entry) => entry.blocks)
 		])
 	];
+}
+
+/** The examples of the manual, each with the name of its section. */
+async function manualExamples(): Promise<[string, Example][]> {
+	const sections = await loadManual();
+	return sections.flatMap(({ name, text }) =>
+		blocksOf(text).flatMap((block): [string, Example][] =>
+			block.kind === 'example' ? [[name, block.example]] : []
+		)
+	);
+}
+
+/** Whether `code` passes the map of index `map` of `level`, within a number of steps. */
+function passes(level: Level, map: number, code: string): boolean {
+	using run = level.start(map, code);
+	while (run.line !== undefined && run.steps < MAX_STEPS_ON_A_LEVEL) run.step();
+	return run.outcome()?.type === 'passed';
 }
 
 /** The places that the pieces of a sentence link to. */
@@ -129,15 +150,10 @@ describe('the manual of the website', () => {
 		}
 	});
 
-	it('has examples that the checks accept, on a map that the core reads, run to their end without error', async () => {
-		const sections = await loadManual();
-		const examples = sections.flatMap(({ name, text }) =>
-			blocksOf(text).flatMap((block): [string, Example][] =>
-				block.kind === 'example' ? [[name, block.example]] : []
-			)
-		);
+	it('has examples that the checks accept, on a map that the core reads, run to their end without error, but those that never end on purpose', async () => {
+		const examples = await manualExamples();
 		expect(examples.length).toBeGreaterThan(0);
-		for (const [name, { code, map }] of examples) {
+		for (const [name, { code, map, endless }] of examples) {
 			const where = `${name}: the example ${JSON.stringify(code.split('\n')[0])}`;
 			expect(check(code), where).toStrictEqual([]);
 			using sandbox = Sandbox.fromMap(map);
@@ -147,7 +163,33 @@ describe('the manual of the website', () => {
 				run.step();
 				steps += 1;
 			}
-			expect(run.outcome(), where).toStrictEqual({ type: 'ended' });
+			if (endless) {
+				// Still running, and printing nothing: its console, which has the room of what an
+				// example prints once played to its end, would grow as it plays.
+				expect(run.line, `${where} never ends`).toBeDefined();
+				expect(usedWords(code), `${where} never ends`).not.toContain('print()');
+			} else {
+				expect(run.outcome(), where).toStrictEqual({ type: 'ended' });
+			}
 		}
+	});
+
+	it('has no example that passes every map of a level, so that the manual gives away no solution', async () => {
+		const examples = await manualExamples();
+		// The first level is passed by a few moves forward, which the first examples are.
+		const [, ...levels] = await loadLevels();
+		const solutions: string[] = [];
+		for (const entry of levels) {
+			using level = new Level(await entry.file());
+			const maps = Array.from({ length: level.mapCount() }, (_, map) => map);
+			for (const [name, { code }] of examples) {
+				if (maps.every((map) => passes(level, map, code))) {
+					const first = JSON.stringify(code.split('\n')[0]);
+					solutions.push(`${name}: the example ${first} passes the level ${entry.name}`);
+				}
+			}
+		}
+		// Every example that gives a solution away, named at once.
+		expect(solutions).toStrictEqual([]);
 	});
 });

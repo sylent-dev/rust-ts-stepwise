@@ -1,0 +1,10 @@
+/* The chip under a word of code in a sentence of Manrope (docs/design-system.md, Code in a
+   message): a veil of the color of the text, which reads on every panel, a pixel above and under
+   its code, never cut at the end of a line. A class, shared by the texts of the interface
+   (shell/marked-text.svelte) and the sentences of the manual, each of which sets its font. */
+.code-chip {
+	padding: 1px var(--space-4);
+	border-radius: var(--radius);
+	background: var(--code-chip);
+	white-space: nowrap;
+}

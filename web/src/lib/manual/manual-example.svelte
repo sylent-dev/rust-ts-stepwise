@@ -93,7 +93,9 @@
 
 <style>
 	/* The code and its map side by side, the code on the gray of a band, without a frame; the
-	   console under the map, the level screen in small. */
+	   console under the map, the level screen in small. The side of the map is on the gray of the
+	   console, so that it reads apart from the code, the map centered in it when the code is
+	   taller (decided by the owner on 2026-12-09, on the mock-up). */
 	.example {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) auto;
@@ -166,6 +168,9 @@
 
 	.map {
 		grid-area: map;
+		display: flex;
+		align-items: center;
+		background: var(--hover);
 	}
 
 	/* Its name in bold and in gray, so that it is never read as a line printed by the program. It

@@ -55,9 +55,9 @@ const MANUAL_COMMANDS = [
   ] },
   { category: "Sense", text: "The sensors look around the robot without moving it. Each one gives <code>true</code> or <code>false</code>, for an <code>if</code> or a <code>while</code>.", entries: [
     { id: "is_clear", names: ["front_is_clear()", "left_is_clear()", "right_is_clear()"], text: "<code>true</code> when the cell on that side of the robot is a floor cell; <code>false</code> for a wall or the edge of the map.",
-      lines: ["while front_is_clear():", "    forward()"],
-      map: { rows: [".....", "...#.", "....."], robot: [0, 1, "east"] },
-      trace: [[0, null], [1, "forward"], [0, null], [1, "forward"], [0, null]] },
+      lines: ["while left_is_clear():", "    forward()"],
+      map: { rows: ["...##", ".....", "....."], robot: [0, 1, "east"] },
+      trace: [[0, null], [1, "forward"], [0, null], [1, "forward"], [0, null], [1, "forward"], [0, null]] },
     { id: "here_is", names: ["here_is(color)"], text: "<code>true</code> when the cell of the robot has that paint.",
       lines: ["while not here_is(red):", "    forward()"],
       map: { rows: ["...r.", "...r.", "...r."], robot: [0, 1, "east"] },
@@ -115,3 +115,30 @@ const MANUAL_INDEX = [
   ...Object.entries(MANUAL_HEADINGS).flatMap(([section, headings]) => headings.map(name =>
     ({ place: `${section}. ${MANUAL_SECTIONS[section - 1]}`, name, code: MANUAL_CODE_HEADINGS.has(name), keys: "" }))),
 ];
+
+// Examples of 4. Conditions and 7. Functions, from the shortest to the longest, beside the map of 15 cells,
+// as high as 6 lines of code: the longer ones show the map centered in its side.
+const MANUAL_TALL_EXAMPLES = [
+  { id: "tall-if", title: "if", text: "Shorter than its map: the code takes the height of the map.",
+    lines: ["if front_is_clear():", "    forward()", "turn_right()", "if front_is_clear():", "    forward()"],
+    map: { rows: [".....", ".....", "..#.."], robot: [1, 1, "east"] },
+    trace: [[0, null], [1, "forward"], [2, "right"], [3, null]] },
+  { id: "tall-comparisons", title: "Comparisons", text: "Six lines, a little taller than its map.",
+    lines: ["let steps = 0", "repeat 4:", "    forward()", "    steps = steps + 1", "    if steps > 2:", "        start_painting(red)"],
+    map: { rows: MANUAL_FLOOR, robot: [0, 1, "east"] },
+    trace: [[0, null], [1, null], [2, "forward"], [3, null], [4, null], [1, null], [2, "forward"], [3, null], [4, null],
+      [1, null], [2, "forward"], [3, null], [4, null], [5, "paint:r"], [1, null], [2, "forward"], [3, null], [4, null], [5, "paint:r"], [1, null]] },
+  { id: "tall-parameters", title: "Parameters", text: "Nine lines.",
+    lines: ["function paint_here(color):", "    start_painting(color)", "    stop_painting()", "", "paint_here(red)", "forward()", "paint_here(blue)", "forward()", "paint_here(yellow)"],
+    map: { rows: MANUAL_FLOOR, robot: [1, 1, "east"] },
+    trace: [[4, null], [1, "paint:r"], [2, "stop"], [4, null], [5, "forward"], [6, null], [1, "paint:b"], [2, "stop"], [6, null], [7, "forward"], [8, null], [1, "paint:y"], [2, "stop"], [8, null]] },
+  { id: "tall-define", title: "Define before calling", text: "Twelve lines, the longest of the manual for now.",
+    lines: ["function turn_around():", "    turn_left()", "    turn_left()", "", "function step_back():", "    turn_around()", "    forward()", "    turn_around()", "", "forward()", "forward()", "step_back()"],
+    map: { rows: MANUAL_FLOOR, robot: [0, 1, "east"] },
+    trace: [[9, "forward"], [10, "forward"], [11, null], [5, null], [1, "left"], [2, "left"], [5, null], [6, "forward"], [7, null], [1, "left"], [2, "left"], [7, null], [11, null]] },
+];
+
+// The example of and, or, not in 4. Conditions, under its truth tables.
+const MANUAL_AND_EXAMPLE = { id: "and-or-not", lines: ["while not front_is(red) and not front_is(blue):", "    forward()"],
+  map: { rows: [".....", "...b.", "....."], robot: [0, 1, "east"] },
+  trace: [[0, null], [1, "forward"], [0, null], [1, "forward"], [0, null]] };

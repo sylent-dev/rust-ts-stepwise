@@ -78,7 +78,9 @@ a.manual-name:hover { background: var(--band-hover); }
 .manual-text h1 { margin: 0 0 var(--space-8); font: var(--weight-strong) var(--size-display)/var(--line-title) var(--font-text); }
 .manual-text h2 { margin: var(--space-40) 0 var(--space-6); font: var(--weight-strong) var(--size-title)/var(--line-title) var(--font-text); }
 .manual-text p { margin: 0 0 var(--space-12); }
-.manual-text code { font: var(--weight-code) .92em var(--font-code); font-variant-ligatures: none; }
+.manual-text code { font: var(--weight-code) var(--size-code-in-text) var(--font-code); font-variant-ligatures: none; }
+/* The code of a sentence on the chip of the goal, never the code of a heading (decided on 2026-12-09). */
+.manual-text :is(p, li) code { padding: 1px var(--space-4); border-radius: var(--radius); background: var(--code-chip); white-space: nowrap; }
 .manual-lead { color: var(--weak); font-size: var(--size-lead); }
 
 /* An entry: its name in the margin, what it does and its example beside it, a line between two entries;
@@ -95,8 +97,10 @@ a.manual-name:hover { background: var(--band-hover); }
 .manual-code pre { margin: 0 0 var(--space-12); font: var(--weight-code) var(--size-code)/var(--line-code) var(--font-code); font-variant-ligatures: none; color: var(--text); }
 .manual-line { display: block; padding: 0 var(--space-12); }
 .manual-line.is-on { background: var(--current); }
-/* The map fills its side of the example, without a frame or a shadow. */
-.manual-map { flex: none; overflow: hidden; border-radius: 0 var(--radius) var(--radius) 0; }
+/* The map without a frame or a shadow, its side of the example on the grey of the console, so that it
+   reads apart from the code, centered in it when the code is taller (chosen by the owner on 2026-12-09,
+   over the map at the top and over the grey of the code). */
+.manual-map { flex: none; display: flex; align-items: center; overflow: hidden; border-radius: 0 var(--radius) var(--radius) 0; background: var(--hover); }
 .manual-map .app-map { box-shadow: none; }
 /* The console of an example that prints, named as the one of the level screen, under the map: the level
    screen in small. */
@@ -154,3 +158,22 @@ a.manual-name:hover { background: var(--band-hover); }
 .app-window .manual-buddy-head { padding: 0; background: none; border: 0; cursor: pointer; }
 .manual-buddy-head img { display: block; height: 80px; }
 @media (prefers-reduced-motion: reduce) { .manual-bubble.is-new { animation: none; } }
+
+/* The truth tables of 4. Conditions, side by side (chosen by the owner on 2026-12-09, over one table per
+   word and one table for the three), as a table of a textbook in a frame (chosen the same day among
+   fifteen styles, see docs/design-system.md): the values without a chip, a line under each row, a stroke
+   before the results, whose cells are on the grey of a band; true lit in amber, false faded, so that the
+   pattern of each operator shows at a glance. */
+.manual-truths { display: flex; flex-wrap: wrap; gap: var(--space-16) var(--space-24); align-items: flex-start; margin: 0 0 var(--space-12); }
+.manual-truth { border: 1px solid var(--weak); border-collapse: collapse; }
+.manual-truth th, .manual-truth td { padding: var(--space-6) var(--space-12); text-align: center; border-bottom: 1px solid var(--hover); }
+.manual-truth th { padding-block: var(--space-4); color: var(--weak); font-weight: var(--weight-strong); border-bottom-color: var(--weak); }
+.manual-truth .is-first { border-left: 2px solid var(--weak); }
+.manual-truth td.is-result { background: var(--band); }
+.manual-truth .is-true { color: var(--accent-text); }
+.manual-truth .is-true code { font-weight: var(--weight-code-strong); }
+.manual-truth .is-false { color: var(--weak); }
+.manual-truth .is-false code { font-weight: var(--weight-text); }
+
+/* A column of the manual alone, as wide as its text, as tall as what it holds. */
+.app-window.manual-column { width: 840px; height: auto; background: var(--surface); }

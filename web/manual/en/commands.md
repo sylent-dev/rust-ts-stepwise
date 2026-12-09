@@ -208,14 +208,14 @@ The sensors look around the robot without moving it. Each one gives `true` or `f
 `true` when the cell on that side of the robot is a floor cell; `false` for a wall or the edge of the map.
 
 ```stepwise
-while front_is_clear():
+while left_is_clear():
     forward()
 ```
 
 ```map
 terrain = '''
+...##
 .....
-...#.
 .....
 '''
 robot = { at = [0, 1], facing = "east" }

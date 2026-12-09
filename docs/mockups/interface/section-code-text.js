@@ -1,6 +1,7 @@
 // Section: the code of a text in Manrope, on a chip, and a shortcut, each key on its cap (both decided on
 // 2026-12-01, see Code in a message in docs/design-system.md). They show in the bubble of the goal, on
-// the color of the panels, and the code in the details of the command menu, on the color of the bars:
+// the color of the panels, the code in the details of the command menu, on the color of the bars, and in
+// a paragraph of the manual, on its chip too, at 0.96 em rather than 0.92 (both decided on 2026-12-09):
 // both themes side by side, each with its own tokens.
 
 // The tokens of a theme as declarations on an element: the blocks of web/src/lib/styles/colors.css, the
@@ -39,8 +40,11 @@ const CODE_TEXT_ELSE_IF = {
   example: ["else if left_is_clear():", "    turn_left()"],
 };
 
+const CODE_TEXT_MANUAL = "Each line holds one instruction. Here, <code>forward()</code> moves the robot one cell forward, and <code>turn_right()</code> turns it a quarter turn to the right, on its cell. The <a>commands</a> list them all.";
+
 const codeTextTheme = theme => `<div class="code-text-theme is-${theme}" style="${themeTokens(theme)}">
   <span class="goal-board-title">${INTERFACE_STYLES[theme].title}</span>
+  <div class="app-window code-text-manual"><article class="manual-text"><h2>One instruction per line</h2><p>${CODE_TEXT_MANUAL}</p></article></div>
   <div class="app-window goal-board">${appGoal(CODE_TEXT_GARLAND)}</div>
   <div class="app-window goal-board">${appGoal(CODE_TEXT_SQUARES)}</div>
   <div class="app-window goal-board">${appGoal(CODE_TEXT_LINES)}</div>

@@ -2,7 +2,8 @@
 // and its drawer over the level screen. Every window is live: the search filters as one types, the
 // arrows and Enter move in its results, On this page follows the scroll, each example plays on its map.
 
-// Cells of 48 pixels, as on the level screen: the 5 × 3 map is as high as the longest example, 6 lines.
+// Cells of 48 pixels, as on the level screen: the 5 × 3 map is as high as 6 lines of code, centered beside
+// a longer code.
 const MANUAL_CELL = 48;
 const MANUAL_CATEGORIES = MANUAL_COMMANDS.map(({ category }) => category);
 const MANUAL_DIRECTIONS = ["north", "east", "south", "west"];
@@ -45,7 +46,7 @@ function manualFrames({ map, trace }) {
   return frames;
 }
 
-const MANUAL_ENTRIES = Object.fromEntries(MANUAL_COMMANDS.flatMap(({ entries }) => entries).map(entry => [entry.id, entry]));
+const MANUAL_ENTRIES = Object.fromEntries([...MANUAL_COMMANDS.flatMap(({ entries }) => entries), ...MANUAL_TALL_EXAMPLES, MANUAL_AND_EXAMPLE].map(entry => [entry.id, entry]));
 const MANUAL_FRAMES = Object.fromEntries(Object.values(MANUAL_ENTRIES).map(entry => [entry.id, manualFrames(entry)]));
 
 function manualMap(entry, frame) {
@@ -318,3 +319,32 @@ document.addEventListener("keydown", event => {
   }
   if (event.key === "Enter" && results[chosen]) manualOpen(results[chosen]);
 });
+
+// The truth tables of and, or, not: one for and and or side by side, one for not; a column that holds a
+// result marked, its heading in bold in the Markdown of the manual, and each value, true or false.
+const TRUTH_ROWS = [[true, true], [true, false], [false, true], [false, false]];
+const truthTable = (heads, results, rows) => {
+  const place = index => `${index >= results ? "is-result" : ""} ${index === results ? "is-first" : ""}`;
+  return `<table class="manual-truth"><thead><tr>${heads.map((head, index) => `<th class="${place(index)}"><code>${head}</code></th>`).join("")}</tr></thead>
+  <tbody>${rows.map(row => `<tr>${row.map((value, index) => `<td class="${place(index)} is-${value}"><code>${value}</code></td>`).join("")}</tr>`).join("")}</tbody></table>`;
+};
+const manualTruthTables = () => `<div class="manual-truths">${truthTable(["a", "b", "a and b", "a or b"], 2, TRUTH_ROWS.map(([a, b]) => [a, b, a && b, a || b]))}${truthTable(["a", "not a"], 1, [[true, false], [false, true]])}</div>`;
+
+// A column of the manual alone: the examples of every height, and the part and, or, not of 4. Conditions.
+const manualTallColumn = () => `<div class="app-window manual-column"><article class="manual-text">${MANUAL_TALL_EXAMPLES.map(entry =>
+  `<h2>${entry.title}</h2><p>${entry.text}</p>${manualExample(entry)}`).join("")}</article></div>`;
+
+const manualTruthColumn = (tables = manualTruthTables()) => `<div class="app-window manual-column"><article class="manual-text">
+  <h2><code>and</code>, <code>or</code>, <code>not</code></h2>
+  <p>They join conditions:</p>
+  <ul>
+    <li><code>a and b</code> is <code>true</code> when <code>a</code> and <code>b</code> are both <code>true</code>.</li>
+    <li><code>a or b</code> is <code>true</code> when at least one of them is <code>true</code>.</li>
+    <li><code>not a</code> is <code>true</code> when <code>a</code> is <code>false</code>.</li>
+  </ul>
+  <p>Their truth tables give the result in every case:</p>
+  ${tables}
+  <p>They are read from left to right, and stop as soon as the result is known. <code>not</code> comes after the comparisons: <code>not steps == 3</code> is <code>not (steps == 3)</code>. Parentheses group conditions as they group numbers: <code>(a or b) and c</code>.</p>
+  <p>Here, the robot goes forward as long as the cell in front of it is neither red nor blue.</p>
+  ${manualExample(MANUAL_AND_EXAMPLE)}
+</article></div>`;

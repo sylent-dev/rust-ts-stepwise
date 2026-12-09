@@ -5,3 +5,8 @@
 /* The robot of the goal as its theme places it (block-goal.css), whatever the tab Style says. */
 .code-text-theme.is-night-desk .goal-robot { margin-left: -2px; }
 .code-text-theme.is-day-desk .goal-robot { margin-left: 0; }
+/* A paragraph of the manual, as wide as the column of its text. */
+.app-window.code-text-manual { width: 760px; height: auto; background: var(--surface); }
+.code-text-manual .manual-text { padding: var(--space-24) var(--space-40); }
+.code-text-manual .manual-text h2 { margin-top: 0; }
+.code-text-manual a { color: var(--accent-text); font-weight: var(--weight-strong); }
