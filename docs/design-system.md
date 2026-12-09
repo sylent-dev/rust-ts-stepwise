@@ -145,6 +145,10 @@ Two themes, chosen in the settings: **Day Desk**, light, by default, and **Night
 | `--home-locked` | `#eceff3` | `#2a303a` | A map of a level that is locked, in its panel. |
 | `--home-locked-stone` | `#dadee4` | `#363d49` | A level that is locked, on the path. |
 
+### Truth tables of the manual
+
+The truth tables of *Conditions* are tables of a textbook, in a frame (chosen by the owner on 2026-12-09, on the mock-up, among fifteen styles): the frame and the line under the headings in `--weak`, the headings in `--weak` in the strong weight, a line of `--hover` under each row, a stroke of `--weak` two pixels wide before the columns that hold a result, whose cells are on `--band`, the words of code without a chip; `true` in `--accent-text` in the extra-bold weight of the code, `false` in `--weak` in the weight of the text, so that the pattern of each operator shows at a glance. Set aside: the same table without a frame, or in a frame with rounded corners, the tables on a card with their headings on a band, alone or with the colors of `true` and `false`, the values on chips with every other row on a band, the results on amber, the values as pills, as lamps or as tiles of the map, each row written as a line of code, and, for the fun of exploring, two switches that light the results, the circuits of `and`, `or` and `not`, and their Venn diagrams (see the [backlog](backlog.md)).
+
 ### Keyboard focus
 
 | Token | Value | Role |

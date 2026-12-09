@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { anchorOf, anchorsOf, nameAnchor } from './manual-section.ts';
+import { anchorOf, anchorsOf, nameAnchor, truthValue } from './manual-section.ts';
 import { readSection } from './read-section.ts';
 
 /** A map of one cell, as an example writes it. */
@@ -23,6 +23,25 @@ describe('the anchors of the manual', () => {
 		expect(nameAnchor('start_painting(color)')).toBe('start_painting');
 		expect(nameAnchor('print(value, …)')).toBe('print');
 		expect(nameAnchor('red')).toBe('red');
+	});
+});
+
+describe('the value of a cell of a table', () => {
+	it('is true or false, written alone as a word of code', () => {
+		expect(truthValue([{ kind: 'code', text: 'true' }])).toBe(true);
+		expect(truthValue([{ kind: 'code', text: 'false' }])).toBe(false);
+	});
+
+	it('is nothing for another word, a text, or more than one piece', () => {
+		expect(truthValue([{ kind: 'code', text: 'a' }])).toBeUndefined();
+		expect(truthValue([{ kind: 'text', text: 'true' }])).toBeUndefined();
+		expect(truthValue([])).toBeUndefined();
+		expect(
+			truthValue([
+				{ kind: 'code', text: 'true' },
+				{ kind: 'text', text: '!' }
+			])
+		).toBeUndefined();
 	});
 });
 

@@ -321,17 +321,20 @@ document.addEventListener("keydown", event => {
 });
 
 // The truth tables of and, or, not: one for and and or side by side, one for not; a column that holds a
-// result marked, its heading in bold in the Markdown of the manual.
+// result marked, its heading in bold in the Markdown of the manual, and each value, true or false.
 const TRUTH_ROWS = [[true, true], [true, false], [false, true], [false, false]];
-const truthTable = (heads, results, rows) => `<table class="manual-truth"><thead><tr>${heads.map((head, index) => `<th class="${index >= results ? "is-result" : ""}"><code>${head}</code></th>`).join("")}</tr></thead>
-  <tbody>${rows.map(row => `<tr>${row.map((value, index) => `<td class="${index >= results ? "is-result" : ""}"><code>${value}</code></td>`).join("")}</tr>`).join("")}</tbody></table>`;
+const truthTable = (heads, results, rows) => {
+  const place = index => `${index >= results ? "is-result" : ""} ${index === results ? "is-first" : ""}`;
+  return `<table class="manual-truth"><thead><tr>${heads.map((head, index) => `<th class="${place(index)}"><code>${head}</code></th>`).join("")}</tr></thead>
+  <tbody>${rows.map(row => `<tr>${row.map((value, index) => `<td class="${place(index)} is-${value}"><code>${value}</code></td>`).join("")}</tr>`).join("")}</tbody></table>`;
+};
 const manualTruthTables = () => `<div class="manual-truths">${truthTable(["a", "b", "a and b", "a or b"], 2, TRUTH_ROWS.map(([a, b]) => [a, b, a && b, a || b]))}${truthTable(["a", "not a"], 1, [[true, false], [false, true]])}</div>`;
 
 // A column of the manual alone: the examples of every height, and the part and, or, not of 4. Conditions.
 const manualTallColumn = () => `<div class="app-window manual-column"><article class="manual-text">${MANUAL_TALL_EXAMPLES.map(entry =>
   `<h2>${entry.title}</h2><p>${entry.text}</p>${manualExample(entry)}`).join("")}</article></div>`;
 
-const manualTruthColumn = () => `<div class="app-window manual-column"><article class="manual-text">
+const manualTruthColumn = (tables = manualTruthTables()) => `<div class="app-window manual-column"><article class="manual-text">
   <h2><code>and</code>, <code>or</code>, <code>not</code></h2>
   <p>They join conditions:</p>
   <ul>
@@ -340,7 +343,7 @@ const manualTruthColumn = () => `<div class="app-window manual-column"><article 
     <li><code>not a</code> is <code>true</code> when <code>a</code> is <code>false</code>.</li>
   </ul>
   <p>Their truth tables give the result in every case:</p>
-  ${manualTruthTables()}
+  ${tables}
   <p>They are read from left to right, and stop as soon as the result is known. <code>not</code> comes after the comparisons: <code>not steps == 3</code> is <code>not (steps == 3)</code>. Parentheses group conditions as they group numbers: <code>(a or b) and c</code>.</p>
   <p>Here, the robot goes forward as long as the cell in front of it is neither red nor blue.</p>
   ${manualExample(MANUAL_AND_EXAMPLE)}

@@ -40,6 +40,18 @@ export interface Column {
 	readonly result: boolean;
 }
 
+/**
+ * The value that a cell of a table holds alone, as a word of code, `true` or `false`, which the
+ * page lights or fades, so that the pattern of a truth table shows at a glance; nothing else.
+ */
+export function truthValue(cell: readonly Inline[]): boolean | undefined {
+	const [only, ...more] = cell;
+	if (only?.kind !== 'code' || more.length > 0) return undefined;
+	if (only.text === 'true') return true;
+	if (only.text === 'false') return false;
+	return undefined;
+}
+
 /** A table: its columns, then its rows, a cell per column, each cell a few words. */
 export interface Table {
 	readonly columns: readonly Column[];

@@ -3,13 +3,17 @@
 <script lang="ts">
 	import InlineText from './inline-text.svelte';
 	import ManualExample from './manual-example.svelte';
-	import type { Block } from './manual-section.ts';
+	import { truthValue, type Block, type Column } from './manual-section.ts';
 
 	interface Props {
 		blocks: readonly Block[];
 	}
 
 	let { blocks }: Props = $props();
+
+	/** Whether the column at `place` is the first of those that hold a result. */
+	const firstResult = (columns: readonly Column[], place: number) =>
+		columns[place]?.result === true && columns[place - 1]?.result !== true;
 </script>
 
 {#each blocks as block, index (index)}
@@ -28,7 +32,7 @@
 					<thead>
 						<tr>
 							{#each table.columns as column, place (place)}
-								<th scope="col" class:result={column.result}
+								<th scope="col" class:first={firstResult(table.columns, place)}
 									><InlineText inlines={column.title} /></th
 								>
 							{/each}
@@ -38,8 +42,14 @@
 						{#each table.rows as row, line (line)}
 							<tr>
 								{#each row as cell, place (place)}
-									<td class:result={table.columns[place]?.result}
-										><InlineText inlines={cell} sentence /></td
+									{@const value = truthValue(cell)}
+									<td
+										class={{
+											result: table.columns[place]?.result,
+											first: firstResult(table.columns, place),
+											'is-true': value === true,
+											'is-false': value === false
+										}}><InlineText inlines={cell} /></td
 									>
 								{/each}
 							</tr>
@@ -83,28 +93,52 @@
 		gap: var(--space-16) var(--space-24);
 	}
 
-	/* Compact, in the size of the texts of the interface: each cell centered, a thin line under
-	   each row, as between two entries, and under the headings, in gray, the line of their color. */
+	/* A table of a textbook, in a frame (chosen by the owner on 2026-12-09, on the mock-up, among
+	   fifteen styles; see Truth tables of the manual in docs/design-system.md): each cell centered,
+	   its word of code without a chip, a thin line under each row, as between two entries, and under
+	   the headings, in gray, a line of their color, which frames the table too. */
 	table {
+		border: 1px solid var(--weak);
 		border-collapse: collapse;
-		font-size: var(--size-text);
 	}
 
 	th,
 	td {
-		padding: var(--space-4) var(--space-12);
+		padding: var(--space-6) var(--space-12);
 		border-bottom: 1px solid var(--hover);
 		text-align: center;
 	}
 
 	th {
+		padding-block: var(--space-4);
 		border-bottom-color: var(--weak);
 		color: var(--weak);
 		font-weight: var(--weight-strong);
 	}
 
-	/* What the columns before give, on the gray of a band, apart from them. */
-	.result {
+	/* What the columns before give: a stroke before them, their cells on the gray of a band. */
+	.first {
+		border-left: 2px solid var(--weak);
+	}
+
+	td.result {
 		background: var(--band);
+	}
+
+	/* true lit in amber, false faded, so that the pattern of each operator shows at a glance. */
+	.is-true {
+		color: var(--accent-text);
+	}
+
+	.is-true :global(code) {
+		font-weight: var(--weight-code-strong);
+	}
+
+	.is-false {
+		color: var(--weak);
+	}
+
+	.is-false :global(code) {
+		font-weight: var(--weight-text);
 	}
 </style>
