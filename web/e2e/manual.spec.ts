@@ -1,8 +1,8 @@
 // The page of the manual (see Manual in specs.md): the way back, which closes the tab that a level
 // opened and names that level as the tab shows it now, or leads to the home screen in the same tab;
 // the address of a section and of its anchors; the part in view, marked while the text scrolls;
-// the examples, whose lines are never cut nor covered by their button, and which play on their
-// maps, one at a time.
+// the examples, whose lines are never cut, never reach their map and are never covered by their
+// button, and which play on their maps, one at a time.
 import { readdirSync } from 'node:fs';
 import type { Locator, Page } from '@playwright/test';
 import { codeOf, expect, levelsDone, openLevelWith, robotCellIn, test } from './test-support.ts';
@@ -208,18 +208,24 @@ test('An entry near the end of the text, opened by its address, marks its part',
 	await expectHere(page, 'Write');
 });
 
-test('No line of an example is cut', async ({ page }) => {
+test('No line of an example is cut, nor eats the margin that keeps it from its map', async ({
+	page
+}) => {
 	expect(SECTIONS).toContain('commands');
 	for (const section of SECTIONS) {
 		await page.goto(`manual/${section}`);
 		await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-		const cut = await page
-			.locator('.example pre')
-			.evaluateAll((blocks) =>
-				blocks
-					.filter((block) => block.scrollWidth > block.clientWidth)
-					.map((block) => block.textContent)
-			);
+		// The words of a line end before the margin on its right: a line that goes past the code
+		// draws over the map, which no scroll of the code would show.
+		const cut = await page.locator('.example .line').evaluateAll((lines) =>
+			lines.flatMap((line) => {
+				const text = document.createRange();
+				text.selectNodeContents(line);
+				const end =
+					line.getBoundingClientRect().right - parseFloat(getComputedStyle(line).paddingRight);
+				return text.getBoundingClientRect().right > end ? [line.textContent] : [];
+			})
+		);
 		expect(cut, section).toStrictEqual([]);
 	}
 });
