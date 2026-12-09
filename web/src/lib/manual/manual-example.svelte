@@ -73,10 +73,18 @@
 		{#if run.current.prints}
 			<div class="console">
 				<strong>{t('console-name')}</strong>
-				<div style:--lines={Math.max(run.current.linesToPrint, 1)}>
-					{#each run.current.printed as line, index (index)}
-						<p>{line}</p>
-					{/each}
+				<div class="lines">
+					<!-- What the example prints once played to its end, unseen: the room of what comes. -->
+					<div class="room" aria-hidden="true">
+						{#each run.current.toPrint as line, index (index)}
+							<p>{line}</p>
+						{/each}
+					</div>
+					<div>
+						{#each run.current.printed as line, index (index)}
+							<p>{line}</p>
+						{/each}
+					</div>
 				</div>
 			</div>
 		{/if}
@@ -181,10 +189,20 @@
 		font: var(--weight-strong) var(--size-text) var(--font-text);
 	}
 
-	/* The room of the lines that the example prints, one at least, before the first one comes, so
-	   that the example keeps its size as it plays. */
-	.console div {
-		min-height: calc(var(--lines) * var(--line-code-small));
+	/* The lines printed over the lines that the example prints once played to its end, unseen, in
+	   one cell: the room of every line before the first one comes, a line at least, so that the
+	   example keeps its size as it plays. */
+	.lines {
+		display: grid;
+		min-height: var(--line-code-small);
+	}
+
+	.lines > div {
+		grid-area: 1 / 1;
+	}
+
+	.room {
+		visibility: hidden;
 	}
 
 	/* A line printed keeps its spaces, as on the level screen, and its height when empty. */

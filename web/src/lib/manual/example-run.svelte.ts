@@ -1,15 +1,16 @@
 // An example of the manual as it plays (see Manual in specs.md): its code run on its own small map,
 // step by step, its current line lit, its first one too, at the normal speed whatever the setting
-// **Speed**, since an example is read line by line, with the sounds of a run, and what it prints. It never plays by
-// itself: ▶ plays it, ■ stops it and puts its map back at its start; at its end, its map stays on
-// its last step. One example plays at a time on the page, so that one map moves: ▶ on another
-// puts the one that plays back at its start.
+// **Speed**, since an example is read line by line, with the sounds of a run, and what it prints.
+// It never plays by itself: ▶ plays it, ■ stops it and puts its map back at its start; at its end,
+// its map stays on its last step. One example plays at a time on the page, so that one map moves:
+// ▶ on another puts the one that plays back at its start.
 
 import { Sandbox, usedWords } from '#lib/core/core.ts';
 import type { Scene } from '#lib/map/scene.ts';
 import { NORMAL_SPEED } from '#lib/run/pace.ts';
 import { Playback, type Frames } from '#lib/run/playback.svelte.ts';
 import { actionSound, stopSound, type Cue, type RunSounds } from '#lib/sounds/run-sounds.ts';
+import { linesPrinted } from './lines-printed.ts';
 import type { Example } from './manual-section.ts';
 
 /**
@@ -27,30 +28,6 @@ export interface ExampleRunOptions {
 	onBroken?: (error: unknown) => void;
 }
 
-/**
- * The most steps of the run that counts the lines an example prints: an example ends long before,
- * as its tests hold; past them, the lines printed so far are counted, so that a loop that never
- * ends never holds the page.
- */
-const MOST_STEPS = 10_000;
-
-/**
- * The number of lines that `code` prints on the map of `sandbox`, run to its end by a run that
- * nothing shows.
- */
-function linesPrinted(sandbox: Sandbox, code: string): number {
-	const run = sandbox.start(code);
-	try {
-		let lines = 0;
-		for (let steps = 0; run.line !== undefined && steps < MOST_STEPS; steps += 1) {
-			if (run.step() === 'printed') lines += 1;
-		}
-		return lines;
-	} finally {
-		run.free();
-	}
-}
-
 export class ExampleRun {
 	/** The example that plays on the page, or played last: one at a time. */
 	static #lastPlayed: ExampleRun | undefined;
@@ -63,10 +40,11 @@ export class ExampleRun {
 	/** Whether its code prints, calling `print()`: its console shows under its map, empty at rest. */
 	readonly prints: boolean;
 	/**
-	 * The lines that it prints, counted as it is made, so that its console has their room from the
-	 * start and the example keeps its size as it plays; none when it doesn't call `print()`.
+	 * What it prints once played to its end, read as it is made: its console holds these lines
+	 * unseen, so that it has their room from the start, a long line that goes on to the next one
+	 * included, and the example keeps its size as it plays; none when it doesn't call `print()`.
 	 */
-	readonly linesToPrint: number;
+	readonly toPrint: readonly string[];
 
 	#printed = $state.raw<readonly string[]>([]);
 
@@ -83,7 +61,7 @@ export class ExampleRun {
 		this.prints = usedWords(example.code)?.includes('print()') ?? false;
 		const sandbox = Sandbox.fromMap(example.map);
 		this.#sandbox = sandbox;
-		this.linesToPrint = this.prints ? linesPrinted(sandbox, example.code) : 0;
+		this.toPrint = this.prints ? linesPrinted(sandbox, example.code) : [];
 		this.#playback = new Playback(
 			{ world: sandbox.world(), start: () => sandbox.start(example.code) },
 			{

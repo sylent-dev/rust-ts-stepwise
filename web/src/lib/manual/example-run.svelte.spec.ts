@@ -88,18 +88,17 @@ describe('an example at rest', () => {
 		expect(prints.run.printed).toEqual([]);
 	});
 
-	it('knows how many lines it prints before it plays, so that its console keeps its size', () => {
+	it('knows what it prints before it plays, so that its console keeps its size', () => {
 		using prints = exampleOf(PRINTS);
 		using moves = exampleOf(TWO_MOVES);
-		expect(prints.run.linesToPrint).toBe(2);
-		expect(moves.run.linesToPrint).toBe(0);
+		expect(prints.run.toPrint).toEqual(['Steps: 2', '']);
+		expect(moves.run.toPrint).toEqual([]);
 		expect(prints.run.played.world.robot.position).toEqual({ x: 0, y: 0 });
 	});
 
-	it('counts the lines of a loop that never ends up to a bound, rather than hold the page', () => {
+	it('reads nothing of a loop that never ends, rather than hold the page', () => {
 		using played = exampleOf({ code: 'while true:\n    print("again")', map: corridor('..') });
-		expect(played.run.linesToPrint).toBeGreaterThan(0);
-		expect(played.run.linesToPrint).toBeLessThanOrEqual(10_000);
+		expect(played.run.toPrint).toEqual([]);
 	});
 
 	it('takes a comment that names print() for no call', () => {

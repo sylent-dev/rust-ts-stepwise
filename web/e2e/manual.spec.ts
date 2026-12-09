@@ -255,7 +255,8 @@ test('An example plays on its map, its lines lit one after the other, and its co
 }) => {
 	await page.goto('manual/commands#print');
 	const example = exampleOf(page, 'print');
-	const printed = example.locator('.console p');
+	// The lines shown, over those of the room kept for them, unseen.
+	const printed = example.locator('.console p:visible');
 	await expect(example.getByText('Console', { exact: true })).toBeVisible();
 	await expect(printed).toHaveCount(0);
 	const start = await robotCellIn(example);
