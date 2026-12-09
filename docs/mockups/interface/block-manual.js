@@ -73,7 +73,8 @@ const manualNumbered = entry => chosen.errorLines === "3" || (chosen.errorLines 
 
 // The error of an example as the console of the level screen lists it: its line, what happened in
 // this program in bold, the rule under it. Not a button: nothing to put the cursor on.
-const manualError = ({ line, title, rule }) => `<div class="manual-error"><span class="manual-error-line">Ln ${line + 1}</span><span><b>${title}</b><br>${rule}</span></div>`;
+// Open: its family, as the tabs 10 to 15 name and place it (section-manual-errors.js).
+const manualError = error => `<div class="manual-error"><span class="manual-error-line">Ln ${error.line + 1}</span><span>${errorSentences(error)}</span></div>`;
 
 // A line of an example: its number when the tab asks for it, the cross of an error while running in
 // its margin, the wave under an error found before running.
