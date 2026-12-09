@@ -18,4 +18,5 @@ export type IconName =
 	| 'pause'
 	| 'play'
 	| 'reset'
-	| 'step';
+	| 'step'
+	| 'stop';

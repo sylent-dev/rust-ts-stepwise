@@ -849,3 +849,8 @@ manual-back-level = Back to { $level }
 manual-back-sandbox = Back to the sandbox
 # The same, to the home screen, named as the menu `Level › All levels`.
 manual-back-home = Back to all levels
+# The button in the corner of an example, which plays it on its map, under the pointer and for a
+# screen reader.
+manual-example-play = Run the example
+# The same button while the example plays: it stops it and puts its map back at its start.
+manual-example-stop = Stop and go back to the start

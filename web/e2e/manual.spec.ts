@@ -1,7 +1,8 @@
 // The page of the manual (see Manual in specs.md): the way back, which closes the tab that a level
 // opened and names that level as the tab shows it now, or leads to the home screen in the same tab;
 // the address of a section and of its anchors; the part in view, marked while the text scrolls;
-// the examples, whose lines are never cut.
+// the examples, whose lines are never cut nor covered by their button, and which play on their
+// maps, one at a time.
 import { readdirSync } from 'node:fs';
 import type { Locator, Page } from '@playwright/test';
 import { codeOf, expect, levelsDone, openLevelWith, test } from './test-support.ts';
@@ -219,4 +220,122 @@ test('The manual shows its first section at its own address', async ({ page }) =
 			name: '1. Your first program'
 		})
 	).toHaveAttribute('aria-current', 'page');
+});
+
+/** The example of an entry, by its anchor. */
+function exampleOf(page: Page, entry: string) {
+	return page.locator(`#${entry} div.example`);
+}
+
+/** The button in the corner of an example, by what it does now. */
+function exampleButton(example: Locator, does: 'play' | 'stop') {
+	return example.getByRole('button', {
+		name: does === 'play' ? 'Run the example' : 'Stop and go back to the start'
+	});
+}
+
+/** Where the robot of an example stands on its map: the move of its group, 64 units a cell. */
+async function robotOf(example: Locator): Promise<string> {
+	const transform = await example
+		.locator('g[transform*="rotate("]')
+		.first()
+		.getAttribute('transform');
+	return /translate\(([-\d.]+ [-\d.]+)\)/.exec(transform ?? '')?.[1] ?? '';
+}
+
+/**
+ * Writes down each line that `example` lights, in order, as it comes: a line lit for half a
+ * second can be missed by an assertion that polls (see `followLitLines`).
+ */
+async function followExampleLines(example: Locator): Promise<() => Promise<string[]>> {
+	const record = await example.evaluateHandle((block) => {
+		const lit: string[] = [];
+		new MutationObserver(() => {
+			const line = block.querySelector('.line.current')?.textContent;
+			if (line !== undefined && lit.at(-1) !== line) lit.push(line);
+		}).observe(block, { subtree: true, attributes: true, attributeFilter: ['class'] });
+		return lit;
+	});
+	return () => record.jsonValue();
+}
+
+test('An example plays on its map, its lines lit one after the other, and its console says what it printed', async ({
+	page
+}) => {
+	await page.goto('manual/commands#print');
+	const example = exampleOf(page, 'print');
+	const printed = example.locator('.console p');
+	await expect(example.getByText('Console', { exact: true })).toBeVisible();
+	await expect(printed).toHaveCount(0);
+	const start = await robotOf(example);
+	const lit = await followExampleLines(example);
+	await exampleButton(example, 'play').click();
+	await expect(exampleButton(example, 'stop')).toBeFocused();
+	// At its end, ▶ comes back, the map on its last step, no line lit.
+	await expect(exampleButton(example, 'play')).toBeVisible({ timeout: 15_000 });
+	expect(await lit()).toStrictEqual([
+		'let steps = 0',
+		'repeat 3:',
+		'    forward()',
+		'    steps = steps + 1',
+		'repeat 3:',
+		'    forward()',
+		'    steps = steps + 1',
+		'repeat 3:',
+		'    forward()',
+		'    steps = steps + 1',
+		'repeat 3:',
+		'print("Steps:", steps)'
+	]);
+	await expect(printed).toHaveText(['Steps: 3']);
+	await expect(example.locator('.line.current')).toHaveCount(0);
+	expect(await robotOf(example)).not.toBe(start);
+});
+
+test('■ stops an example and puts its map back, and another example played does the same', async ({
+	page
+}) => {
+	await page.goto('manual/commands#forward');
+	const forward = exampleOf(page, 'forward');
+	const turn = exampleOf(page, 'turn_left');
+	const start = await robotOf(forward);
+	await exampleButton(forward, 'play').click();
+	await expect.poll(() => robotOf(forward)).not.toBe(start);
+	await exampleButton(forward, 'stop').click();
+	await expect(exampleButton(forward, 'play')).toBeFocused();
+	await expect(forward.locator('.line.current')).toHaveCount(0);
+	expect(await robotOf(forward)).toBe(start);
+	// One at a time: ▶ on another puts the one that plays back at its start.
+	await exampleButton(forward, 'play').click();
+	await expect.poll(() => robotOf(forward)).not.toBe(start);
+	await exampleButton(turn, 'play').click();
+	await expect(exampleButton(forward, 'play')).toBeVisible();
+	await expect(forward.locator('.line.current')).toHaveCount(0);
+	expect(await robotOf(forward)).toBe(start);
+	await expect(exampleButton(turn, 'stop')).toBeVisible();
+});
+
+test('The button of an example covers none of its code', async ({ page }) => {
+	for (const section of SECTIONS) {
+		await page.goto(`manual/${section}`);
+		await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+		const covered = await page.locator('div.example').evaluateAll((examples) =>
+			examples.flatMap((example) => {
+				const button = example.querySelector('button')?.getBoundingClientRect();
+				if (!button) return ['an example without its button'];
+				return [...example.querySelectorAll('.line')].flatMap((line) => {
+					const text = document.createRange();
+					text.selectNodeContents(line);
+					const words = text.getBoundingClientRect();
+					const meets =
+						words.width > 0 &&
+						words.right > button.left &&
+						words.bottom > button.top &&
+						words.top < button.bottom;
+					return meets ? [line.textContent] : [];
+				});
+			})
+		);
+		expect(covered, section).toStrictEqual([]);
+	}
 });

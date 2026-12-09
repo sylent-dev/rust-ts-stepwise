@@ -71,6 +71,7 @@
 	} from '#lib/progress/progress.ts';
 	import { chooseSpeed, settings } from '#lib/settings/current-settings.svelte.ts';
 	import SettingsButton from '#lib/settings/settings-button.svelte';
+	import { soundsWhileOn } from '#lib/settings/sounds-while-on.ts';
 	import Confirmation from '#lib/shell/confirmation.svelte';
 	import { currentScreen, panelShown } from '#lib/shell/current-screen.svelte.ts';
 	import Header from '#lib/shell/header.svelte';
@@ -79,7 +80,6 @@
 	import ScreenShortcuts from '#lib/shell/screen-shortcuts.svelte';
 	import ShortcutsPanel from '#lib/shell/shortcuts-panel.svelte';
 	import { rowKeys } from '#lib/shell/shortcuts.ts';
-	import { pageSounds } from '#lib/sounds/page-sounds.ts';
 	import SuccessPanel from '#lib/success/success-panel.svelte';
 	import { successOf, type Success } from '#lib/success/success.ts';
 	import { Bubbles } from './bubbles.svelte.ts';
@@ -94,7 +94,7 @@
 	import { PanelTabs } from './panel-tabs.svelte.ts';
 	import Panels from './panels.svelte';
 	import type { Playground } from './playground.ts';
-	import { Program, type ProgramSounds } from './program.ts';
+	import { Program } from './program.ts';
 	import RunControls from './run-controls.svelte';
 	import type { SpeedSetting } from './speeds.ts';
 	import { statusState } from './status.ts';
@@ -191,23 +191,6 @@
 	const breakpointLines = $derived(new Set(editing?.breakpoints));
 
 	/**
-	 * The sounds of the programs, while the setting **Sounds** is on, read at each sound: turned
-	 * off in the settings, or in another tab, nothing more plays (and the layout stops what still
-	 * plays). `stop` reads no signal, since a cleanup calls it.
-	 */
-	const sounds: ProgramSounds = {
-		wake() {
-			if (settings.sounds) pageSounds.wake();
-		},
-		play({ sound, delay }) {
-			if (settings.sounds) pageSounds.play(sound, delay);
-		},
-		stop() {
-			pageSounds.stop();
-		}
-	};
-
-	/**
 	 * The program of the screen: the code of the editor, played on the map shown. A program of
 	 * its own for each map, made with it, so that the map never draws the program of another
 	 * one, and freed with its run once another one has taken its place or the screen closes; at
@@ -245,7 +228,7 @@
 							ended(ground, outcome, code);
 						},
 						onBroken: loadFailed,
-						sounds
+						sounds: soundsWhileOn
 					})
 			)
 		);
