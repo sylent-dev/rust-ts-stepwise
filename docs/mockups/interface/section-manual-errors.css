@@ -1,10 +1,7 @@
 /* Open: the examples with an error in the manual, and 9. Errors (step 22c2). */
 .page-note { margin: 0 0 12px; max-width: 900px; color: #adb5bd; }
 
-/* An error of 9. Errors. Tabs 4 and 5: its name as a heading, a line above it, as between two commands.
-   Tab 6: its name in the margin, as a command of 2. Commands, in the font of the text. */
-.errors-entry.is-heading { margin-top: var(--space-24); padding-top: var(--space-16); border-top: 1px solid var(--hover); }
-.app-window .manual-text .errors-entry.is-heading h3 { margin: 0 0 var(--space-6); font: var(--weight-strong) var(--size-lead)/var(--line-title) var(--font-text); }
+/* An error of 9. Errors: its name in the margin, as a command of 2. Commands, in the font of the text. */
 .app-window .manual-text .errors-sign { display: block; font: var(--weight-strong) var(--size-lead)/var(--line-text) var(--font-text); }
 .errors-sign code { font: var(--weight-code-strong) var(--size-code-in-text) var(--font-code) !important; }
 .errors-fix { margin-top: var(--space-12) !important; }
@@ -30,7 +27,4 @@
 .errors-when { margin: 6px 0 4px; color: #adb5bd; font-size: 12px; }
 /* In 9. Errors, when the family is found, before what it is about. */
 .errors-when-inline { color: var(--weak); }
-/* The look of an error of 9. Errors, side by side: three columns of the text of the manual. */
-.app-window.manual-column.errors-look { width: 760px; }
-.errors-look .manual-text { padding: var(--space-24); }
-.errors-look .manual-text h2:first-child { margin-top: 0; }
+.errors-below { margin-top: 16px; }
