@@ -88,6 +88,20 @@ describe('an example at rest', () => {
 		expect(prints.run.printed).toEqual([]);
 	});
 
+	it('knows how many lines it prints before it plays, so that its console keeps its size', () => {
+		using prints = exampleOf(PRINTS);
+		using moves = exampleOf(TWO_MOVES);
+		expect(prints.run.linesToPrint).toBe(2);
+		expect(moves.run.linesToPrint).toBe(0);
+		expect(prints.run.played.world.robot.position).toEqual({ x: 0, y: 0 });
+	});
+
+	it('counts the lines of a loop that never ends up to a bound, rather than hold the page', () => {
+		using played = exampleOf({ code: 'while true:\n    print("again")', map: corridor('..') });
+		expect(played.run.linesToPrint).toBeGreaterThan(0);
+		expect(played.run.linesToPrint).toBeLessThanOrEqual(10_000);
+	});
+
 	it('takes a comment that names print() for no call', () => {
 		using played = exampleOf({ code: '# print() writes a line\nforward()', map: corridor('..') });
 		expect(played.run.prints).toBe(false);
@@ -102,11 +116,16 @@ describe('▶', () => {
 		expect(played.run.played.line).toBe(1);
 	});
 
-	it('plays at the normal speed, whatever the setting', () => {
+	it('plays at the normal speed, its first line lit a whole step, as the others', () => {
 		using played = exampleOf(TWO_MOVES);
 		played.run.play();
-		// The first step runs at the first frame; the second one a step later, 500 ms.
 		drawFor(played, 1000 / NORMAL_SPEED - FRAME);
+		expect(played.run.played.line).toBe(1);
+		expect(played.run.played.motion).toBeUndefined();
+		drawFor(played, 2 * FRAME);
+		expect(played.run.played.motion?.after.robot.position).toEqual({ x: 1, y: 0 });
+		// The second step a step later.
+		drawFor(played, 1000 / NORMAL_SPEED - 2 * FRAME);
 		expect(played.run.played.line).toBe(2);
 		drawFor(played, 2 * FRAME);
 		expect(played.run.played.motion?.after.robot.position).toEqual({ x: 2, y: 0 });
@@ -206,7 +225,8 @@ describe('one example at a time', () => {
 		using first = exampleOf(TWO_MOVES);
 		using second = exampleOf(TWO_MOVES);
 		first.run.play();
-		drawFor(first, 400);
+		drawFor(first, 900);
+		expect(first.run.played.world.robot.position).toEqual({ x: 1, y: 0 });
 		second.run.play();
 		expect(first.run.state).toBe('ready');
 		expect(first.run.played.world.robot.position).toEqual({ x: 0, y: 0 });

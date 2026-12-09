@@ -1,5 +1,9 @@
 /target
 
+# A tool run from the root by mistake (Vitest, Vite) leaves its cache there; the interface
+# and its packages live in web/.
+node_modules/
+
 # Temporary files the owner gives Claude Code for context: screenshots,
 # examples, references. Never committed; only .gitkeep is tracked.
 /inputs/*

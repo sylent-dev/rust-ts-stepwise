@@ -9,6 +9,7 @@ import {
 	codeOf,
 	expect,
 	levelsDone,
+	robotCellIn,
 	saveCode,
 	savedLevel,
 	saveProgress,
@@ -87,12 +88,9 @@ function codeField(page: Page): Locator {
 	return panel(page).getByRole('textbox', { name: 'Have a code?' });
 }
 
-/** The cell of the robot in the scene of the panel, `x,y`: 64 units a cell. */
-async function robotCell(page: Page): Promise<string> {
-	const robot = scene(page).locator('g[transform*="rotate("]');
-	const transform = (await robot.first().getAttribute('transform')) ?? '';
-	const [, x = '', y = ''] = /translate\(([-\d.]+) ([-\d.]+)\)/.exec(transform) ?? [];
-	return `${String(Number(x) / 64)},${String(Number(y) / 64)}`;
+/** The cell of the robot in the scene of the panel, `x,y`. */
+function robotCell(page: Page): Promise<string> {
+	return robotCellIn(scene(page));
 }
 
 test('The screen opens on the last level open not done, which Play opens', async ({ page }) => {

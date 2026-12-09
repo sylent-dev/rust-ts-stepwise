@@ -5,7 +5,7 @@
 // maps, one at a time.
 import { readdirSync } from 'node:fs';
 import type { Locator, Page } from '@playwright/test';
-import { codeOf, expect, levelsDone, openLevelWith, test } from './test-support.ts';
+import { codeOf, expect, levelsDone, openLevelWith, robotCellIn, test } from './test-support.ts';
 
 /**
  * The sections of the manual, by the names of their files, read from the disk, as `manual.ts`
@@ -234,15 +234,6 @@ function exampleButton(example: Locator, does: 'play' | 'stop') {
 	});
 }
 
-/** Where the robot of an example stands on its map: the move of its group, 64 units a cell. */
-async function robotOf(example: Locator): Promise<string> {
-	const transform = await example
-		.locator('g[transform*="rotate("]')
-		.first()
-		.getAttribute('transform');
-	return /translate\(([-\d.]+ [-\d.]+)\)/.exec(transform ?? '')?.[1] ?? '';
-}
-
 /**
  * Writes down each line that `example` lights, in order, as it comes: a line lit for half a
  * second can be missed by an assertion that polls (see `followLitLines`).
@@ -267,7 +258,8 @@ test('An example plays on its map, its lines lit one after the other, and its co
 	const printed = example.locator('.console p');
 	await expect(example.getByText('Console', { exact: true })).toBeVisible();
 	await expect(printed).toHaveCount(0);
-	const start = await robotOf(example);
+	const start = await robotCellIn(example);
+	const height = await example.evaluate((block) => block.getBoundingClientRect().height);
 	const lit = await followExampleLines(example);
 	await exampleButton(example, 'play').click();
 	await expect(exampleButton(example, 'stop')).toBeFocused();
@@ -288,8 +280,10 @@ test('An example plays on its map, its lines lit one after the other, and its co
 		'print("Steps:", steps)'
 	]);
 	await expect(printed).toHaveText(['Steps: 3']);
+	// Its console had the room of that line from the start: the example kept its size.
+	expect(await example.evaluate((block) => block.getBoundingClientRect().height)).toBe(height);
 	await expect(example.locator('.line.current')).toHaveCount(0);
-	expect(await robotOf(example)).not.toBe(start);
+	expect(await robotCellIn(example)).not.toBe(start);
 });
 
 test('■ stops an example and puts its map back, and another example played does the same', async ({
@@ -298,20 +292,20 @@ test('■ stops an example and puts its map back, and another example played doe
 	await page.goto('manual/commands#forward');
 	const forward = exampleOf(page, 'forward');
 	const turn = exampleOf(page, 'turn_left');
-	const start = await robotOf(forward);
+	const start = await robotCellIn(forward);
 	await exampleButton(forward, 'play').click();
-	await expect.poll(() => robotOf(forward)).not.toBe(start);
+	await expect.poll(() => robotCellIn(forward)).not.toBe(start);
 	await exampleButton(forward, 'stop').click();
 	await expect(exampleButton(forward, 'play')).toBeFocused();
 	await expect(forward.locator('.line.current')).toHaveCount(0);
-	expect(await robotOf(forward)).toBe(start);
+	expect(await robotCellIn(forward)).toBe(start);
 	// One at a time: ▶ on another puts the one that plays back at its start.
 	await exampleButton(forward, 'play').click();
-	await expect.poll(() => robotOf(forward)).not.toBe(start);
+	await expect.poll(() => robotCellIn(forward)).not.toBe(start);
 	await exampleButton(turn, 'play').click();
 	await expect(exampleButton(forward, 'play')).toBeVisible();
 	await expect(forward.locator('.line.current')).toHaveCount(0);
-	expect(await robotOf(forward)).toBe(start);
+	expect(await robotCellIn(forward)).toBe(start);
 	await expect(exampleButton(turn, 'stop')).toBeVisible();
 });
 

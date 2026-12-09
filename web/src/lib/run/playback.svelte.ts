@@ -100,6 +100,12 @@ export interface PlaybackOptions {
 	/** The clock that an **Instant** frame reads: `performance.now` by default. */
 	now?: () => number;
 	/**
+	 * Whether **Run** waits a whole step before the first one, so that the first line is seen lit
+	 * as long as the others, the first step running at once by default: an example of the manual,
+	 * which is read line by line (decided on 2026-12-09). **Resume** never waits.
+	 */
+	firstStepWaits?: boolean;
+	/**
 	 * Whether the learner asks their system for less motion, read as each step starts: the
 	 * setting of the system by default (`prefers-reduced-motion`).
 	 */
@@ -200,6 +206,7 @@ export class Playback implements Scene {
 	readonly #timeAt: (action: Action, rate: number, lessMotion: boolean) => number;
 	readonly #now: () => number;
 	readonly #lessMotion: () => boolean;
+	readonly #firstStepWaits: boolean;
 	/**
 	 * The run, from the **Run** or the **Step** that starts the program to the **Reset** that puts
 	 * the map back; nothing at rest, where the map shows the world of the source. A plain field,
@@ -245,7 +252,8 @@ export class Playback implements Scene {
 			onBroken,
 			timeAt = actionTime,
 			now = () => performance.now(),
-			lessMotion = systemLessMotion()
+			lessMotion = systemLessMotion(),
+			firstStepWaits = false
 		}: PlaybackOptions = {}
 	) {
 		this.#source = source;
@@ -259,6 +267,7 @@ export class Playback implements Scene {
 		this.#timeAt = timeAt;
 		this.#now = now;
 		this.#lessMotion = lessMotion;
+		this.#firstStepWaits = firstStepWaits;
 		this.world = $state.raw(source.world);
 		this.calls = this.#calls;
 	}
@@ -292,7 +301,9 @@ export class Playback implements Scene {
 		// the action of a step plays, the line of the next one isn't reached yet.
 		this.#pastBreakpoint = !starts && this.motion === undefined;
 		this.#last = undefined;
-		this.#carry = START_CARRY;
+		// A run starts with a whole step owed, its first step at its first frame, or none when the
+		// first line waits a step to be seen.
+		this.#carry = starts && this.#firstStepWaits ? 0 : START_CARRY;
 		if (starts) {
 			this.#endWithoutStep();
 			// A breakpoint on the first line pauses the program before it, as on any line that

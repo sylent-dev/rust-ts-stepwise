@@ -73,7 +73,7 @@
 		{#if run.current.prints}
 			<div class="console">
 				<strong>{t('console-name')}</strong>
-				<div>
+				<div style:--lines={Math.max(run.current.linesToPrint, 1)}>
 					{#each run.current.printed as line, index (index)}
 						<p>{line}</p>
 					{/each}
@@ -160,9 +160,12 @@
 		grid-area: map;
 	}
 
-	/* Its name in bold and in gray, so that it is never read as a line printed by the program. */
+	/* Its name in bold and in gray, so that it is never read as a line printed by the program. It
+	   takes the width of the map: a long line goes on to the next one, as on the level screen,
+	   rather than widen the map and narrow the code. */
 	.console {
 		grid-area: console;
+		contain: inline-size;
 		display: flex;
 		flex-direction: column;
 		gap: var(--space-4);
@@ -178,14 +181,17 @@
 		font: var(--weight-strong) var(--size-text) var(--font-text);
 	}
 
-	/* Room for a line before the first one comes, so that the example keeps its size as it plays;
-	   a line printed empty keeps its height. */
+	/* The room of the lines that the example prints, one at least, before the first one comes, so
+	   that the example keeps its size as it plays. */
 	.console div {
-		min-height: var(--line-code-small);
+		min-height: calc(var(--lines) * var(--line-code-small));
 	}
 
+	/* A line printed keeps its spaces, as on the level screen, and its height when empty. */
 	.console p {
 		min-height: 1lh;
 		margin: 0;
+		white-space: pre-wrap;
+		overflow-wrap: anywhere;
 	}
 </style>
