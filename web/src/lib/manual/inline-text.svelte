@@ -47,7 +47,11 @@
 
 	/* A link to another place of the manual: the amber of a text, in the strong weight, which tells
 	   it from its sentence beside its color, without a line under it, another tone under the
-	   pointer, as the links of the offer of a hint (decided by the owner on 2026-12-09). */
+	   pointer, as the links of the offer of a hint (decided by the owner on 2026-12-09). A link
+	   made of a word of code, already in that weight, is told from the code beside it by its color
+	   alone, and is plain code under the pointer: chosen by the owner on the same day, on the
+	   mock-up, over a line under it, dotted or not, and an amber chip (see `--accent-text` in
+	   docs/design-system.md). */
 	a {
 		color: var(--accent-text);
 		font-weight: var(--weight-strong);
