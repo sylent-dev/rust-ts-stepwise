@@ -1,9 +1,8 @@
-// Open: the examples with an error in the manual, and the section 9. Errors (step 22c2). Decided by the
-// owner on 2026-12-09: the console across the whole width of an example with an error, and a family on
-// each error, as Python names its errors and writes them (`NameError: …`, block-panels.js), without a
-// code (E012), too heavy for a learner. Section 1 draws the numbers of the lines side by side (1 to 3);
-// the tabs of the page compare the look of an error of 9. Errors (4 to 6) and where the examples of the
-// errors go (7 to 9). Every example plays.
+// Open: the section 9. Errors (step 22c2), its texts and its common errors. Decided by the owner on
+// 2026-12-09: the console across the whole width of an example with an error, its lines numbered; a
+// family on each error, as Python names its errors and writes them (`NameError: …`, block-panels.js),
+// without a code (E012), too heavy for a learner; each error an entry, its name in the margin, its fix
+// told; a table of the families; the examples of the errors in 9. Errors alone. Every example plays.
 
 // ——— The families ———
 
@@ -83,9 +82,6 @@ const ERRORS_EXAMPLES = [
     map: { rows: ERRORS_FLOOR, robot: [0, 1, "east"], items: ["2,1"] },
     trace: [[0, "forward"], [1, "fail"]],
     error: { family: "RobotError", when: "run", line: 1, title: "There is nothing to pick up here.", rule: "pick_up() needs an item on the cell of the robot." } },
-  // An example of 3. Indentation and blocks, refused where its notion is told (tabs 8 and 9).
-  { id: "errors-indent-there", lines: ["repeat 2:", "  forward()"],
-    error: { family: "IndentationError", when: "checks", line: 1, col: 1, length: 2, title: "This line is indented by 2 spaces, not 0 or 4.", rule: "A block is indented by exactly four more spaces than the line that opens it." } },
 ];
 manualRegister(...ERRORS_EXAMPLES);
 const errorsExample = id => manualExample(MANUAL_ENTRIES[id]);
@@ -143,71 +139,38 @@ MANUAL_PAGES[9] = {
     ${Object.keys(ERROR_FAMILIES).map(errorsFamilyPart).join("")}`,
 };
 
-// ——— Where the examples of the errors go ———
+// ——— The common errors of 9. Errors ———
 
-// The common errors that 9. Errors would hold, by family. Where their examples go, side by side: 7, all in
-// 9. Errors, the notion linking to them; 8, each with its notion, 9. Errors linking to them; 9, both.
+// The common errors of 9. Errors, by family, an entry each; `added` marks those proposed after the first
+// list. Their examples stand in 9. Errors alone: a notion of the sections 3 to 7 says an error in a
+// sentence, which links to its entry (chosen by the owner on 2026-12-09, over the example beside its
+// notion, and both).
 const ERRORS_COMMON = {
-  syntax: ["A missing <code>:</code>", "<code>else</code> without its <code>if</code>", "A <code>(</code> not closed", "A word of another language"],
+  syntax: ["A missing <code>:</code>", "<code>=</code> where <code>==</code> compares", "<code>else</code> without its <code>if</code>", "A <code>(</code> not closed", "A word of another language"],
   indentation: ["An indentation of the wrong size", "A tab", "A block left empty"],
-  name: ["A misspelled name", "A variable used before its <code>let</code>", "A call above its function"],
-  type: ["A text joined to a number", "A condition that is not <code>true</code> or <code>false</code>", "A wrong number of values"],
+  name: ["A misspelled name", "A variable used before its <code>let</code>", "A variable used after its block", "A call above its function", "A name not in <code>snake_case</code>"],
+  type: ["A text joined to a number", "A condition that is not <code>true</code> or <code>false</code>", "A wrong number of values", "A function without its parentheses"],
   value: ["Dividing by zero"],
   recursion: ["A function that calls itself without end"],
   robot: ["A wall in the way", "Nothing to pick up", "An item already carried"],
 };
-// The errors that a notion of the sections 3 to 7 tells, with the place of their example at tab 8.
-const ERRORS_NOTIONS = { "A missing <code>:</code>": "3. Indentation and blocks", "<code>else</code> without its <code>if</code>": "4. Conditions", "An indentation of the wrong size": "3. Indentation and blocks", "A tab": "3. Indentation and blocks", "A block left empty": "3. Indentation and blocks", "A misspelled name": "6. Variables", "A variable used before its <code>let</code>": "6. Variables", "A call above its function": "7. Functions", "A condition that is not <code>true</code> or <code>false</code>": "4. Conditions", "A wrong number of values": "7. Functions", "Dividing by zero": "6. Variables", "A function that calls itself without end": "7. Functions" };
-
-function errorsOutline(place) {
-  const item = name => {
-    const notion = ERRORS_NOTIONS[name];
-    if (place === "8" && notion) return "";
-    const also = place === "9" && notion ? `<i>its example also in ${notion}</i>` : "";
-    return `<li>${name}${also}</li>`;
-  };
-  const families = Object.keys(ERROR_FAMILIES).map(family => {
-    const items = ERRORS_COMMON[family].map(item).join("");
-    return items ? `<h2>${errorFamilyTitle(family)}</h2><ul class="errors-outline">${items}</ul>` : "";
-  }).join("");
-  const elsewhere = place === "8" ? `<h2>The errors of each notion</h2><p>Their examples stand with their notion:</p><ul class="errors-outline">${[...new Set(Object.values(ERRORS_NOTIONS))].map(notion => `<li><a>${notion}</a><i>${Object.entries(ERRORS_NOTIONS).filter(([, place]) => place === notion).map(([name]) => name).join(", ")}</i></li>`).join("")}</ul>` : "";
-  return `<h1>9. ${MANUAL_SECTIONS[8]}</h1>
-    <h2>Reading an error</h2><p>The family, the two sentences, the line, the wave and the red line.</p>
-    ${families}${elsewhere}`;
-}
-
-const errorsNotion = place => `<h1>3. ${MANUAL_SECTIONS[2]}</h1>
-  <h2>Four spaces</h2>
-  <p>Each line of a block is indented by exactly four more spaces than the line that opens it. In the code, <b>Tab</b> writes them. A tab pasted from another document, or another number of spaces, is ${place === "7" ? `<a class="errors-link">an error</a>` : "an error"}.</p>
-  ${place === "7" ? "" : `<p>Here, the line of <code>forward()</code> is indented by two spaces:</p>${errorsExample("errors-indent-there")}`}
-  <p>The block ends at the first line back at the indentation of the line that opens it. These are the lines of the example above, with <code>turn_left()</code> indented: it is now in the block, and the robot turns twice.</p>
-  <p class="errors-more">…</p>`;
+const ERRORS_ADDED = new Set(["<code>=</code> where <code>==</code> compares", "A variable used after its block", "A name not in <code>snake_case</code>", "A function without its parentheses"]);
 
 // The families in a table under Reading an error, a row each: its name, when it is found, its common
 // errors, each a link to its entry, one per line (chosen by the owner on 2026-12-09, over tiles, tiles
 // grouped by moment or framed, the entries alone, a line of links and On this page).
-const errorsLink = name => `<a class="errors-link">${name}</a>`;
+const errorsLink = name => `<a class="errors-link">${name}</a>${ERRORS_ADDED.has(name) ? '<span class="errors-added">added</span>' : ""}`;
 const errorsFamiliesTable = () => `<h2 data-anchor="The families">The families</h2><p>Each family has its part below, with its common errors.</p>
   <table class="errors-table"><thead><tr><th>Family</th><th>Found</th><th>Its common errors</th></tr></thead><tbody>
   ${Object.keys(ERROR_FAMILIES).map(family => `<tr><td><code>${errorFamily(family)}</code></td><td>${ERROR_FAMILIES[family].when.startsWith("Found before running when") ? "before or while running" : ERROR_FAMILIES[family].when.replace("Found ", "")}</td><td>${ERRORS_COMMON[family].map(errorsLink).join("<br>")}</td></tr>`).join("")}
   </tbody></table>`;
 
-const ERRORS_PLACES = { 7: "7. All in 9. Errors: the sentence of the notion links to them", 8: "8. Each with its notion: 9. Errors links to them", 9: "9. Both: with the notion and in 9. Errors" };
-const errorsPlaceColumn = place => `<div class="page-slot"><span>${ERRORS_PLACES[place]}</span>
-  <div class="app-window manual-column errors-half"><article class="manual-text">${errorsNotion(place)}</article></div>
-  <div class="app-window manual-column errors-half errors-below"><article class="manual-text">${errorsOutline(place)}</article></div>
-</div>`;
-
-SECTIONS.push(["Open: where the examples of errors go", () => `
-  <p class="page-note">Side by side, nothing to click. In each column, on top, the part Four spaces of 3. Indentation and blocks; under it, the outline of 9. Errors. What changes: whether the example of a code with an error stands in 3. Indentation and blocks, in 9. Errors, or in both.</p>
-  <div class="page-row">${["7", "8", "9"].map(errorsPlaceColumn).join("")}</div>
-  <h3>The families and their errors</h3>
-  <p class="page-note">Every error of Stepwise, in its family. As in Python, a value of the wrong kind is a TypeError even when the checks find it before running (a call with too many values).</p>
-  ${errorsFamilyCards()}`]);
-
 SECTIONS.push(["Open: 9. Errors, its text and its errors", () => `
-  <p class="page-note">The section as drawn so far: its texts and the list of its common errors are a proposal. Every example plays: ▶ runs it until its error. The example of a recursion would take 200 calls, about three minutes at two steps a second: its family has none.</p>
+  <p class="page-note">The section as drawn so far: its texts and the list of its common errors are a proposal, in the table of the families; four errors are added to the first list, marked <b>added</b>. Every example plays: ▶ runs it until its error. The example of a recursion would take 200 calls, about three minutes at two steps a second: its entry has none.</p>
   <div class="page-row">
     <div class="page-slot"><span>1280 × 720, 9. Errors: scroll it, play the examples</span>${manualWindow({ open: 9 })}</div>
     <div class="page-slot"><span>The same section in full, as tall as its text</span><div class="app-window manual-column"><article class="manual-text">${MANUAL_PAGES[9].article()}</article></div></div>
-  </div>`]);
+  </div>
+  <h3>The families and their errors</h3>
+  <p class="page-note">Every error of Stepwise, in its family, to choose the common ones from. As in Python, a value of the wrong kind is a TypeError even when the checks find it before running (a call with too many values).</p>
+  ${errorsFamilyCards()}`]);
