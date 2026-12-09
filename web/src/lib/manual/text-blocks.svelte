@@ -3,17 +3,13 @@
 <script lang="ts">
 	import InlineText from './inline-text.svelte';
 	import ManualExample from './manual-example.svelte';
-	import { truthValue, type Block, type Column } from './manual-section.ts';
+	import { truthValue, type Block } from './manual-section.ts';
 
 	interface Props {
 		blocks: readonly Block[];
 	}
 
 	let { blocks }: Props = $props();
-
-	/** Whether the column at `place` is the first of those that hold a result. */
-	const firstResult = (columns: readonly Column[], place: number) =>
-		columns[place]?.result === true && columns[place - 1]?.result !== true;
 </script>
 
 {#each blocks as block, index (index)}
@@ -32,7 +28,7 @@
 					<thead>
 						<tr>
 							{#each table.columns as column, place (place)}
-								<th scope="col" class:first={firstResult(table.columns, place)}
+								<th scope="col" class:result={column.result}
 									><InlineText inlines={column.title} /></th
 								>
 							{/each}
@@ -46,7 +42,6 @@
 									<td
 										class={{
 											result: table.columns[place]?.result,
-											first: firstResult(table.columns, place),
 											'is-true': value === true,
 											'is-false': value === false
 										}}><InlineText inlines={cell} /></td
@@ -116,8 +111,9 @@
 		font-weight: var(--weight-strong);
 	}
 
-	/* What the columns before give: a stroke before them, their cells on the gray of a band. */
-	.first {
+	/* What the columns before give: a stroke before the first of them, their cells on the gray of
+	   a band. */
+	:not(.result) + .result {
 		border-left: 2px solid var(--weak);
 	}
 

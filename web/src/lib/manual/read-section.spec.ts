@@ -252,6 +252,11 @@ describe('a section read from its Markdown', () => {
 			'line 3: an example is `stepwise`, or `stepwise endless` when it never ends'
 		],
 		[
+			'a map marked with a word',
+			`# First\n\n\`\`\`stepwise\nforward()\n\`\`\`\n\n\`\`\`map endless\n${MAP}\n\`\`\``,
+			'line 7: a map is a block `map`, without a word after it'
+		],
+		[
 			'a map without its example',
 			`# First\n\n\`\`\`map\n${MAP}\n\`\`\``,
 			'line 3: a block of code is an example'

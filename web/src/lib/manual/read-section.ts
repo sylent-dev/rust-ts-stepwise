@@ -196,6 +196,7 @@ function example(code: Code, map: RootContent | undefined, fail: Fail): Example 
 	if (map?.type !== 'code' || map.lang !== MAP) {
 		throw fail(map ?? code, `an example is followed by its map, a block \`${MAP}\``);
 	}
+	if (map.meta != null) throw fail(map, `a map is a block \`${MAP}\`, without a word after it`);
 	return { code: code.value, map: map.value, ...(endless && { endless }) };
 }
 
@@ -238,7 +239,10 @@ function table(node: MarkdownTable, name: string, fail: Fail): Table {
 	};
 }
 
-/** A column of a table, from its heading: in bold, `**`a and b`**`, when it holds a result. */
+/**
+ * A column of a table, from its heading, written in bold, `` **`a and b`** ``, when it holds a
+ * result.
+ */
 function column(cell: TableCell, name: string, fail: Fail): Column {
 	const [only, ...more] = cell.children;
 	if (only?.type === 'strong' && more.length === 0) {

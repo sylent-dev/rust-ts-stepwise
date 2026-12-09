@@ -26,9 +26,6 @@ const MAX_STEPS = 200;
 /** The most steps an example runs on the map of a level, larger than its own. */
 const MAX_STEPS_ON_A_LEVEL = 2_000;
 
-/** The first level, which an example that moves the robot a few cells forward passes. */
-const FIRST_LEVEL = 'first-steps';
-
 /** A folder of the manual whose files are `texts`, by the names of their sections. */
 function folder(texts: Record<string, string>): ManualFiles {
 	return Object.fromEntries(
@@ -179,15 +176,20 @@ describe('the manual of the website', () => {
 
 	it('has no example that passes every map of a level, so that the manual gives away no solution', async () => {
 		const examples = await manualExamples();
-		for (const entry of await loadLevels()) {
-			if (entry.name === FIRST_LEVEL) continue;
+		// The first level is passed by a few moves forward, which the first examples are.
+		const [, ...levels] = await loadLevels();
+		const solutions: string[] = [];
+		for (const entry of levels) {
 			using level = new Level(await entry.file());
 			const maps = Array.from({ length: level.mapCount() }, (_, map) => map);
 			for (const [name, { code }] of examples) {
-				const where = `${name}: the example ${JSON.stringify(code.split('\n')[0])}`;
-				const passed = maps.every((map) => passes(level, map, code));
-				expect(passed, `${where} passes the level ${entry.name}`).toBe(false);
+				if (maps.every((map) => passes(level, map, code))) {
+					const first = JSON.stringify(code.split('\n')[0]);
+					solutions.push(`${name}: the example ${first} passes the level ${entry.name}`);
+				}
 			}
 		}
+		// Every example that gives a solution away, named at once.
+		expect(solutions).toStrictEqual([]);
 	});
 });

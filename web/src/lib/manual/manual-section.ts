@@ -40,22 +40,13 @@ export interface Column {
 	readonly result: boolean;
 }
 
-/**
- * The value that a cell of a table holds alone, as a word of code, `true` or `false`, which the
- * page lights or fades, so that the pattern of a truth table shows at a glance; nothing else.
- */
-export function truthValue(cell: readonly Inline[]): boolean | undefined {
-	const [only, ...more] = cell;
-	if (only?.kind !== 'code' || more.length > 0) return undefined;
-	if (only.text === 'true') return true;
-	if (only.text === 'false') return false;
-	return undefined;
-}
+/** A cell of a table: a few words. */
+export type Cell = readonly Inline[];
 
-/** A table: its columns, then its rows, a cell per column, each cell a few words. */
+/** A table: its columns, then its rows, a cell per column. */
 export interface Table {
 	readonly columns: readonly Column[];
-	readonly rows: readonly (readonly (readonly Inline[])[])[];
+	readonly rows: readonly (readonly Cell[])[];
 }
 
 /** What a part or an entry says, in its order: a paragraph, a list, tables, an example. */
@@ -113,6 +104,18 @@ export function anchorOf(text: string): string {
 		.toLowerCase()
 		.replace(/[^a-z0-9_]+/g, '-')
 		.replace(/^-|-$/g, '');
+}
+
+/**
+ * The value that a cell of a table holds alone, as a word of code, `true` or `false`, which the
+ * page lights or fades, so that the pattern of a truth table shows at a glance; nothing else.
+ */
+export function truthValue(cell: Cell): boolean | undefined {
+	const [only, ...more] = cell;
+	if (only?.kind !== 'code' || more.length > 0) return undefined;
+	if (only.text === 'true') return true;
+	if (only.text === 'false') return false;
+	return undefined;
 }
 
 /** The anchor of a name of an entry: the name without its parentheses (`start_painting`). */
