@@ -67,10 +67,10 @@ function manualMap(entry, frame) {
   return appMap(frame.rows, extras, MANUAL_CELL, frame.links);
 }
 
-// Open: the numbers of the lines of an example (1 to 3, side by side in section 1 of the page): none, in
-// an example with an error alone, or in every example. 2 until decided.
-const MANUAL_LINES = "2";
-const manualNumbered = (entry, lines) => lines === "3" || (lines === "2" && Boolean(entry.error));
+// The numbers of the lines, in an example with an error alone, so that the line that its console names
+// shows beside its code; the others have none (chosen by the owner on 2026-12-09, over no numbers at all
+// and numbers in every example).
+const manualNumbered = entry => Boolean(entry.error);
 
 // The error of an example as the console of the level screen lists it: its line, what happened in
 // this program in bold, the rule under it. Not a button: nothing to put the cursor on.
@@ -78,10 +78,10 @@ const manualError = error => `<div class="manual-error"><span class="manual-erro
 
 // A line of an example: its number when the tab asks for it, the cross of an error while running in
 // its margin, the wave under an error found before running.
-function manualLine(entry, line, index, frame, lines) {
+function manualLine(entry, line, index, frame) {
   const error = entry.error?.line === index ? entry.error : null;
   const failed = Boolean(error && frame.failed);
-  const number = manualNumbered(entry, lines) ? `<span class="manual-number">${index + 1}</span>` : "";
+  const number = manualNumbered(entry) ? `<span class="manual-number">${index + 1}</span>` : "";
   const cross = number && entry.error?.when === "run" ? `<span class="manual-cross">${failed ? ICONS.close(11) : ""}</span>` : "";
   const wave = error?.when === "checks" ? `<span class="manual-wave" style="--at:${error.col - 1};--length:${error.length}"></span>` : "";
   return `<span class="manual-line ${frame.line === index && !frame.failed ? "is-on" : ""} ${failed ? "is-error" : ""}">${number}${cross}<span class="manual-words">${highlightCode(line) || " "}${wave}</span></span>`;
@@ -93,7 +93,7 @@ function manualLine(entry, line, index, frame, lines) {
 // 2026-12-09): one that the checks refuse has no map and no ▶, since nothing moves, and its console
 // shows its error at once; one that stops on an error plays until it, its console empty until then,
 // with the room of the error.
-function manualExample(entry, step = 0, lines = MANUAL_LINES) {
+function manualExample(entry, step = 0) {
   const frame = entry.map ? MANUAL_FRAMES[entry.id][step] : { line: null, failed: false, out: [] };
   const prints = entry.lines.some(line => line.trim().startsWith("print"));
   const refused = entry.error?.when === "checks";
@@ -102,8 +102,8 @@ function manualExample(entry, step = 0, lines = MANUAL_LINES) {
   const console = entry.error
     ? `<div class="manual-console is-wide"><b>Console</b><div class="manual-error-room">${refused ? "" : `<div class="manual-room">${manualError(entry.error)}</div>`}<div class="manual-out">${refused || frame.failed ? manualError(entry.error) : ""}</div></div></div>`
     : prints ? `<div class="manual-console"><b>Console</b><div class="manual-out">${frame.out.join("<br>")}</div></div>` : "";
-  return `<div class="manual-example ${kind}" data-example="${entry.id}" data-frame="${step}" data-lines="${lines}">
-    <div class="manual-code"><pre>${entry.lines.map((line, index) => manualLine(entry, line, index, frame, lines)).join("")}</pre>${controls}</div>
+  return `<div class="manual-example ${kind}" data-example="${entry.id}" data-frame="${step}">
+    <div class="manual-code"><pre>${entry.lines.map((line, index) => manualLine(entry, line, index, frame)).join("")}</pre>${controls}</div>
     ${refused ? "" : `<div class="manual-map">${manualMap(entry, frame)}</div>`}
     ${console}
   </div>`;
@@ -231,7 +231,7 @@ function manualDraw(example, step) {
   const frame = MANUAL_FRAMES[entry.id][step];
   example.dataset.frame = step;
   example.querySelector(".manual-map").innerHTML = manualMap(entry, frame);
-  example.querySelector("pre").innerHTML = entry.lines.map((line, index) => manualLine(entry, line, index, frame, example.dataset.lines)).join("");
+  example.querySelector("pre").innerHTML = entry.lines.map((line, index) => manualLine(entry, line, index, frame)).join("");
   const out = example.querySelector(".manual-out");
   if (out) out.innerHTML = entry.error ? (frame.failed ? manualError(entry.error) : "") : frame.out.join("<br>");
 }

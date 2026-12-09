@@ -4,9 +4,8 @@
 // is a list and `range` a slider, both setting the CSS `variable` at once, without redrawing the page.
 const VARIANTS = {
   theme: { label: "Style", options: Object.fromEntries(Object.entries(INTERFACE_STYLES).map(([key, style]) => [key, style.title])), fallback: Object.keys(INTERFACE_STYLES)[0] },
-  // Open: the examples with an error in the manual (sections 2 and 3 of the page; section 1 draws the
-  // numbers of the lines side by side).
-  errorEntry: { label: "An error of 9. Errors", options: { 4: "4. Heading, fix told", 5: "5. Heading, fix shown", 6: "6. Name in the margin, fix told" }, fallback: "6" },
+  // Open: where the examples of the errors go in the manual (section 3 of the page; section 1 draws the
+  // look of an error of 9. Errors side by side).
   errorPlace: { label: "Examples of errors", options: { 7: "7. All in 9. Errors", 8: "8. At their notion", 9: "9. Both" }, fallback: "7" },
 };
 

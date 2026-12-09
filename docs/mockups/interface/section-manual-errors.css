@@ -30,3 +30,7 @@
 .errors-when { margin: 6px 0 4px; color: #adb5bd; font-size: 12px; }
 /* In 9. Errors, when the family is found, before what it is about. */
 .errors-when-inline { color: var(--weak); }
+/* The look of an error of 9. Errors, side by side: three columns of the text of the manual. */
+.app-window.manual-column.errors-look { width: 760px; }
+.errors-look .manual-text { padding: var(--space-24); }
+.errors-look .manual-text h2:first-child { margin-top: 0; }

@@ -144,18 +144,21 @@ const ERRORS_PARTS = {
       shown: "One cell further, the robot stands on the item:" }] },
 };
 
-// An error of 9. Errors as tab 4, 5 or 6 draws it: its name as a heading or in the margin, as the
+// Open: the look of an error of 9. Errors, 4, 5 or 6, side by side in section 1 of the page; 6 elsewhere
+// until decided.
+const ERRORS_LOOK = "6";
+// An error of 9. Errors as 4, 5 or 6 draws it: its name as a heading or in the margin, as the
 // commands of 2. Commands; its fix told in a sentence, or shown as a second example that plays.
-function errorsEntry(entry) {
+function errorsEntry(entry, look = ERRORS_LOOK) {
   const told = `<p>${entry.text}</p>${errorsExample(entry.example)}`;
-  if (chosen.errorEntry === "6") return `<section class="manual-entry errors-entry"><h3 class="manual-sign errors-sign">${entry.name}</h3><div class="manual-about">${told}<p class="errors-fix">${entry.fix}</p></div></section>`;
-  const fix = chosen.errorEntry === "5" ? `<p class="errors-fix">${entry.shown}</p>${errorsExample(`${entry.example}-fixed`)}` : `<p class="errors-fix">${entry.fix}</p>`;
+  if (look === "6") return `<section class="manual-entry errors-entry"><h3 class="manual-sign errors-sign">${entry.name}</h3><div class="manual-about">${told}<p class="errors-fix">${entry.fix}</p></div></section>`;
+  const fix = look === "5" ? `<p class="errors-fix">${entry.shown}</p>${errorsExample(`${entry.example}-fixed`)}` : `<p class="errors-fix">${entry.fix}</p>`;
   return `<section class="errors-entry is-heading"><h3>${entry.name}</h3>${told}${fix}</section>`;
 }
 
 // A part of 9. Errors per family.
 const errorsFamilyPart = family => `<h2 data-anchor="${errorFamily(family)}">${errorFamilyTitle(family)}</h2>
-  <p><span class="errors-when-inline">${ERROR_FAMILIES[family].when}.</span> ${ERRORS_PARTS[family].text}</p>${ERRORS_PARTS[family].entries.map(errorsEntry).join("")}`;
+  <p><span class="errors-when-inline">${ERROR_FAMILIES[family].when}.</span> ${ERRORS_PARTS[family].text}</p>${ERRORS_PARTS[family].entries.map(entry => errorsEntry(entry)).join("")}`;
 
 MANUAL_PAGES[9] = {
   anchors: ["Reading an error", ...Object.values(ERROR_FAMILIES).map(({ name }) => name)],
@@ -170,25 +173,20 @@ MANUAL_PAGES[9] = {
     ${Object.keys(ERROR_FAMILIES).map(errorsFamilyPart).join("")}`,
 };
 
-// The numbers of the lines, side by side: none (1), in an example with an error alone (2), in every
-// example (3). Each column draws the same three examples: one that the checks refuse, one stopped on
-// its error, as it stands once played, and one without an error.
-const ERRORS_LINES = { 1: "1. No numbers: the wave and the red line show the place", 2: "2. Numbers in an example with an error alone", 3: "3. Numbers in every example of the manual" };
-const errorsLinesColumn = lines => {
-  const wall = MANUAL_ENTRIES["errors-wall"];
-  return `<div class="page-slot"><span>${ERRORS_LINES[lines]}</span><div class="app-window manual-column errors-half"><article class="manual-text">
-    <p>Refused before running:</p>${manualExample(MANUAL_ENTRIES["errors-typo"], 0, lines)}
-    <p>Stopped on its error, once played:</p>${manualExample(wall, MANUAL_FRAMES[wall.id].length - 1, lines)}
-    <p>Without an error, as <code>forward()</code> in 2. Commands:</p>${manualExample(MANUAL_ENTRIES.forward, 0, lines)}
-  </article></div></div>`;
-};
-
-SECTIONS.push(["Open: the numbers of the lines of an example", () => `
-  <p class="page-note">Side by side, the same three examples. The console says <b>Ln 2</b> in every case: the question is whether the code shows the 2 it points to. ▶ plays each one again.</p>
-  <div class="page-row">${["1", "2", "3"].map(errorsLinesColumn).join("")}</div>`]);
+// The look of an error of 9. Errors, side by side: its name as a heading above it, its fix told in a
+// sentence (4) or shown as a second example that plays (5); its name in the margin, as the commands of
+// 2. Commands, its fix told (6). Each column draws the same two errors of their families.
+const ERRORS_LOOKS = { 4: "4. Its name as a heading, its fix told in a sentence", 5: "5. Its name as a heading, its fix shown as a second example", 6: "6. Its name in the margin, as a command of 2. Commands, its fix told" };
+const errorsLookColumn = look => `<div class="page-slot"><span>${ERRORS_LOOKS[look]}</span><div class="app-window manual-column errors-look"><article class="manual-text">
+  ${["syntax", "robot"].map(family => `<h2>${errorFamilyTitle(family)}</h2><p><span class="errors-when-inline">${ERROR_FAMILIES[family].when}.</span> ${ERRORS_PARTS[family].text}</p>${errorsEntry(ERRORS_PARTS[family].entries[0], look)}`).join("")}
+</article></div></div>`;
 
 SECTIONS.push(["Open: an error of 9. Errors", () => `
-  <p class="page-note">Tabs <b>4 to 6</b> of the bar at the top: how an error of 9. Errors is drawn, its name as a heading or in the margin, its fix told or shown. Every example plays: ▶ runs it until its error. The example of a recursion would take 200 calls, about three minutes at two steps a second: its family has none.</p>
+  <p class="page-note">Side by side, the same two errors of 9. Errors, nothing to click but ▶. What changes: where the name of the error stands (a heading above it, or the margin on its left) and how its fix is given (a sentence under the example, or a second example that plays).</p>
+  <div class="page-row">${["4", "5", "6"].map(errorsLookColumn).join("")}</div>`]);
+
+SECTIONS.push(["Open: 9. Errors, as section 1 would draw it", () => `
+  <p class="page-note">The whole section with the look 6 of section 1, the one recommended. Every example plays: ▶ runs it until its error. The example of a recursion would take 200 calls, about three minutes at two steps a second: its family has none.</p>
   <div class="page-row">
     <div class="page-slot"><span>1280 × 720, 9. Errors: scroll it, play the examples</span>${manualWindow({ open: 9 })}</div>
     <div class="page-slot"><span>The same section in full, as tall as its text</span><div class="app-window manual-column"><article class="manual-text">${MANUAL_PAGES[9].article()}</article></div></div>
