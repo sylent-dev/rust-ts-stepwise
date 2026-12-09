@@ -18,14 +18,12 @@
 /* In 9. Errors, when the family is found, before what it is about. */
 .errors-when-inline { color: var(--weak); }
 
-/* The table of the families in 9. Errors, framed as the truth tables, a line under each row. */
-.errors-table { width: 100%; margin: 0 0 var(--space-12); border: 1px solid var(--weak); border-collapse: collapse; font-size: var(--size-text); line-height: var(--line-text); }
+/* The table of the families in 9. Errors, drawn as the truth tables, by one line alone. */
+.errors-table { width: 100%; margin: 0 0 var(--space-12); border: 1px solid var(--hover); border-collapse: collapse; font-size: var(--size-text); line-height: var(--line-text); }
 .errors-table th, .errors-table td { padding: var(--space-6) var(--space-12); text-align: left; vertical-align: top; border-bottom: 1px solid var(--hover); }
-.errors-table th { color: var(--weak); font-weight: var(--weight-strong); border-bottom-color: var(--weak); }
+.errors-table th { color: var(--weak); font-weight: var(--weight-strong); }
 .errors-table td:first-child { background: var(--band); }
 .errors-table td:nth-child(2) { color: var(--weak); }
 .errors-table code { font: var(--weight-code-strong) var(--size-code-in-text) var(--font-code); }
 /* Each error a link to its entry, as the links of the manual. */
 .manual-text .errors-link { color: var(--accent-text); font-weight: var(--weight-strong); cursor: pointer; }
-/* A common error proposed after the first list. */
-.errors-added { margin-left: var(--space-6); padding: 0 var(--space-4); border-radius: var(--radius); background: var(--accent-soft); color: var(--text); font-size: var(--size-small); }

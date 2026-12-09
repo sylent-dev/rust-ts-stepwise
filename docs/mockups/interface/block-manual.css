@@ -194,10 +194,11 @@ a.manual-name:hover { background: var(--band-hover); }
    before the results, whose cells are on the grey of a band; true lit in amber, false faded, so that the
    pattern of each operator shows at a glance. */
 .manual-truths { display: flex; flex-wrap: wrap; gap: var(--space-16) var(--space-24); align-items: flex-start; margin: 0 0 var(--space-12); }
-.manual-truth { border: 1px solid var(--weak); border-collapse: collapse; }
+/* One line alone draws a table: its frame, under its headings and its rows (the owner, 2026-12-09). */
+.manual-truth { border: 1px solid var(--hover); border-collapse: collapse; }
 .manual-truth th, .manual-truth td { padding: var(--space-6) var(--space-12); text-align: center; border-bottom: 1px solid var(--hover); }
-.manual-truth th { padding-block: var(--space-4); color: var(--weak); font-weight: var(--weight-strong); border-bottom-color: var(--weak); }
-.manual-truth .is-first { border-left: 2px solid var(--weak); }
+.manual-truth th { padding-block: var(--space-4); color: var(--weak); font-weight: var(--weight-strong); }
+.manual-truth .is-first { border-left: 1px solid var(--hover); }
 .manual-truth td.is-result { background: var(--band); }
 .manual-truth .is-true { color: var(--accent-text); }
 .manual-truth .is-true code { font-weight: var(--weight-code-strong); }

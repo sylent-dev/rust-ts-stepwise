@@ -141,8 +141,9 @@ MANUAL_PAGES[9] = {
 
 // ——— The common errors of 9. Errors ———
 
-// The common errors of 9. Errors, by family, an entry each; `added` marks those proposed after the first
-// list. Their examples stand in 9. Errors alone: a notion of the sections 3 to 7 says an error in a
+// The common errors of 9. Errors, by family, an entry each (approved by the owner on 2026-12-09, with
+// = where == compares, a variable used after its block, a name not in snake_case and a function without
+// its parentheses, added to the first list). Their examples stand in 9. Errors alone: a notion of the sections 3 to 7 says an error in a
 // sentence, which links to its entry (chosen by the owner on 2026-12-09, over the example beside its
 // notion, and both).
 const ERRORS_COMMON = {
@@ -154,19 +155,18 @@ const ERRORS_COMMON = {
   recursion: ["A function that calls itself without end"],
   robot: ["A wall in the way", "Nothing to pick up", "An item already carried"],
 };
-const ERRORS_ADDED = new Set(["<code>=</code> where <code>==</code> compares", "A variable used after its block", "A name not in <code>snake_case</code>", "A function without its parentheses"]);
 
 // The families in a table under Reading an error, a row each: its name, when it is found, its common
 // errors, each a link to its entry, one per line (chosen by the owner on 2026-12-09, over tiles, tiles
 // grouped by moment or framed, the entries alone, a line of links and On this page).
-const errorsLink = name => `<a class="errors-link">${name}</a>${ERRORS_ADDED.has(name) ? '<span class="errors-added">added</span>' : ""}`;
+const errorsLink = name => `<a class="errors-link">${name}</a>`;
 const errorsFamiliesTable = () => `<h2 data-anchor="The families">The families</h2><p>Each family has its part below, with its common errors.</p>
   <table class="errors-table"><thead><tr><th>Family</th><th>Found</th><th>Its common errors</th></tr></thead><tbody>
   ${Object.keys(ERROR_FAMILIES).map(family => `<tr><td><code>${errorFamily(family)}</code></td><td>${ERROR_FAMILIES[family].when.startsWith("Found before running when") ? "before or while running" : ERROR_FAMILIES[family].when.replace("Found ", "")}</td><td>${ERRORS_COMMON[family].map(errorsLink).join("<br>")}</td></tr>`).join("")}
   </tbody></table>`;
 
 SECTIONS.push(["Open: 9. Errors, its text and its errors", () => `
-  <p class="page-note">The section as drawn so far: its texts and the list of its common errors are a proposal, in the table of the families; four errors are added to the first list, marked <b>added</b>. Every example plays: ▶ runs it until its error. The example of a recursion would take 200 calls, about three minutes at two steps a second: its entry has none.</p>
+  <p class="page-note">The section as drawn so far: its texts are a proposal; the common errors, in the table of the families, are approved, their entries to write. Every example plays: ▶ runs it until its error. The example of a recursion would take 200 calls, about three minutes at two steps a second: its entry has none.</p>
   <div class="page-row">
     <div class="page-slot"><span>1280 × 720, 9. Errors: scroll it, play the examples</span>${manualWindow({ open: 9 })}</div>
     <div class="page-slot"><span>The same section in full, as tall as its text</span><div class="app-window manual-column"><article class="manual-text">${MANUAL_PAGES[9].article()}</article></div></div>

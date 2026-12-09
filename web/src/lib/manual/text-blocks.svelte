@@ -90,10 +90,10 @@
 
 	/* A table of a textbook, in a frame (chosen by the owner on 2026-12-09, on the mock-up, among
 	   fifteen styles; see Truth tables of the manual in docs/design-system.md): each cell centered,
-	   its word of code without a chip, a thin line under each row, as between two entries, and under
-	   the headings, in gray, a line of their color, which frames the table too. */
+	   its word of code without a chip. One line alone draws it, the thin line between two rows, its
+	   frame and under its headings too (the owner, 2026-12-09: the gray of the headings stood out). */
 	table {
-		border: 1px solid var(--weak);
+		border: 1px solid var(--hover);
 		border-collapse: collapse;
 	}
 
@@ -106,15 +106,14 @@
 
 	th {
 		padding-block: var(--space-4);
-		border-bottom-color: var(--weak);
 		color: var(--weak);
 		font-weight: var(--weight-strong);
 	}
 
-	/* What the columns before give: a stroke before the first of them, their cells on the gray of
-	   a band. */
+	/* What the columns before give: the same line before the first of them, their cells on the gray
+	   of a band. */
 	:not(.result) + .result {
-		border-left: 2px solid var(--weak);
+		border-left: 1px solid var(--hover);
 	}
 
 	td.result {
