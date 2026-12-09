@@ -28,3 +28,27 @@
 /* In 9. Errors, when the family is found, before what it is about. */
 .errors-when-inline { color: var(--weak); }
 .errors-below { margin-top: 16px; }
+
+/* How 9. Errors lists the errors of each family (16 to 20), without bullets. */
+.app-window.manual-column.errors-look { width: 760px; }
+.errors-look .manual-text { padding: var(--space-24) var(--space-40); }
+.errors-look .manual-text > h1 { font-size: var(--size-title); }
+/* 17: a framed table, as the truth tables, a line under each row. */
+.errors-table { width: 100%; margin: 0 0 var(--space-12); border: 1px solid var(--weak); border-collapse: collapse; font-size: var(--size-text); line-height: var(--line-text); }
+.errors-table th, .errors-table td { padding: var(--space-6) var(--space-12); text-align: left; vertical-align: top; border-bottom: 1px solid var(--hover); }
+.errors-table th { color: var(--weak); font-weight: var(--weight-strong); border-bottom-color: var(--weak); }
+.errors-table td:first-child { background: var(--band); }
+.errors-table td:nth-child(2) { color: var(--weak); }
+.errors-table code { font: var(--weight-code-strong) var(--size-code-in-text) var(--font-code); }
+/* 18: a tile per family on the gray of a band. */
+.errors-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-12); margin: 0 0 var(--space-12); }
+.errors-tile { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-12) var(--space-16); background: var(--band); border-radius: var(--radius); font-size: var(--size-text); line-height: var(--line-text); }
+.errors-tile > code { font: var(--weight-code-strong) var(--size-code) var(--font-code); }
+.errors-tile-when { margin-bottom: var(--space-4); color: var(--weak); font-size: var(--size-small); }
+/* 19: the errors of a family in one line of links. */
+.errors-dot { color: var(--weak); }
+/* 20: On this page, the errors under their family, smaller, further in. */
+.manual-toc.is-nested { overflow: hidden auto; padding-bottom: var(--space-16); }
+.errors-toc a { padding: 1px 0 1px var(--space-24) !important; font-size: var(--size-small); line-height: var(--line-text); }
+.errors-toc code { font-size: var(--size-code-small); }
+.errors-toc code { color: inherit; }
