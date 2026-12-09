@@ -60,6 +60,9 @@
 /* The message of an error under the pointer: on one line, and on several once it is longer than 60 characters. */
 .app-hover-note { top: calc(var(--line-code) + 2px); width: max-content; max-width: 60ch; padding: var(--space-6) var(--space-12); font: var(--weight-code) var(--size-code-small)/var(--line-code-small) var(--font-code); }
 .app-hover-note b { font-weight: var(--weight-code-strong); }
+/* The text of each line is isolated: the line that holds the bubble rises above the next ones, which a
+   message of three lines reaches. */
+.app-line:has(.app-hover-note) { z-index: 3; }
 
 /* The boards of the controls, in the corner of an editor at its real size. */
 .controls-boards { display: grid; grid-template-columns: repeat(4, 340px); gap: 22px 0; }

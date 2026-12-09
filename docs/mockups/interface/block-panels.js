@@ -18,5 +18,9 @@ const appVariables = (where, values, calls, chosen = calls.length - 1, none = ""
   <h4>Calls</h4>${calls.map(([call, line], index) =>
     `<div class="app-call ${index === chosen ? "is-current" : ""}">${call} · Ln ${line}</div>`).join("")}`;
 
-const appConsoleError = (place, title, help) =>
-  `<div class="app-message"><span class="app-place-link">${place}</span><span><b>${title}</b><br>${help}</span></div>`;
+// The sentences of an error: its family, as Python names its errors, before what happened, in bold, then
+// the rule under them (the family chosen by the owner on 2026-12-09, over a code such as E012).
+const appErrorSentences = (title, help, family) =>
+  `${family ? `<span class="app-error-family">${family}:</span> ` : ""}<b>${title}</b><br>${help}`;
+const appConsoleError = (place, title, help, family) =>
+  `<div class="app-message"><span class="app-place-link">${place}</span><span>${appErrorSentences(title, help, family)}</span></div>`;

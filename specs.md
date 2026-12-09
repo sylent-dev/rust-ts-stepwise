@@ -361,7 +361,7 @@ The manual of the Stepwise language, on its own page, reachable from every scree
 6. **Variables**: `let`, changing a value, computing (the whole numbers with `+`, `-`, `*`, `/` and `%`, the texts joined by `+`; decided on 2026-12-09), where a variable exists.
 7. **Functions**: `function`, the parameters, `return`, why a function is defined before it is called.
 8. **Conventions**: the `snake_case` names, choosing a clear name, the four spaces, one idea per function, the comments; what Stepwise checks and what is only good practice. Its examples show the way to follow alone, never a code that Stepwise accepts but that is better avoided: a game that teaches doesn't make an example of what not to do (the owner, 2026-12-09).
-9. **Errors**: how to read an error message, with the most common ones and how to fix them.
+9. **Errors**: how to read an error message, its family and its two sentences, then a part per family, with its most common errors and how to fix them.
 10. **The map**: every element of the world with its drawing and one sentence: the floor, the wall, the paints, the item, the goal marks, the flag of a goal not met, the robot.
 
 The manual is searchable (a search field filters its sections and commands), and each section has its own address, so that a level, the command menu and an error message can link to it: the name of the section, in English in every language as the words of the language are, and its parts and entries after `#` (`/manual/commands#forward`, `/manual/loops#repeat`); `/manual` shows the first section. A name rather than a number, so that a section added later shifts no link already given (decided on 2026-12-08).
@@ -478,6 +478,8 @@ The levels and the manual are files of the website, written in the repository.
 ## Error handling
 
 The messages are drawn in the wireframe [`docs/wireframes/states.excalidraw`](docs/wireframes/states.excalidraw), section *Messages*, then in the mock-up, which is the reference.
+
+An error of the program starts with its family, as Python names its errors and writes them, in every language as the words of the language, so that the learner finds them again in a real language: *"`NameError`: No function is named foward."*, in the console, in the bubble of the editor and in the manual (decided on 2026-12-09, over a code such as `E012`, too heavy for a learner). Seven families: `SyntaxError`, the writing of the program; `IndentationError`, the spaces at the start of a line; `NameError`, a name that doesn't exist where it is used; `TypeError`, a value of the wrong kind, found before running when the checks can see it (a call with too many values), as Python does; `ValueError`, a value of the right kind that can't be used there (a division by zero); `RecursionError`, too many calls in progress; and `RobotError`, Stepwise's own, a command that the map refuses. The internal error, never one of the program, has none.
 
 | Situation | Behavior |
 |---|---|

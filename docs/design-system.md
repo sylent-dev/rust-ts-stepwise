@@ -408,6 +408,7 @@ A message that replaces the screen (see [Error handling](../specs.md#error-handl
 - Two sentences: in extra-bold, what happened in this program, *"`paint_side` takes 1 value, not 2."*; under it, the rule, true of every program, *"A call gives one value for each parameter of the function."*
 - The rule never becomes an order nor a guess: no *"Remove a value from the call."*, no *"Did you mean `forward`?"* (decided on 2026-11-10, see the principle; the mock-up, drawn before, was brought in line on 2026-11-17).
 - An error while the program runs has the same two sentences: *"The robot bumped into a wall."*, *"`forward()` needs a free cell in front of the robot."*
+- Before them, its family, as Python names its errors and writes them, in the red of an error and followed by a colon, never translated: *"`TypeError`: `paint_side` takes 1 value, not 2."* (decided on 2026-12-09; the seven families are in Error handling in `specs.md`).
 
 ### Capitals
 
