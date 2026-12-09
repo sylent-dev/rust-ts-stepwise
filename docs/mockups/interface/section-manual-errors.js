@@ -130,7 +130,7 @@ const errorsFamilyPart = family => `<h2 data-anchor="${errorFamily(family)}">${e
   <p><span class="errors-when-inline">${ERROR_FAMILIES[family].when}.</span> ${ERRORS_PARTS[family].text}</p>${ERRORS_PARTS[family].entries.map(errorsEntry).join("")}`;
 
 MANUAL_PAGES[9] = {
-  anchors: ["Reading an error", ...Object.values(ERROR_FAMILIES).map(({ name }) => name)],
+  anchors: ["Reading an error", "The families", ...Object.values(ERROR_FAMILIES).map(({ name }) => name)],
   article: () => `<h1>9. ${MANUAL_SECTIONS[8]}</h1>
     <p class="manual-lead">An error message says what went wrong in the program, and on which line. Stepwise finds some errors before the program runs, and the others while it runs.</p>
     <h2 data-anchor="Reading an error">Reading an error</h2>
@@ -139,6 +139,7 @@ MANUAL_PAGES[9] = {
     ${errorsExample("errors-typo")}
     <p>While the program runs, an error stops it: its line is marked in red, and the map stays as it was at that moment. Here, the fourth <code>forward()</code> meets the wall.</p>
     ${errorsExample("errors-wall")}
+    ${errorsFamiliesTable()}
     ${Object.keys(ERROR_FAMILIES).map(errorsFamilyPart).join("")}`,
 };
 
@@ -182,90 +183,14 @@ const errorsNotion = place => `<h1>3. ${MANUAL_SECTIONS[2]}</h1>
   <p>The block ends at the first line back at the indentation of the line that opens it. These are the lines of the example above, with <code>turn_left()</code> indented: it is now in the block, and the robot turns twice.</p>
   <p class="errors-more">…</p>`;
 
-// ——— How 9. Errors lists the errors of each family, without bullets ———
-
-// What each common error is about, in a sentence: the text of its entry.
-const ERRORS_ABOUT = {
-  "A missing <code>:</code>": "A line that opens a block ends with <code>:</code>.",
-  "<code>else</code> without its <code>if</code>": "An <code>else</code> comes right after the block of its <code>if</code>, at the same indentation.",
-  "A <code>(</code> not closed": "Each <code>(</code> is closed by a <code>)</code> on the same line.",
-  "A word of another language": "<code>elif</code>, <code>def</code>, <code>for</code> and the other words of Python or JavaScript are not words of Stepwise.",
-  "An indentation of the wrong size": "A block is indented by four more spaces than the line that opens it.",
-  "A tab": "Code is indented with spaces, which <b>Tab</b> writes: a tab pasted from another document is refused.",
-  "A block left empty": "A line that ends with <code>:</code> opens a block of at least one line.",
-  "A misspelled name": "A name is read as it was declared, letter by letter.",
-  "A variable used before its <code>let</code>": "A variable exists from its <code>let</code> on.",
-  "A call above its function": "A function is defined above the lines that call it.",
-  "A text joined to a number": "<code>+</code> adds two numbers or joins two texts, never a text and a number.",
-  "A condition that is not <code>true</code> or <code>false</code>": "A condition takes a boolean, never a number or a text.",
-  "A wrong number of values": "A call gives one value for each parameter of the function.",
-  "Dividing by zero": "<code>/</code> and <code>%</code> need a number other than <code>0</code> on their right.",
-  "A function that calls itself without end": "A function that calls itself needs a case where it does not.",
-  "A wall in the way": "<code>forward()</code> needs a free cell in front of the robot.",
-  "Nothing to pick up": "<code>pick_up()</code> needs an item on the cell of the robot.",
-  "An item already carried": "The robot carries one item at a time.",
-};
+// The families in a table under Reading an error, a row each: its name, when it is found, its common
+// errors, each a link to its entry, one per line (chosen by the owner on 2026-12-09, over tiles, tiles
+// grouped by moment or framed, the entries alone, a line of links and On this page).
 const errorsLink = name => `<a class="errors-link">${name}</a>`;
-const errorsFamilyLead = family => `<p><span class="errors-when-inline">${ERROR_FAMILIES[family].when}.</span> ${ERRORS_PARTS[family].text}</p>`;
-const errorsReading = () => `<h1>9. ${MANUAL_SECTIONS[8]}</h1>
-  <p class="manual-lead">An error message says what went wrong in the program, and on which line.</p>
-  <h2>Reading an error</h2><p class="errors-more">The family, the two sentences, the line, the wave and the red line, with their two examples.</p>`;
-
-// 17: a table under Reading an error, a row per family: its name, when it is found, its errors, each a
-// link to its entry, one per line.
-const errorsListTable = () => `${errorsReading()}
-  <h2>The families</h2><p>Each family has its part below, with its common errors.</p>
+const errorsFamiliesTable = () => `<h2 data-anchor="The families">The families</h2><p>Each family has its part below, with its common errors.</p>
   <table class="errors-table"><thead><tr><th>Family</th><th>Found</th><th>Its common errors</th></tr></thead><tbody>
   ${Object.keys(ERROR_FAMILIES).map(family => `<tr><td><code>${errorFamily(family)}</code></td><td>${ERROR_FAMILIES[family].when.startsWith("Found before running when") ? "before or while running" : ERROR_FAMILIES[family].when.replace("Found ", "")}</td><td>${ERRORS_COMMON[family].map(errorsLink).join("<br>")}</td></tr>`).join("")}
-  </tbody></table><p class="errors-more">…</p>`;
-
-// 18: a tile per family under Reading an error, its errors in it, one per line.
-const errorsListTiles = () => `${errorsReading()}
-  <h2>The families</h2>
-  <div class="errors-tiles">${Object.keys(ERROR_FAMILIES).map(family => errorsTile(family)).join("")}</div>
-  <p class="errors-more">…</p>`;
-
-// The moment of a family, said once for a group of tiles (21).
-const ERRORS_MOMENTS = [
-  ["Found before running", ["syntax", "indentation", "name"]],
-  ["Found before or while running", ["type"]],
-  ["Found while running", ["value", "recursion", "robot"]],
-];
-const errorsTile = (family, { when = true, kind = "" } = {}) => `<div class="errors-tile ${kind}"><code>${errorFamily(family)}</code>${when ? `<span class="errors-tile-when">${ERROR_FAMILIES[family].when.startsWith("Found before running when") ? "Before or while running" : ERROR_FAMILIES[family].when.replace("Found b", "B").replace("Found w", "W")}</span>` : ""}<span class="errors-tile-links">${ERRORS_COMMON[family].map(errorsLink).join("")}</span></div>`;
-
-// 21: the tiles grouped by the moment they are found, which the table gave a column: said once above
-// each group, three tiles a row.
-const errorsListMoments = () => `${errorsReading()}
-  <h2>The families</h2>
-  ${ERRORS_MOMENTS.map(([moment, families]) => `<div class="errors-moment">${moment}</div><div class="errors-tiles is-three">${families.map(family => errorsTile(family, { when: false })).join("")}</div>`).join("")}
-  <p class="errors-more">…</p>`;
-
-// 22: the tiles framed as the table, the name of the family on the gray of a band at their top.
-const errorsListFramed = () => `${errorsReading()}
-  <h2>The families</h2>
-  <div class="errors-tiles">${Object.keys(ERROR_FAMILIES).map(family => errorsTile(family, { kind: "is-framed" })).join("")}</div>
-  <p class="errors-more">…</p>`;
-
-// 23: the tiles grouped by moment (21), the name of each family in the red of an error, as the console
-// writes it before a message.
-const errorsListRed = () => `${errorsReading()}
-  <h2>The families</h2>
-  ${ERRORS_MOMENTS.map(([moment, families]) => `<div class="errors-moment">${moment}</div><div class="errors-tiles is-three">${families.map(family => errorsTile(family, { when: false, kind: "is-red" })).join("")}</div>`).join("")}
-  <p class="errors-more">…</p>`;
-
-const ERRORS_LISTS = {
-  17: ["17. A table of the families, under Reading an error, each error a link to its entry", errorsListTable],
-  18: ["18. A tile per family, under Reading an error, each error a link to its entry", errorsListTiles],
-  21: ["21. Tiles grouped by the moment they are found, said once above each group, three a row", errorsListMoments],
-  22: ["22. Tiles framed as the table, the name of the family on a band at their top", errorsListFramed],
-  23: ["23. As 21, the name of each family in the red of an error, as the console writes it", errorsListRed],
-};
-
-SECTIONS.push(["Open: how 9. Errors lists the errors of each family", () => `
-  <p class="page-note">Side by side, nothing to click, no bullet anywhere: the table (17) and the tiles (18) kept by the owner, then three that mix them (21 to 23). The same families and the same common errors in each column.</p>
-  <div class="page-row">
-    ${Object.values(ERRORS_LISTS).map(([title, draw]) => `<div class="page-slot"><span>${title}</span><div class="app-window manual-column errors-look"><article class="manual-text">${draw()}</article></div></div>`).join("")}
-  </div>`]);
+  </tbody></table>`;
 
 const ERRORS_PLACES = { 7: "7. All in 9. Errors: the sentence of the notion links to them", 8: "8. Each with its notion: 9. Errors links to them", 9: "9. Both: with the notion and in 9. Errors" };
 const errorsPlaceColumn = place => `<div class="page-slot"><span>${ERRORS_PLACES[place]}</span>

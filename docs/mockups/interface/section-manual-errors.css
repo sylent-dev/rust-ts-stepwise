@@ -29,30 +29,10 @@
 .errors-when-inline { color: var(--weak); }
 .errors-below { margin-top: 16px; }
 
-/* How 9. Errors lists the errors of each family (16 to 20), without bullets. */
-.app-window.manual-column.errors-look { width: 760px; }
-.errors-look .manual-text { padding: var(--space-24) var(--space-40); }
-.errors-look .manual-text > h1 { font-size: var(--size-title); }
-/* 17: a framed table, as the truth tables, a line under each row. */
+/* The table of the families in 9. Errors, framed as the truth tables, a line under each row. */
 .errors-table { width: 100%; margin: 0 0 var(--space-12); border: 1px solid var(--weak); border-collapse: collapse; font-size: var(--size-text); line-height: var(--line-text); }
 .errors-table th, .errors-table td { padding: var(--space-6) var(--space-12); text-align: left; vertical-align: top; border-bottom: 1px solid var(--hover); }
 .errors-table th { color: var(--weak); font-weight: var(--weight-strong); border-bottom-color: var(--weak); }
 .errors-table td:first-child { background: var(--band); }
 .errors-table td:nth-child(2) { color: var(--weak); }
 .errors-table code { font: var(--weight-code-strong) var(--size-code-in-text) var(--font-code); }
-/* 18: a tile per family on the gray of a band. */
-.errors-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-12); margin: 0 0 var(--space-12); }
-.errors-tile { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-12) var(--space-16); background: var(--band); border-radius: var(--radius); font-size: var(--size-text); line-height: var(--line-text); }
-.errors-tile > code { font: var(--weight-code-strong) var(--size-code) var(--font-code); }
-.errors-tile-when { margin-bottom: var(--space-4); color: var(--weak); font-size: var(--size-small); }
-.errors-tile-links { display: flex; flex-direction: column; gap: var(--space-2); }
-/* 21 and 23: the moment said once above a group of tiles, in the capitals of a label; three a row. */
-.errors-moment { margin: var(--space-16) 0 var(--space-6); color: var(--weak); font: var(--weight-strong) var(--size-label) var(--font-text); letter-spacing: var(--tracking-label); text-transform: uppercase; }
-.errors-tiles.is-three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-/* 22: framed as the table, the name on the gray of a band. */
-.errors-tile.is-framed { padding: 0; overflow: hidden; background: none; border: 1px solid var(--weak); }
-.errors-tile.is-framed > code { padding: var(--space-6) var(--space-12) 0; background: var(--band); }
-.errors-tile.is-framed .errors-tile-when { margin: 0; padding: 0 var(--space-12) var(--space-6); background: var(--band); border-bottom: 1px solid var(--hover); }
-.errors-tile.is-framed .errors-tile-links { padding: var(--space-6) var(--space-12) var(--space-12); }
-/* 23: the name of the family in the red of an error, as the console writes it. */
-.errors-tile.is-red > code { color: var(--error); }
