@@ -104,6 +104,19 @@ describe('a section read from its Markdown', () => {
 		expect(before.blocks.map((block) => block.kind)).toStrictEqual(['paragraph', 'example']);
 	});
 
+	it('reads an example that never ends, on purpose', () => {
+		const section = readSection(
+			'loops',
+			`# Loops\n\n\`\`\`stepwise endless\nwhile true:\n    turn_left()\n\`\`\`\n\n\`\`\`map\n${MAP}\n\`\`\``
+		);
+		expect(section.blocks).toStrictEqual([
+			{
+				kind: 'example',
+				example: { code: 'while true:\n    turn_left()', map: MAP, endless: true }
+			}
+		]);
+	});
+
 	it('reads the lists, each item one paragraph', () => {
 		const section = readSection('first', '# First\n\nThe lead.\n\n- one\n- `two`\n\n1. first');
 		expect(section.blocks).toStrictEqual([
@@ -172,6 +185,11 @@ describe('a section read from its Markdown', () => {
 			'an example without its map',
 			'# First\n\n```stepwise\nforward()\n```',
 			'line 3: an example is followed by its map'
+		],
+		[
+			'an example marked with another word',
+			`# First\n\n\`\`\`stepwise forever\nforward()\n\`\`\`\n\n\`\`\`map\n${MAP}\n\`\`\``,
+			'line 3: an example is `stepwise`, or `stepwise endless` when it never ends'
 		],
 		[
 			'a map without its example',

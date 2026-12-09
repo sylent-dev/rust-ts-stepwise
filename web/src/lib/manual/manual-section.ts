@@ -23,6 +23,11 @@ export interface Example {
 	readonly code: string;
 	/** The fields of the map, as the core reads them (`Sandbox.fromMap`). */
 	readonly map: string;
+	/**
+	 * Set for an example that never ends, on purpose, which ■ alone stops (*A program that never
+	 * ends*): the tests hold every other example to end.
+	 */
+	readonly endless?: true;
 }
 
 /** What a part or an entry says, in its order: a paragraph, a list, an example. */

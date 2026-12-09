@@ -9,7 +9,15 @@ import type { ManualSection } from './manual-section.ts';
  * The sections in their order, by their names: the name of the file of each, and its address
  * (`/manual/commands`). The others come with the step that writes them.
  */
-export const SECTION_NAMES = ['your-first-program', 'commands'] as const;
+export const SECTION_NAMES = [
+	'your-first-program',
+	'commands',
+	'indentation-and-blocks',
+	'conditions',
+	'loops',
+	'variables',
+	'functions'
+] as const;
 
 /** The name of a section. */
 export type SectionName = (typeof SECTION_NAMES)[number];

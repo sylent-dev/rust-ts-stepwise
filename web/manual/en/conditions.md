@@ -1,0 +1,130 @@
+# Conditions
+
+A condition is `true` or `false`. It decides whether a block runs: `if` runs it once, [`while`](loops#while) as long as the condition is `true`.
+
+## `if`
+
+`if` runs its block when its condition is `true`, and skips it when it is `false`. Here, the cell in front of the robot is free, and it goes forward; once it has turned, a wall is in front of it, the condition is `false`, and the block is skipped.
+
+```stepwise
+if front_is_clear():
+    forward()
+turn_right()
+if front_is_clear():
+    forward()
+```
+
+```map
+terrain = '''
+.....
+.....
+..#..
+'''
+robot = { at = [1, 1], facing = "east" }
+```
+
+## `else`
+
+`else:` follows the block of an `if`, at the indentation of the `if`, and has no condition. Its block runs when the condition of the `if` is `false`: one of the two blocks runs, never both. Here, at each cell, the robot writes in the console what is on its left.
+
+```stepwise
+repeat 4:
+    forward()
+    if left_is_clear():
+        print("open")
+    else:
+        print("wall")
+```
+
+```map
+terrain = '''
+.#.#.
+.....
+.....
+'''
+robot = { at = [0, 1], facing = "east" }
+```
+
+## `else if`
+
+`else if` gives another condition, tried only when the conditions above it are `false`. An `if` can have any number of them, then one `else`, last: the first condition that is `true` runs its block, and the others are skipped; when none is `true`, the block of `else` runs. Here, the robot looks to its left first, then to its right.
+
+```stepwise
+repeat 4:
+    forward()
+    if left_is_clear():
+        print("open on the left")
+    else if right_is_clear():
+        print("open on the right")
+    else:
+        print("closed")
+```
+
+```map
+terrain = '''
+..###
+.....
+...#.
+'''
+robot = { at = [0, 1], facing = "east" }
+```
+
+## `true` and `false`
+
+The [sensors](commands#sense) of the robot and the [comparisons](#comparisons) give `true` or `false`, and a condition takes nothing else: `if 3:` is an error. `true` and `false` can also be written as they are: `while true:` runs its block until a [`break`](loops#break) leaves it.
+
+## Comparisons
+
+A comparison gives `true` or `false`:
+
+- `a == b` is `true` when `a` and `b` are equal, and `a != b` when they are not. They compare two values of the same type: two numbers, two texts, two colors.
+- `a < b`, `a <= b`, `a > b` and `a >= b` are `true` when `a` is smaller than `b`, smaller or equal, greater, greater or equal. They compare two whole numbers.
+
+`=` gives a value to a variable, and `==` compares two values: `if steps = 3:` is an error. A comparison compares two values only: `1 < steps < 5` is an error, and two comparisons are joined with `and`.
+
+Here, the robot counts its steps, and paints from the third one.
+
+```stepwise
+let steps = 0
+repeat 4:
+    forward()
+    steps = steps + 1
+    if steps > 2:
+        start_painting(red)
+```
+
+```map
+terrain = '''
+.....
+.....
+.....
+'''
+robot = { at = [0, 1], facing = "east" }
+```
+
+## `and`, `or`, `not`
+
+They join conditions:
+
+- `a and b` is `true` when `a` and `b` are both `true`.
+- `a or b` is `true` when at least one of them is `true`.
+- `not a` is `true` when `a` is `false`.
+
+They are read from left to right, and stop as soon as the result is known. `not` comes after the comparisons: `not steps == 3` is `not (steps == 3)`. Parentheses group conditions as they group numbers: `(a or b) and c`.
+
+Here, the robot goes forward as long as the cell in front of it is neither red nor blue.
+
+```stepwise
+while not front_is(red) and not front_is(blue):
+    forward()
+```
+
+```map
+terrain = '''
+.....
+.....
+.....
+'''
+robot = { at = [0, 1], facing = "east" }
+paints = [{ color = "blue", path = [[3, 1]] }]
+```

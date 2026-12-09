@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { menuEntries } from '#lib/command-menu/words.ts';
-import { check, Sandbox, vocabulary } from '#lib/core/core.ts';
+import { check, Sandbox, usedWords, vocabulary } from '#lib/core/core.ts';
 import { loadTestCore } from '#lib/core/test-support.ts';
 import {
 	isSectionName,
@@ -129,7 +129,7 @@ describe('the manual of the website', () => {
 		}
 	});
 
-	it('has examples that the checks accept, on a map that the core reads, run to their end without error', async () => {
+	it('has examples that the checks accept, on a map that the core reads, run to their end without error, but those that never end on purpose', async () => {
 		const sections = await loadManual();
 		const examples = sections.flatMap(({ name, text }) =>
 			blocksOf(text).flatMap((block): [string, Example][] =>
@@ -137,7 +137,7 @@ describe('the manual of the website', () => {
 			)
 		);
 		expect(examples.length).toBeGreaterThan(0);
-		for (const [name, { code, map }] of examples) {
+		for (const [name, { code, map, endless }] of examples) {
 			const where = `${name}: the example ${JSON.stringify(code.split('\n')[0])}`;
 			expect(check(code), where).toStrictEqual([]);
 			using sandbox = Sandbox.fromMap(map);
@@ -147,7 +147,14 @@ describe('the manual of the website', () => {
 				run.step();
 				steps += 1;
 			}
-			expect(run.outcome(), where).toStrictEqual({ type: 'ended' });
+			if (endless) {
+				// Still running, and printing nothing: its console, which has the room of what an
+				// example prints once played to its end, would grow as it plays.
+				expect(run.line, `${where} never ends`).toBeDefined();
+				expect(usedWords(code), `${where} never ends`).not.toContain('print()');
+			} else {
+				expect(run.outcome(), where).toStrictEqual({ type: 'ended' });
+			}
 		}
 	});
 });

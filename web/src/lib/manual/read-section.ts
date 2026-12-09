@@ -11,7 +11,8 @@
 //   links to a place of the manual, `[the colors](commands#colors)`, or `[red](#colors)` in the
 //   same section;
 // - an example: a block of code `stepwise`, then its map, a block `map` that holds the fields of
-//   the `[map]` of the sandbox, which the core reads.
+//   the `[map]` of the sandbox, which the core reads; `stepwise endless` for an example that
+//   never ends, on purpose, which ■ alone stops.
 //
 // Anything else (a table, a picture, a quote, HTML, a deeper heading) is refused with its line:
 // the tests read every file, so that the manual never holds what the page can't draw. CommonMark
@@ -32,6 +33,9 @@ import {
 
 /** The language of a block of code that holds an example. */
 const EXAMPLE = 'stepwise';
+
+/** The word after the language of an example that never ends: `stepwise endless`. */
+const ENDLESS = 'endless';
 
 /** The language of the block that holds the map of the example above it. */
 const MAP = 'map';
@@ -156,10 +160,17 @@ function example(code: Code, map: RootContent | undefined, fail: Fail): Example 
 	if (code.lang !== EXAMPLE) {
 		throw fail(code, `a block of code is an example \`${EXAMPLE}\`, followed by its map`);
 	}
+	const endless = code.meta === ENDLESS;
+	if (!endless && code.meta != null) {
+		throw fail(
+			code,
+			`an example is \`${EXAMPLE}\`, or \`${EXAMPLE} ${ENDLESS}\` when it never ends`
+		);
+	}
 	if (map?.type !== 'code' || map.lang !== MAP) {
 		throw fail(map ?? code, `an example is followed by its map, a block \`${MAP}\``);
 	}
-	return { code: code.value, map: map.value };
+	return { code: code.value, map: map.value, ...(endless && { endless }) };
 }
 
 /** A paragraph or a list. */
