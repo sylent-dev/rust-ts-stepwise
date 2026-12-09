@@ -10,7 +10,7 @@ import {
 	writeCode
 } from './test-support.ts';
 
-test('A name mistyped is underlined a moment after the last key, and says why under the pointer', async ({
+test('A name mistyped is underlined a moment after the last key, and says why under the pointer, after its family', async ({
 	page
 }) => {
 	await openSandbox(page);
@@ -25,6 +25,6 @@ test('A name mistyped is underlined a moment after the last key, and says why un
 
 	await waves.hover();
 	const tip = underlineTip(page);
-	await expect(tip).toContainText('No function is named forwrd.');
+	await expect(tip).toContainText('NameError: No function is named forwrd.');
 	await expect(tip).toContainText('A call needs a function, built in or defined above it.');
 });

@@ -1,8 +1,8 @@
 // What an error says once it has stopped a program while it ran (see Error handling in specs.md):
-// the same two sentences as an error of the checks (error-text.ts), what happened in this program
-// then the rule. The core gives it as a code with its values (crates/wasm/src/runtime_error.rs);
-// its sentences are the messages of locales/en/errors.ftl, which this module names and gives
-// their values.
+// as an error of the checks (error-text.ts), its family, then two sentences, what happened in this
+// program then the rule. The core gives it as a code with its values
+// (crates/wasm/src/runtime_error.rs); its sentences are the messages of locales/en/errors.ftl,
+// which this module names and gives their values.
 
 import type {
 	BinaryOperator,
@@ -11,6 +11,7 @@ import type {
 	UnaryOperator
 } from '#lib/core/core.ts';
 import { type MessageArguments, t } from '#lib/i18n.ts';
+import type { ErrorFamily } from './error-family.ts';
 import { type ErrorText, errorMessage } from './error-text.ts';
 
 /** The code of an error while running. */
@@ -104,6 +105,41 @@ const VALUES: { [C in RuntimeErrorCode]: (kind: KindOf[C]) => MessageArguments }
 	internal: none
 };
 
+/**
+ * The family of each error while running, as Python would name it; a mistake of the core has none,
+ * since the program has no mistake. A code added to the core is refused here until it is placed.
+ */
+const FAMILIES = {
+	// The values a statement or an operator refuses.
+	'condition-not-boolean': 'TypeError',
+	'repeat-count-not-number': 'TypeError',
+	'negative-repeat-count': 'ValueError',
+	'unary-operand': 'TypeError',
+	'binary-operands': 'TypeError',
+	'logic-operand': 'TypeError',
+	'division-by-zero': 'ValueError',
+	overflow: 'ValueError',
+	'text-too-long': 'ValueError',
+
+	// The calls.
+	'no-value': 'TypeError',
+	'too-many-calls': 'RecursionError',
+
+	// What the robot can't do.
+	bump: 'RobotError',
+	'already-carrying': 'RobotError',
+	'no-item-here': 'RobotError',
+	'not-carrying': 'RobotError',
+	'item-already-here': 'RobotError',
+	'value-not-color': 'TypeError',
+
+	// What `print` can't write.
+	'line-too-long': 'ValueError',
+
+	// A mistake of the core.
+	internal: undefined
+} satisfies Record<RuntimeErrorCode, ErrorFamily | undefined>;
+
 /** Whether a text is the code of an error while running. */
 function isRuntimeErrorCode(code: string): code is RuntimeErrorCode {
 	return Object.hasOwn(VALUES, code);
@@ -121,12 +157,13 @@ function valuesOf<C extends RuntimeErrorCode>(kind: KindOf[C]): MessageArguments
 }
 
 /**
- * The two sentences of an error that stopped a program. Besides the values of its code, each
- * message may write the line of the error (`$line`).
+ * The family and the two sentences of an error that stopped a program. Besides the values of its
+ * code, each message may write the line of the error (`$line`).
  */
 export function runtimeErrorText(error: RuntimeError): ErrorText {
 	const values = { line: error.span.line, ...valuesOf(error.kind) };
 	return {
+		family: FAMILIES[error.kind.code],
 		title: t(errorMessage(error.kind.code, 'title'), values),
 		rule: t(errorMessage(error.kind.code, 'rule'), values)
 	};

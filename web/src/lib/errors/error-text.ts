@@ -1,8 +1,9 @@
-// What an error of the checks says (see An error in docs/design-system.md): two sentences, what
-// happened in this program, then the rule, true of every program. The core gives an error as a
-// code with its values (crates/wasm/src/check.rs), never as a sentence; its sentences are the
-// messages of locales/en/errors.ftl, which this module names and gives their values. The errors
-// while running have theirs too (runtime-error-text.ts), in the same family of messages.
+// What an error of the checks says (see An error in docs/design-system.md): its family, then two
+// sentences, what happened in this program, then the rule, true of every program. The core gives
+// an error as a code with its values (crates/wasm/src/check.rs), never as a sentence; its sentences
+// are the messages of locales/en/errors.ftl, which this module names and gives their values, and
+// its family a name of the language, never translated (error-family.ts). The errors while running
+// have theirs too (runtime-error-text.ts), their messages named as these.
 
 import type {
 	ForeignWord,
@@ -12,9 +13,15 @@ import type {
 	Span
 } from '#lib/core/core.ts';
 import { type MessageArguments, t } from '#lib/i18n.ts';
+import type { ErrorFamily } from './error-family.ts';
 
-/** The two sentences of an error. */
+/** What an error says: its family, then its two sentences. */
 export interface ErrorText {
+	/**
+	 * Its family, written before the sentence in extra-bold, in the red of an error:
+	 * `TypeError`. A mistake of the core has none.
+	 */
+	readonly family?: ErrorFamily;
 	/** What happened in this program, written in extra-bold: `paint_side takes 1 value, not 2.` */
 	readonly title: string;
 	/** The rule, true of every program: `A call gives one value for each parameter…` */
@@ -150,6 +157,72 @@ const VALUES: { [C in ErrorCode]: (kind: KindOf[C]) => MessageArguments } = {
 	'expression-alone': none
 };
 
+/**
+ * The family of each error of the checks, as Python would name it: a sign out of place is a
+ * `SyntaxError`, a call with too many values a `TypeError`, as in Python, even if the checks find
+ * it before running. A code added to the core is refused here until it is placed.
+ */
+const FAMILIES = {
+	// The characters of the source: the lexer.
+	tab: 'IndentationError',
+	'wrong-indent': 'IndentationError',
+	'unclosed-text': 'SyntaxError',
+	'unknown-escape': 'SyntaxError',
+	'single-quote': 'SyntaxError',
+	'number-too-large': 'ValueError',
+	'name-starts-with-digit': 'SyntaxError',
+	'symbol-for-keyword': 'SyntaxError',
+	'unexpected-character': 'SyntaxError',
+
+	// The order of its words: the parser.
+	'expected-value': 'SyntaxError',
+	'trailing-comma': 'SyntaxError',
+	'not-after-operator': 'SyntaxError',
+	'unexpected-token': 'SyntaxError',
+	'unclosed-paren': 'SyntaxError',
+	'unmatched-paren': 'SyntaxError',
+	'assign-in-expression': 'SyntaxError',
+	'chained-comparison': 'SyntaxError',
+	'foreign-word': 'SyntaxError',
+	'expected-name': 'SyntaxError',
+	'keyword-as-name': 'SyntaxError',
+	'expected-equal': 'SyntaxError',
+	'unexpected-indent': 'IndentationError',
+	'expected-colon': 'SyntaxError',
+	'after-colon': 'SyntaxError',
+	'empty-block': 'IndentationError',
+	'comment-only-block': 'IndentationError',
+	'else-without-if': 'SyntaxError',
+	'else-after-else': 'SyntaxError',
+	'expected-function-name': 'SyntaxError',
+	'expected-parentheses': 'SyntaxError',
+	'invalid-parameter': 'SyntaxError',
+	'expression-too-deep': 'SyntaxError',
+	'blocks-too-deep': 'SyntaxError',
+
+	// Its names and its structure: the checker.
+	'break-outside-loop': 'SyntaxError',
+	'return-outside-function': 'SyntaxError',
+	'nested-function': 'SyntaxError',
+	'not-snake-case': 'NameError',
+	'reserved-name': 'NameError',
+	'duplicate-parameter': 'NameError',
+	'unknown-name': 'NameError',
+	'undeclared-variable-changed': 'NameError',
+	'variable-before-let': 'NameError',
+	'variable-after-block': 'NameError',
+	'main-variable-in-function': 'NameError',
+	'already-declared': 'NameError',
+	'duplicate-function': 'NameError',
+	'name-of-function': 'NameError',
+	'called-before-definition': 'NameError',
+	'wrong-value-count': 'TypeError',
+	'function-without-parentheses': 'TypeError',
+	'variable-called': 'TypeError',
+	'unknown-function': 'NameError',
+	'expression-alone': 'SyntaxError'
+} satisfies Record<ErrorCode, ErrorFamily>;
+
 /** Whether a text is the code of an error of the checks. */
 function isErrorCode(code: string): code is ErrorCode {
 	return Object.hasOwn(VALUES, code);
@@ -179,13 +252,14 @@ function valuesOf<C extends ErrorCode>(kind: KindOf[C]): MessageArguments {
 }
 
 /**
- * The two sentences of an error of the checks. Besides the values of its code, each message may
- * write the line of the error (`$line`).
+ * The family and the two sentences of an error of the checks. Besides the values of its code, each
+ * message may write the line of the error (`$line`).
  */
 export function errorText(error: ProgramError): ErrorText {
 	const subject = subjectOf(error.kind);
 	const values = { line: error.span.line, ...valuesOf(error.kind) };
 	return {
+		family: FAMILIES[error.kind.code],
 		title: t(errorMessage(subject, 'title'), values),
 		rule: t(errorMessage(subject, 'rule'), values)
 	};

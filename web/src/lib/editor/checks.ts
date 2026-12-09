@@ -25,8 +25,12 @@ import {
 import { check, type ProgramError } from '#lib/core/core.ts';
 import { t } from '#lib/i18n.ts';
 
-/** What the editor says of a stretch it underlines: one sentence in extra-bold, and maybe a rule. */
+/**
+ * What the editor says of a stretch it underlines: one sentence in extra-bold, maybe after the
+ * family of its error (`NameError`), and maybe a rule.
+ */
 export interface Note {
+	readonly family?: string;
 	readonly title: string;
 	readonly rule?: string;
 }
@@ -235,15 +239,27 @@ export function notesAt(state: EditorState, place: number, side: -1 | 1): NotesA
 	return notes.length > 0 ? { from, to, notes } : undefined;
 }
 
-/** The tip of the underlines under the pointer: each note, its sentence in extra-bold first. */
+/**
+ * The tip of the underlines under the pointer: each note, its sentence in extra-bold first, after
+ * the family of its error, as the console writes it (`NameError: No function is named foward.`).
+ */
 function tipOf(notes: readonly Note[]): HTMLElement {
 	const tip = document.createElement('div');
 	tip.className = 'underline-tip';
-	for (const { title, rule } of notes) {
+	for (const { family, title, rule } of notes) {
 		const note = document.createElement('p');
+		const heading = document.createElement('span');
+		heading.className = 'underline-title';
+		if (family !== undefined) {
+			const named = document.createElement('span');
+			named.className = 'error-family';
+			named.textContent = `${family}:`;
+			heading.append(named, ' ');
+		}
 		const strong = document.createElement('strong');
 		strong.textContent = title;
-		note.append(strong);
+		heading.append(strong);
+		note.append(heading);
 		if (rule !== undefined) {
 			const sentence = document.createElement('span');
 			sentence.textContent = rule;

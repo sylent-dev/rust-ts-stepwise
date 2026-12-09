@@ -112,6 +112,35 @@ a.manual-name:hover { background: var(--band-hover); }
 .manual-console b { color: var(--weak); font: var(--weight-strong) var(--size-text) var(--font-text); }
 .manual-out { color: var(--text); font: var(--weight-code) var(--size-code-small)/var(--line-code-small) var(--font-code); font-variant-ligatures: none; }
 
+/* An example with an error: the console across its whole width, under its code and its map, so that the
+   two sentences of the error read in full (chosen by the owner on 2026-12-09). One that the checks refuse
+   has no map: its code takes the width, its console shows the error at once. One that stops on an error
+   keeps, unseen, the room of its error until it comes, so that it keeps its size as it plays. */
+.manual-example.has-error { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "code map" "console console"; }
+.has-error .manual-code { grid-area: code; border-radius: var(--radius) 0 0 0; }
+.has-error .manual-map { grid-area: map; border-radius: 0 var(--radius) 0 0; }
+.manual-example.has-error.is-refused { grid-template-columns: minmax(0, 1fr); grid-template-areas: "code" "console"; }
+.has-error.is-refused .manual-code { border-radius: var(--radius) var(--radius) 0 0; }
+.manual-console.is-wide { grid-area: console; min-height: 0; border-radius: 0 0 var(--radius) var(--radius); }
+.manual-error-room { display: grid; }
+.manual-error-room > * { grid-area: 1 / 1; }
+.manual-room { visibility: hidden; }
+/* The error as the console of the level screen lists it: its line in red, the two sentences beside it. */
+.manual-error { display: grid; grid-template-columns: 5ch minmax(0, 1fr); gap: var(--space-12); color: var(--text); font: var(--weight-code) var(--size-code-small)/var(--line-code-small) var(--font-code); font-variant-ligatures: none; }
+.manual-error-line { color: var(--error); font-weight: var(--weight-code-strong); }
+/* Not the name of the console: the sentence of the error, in the font and the color of the code. */
+.manual-console .manual-error b { color: inherit; font: inherit; font-weight: var(--weight-code-strong); }
+/* The wave under an error found before running, as in the editor; the line of an error while running on
+   the soft red of the editor. */
+.manual-words { position: relative; display: inline-block; min-height: var(--line-code); vertical-align: top; }
+.manual-wave { position: absolute; left: calc(var(--at) * 1ch); top: calc(var(--line-code) - 5px); width: calc(var(--length) * 1ch); height: 4px; background: var(--error); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='4'%3E%3Cpath d='M0 3 Q1.5 0 3 2 T6 3' fill='none' stroke='black' stroke-width='1.3'/%3E%3C/svg%3E") repeat-x; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='4'%3E%3Cpath d='M0 3 Q1.5 0 3 2 T6 3' fill='none' stroke='black' stroke-width='1.3'/%3E%3C/svg%3E") repeat-x; }
+.manual-line.is-error { background: var(--error-soft); }
+/* Open: the numbers of the lines (tabs 1 to 3), grey as in the margin of the editor; the cross of an
+   error while running beside its number, both in red on its line. */
+.manual-number { display: inline-block; width: 2ch; margin-right: var(--space-12); color: var(--weak); text-align: right; user-select: none; }
+.manual-cross { display: inline-flex; align-items: center; justify-content: center; width: 12px; height: var(--line-code); margin: 0 var(--space-6) 0 calc(-1 * var(--space-6)); vertical-align: top; color: var(--error); }
+.manual-line.is-error .manual-number { color: var(--error); font-weight: var(--weight-code-strong); }
+
 /* The drawer, over the map and the panels of the level screen, the code still in view. */
 .manual-drawer { top: 49px; right: 0; bottom: 0; width: 50%; display: flex; flex-direction: column; background: var(--surface); border: 0; border-radius: 0; box-shadow: var(--drawer-shadow); }
 .app-window.is-large .manual-drawer { width: calc(100% - var(--crossing)); }
@@ -165,10 +194,11 @@ a.manual-name:hover { background: var(--band-hover); }
    before the results, whose cells are on the grey of a band; true lit in amber, false faded, so that the
    pattern of each operator shows at a glance. */
 .manual-truths { display: flex; flex-wrap: wrap; gap: var(--space-16) var(--space-24); align-items: flex-start; margin: 0 0 var(--space-12); }
-.manual-truth { border: 1px solid var(--weak); border-collapse: collapse; }
+/* One line alone draws a table: its frame, under its headings and its rows (the owner, 2026-12-09). */
+.manual-truth { border: 1px solid var(--hover); border-collapse: collapse; }
 .manual-truth th, .manual-truth td { padding: var(--space-6) var(--space-12); text-align: center; border-bottom: 1px solid var(--hover); }
-.manual-truth th { padding-block: var(--space-4); color: var(--weak); font-weight: var(--weight-strong); border-bottom-color: var(--weak); }
-.manual-truth .is-first { border-left: 2px solid var(--weak); }
+.manual-truth th { padding-block: var(--space-4); color: var(--weak); font-weight: var(--weight-strong); }
+.manual-truth .is-first { border-left: 1px solid var(--hover); }
 .manual-truth td.is-result { background: var(--band); }
 .manual-truth .is-true { color: var(--accent-text); }
 .manual-truth .is-true code { font-weight: var(--weight-code-strong); }

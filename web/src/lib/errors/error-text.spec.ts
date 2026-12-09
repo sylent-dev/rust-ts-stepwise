@@ -109,6 +109,25 @@ describe('errorText', () => {
 		expect(warn).not.toHaveBeenCalled();
 	});
 
+	it('names the family of every error as Python would, before running', () => {
+		const families = new Set(allErrors().map((error) => errorText(error).family));
+		expect(families).toEqual(
+			new Set(['SyntaxError', 'IndentationError', 'NameError', 'TypeError', 'ValueError'])
+		);
+		const familyOf = (program: string) => {
+			const [first] = check(program);
+			return first && errorText(first).family;
+		};
+		expect(familyOf('if true\n    forward()\n')).toBe('SyntaxError');
+		expect(familyOf('elif\n')).toBe('SyntaxError');
+		expect(familyOf('if true:\n      forward()\n')).toBe('IndentationError');
+		expect(familyOf('print(sidse)\n')).toBe('NameError');
+		expect(familyOf('let paintSide = 3\n')).toBe('NameError');
+		expect(familyOf('forward(3)\n')).toBe('TypeError');
+		expect(familyOf('let go = forward\n')).toBe('TypeError');
+		expect(familyOf('let a = 9223372036854775808\n')).toBe('ValueError');
+	});
+
 	it('writes the names, the words and the numbers of the error', () => {
 		expect(textOf('print(sidse)\n')).toEqual([
 			'The name sidse does not exist.',

@@ -44,6 +44,9 @@ const PROGRAMS: readonly string[] = [
 	`print("${LONGEST}", "x")\n`
 ];
 
+/** The mistake of the core, which no program gives: the checks rule out what would. */
+const INTERNAL: RuntimeError = { span: { line: 1, from: 0, to: 1 }, kind: { code: 'internal' } };
+
 /** The error that stopped a program, run in the sandbox to its end. */
 function errorOf(source: string): RuntimeError {
 	using sandbox = new Sandbox(SANDBOX);
@@ -71,11 +74,7 @@ describe('runtimeErrorText', () => {
 
 	it('gives every error two sentences, each with its values', () => {
 		const warn = vi.spyOn(console, 'warn');
-		const internal: RuntimeError = {
-			span: { line: 1, from: 0, to: 1 },
-			kind: { code: 'internal' }
-		};
-		for (const error of [...PROGRAMS.map(errorOf), internal]) {
+		for (const error of [...PROGRAMS.map(errorOf), INTERNAL]) {
 			const { title, rule } = runtimeErrorText(error);
 			for (const sentence of [title, rule]) {
 				expect(sentence, error.kind.code).toMatch(/^\S.*\.$/u);
@@ -83,6 +82,20 @@ describe('runtimeErrorText', () => {
 			}
 		}
 		expect(warn).not.toHaveBeenCalled();
+	});
+
+	it('names the family of every error as Python would, but the mistake of the core', () => {
+		const familyOf = (source: string) => runtimeErrorText(errorOf(source)).family;
+		const families = new Set(PROGRAMS.map(familyOf));
+		expect(families).toEqual(new Set(['TypeError', 'ValueError', 'RecursionError', 'RobotError']));
+		expect(familyOf('if 3:\n    forward()\n')).toBe('TypeError');
+		expect(familyOf('print("Sides: " + 4)\n')).toBe('TypeError');
+		expect(familyOf('print(1 / 0)\n')).toBe('ValueError');
+		expect(familyOf('function down(depth):\n    down(depth + 1)\n\ndown(1)\n')).toBe(
+			'RecursionError'
+		);
+		expect(familyOf('turn_left()\nforward()\n')).toBe('RobotError');
+		expect(runtimeErrorText(INTERNAL).family).toBeUndefined();
 	});
 
 	it('writes the type of a value in words', () => {

@@ -34,11 +34,18 @@ function render() {
     : `<div class="group"><span>${variant.label}</span>${Object.entries(variant.options).map(([value, label]) =>
       `<button type="button" data-variant="${key}" data-value="${value}" aria-pressed="${chosen[key] === value}">${label}</button>`).join("")}</div>`).join("");
   const style = INTERFACE_STYLES[chosen.theme];
-  document.getElementById("sheet").innerHTML = `
+  // A tab clicked draws the page again where it is read: the page keeps its height until the drawings
+  // of the new one have theirs, so that the scroll is never brought back to the top.
+  const sheet = document.getElementById("sheet");
+  const scrolled = window.scrollY;
+  sheet.style.minHeight = `${sheet.offsetHeight}px`;
+  sheet.innerHTML = `
     <header class="page-header"><h1>Interface · ${style.title}</h1><p>${style.text}</p></header>
     ${SECTIONS.length > 10 ? `<nav class="page-contents" aria-label="Sections">${SECTIONS.map(([title], index) =>
       `<a href="#section-${index + 1}">${index + 1}. ${title}</a>`).join("")}</nav>` : ""}
     ${SECTIONS.map(([title, content], index) => `<section class="page-section" id="section-${index + 1}"><h2>${index + 1}. ${title}</h2>${content()}</section>`).join("")}`;
+  window.scrollTo(0, scrolled);
+  Promise.all([...sheet.querySelectorAll("img")].map(image => image.decode().catch(() => {}))).then(() => { sheet.style.minHeight = ""; });
 }
 
 document.getElementById("tabs").addEventListener("click", event => {

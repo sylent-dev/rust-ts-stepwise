@@ -31,3 +31,5 @@
 .app-message { display: grid; grid-template-columns: 7ch 1fr; gap: var(--space-12); }
 .app-place-link { color: var(--error); font-weight: var(--weight-code-strong); }
 .app-message b { font-weight: var(--weight-code-strong); }
+/* The family of an error before its first sentence, in the red of an error, as Python writes it. */
+.app-error-family { color: var(--error); font-weight: var(--weight-code-strong); }

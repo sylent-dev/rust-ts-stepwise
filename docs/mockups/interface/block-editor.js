@@ -51,7 +51,7 @@ function appEditor({ lines, next, error, breakpoints = [], underlines = [], hint
     const kind = number === next ? "is-next" : number === error ? "is-error" : "";
     const marks = underlines.filter(underline => underline.line === number).map(underline =>
       `<span class="app-underline is-${underline.kind ?? "error"}" style="left:calc(14px + ${underline.col - 1}ch);width:${underline.length}ch"></span>`).join("");
-    const note = hint?.line === number ? `<div class="app-popup app-hover-note" style="left:calc(14px + ${hint.col - 1}ch)"><b>${hint.title}</b>${hint.help ? `<br>${hint.help}` : ""}</div>` : "";
+    const note = hint?.line === number ? `<div class="app-popup app-hover-note" style="left:calc(14px + ${hint.col - 1}ch)">${hint.family ? appErrorSentences(hint.title, hint.help, hint.family) : `<b>${hint.title}</b>${hint.help ? `<br>${hint.help}` : ""}`}</div>` : "";
     const selection = selected.includes(number) ? `<span class="app-selection" style="width:${text.length + 1}ch"></span>` : "";
     const textCursor = caret?.line === number ? `<span class="app-caret" style="left:calc(14px + ${caret.col - 1}ch)"></span>` : "";
     const pair = matches.filter(match => match.line === number).map(match =>

@@ -1,0 +1,29 @@
+/* Open: the examples with an error in the manual, and 9. Errors (step 22c2). */
+.page-note { margin: 0 0 12px; max-width: 900px; color: #adb5bd; }
+
+/* An error of 9. Errors: its name in the margin, as a command of 2. Commands, in the font of the text. */
+.app-window .manual-text .errors-sign { display: block; font: var(--weight-strong) var(--size-lead)/var(--line-text) var(--font-text); }
+.errors-sign code { font: var(--weight-code-strong) var(--size-code-in-text) var(--font-code) !important; }
+.errors-fix { margin-top: var(--space-12) !important; }
+.manual-text .manual-example + p { margin-top: var(--space-12); }
+
+/* The families and their errors: a card each. */
+.errors-cards { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+.errors-card { width: 330px; padding: 12px 16px; background: #1b1d20; border-radius: 6px; }
+.errors-card h4 { margin: 0 0 4px; color: #e9ecef; font-size: 15px; }
+.errors-card h4 code { color: #e9ecef; font-size: 14px; }
+.errors-card ul { margin: 0 0 8px; padding-left: 18px; color: #dee2e6; font: 12px/1.5 ui-monospace, monospace; }
+.errors-card i { color: #868e96; font-style: normal; }
+.errors-when { margin: 6px 0 4px; color: #adb5bd; font-size: 12px; }
+/* In 9. Errors, when the family is found, before what it is about. */
+.errors-when-inline { color: var(--weak); }
+
+/* The table of the families in 9. Errors, drawn as the truth tables, by one line alone. */
+.errors-table { width: 100%; margin: 0 0 var(--space-12); border: 1px solid var(--hover); border-collapse: collapse; font-size: var(--size-text); line-height: var(--line-text); }
+.errors-table th, .errors-table td { padding: var(--space-6) var(--space-12); text-align: left; vertical-align: top; border-bottom: 1px solid var(--hover); }
+.errors-table th { color: var(--weak); font-weight: var(--weight-strong); }
+.errors-table td:first-child { background: var(--band); }
+.errors-table td:nth-child(2) { color: var(--weak); }
+.errors-table code { font: var(--weight-code-strong) var(--size-code-in-text) var(--font-code); }
+/* Each error a link to its entry, as the links of the manual. */
+.manual-text .errors-link { color: var(--accent-text); font-weight: var(--weight-strong); cursor: pointer; }

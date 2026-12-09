@@ -73,7 +73,7 @@ test('An error that stops the program is in the console, and its click shows its
 	const consolePanel = panelOf(page, 'Console');
 	await expect(consolePanel).toContainText('start');
 	const error = consolePanel.getByRole('button', { name: /^Ln 3 / });
-	await expect(error).toContainText('The program divided by zero.');
+	await expect(error).toContainText('ValueError: The program divided by zero.');
 
 	await error.click();
 	await expect(cursorOf(page)).toHaveText(/^Ln 3, /);

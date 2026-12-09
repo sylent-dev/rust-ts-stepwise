@@ -21,7 +21,7 @@ function manualFrames({ map, trace }) {
     if (brush) rows[y][x] = brush;
     if (eraser) { rows[y][x] = "."; links = links.filter(link => !link.split(" ").includes(`${x},${y}`)); }
   };
-  const frame = (line, pincer = false) => ({ line, pincer, rows: rows.map(row => row.join("")), links: [...links], robot: [x, y, facing], items: [...items], carrying, out: [...out] });
+  const frame = (line, pincer = false, failed = false) => ({ line, pincer, failed, rows: rows.map(row => row.join("")), links: [...links], robot: [x, y, facing], items: [...items], carrying, out: [...out] });
   const frames = [frame(null)];
   for (const [line, action] of trace) {
     // Only the first colon separates the action from its value: a printed text may hold others.
@@ -41,13 +41,21 @@ function manualFrames({ map, trace }) {
     if (verb === "pick") { items.delete(`${x},${y}`); carrying = true; }
     if (verb === "drop") { items.add(`${x},${y}`); carrying = false; }
     if (verb === "print") out.push(value);
-    frames.push(frame(line, verb === "pick" || verb === "drop"));
+    // "fail": the program stops on an error at this line, the robot where it stands.
+    frames.push(frame(line, verb === "pick" || verb === "drop", verb === "fail"));
   }
   return frames;
 }
 
 const MANUAL_ENTRIES = Object.fromEntries([...MANUAL_COMMANDS.flatMap(({ entries }) => entries), ...MANUAL_TALL_EXAMPLES, MANUAL_AND_EXAMPLE].map(entry => [entry.id, entry]));
 const MANUAL_FRAMES = Object.fromEntries(Object.values(MANUAL_ENTRIES).map(entry => [entry.id, manualFrames(entry)]));
+// The examples of the other sections, which their scripts add.
+const manualRegister = (...entries) => {
+  for (const entry of entries) {
+    MANUAL_ENTRIES[entry.id] = entry;
+    if (entry.map) MANUAL_FRAMES[entry.id] = manualFrames(entry);
+  }
+};
 
 function manualMap(entry, frame) {
   const extras = appMapLife(frame.rows);
@@ -59,15 +67,45 @@ function manualMap(entry, frame) {
   return appMap(frame.rows, extras, MANUAL_CELL, frame.links);
 }
 
+// The numbers of the lines, in an example with an error alone, so that the line that its console names
+// shows beside its code; the others have none (chosen by the owner on 2026-12-09, over no numbers at all
+// and numbers in every example).
+const manualNumbered = entry => Boolean(entry.error);
+
+// The error of an example as the console of the level screen lists it: its line, what happened in
+// this program in bold, the rule under it. Not a button: nothing to put the cursor on.
+const manualError = error => `<div class="manual-error"><span class="manual-error-line">Ln ${error.line + 1}</span><span>${appErrorSentences(error.title, error.rule, error.family)}</span></div>`;
+
+// A line of an example: its number when the tab asks for it, the cross of an error while running in
+// its margin, the wave under an error found before running.
+function manualLine(entry, line, index, frame) {
+  const error = entry.error?.line === index ? entry.error : null;
+  const failed = Boolean(error && frame.failed);
+  const number = manualNumbered(entry) ? `<span class="manual-number">${index + 1}</span>` : "";
+  const cross = number && entry.error?.when === "run" ? `<span class="manual-cross">${failed ? ICONS.close(11) : ""}</span>` : "";
+  const wave = error?.when === "checks" ? `<span class="manual-wave" style="--at:${error.col - 1};--length:${error.length}"></span>` : "";
+  return `<span class="manual-line ${frame.line === index && !frame.failed ? "is-on" : ""} ${failed ? "is-error" : ""}">${number}${cross}<span class="manual-words">${highlightCode(line) || " "}${wave}</span></span>`;
+}
+
 // An example: its code, to type again rather than copy, the small map where it plays, filling the rest
-// of the example, and the console, named as on the level screen, when it prints.
+// of the example, and the console, named as on the level screen, when it prints. An example with an
+// error has the console across its whole width, under its code and its map (chosen by the owner on
+// 2026-12-09): one that the checks refuse has no map and no ▶, since nothing moves, and its console
+// shows its error at once; one that stops on an error plays until it, its console empty until then,
+// with the room of the error.
 function manualExample(entry, step = 0) {
-  const frame = MANUAL_FRAMES[entry.id][step];
-  const prints = entry.lines.some(line => line.startsWith("print"));
-  return `<div class="manual-example ${prints ? "has-console" : ""}" data-example="${entry.id}" data-frame="${step}">
-    <div class="manual-code"><pre>${entry.lines.map((line, index) => `<span class="manual-line ${frame.line === index ? "is-on" : ""}">${highlightCode(line) || " "}</span>`).join("")}</pre><button type="button" class="manual-run" title="Run the example" aria-label="Run the example">${ICONS.play(14)}</button><button type="button" class="manual-stop" title="Stop and go back to the start" aria-label="Stop">${ICONS.stop(14)}</button></div>
-    <div class="manual-map">${manualMap(entry, frame)}</div>
-    ${prints ? `<div class="manual-console"><b>Console</b><div class="manual-out">${frame.out.join("<br>")}</div></div>` : ""}
+  const frame = entry.map ? MANUAL_FRAMES[entry.id][step] : { line: null, failed: false, out: [] };
+  const prints = entry.lines.some(line => line.trim().startsWith("print"));
+  const refused = entry.error?.when === "checks";
+  const kind = entry.error ? `has-error ${refused ? "is-refused" : ""}` : prints ? "has-console" : "";
+  const controls = refused ? "" : `<button type="button" class="manual-run" title="Run the example" aria-label="Run the example">${ICONS.play(14)}</button><button type="button" class="manual-stop" title="Stop and go back to the start" aria-label="Stop">${ICONS.stop(14)}</button>`;
+  const console = entry.error
+    ? `<div class="manual-console is-wide"><b>Console</b><div class="manual-error-room">${refused ? "" : `<div class="manual-room">${manualError(entry.error)}</div>`}<div class="manual-out">${refused || frame.failed ? manualError(entry.error) : ""}</div></div></div>`
+    : prints ? `<div class="manual-console"><b>Console</b><div class="manual-out">${frame.out.join("<br>")}</div></div>` : "";
+  return `<div class="manual-example ${kind}" data-example="${entry.id}" data-frame="${step}">
+    <div class="manual-code"><pre>${entry.lines.map((line, index) => manualLine(entry, line, index, frame)).join("")}</pre>${controls}</div>
+    ${refused ? "" : `<div class="manual-map">${manualMap(entry, frame)}</div>`}
+    ${console}
   </div>`;
 }
 
@@ -103,12 +141,18 @@ function manualResults(query, chosen = 0) {
   }).join("")}`).join("")}`;
 }
 
-// The list on the left: the ten sections, the open one with its categories, or the results of a search.
-const manualList = (query, here, chosen) => query.trim() ? manualResults(query, chosen) : `<nav class="manual-sections">${MANUAL_SECTIONS.map((title, index) => index === 1
-  ? `<a class="manual-section is-open">${index + 1}. ${title}</a>${MANUAL_CATEGORIES.map(category => `<a class="manual-category ${category === here ? "is-here" : ""}" data-anchor="${category}">${category}</a>`).join("")}`
+// The sections drawn in a window, by their number: the parts of each, the first one marked at first, and
+// its text. 2. Commands is drawn here; the scripts of the other sections add theirs.
+const MANUAL_PAGES = {
+  2: { anchors: MANUAL_CATEGORIES, article: () => `<h1>2. ${MANUAL_SECTIONS[1]}</h1><p class="manual-lead">${MANUAL_LEAD}</p>${MANUAL_COMMANDS.map(manualCategory).join("")}` },
+};
+
+// The list on the left: the ten sections, the open one with its parts, or the results of a search.
+const manualList = (query, here, chosen, open = 2) => query.trim() ? manualResults(query, chosen) : `<nav class="manual-sections">${MANUAL_SECTIONS.map((title, index) => index === open - 1
+  ? `<a class="manual-section is-open">${index + 1}. ${title}</a>${MANUAL_PAGES[open].anchors.map(anchor => `<a class="manual-category ${anchor === here ? "is-here" : ""}" data-anchor="${anchor}">${anchor}</a>`).join("")}`
   : `<a class="manual-section">${index + 1}. ${title}</a>`).join("")}</nav>`;
 
-const manualToc = here => `<nav class="manual-toc"><b>On this page</b>${MANUAL_CATEGORIES.map(category => `<a class="${category === here ? "is-here" : ""}" data-anchor="${category}">${category}</a>`).join("")}</nav>`;
+const manualToc = (here, open = 2) => `<nav class="manual-toc"><b>On this page</b>${MANUAL_PAGES[open].anchors.map(anchor => `<a class="${anchor === here ? "is-here" : ""}" data-anchor="${anchor}">${anchor}</a>`).join("")}</nav>`;
 
 // The page of the manual, without a header: the column of the sections runs from top to bottom with
 // the name at its top, the content up to the top of the window, the way back at the bottom of the
@@ -116,12 +160,14 @@ const manualToc = here => `<nav class="manual-toc"><b>On this page</b>${MANUAL_C
 // home screen, in the same tab: the button then leads to it, named as the menu Level › All levels, and
 // so does the logo.
 // `query` is a search typed, `result` its result chosen with the arrows.
-function manualWindow({ size = [1280, 720], back = "18. Paint a square", query = "", result = 0 } = {}) {
-  return `<div class="app-window manual-window ${size[0] >= LARGE_FROM ? "is-large" : ""}" style="width:${size[0]}px;height:${size[1]}px">
+// `open` is the number of the section shown, one of MANUAL_PAGES.
+function manualWindow({ size = [1280, 720], back = "18. Paint a square", query = "", result = 0, open = 2 } = {}) {
+  const page = MANUAL_PAGES[open];
+  return `<div class="app-window manual-window ${size[0] >= LARGE_FROM ? "is-large" : ""}" data-page="${open}" style="width:${size[0]}px;height:${size[1]}px">
     <div class="manual-body">
-      <aside class="manual-side">${back ? `<div class="manual-name">${appWordmark(21)}</div>` : `<a class="manual-name is-home" title="All levels">${appWordmark(21)}</a>`}${manualSearch(query)}<div class="manual-list">${manualList(query, "Move", result)}</div><button type="button" class="manual-back"><span>${back ? `Back to ${back}` : "Back to all levels"}</span></button></aside>
-      <div class="manual-content"><article class="manual-text"><h1>2. ${MANUAL_SECTIONS[1]}</h1><p class="manual-lead">${MANUAL_LEAD}</p>${MANUAL_COMMANDS.map(manualCategory).join("")}</article></div>
-      ${manualToc("Move")}
+      <aside class="manual-side">${back ? `<div class="manual-name">${appWordmark(21)}</div>` : `<a class="manual-name is-home" title="All levels">${appWordmark(21)}</a>`}${manualSearch(query)}<div class="manual-list">${manualList(query, page.anchors[0], result, open)}</div><button type="button" class="manual-back"><span>${back ? `Back to ${back}` : "Back to all levels"}</span></button></aside>
+      <div class="manual-content"><article class="manual-text">${page.article()}</article></div>
+      ${manualToc(page.anchors[0], open)}
       ${size[0] >= MANUAL_BUDDY_FROM ? manualBuddy() : ""}
     </div>
   </div>`;
@@ -185,9 +231,9 @@ function manualDraw(example, step) {
   const frame = MANUAL_FRAMES[entry.id][step];
   example.dataset.frame = step;
   example.querySelector(".manual-map").innerHTML = manualMap(entry, frame);
-  example.querySelectorAll(".manual-line").forEach((line, index) => line.classList.toggle("is-on", index === frame.line));
+  example.querySelector("pre").innerHTML = entry.lines.map((line, index) => manualLine(entry, line, index, frame)).join("");
   const out = example.querySelector(".manual-out");
-  if (out) out.innerHTML = frame.out.join("<br>");
+  if (out) out.innerHTML = entry.error ? (frame.failed ? manualError(entry.error) : "") : frame.out.join("<br>");
 }
 
 function manualPlay(example) {
@@ -269,7 +315,8 @@ function manualShowSearch(field, chosen = 0) {
     drawer.querySelector(".manual-drawer-scroll").hidden = Boolean(query.trim());
     drawer.querySelector(".manual-drawer-results").innerHTML = query.trim() ? manualResults(query, chosen) : "";
   } else {
-    field.closest(".manual-side").querySelector(".manual-list").innerHTML = manualList(query, field.closest(".manual-window").querySelector(".manual-toc .is-here")?.dataset.anchor, chosen);
+    const box = field.closest(".manual-window");
+    box.querySelector(".manual-list").innerHTML = manualList(query, box.querySelector(".manual-toc .is-here")?.dataset.anchor, chosen, Number(box.dataset.page));
   }
 }
 
