@@ -356,9 +356,9 @@ The manual of the Stepwise language, on its own page, reachable from every scree
 1. **Your first program**: one instruction per line, run from top to bottom; a line that starts with `#` is a comment, which the robot skips (the first level says it in its starting code, and links `#` here; decided on 2026-11-29).
 2. **Commands**: every built-in function, by category (Move, Paint, Carry, Sense, Write), with what it does and an example; and the colors. The entries don't list the errors of a command: the learner meets them by running, the error message tells what happened, and the section **Errors** explains them.
 3. **Indentation and blocks**: the `:` and the four spaces.
-4. **Conditions**: `if`, `else if`, `else`, the comparisons, `and`, `or`, `not`.
+4. **Conditions**: `true` and `false`, `if`, `else if`, `else`, the comparisons, `and`, `or`, `not`.
 5. **Loops**: `repeat`, `while`, `break`, and how to stop a program that never ends.
-6. **Variables**: `let`, changing a value, where a variable exists.
+6. **Variables**: `let`, changing a value, computing (the whole numbers with `+`, `-`, `*`, `/` and `%`, the texts joined by `+`; decided on 2026-12-09), where a variable exists.
 7. **Functions**: `function`, the parameters, `return`, why a function is defined before it is called.
 8. **Conventions**: the `snake_case` names, choosing a clear name, the four spaces, one idea per function, the comments; what Stepwise checks and what is only good practice.
 9. **Errors**: how to read an error message, with the most common ones and how to fix them.
