@@ -25,7 +25,8 @@
 </script>
 
 <!-- Without a space between two pieces: each holds its own. -->
-{#each pieces as piece, index (index)}{#if piece.kind === 'code'}<code>{piece.text}</code
+{#each pieces as piece, index (index)}{#if piece.kind === 'code'}<code class="code-chip"
+			>{piece.text}</code
 		>{:else if piece.kind === 'name'}<strong>{piece.text}</strong
 		>{:else if piece.kind === 'text'}{piece.text}{:else if piece.keys}<ShortcutKeys
 			shortcut={piece.keys}
@@ -34,16 +35,11 @@
 		/>{:else}{piece.id}{/if}{/each}
 
 <style>
-	/* Code on its chip: a veil of the color of the text, which reads on every panel, a pixel above
-	   and under its code, as the mock-up draws it, never cut at the end of a line. */
+	/* Code on its chip (`code-chip`), in the color of the text whatever the color of its sentence. */
 	code {
-		padding: 1px var(--space-4);
-		border-radius: var(--radius);
-		background: var(--code-chip);
 		color: var(--text);
-		font: var(--weight-code) 0.92em var(--font-code);
+		font: var(--weight-code) var(--size-code-in-text) var(--font-code);
 		font-variant-ligatures: none;
-		white-space: nowrap;
 	}
 
 	strong {

@@ -1,8 +1,9 @@
 /* The styles that every page of the application shares, loaded once by the root layout: the
    design tokens, the fonts, the base styles, then the looks that are classes (what is clicked in
    a band, a button with a text, a main button that the robot crosses, a message in place of the
-   screen, the ground of the title and home screens, the colors of the code, a text said and never
-   shown). A new style sheet of this folder is added here. */
+   screen, the ground of the title and home screens, the colors of the code, the chip of a word of
+   code in a sentence, a text said and never shown). A new style sheet of this folder is added
+   here. */
 @import './tokens.css';
 @import './fonts.css';
 @import './base.css';
@@ -12,4 +13,5 @@
 @import './screen-message.css';
 @import './ground.css';
 @import './code.css';
+@import './code-chip.css';
 @import './said.css';

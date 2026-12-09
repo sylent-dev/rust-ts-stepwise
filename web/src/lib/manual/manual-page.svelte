@@ -215,7 +215,7 @@
 			<article>
 				<h1>{sectionTitle(section)}</h1>
 				{#if section.text.lead.length > 0}
-					<p class="lead"><InlineText inlines={section.text.lead} /></p>
+					<p class="lead"><InlineText inlines={section.text.lead} sentence /></p>
 				{/if}
 				<TextBlocks blocks={section.text.blocks} />
 				{#each section.text.parts as part (part.anchor)}

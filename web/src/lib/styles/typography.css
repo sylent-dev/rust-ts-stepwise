@@ -28,6 +28,10 @@
 	/* The code: the editor, and the denser panels that list it. */
 	--size-code: 14px;
 	--size-code-small: 13px;
+	/* A word of code in a sentence, from the size of the sentence: a little smaller than its text,
+	   since its letters are wider, and its lowercase letters almost as high (tuned by eye with the
+	   owner on 2026-12-09, over 0.92 em, whose lowercase letters stood 16 % lower). */
+	--size-code-in-text: 0.96em;
 
 	/* The line heights: a title, the text of the interface, what is read at length; the code has
 	   whole pixels, so that the marks of its lines (the next step, an error, a call) fall on the

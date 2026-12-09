@@ -78,7 +78,9 @@ a.manual-name:hover { background: var(--band-hover); }
 .manual-text h1 { margin: 0 0 var(--space-8); font: var(--weight-strong) var(--size-display)/var(--line-title) var(--font-text); }
 .manual-text h2 { margin: var(--space-40) 0 var(--space-6); font: var(--weight-strong) var(--size-title)/var(--line-title) var(--font-text); }
 .manual-text p { margin: 0 0 var(--space-12); }
-.manual-text code { font: var(--weight-code) .92em var(--font-code); font-variant-ligatures: none; }
+.manual-text code { font: var(--weight-code) var(--size-code-in-text) var(--font-code); font-variant-ligatures: none; }
+/* The code of a sentence on the chip of the goal, never the code of a heading (decided on 2026-12-09). */
+.manual-text :is(p, li) code { padding: 1px var(--space-4); border-radius: var(--radius); background: var(--code-chip); white-space: nowrap; }
 .manual-lead { color: var(--weak); font-size: var(--size-lead); }
 
 /* An entry: its name in the margin, what it does and its example beside it, a line between two entries;

@@ -14,11 +14,11 @@
 
 {#each blocks as block, index (index)}
 	{#if block.kind === 'paragraph'}
-		<p><InlineText inlines={block.inlines} /></p>
+		<p><InlineText inlines={block.inlines} sentence /></p>
 	{:else if block.kind === 'list'}
 		<svelte:element this={block.ordered ? 'ol' : 'ul'}>
 			{#each block.items as item, at (at)}
-				<li><InlineText inlines={item} /></li>
+				<li><InlineText inlines={item} sentence /></li>
 			{/each}
 		</svelte:element>
 	{:else}
