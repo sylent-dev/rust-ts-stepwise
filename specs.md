@@ -351,7 +351,7 @@ Its tab opens by itself when the program pauses (by **Pause**, **Step** or a bre
 
 ### Manual
 
-The manual of the Stepwise language, on its own page, reachable from every screen. Its sections, each with short examples, which the learner types again rather than copies:
+The manual of the Stepwise language, on its own page, reachable from every screen. Its sections, each with short examples, which the learner types again rather than copies, and none of which is the solution of a level: none passes every map of a level, but the first one, which a few moves forward pass (decided on 2026-12-09):
 
 1. **Your first program**: one instruction per line, run from top to bottom; a line that starts with `#` is a comment, which the robot skips (the first level says it in its starting code, and links `#` here; decided on 2026-11-29).
 2. **Commands**: every built-in function, by category (Move, Paint, Carry, Sense, Write), with what it does and an example; and the colors. The entries don't list the errors of a command: the learner meets them by running, the error message tells what happened, and the section **Errors** explains them.

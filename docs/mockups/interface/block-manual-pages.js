@@ -55,9 +55,9 @@ const MANUAL_COMMANDS = [
   ] },
   { category: "Sense", text: "The sensors look around the robot without moving it. Each one gives <code>true</code> or <code>false</code>, for an <code>if</code> or a <code>while</code>.", entries: [
     { id: "is_clear", names: ["front_is_clear()", "left_is_clear()", "right_is_clear()"], text: "<code>true</code> when the cell on that side of the robot is a floor cell; <code>false</code> for a wall or the edge of the map.",
-      lines: ["while front_is_clear():", "    forward()"],
-      map: { rows: [".....", "...#.", "....."], robot: [0, 1, "east"] },
-      trace: [[0, null], [1, "forward"], [0, null], [1, "forward"], [0, null]] },
+      lines: ["while left_is_clear():", "    forward()"],
+      map: { rows: ["...##", ".....", "....."], robot: [0, 1, "east"] },
+      trace: [[0, null], [1, "forward"], [0, null], [1, "forward"], [0, null], [1, "forward"], [0, null]] },
     { id: "here_is", names: ["here_is(color)"], text: "<code>true</code> when the cell of the robot has that paint.",
       lines: ["while not here_is(red):", "    forward()"],
       map: { rows: ["...r.", "...r.", "...r."], robot: [0, 1, "east"] },
