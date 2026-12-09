@@ -65,7 +65,7 @@
 	/** The side of the icon of a message of the level, in pixels. */
 	const ICON_SIZE = 14;
 
-	/** The two sentences of an error listed, of the checks or of the run. */
+	/** The family and the two sentences of an error listed, of the checks or of the run. */
 	function sentences(listed: ListedError): ErrorText {
 		return listed.found === 'checks' ? errorText(listed.error) : runtimeErrorText(listed.error);
 	}
@@ -87,7 +87,7 @@
 			</div>
 		{/if}
 		{#each log.errors as listed, index (index)}
-			{@const { title, rule } = sentences(listed)}
+			{@const { family, title, rule } = sentences(listed)}
 			<button
 				type="button"
 				class="error"
@@ -96,7 +96,13 @@
 				}}
 			>
 				<span class="line">{t('console-line', { line: listed.line })}</span>
-				<span><strong>{title}</strong><br />{rule}</span>
+				<!-- The family, then a space, then the sentence in extra-bold. -->
+				<span>
+					{#if family}
+						<span class="family">{family}:</span>
+					{/if}
+					<strong>{title}</strong><br />{rule}
+				</span>
 			</button>
 		{/each}
 		{#each log.notes as note, index (index)}
@@ -196,7 +202,10 @@
 		background: var(--chosen-soft);
 	}
 
-	.line {
+	/* The line of an error, and its family before its sentence in extra-bold: in the red of an error,
+	   as Python writes it (`NameError:`). */
+	.line,
+	.family {
 		color: var(--error);
 		font-weight: var(--weight-code-strong);
 	}

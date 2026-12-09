@@ -85,6 +85,24 @@ describe('runtimeErrorText', () => {
 		expect(warn).not.toHaveBeenCalled();
 	});
 
+	it('names the family of every error as Python would, but the mistake of the core', () => {
+		const familyOf = (source: string) => runtimeErrorText(errorOf(source)).family;
+		const families = new Set(PROGRAMS.map(familyOf));
+		expect(families).toEqual(new Set(['TypeError', 'ValueError', 'RecursionError', 'RobotError']));
+		expect(familyOf('if 3:\n    forward()\n')).toBe('TypeError');
+		expect(familyOf('print("Sides: " + 4)\n')).toBe('TypeError');
+		expect(familyOf('print(1 / 0)\n')).toBe('ValueError');
+		expect(familyOf('function down(depth):\n    down(depth + 1)\n\ndown(1)\n')).toBe(
+			'RecursionError'
+		);
+		expect(familyOf('turn_left()\nforward()\n')).toBe('RobotError');
+		const internal: RuntimeError = {
+			span: { line: 1, from: 0, to: 1 },
+			kind: { code: 'internal' }
+		};
+		expect(runtimeErrorText(internal).family).toBeUndefined();
+	});
+
 	it('writes the type of a value in words', () => {
 		expect(textOf('if 3:\n    forward()\n')[0]).toBe('This condition is a number, not a boolean.');
 		expect(textOf('repeat "twice":\n    forward()\n')[0]).toBe(

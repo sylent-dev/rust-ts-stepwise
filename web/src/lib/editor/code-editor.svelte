@@ -435,8 +435,18 @@
 			margin-top: var(--space-8);
 		}
 
-		.cm-editor .underline-tip strong {
+		/* The sentence in extra-bold on its own line, after the family of its error in the red of an
+		   error, as the console writes it. */
+		.cm-editor .underline-title {
 			display: block;
+		}
+
+		.cm-editor .underline-tip strong {
+			font-weight: var(--weight-code-strong);
+		}
+
+		.cm-editor .underline-family {
+			color: var(--error);
 			font-weight: var(--weight-code-strong);
 		}
 

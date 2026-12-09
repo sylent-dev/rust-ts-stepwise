@@ -1,4 +1,4 @@
-// Open: the section 9. Errors (step 22c2), its texts and its common errors. Decided by the owner on
+// Open: the section 9. Errors (step 22c3), its texts and its common errors. Decided by the owner on
 // 2026-12-09: the console across the whole width of an example with an error, its lines numbered; a
 // family on each error, as Python names its errors and writes them (`NameError: …`, block-panels.js),
 // without a code (E012), too heavy for a learner; each error an entry, its name in the margin, its fix
