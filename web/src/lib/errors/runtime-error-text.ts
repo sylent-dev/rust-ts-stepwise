@@ -1,8 +1,8 @@
 // What an error says once it has stopped a program while it ran (see Error handling in specs.md):
 // as an error of the checks (error-text.ts), its family, then two sentences, what happened in this
-// program then the rule. The core gives it as a code with its values (crates/wasm/src/runtime_error.rs);
-// its sentences are the messages of locales/en/errors.ftl, which this module names and gives
-// their values.
+// program then the rule. The core gives it as a code with its values
+// (crates/wasm/src/runtime_error.rs); its sentences are the messages of locales/en/errors.ftl,
+// which this module names and gives their values.
 
 import type {
 	BinaryOperator,

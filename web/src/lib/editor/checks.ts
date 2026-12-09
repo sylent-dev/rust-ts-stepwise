@@ -252,7 +252,7 @@ function tipOf(notes: readonly Note[]): HTMLElement {
 		heading.className = 'underline-title';
 		if (family !== undefined) {
 			const named = document.createElement('span');
-			named.className = 'underline-family';
+			named.className = 'error-family';
 			named.textContent = `${family}:`;
 			heading.append(named, ' ');
 		}

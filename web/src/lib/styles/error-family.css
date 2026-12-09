@@ -1,0 +1,8 @@
+/* The family of an error before its sentence (docs/design-system.md, An error): in the red of an
+   error and the extra-bold of the code, as Python writes it (`NameError:`). A class, shared by the
+   console (console/console-panel.svelte) and the bubble of the editor (editor/checks.ts), each in
+   the font of the code already. */
+.error-family {
+	color: var(--error);
+	font-weight: var(--weight-code-strong);
+}

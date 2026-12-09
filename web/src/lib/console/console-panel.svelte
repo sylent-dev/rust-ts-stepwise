@@ -99,7 +99,7 @@
 				<!-- The family, then a space, then the sentence in extra-bold. -->
 				<span>
 					{#if family}
-						<span class="family">{family}:</span>
+						<span class="error-family">{family}:</span>
 					{/if}
 					<strong>{title}</strong><br />{rule}
 				</span>
@@ -202,10 +202,8 @@
 		background: var(--chosen-soft);
 	}
 
-	/* The line of an error, and its family before its sentence in extra-bold: in the red of an error,
-	   as Python writes it (`NameError:`). */
-	.line,
-	.family {
+	/* The line of an error, in its red; its family has a class of the styles (`error-family`). */
+	.line {
 		color: var(--error);
 		font-weight: var(--weight-code-strong);
 	}

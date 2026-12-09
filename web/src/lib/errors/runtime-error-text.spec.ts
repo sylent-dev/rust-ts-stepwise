@@ -44,6 +44,9 @@ const PROGRAMS: readonly string[] = [
 	`print("${LONGEST}", "x")\n`
 ];
 
+/** The mistake of the core, which no program gives: the checks rule out what would. */
+const INTERNAL: RuntimeError = { span: { line: 1, from: 0, to: 1 }, kind: { code: 'internal' } };
+
 /** The error that stopped a program, run in the sandbox to its end. */
 function errorOf(source: string): RuntimeError {
 	using sandbox = new Sandbox(SANDBOX);
@@ -71,11 +74,7 @@ describe('runtimeErrorText', () => {
 
 	it('gives every error two sentences, each with its values', () => {
 		const warn = vi.spyOn(console, 'warn');
-		const internal: RuntimeError = {
-			span: { line: 1, from: 0, to: 1 },
-			kind: { code: 'internal' }
-		};
-		for (const error of [...PROGRAMS.map(errorOf), internal]) {
+		for (const error of [...PROGRAMS.map(errorOf), INTERNAL]) {
 			const { title, rule } = runtimeErrorText(error);
 			for (const sentence of [title, rule]) {
 				expect(sentence, error.kind.code).toMatch(/^\S.*\.$/u);
@@ -96,11 +95,7 @@ describe('runtimeErrorText', () => {
 			'RecursionError'
 		);
 		expect(familyOf('turn_left()\nforward()\n')).toBe('RobotError');
-		const internal: RuntimeError = {
-			span: { line: 1, from: 0, to: 1 },
-			kind: { code: 'internal' }
-		};
-		expect(runtimeErrorText(internal).family).toBeUndefined();
+		expect(runtimeErrorText(INTERNAL).family).toBeUndefined();
 	});
 
 	it('writes the type of a value in words', () => {

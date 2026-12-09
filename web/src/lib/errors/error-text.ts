@@ -1,8 +1,9 @@
 // What an error of the checks says (see An error in docs/design-system.md): its family, then two
-// sentences, what happened in this program, then the rule, true of every program. The core gives an error as a
-// code with its values (crates/wasm/src/check.rs), never as a sentence; its sentences are the
-// messages of locales/en/errors.ftl, which this module names and gives their values. The errors
-// while running have theirs too (runtime-error-text.ts), in the same family of messages.
+// sentences, what happened in this program, then the rule, true of every program. The core gives
+// an error as a code with its values (crates/wasm/src/check.rs), never as a sentence; its sentences
+// are the messages of locales/en/errors.ftl, which this module names and gives their values, and
+// its family a name of the language, never translated (error-family.ts). The errors while running
+// have theirs too (runtime-error-text.ts), their messages named as these.
 
 import type {
 	ForeignWord,
@@ -158,8 +159,8 @@ const VALUES: { [C in ErrorCode]: (kind: KindOf[C]) => MessageArguments } = {
 
 /**
  * The family of each error of the checks, as Python would name it: a sign out of place is a
- * `SyntaxError`, a call with too many values a `TypeError`, as in Python, even if the checks find it
- * before running. A code added to the core is refused here until it is placed.
+ * `SyntaxError`, a call with too many values a `TypeError`, as in Python, even if the checks find
+ * it before running. A code added to the core is refused here until it is placed.
  */
 const FAMILIES = {
 	// The characters of the source: the lexer.
