@@ -152,8 +152,7 @@ const manualList = (query, here, chosen, open = 2) => query.trim() ? manualResul
   ? `<a class="manual-section is-open">${index + 1}. ${title}</a>${MANUAL_PAGES[open].anchors.map(anchor => `<a class="manual-category ${anchor === here ? "is-here" : ""}" data-anchor="${anchor}">${anchor}</a>`).join("")}`
   : `<a class="manual-section">${index + 1}. ${title}</a>`).join("")}</nav>`;
 
-// A section may list more under each part (`toc`), its entries under their part.
-const manualToc = (here, open = 2, nested = false) => `<nav class="manual-toc ${nested ? "is-nested" : ""}"><b>On this page</b>${MANUAL_PAGES[open].anchors.map(anchor => `<a class="${anchor === here ? "is-here" : ""}" data-anchor="${anchor}">${anchor}</a>${nested ? MANUAL_PAGES[open].toc?.(anchor) ?? "" : ""}`).join("")}</nav>`;
+const manualToc = (here, open = 2) => `<nav class="manual-toc"><b>On this page</b>${MANUAL_PAGES[open].anchors.map(anchor => `<a class="${anchor === here ? "is-here" : ""}" data-anchor="${anchor}">${anchor}</a>`).join("")}</nav>`;
 
 // The page of the manual, without a header: the column of the sections runs from top to bottom with
 // the name at its top, the content up to the top of the window, the way back at the bottom of the
@@ -162,13 +161,13 @@ const manualToc = (here, open = 2, nested = false) => `<nav class="manual-toc ${
 // so does the logo.
 // `query` is a search typed, `result` its result chosen with the arrows.
 // `open` is the number of the section shown, one of MANUAL_PAGES.
-function manualWindow({ size = [1280, 720], back = "18. Paint a square", query = "", result = 0, open = 2, nested = false } = {}) {
+function manualWindow({ size = [1280, 720], back = "18. Paint a square", query = "", result = 0, open = 2 } = {}) {
   const page = MANUAL_PAGES[open];
   return `<div class="app-window manual-window ${size[0] >= LARGE_FROM ? "is-large" : ""}" data-page="${open}" style="width:${size[0]}px;height:${size[1]}px">
     <div class="manual-body">
       <aside class="manual-side">${back ? `<div class="manual-name">${appWordmark(21)}</div>` : `<a class="manual-name is-home" title="All levels">${appWordmark(21)}</a>`}${manualSearch(query)}<div class="manual-list">${manualList(query, page.anchors[0], result, open)}</div><button type="button" class="manual-back"><span>${back ? `Back to ${back}` : "Back to all levels"}</span></button></aside>
       <div class="manual-content"><article class="manual-text">${page.article()}</article></div>
-      ${manualToc(page.anchors[0], open, nested)}
+      ${manualToc(page.anchors[0], open)}
       ${size[0] >= MANUAL_BUDDY_FROM ? manualBuddy() : ""}
     </div>
   </div>`;

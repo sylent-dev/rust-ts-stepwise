@@ -211,11 +211,6 @@ const errorsReading = () => `<h1>9. ${MANUAL_SECTIONS[8]}</h1>
   <p class="manual-lead">An error message says what went wrong in the program, and on which line.</p>
   <h2>Reading an error</h2><p class="errors-more">The family, the two sentences, the line, the wave and the red line, with their two examples.</p>`;
 
-// 16: no list, the entries alone, as in 2. Commands: each family goes straight into its errors, their
-// names in the margin, a line between two (their examples left out here).
-const errorsListEntries = () => `${errorsReading()}${Object.keys(ERROR_FAMILIES).map(family => `<h2>${errorFamilyTitle(family)}</h2>${errorsFamilyLead(family)}
-  ${ERRORS_COMMON[family].map(name => `<section class="manual-entry errors-entry"><h3 class="manual-sign errors-sign">${name}</h3><div class="manual-about"><p>${ERRORS_ABOUT[name]}</p></div></section>`).join("")}`).join("")}`;
-
 // 17: a table under Reading an error, a row per family: its name, when it is found, its errors, each a
 // link to its entry, one per line.
 const errorsListTable = () => `${errorsReading()}
@@ -227,31 +222,49 @@ const errorsListTable = () => `${errorsReading()}
 // 18: a tile per family under Reading an error, its errors in it, one per line.
 const errorsListTiles = () => `${errorsReading()}
   <h2>The families</h2>
-  <div class="errors-tiles">${Object.keys(ERROR_FAMILIES).map(family => `<div class="errors-tile"><code>${errorFamily(family)}</code><span class="errors-tile-when">${ERROR_FAMILIES[family].when.startsWith("Found before running when") ? "Before or while running" : ERROR_FAMILIES[family].when.replace("Found b", "B").replace("Found w", "W")}</span>${ERRORS_COMMON[family].map(errorsLink).join("")}</div>`).join("")}</div>
+  <div class="errors-tiles">${Object.keys(ERROR_FAMILIES).map(family => errorsTile(family)).join("")}</div>
   <p class="errors-more">…</p>`;
 
-// 19: under the heading of each family, its errors in one sentence of links, before its entries.
-const errorsListLine = () => `${errorsReading()}${Object.keys(ERROR_FAMILIES).map(family => `<h2>${errorFamilyTitle(family)}</h2>${errorsFamilyLead(family)}
-  <p class="errors-line">${ERRORS_COMMON[family].length > 1 ? "Its common errors" : "Its common error"}: ${ERRORS_COMMON[family].map(errorsLink).join('<span class="errors-dot"> · </span>')}.</p><p class="errors-more">Its entries follow.</p>`).join("")}`;
+// The moment of a family, said once for a group of tiles (21).
+const ERRORS_MOMENTS = [
+  ["Found before running", ["syntax", "indentation", "name"]],
+  ["Found before or while running", ["type"]],
+  ["Found while running", ["value", "recursion", "robot"]],
+];
+const errorsTile = (family, { when = true, kind = "" } = {}) => `<div class="errors-tile ${kind}"><code>${errorFamily(family)}</code>${when ? `<span class="errors-tile-when">${ERROR_FAMILIES[family].when.startsWith("Found before running when") ? "Before or while running" : ERROR_FAMILIES[family].when.replace("Found b", "B").replace("Found w", "W")}</span>` : ""}<span class="errors-tile-links">${ERRORS_COMMON[family].map(errorsLink).join("")}</span></div>`;
 
-// 20: On this page, on the right of the window, lists the errors under their family; the text has no list.
-MANUAL_PAGES[9].toc = anchor => {
-  const family = Object.keys(ERROR_FAMILIES).find(key => errorFamily(key) === anchor);
-  return family ? `<div class="errors-toc">${ERRORS_COMMON[family].map(name => `<a>${name}</a>`).join("")}</div>` : "";
-};
+// 21: the tiles grouped by the moment they are found, which the table gave a column: said once above
+// each group, three tiles a row.
+const errorsListMoments = () => `${errorsReading()}
+  <h2>The families</h2>
+  ${ERRORS_MOMENTS.map(([moment, families]) => `<div class="errors-moment">${moment}</div><div class="errors-tiles is-three">${families.map(family => errorsTile(family, { when: false })).join("")}</div>`).join("")}
+  <p class="errors-more">…</p>`;
+
+// 22: the tiles framed as the table, the name of the family on the gray of a band at their top.
+const errorsListFramed = () => `${errorsReading()}
+  <h2>The families</h2>
+  <div class="errors-tiles">${Object.keys(ERROR_FAMILIES).map(family => errorsTile(family, { kind: "is-framed" })).join("")}</div>
+  <p class="errors-more">…</p>`;
+
+// 23: the tiles grouped by moment (21), the name of each family in the red of an error, as the console
+// writes it before a message.
+const errorsListRed = () => `${errorsReading()}
+  <h2>The families</h2>
+  ${ERRORS_MOMENTS.map(([moment, families]) => `<div class="errors-moment">${moment}</div><div class="errors-tiles is-three">${families.map(family => errorsTile(family, { when: false, kind: "is-red" })).join("")}</div>`).join("")}
+  <p class="errors-more">…</p>`;
 
 const ERRORS_LISTS = {
-  16: ["16. No list: each family goes straight into its errors, their names in the margin, as 2. Commands", errorsListEntries],
   17: ["17. A table of the families, under Reading an error, each error a link to its entry", errorsListTable],
   18: ["18. A tile per family, under Reading an error, each error a link to its entry", errorsListTiles],
-  19: ["19. Under the heading of each family, its errors in a line of links", errorsListLine],
+  21: ["21. Tiles grouped by the moment they are found, said once above each group, three a row", errorsListMoments],
+  22: ["22. Tiles framed as the table, the name of the family on a band at their top", errorsListFramed],
+  23: ["23. As 21, the name of each family in the red of an error, as the console writes it", errorsListRed],
 };
 
 SECTIONS.push(["Open: how 9. Errors lists the errors of each family", () => `
-  <p class="page-note">Side by side, nothing to click, no bullet anywhere. The same families and the same common errors in each column; the examples are left out. Variant 20 is the window of 9. Errors at 1280 × 720: its column On this page, on the right, lists the errors under each family.</p>
+  <p class="page-note">Side by side, nothing to click, no bullet anywhere: the table (17) and the tiles (18) kept by the owner, then three that mix them (21 to 23). The same families and the same common errors in each column.</p>
   <div class="page-row">
     ${Object.values(ERRORS_LISTS).map(([title, draw]) => `<div class="page-slot"><span>${title}</span><div class="app-window manual-column errors-look"><article class="manual-text">${draw()}</article></div></div>`).join("")}
-    <div class="page-slot"><span>20. On this page lists the errors under each family; the text has no list</span>${manualWindow({ open: 9, nested: true })}</div>
   </div>`]);
 
 const ERRORS_PLACES = { 7: "7. All in 9. Errors: the sentence of the notion links to them", 8: "8. Each with its notion: 9. Errors links to them", 9: "9. Both: with the notion and in 9. Errors" };
