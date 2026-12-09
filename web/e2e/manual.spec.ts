@@ -30,6 +30,19 @@ function nameLink(page: Page) {
 	return sections(page).getByRole('link', { name: 'Stepwise', exact: true });
 }
 
+/**
+ * Clicks `button`, which closes the tab of `page`, and waits until it has closed. The tab may close
+ * before the click has returned, which then throws that the page is closed: no failure, the tab
+ * having closed as asked; any other error fails the test.
+ */
+async function clickToClose(page: Page, button: Locator) {
+	const closed = page.waitForEvent('close');
+	await button.click().catch((error: unknown) => {
+		if (!page.isClosed()) throw error;
+	});
+	await closed;
+}
+
 /** The parts of the section in On this page, by their titles. */
 function onThisPage(page: Page) {
 	return page.getByRole('navigation', { name: 'On this page' });
@@ -89,8 +102,7 @@ test('Help › Manual opens the manual in a tab of its own, which goes back to t
 	await manual.getByRole('link', { name: '2. Commands' }).click();
 	await expect(manual).toHaveURL(/\/manual\/commands$/);
 	await expect(manual).toHaveTitle('2. Commands · Manual · Stepwise');
-	await wayBack(manual).click();
-	await expect.poll(() => manual.isClosed()).toBe(true);
+	await clickToClose(manual, wayBack(manual));
 });
 
 test('A browser that refuses to close the tab of the manual leads it to the level instead', async ({
