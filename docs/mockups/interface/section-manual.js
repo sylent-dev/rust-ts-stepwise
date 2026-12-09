@@ -15,5 +15,10 @@ SECTIONS.push(["Manual", () => `
     <div class="page-slot"><span>1280 × 720, opened from the home screen: the button and the logo lead back to it</span>${manualWindow({ back: null })}</div>
     <div class="page-slot"><span>1280 × 720, Ctrl+click on forward(): the drawer over the map and the panels, the code still in view</span>${manualDrawerWindow()}</div>
   </div>
+  <h3>Examples and tables</h3>
+  <div class="page-row">
+    <div class="page-slot"><span>Examples of every height, the map of 15 cells beside them: centered in its side, on the grey of the console, when the code is taller; ▶ plays each one</span>${manualTallColumn()}</div>
+    <div class="page-slot"><span>4. Conditions, and, or, not: the truth tables, side by side</span>${manualTruthColumn()}</div>
+  </div>
   <h3>Large screen</h3>
   <div class="page-slot"><span>1920 × 1080, opened from the home screen, in the same tab: the button and the logo lead back to it; the column of text stays under about 760 pixels</span>${manualWindow({ size: [1920, 1080], back: null })}</div>`]);

@@ -30,7 +30,23 @@ export interface Example {
 	readonly endless?: true;
 }
 
-/** What a part or an entry says, in its order: a paragraph, a list, an example. */
+/** A column of a table: its heading, and whether it holds a result. */
+export interface Column {
+	readonly title: readonly Inline[];
+	/**
+	 * Whether it holds what the columns before it give (`a and b` after `a` and `b`), drawn on
+	 * the gray of a band, apart from them.
+	 */
+	readonly result: boolean;
+}
+
+/** A table: its columns, then its rows, a cell per column, each cell a few words. */
+export interface Table {
+	readonly columns: readonly Column[];
+	readonly rows: readonly (readonly (readonly Inline[])[])[];
+}
+
+/** What a part or an entry says, in its order: a paragraph, a list, tables, an example. */
 export type Block =
 	| { readonly kind: 'paragraph'; readonly inlines: readonly Inline[] }
 	| {
@@ -38,6 +54,8 @@ export type Block =
 			readonly ordered: boolean;
 			readonly items: readonly (readonly Inline[])[];
 	  }
+	/** Tables written one after the other, side by side: the truth tables of `and`, `or`, `not`. */
+	| { readonly kind: 'tables'; readonly tables: readonly Table[] }
 	| { readonly kind: 'example'; readonly example: Example };
 
 /**

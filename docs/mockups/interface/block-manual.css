@@ -97,8 +97,10 @@ a.manual-name:hover { background: var(--band-hover); }
 .manual-code pre { margin: 0 0 var(--space-12); font: var(--weight-code) var(--size-code)/var(--line-code) var(--font-code); font-variant-ligatures: none; color: var(--text); }
 .manual-line { display: block; padding: 0 var(--space-12); }
 .manual-line.is-on { background: var(--current); }
-/* The map fills its side of the example, without a frame or a shadow. */
-.manual-map { flex: none; overflow: hidden; border-radius: 0 var(--radius) var(--radius) 0; }
+/* The map without a frame or a shadow, its side of the example on the grey of the console, so that it
+   reads apart from the code, centered in it when the code is taller (chosen by the owner on 2026-12-09,
+   over the map at the top and over the grey of the code). */
+.manual-map { flex: none; display: flex; align-items: center; overflow: hidden; border-radius: 0 var(--radius) var(--radius) 0; background: var(--hover); }
 .manual-map .app-map { box-shadow: none; }
 /* The console of an example that prints, named as the one of the level screen, under the map: the level
    screen in small. */
@@ -156,3 +158,17 @@ a.manual-name:hover { background: var(--band-hover); }
 .app-window .manual-buddy-head { padding: 0; background: none; border: 0; cursor: pointer; }
 .manual-buddy-head img { display: block; height: 80px; }
 @media (prefers-reduced-motion: reduce) { .manual-bubble.is-new { animation: none; } }
+
+/* The truth tables of 4. Conditions, side by side (chosen by the owner on 2026-12-09, over one table per
+   word and one table for the three): compact, each value on its chip, a thin line under each row, the
+   columns that hold a result on the grey of a band, apart from the values they come from. */
+.manual-truths { display: flex; flex-wrap: wrap; gap: var(--space-16) var(--space-24); align-items: flex-start; margin: 0 0 var(--space-12); }
+.manual-truth { border-collapse: collapse; font-size: var(--size-text); }
+.manual-truth th, .manual-truth td { padding: var(--space-4) var(--space-12); text-align: center; border-bottom: 1px solid var(--hover); }
+.manual-truth th { color: var(--weak); font-weight: var(--weight-strong); border-bottom-color: var(--weak); }
+.manual-truth th code { padding: 0; background: none; }
+.manual-truth td code { padding: 1px var(--space-4); border-radius: var(--radius); background: var(--code-chip); }
+.manual-truth .is-result { background: var(--band); }
+
+/* A column of the manual alone, as wide as its text, as tall as what it holds. */
+.app-window.manual-column { width: 840px; height: auto; background: var(--surface); }

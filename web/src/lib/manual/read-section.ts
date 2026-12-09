@@ -10,25 +10,42 @@
 // - paragraphs and lists, with words of code between backquotes, `**strong**`, `*stressed*`, and
 //   links to a place of the manual, `[the colors](commands#colors)`, or `[red](#colors)` in the
 //   same section;
+// - tables, as GitHub writes them, a cell per column in each row and no alignment, since the page
+//   centers every cell; the heading of a column that holds a result is in bold,
+//   `` | `a` | **`a and b`** | ``, and the tables written one after the other stand side by side;
 // - an example: a block of code `stepwise`, then its map, a block `map` that holds the fields of
 //   the `[map]` of the sandbox, which the core reads; `stepwise endless` for an example that
 //   never ends, on purpose, which ■ alone stops.
 //
-// Anything else (a table, a picture, a quote, HTML, a deeper heading) is refused with its line:
-// the tests read every file, so that the manual never holds what the page can't draw. CommonMark
-// knows no table: a line of a paragraph that starts with `|` is refused for it.
+// Anything else (a picture, a quote, HTML, a deeper heading) is refused with its line: the tests
+// read every file, so that the manual never holds what the page can't draw. A table without its
+// line `| --- |` under its headings is read as a paragraph: a line of a paragraph that starts with
+// `|` is refused for it.
 
-import type { Code, Heading, Nodes, Paragraph, PhrasingContent, RootContent } from 'mdast';
+import type {
+	Code,
+	Heading,
+	Nodes,
+	Paragraph,
+	PhrasingContent,
+	RootContent,
+	Table as MarkdownTable,
+	TableCell
+} from 'mdast';
 import { fromMarkdown } from 'mdast-util-from-markdown';
+import { gfmTableFromMarkdown } from 'mdast-util-gfm-table';
+import { gfmTable } from 'micromark-extension-gfm-table';
 import {
 	anchorOf,
 	nameAnchor,
 	plainText,
 	type Block,
+	type Column,
 	type Example,
 	type Inline,
 	type ManualPlace,
-	type ManualSection
+	type ManualSection,
+	type Table
 } from './manual-section.ts';
 
 /** The language of a block of code that holds an example. */
@@ -76,7 +93,10 @@ export function readSection(name: string, markdown: string): ManualSection {
 		const at = line === undefined ? '' : `, line ${line}`;
 		return new Error(`manual: ${name}.md${at}: ${reason}`);
 	};
-	const [first, ...rest] = fromMarkdown(markdown).children;
+	const [first, ...rest] = fromMarkdown(markdown, {
+		extensions: [gfmTable()],
+		mdastExtensions: [gfmTableFromMarkdown()]
+	}).children;
 	if (first?.type !== 'heading' || first.depth !== 1) {
 		throw fail(first, 'a section starts with its title, written `# Title`');
 	}
@@ -114,6 +134,12 @@ export function readSection(name: string, markdown: string): ManualSection {
 		} else if (node.type === 'code') {
 			// Its map comes right after it, taken from the same nodes, so that the loop skips it.
 			here.push({ kind: 'example', example: example(node, nodes.next().value, fail) });
+		} else if (node.type === 'table') {
+			// A table right after another one joins it, side by side.
+			const read = table(node, name, fail);
+			const last = here.at(-1);
+			if (last?.kind === 'tables') here.splice(-1, 1, { ...last, tables: [...last.tables, read] });
+			else here.push({ kind: 'tables', tables: [read] });
 		} else {
 			here.push(block(node, name, fail));
 		}
@@ -191,10 +217,42 @@ function block(node: RootContent, name: string, fail: Fail): Block {
 	throw fail(node, `the manual reads no ${node.type}`);
 }
 
-/** The pieces of a paragraph: a table, which CommonMark reads as one, is refused. */
+/**
+ * A table: its first row holds the headings of its columns, a heading in bold for a column that
+ * holds a result, and each other row a cell per column.
+ */
+function table(node: MarkdownTable, name: string, fail: Fail): Table {
+	if (node.align?.some((align) => align !== null)) {
+		throw fail(node, 'a table takes no alignment, `:---`: the page centers every cell');
+	}
+	const [head, ...rows] = node.children;
+	const columns = (head?.children ?? []).map((cell) => column(cell, name, fail));
+	return {
+		columns,
+		rows: rows.map((row) => {
+			if (row.children.length !== columns.length) {
+				throw fail(row, `a row of this table has ${String(columns.length)} cells, one per column`);
+			}
+			return row.children.map((cell) => phrasing(cell.children, name, fail));
+		})
+	};
+}
+
+/** A column of a table, from its heading: in bold, `**`a and b`**`, when it holds a result. */
+function column(cell: TableCell, name: string, fail: Fail): Column {
+	const [only, ...more] = cell.children;
+	if (only?.type === 'strong' && more.length === 0) {
+		return { title: phrasing(only.children, name, fail), result: true };
+	}
+	return { title: phrasing(cell.children, name, fail), result: false };
+}
+
+/** The pieces of a paragraph: a table without its line `| --- |`, read as one, is refused. */
 function paragraph(node: Paragraph, name: string, fail: Fail): Inline[] {
 	const table = node.children.some((child) => child.type === 'text' && /^\|/m.test(child.value));
-	if (table) throw fail(node, 'the manual reads no table');
+	if (table) {
+		throw fail(node, 'a table has its line `| --- |` under its headings, as GitHub writes it');
+	}
 	return phrasing(node.children, name, fail);
 }
 

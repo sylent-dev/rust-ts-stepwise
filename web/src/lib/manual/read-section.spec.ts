@@ -161,6 +161,47 @@ describe('a section read from its Markdown', () => {
 		]);
 	});
 
+	it('reads a table, its results in bold, and the tables that follow one another side by side', () => {
+		const section = readSection(
+			'conditions',
+			[
+				'# Conditions',
+				'## Truth',
+				'| `a` | **`not a`** |\n| --- | --- |\n| `true` | `false` |\n| x | *y* |',
+				'| `b` |\n| --- |\n| `false` |',
+				'Then a sentence.',
+				'| `c` |\n| --- |\n| `true` |'
+			].join('\n\n')
+		);
+		const code = (text: string) => [{ kind: 'code', text }];
+		expect(section.parts[0]?.blocks).toStrictEqual([
+			{
+				kind: 'tables',
+				tables: [
+					{
+						columns: [
+							{ title: code('a'), result: false },
+							{ title: code('not a'), result: true }
+						],
+						rows: [
+							[code('true'), code('false')],
+							[
+								[{ kind: 'text', text: 'x' }],
+								[{ kind: 'emphasis', children: [{ kind: 'text', text: 'y' }] }]
+							]
+						]
+					},
+					{ columns: [{ title: code('b'), result: false }], rows: [[code('false')]] }
+				]
+			},
+			{ kind: 'paragraph', inlines: [{ kind: 'text', text: 'Then a sentence.' }] },
+			{
+				kind: 'tables',
+				tables: [{ columns: [{ title: code('c'), result: false }], rows: [[code('true')]] }]
+			}
+		]);
+	});
+
 	it.each([
 		['a section without its title', '## Move', 'first.md, line 1: a section starts with its title'],
 		['an empty file', '', 'first.md: a section starts with its title'],
@@ -203,9 +244,24 @@ describe('a section read from its Markdown', () => {
 		],
 		['a quote', '# First\n\n> Said.', 'line 3: the manual reads no blockquote'],
 		[
-			'a table, which CommonMark reads as a paragraph',
-			'# First\n\nThe colors:\n\n| a | b |\n|---|---|\n| 1 | 2 |',
-			'line 5: the manual reads no table'
+			'a table without its line under its headings, read as a paragraph',
+			'# First\n\nThe colors:\n\n| a | b |\n| 1 | 2 |',
+			'line 5: a table has its line `| --- |` under its headings'
+		],
+		[
+			'a table aligned',
+			'# First\n\n| a | b |\n| :-- | --- |\n| 1 | 2 |',
+			'line 3: a table takes no alignment'
+		],
+		[
+			'a row with a cell too few',
+			'# First\n\n| a | b |\n| --- | --- |\n| 1 |',
+			'line 5: a row of this table has 2 cells, one per column'
+		],
+		[
+			'a row with a cell too many',
+			'# First\n\n| a | b |\n| --- | --- |\n| 1 | 2 | 3 |',
+			'line 5: a row of this table has 2 cells, one per column'
 		],
 		[
 			'an anchor badly written',

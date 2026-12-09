@@ -54,10 +54,10 @@ Two themes, chosen in the settings: **Day Desk**, light, by default, and **Night
 | Token | Day Desk | Night Desk | Role |
 |---|---|---|---|
 | `--app-bg` | `#c9d0d9` | `#39424f` | The window, behind its blocks. |
-| `--band` | `#eceff3` | `#171b21` | The header, the status bar, the rows of tabs, the sides of the manual and its examples of code. |
+| `--band` | `#eceff3` | `#171b21` | The header, the status bar, the rows of tabs, the sides of the manual and its examples of code; the columns of a table of the manual that hold a result, apart from the values they come from. |
 | `--band-hover` | `#dde2e8` | `#2a313b` | A button of a band under the pointer; **All levels** at rest along the bottom of the success panel, so that it stands apart from **Stay on this level**, in `--band`, without a line between them (decided on 2026-12-05). |
 | `--surface` | `#fafbfc` | `#1e232b` | The editor and the content of a screen. |
-| `--hover` | `#e4e8ed` | `#333b47` | A row under the pointer, on a surface or in what opens over the screen; in a menu, the row chosen with the keys, the row of the screen already shown, lit as if already chosen, and the row whose choices show beside it; a thin line between two rows, and the one at the 80th column of the editor; the fill of the pair of parentheses at the cursor; the track of a scroll bar; the console under the map of an example of the manual. |
+| `--hover` | `#e4e8ed` | `#333b47` | A row under the pointer, on a surface or in what opens over the screen; in a menu, the row chosen with the keys, the row of the screen already shown, lit as if already chosen, and the row whose choices show beside it; a thin line between two rows, and the one at the 80th column of the editor; the fill of the pair of parentheses at the cursor; the track of a scroll bar; the console under the map of an example of the manual, and the side of its map, the map centered in it when the code is taller (decided by the owner on 2026-12-09, over the grey of the code, so that the map reads apart from it); the line under a row of a table of the manual. |
 | `--map-block` | `#d3d8df` | `#262c35` | The block around the map, darker than the map in Day Desk so that it stands out. |
 | `--map-shadow` | `0 8px 26px #22293540` | `0 10px 34px #0008` | The shadow of the map on its block. |
 | `--field` | `#e4e8ee` | `#14181e` | A field to type in: the search of the manual, the code of a level. |

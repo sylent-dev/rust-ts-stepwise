@@ -110,6 +110,20 @@ They join conditions:
 - `a or b` is `true` when at least one of them is `true`.
 - `not a` is `true` when `a` is `false`.
 
+Their truth tables give the result in every case:
+
+| `a`     | `b`     | **`a and b`** | **`a or b`** |
+| ------- | ------- | ------------- | ------------ |
+| `true`  | `true`  | `true`        | `true`       |
+| `true`  | `false` | `false`       | `true`       |
+| `false` | `true`  | `false`       | `true`       |
+| `false` | `false` | `false`       | `false`      |
+
+| `a`     | **`not a`** |
+| ------- | ----------- |
+| `true`  | `false`     |
+| `false` | `true`      |
+
 They are read from left to right, and stop as soon as the result is known. `not` comes after the comparisons: `not steps == 3` is `not (steps == 3)`. Parentheses group conditions as they group numbers: `(a or b) and c`.
 
 Here, the robot goes forward as long as the cell in front of it is neither red nor blue.
