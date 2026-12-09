@@ -16,10 +16,10 @@
 	 * Where the button stands: a band (the header, and the ground of the title screen, whose gear
 	 * lights up as in a band), what opens over the screen (a panel), the dark side of a goal,
 	 * which lists what is new, the banner of a browser that refuses to save, the words of the
-	 * robot that offers the hint, or the corner of the code, where the controls of a program
-	 * float over it.
+	 * robot that offers the hint, the corner of the code, where the controls of a program float
+	 * over it, or the corner of the code of an example of the manual, where ▶ plays it.
 	 */
-	type Zone = 'band' | 'pop' | 'side' | 'banner' | 'offer' | 'code';
+	type Zone = 'band' | 'pop' | 'side' | 'banner' | 'offer' | 'code' | 'example';
 
 	/**
 	 * What the component writes itself is left out, so that a caller can't give it twice, and what
@@ -89,7 +89,10 @@
 		// The cross at the end of the words of the robot: its icon of 15 pixels, as in the mock-up.
 		offer: { icon: 15, side: '24px', fill: 'var(--shade)', ownTip: false },
 		// A control keeps its fill under the pointer, as in the mock-up: its tip answers there.
-		code: { icon: 20, side: 'var(--control-side)', fill: 'var(--control)', ownTip: true }
+		code: { icon: 20, side: 'var(--control-side)', fill: 'var(--control)', ownTip: true },
+		// The same, smaller, in the corner of an example: 32 pixels and an icon of 14, as in the
+		// mock-up, where the controls of the level screen would cover the code of a short example.
+		example: { icon: 14, side: '32px', fill: 'var(--control)', ownTip: false }
 	} as const satisfies Record<Zone, { icon: number; side: string; fill: string; ownTip: boolean }>;
 
 	const look = $derived(LOOKS[zone]);
@@ -259,20 +262,24 @@
 		color: var(--on-goal-side);
 	}
 
-	/* A control floats over the code: filled and in the color of the text at rest, with its
-	   shadow; the main one in amber, lighter under the pointer as a main button. */
-	.code {
+	/* A control floats over the code, of a level or of an example: filled and in the color of the
+	   text at rest, with its shadow; the main one in amber, lighter under the pointer as a main
+	   button. */
+	.code,
+	.example {
 		background: var(--control);
 		color: var(--text);
 		box-shadow: var(--control-shadow);
 	}
 
-	.code.main {
+	.code.main,
+	.example.main {
 		background: var(--accent);
 		color: var(--on-accent);
 	}
 
-	.code.main:not([aria-disabled='true']):hover {
+	.code.main:not([aria-disabled='true']):hover,
+	.example.main:not([aria-disabled='true']):hover {
 		background: var(--accent-hover);
 		color: var(--on-accent);
 	}

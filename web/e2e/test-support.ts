@@ -387,3 +387,14 @@ export async function expectTitleAtRest(page: Page): Promise<void> {
 export function successHead(panel: Locator): Locator {
 	return panel.locator('.head');
 }
+
+/**
+ * The cell of the robot on the map in `scope`, `x,y`, read from the move of its group: 64 units a
+ * cell. The scene of a level on the home screen, an example of the manual.
+ */
+export async function robotCellIn(scope: Locator): Promise<string> {
+	const robot = scope.locator('g[transform*="rotate("]');
+	const transform = (await robot.first().getAttribute('transform')) ?? '';
+	const [, x = '', y = ''] = /translate\(([-\d.]+) ([-\d.]+)\)/.exec(transform) ?? [];
+	return `${String(Number(x) / 64)},${String(Number(y) / 64)}`;
+}

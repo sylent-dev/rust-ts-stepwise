@@ -535,6 +535,40 @@ describe('a program played on the map', () => {
 	});
 });
 
+describe('the first step', () => {
+	it('runs at the first frame of a Run', () => {
+		using playback = play('let a = 1\nforward()\n');
+		playback.play();
+		playback.tick(0);
+		expect(playback.line).toBe(2);
+	});
+
+	it('waits a whole step when the first line is to be seen, a Resume never', () => {
+		using playback = play('let a = 1\nforward()\nforward()\n', { firstStepWaits: true });
+		playback.play();
+		playback.tick(0);
+		playback.tick(490);
+		expect({ line: playback.line, steps: playback.steps }).toEqual({ line: 1, steps: 0 });
+		playback.tick(500);
+		expect({ line: playback.line, steps: playback.steps }).toEqual({ line: 2, steps: 1 });
+		playback.pause();
+		playback.play();
+		playback.tick(600);
+		expect(playback.motion?.action).toBe('moved');
+	});
+
+	it('waits again when the program starts anew, once it has ended', () => {
+		using playback = play('let a = 1\n', { firstStepWaits: true });
+		playback.play();
+		playback.tick(0);
+		playback.tick(500);
+		expect(playback.status).toBe('ended');
+		playback.play();
+		playback.tick(1000);
+		expect({ line: playback.line, steps: playback.steps }).toEqual({ line: 1, steps: 0 });
+	});
+});
+
 describe('the breakpoints', () => {
 	/** The lines with a breakpoint, which a test changes while its program runs. */
 	const at = (...lines: number[]) => {

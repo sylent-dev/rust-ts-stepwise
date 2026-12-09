@@ -174,9 +174,11 @@ const MANUAL_HAND = '<svg class="manual-hand" width="17" height="21" viewBox="0 
 
 // ——— The life of the windows ———
 
-// An example never plays by itself: three maps moving at once can't be followed. ▶ plays it, one step
-// every 0.7 s, and gives way to ■, which stops it and puts the map back at its start; at the end, the
-// map stays on its last step and ▶ comes back, fading in, to play it again.
+// An example never plays by itself: three maps moving at once can't be followed. ▶ plays it at the
+// normal speed, one step every 0.5 s, whatever the setting Speed, and gives way to ■, which stops it and
+// puts the map back at its start; at the end, the map stays on its last step and ▶ comes back, fading
+// in, to play it again. One example plays at a time: ▶ on another puts the one that plays back at its
+// start (decided on 2026-12-09).
 function manualDraw(example, step) {
   const entry = MANUAL_ENTRIES[example.dataset.example];
   const frame = MANUAL_FRAMES[entry.id][step];
@@ -188,6 +190,7 @@ function manualDraw(example, step) {
 }
 
 function manualPlay(example) {
+  for (const other of document.querySelectorAll(".manual-example.is-playing")) if (other !== example) manualStop(other, false);
   example.classList.remove("is-done");
   example.classList.add("is-playing");
   manualDraw(example, 0);
@@ -207,7 +210,7 @@ setInterval(() => {
     if (step > last) { manualStop(example, true); continue; }
     manualDraw(example, step);
   }
-}, 700);
+}, 500);
 
 document.addEventListener("click", event => {
   const run = event.target.closest?.(".manual-run");

@@ -8,7 +8,13 @@ import { check, type Outcome, type ProgramError } from '#lib/core/core.ts';
 import type { CodeChange } from '#lib/editor/edits.ts';
 import type { Scene } from '#lib/map/scene.ts';
 import { Playback, type PlaybackOptions, type PlaybackStatus } from '#lib/run/playback.svelte.ts';
-import { actionSound, REFUSED_SOUND, stopSound, type Cue } from '#lib/sounds/run-sounds.ts';
+import {
+	actionSound,
+	REFUSED_SOUND,
+	stopSound,
+	type Cue,
+	type RunSounds
+} from '#lib/sounds/run-sounds.ts';
 import type { Playground } from './playground.ts';
 
 /**
@@ -39,32 +45,13 @@ export interface ProgramControls {
 	reset(): void;
 }
 
-/**
- * Where a program plays its sounds: the screen gives the player of the page, which plays only
- * while the setting **Sounds** is on.
- */
-export interface ProgramSounds {
-	/**
-	 * Called at each press of the learner that moves the program on, or asks for it (**Run**,
-	 * **Resume**, **Step**): a browser plays the sounds of a page only after one, and the ones of
-	 * a run come at its frames.
-	 */
-	wake(): void;
-	play(cue: Cue): void;
-	/**
-	 * Stops what plays, and what was to play: the map is put back. It reads no signal: `free`
-	 * calls it in the cleanup of an effect (see `kept` in core/core-ready.svelte.ts).
-	 */
-	stop(): void;
-}
-
 /** How a screen makes its program: as a `Playback`, and the sounds it plays. */
 export interface ProgramOptions extends Omit<
 	PlaybackOptions,
 	'onPrinted' | 'onStopped' | 'onAction'
 > {
 	/** Where its sounds play; none by default. */
-	sounds?: ProgramSounds;
+	sounds?: RunSounds;
 	/**
 	 * Told once the checks have taken the code, as **Run** or **Step** starts the program on it,
 	 * before its first step: the screen puts its breakpoints on lines where a step starts, and
@@ -113,7 +100,7 @@ export class Program implements ProgramControls {
 	readonly #log: ConsoleLog;
 	readonly #playback: Playback;
 	readonly #text: () => string | undefined;
-	readonly #sounds: ProgramSounds | undefined;
+	readonly #sounds: RunSounds | undefined;
 	readonly #onStart: (() => void) | undefined;
 	readonly #onListed: (() => void) | undefined;
 	/** The code as it was last checked, which a run starts on. */

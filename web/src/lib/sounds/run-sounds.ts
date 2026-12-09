@@ -16,6 +16,25 @@ export interface Cue {
 }
 
 /**
+ * Where a program plays its sounds: a screen gives the player of the page, which plays only while
+ * the setting **Sounds** is on (`soundsWhileOn`, settings/sounds-while-on.ts).
+ */
+export interface RunSounds {
+	/**
+	 * Called at each press of the learner that moves the program on, or asks for it (**Run**,
+	 * **Resume**, **Step**, ▶ of an example of the manual): a browser plays the sounds of a page
+	 * only after one, and the ones of a run come at its frames.
+	 */
+	wake(): void;
+	play(cue: Cue): void;
+	/**
+	 * Stops what plays, and what was to play: the map is put back. It reads no signal: `free`
+	 * calls it in the cleanup of an effect (see `kept` in core/core-ready.svelte.ts).
+	 */
+	stop(): void;
+}
+
+/**
  * The fastest speed whose moves have their blip, in steps per second: the two slowest speeds.
  * Faster, the blips would become a stream that covers the sounds of the end (decided on
  * 2026-11-15).

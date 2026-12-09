@@ -30,7 +30,8 @@
 		pause,
 		play,
 		reset,
-		step
+		step,
+		stop
 	};
 </script>
 
@@ -111,6 +112,11 @@
 {#snippet step()}
 	<path d="M8 1.8v6.6M5 5.6l3 3 3-3" />
 	<circle cx="8" cy="12.9" r="1.5" fill="currentColor" stroke="none" />
+{/snippet}
+
+<!-- A square, as the stop of a player: ■ of an example of the manual. -->
+{#snippet stop()}
+	<rect x="3.5" y="3.5" width="9" height="9" rx="1" fill="currentColor" stroke="none" />
 {/snippet}
 
 <svg
