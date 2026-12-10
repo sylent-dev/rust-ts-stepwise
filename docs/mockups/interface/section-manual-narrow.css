@@ -1,0 +1,51 @@
+/* Open: the manual in a narrow window (section "Open: the manual in a narrow window"). What changes
+   follows the width of the block of the text, never the window, so that the drawer of the level
+   screen, as narrow, can take the same layout. */
+.manual-content { container: manual-text / inline-size; }
+
+/* A block of text under 840 pixels (a window under about 1090): the name of an entry goes above it,
+   as in the drawer. */
+@container manual-text (width < 840px) {
+  .manual-entry { grid-template-columns: minmax(0, 1fr); }
+  .app-window .manual-text .manual-sign { flex-direction: row; flex-wrap: wrap; gap: var(--space-4) var(--space-16); margin-bottom: var(--space-6); }
+}
+
+/* A block of text under 640 pixels: the text keeps 24 pixels on its sides. */
+@container manual-text (width < 640px) {
+  .manual-text { padding-inline: var(--space-24); }
+}
+
+/* Map under the code, the column of the sections kept (recommended, on the base rule so that it shows
+   without its tab): too narrow for both side by side, the map goes under the code, centered on its
+   grey, and the console under the map. */
+@container manual-text (width < 640px) {
+  html:not([data-narrow="beside"]):not([data-narrow="rail"]) .manual-example { flex-direction: column; }
+  html:not([data-narrow="beside"]):not([data-narrow="rail"]) .manual-code { border-radius: var(--radius) var(--radius) 0 0; }
+  html:not([data-narrow="beside"]):not([data-narrow="rail"]) .manual-map { justify-content: center; padding-block: var(--space-12); border-radius: 0 0 var(--radius) var(--radius); }
+  html:not([data-narrow="beside"]):not([data-narrow="rail"]) .manual-example:is(.has-console, .has-error) { grid-template-columns: minmax(0, 1fr); grid-template-areas: "code" "map" "console"; }
+  html:not([data-narrow="beside"]):not([data-narrow="rail"]) .manual-example:is(.has-console, .has-error) .manual-map { border-radius: 0; }
+  html:not([data-narrow="beside"]):not([data-narrow="rail"]) .has-console .manual-console { border-radius: 0 0 var(--radius) var(--radius); }
+  html:not([data-narrow="beside"]):not([data-narrow="rail"]) .manual-example.has-error.is-refused { grid-template-areas: "code" "console"; }
+}
+
+/* Narrower column: 200 pixels rather than 250, the map still beside the code. */
+html[data-narrow="beside"] .manual-window.is-narrow .manual-body { grid-template-columns: 0 200px minmax(0, 1fr); }
+
+/* Folded column: a rail of 56 pixels, the logo, the magnifier and ☰ at its top, the way back at its
+   bottom, an arrow alone; ☰ or the magnifier unfolds the column over the text, a click on the text or
+   on a section folds it again. */
+.manual-unfold { display: none; }
+html[data-narrow="rail"] .manual-window.is-narrow .manual-body { grid-template-columns: 0 56px minmax(0, 1fr); }
+html[data-narrow="rail"] .is-narrow .manual-side:not(.is-unfolded) .manual-name { justify-content: center; padding-inline: 0; }
+html[data-narrow="rail"] .is-narrow .manual-side:not(.is-unfolded) .app-name img { margin-right: 0 !important; }
+html[data-narrow="rail"] .is-narrow .manual-side:not(.is-unfolded) .app-name span { display: none; }
+html[data-narrow="rail"] .is-narrow .manual-side:not(.is-unfolded) .manual-search { width: 34px; margin-inline: auto; padding: 0; cursor: pointer; }
+html[data-narrow="rail"] .is-narrow .manual-side:not(.is-unfolded) .manual-search > :not(.manual-search-icon) { display: none; }
+html[data-narrow="rail"] .is-narrow .manual-side:not(.is-unfolded) .manual-unfold { display: grid; place-items: center; width: 34px; height: 34px; margin: 0 auto; padding: 0; background: none; border: 0; border-radius: var(--radius); color: var(--text); cursor: pointer; }
+html[data-narrow="rail"] .is-narrow .manual-side:not(.is-unfolded) .manual-unfold:hover { background: var(--band-hover); }
+html[data-narrow="rail"] .is-narrow .manual-side:not(.is-unfolded) .manual-list { visibility: hidden; }
+html[data-narrow="rail"] .is-narrow .manual-side:not(.is-unfolded) .manual-back { padding: 0; }
+html[data-narrow="rail"] .is-narrow .manual-side:not(.is-unfolded) .manual-back span { display: block; width: 20px; height: 20px; margin: auto; font-size: 0; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M16 10H4m5-5-5 5 5 5' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M16 10H4m5-5-5 5 5 5' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; }
+html[data-narrow="rail"] .is-narrow .manual-side.is-unfolded { position: absolute; z-index: 4; top: 0; bottom: 0; left: 0; width: 250px; box-shadow: 12px 0 34px #22293530; }
+/* The text keeps its column while the column of the sections, unfolded, leaves the grid. */
+html[data-narrow="rail"] .is-narrow .manual-content { grid-column: 3; }
