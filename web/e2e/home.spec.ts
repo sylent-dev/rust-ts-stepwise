@@ -4,7 +4,7 @@
 // their order (`web/levels/chapters.toml`): First steps, Around the corner, Mixed-up lines, then the
 // four of Again and again.
 import { readdirSync, readFileSync } from 'node:fs';
-import type { Locator, Page } from '@playwright/test';
+import type { Locator, Page, Response } from '@playwright/test';
 import {
 	codeOf,
 	expect,
@@ -511,14 +511,20 @@ test('The code of a level far on the path brings its stone into sight, the robot
 	await expect(stone(page, 60)).not.toBeInViewport();
 });
 
-/** How many scripts that the page at `address` loads hold the code editor, once `ready` shows. */
+/**
+ * How many scripts that the page at `address` loads hold the code editor, once `ready` shows. A
+ * script that comes after is not read: its text would still be read as the test ends and closes
+ * the page, which fails it.
+ */
 async function editorScripts(page: Page, address: string, ready: Locator): Promise<number> {
 	const scripts: Promise<string>[] = [];
-	page.on('response', (response) => {
+	const read = (response: Response) => {
 		if (new URL(response.url()).pathname.endsWith('.js')) scripts.push(response.text());
-	});
+	};
+	page.on('response', read);
 	await page.goto(address);
 	await expect(ready).toBeVisible();
+	page.off('response', read);
 	const loaded = await Promise.all(scripts);
 	return loaded.filter((script) => script.includes('cm-content')).length;
 }
