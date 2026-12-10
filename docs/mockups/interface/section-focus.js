@@ -19,5 +19,5 @@ SECTIONS.push(["Keyboard focus", () => `
     <div class="page-slot"><span>1280 × 720, the goal: Let’s go on the amber, a link on its dark side, the cross</span>${withFocus(firstVisitWindow(), [".goal-go", ".goal-link", ".app-goal .app-close"])}</div>
     <div class="page-slot"><span>1280 × 720, the settings: the theme chosen, filled with the color of the text, Off, Clear all progress</span>${withFocus(readyWindow({ header: { settings: true }, overlay: appSettings() }), ['[data-settings-theme] button[aria-pressed="true"]', '[data-settings-sounds] button[aria-pressed="true"]', ".settings-clear"])}</div>
     <div class="page-slot"><span>1280 × 720, the home screen: a level done, the level to play, a level locked, a map, Play</span>${withFocus(homeWindow(), [".home-stone.is-done", ".home-stone.is-play", ".home-stone.is-locked", ".home-map", ".home-play"])}</div>
-    <div class="page-slot"><span>1280 × 720, the manual: the button back, a section, a line of On this page</span>${withFocus(manualWindow(), [".manual-back", ".manual-sections a:nth-child(4)", ".manual-toc a:nth-of-type(3)"])}</div>
+    <div class="page-slot"><span>1280 × 720, the manual: the button back, a section, a part of the open section</span>${withFocus(manualWindow(), [".manual-back", ".manual-sections > a:nth-child(4)", ".manual-category:nth-of-type(3)"])}</div>
   </div>`]);
