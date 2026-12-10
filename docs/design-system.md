@@ -34,7 +34,7 @@ Two themes, chosen in the settings: **Day Desk**, light, by default, and **Night
 | `--passed-soft` | `--passed` at 28 % over `--band` | The tab of a map that has passed, on the level screen and on the home screen. |
 | `--danger` | `--paint-red` | The red of the paint, what can't be undone: **Clear all progress** as it fills, the main button of a confirmation (**Restore starting code**). |
 | `--on-danger` | `#ffffff` | The text on it. |
-| `--chosen` | `--text` | What is chosen in a list is filled with the color of the text: the theme in the settings, a command, a result of the search. |
+| `--chosen` | `--text` | What is chosen in a list is filled with the color of the text: the theme in the settings, a command. |
 | `--veil` | `#0007` | The veil over the screen under a panel. |
 | `--shade` | `#0001` | A light shade under the pointer, on a colored zone: the **×** of the banner and of the offer of the hint. |
 | `--drawer-shadow` | `-12px 0 34px #22293530` | The shadow of the drawer of the manual on the screen. |
@@ -82,7 +82,7 @@ Two themes, chosen in the settings: **Day Desk**, light, by default, and **Night
 | `--control-shadow` | `0 1px 5px #22293538` | `0 2px 8px #0006` | Their shadow, the one of a main button too. |
 | `--chip` | `#e3e7ec` | `#2f3641` | A button with a text that isn't the main one (**Legend**, a map of the home screen, **Cancel**), the track of a choice between two values. |
 | `--on-chosen` | `#f6f7f9` | `#171b21` | The text on `--chosen`. |
-| `--chosen-soft` | `#d3d9e1` | `#2f3641` | The quiet tone of what is shown or pointed: the tab shown, the section open in the manual, the category chosen in the command menu, the call in progress, a message of the console under the pointer. |
+| `--chosen-soft` | `#d3d9e1` | `#2f3641` | The quiet tone of what is shown or pointed: the tab shown, the section open in the manual, the category chosen in the command menu, the call in progress, a message of the console under the pointer, the result of the search chosen for the keyboard (chosen by the owner on 2026-12-10, over `--chosen`, too strong among the results). |
 | `--idle` | `#c3cad3` | `#4b5564` | A map not passed yet, under a level of the home screen. |
 | `--progress-track` | `#dde2e8` | `#2a313b` | The track of the progress, under the header. |
 
@@ -101,6 +101,7 @@ Two themes, chosen in the settings: **Day Desk**, light, by default, and **Night
 | `--accent-soft` | `#fff0c7` | `#4a3c17` | A warning that isn't an error: the banner of the storage; a variable that has just changed; the two buttons along the bottom of the success panel under the pointer, a hint of the main button above them, so that neither takes the tone of the other (decided on 2026-12-05). |
 | `--accent-text` | `#8a5a00` | `#ffb300` | The amber as a text: the state in the status bar, the mark of the next line in the margin, a link of a sentence of the manual, in the strong weight and without a line under it, `--text` under the pointer, as the links of the offer (decided by the owner on 2026-12-09). A link made of a word of code, whose weight is already the strong one, is told from the code beside it by its color alone, and under the pointer is plain code: chosen by the owner on the same day, on the mock-up, knowing that its amber stands at 2.8:1 from `--text` in Day Desk and 1.5:1 in Night Desk, under the 3:1 that a color alone needs (WCAG 1.4.1, from the code review of step 22c1; see the contrast in the [backlog](backlog.md)). Set aside: a line under it, a dotted line, an amber chip. |
 | `--mark` | `#ffe9ad` | `#4a3c17` | The flash of the place reached in the manual. |
+| `--found` | `--accent` at 40 % | `--accent` at 25 % | Behind the letters that the search of the manual found, which keep the color of their text: an amber that lets the gray under it through, the band of the column or the gray of the result chosen (chosen by the owner on 2026-12-10, on sliders, over the amber of the accent behind dark letters, too loud in a list of results). |
 | `--error` | `#bf2f3a` | `#ff7b7b` | An error: its line in the console, its underline, the status bar once a run has failed. |
 | `--on-error` | `#ffffff` | `#171b21` | The text on it. |
 | `--error-soft` | `#fbe5e6` | `#47262c` | The line of an error in the editor. |

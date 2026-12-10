@@ -63,16 +63,11 @@ a.manual-name:hover { background: var(--band-hover); }
 .manual-result.is-code { font: var(--weight-code) var(--size-code-small)/var(--line-code-small) var(--font-code); font-variant-ligatures: none; }
 .manual-result code { font: var(--weight-code) var(--size-code-small)/var(--line-code-small) var(--font-code); font-variant-ligatures: none; color: inherit; }
 .manual-result:hover { background: var(--band-hover); }
-/* The result chosen for the keyboard, on the gray of the open section, its text kept (chosen by the
-   owner on 2026-12-10 in Night Desk, over the color of the text, too strong; Day Desk open). */
+/* The result chosen for the keyboard, on the gray of the open section, its text kept; the letters found
+   keep the color of their text too, on a translucent amber (chosen by the owner on 2026-12-10, on
+   sliders, over the color of the text and the amber of the accent behind dark letters, too loud). */
 .manual-result.is-chosen { background: var(--chosen-soft); color: var(--text); }
-:root[data-theme="day-desk"] .manual-result.is-chosen { background: color-mix(in srgb, var(--text) var(--search-chosen-day, 12%), var(--band)); }
-/* The letters found keep the color of their text, on a translucent amber (chosen by the owner on
-   2026-12-10: 25 % in Night Desk, the radius of a mark; Day Desk open, tuned with the slider at the top
-   of the page). */
-.manual-result mark { background: var(--search-mark); color: inherit; font-weight: var(--weight-code-strong); border-radius: var(--radius-mark); box-shadow: 0 0 0 1px var(--search-mark); }
-:root[data-theme="night-desk"] { --search-mark: color-mix(in srgb, var(--accent) 25%, transparent); }
-:root[data-theme="day-desk"] { --search-mark: color-mix(in srgb, var(--accent) var(--search-mark-day, 40%), transparent); }
+.manual-result mark { background: var(--found); color: inherit; font-weight: var(--weight-code-strong); border-radius: var(--radius-mark); box-shadow: 0 0 0 1px var(--found); }
 .manual-none { display: flex; flex-direction: column; align-items: center; gap: var(--space-6); padding: var(--space-24) var(--space-24); color: var(--weak); text-align: center; }
 .manual-none p { margin: var(--space-6) 0 0; color: var(--text); font-weight: var(--weight-strong); }
 .manual-none code { font: var(--weight-code) var(--size-code-small) var(--font-code); }
