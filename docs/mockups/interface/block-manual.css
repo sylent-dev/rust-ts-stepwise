@@ -206,3 +206,26 @@ a.manual-name:hover { background: var(--band-hover); }
 
 /* A column of the manual alone, as wide as its text, as tall as what it holds. */
 .app-window.manual-column { width: 840px; height: auto; background: var(--surface); }
+
+/* A narrow window, from 800 pixels wide, where the other screens show their message (chosen by the
+   owner on 2026-12-10, over a narrower column, the map still beside the code, and the column folded
+   into a rail). What changes follows the width of the block of the text, never the window, so that
+   the drawer of the level screen, as narrow, can take the same layout. Under 840 pixels of text (a
+   window under about 1090), the name of an entry goes above it, as in the drawer; under 640 (a
+   window under about 890), the text keeps 24 pixels on its sides, and the map goes under the code,
+   centered on its grey, the console under the map. */
+.manual-content { container: manual-text / inline-size; }
+@container manual-text (width < 840px) {
+  .manual-entry { grid-template-columns: minmax(0, 1fr); }
+  .app-window .manual-text .manual-sign { flex-direction: row; flex-wrap: wrap; gap: var(--space-4) var(--space-16); margin-bottom: var(--space-6); }
+}
+@container manual-text (width < 640px) {
+  .manual-text { padding-inline: var(--space-24); }
+  .manual-example { flex-direction: column; }
+  .manual-example .manual-code { border-radius: var(--radius) var(--radius) 0 0; }
+  .manual-map { justify-content: center; padding-block: var(--space-12); border-radius: 0 0 var(--radius) var(--radius); }
+  .manual-example:is(.has-console, .has-error) { grid-template-columns: minmax(0, 1fr); grid-template-areas: "code" "map" "console"; }
+  .manual-example:is(.has-console, .has-error) .manual-map { border-radius: 0; }
+  .has-console .manual-console { border-radius: 0 0 var(--radius) var(--radius); }
+  .manual-example.has-error.is-refused { grid-template-areas: "code" "console"; }
+}

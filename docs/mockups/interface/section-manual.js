@@ -35,5 +35,11 @@ SECTIONS.push(["Manual", () => `
     <div class="page-slot"><span>1280 × 720, 10. The map: its five parts on the left, by kind of element; click one</span>${manualWindow({ open: 10 })}</div>
     <div class="page-slot"><span>The same section in full, as tall as its text: each element, its drawing and its name in the margin, a few cells where they say more, its sentence beside it</span><div class="app-window manual-column"><article class="manual-text">${MANUAL_PAGES[10].article()}</article></div></div>
   </div>
+  <h3>Narrow window</h3>
+  <div class="page-row">
+    <div class="page-slot"><span>1024 × 720, 2. Commands: the name of an entry above it, as in the drawer, the map beside the code</span>${manualWindow({ size: [1024, 720] })}</div>
+    <div class="page-slot"><span>800 × 600, 2. Commands, opened from a level: the column of the sections kept, the map under the code, centered on its grey</span>${manualWindow({ size: [800, 600] })}</div>
+    <div class="page-slot"><span>800 × 600, 9. Errors: the map under the code, the console of an error across its width under the map</span>${manualWindow({ size: [800, 600], open: 9 })}</div>
+  </div>
   <h3>Large screen</h3>
   <div class="page-slot"><span>1920 × 1080, opened from the home screen, in the same tab: the button and the logo lead back to it; the column of text stays under about 760 pixels, the robot in the room left on its right, the scroll bar at the edge of the window</span>${manualWindow({ size: [1920, 1080], back: null })}</div>`]);
