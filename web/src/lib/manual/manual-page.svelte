@@ -223,10 +223,14 @@
 					<TextBlocks blocks={part.blocks} />
 					{#each part.entries as entry (entry.anchor)}
 						<section class="entry" id={entry.anchor}>
-							<h3 class="names">
-								{#each entry.names as name (name)}<code>{name}</code>{/each}
-								{#each entry.aliases as alias (alias)}<span id={alias}></span>{/each}
-							</h3>
+							{#if entry.heading.kind === 'names'}
+								<h3 class="names">
+									{#each entry.heading.names as name (name)}<code>{name}</code>{/each}
+									{#each entry.aliases as alias (alias)}<span id={alias}></span>{/each}
+								</h3>
+							{:else}
+								<h3 class="title"><InlineText inlines={entry.heading.title} /></h3>
+							{/if}
 							<div class="about"><TextBlocks blocks={entry.blocks} /></div>
 						</section>
 					{/each}
@@ -384,6 +388,17 @@
 	.names code {
 		font: var(--weight-code-strong) var(--size-code) / var(--line-text) var(--font-code);
 		font-variant-ligatures: none;
+	}
+
+	/* An entry named by a few words, a common error of Errors: in the font of the text, in the
+	   strong weight of the names of the commands, its words of code without a chip. */
+	.title {
+		margin: 0;
+		font: var(--weight-strong) var(--size-lead) / var(--line-text) var(--font-text);
+	}
+
+	.title :global(code) {
+		font-weight: var(--weight-code-strong);
 	}
 
 	/* On this page: the parts of the section, the one in view marked. Its title, in small

@@ -78,7 +78,7 @@ describe('a section read from its Markdown', () => {
 		expect(move?.entries).toStrictEqual([
 			{
 				anchor: 'forward',
-				names: ['forward()'],
+				heading: { kind: 'names', names: ['forward()'] },
 				aliases: [],
 				blocks: [
 					{ kind: 'paragraph', inlines: [{ kind: 'text', text: 'Moves the robot.' }] },
@@ -87,7 +87,7 @@ describe('a section read from its Markdown', () => {
 			},
 			{
 				anchor: 'front_is_clear',
-				names: ['front_is_clear()', 'left_is_clear()'],
+				heading: { kind: 'names', names: ['front_is_clear()', 'left_is_clear()'] },
 				aliases: ['left_is_clear'],
 				blocks: [
 					{
@@ -189,6 +189,54 @@ describe('a section read from its Markdown', () => {
 			],
 			// Without it, the words of a translation give an anchor of their own.
 			['crire', [{ kind: 'text', text: 'Écrire' }]]
+		]);
+	});
+
+	it('reads an entry named by a few words, its anchor written at their end', () => {
+		const section = readSection(
+			'errors',
+			'# Errors\n\n## `SyntaxError`\n\n### A missing `:` {#missing-colon}\n\nA block.'
+		);
+		const [syntax] = section.parts;
+		expect(syntax?.anchor).toBe('syntaxerror');
+		expect(syntax?.entries).toStrictEqual([
+			{
+				anchor: 'missing-colon',
+				heading: {
+					kind: 'title',
+					title: [
+						{ kind: 'text', text: 'A missing ' },
+						{ kind: 'code', text: ':' }
+					]
+				},
+				aliases: [],
+				blocks: [{ kind: 'paragraph', inlines: [{ kind: 'text', text: 'A block.' }] }]
+			}
+		]);
+		expect(anchorsOf(section)).toStrictEqual(['syntaxerror', 'missing-colon']);
+	});
+
+	it('reads the end of a line in a cell of a table, as GitHub writes it', () => {
+		const section = readSection(
+			'errors',
+			'# Errors\n\n| Family | Errors |\n| :--- | :--- |\n| `NameError` | [A typo](#typo)<br>A call<br/>Last |'
+		);
+		const [table] = section.blocks;
+		expect(table?.kind === 'lookup' ? table.table.rows : []).toStrictEqual([
+			[
+				[{ kind: 'code', text: 'NameError' }],
+				[
+					{
+						kind: 'link',
+						to: { section: 'errors', anchor: 'typo' },
+						children: [{ kind: 'text', text: 'A typo' }]
+					},
+					{ kind: 'break' },
+					{ kind: 'text', text: 'A call' },
+					{ kind: 'break' },
+					{ kind: 'text', text: 'Last' }
+				]
+			]
 		]);
 	});
 
@@ -296,9 +344,14 @@ describe('a section read from its Markdown', () => {
 			'line 3: an entry `###` stands in a part'
 		],
 		[
-			'an entry named by words',
-			'# First\n\n## Move\n\n### Forward',
-			'line 5: the heading of an entry holds its names alone'
+			'an entry named by words without its anchor',
+			'# First\n\n## Move\n\n### A missing `:`',
+			'line 5: an entry named by a few words writes its anchor at their end'
+		],
+		[
+			'an entry with an anchor alone',
+			'# First\n\n## Move\n\n### {#missing-colon}',
+			'line 5: the heading `missing-colon` has no title'
 		],
 		[
 			'an anchor given twice',
@@ -379,7 +432,7 @@ describe('a section read from its Markdown', () => {
 		[
 			'a part with an anchor alone',
 			'# First\n\n## {#move}',
-			'line 3: the part `move` has no title'
+			'line 3: the heading `move` has no title'
 		],
 		[
 			'an anchor written twice',
@@ -399,7 +452,17 @@ describe('a section read from its Markdown', () => {
 		[
 			'HTML in a sentence',
 			'# First\n\nA <kbd>key</kbd>.',
-			'line 3: the manual reads no html in a sentence'
+			'line 3: the manual reads no HTML in a sentence, but `<br>` in a cell of a table'
+		],
+		[
+			'the end of a line in a paragraph',
+			'# First\n\nOne<br>two.',
+			'line 3: the manual reads no HTML in a sentence, but `<br>` in a cell of a table'
+		],
+		[
+			'other HTML in a cell of a table',
+			'# First\n\n| a |\n| :--- |\n| <kbd>x</kbd> |',
+			'line 5: the manual reads no HTML in a sentence, but `<br>` in a cell of a table'
 		],
 		[
 			'a link out of the manual',

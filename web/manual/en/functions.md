@@ -54,7 +54,7 @@ A function sees only its parameters and its [own variables](variables#where-a-va
 
 ## `return`
 
-`return` leaves the function at once. `return` with a value gives that value back to the call, which uses it as any value: in a condition, in a variable, in `print()`. Here, `front_is_painted()` is a sensor of your own. A function that ends without giving back a value gives back nothing: using its result is an error.
+`return` leaves the function at once. `return` with a value gives that value back to the call, which uses it as any value: in a condition, in a variable, in `print()`. Here, `front_is_painted()` is a sensor of your own. A function that ends without giving back a value gives back nothing: using its result is [an error](errors#typeerror).
 
 ```stepwise
 function front_is_painted():
@@ -76,7 +76,7 @@ paints = [{ color = "yellow", path = [[3, 1]] }]
 
 ## Define before calling
 
-A function is defined above the lines that call it, in the reading order of the program: a call above its definition is an error, found before the program runs. In the body of a function too: a function calls the functions defined above it, and itself.
+A function is defined above the lines that call it, in the reading order of the program: a call above its definition is [an error](errors#call-above-function), found before the program runs. In the body of a function too: a function calls the functions defined above it, and itself.
 
 ```stepwise
 function turn_around():

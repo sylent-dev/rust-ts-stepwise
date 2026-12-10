@@ -4,7 +4,7 @@ A variable keeps a value under a name, to use it later: a number, a text, a colo
 
 ## `let`
 
-`let` declares a variable and gives it its first value; its name then stands for that value. A name is written with lowercase letters, digits and `_`, and starts with a letter: `steps`, `paint_color`, `count_2`. Reading a name that is no variable is an error, which catches the typos: `stpes`.
+`let` declares a variable and gives it its first value; its name then stands for that value. A name is written with lowercase letters, digits and `_`, and starts with a letter: `steps`, `paint_color`, `count_2`. Reading a name that is no variable is [an error](errors#misspelled-name), which catches the typos: `stpes`.
 
 ```stepwise
 let length = 3
@@ -25,7 +25,7 @@ robot = { at = [0, 1], facing = "east" }
 
 ## Changing a value
 
-`=` alone changes the value of a variable already declared. The value on the right is computed first, with the value that the variable has before: `turns = turns + 1` adds 1 to `turns`. Changing a name that no `let` declared is an error.
+`=` alone changes the value of a variable already declared. The value on the right is computed first, with the value that the variable has before: `turns = turns + 1` adds 1 to `turns`. Changing a name that no `let` declared is [an error](errors#nameerror).
 
 ```stepwise
 let turns = 0
@@ -54,7 +54,7 @@ The numbers are whole numbers, without decimals: `0`, `42`, `-7`. They compute w
 - `/`, which divides, without the decimals: `7 / 2` is `3`;
 - `%`, which gives the remainder of that division: `7 % 2` is `1`.
 
-`*`, `/` and `%` come before `+` and `-`, and parentheses group: `(1 + 2) * 3` is `9`. Dividing by zero stops the program with an error.
+`*`, `/` and `%` come before `+` and `-`, and parentheses group: `(1 + 2) * 3` is `9`. Dividing by zero stops the program with [an error](errors#division-by-zero).
 
 ```stepwise
 let cells = 7

@@ -10,13 +10,17 @@ export interface ManualPlace {
 	readonly anchor?: string;
 }
 
-/** A piece of a sentence: a text, a word of code, a stress, or a link to a place of the manual. */
+/**
+ * A piece of a sentence: a text, a word of code, a stress, a link to a place of the manual, or, in
+ * a cell of a table alone, the end of a line, so that what follows starts the next one.
+ */
 export type Inline =
 	| { readonly kind: 'text'; readonly text: string }
 	| { readonly kind: 'code'; readonly text: string }
 	| { readonly kind: 'strong'; readonly children: readonly Inline[] }
 	| { readonly kind: 'emphasis'; readonly children: readonly Inline[] }
-	| { readonly kind: 'link'; readonly to: ManualPlace; readonly children: readonly Inline[] };
+	| { readonly kind: 'link'; readonly to: ManualPlace; readonly children: readonly Inline[] }
+	| { readonly kind: 'break' };
 
 /**
  * An example: its code, and the map where it plays, written as a map of the sandbox. How it ends,
@@ -90,18 +94,28 @@ export type Block =
 	| { readonly kind: 'example'; readonly example: Example };
 
 /**
- * An entry of a part: a built-in function, or a few that go together, or the colors, with its
- * names in the margin, written as in a program (`start_painting(color)`).
+ * An entry of a part, its heading in the margin: a built-in function, or a few that go together,
+ * or the colors, named as in a program (`start_painting(color)`); a common error of *Errors*,
+ * named by a few words (*A missing `:`*).
  */
 export interface Entry {
-	/** Its anchor: its first name, without what follows it in parentheses (`start_painting`). */
+	/**
+	 * Its anchor: its first name, without what follows it in parentheses (`start_painting`), or the
+	 * one written at the end of its title (`missing-colon`).
+	 */
 	readonly anchor: string;
-	/** Its names, as the margin writes them. */
-	readonly names: readonly string[];
+	readonly heading: EntryHeading;
 	/** The anchors of its other names, which lead to it too (`left_is_clear`). */
 	readonly aliases: readonly string[];
 	readonly blocks: readonly Block[];
 }
+
+/** What the margin writes of an entry: its names, or its title. */
+export type EntryHeading =
+	/** Its names, each a word of code, one under the other. */
+	| { readonly kind: 'names'; readonly names: readonly string[] }
+	/** A few words, with words of code among them. */
+	| { readonly kind: 'title'; readonly title: readonly Inline[] };
 
 /** A part of a section, under its heading: a category of the commands, a notion. */
 export interface Part {
@@ -154,9 +168,19 @@ export function nameAnchor(name: string): string {
 /** The text of a heading without its marks, as the anchor and the search read it. */
 export function plainText(inlines: readonly Inline[]): string {
 	return inlines
-		.map((inline) =>
-			inline.kind === 'text' || inline.kind === 'code' ? inline.text : plainText(inline.children)
-		)
+		.map((inline) => {
+			switch (inline.kind) {
+				case 'text':
+				case 'code':
+					return inline.text;
+				case 'break':
+					return ' ';
+				case 'strong':
+				case 'emphasis':
+				case 'link':
+					return plainText(inline.children);
+			}
+		})
 		.join('');
 }
 

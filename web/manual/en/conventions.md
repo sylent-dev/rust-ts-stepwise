@@ -12,7 +12,7 @@ Conventions are the ways most programmers write their code, so that anyone reads
 
 ## Names in snake_case
 
-A name is written in lowercase letters from a to z, digits and `_`, and starts with a letter; its words are joined by `_`: `steps_left`, `paint_side`. This way of writing is called snake_case, as its words lie along the line like a snake, and Python names its variables and its functions so too. A name that is not in snake_case is an error: `stepsLeft`, with a capital letter, or `café`, with an accent.
+A name is written in lowercase letters from a to z, digits and `_`, and starts with a letter; its words are joined by `_`: `steps_left`, `paint_side`. This way of writing is called snake_case, as its words lie along the line like a snake, and Python names its variables and its functions so too. A name that is not in snake_case is [an error](errors#not-snake-case): `stepsLeft`, with a capital letter, or `café`, with an accent.
 
 ```stepwise
 let steps_left = 3
@@ -58,7 +58,7 @@ paints = [{ color = "red", path = [[1, 1]] }, { color = "blue", path = [[3, 1]] 
 
 ## Four spaces
 
-Each line of a block is indented by four more spaces than the line that opens it, as in Python. Python only advises it; Stepwise asks for it: a tab, or another number of spaces, is an error. [Indentation and blocks](indentation-and-blocks#four-spaces) shows how a block is written.
+Each line of a block is indented by four more spaces than the line that opens it, as in Python. Python only advises it; Stepwise asks for it: [a tab](errors#tab), or [another number of spaces](errors#wrong-indentation), is an error. [Indentation and blocks](indentation-and-blocks#four-spaces) shows how a block is written.
 
 ## One idea per function
 

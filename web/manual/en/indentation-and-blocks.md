@@ -26,7 +26,7 @@ A block holds at least one line, and a comment does not count as one. Nothing co
 
 ## Four spaces
 
-Each line of a block is indented by exactly four more spaces than the line that opens it. In the code, **Tab** writes them. A tab pasted from another document, or another number of spaces, is an error.
+Each line of a block is indented by exactly four more spaces than the line that opens it. In the code, **Tab** writes them. [A tab](errors#tab) pasted from another document, or [another number of spaces](errors#wrong-indentation), is an error.
 
 The block ends at the first line back at the indentation of the line that opens it. These are the lines of the example above, with `turn_left()` indented: it is now in the block, and the robot turns twice.
 
