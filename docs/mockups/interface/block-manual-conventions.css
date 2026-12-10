@@ -1,0 +1,3 @@
+/* The section 8. Conventions: its table of what Stepwise checks takes the look of the table of the
+   families of 9. Errors, its last columns in the color of the text, Yes and No above all. */
+.manual-text .conventions-table td:nth-child(n + 2) { color: var(--text); }

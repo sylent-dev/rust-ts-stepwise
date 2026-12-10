@@ -1,6 +1,6 @@
-// Open: the section 8. Conventions (step 22c3a), and the third column of its table of what Stepwise
-// checks. Its examples show the way to follow alone, never a code that Stepwise accepts but that
-// is better avoided (the owner, 2026-12-09). Its texts are a proposal, written for the variants.
+// The section 8. Conventions (step 22c3a): a table of what Stepwise checks under its lead, then a part per
+// convention. Its examples show the way to follow alone, never a code that Stepwise accepts but that is
+// better avoided (the owner, 2026-12-09). Its texts are those of the mock-up; the manual writes its own.
 
 // ——— The examples ———
 
@@ -54,20 +54,13 @@ const CONVENTIONS_PARTS = [
 const conventionsPart = part => `<h2 data-anchor="${part.anchor}">${part.title}</h2>
   <p>${part.text}${part.checked ? ` ${part.checked}` : ""}</p>${part.example ? conventionsExample(part.example) : ""}`;
 
-// The table under the lead, a row per convention, a link to its part (chosen by the owner on 2026-12-10,
-// over a label in gray at the start of each part, a sentence that ends each part and a tag beside each
-// heading). Open, its third column: the words the owner proposed (5), or what comes of a program that
-// doesn't follow the convention (6).
-const CONVENTIONS_THIRD = {
-  short: { title: "What it means", cell: part => part.checked ? "An error otherwise" : "Good practice" },
-  otherwise: { title: "Otherwise", cell: part => part.otherwise },
-};
-const conventionsTable = () => {
-  const third = CONVENTIONS_THIRD[chosen.conventions];
-  return `<table class="errors-table conventions-table"><thead><tr><th>Convention</th><th>Checked by Stepwise</th><th>${third.title}</th></tr></thead><tbody>
-  ${CONVENTIONS_PARTS.map(part => `<tr><td><a class="errors-link">${part.title}</a></td><td>${part.checked ? "Yes" : "No"}</td><td>${third.cell(part)}</td></tr>`).join("")}
+// The table under the lead, a row per convention, a link to its part: whether Stepwise checks it, Yes or
+// No alone, then what comes of a program that doesn't follow it (chosen by the owner on 2026-12-10, over
+// a label in gray at the start of each part, a sentence that ends each part, a tag beside each heading,
+// and a third column that says "An error otherwise" or "Good practice", which repeats the No beside it).
+const conventionsTable = () => `<table class="errors-table conventions-table"><thead><tr><th>Convention</th><th>Checked by Stepwise</th><th>Otherwise</th></tr></thead><tbody>
+  ${CONVENTIONS_PARTS.map(part => `<tr><td><a class="errors-link">${part.title}</a></td><td>${part.checked ? "Yes" : "No"}</td><td>${part.otherwise}</td></tr>`).join("")}
   </tbody></table>`;
-};
 
 const CONVENTIONS_LEAD = "Conventions are the ways most programmers write their code, so that anyone reads it at a glance. Stepwise checks two of them; the others are good practice, up to you.";
 
@@ -78,10 +71,3 @@ MANUAL_PAGES[8] = {
     ${conventionsTable()}
     ${CONVENTIONS_PARTS.map(conventionsPart).join("")}`,
 };
-
-SECTIONS.push(["Open: 8. Conventions, what Stepwise checks", () => `
-  <p class="page-note">A table under the lead tells what Stepwise checks (snake_case, four spaces) from what is only good practice (clear names, one idea per function, comments). Open, its third column: the tabs at the top, <b>8. Conventions, third column</b>. Its texts are a proposal; every example plays.</p>
-  <div class="page-row">
-    <div class="page-slot"><span>1280 × 720, 8. Conventions: scroll it, play the examples</span>${manualWindow({ open: 8 })}</div>
-    <div class="page-slot"><span>The same section in full, as tall as its text</span><div class="app-window manual-column"><article class="manual-text">${MANUAL_PAGES[8].article()}</article></div></div>
-  </div>`]);
