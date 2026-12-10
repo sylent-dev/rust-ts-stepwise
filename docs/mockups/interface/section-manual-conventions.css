@@ -1,0 +1,13 @@
+/* Open: 8. Conventions, how it shows what Stepwise checks (step 22c3a). */
+
+/* 1. A label in gray at the start of each part, as "Found before running." in 9. Errors. */
+.conventions-label { color: var(--weak); }
+
+/* 3. The table under the lead takes the look of the table of the families of 9. Errors. */
+.conventions-table td:nth-child(2) { color: var(--text); }
+
+/* 4. A tag beside the heading of each part: a fact checked on the gray of the hover, good practice on
+   the gray of a band. */
+.manual-text h2.conventions-tagged { display: flex; align-items: center; gap: var(--space-12); }
+.conventions-tag { padding: var(--space-2) var(--space-8); border-radius: var(--radius); background: var(--band); color: var(--weak); font: var(--weight-strong) var(--size-small)/var(--line-text) var(--font-text); }
+.conventions-tag.is-checked { background: var(--hover); color: var(--text); }
