@@ -124,21 +124,53 @@ const MANUAL_LEAD = "The built-in functions move the robot, paint, carry an item
 // The search field: a flat field, as the one of the codes; × clears it.
 const manualSearch = query => `<label class="manual-search"><span class="manual-search-icon">${ICONS.search(15)}</span><input type="text" placeholder="Search the manual" value="${query}" spellcheck="false" autocomplete="off"><button type="button" class="manual-clear" title="Clear the search (Esc)" ${query ? "" : "hidden"}>${ICONS.close(13)}</button></label>`;
 
-// The results of a search, grouped by their place in the manual; the match is marked in each name.
-function manualResults(query, chosen = 0) {
-  const words = query.trim().toLowerCase();
-  const found = MANUAL_INDEX.filter(item => (item.name + " " + item.keys).toLowerCase().includes(words));
+// A name as the search compares it: in lowercase, an underscore read as a space, so that `turn left`
+// finds turn_left(); the same length as the name, so that the letters found mark it in place.
+const manualFold = text => text.toLowerCase().replaceAll("_", " ");
+
+// A name of the index, its words of code (between backticks) in the font of the code, and the letters
+// found on an amber background.
+function manualName(name, words = "") {
+  const at = words ? manualFold(name.replaceAll("`", "")).indexOf(words) : -1;
+  let offset = 0;
+  return name.split("`").map((piece, index) => {
+    const from = offset;
+    offset += piece.length;
+    let text = piece;
+    if (at >= 0 && at < offset && at + words.length > from) {
+      const start = Math.max(at, from) - from, end = Math.min(at + words.length, offset) - from;
+      text = `${piece.slice(0, start)}<mark>${piece.slice(start, end)}</mark>${piece.slice(end)}`;
+    }
+    return piece && index % 2 ? `<code>${text}</code>` : text;
+  }).join("");
+}
+
+// Whether a name is a word of code alone, drawn in the font of the code.
+const manualIsCode = name => /^`[^`]*`$/.test(name);
+
+// The results of a search: the sections, parts and entries whose name holds what is typed, in the order
+// of the manual. Two layouts compared (open at step 22d): `places`, each under its place, as drawn at
+// step 3; `tree`, as the list of the sections they replace, each under the section and the part it
+// lies in, drawn in grey when they aren't found themselves.
+function manualResults(query, picked = 0) {
+  const words = manualFold(query.trim());
+  const found = MANUAL_INDEX.filter(item => manualFold(item.name.replaceAll("`", "")).includes(words));
   if (!found.length) return `<div class="manual-none"><img src="world-elements/daylight/logo-disappointed.svg" height="52" alt=""><p>Nothing in the manual for “${query.trim()}”.</p><span>Try the name of a command, such as <code>forward</code>, or a word such as <i>loop</i>.</span></div>`;
-  const mark = name => {
-    const at = name.toLowerCase().indexOf(words);
-    return at < 0 ? name : `${name.slice(0, at)}<mark>${name.slice(at, at + words.length)}</mark>${name.slice(at + words.length)}`;
-  };
-  const places = [...new Set(found.map(item => item.place))];
+  const count = `<div class="manual-count">${found.length} ${found.length === 1 ? "result" : "results"}</div>`;
   let index = -1;
-  return `<div class="manual-count">${found.length} ${found.length === 1 ? "result" : "results"}</div>${places.map(place => `<div class="manual-place">${place.replace(" › ", "<i> › </i>")}</div>${found.filter(item => item.place === place).map(item => {
+  const result = item => {
     index += 1;
-    return `<a class="manual-result ${item.code ? "is-code" : ""} ${index === chosen ? "is-chosen" : ""}" ${item.target ? `data-target="${item.target}"` : ""}>${mark(item.name)}</a>`;
-  }).join("")}`).join("")}`;
+    return `<a class="manual-result depth-${item.depth} ${manualIsCode(item.name) ? "is-code" : ""} ${index === picked ? "is-chosen" : ""}" ${item.target ? `data-target="${item.target}"` : ""}>${manualName(item.name, words)}</a>`;
+  };
+  if (document.documentElement.dataset.results === "places") {
+    const placeOf = item => [["Manual"], [item.section], [item.section, item.part]][item.depth];
+    const places = [...new Set(found.map(item => placeOf(item).join(" › ")))];
+    return `${count}${places.map(place => `<div class="manual-place">${placeOf(found.find(item => placeOf(item).join(" › ") === place)).map(name => manualName(name)).join("<i> › </i>")}</div>${found.filter(item => placeOf(item).join(" › ") === place).map(result).join("")}`).join("")}`;
+  }
+  const shown = MANUAL_INDEX.filter(item => found.includes(item) || found.some(one =>
+    one.section === item.section && one.depth > item.depth && (item.depth === 0 || one.part === item.part)));
+  return `${count}<div class="manual-tree">${shown.map(item => found.includes(item) ? result(item)
+    : `<div class="manual-context depth-${item.depth} ${manualIsCode(item.name) ? "is-code" : ""}">${manualName(item.name)}</div>`).join("")}</div>`;
 }
 
 // The sections drawn in a window, by their number: the parts of each, the first one marked at first, and

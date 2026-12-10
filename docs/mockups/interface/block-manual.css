@@ -62,6 +62,25 @@ a.manual-name:hover { background: var(--band-hover); }
 .manual-result.is-chosen { background: var(--chosen); color: var(--on-chosen); }
 /* The match in each name: an amber background behind dark letters, readable on every background. */
 .manual-result mark { background: var(--accent); color: var(--on-accent); font-weight: var(--weight-code-strong); border-radius: var(--radius-mark); box-shadow: 0 0 0 1px var(--accent); }
+/* Open (step 22d): in Night Desk, the letters found keep the color of their text, on a translucent amber
+   tuned by eye with the slider at the top of the page. */
+/* In Night Desk, the result chosen for the keyboard on the gray of the open section, a little lighter than
+   the column, its text kept (chosen by the owner on 2026-12-10, over the color of the text, too strong). */
+:root[data-theme="night-desk"] .manual-result.is-chosen { background: var(--chosen-soft); color: var(--text); }
+/* Open (step 22d): the radius of the highlight, tuned by eye with the slider at the top of the page. */
+.manual-result mark { border-radius: var(--search-mark-radius, var(--radius-mark)) !important; }
+:root[data-theme="night-desk"] .manual-result mark { --search-mark: color-mix(in srgb, var(--accent) var(--search-mark-night, 30%), transparent); background: var(--search-mark); color: inherit; box-shadow: 0 0 0 1px var(--search-mark); }
+.manual-place code { font: var(--weight-code) var(--size-code-small) var(--font-code); text-transform: none; letter-spacing: normal; }
+.manual-result code { font: var(--weight-code) var(--size-code-small)/var(--line-code-small) var(--font-code); font-variant-ligatures: none; }
+.manual-result.is-chosen code, .manual-result.is-chosen mark { color: inherit; }
+/* The results as the list of the sections: each under the section and the part it lies in, on the line
+   of the parts; those that aren't found themselves in grey, only to say where the others lie. */
+.manual-tree .manual-result, .manual-context { display: block; padding: var(--space-4) var(--space-16); }
+.manual-context { color: var(--weak); }
+.manual-context.is-code { font: var(--weight-code) var(--size-code-small)/var(--line-code-small) var(--font-code); }
+.manual-tree .depth-1, .manual-tree .depth-2 { margin-left: var(--space-16); border-left: 2px solid var(--band-hover); }
+.manual-tree .depth-2 { padding-left: calc(var(--space-16) * 2); }
+.manual-tree .depth-0:not(:first-child) { margin-top: var(--space-8); }
 .manual-none { display: flex; flex-direction: column; align-items: center; gap: var(--space-6); padding: var(--space-24) var(--space-24); color: var(--weak); text-align: center; }
 .manual-none p { margin: var(--space-6) 0 0; color: var(--text); font-weight: var(--weight-strong); }
 .manual-none code { font: var(--weight-code) var(--size-code-small) var(--font-code); }
