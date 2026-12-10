@@ -3,6 +3,7 @@ import { menuEntries } from '#lib/command-menu/words.ts';
 import { check, Level, Sandbox, usedWords, vocabulary } from '#lib/core/core.ts';
 import { loadLevels } from '#lib/levels/levels.ts';
 import { loadTestCore } from '#lib/core/test-support.ts';
+import { exampleLines, wavePlace } from './example-lines.ts';
 import {
 	isSectionName,
 	loadManual,
@@ -165,26 +166,45 @@ describe('the manual of the website', () => {
 		}
 	});
 
-	it('has examples that the checks accept, on a map that the core reads, run to their end without error, but those that never end on purpose', async () => {
+	it('has examples that the checks accept, on a map that the core reads, run to their end without error, but those that never end or have an error on purpose', async () => {
 		const examples = await manualExamples();
 		expect(examples.length).toBeGreaterThan(0);
-		for (const [name, { code, map, endless }] of examples) {
+		for (const [name, example] of examples) {
+			const { code } = example;
 			const where = `${name}: the example ${JSON.stringify(code.split('\n')[0])}`;
+			if (example.end === 'refused') {
+				// One error, which its console says and its wave shows, on a line of its code.
+				const errors = check(code);
+				expect(errors, `${where} is refused`).toHaveLength(1);
+				const [error] = errors;
+				const lines = error ? exampleLines(code, wavePlace(code, error.span)) : [];
+				expect(
+					lines.some((line) => line.wave !== undefined),
+					`${where} shows its wave`
+				).toBe(true);
+				continue;
+			}
 			expect(check(code), where).toStrictEqual([]);
-			using sandbox = Sandbox.fromMap(map);
+			using sandbox = Sandbox.fromMap(example.map);
 			using run = sandbox.start(code);
 			let steps = 0;
 			while (run.line !== undefined && steps < MAX_STEPS) {
 				run.step();
 				steps += 1;
 			}
-			if (endless) {
-				// Still running, and printing nothing: its console, which has the room of what an
-				// example prints once played to its end, would grow as it plays.
-				expect(run.line, `${where} never ends`).toBeDefined();
-				expect(usedWords(code), `${where} never ends`).not.toContain('print()');
-			} else {
-				expect(run.outcome(), where).toStrictEqual({ type: 'ended' });
+			switch (example.end) {
+				case 'ends':
+					expect(run.outcome(), where).toStrictEqual({ type: 'ended' });
+					break;
+				case 'endless':
+					// Still running, and printing nothing: its console, which has the room of what an
+					// example prints once played to its end, would grow as it plays.
+					expect(run.line, `${where} never ends`).toBeDefined();
+					expect(usedWords(code), `${where} never ends`).not.toContain('print()');
+					break;
+				case 'fails':
+					expect(run.outcome()?.type, `${where} stops on an error`).toBe('failed');
+					break;
 			}
 		}
 	});
@@ -197,7 +217,9 @@ describe('the manual of the website', () => {
 		for (const entry of levels) {
 			using level = new Level(await entry.file());
 			const maps = Array.from({ length: level.mapCount() }, (_, map) => map);
-			for (const [name, { code }] of examples) {
+			for (const [name, { code, end }] of examples) {
+				// A code that the checks refuse never runs.
+				if (end === 'refused') continue;
 				if (maps.every((map) => passes(level, map, code))) {
 					const first = JSON.stringify(code.split('\n')[0]);
 					solutions.push(`${name}: the example ${first} passes the level ${entry.name}`);

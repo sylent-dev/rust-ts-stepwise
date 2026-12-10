@@ -17,7 +17,9 @@
 //   the first cell of each row heading it;
 // - an example: a block of code `stepwise`, then its map, a block `map` that holds the fields of
 //   the `[map]` of the sandbox, which the core reads; `stepwise endless` for an example that
-//   never ends, on purpose, which ■ alone stops.
+//   never ends, on purpose, which ■ alone stops; `stepwise error` for one with an error, on
+//   purpose, followed by its map when it stops on the error while running, without one when the
+//   checks refuse it, since nothing moves.
 //
 // Anything else (a picture, a quote, HTML, a deeper heading) is refused with its line: the tests
 // read every file, so that the manual never holds what the page can't draw. A table without its
@@ -57,6 +59,9 @@ const EXAMPLE = 'stepwise';
 
 /** The word after the language of an example that never ends: `stepwise endless`. */
 const ENDLESS = 'endless';
+
+/** The word after the language of an example with an error: `stepwise error`. */
+const ERROR = 'error';
 
 /** The language of the block that holds the map of the example above it. */
 const MAP = 'map';
@@ -118,8 +123,10 @@ export function readSection(name: string, markdown: string): ManualSection {
 		anchors.add(anchor);
 	};
 
-	const nodes = body.values();
-	for (const node of nodes) {
+	/** The map of the example just read, which the loop skips. */
+	let taken: RootContent | undefined;
+	for (const [index, node] of body.entries()) {
+		if (node === taken) continue;
 		const part = parts.at(-1);
 		/** Where what is read goes: the last entry, else the last part, else the section. */
 		const here = part?.entries.at(-1)?.blocks ?? part?.blocks ?? blocks;
@@ -136,8 +143,10 @@ export function readSection(name: string, markdown: string): ManualSection {
 		} else if (node.type === 'heading') {
 			throw fail(node, 'a section has one title `#`, parts `##` and entries `###`');
 		} else if (node.type === 'code') {
-			// Its map comes right after it, taken from the same nodes, so that the loop skips it.
-			here.push({ kind: 'example', example: example(node, nodes.next().value, fail) });
+			// Its map comes right after it, which the loop then skips.
+			const read = example(node, body[index + 1], fail);
+			taken = read.map;
+			here.push({ kind: 'example', example: read.example });
 		} else if (node.type === 'table' && isLookup(node, fail)) {
 			here.push({ kind: 'lookup', table: lookupTable(node, name, fail) });
 		} else if (node.type === 'table') {
@@ -187,23 +196,33 @@ function entryNames(node: Heading, fail: Fail): string[] {
 	return names;
 }
 
-/** An example: its code, and its map right under it. */
-function example(code: Code, map: RootContent | undefined, fail: Fail): Example {
+/**
+ * An example: its code, and its map right under it, `next`; the block of its map, if it has one,
+ * which the section then skips.
+ */
+function example(
+	code: Code,
+	next: RootContent | undefined,
+	fail: Fail
+): { example: Example; map?: Code } {
 	if (code.lang !== EXAMPLE) {
 		throw fail(code, `a block of code is an example \`${EXAMPLE}\`, followed by its map`);
 	}
-	const endless = code.meta === ENDLESS;
-	if (!endless && code.meta != null) {
+	if (code.meta != null && code.meta !== ENDLESS && code.meta !== ERROR) {
 		throw fail(
 			code,
-			`an example is \`${EXAMPLE}\`, or \`${EXAMPLE} ${ENDLESS}\` when it never ends`
+			`an example is \`${EXAMPLE}\`, \`${EXAMPLE} ${ENDLESS}\` when it never ends, or \`${EXAMPLE} ${ERROR}\` when it has an error`
 		);
 	}
-	if (map?.type !== 'code' || map.lang !== MAP) {
-		throw fail(map ?? code, `an example is followed by its map, a block \`${MAP}\``);
+	const map = next?.type === 'code' && next.lang === MAP ? next : undefined;
+	if (!map) {
+		// Without a map, an example with an error is one that the checks refuse.
+		if (code.meta === ERROR) return { example: { end: 'refused', code: code.value } };
+		throw fail(next ?? code, `an example is followed by its map, a block \`${MAP}\``);
 	}
 	if (map.meta != null) throw fail(map, `a map is a block \`${MAP}\`, without a word after it`);
-	return { code: code.value, map: map.value, ...(endless && { endless }) };
+	const end = code.meta === ENDLESS ? 'endless' : code.meta === ERROR ? 'fails' : 'ends';
+	return { example: { end, code: code.value, map: map.value }, map };
 }
 
 /** A paragraph or a list. */

@@ -82,7 +82,7 @@ describe('a section read from its Markdown', () => {
 				aliases: [],
 				blocks: [
 					{ kind: 'paragraph', inlines: [{ kind: 'text', text: 'Moves the robot.' }] },
-					{ kind: 'example', example: { code: 'forward()', map: MAP } }
+					{ kind: 'example', example: { end: 'ends', code: 'forward()', map: MAP } }
 				]
 			},
 			{
@@ -131,8 +131,20 @@ describe('a section read from its Markdown', () => {
 		expect(section.blocks).toStrictEqual([
 			{
 				kind: 'example',
-				example: { code: 'while true:\n    turn_left()', map: MAP, endless: true }
+				example: { end: 'endless', code: 'while true:\n    turn_left()', map: MAP }
 			}
+		]);
+	});
+
+	it('reads an example with an error, on purpose: one that stops on it with its map, one that the checks refuse without one', () => {
+		const section = readSection(
+			'errors',
+			`# Errors\n\n\`\`\`stepwise error\nrepeat 4:\n    forward()\n\`\`\`\n\n\`\`\`map\n${MAP}\n\`\`\`\n\n\`\`\`stepwise error\nfoward()\n\`\`\`\n\nThe fix.`
+		);
+		expect(section.blocks).toStrictEqual([
+			{ kind: 'example', example: { end: 'fails', code: 'repeat 4:\n    forward()', map: MAP } },
+			{ kind: 'example', example: { end: 'refused', code: 'foward()' } },
+			{ kind: 'paragraph', inlines: [{ kind: 'text', text: 'The fix.' }] }
 		]);
 	});
 
@@ -301,7 +313,12 @@ describe('a section read from its Markdown', () => {
 		[
 			'an example marked with another word',
 			`# First\n\n\`\`\`stepwise forever\nforward()\n\`\`\`\n\n\`\`\`map\n${MAP}\n\`\`\``,
-			'line 3: an example is `stepwise`, or `stepwise endless` when it never ends'
+			'line 3: an example is `stepwise`, `stepwise endless` when it never ends, or `stepwise error` when it has an error'
+		],
+		[
+			'a map that follows an example refused',
+			`# First\n\n\`\`\`stepwise error\nfoward()\n\`\`\`\n\nIt is refused.\n\n\`\`\`map\n${MAP}\n\`\`\``,
+			'line 9: a block of code is an example'
 		],
 		[
 			'a map marked with a word',

@@ -3,15 +3,16 @@
 // **Speed**, since an example is read line by line, with the sounds of a run, and what it prints.
 // It never plays by itself: ▶ plays it, ■ stops it and puts its map back at its start; at its end,
 // its map stays on its last step. One example plays at a time on the page, so that one map moves:
-// ▶ on another puts the one that plays back at its start.
+// ▶ on another puts the one that plays back at its start. An example with an error, on purpose,
+// plays until it, and keeps it once it has stopped.
 
-import { Sandbox, usedWords } from '#lib/core/core.ts';
+import { Sandbox, usedWords, type RuntimeError } from '#lib/core/core.ts';
 import type { Scene } from '#lib/map/scene.ts';
 import { NORMAL_SPEED } from '#lib/run/pace.ts';
 import { Playback, type Frames } from '#lib/run/playback.svelte.ts';
 import { actionSound, stopSound, type Cue, type RunSounds } from '#lib/sounds/run-sounds.ts';
-import { linesPrinted } from './lines-printed.ts';
-import type { Example } from './manual-section.ts';
+import type { PlayedExample } from './manual-section.ts';
+import { playUnseen } from './play-unseen.ts';
 
 /**
  * Where an example stands, for its button: at rest (`ready`), ▶; `playing`, ■; `ended`, its map
@@ -45,6 +46,11 @@ export class ExampleRun {
 	 * included, and the example keeps its size as it plays; none when it doesn't call `print()`.
 	 */
 	readonly toPrint: readonly string[];
+	/**
+	 * The error it stops on once played to its end, read as it is made, for the room of its
+	 * console as `toPrint`; none for an example that ends without one.
+	 */
+	readonly toFail: RuntimeError | undefined;
 
 	#printed = $state.raw<readonly string[]>([]);
 
@@ -56,12 +62,17 @@ export class ExampleRun {
 	 * The example at rest on its map, which the core reads from it: make it once the core is
 	 * ready. Its code passes the checks, as the tests of the manual hold.
 	 */
-	constructor(example: Example, { sounds, frames, onBroken }: ExampleRunOptions = {}) {
+	constructor(example: PlayedExample, { sounds, frames, onBroken }: ExampleRunOptions = {}) {
 		this.#sounds = sounds;
 		this.prints = usedWords(example.code)?.includes('print()') ?? false;
 		const sandbox = Sandbox.fromMap(example.map);
 		this.#sandbox = sandbox;
-		this.toPrint = this.prints ? linesPrinted(sandbox, example.code) : [];
+		// Played unseen only when its console needs the room: when it prints, or stops on an error.
+		// An example that never ends does neither, as its tests hold.
+		const unseen =
+			this.prints || example.end === 'fails' ? playUnseen(sandbox, example.code) : undefined;
+		this.toPrint = unseen?.printed ?? [];
+		this.toFail = unseen?.failure;
 		this.#playback = new Playback(
 			{ world: sandbox.world(), start: () => sandbox.start(example.code) },
 			{
@@ -86,6 +97,15 @@ export class ExampleRun {
 	/** The lines printed since ▶, in order; none at rest. */
 	get printed(): readonly string[] {
 		return this.#printed;
+	}
+
+	/**
+	 * The error that stopped it, once its last action has ended, until ▶ or ■ puts it back at its
+	 * start; none otherwise.
+	 */
+	get failure(): RuntimeError | undefined {
+		const outcome = this.#playback.outcome;
+		return outcome?.type === 'failed' ? outcome.error : undefined;
 	}
 
 	get state(): ExampleState {

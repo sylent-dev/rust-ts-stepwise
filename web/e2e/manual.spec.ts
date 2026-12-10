@@ -2,7 +2,7 @@
 // opened and names that level as the tab shows it now, or leads to the home screen in the same tab;
 // the address of a section and of its anchors; the part in view, marked while the text scrolls;
 // the examples, whose lines are never cut, never reach their map and are never covered by their
-// button, and which play on their maps, one at a time.
+// button, and which play on their maps, one at a time; the examples with an error, which show it.
 import { readdirSync } from 'node:fs';
 import type { Locator, Page } from '@playwright/test';
 import { codeOf, expect, levelsDone, openLevelWith, robotCellIn, test } from './test-support.ts';
@@ -349,7 +349,8 @@ test('The button of an example covers none of its code', async ({ page }) => {
 	for (const section of SECTIONS) {
 		await page.goto(`manual/${section}`);
 		await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-		const covered = await page.locator('div.example').evaluateAll((examples) =>
+		// An example that the checks refuse has no button.
+		const covered = await page.locator('div.example:not(.refused)').evaluateAll((examples) =>
 			examples.flatMap((example) => {
 				const button = example.querySelector('button')?.getBoundingClientRect();
 				if (!button) return ['an example without its button'];
@@ -368,4 +369,39 @@ test('The button of an example covers none of its code', async ({ page }) => {
 		);
 		expect(covered, section).toStrictEqual([]);
 	}
+});
+
+test('An example with an error shows it: one that the checks refuse at once, one that stops on it once played', async ({
+	page
+}) => {
+	await page.goto('manual/errors#reading-an-error');
+	const refused = page.locator('div.example').nth(0);
+	const stops = page.locator('div.example').nth(1);
+	// The error listed, over the one held unseen for its room.
+	const error = (example: Locator) => example.locator('.console .error:visible');
+
+	// Refused: neither map nor ▶, its lines numbered, its error under its wave and in its console.
+	await expect(refused.getByRole('button')).toHaveCount(0);
+	await expect(refused.locator('.number')).toHaveText(['1', '2']);
+	await expect(refused.locator('.error-wave')).toHaveText('foward');
+	await expect(error(refused)).toContainText(['Ln 2']);
+	await expect(error(refused)).toContainText('NameError: No function is named foward.');
+
+	// Stopped on it: nothing in its console until then, which keeps its room.
+	await expect(error(stops)).toHaveCount(0);
+	const height = await stops.evaluate((block) => block.getBoundingClientRect().height);
+	await exampleButton(stops, 'play').click();
+	await expect(exampleButton(stops, 'stop')).toBeFocused();
+	// While it plays, nothing in its console nor on its line.
+	await expect(stops.locator('.line.current')).toHaveText('1repeat 4:');
+	await expect(error(stops)).toHaveCount(0);
+	await expect(stops.locator('.line.failed')).toHaveCount(0);
+	await expect(exampleButton(stops, 'play')).toBeVisible({ timeout: 15_000 });
+	await expect(stops.locator('.line.failed')).toHaveText('2    forward()');
+	await expect(error(stops)).toContainText('RobotError: The robot bumped into a wall.');
+	expect(await stops.evaluate((block) => block.getBoundingClientRect().height)).toBe(height);
+	// ▶ again plays it from its start, the error gone until it comes again.
+	await exampleButton(stops, 'play').click();
+	await expect(stops.locator('.line.failed')).toHaveCount(0);
+	await expect(error(stops)).toHaveCount(0);
 });

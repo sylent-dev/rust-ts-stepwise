@@ -153,6 +153,10 @@ The truth tables of *Conditions* are tables of a textbook, in a frame (chosen by
 
 The table under the lead of *Conventions*, a row per convention, is a table to look things up, not a truth table (chosen by the owner on 2026-12-10, on the mock-up): across the width of the text, its cells on the left, the first one of each row heading it, on `--band`, a link to its part; the other cells in `--text`, *Yes* and *No* above all, which carry what the row says; the headings and the one line of `--hover` as the truth tables.
 
+### Examples of the manual with an error
+
+An example of *Errors* shows its error as the level screen does, in small (decided by the owner on 2026-12-09, on the mock-up): its console across its whole width, under its code and its map, so that the two sentences of the error read in full, each error on two columns, its line (`Ln 2`) five characters wide in `--error` and in the strong weight of the code, then its family in the class `error-family` and its sentences, as in the console of a level but not a button, since there is no cursor to put on its line. Its lines are numbered, two figures wide, in `--weak`, `--space-12` from the code: the error that the checks find under the wave of the editor, the class `error-wave` (`web/src/lib/styles/error-wave.css`), which the editor uses too; the line of an error while running in `--error-soft`, its number in `--error` in the strong weight, its cross of 11 pixels in `--error` beside it, `--space-6` from the number and from the code, as on the mock-up. An example that the checks refuse has neither map nor ▶; one that stops on an error keeps, unseen, the room of its error until it comes, so that it keeps its size as it plays.
+
 ### Keyboard focus
 
 | Token | Value | Role |

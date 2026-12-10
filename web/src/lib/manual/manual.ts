@@ -17,7 +17,8 @@ export const SECTION_NAMES = [
 	'loops',
 	'variables',
 	'functions',
-	'conventions'
+	'conventions',
+	'errors'
 ] as const;
 
 /** The name of a section. */
