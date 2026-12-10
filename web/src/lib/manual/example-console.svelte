@@ -5,6 +5,7 @@
      unseen, what the example gives once played to its end, so that it has their room from the
      start and the example keeps its size as it plays. -->
 <script lang="ts">
+	import ErrorSentences from '#lib/errors/error-sentences.svelte';
 	import type { ErrorText } from '#lib/errors/error-text.ts';
 	import { t } from '#lib/i18n.ts';
 
@@ -36,16 +37,9 @@
 		<p>{line}</p>
 	{/each}
 	{#if error}
-		{@const { family, title, rule } = error.text}
 		<p class="error">
 			<span class="place">{t('console-line', { line: error.line })}</span>
-			<!-- The family, then a space, then the sentence in extra-bold. -->
-			<span>
-				{#if family}
-					<span class="error-family">{family}:</span>
-				{/if}
-				<strong>{title}</strong><br />{rule}
-			</span>
+			<ErrorSentences text={error.text} />
 		</p>
 	{/if}
 {/snippet}
@@ -59,9 +53,9 @@
 </div>
 
 <style>
-	/* It takes the width that the example gives it, under the map or across the example: a long
-	   line goes on to the next one, as on the level screen, rather than widen the map and narrow
-	   the code. */
+	/* Placed by its example (manual-example.svelte) in the area `console` of its grid, under the
+	   map or across the example. It takes the width that the example gives it: a long line goes on
+	   to the next one, as on the level screen, rather than widen the map and narrow the code. */
 	.console {
 		grid-area: console;
 		contain: inline-size;
@@ -104,7 +98,7 @@
 	}
 
 	/* An error as on the level screen, but not a button: there is no cursor to put on its line.
-	   Its line in one column, in its red; its family has a class of the styles (`error-family`). */
+	   Its line in one column, in its red, its sentences beside it. */
 	.error {
 		display: grid;
 		grid-template-columns: 5ch minmax(0, 1fr);
@@ -118,10 +112,6 @@
 
 	.place {
 		color: var(--error);
-		font-weight: var(--weight-code-strong);
-	}
-
-	.error strong {
 		font-weight: var(--weight-code-strong);
 	}
 </style>

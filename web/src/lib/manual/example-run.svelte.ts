@@ -67,7 +67,8 @@ export class ExampleRun {
 		this.prints = usedWords(example.code)?.includes('print()') ?? false;
 		const sandbox = Sandbox.fromMap(example.map);
 		this.#sandbox = sandbox;
-		// An example that never ends prints nothing, as its tests hold: it isn't played unseen.
+		// Played unseen only when its console needs the room: when it prints, or stops on an error.
+		// An example that never ends does neither, as its tests hold.
 		const unseen =
 			this.prints || example.end === 'fails' ? playUnseen(sandbox, example.code) : undefined;
 		this.toPrint = unseen?.printed ?? [];

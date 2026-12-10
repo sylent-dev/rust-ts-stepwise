@@ -1,9 +1,10 @@
 <!-- The code of an example of the manual (see Manual in specs.md), colored as the editor colors it,
      on the gray of a band, without a frame, to type again rather than copy. Its current line lit as
      it plays. An example with an error has its lines numbered, so that the line that its console
-     names shows beside its code: the error that the checks find under the wave of the editor; the
-     line of the error that stopped it while running marked as in the editor, its cross beside its
-     number. What it holds in its corner, ▶, comes from the example. -->
+     names shows beside its code: the error that the checks find under the wave of the editor, one
+     character wide where something is missing, its stretch then empty (`:empty`, in
+     styles/error-wave.css); the line of the error that stopped it while running marked as in the
+     editor, its cross beside its number. What it holds in its corner, ▶, comes from the example. -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import type { CodePiece } from '#lib/editor/code-text.ts';
@@ -30,6 +31,9 @@
 	/** The side of the cross of an error, as on the mock-up: a little under the one of the editor. */
 	const CROSS = 11;
 
+	/** The width of its room, as on the mock-up: a pixel wider than the cross, tuned by eye. */
+	const CROSS_ROOM = 12;
+
 	const lines = $derived(exampleLines(code, wave));
 	const numbered = $derived(end === 'refused' || end === 'fails');
 </script>
@@ -38,23 +42,24 @@
 				class={piece.color}>{piece.text}</span
 			>{:else}{piece.text}{/if}{/each}{/snippet}
 
-<div class="code">
+<div class="code" style:--cross-room="{CROSS_ROOM}px">
 	<!-- In a block of code, a space between two tags is shown: each line is written on one line. -->
 	<pre>{#each lines as line, index (index)}<span
 				class="line"
 				class:current={current === index + 1}
 				class:failed={failed === index + 1}
 				>{#if numbered}<span class="number" aria-hidden="true">{index + 1}</span
-					>{/if}{#if end === 'fails'}<span class="cross" style:--cross="{CROSS}px"
+					>{/if}{#if end === 'fails'}<span class="cross"
 						>{#if failed === index + 1}<Icon name="close" size={CROSS} />{/if}</span
-					>{/if}{@render pieces(line.before)}{#if line.wave?.length === 0}<span class="error-wave"
-					></span>{:else if line.wave}<span class="error-wave">{@render pieces(line.wave)}</span
+					>{/if}{@render pieces(line.before)}{#if line.wave}<span class="error-wave"
+						>{@render pieces(line.wave)}</span
 					>{/if}{@render pieces(line.after)}</span
 			>{/each}</pre>
 	{@render children?.()}
 </div>
 
 <style>
+	/* Placed by its example (manual-example.svelte) in the area `code` of its grid. */
 	.code {
 		grid-area: code;
 		position: relative;
@@ -107,7 +112,7 @@
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		width: var(--cross);
+		width: var(--cross-room);
 		height: 1lh;
 		margin: 0 var(--space-6) 0 calc(-1 * var(--space-6));
 		vertical-align: top;

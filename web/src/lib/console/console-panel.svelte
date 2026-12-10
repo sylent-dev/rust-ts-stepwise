@@ -14,6 +14,7 @@
      themselves when it holds no button. -->
 <script lang="ts">
 	import type { HTMLAttributes } from 'svelte/elements';
+	import ErrorSentences from '#lib/errors/error-sentences.svelte';
 	import { errorText, type ErrorText } from '#lib/errors/error-text.ts';
 	import { runtimeErrorText } from '#lib/errors/runtime-error-text.ts';
 	import { t } from '#lib/i18n.ts';
@@ -87,7 +88,6 @@
 			</div>
 		{/if}
 		{#each log.errors as listed, index (index)}
-			{@const { family, title, rule } = sentences(listed)}
 			<button
 				type="button"
 				class="error"
@@ -96,13 +96,7 @@
 				}}
 			>
 				<span class="line">{t('console-line', { line: listed.line })}</span>
-				<!-- The family, then a space, then the sentence in extra-bold. -->
-				<span>
-					{#if family}
-						<span class="error-family">{family}:</span>
-					{/if}
-					<strong>{title}</strong><br />{rule}
-				</span>
+				<ErrorSentences text={sentences(listed)} />
 			</button>
 		{/each}
 		{#each log.notes as note, index (index)}
@@ -202,13 +196,10 @@
 		background: var(--chosen-soft);
 	}
 
-	/* The line of an error, in its red; its family has a class of the styles (`error-family`). */
+	/* The line of an error, in its red; its sentences have a component of their own
+	   (errors/error-sentences.svelte). */
 	.line {
 		color: var(--error);
-		font-weight: var(--weight-code-strong);
-	}
-
-	strong {
 		font-weight: var(--weight-code-strong);
 	}
 </style>

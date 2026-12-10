@@ -391,6 +391,11 @@ test('An example with an error shows it: one that the checks refuse at once, one
 	await expect(error(stops)).toHaveCount(0);
 	const height = await stops.evaluate((block) => block.getBoundingClientRect().height);
 	await exampleButton(stops, 'play').click();
+	await expect(exampleButton(stops, 'stop')).toBeFocused();
+	// While it plays, nothing in its console nor on its line.
+	await expect(stops.locator('.line.current')).toHaveText('1repeat 4:');
+	await expect(error(stops)).toHaveCount(0);
+	await expect(stops.locator('.line.failed')).toHaveCount(0);
 	await expect(exampleButton(stops, 'play')).toBeVisible({ timeout: 15_000 });
 	await expect(stops.locator('.line.failed')).toHaveText('2    forward()');
 	await expect(error(stops)).toContainText('RobotError: The robot bumped into a wall.');

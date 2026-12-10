@@ -3,6 +3,7 @@ import { menuEntries } from '#lib/command-menu/words.ts';
 import { check, Level, Sandbox, usedWords, vocabulary } from '#lib/core/core.ts';
 import { loadLevels } from '#lib/levels/levels.ts';
 import { loadTestCore } from '#lib/core/test-support.ts';
+import { exampleLines, wavePlace } from './example-lines.ts';
 import {
 	isSectionName,
 	loadManual,
@@ -172,8 +173,15 @@ describe('the manual of the website', () => {
 			const { code } = example;
 			const where = `${name}: the example ${JSON.stringify(code.split('\n')[0])}`;
 			if (example.end === 'refused') {
-				// One error, which its console says and its wave shows.
-				expect(check(code), `${where} is refused`).toHaveLength(1);
+				// One error, which its console says and its wave shows, on a line of its code.
+				const errors = check(code);
+				expect(errors, `${where} is refused`).toHaveLength(1);
+				const [error] = errors;
+				const lines = error ? exampleLines(code, wavePlace(code, error.span)) : [];
+				expect(
+					lines.some((line) => line.wave !== undefined),
+					`${where} shows its wave`
+				).toBe(true);
 				continue;
 			}
 			expect(check(code), where).toStrictEqual([]);
