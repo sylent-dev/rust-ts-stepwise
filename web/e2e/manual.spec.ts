@@ -64,16 +64,11 @@ async function scrolling(page: Page, act: () => Promise<void>) {
 }
 
 /**
- * The windows where the layout of the manual changes, each at the edge of a layout: the room of a
- * name in the margin and of the longest code beside its map, then of every other code beside its
- * map, then the smallest window of the manual.
+ * The widths of the text where its layout changes, those of its container queries: under the
+ * first, the name of an entry goes above it and a wide code puts its map under it; under the
+ * second, every code does.
  */
-const WINDOWS = [
-	{ width: 1280, height: 720 },
-	{ width: 1090, height: 720 },
-	{ width: 890, height: 600 },
-	{ width: 800, height: 480 }
-];
+const TEXT_EDGES = [840, 640];
 
 /** Where the name of each entry of the page stands: in the margin, or above what it says. */
 function namePlaces(page: Page) {
@@ -253,7 +248,18 @@ test('No line of an example is cut, nor eats the margin that keeps it from its m
 	page
 }) => {
 	expect(SECTIONS).toContain('commands');
-	for (const shown of WINDOWS) {
+	// The windows at the edge of each layout, the narrowest that keeps it, from the room that the
+	// column of the sections and a scroll bar leave to the text; then the smallest window of the
+	// manual.
+	await page.goto('manual/commands');
+	const text = page.getByRole('main');
+	const around = 1280 - (await text.evaluate((block) => block.clientWidth));
+	const windows = [
+		{ width: 1280, height: 720 },
+		...TEXT_EDGES.map((edge) => ({ width: edge + around, height: 600 })),
+		{ width: 800, height: 480 }
+	];
+	for (const shown of windows) {
 		await page.setViewportSize(shown);
 		const size = `${String(shown.width)} × ${String(shown.height)}`;
 		for (const section of SECTIONS) {
@@ -274,6 +280,9 @@ test('No line of an example is cut, nor eats the margin that keeps it from its m
 			expect(cut, `${section}, at ${size}`).toStrictEqual([]);
 		}
 	}
+	// The windows stood at the edges: the text as wide as the narrowest one.
+	await page.setViewportSize({ width: 640 + around, height: 600 });
+	expect(await text.evaluate((block) => block.clientWidth)).toBe(640);
 });
 
 test('In a narrow window, the name of an entry goes above it, and the map of an example under its code', async ({
@@ -297,9 +306,9 @@ test('In a narrow window, the name of an entry goes above it, and the map of an 
 	const longest = examples(page).filter({ hasText: 'here_is_painted' });
 	await expect(longest.locator('.map')).toBeVisible();
 	expect(await mapPlaces(longest)).toStrictEqual(['under']);
-	expect(await mapPlaces(examples(page).filter({ hasNotText: 'here_is_painted' }))).toContain(
-		'beside'
-	);
+	expect(
+		new Set(await mapPlaces(examples(page).filter({ hasNotText: 'here_is_painted' })))
+	).toStrictEqual(new Set(['beside']));
 
 	// Too narrow for any code beside its map.
 	await page.setViewportSize({ width: 800, height: 480 });
@@ -358,6 +367,13 @@ test('In a window too low for the column of the sections, the part marked stays 
 	// And back to its top.
 	await page.mouse.wheel(0, -100_000);
 	await expectHere(page, 'Reading an error');
+	await expect(marked).toBeInViewport({ ratio: 1 });
+
+	// A window that grows lower, as a zoom makes it: the column follows too.
+	await page.setViewportSize({ width: 800, height: 720 });
+	await page.goto('manual/errors#roboterror');
+	await expectHere(page, 'RobotError');
+	await page.setViewportSize({ width: 800, height: 480 });
 	await expect(marked).toBeInViewport({ ratio: 1 });
 });
 

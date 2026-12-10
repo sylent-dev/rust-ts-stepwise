@@ -7,7 +7,8 @@
      full: one that stops on it plays until it; one that the checks refuse has neither map nor ▶,
      since nothing moves, and shows its error at once. The core has loaded: the page of the manual
      opens once it has, so that each map has its size when the page scrolls to the anchor of its
-     address. -->
+     address. Its map goes under its code in a narrow text: it stands in a container named
+     `manual-text`, the text of the page or of the drawer, without which it keeps the wide layout. -->
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { check, type RuntimeError } from '#lib/core/core.ts';
@@ -188,7 +189,7 @@
 	   under about 890, every example, whose code holds BESIDE_MAP_CHARACTERS there; under 840, in a
 	   window under about 1090, an example whose code is wider, as the long condition of `return`. */
 	@container manual-text (width < 840px) {
-		.example.long {
+		.example.long:not(.refused) {
 			grid-template-rows: none;
 			grid-template-columns: minmax(0, 1fr);
 			grid-template-areas:
@@ -204,9 +205,7 @@
 	}
 
 	@container manual-text (width < 640px) {
-		.example,
-		.example.prints,
-		.example.fails {
+		.example:not(.refused) {
 			grid-template-rows: none;
 			grid-template-columns: minmax(0, 1fr);
 			grid-template-areas:

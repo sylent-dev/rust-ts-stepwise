@@ -40,15 +40,20 @@ const followPlace = createSubscriber((update) => {
 	};
 });
 
-/** The smallest window of the screen shown, as it set it (`screenFitsIn`). */
+/**
+ * The smallest window of the screen shown, as it set it (`screenFitsIn`). Raw, so that the screen
+ * that set it finds its own object again: a `$state` would hold a proxy of it.
+ */
 let smallest = $state.raw<WindowSize>(SMALLEST_WINDOW);
 
 /**
  * Lets the screen whose component calls it, as it starts, show in a window down to `size`, until
  * it goes: the other screens keep the smallest window of the mock-up. The screen that goes takes
- * back the size it set alone, never the one of a screen already drawn in its place.
+ * back the size it set alone, never the one of a screen already drawn in its place. Called while
+ * the component starts, as `onDestroy`, never later.
  */
 export function screenFitsIn(size: WindowSize): void {
+	// A copy: two screens that pass the same size each own theirs.
 	const own = { ...size };
 	smallest = own;
 	onDestroy(() => {

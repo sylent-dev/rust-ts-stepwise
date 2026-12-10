@@ -8,8 +8,6 @@
 	import { match, resolve } from '$app/paths';
 	import { t } from '#lib/i18n.ts';
 	import { levelMessage, type LevelEntry } from '#lib/levels/levels.ts';
-	import { screenFitsIn } from '#lib/shell/current-window.svelte.ts';
-	import { SMALLEST_MANUAL_WINDOW } from '#lib/shell/window-size.ts';
 	import Wordmark from '#lib/shell/wordmark.svelte';
 	import BackButton from './back-button.svelte';
 	import InlineText from './inline-text.svelte';
@@ -29,10 +27,6 @@
 	}
 
 	let { manual, section, levels }: Props = $props();
-
-	// A page to read, which lays its text out again in a narrower window: it shows where the other
-	// screens show their message (see Manual in specs.md).
-	screenFitsIn(SMALLEST_MANUAL_WINDOW);
 
 	/** The page of the tab that opened the manual, as it was last read. */
 	let opener = $state.raw<MatchedPage | undefined>();
@@ -73,6 +67,9 @@
 
 	/** The list of the sections, which scrolls in a window too low to hold it whole. */
 	let sections = $state<HTMLElement>();
+
+	/** The height of the list of the sections, which the browser follows as the window changes. */
+	let sectionsHeight = $state(0);
 
 	/** The anchor of the part in view. */
 	let here = $state<string>();
@@ -172,11 +169,15 @@
 		if (text) showAddress();
 	});
 
+	/** The part marked, in its section: two sections may have parts of the same name. */
+	const markedPart = $derived(here === undefined ? undefined : `${section.name}#${here}`);
+
 	// In a window too low to hold it whole, the list of the sections scrolls to keep the part
-	// marked in sight, at once, as the text scrolls; it moves no more than that, by whole pixels,
-	// as a scroll goes, so that no part of a pixel stays out of sight.
+	// marked in sight, at once: as the text scrolls, in another section, and as the window grows
+	// lower, which a zoom does too. It moves no more than that, by whole pixels, as a scroll goes,
+	// so that no part of a pixel stays out of sight.
 	$effect(() => {
-		if (here === undefined || !sections) return;
+		if (markedPart === undefined || !sections || sectionsHeight === 0) return;
 		const marked = sections.querySelector('.is-here');
 		if (!marked) return;
 		const box = sections.getBoundingClientRect();
@@ -207,7 +208,7 @@
 		{:else}
 			<a class="name" href={resolve('levels')} title={t('screen-home')}><Wordmark /></a>
 		{/if}
-		<div class="sections" bind:this={sections}>
+		<div class="sections" bind:this={sections} bind:clientHeight={sectionsHeight}>
 			{#each manual as one (one.name)}
 				{@const open = one.name === section.name}
 				<a

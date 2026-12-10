@@ -213,7 +213,9 @@ a.manual-name:hover { background: var(--band-hover); }
    the drawer of the level screen, as narrow, can take the same layout. Under 840 pixels of text (a
    window under about 1090), the name of an entry goes above it, as in the drawer; under 640 (a
    window under about 890), the text keeps 24 pixels on its sides, and the map goes under the code,
-   centered on its grey, the console under the map. */
+   centered on its grey, the console under the map. In the application, the map of an example whose
+   code is too wide to stand beside it there, as the long condition of return, goes under its code
+   under 840 already (chosen by the owner on 2026-12-10); no example of this page is so wide. */
 .manual-content { container: manual-text / inline-size; }
 @container manual-text (width < 840px) {
   .manual-entry { grid-template-columns: minmax(0, 1fr); }

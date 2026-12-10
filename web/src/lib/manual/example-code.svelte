@@ -10,6 +10,7 @@
 	import type { CodePiece } from '#lib/editor/code-text.ts';
 	import Icon from '#lib/icon.svelte';
 	import { exampleLines, type WavePlace } from './example-lines.ts';
+	import { CROSS_ROOM } from './example-width.ts';
 	import type { Example } from './manual-section.ts';
 
 	interface Props {
@@ -30,9 +31,6 @@
 
 	/** The side of the cross of an error, as on the mock-up: a little under the one of the editor. */
 	const CROSS = 11;
-
-	/** The width of its room, as on the mock-up: a pixel wider than the cross, tuned by eye. */
-	const CROSS_ROOM = 12;
 
 	const lines = $derived(exampleLines(code, wave));
 	const numbered = $derived(end === 'refused' || end === 'fails');

@@ -1,7 +1,9 @@
 <!-- An entry of the manual (see Manual in specs.md): its heading in the margin, what it says beside
      it, a thin line between two. A built-in function is named by its names, each a word of code,
      the others leading to it too; a common error of *Errors* and an element of *The map* by a few
-     words, an element with its drawing above them. -->
+     words, an element with its drawing above them. Its heading goes above it in a narrow text: it
+     stands in a container named `manual-text`, the text of the page or of the drawer, without which
+     it keeps the wide layout. -->
 <script lang="ts">
 	import ElementDrawing from './element-drawing.svelte';
 	import InlineText from './inline-text.svelte';
