@@ -20,6 +20,7 @@
 	import { soundsWhileOn } from '#lib/settings/sounds-while-on.ts';
 	import IconButton from '#lib/shell/icon-button.svelte';
 	import ExampleCode from './example-code.svelte';
+	import { EXAMPLE_CELL } from './example-cell.ts';
 	import ExampleConsole from './example-console.svelte';
 	import { wavePlace } from './example-lines.ts';
 	import { ExampleRun } from './example-run.svelte.ts';
@@ -30,9 +31,6 @@
 	}
 
 	let { example }: Props = $props();
-
-	/** The side of a cell, as on the level screen: a map of three rows is as high as six lines. */
-	const SIDE = 48;
 
 	/**
 	 * The example as it plays, its map kept in the module of the core while the example shows;
@@ -98,7 +96,7 @@
 			</span>
 		</ExampleCode>
 		<div class="map">
-			<MapView scene={played} side={SIDE} flat />
+			<MapView scene={played} side={EXAMPLE_CELL} flat />
 		</div>
 		{#if run.current.prints || fails}
 			<ExampleConsole

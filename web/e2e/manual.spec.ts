@@ -3,8 +3,9 @@
 // the address of a section and of its anchors; the part in view, marked while the text scrolls;
 // the examples, whose lines are never cut, never reach their map and are never covered by their
 // button, and which play on their maps, one at a time; the examples with an error, which show it;
-// the table of the families of Errors, which leads to each common error; the text up to the right
-// edge of the window, its column narrow enough to read; the column of the sections, whole.
+// the table of the families of Errors, which leads to each common error; the drawings of the
+// elements of The map, above their names; the text up to the right edge of the window, its column
+// narrow enough to read; the column of the sections, whole.
 import { readdirSync } from 'node:fs';
 import type { Locator, Page } from '@playwright/test';
 import { codeOf, expect, levelsDone, openLevelWith, robotCellIn, test } from './test-support.ts';
@@ -277,6 +278,50 @@ test('A tab in the code of an example is as wide as the four spaces of the edito
 		};
 	});
 	expect(widths.tab).toBeCloseTo(4 * widths.character, 0);
+});
+
+test('Each element of The map is drawn above its name in the margin, the robot facing each way, two to a row', async ({
+	page
+}) => {
+	await page.goto('manual/the-map');
+	const entries = page.locator('article .entry');
+	// The entries are read once the section is there: an empty list would hold nothing.
+	await expect(entries).toHaveCount(10);
+	const places = await entries.evaluateAll((all) =>
+		all.map((entry) => ({
+			name: entry.querySelector('h3 .words')?.textContent,
+			drawing: entry.querySelector('h3 .drawing')?.getBoundingClientRect(),
+			words: entry.querySelector('h3 .words')?.getBoundingClientRect(),
+			margin: entry.querySelector('h3')?.getBoundingClientRect()
+		}))
+	);
+	expect(places.map(({ name }) => name)).toStrictEqual([
+		'Floor',
+		'Wall',
+		'Paint',
+		'Painted passages',
+		'Item',
+		'Robot',
+		'Where to stand',
+		'Paint to do',
+		'Item slot',
+		'Goal not met'
+	]);
+	for (const { name, drawing, words, margin } of places) {
+		expect(drawing?.bottom, `${String(name)}: above its name`).toBeLessThanOrEqual(words?.top ?? 0);
+		expect(drawing?.left, `${String(name)}: in line with its name`).toBe(words?.left);
+		// A drawing wider than the margin would reach the text of its entry.
+		expect(drawing?.right, `${String(name)}: in the margin`).toBeLessThanOrEqual(
+			margin?.right ?? 0
+		);
+	}
+
+	const robot = page.locator('#robot .drawing svg');
+	await expect(robot).toHaveCount(4);
+	const rows = await robot.evaluateAll((cells) =>
+		cells.map((cell) => cell.getBoundingClientRect().top)
+	);
+	expect(new Set(rows).size).toBe(2);
 });
 
 test('The text of the manual goes up to the right edge of the window, where its scroll bar stands', async ({

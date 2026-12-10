@@ -46,6 +46,14 @@ export interface Carry {
 	floor: boolean;
 }
 
+/**
+ * The robot at rest: its pincer in, the item of its bay when it carries one, and whether an item
+ * lies on its cell, under it.
+ */
+export function restingCarry(carrying: boolean, floor: boolean): Carry {
+	return { pincer: 0, bay: carrying ? IN_BAY : undefined, floor };
+}
+
 /** Larger in the middle of its way, as if lifted. */
 function lifted(t: number): number {
 	return 1 + 0.15 * Math.sin(Math.PI * t);
@@ -71,11 +79,7 @@ function tried(t: number): number {
 export function carryAt(before: World, motion: Motion | undefined, t: number): Carry {
 	const { position, carrying } = before.robot;
 	const cell = cellAt(before, position);
-	const rest: Carry = {
-		pincer: 0,
-		bay: carrying ? IN_BAY : undefined,
-		floor: cell?.type === 'floor' && cell.item
-	};
+	const rest = restingCarry(carrying, cell?.type === 'floor' && cell.item);
 	const action = motion?.action;
 	if (motion?.lessMotion === true) return fadedAt(rest, action, t);
 	switch (action) {

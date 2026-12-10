@@ -2,6 +2,8 @@
 // parts, each with its entries, and what they say. It knows nothing of the Markdown its file is
 // written in, which read-section.ts reads into it.
 
+import type { DrawingName } from './drawings.ts';
+
 /** A place of the manual that a link leads to: a section, by its name, and an anchor in it. */
 export interface ManualPlace {
 	/** The name of the section, as its address writes it: `commands`. */
@@ -95,8 +97,8 @@ export type Block =
 
 /**
  * An entry of a part, its heading in the margin: a built-in function, or a few that go together,
- * or the colors, named as in a program (`start_painting(color)`); a common error of *Errors*,
- * named by a few words (*A missing `:`*).
+ * or the colors, named as in a program (`start_painting(color)`); a common error of *Errors*, or
+ * an element of *The map*, named by a few words (*A missing `:`*, *Wall*).
  */
 export interface Entry {
 	/**
@@ -119,8 +121,11 @@ export type EntryHeading =
 			readonly names: readonly string[];
 			readonly aliases: readonly string[];
 	  }
-	/** A few words, with words of code among them. */
-	| { readonly kind: 'title'; readonly title: readonly Inline[] };
+	/**
+	 * A few words, with words of code among them, and the drawing above them of an element of *The
+	 * map*, if any.
+	 */
+	| { readonly kind: 'title'; readonly title: readonly Inline[]; readonly drawing?: DrawingName };
 
 /** A part of a section, under its heading: a category of the commands, a notion. */
 export interface Part {

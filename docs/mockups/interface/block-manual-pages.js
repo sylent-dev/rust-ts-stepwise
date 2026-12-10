@@ -104,7 +104,7 @@ const MANUAL_HEADINGS = {
   7: ["function", "Parameters", "return", "Define before calling"],
   8: ["snake_case names", "Clear names", "One idea per function", "Comments", "Checked, or good practice"],
   9: ["Reading an error", "The most common errors"],
-  10: ["Floor", "Wall", "Paints", "Painted passages", "Item", "Goal marks", "Goal not met", "Robot"],
+  10: ["Floor", "Wall", "Paint", "Painted passages", "Item", "Robot", "Where to stand", "Paint to do", "Item slot", "Goal not met"],
 };
 const MANUAL_CODE_HEADINGS = new Set(["if", "else if", "else", "repeat", "while", "break", "let", "function", "return"]);
 
