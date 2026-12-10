@@ -45,6 +45,12 @@ export type Cell = readonly Inline[];
 
 /** A table: its columns, then its rows, a cell per column. */
 export interface Table {
+	/**
+	 * Whether it is a table to look things up in (the conventions, in *Conventions*): across the
+	 * width of the text, its cells on the left, the first cell of each row heading it. Otherwise,
+	 * a truth table, its cells centered, which stands beside the tables written after it.
+	 */
+	readonly lookup: boolean;
 	readonly columns: readonly Column[];
 	readonly rows: readonly (readonly Cell[])[];
 }

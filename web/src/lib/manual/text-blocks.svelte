@@ -24,7 +24,7 @@
 	{:else if block.kind === 'tables'}
 		<div class="tables">
 			{#each block.tables as table, at (at)}
-				<table>
+				<table class={{ lookup: table.lookup }}>
 					<thead>
 						<tr>
 							{#each table.columns as column, place (place)}
@@ -38,14 +38,19 @@
 						{#each table.rows as row, line (line)}
 							<tr>
 								{#each row as cell, place (place)}
-									{@const value = truthValue(cell)}
-									<td
-										class={{
-											result: table.columns[place]?.result,
-											'is-true': value === true,
-											'is-false': value === false
-										}}><InlineText inlines={cell} /></td
-									>
+									{#if table.lookup && place === 0}
+										<!-- What the row is about, which heads it. -->
+										<th scope="row"><InlineText inlines={cell} /></th>
+									{:else}
+										{@const value = truthValue(cell)}
+										<td
+											class={{
+												result: table.columns[place]?.result,
+												'is-true': value === true,
+												'is-false': value === false
+											}}><InlineText inlines={cell} /></td
+										>
+									{/if}
 								{/each}
 							</tr>
 						{/each}
@@ -104,7 +109,7 @@
 		text-align: center;
 	}
 
-	th {
+	thead th {
 		padding-block: var(--space-4);
 		color: var(--weak);
 		font-weight: var(--weight-strong);
@@ -118,6 +123,23 @@
 
 	td.result {
 		background: var(--band);
+	}
+
+	/* A table to look things up in (chosen by the owner on 2026-12-10, on the mock-up; see Tables to
+	   look things up in the manual in docs/design-system.md): across the width of the text, its cells
+	   on the left, the first one of each row heading it on the gray of a band. */
+	table.lookup {
+		width: 100%;
+	}
+
+	.lookup th,
+	.lookup td {
+		text-align: left;
+	}
+
+	.lookup tbody th {
+		background: var(--band);
+		font-weight: var(--weight-text);
 	}
 
 	/* true lit in amber, false faded, so that the pattern of each operator shows at a glance. */

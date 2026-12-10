@@ -198,6 +198,7 @@ describe('a section read from its Markdown', () => {
 				kind: 'tables',
 				tables: [
 					{
+						lookup: false,
 						columns: [
 							{ title: code('a'), result: false },
 							{ title: code('not a'), result: true }
@@ -210,15 +211,77 @@ describe('a section read from its Markdown', () => {
 							]
 						]
 					},
-					{ columns: [{ title: code('b'), result: false }], rows: [[code('false')]] }
+					{
+						lookup: false,
+						columns: [{ title: code('b'), result: false }],
+						rows: [[code('false')]]
+					}
 				]
 			},
 			{ kind: 'paragraph', inlines: [{ kind: 'text', text: 'Then a sentence.' }] },
 			{
 				kind: 'tables',
-				tables: [{ columns: [{ title: code('c'), result: false }], rows: [[code('true')]] }]
+				tables: [
+					{ lookup: false, columns: [{ title: code('c'), result: false }], rows: [[code('true')]] }
+				]
 			}
 		]);
+	});
+
+	it('reads a table to look things up in, every column aligned left, its links in its cells', () => {
+		const section = readSection(
+			'conventions',
+			[
+				'# Conventions',
+				'| Convention | Checked |\n| :--- | :--- |\n| [Four spaces](#four-spaces) | Yes |',
+				'## Four spaces'
+			].join('\n\n')
+		);
+		const text = (words: string) => [{ kind: 'text', text: words }];
+		expect(section.blocks).toStrictEqual([
+			{
+				kind: 'tables',
+				tables: [
+					{
+						lookup: true,
+						columns: [
+							{ title: text('Convention'), result: false },
+							{ title: text('Checked'), result: false }
+						],
+						rows: [
+							[
+								[
+									{
+										kind: 'link',
+										to: { section: 'conventions', anchor: 'four-spaces' },
+										children: text('Four spaces')
+									}
+								],
+								text('Yes')
+							]
+						]
+					}
+				]
+			}
+		]);
+	});
+
+	it('keeps a table to look things up in apart from the tables beside it', () => {
+		const section = readSection(
+			'first',
+			[
+				'# First',
+				'| `a` |\n| --- |\n| `true` |',
+				'| Name |\n| :--- |\n| x |',
+				'| Name |\n| :--- |\n| y |',
+				'| `b` |\n| --- |\n| `false` |'
+			].join('\n\n')
+		);
+		expect(
+			section.blocks.map((block) =>
+				block.kind === 'tables' ? block.tables.map((table) => table.lookup) : block.kind
+			)
+		).toStrictEqual([[false], [true], [true], [false]]);
 	});
 
 	it.each([
@@ -273,9 +336,14 @@ describe('a section read from its Markdown', () => {
 			'line 5: a table has its line `| --- |` under its headings'
 		],
 		[
-			'a table aligned',
+			'a table aligned left on some of its columns alone',
 			'# First\n\n| a | b |\n| :-- | --- |\n| 1 | 2 |',
-			'line 3: a table takes no alignment'
+			'line 3: a table is aligned left on every column'
+		],
+		[
+			'a table centered',
+			'# First\n\n| a | b |\n| :-: | :-: |\n| 1 | 2 |',
+			'line 3: a table is aligned left on every column'
 		],
 		[
 			'a row with a cell too few',

@@ -10,9 +10,11 @@
 // - paragraphs and lists, with words of code between backquotes, `**strong**`, `*stressed*`, and
 //   links to a place of the manual, `[the colors](commands#colors)`, or `[red](#colors)` in the
 //   same section;
-// - tables, as GitHub writes them, a cell per column in each row and no alignment, since the page
-//   centers every cell; the heading of a column that holds a result is in bold,
-//   `` | `a` | **`a and b`** | ``, and the tables written one after the other stand side by side;
+// - tables, as GitHub writes them, a cell per column in each row: a truth table without alignment,
+//   since the page centers its cells, the heading of a column that holds a result in bold,
+//   `` | `a` | **`a and b`** | ``, the tables written one after the other side by side; a table to
+//   look things up in, every column aligned left, `| :--- | :--- |`, across the width of the text,
+//   the first cell of each row heading it;
 // - an example: a block of code `stepwise`, then its map, a block `map` that holds the fields of
 //   the `[map]` of the sandbox, which the core reads; `stepwise endless` for an example that
 //   never ends, on purpose, which ■ alone stops.
@@ -135,10 +137,13 @@ export function readSection(name: string, markdown: string): ManualSection {
 			// Its map comes right after it, taken from the same nodes, so that the loop skips it.
 			here.push({ kind: 'example', example: example(node, nodes.next().value, fail) });
 		} else if (node.type === 'table') {
-			// A table right after another one joins it, side by side.
+			// A truth table right after another one joins it, side by side; a table to look things
+			// up in stands alone, across the width of the text.
 			const read = table(node, name, fail);
 			const last = here.at(-1);
-			if (last?.kind === 'tables') here.splice(-1, 1, { ...last, tables: [...last.tables, read] });
+			const joins =
+				last?.kind === 'tables' && !read.lookup && !last.tables.some((one) => one.lookup);
+			if (joins) here.splice(-1, 1, { ...last, tables: [...last.tables, read] });
 			else here.push({ kind: 'tables', tables: [read] });
 		} else {
 			here.push(block(node, name, fail));
@@ -220,15 +225,22 @@ function block(node: RootContent, name: string, fail: Fail): Block {
 
 /**
  * A table: its first row holds the headings of its columns, a heading in bold for a column that
- * holds a result, and each other row a cell per column.
+ * holds a result, and each other row a cell per column. Every column aligned left makes it a
+ * table to look things up in; no alignment, a truth table.
  */
 function table(node: MarkdownTable, name: string, fail: Fail): Table {
-	if (node.align?.some((align) => align !== null)) {
-		throw fail(node, 'a table takes no alignment, `:---`: the page centers every cell');
+	const align = node.align ?? [];
+	const lookup = align.length > 0 && align.every((side) => side === 'left');
+	if (!lookup && align.some((side) => side !== null)) {
+		throw fail(
+			node,
+			'a table is aligned left on every column, `:---`, to look things up in, or not at all, as a truth table'
+		);
 	}
 	const [head, ...rows] = node.children;
 	const columns = (head?.children ?? []).map((cell) => column(cell, name, fail));
 	return {
+		lookup,
 		columns,
 		rows: rows.map((row) => {
 			if (row.children.length !== columns.length) {

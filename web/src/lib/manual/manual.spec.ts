@@ -76,11 +76,21 @@ function linksOf(inlines: readonly Inline[]): ManualPlace[] {
 	});
 }
 
-/** The sentences of a block. */
+/** The sentences of a block: its paragraph, the items of its list, the cells of its tables. */
 function sentencesOf(block: Block): (readonly Inline[])[] {
-	if (block.kind === 'paragraph') return [block.inlines];
-	if (block.kind === 'list') return [...block.items];
-	return [];
+	switch (block.kind) {
+		case 'paragraph':
+			return [block.inlines];
+		case 'list':
+			return [...block.items];
+		case 'tables':
+			return block.tables.flatMap((table) => [
+				...table.columns.map((column) => column.title),
+				...table.rows.flat()
+			]);
+		case 'example':
+			return [];
+	}
 }
 
 describe('the sections of the manual', () => {
