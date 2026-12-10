@@ -1,19 +1,27 @@
-<!-- An example of the manual (see Manual in specs.md): its code, colored as the editor colors it,
-     to type again rather than copy, and beside it the small map where it plays, which fills its
-     side of the example; under the map, the console of an example that prints. It never plays by
-     itself: ▶, in the corner of the code, plays it, its current line lit, and gives way to ■,
-     which stops it and puts its map back at its start; at its end, its map stays on its last
-     step and ▶ comes back, fading in. The core has loaded: the page of the manual opens once it
-     has, so that each map has its size when the page scrolls to the anchor of its address. -->
+<!-- An example of the manual (see Manual in specs.md): its code, and beside it the small map where
+     it plays, which fills its side of the example; under the map, the console of an example that
+     prints. It never plays by itself: ▶, in the corner of the code, plays it, its current line lit,
+     and gives way to ■, which stops it and puts its map back at its start; at its end, its map
+     stays on its last step and ▶ comes back, fading in. An example with an error has its console
+     across its whole width, under its code and its map, so that the sentences of the error read in
+     full: one that stops on it plays until it; one that the checks refuse has neither map nor ▶,
+     since nothing moves, and shows its error at once. The core has loaded: the page of the manual
+     opens once it has, so that each map has its size when the page scrolls to the anchor of its
+     address. -->
 <script lang="ts">
 	import { untrack } from 'svelte';
+	import { check, type RuntimeError } from '#lib/core/core.ts';
 	import { kept } from '#lib/core/core-ready.svelte.ts';
-	import { codePieces } from '#lib/editor/code-text.ts';
+	import { errorText } from '#lib/errors/error-text.ts';
+	import { runtimeErrorText } from '#lib/errors/runtime-error-text.ts';
 	import { t } from '#lib/i18n.ts';
 	import MapView from '#lib/map/map-view.svelte';
 	import { loadFailed } from '#lib/page/startup.svelte.ts';
 	import { soundsWhileOn } from '#lib/settings/sounds-while-on.ts';
 	import IconButton from '#lib/shell/icon-button.svelte';
+	import ExampleCode from './example-code.svelte';
+	import ExampleConsole from './example-console.svelte';
+	import { wavePlace } from './example-lines.ts';
 	import { ExampleRun } from './example-run.svelte.ts';
 	import type { Example } from './manual-section.ts';
 
@@ -27,32 +35,54 @@
 	const SIDE = 48;
 
 	/**
-	 * The example as it plays, its map kept in the module of the core while the example shows. An
-	 * error of the bridge while it plays is one that the application didn't foresee: the page
-	 * says it, in place of the manual (see Error handling in specs.md).
+	 * The example as it plays, its map kept in the module of the core while the example shows;
+	 * none for one that the checks refuse. An error of the bridge while it plays is one that the
+	 * application didn't foresee: the page says it, in place of the manual (see Error handling in
+	 * specs.md).
 	 */
 	const run = kept(() => {
 		const shown = example;
+		if (shown.end === 'refused') return undefined;
 		// Made out of the reach of the signals: only another example makes another run.
 		return untrack(() => new ExampleRun(shown, { sounds: soundsWhileOn, onBroken: loadFailed }));
 	});
 
-	const lines = $derived(example.code.split('\n').map(codePieces));
+	/** The error that the checks find in an example that they refuse: one, as its tests hold. */
+	const refusal = $derived(example.end === 'refused' ? check(example.code)[0] : undefined);
+
 	const state = $derived(run.current?.state ?? 'ready');
+
+	/** An error while running, as the console lists it. */
+	function listed(error: RuntimeError | undefined) {
+		return error && { line: error.span.line, text: runtimeErrorText(error) };
+	}
 </script>
 
-{#if run.current}
+{#if example.end === 'refused'}
+	<div class="example refused">
+		<ExampleCode
+			code={example.code}
+			end={example.end}
+			wave={refusal && wavePlace(example.code, refusal.span)}
+		/>
+		<ExampleConsole
+			shown={{
+				printed: [],
+				error: refusal && { line: refusal.span.line, text: errorText(refusal) }
+			}}
+			room={{ printed: [] }}
+		/>
+	</div>
+{:else if run.current}
 	{@const played = run.current.played}
-	<div class="example" class:prints={run.current.prints}>
-		<div class="code">
-			<!-- In a block of code, a space between two tags is shown: each line is written on one line. -->
-			<pre>{#each lines as pieces, index (index)}<span
-						class="line"
-						class:current={played.line === index + 1}
-						>{#each pieces as piece, at (at)}{#if piece.color}<span class={piece.color}
-									>{piece.text}</span
-								>{:else}{piece.text}{/if}{/each}</span
-					>{/each}</pre>
+	{@const fails = example.end === 'fails'}
+	<div class="example" class:prints={run.current.prints && !fails} class:fails>
+		<ExampleCode
+			code={example.code}
+			end={example.end}
+			current={played.line}
+			failed={run.current.failure?.span.line}
+		>
 			<!-- One button, whose icon and name change, so that the keyboard stays on it. -->
 			<span class="control" class:back={state === 'ended'}>
 				<IconButton
@@ -66,36 +96,25 @@
 					}}
 				/>
 			</span>
-		</div>
+		</ExampleCode>
 		<div class="map">
 			<MapView scene={played} side={SIDE} flat />
 		</div>
-		{#if run.current.prints}
-			<div class="console">
-				<strong>{t('console-name')}</strong>
-				<div class="lines">
-					<!-- What the example prints once played to its end, unseen: the room of what comes. -->
-					<div class="room" aria-hidden="true">
-						{#each run.current.toPrint as line, index (index)}
-							<p>{line}</p>
-						{/each}
-					</div>
-					<div>
-						{#each run.current.printed as line, index (index)}
-							<p>{line}</p>
-						{/each}
-					</div>
-				</div>
-			</div>
+		{#if run.current.prints || fails}
+			<ExampleConsole
+				shown={{ printed: run.current.printed, error: listed(run.current.failure) }}
+				room={{ printed: run.current.toPrint, error: listed(run.current.toFail) }}
+			/>
 		{/if}
 	</div>
 {/if}
 
 <style>
-	/* The code and its map side by side, the code on the gray of a band, without a frame; the
-	   console under the map, the level screen in small. The side of the map is on the gray of the
-	   console, so that it reads apart from the code, the map centered in it when the code is
-	   taller (decided by the owner on 2026-12-09, on the mock-up). */
+	/* The code and its map side by side, the console under the map, the level screen in small. The
+	   side of the map is on the gray of the console, so that it reads apart from the code, the map
+	   centered in it when the code is taller (decided by the owner on 2026-12-09, on the mock-up).
+	   An example with an error has its console across its whole width, under its code and its map,
+	   or under its code alone when the checks refuse it (decided on 2026-12-09). */
 	.example {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) auto;
@@ -112,33 +131,21 @@
 			'code console';
 	}
 
+	.example.fails {
+		grid-template-areas:
+			'code map'
+			'console console';
+	}
+
+	.example.refused {
+		grid-template-columns: minmax(0, 1fr);
+		grid-template-areas:
+			'code'
+			'console';
+	}
+
 	.example:last-child {
 		margin-bottom: 0;
-	}
-
-	.code {
-		grid-area: code;
-		position: relative;
-		background: var(--band);
-	}
-
-	pre {
-		margin: 0;
-		padding: var(--space-12) 0;
-		color: var(--text);
-		font: var(--weight-code) var(--size-code) / var(--line-code) var(--font-code);
-		font-variant-ligatures: none;
-	}
-
-	/* A line left empty keeps its height. The line of the next step is lit, as in the editor. */
-	.line {
-		display: block;
-		min-height: 1lh;
-		padding: 0 var(--space-12);
-	}
-
-	.line.current {
-		background: var(--current);
 	}
 
 	/* ▶ in the corner of the code, as **Run** on the level screen. */
@@ -171,50 +178,5 @@
 		display: flex;
 		align-items: center;
 		background: var(--hover);
-	}
-
-	/* Its name in bold and in gray, so that it is never read as a line printed by the program. It
-	   takes the width of the map: a long line goes on to the next one, as on the level screen,
-	   rather than widen the map and narrow the code. */
-	.console {
-		grid-area: console;
-		contain: inline-size;
-		display: flex;
-		flex-direction: column;
-		gap: var(--space-4);
-		padding: var(--space-8) var(--space-12);
-		background: var(--hover);
-		color: var(--text);
-		font: var(--weight-code) var(--size-code-small) / var(--line-code-small) var(--font-code);
-		font-variant-ligatures: none;
-	}
-
-	.console strong {
-		color: var(--weak);
-		font: var(--weight-strong) var(--size-text) var(--font-text);
-	}
-
-	/* The lines printed over the lines that the example prints once played to its end, unseen, in
-	   one cell: the room of every line before the first one comes, a line at least, so that the
-	   example keeps its size as it plays. */
-	.lines {
-		display: grid;
-		min-height: var(--line-code-small);
-	}
-
-	.lines > div {
-		grid-area: 1 / 1;
-	}
-
-	.room {
-		visibility: hidden;
-	}
-
-	/* A line printed keeps its spaces, as on the level screen, and its height when empty. */
-	.console p {
-		min-height: 1lh;
-		margin: 0;
-		white-space: pre-wrap;
-		overflow-wrap: anywhere;
 	}
 </style>

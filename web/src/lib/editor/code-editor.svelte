@@ -356,51 +356,24 @@
 			outline-offset: -1px;
 		}
 
-		/* The underlines of the checks (checks.ts), drawn as in the mock-up, under the letters of
-		   their stretch, 4 pixels high at the bottom of the line: a layer of their own, since a
-		   mask on the stretch would cut its letters too. Its bottom stands 2 pixels under the
-		   letters of the stretch, which leave the rest of the line to its height: tuned by eye on
-		   the mock-up, as the code is in one font and one size. */
-		.cm-editor .underline-error,
-		.cm-editor .underline-missing,
+		/* The underlines of the checks (checks.ts), drawn as in the mock-up: the wave under an
+		   error, a class of the styles (`error-wave`); grey dots under a line too long, from its
+		   81st character, an advice and not an error, placed as the wave, 4 pixels high, 2 pixels
+		   under the letters of its stretch. */
 		.cm-editor .underline-long {
 			position: relative;
 		}
 
-		.cm-editor .underline-error::after,
-		.cm-editor .underline-missing::after,
 		.cm-editor .underline-long::after {
 			content: '';
 			position: absolute;
+			right: 0;
 			bottom: -2px;
 			left: 0;
 			height: 4px;
-			pointer-events: none;
-		}
-
-		/* An error: a red wave, its path the one of the mock-up. */
-		.cm-editor .underline-error::after,
-		.cm-editor .underline-missing::after {
-			background: var(--error);
-			mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='4'%3E%3Cpath d='M0 3 Q1.5 0 3 2 T6 3' fill='none' stroke='black' stroke-width='1.3'/%3E%3C/svg%3E")
-				repeat-x;
-		}
-
-		.cm-editor .underline-error::after,
-		.cm-editor .underline-long::after {
-			right: 0;
-		}
-
-		/* Where something is missing, between two characters: the wave of one character, after
-		   the place, where the missing piece would go. */
-		.cm-editor .underline-missing::after {
-			width: 1ch;
-		}
-
-		/* A line too long, from its 81st character: grey dots, an advice and not an error. */
-		.cm-editor .underline-long::after {
 			background: radial-gradient(circle at 1.5px 2px, var(--weak) 1.1px, transparent 1.4px) 0 0 /
 				4px 4px repeat-x;
+			pointer-events: none;
 		}
 
 		/* What opens from the code, the tip of an underline or the command menu, stands over the

@@ -18,16 +18,27 @@ export type Inline =
 	| { readonly kind: 'emphasis'; readonly children: readonly Inline[] }
 	| { readonly kind: 'link'; readonly to: ManualPlace; readonly children: readonly Inline[] };
 
-/** An example: its code, and the map where it plays, written as a map of the sandbox. */
-export interface Example {
+/**
+ * An example: its code, and the map where it plays, written as a map of the sandbox. How it ends,
+ * which the tests hold: `ends`, on its last line; `endless`, never, on purpose, which ■ alone
+ * stops (*A program that never ends*); `fails`, on an error while it runs, on purpose (the
+ * examples of *Errors*). One that the checks refuse, on purpose, never plays and has no map
+ * (`refused`).
+ */
+export type Example = PlayedExample | RefusedExample;
+
+/** An example that plays on its map. */
+export interface PlayedExample {
+	readonly end: 'ends' | 'endless' | 'fails';
 	readonly code: string;
 	/** The fields of the map, as the core reads them (`Sandbox.fromMap`). */
 	readonly map: string;
-	/**
-	 * Set for an example that never ends, on purpose, which ■ alone stops (*A program that never
-	 * ends*): the tests hold every other example to end.
-	 */
-	readonly endless?: true;
+}
+
+/** An example that the checks refuse, on purpose: no map, since nothing moves. */
+export interface RefusedExample {
+	readonly end: 'refused';
+	readonly code: string;
 }
 
 /** A column of a table: its heading, and whether it holds a result. */

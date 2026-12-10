@@ -1,6 +1,6 @@
 // An example of the manual as it plays, with the real core, through frames that the test draws:
-// ▶ and ■, the line lit, the map that stays on its last step, the console, the sounds, and one
-// example at a time.
+// ▶ and ■, the line lit, the map that stays on its last step, the console, the error it stops on,
+// the sounds, and one example at a time.
 
 import { describe, expect, it } from 'vitest';
 import { corridor, loadTestCore } from '#lib/core/test-support.ts';
@@ -8,15 +8,23 @@ import { NORMAL_SPEED } from '#lib/run/pace.ts';
 import { pageOf, type TestPage } from '#lib/run/test-support.ts';
 import type { Cue, RunSounds } from '#lib/sounds/run-sounds.ts';
 import { ExampleRun, type ExampleRunOptions } from './example-run.svelte.ts';
-import type { Example } from './manual-section.ts';
+import type { PlayedExample } from './manual-section.ts';
 
 loadTestCore();
 
 /** Two moves along a corridor of four cells, the robot on the first one, facing east. */
-const TWO_MOVES: Example = { code: 'forward()\nforward()', map: corridor('....') };
+const TWO_MOVES: PlayedExample = {
+	end: 'ends',
+	code: 'forward()\nforward()',
+	map: corridor('....')
+};
+
+/** Two moves on a corridor of two cells: the second bumps into its end. */
+const BUMPS: PlayedExample = { end: 'fails', code: 'forward()\nforward()', map: corridor('..') };
 
 /** A count, then what it prints, on the same corridor. */
-const PRINTS: Example = {
+const PRINTS: PlayedExample = {
+	end: 'ends',
 	code: 'let steps = 0\nrepeat 2:\n    forward()\n    steps = steps + 1\nprint("Steps:", steps)\nprint()',
 	map: corridor('....')
 };
@@ -34,7 +42,7 @@ interface Played extends Disposable {
 	time: number;
 }
 
-function exampleOf(example: Example, options: ExampleRunOptions = {}): Played {
+function exampleOf(example: PlayedExample, options: ExampleRunOptions = {}): Played {
 	const page = pageOf();
 	const run = new ExampleRun(example, { frames: page.frames, ...options });
 	return {
@@ -97,12 +105,20 @@ describe('an example at rest', () => {
 	});
 
 	it('reads nothing of a loop that never ends, rather than hold the page', () => {
-		using played = exampleOf({ code: 'while true:\n    print("again")', map: corridor('..') });
+		using played = exampleOf({
+			end: 'endless',
+			code: 'while true:\n    print("again")',
+			map: corridor('..')
+		});
 		expect(played.run.toPrint).toEqual([]);
 	});
 
 	it('takes a comment that names print() for no call', () => {
-		using played = exampleOf({ code: '# print() writes a line\nforward()', map: corridor('..') });
+		using played = exampleOf({
+			end: 'ends',
+			code: '# print() writes a line\nforward()',
+			map: corridor('..')
+		});
 		expect(played.run.prints).toBe(false);
 	});
 });
@@ -150,7 +166,7 @@ describe('▶', () => {
 	});
 
 	it('ends an example that fails too, its map as the error left it', () => {
-		using played = exampleOf({ code: 'forward()\nforward()', map: corridor('..') });
+		using played = exampleOf(BUMPS);
 		played.run.play();
 		drawToEnd(played);
 		expect(played.run.state).toBe('ended');
@@ -192,6 +208,31 @@ describe('the console', () => {
 	});
 });
 
+describe('the error it stops on', () => {
+	it('is known before it plays, for the room of its console, and none for an example that ends', () => {
+		using bumps = exampleOf(BUMPS);
+		using moves = exampleOf(TWO_MOVES);
+		expect(bumps.run.toFail?.kind.code).toBe('bump');
+		expect(bumps.run.toFail?.span.line).toBe(2);
+		expect(bumps.run.toPrint).toEqual([]);
+		expect(moves.run.toFail).toBeUndefined();
+	});
+
+	it('is told once it has stopped on it, and forgotten by ▶ and by ■', () => {
+		using played = exampleOf(BUMPS);
+		played.run.play();
+		expect(played.run.failure).toBeUndefined();
+		drawToEnd(played);
+		expect(played.run.failure?.kind.code).toBe('bump');
+		expect(played.run.failure?.span.line).toBe(2);
+		played.run.play();
+		expect(played.run.failure).toBeUndefined();
+		drawToEnd(played);
+		played.run.stop();
+		expect(played.run.failure).toBeUndefined();
+	});
+});
+
 describe('the sounds', () => {
 	it('wake at ▶, and play the blip of each move, as on a level', () => {
 		const sounds = soundsOf();
@@ -212,7 +253,7 @@ describe('the sounds', () => {
 
 	it('play the bump of an example that fails', () => {
 		const sounds = soundsOf();
-		using played = exampleOf({ code: 'forward()\nforward()', map: corridor('..') }, { sounds });
+		using played = exampleOf(BUMPS, { sounds });
 		played.run.play();
 		drawToEnd(played);
 		expect(sounds.heard).toEqual(['stop', 'wake', 'move', 'bump']);

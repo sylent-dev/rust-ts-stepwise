@@ -110,7 +110,7 @@ class MissingMark extends WidgetType {
 
 	toDOM(): HTMLElement {
 		const mark = document.createElement('span');
-		mark.className = 'underline-missing';
+		mark.className = 'underline-missing error-wave';
 		return mark;
 	}
 }
@@ -130,7 +130,9 @@ function markOf({ from, to, kind, note }: Underline): Range<Decoration> {
 	const mark =
 		from === to
 			? Decoration.widget({ widget: MISSING, side: 1 })
-			: Decoration.mark({ class: kind === 'error' ? 'underline-error' : 'underline-long' });
+			: Decoration.mark({
+					class: kind === 'error' ? 'underline-error error-wave' : 'underline-long'
+				});
 	NOTES.set(mark, note);
 	if (kind === 'error') ERRORS.add(mark);
 	return mark.range(from, to);
