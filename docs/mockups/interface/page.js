@@ -4,8 +4,8 @@
 // is a list and `range` a slider, both setting the CSS `variable` at once, without redrawing the page.
 const VARIANTS = {
   theme: { label: "Style", options: Object.fromEntries(Object.entries(INTERFACE_STYLES).map(([key, style]) => [key, style.title])), fallback: Object.keys(INTERFACE_STYLES)[0] },
-  // Open: how 8. Conventions shows what Stepwise checks and what is only good practice.
-  conventions: { label: "8. Conventions", options: { label: "1. A label", sentence: "2. A sentence", table: "3. A table", tag: "4. A tag" }, fallback: "label" },
+  // Open: the third column of the table of 8. Conventions.
+  conventions: { label: "8. Conventions, third column", options: { short: "5. What it means", otherwise: "6. Otherwise" }, fallback: "otherwise" },
 };
 
 const params = new URLSearchParams(location.search);
