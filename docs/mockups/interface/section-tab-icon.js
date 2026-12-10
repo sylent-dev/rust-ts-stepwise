@@ -1,7 +1,8 @@
 // Section: the icon of the tab of the browser, decided at step 13d: the head of the logo drawn a second
 // time for 16 pixels, where the lines of the logo are under one pixel wide: the file of the
-// application, web/static/favicon.svg. Thicker lines, in a square, with as much room above the head as under it (1 pixel each
-// at 16 pixels), so that it sits on the middle of the title of the tab. It is shown in a tab of a light
+// application, web/static/favicon.svg. Thicker lines, and the head as tall as it is wide, filling the square, so that its face
+// reads at 16 pixels, placed in it as in the logo (the owner, 2026-12-10, over 14 and 15 pixels high: 15 blurs the top and
+// bottom edges on half pixels); it sits on the middle of the title of the tab. It is shown in a tab of a light
 // and of a dark browser, then alone at 16 pixels and at 32 (a screen of high density, a bookmark), then
 // with the pixels of both enlarged. It is also the icon of this page.
 const TAB_ICON = "../../web/static/favicon.svg";
