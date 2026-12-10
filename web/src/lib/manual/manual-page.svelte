@@ -1,7 +1,8 @@
 <!-- The page of the manual (see Manual in specs.md; mock-up: docs/mockups/interface.html, section
      Manual), laid out as the documentation of a programming language: no header; on the left, the
-     column of the sections, the name at its top and the way back at its bottom, the parts of the
-     open section under it, the one in view marked while the text scrolls; the text of the section
+     column of the sections, the name at its top, the search under it and the way back at its
+     bottom, the parts of the open section under it, the one in view marked while the text scrolls,
+     or the results of the search while letters are typed; the text of the section
      on the right, up to the right edge of the window, where its scroll bar stands. -->
 <script lang="ts">
 	import { goto } from '$app/navigation';
@@ -12,6 +13,7 @@
 	import BackButton from './back-button.svelte';
 	import InlineText from './inline-text.svelte';
 	import ManualEntry from './manual-entry.svelte';
+	import ManualSearch from './manual-search.svelte';
 	import type { Section } from './manual.ts';
 	import TextBlocks from './text-blocks.svelte';
 	import { anchorInSection } from './section-link.ts';
@@ -131,10 +133,11 @@
 	}
 
 	/**
-	 * A click on a link to a place of the section shown, in the column of the sections or in the text: the text
-	 * scrolls smoothly to it, at once for a learner who asked for less motion, its part marked,
-	 * and the address takes its anchor, without a new entry in the history. A click that opens
-	 * another tab, or a link to another page, is left to the browser and to SvelteKit.
+	 * A click on a link to a place of the section shown, or to its top, in the column of the
+	 * sections, among the results of the search or in the text: the text scrolls smoothly to it,
+	 * at once for a learner who asked for less motion, its part marked, and the address takes its
+	 * anchor, without a new entry in the history. A click that opens another tab, or a link to
+	 * another page, is left to the browser and to SvelteKit.
 	 */
 	function followLink(event: MouseEvent) {
 		if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) {
@@ -144,13 +147,18 @@
 		if (!link) return;
 		const anchor = anchorInSection(link, location.href, resolve(`manual/${section.name}`));
 		if (anchor === undefined) return;
-		const place = document.getElementById(anchor);
-		if (!place) return;
+		const place = anchor === '' ? undefined : document.getElementById(anchor);
+		if (place === null) return;
 		event.preventDefault();
 		markPart(anchor);
-		const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-		place.scrollIntoView({ behavior: still ? 'instant' : 'smooth' });
-		void goto(resolve(`manual/${section.name}#${anchor}`), { shallow: true, replace: true });
+		const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
+		if (place) place.scrollIntoView({ behavior });
+		else text?.scrollTo({ top: 0, behavior });
+		const address =
+			anchor === ''
+				? resolve(`manual/${section.name}`)
+				: resolve(`manual/${section.name}#${anchor}`);
+		void goto(address, { shallow: true, replace: true });
 	}
 
 	/**
@@ -210,33 +218,36 @@
 		{:else}
 			<a class="name" href={resolve('levels')} title={t('screen-home')}><Wordmark /></a>
 		{/if}
-		<div class="sections" bind:this={sections} bind:clientHeight={sectionsHeight}>
-			{#each manual as one (one.name)}
-				{@const open = one.name === section.name}
-				<a
-					class="section"
-					class:is-open={open}
-					href={resolve(`manual/${one.name}`)}
-					aria-current={open ? 'page' : undefined}>{sectionTitle(one)}</a
-				>
-				{#if open}
-					<!-- A list, so that a screen reader says how many parts the open section has. -->
-					<ul class="parts">
-						{#each one.text.parts as part (part.anchor)}
-							<li>
-								<a
-									class="part"
-									class:is-here={part.anchor === here}
-									href="#{part.anchor}"
-									aria-current={part.anchor === here ? 'location' : undefined}
-									><InlineText inlines={part.title} /></a
-								>
-							</li>
-						{/each}
-					</ul>
-				{/if}
-			{/each}
-		</div>
+		<!-- The search, and under it the sections, or its results while letters are typed. -->
+		<ManualSearch {manual}>
+			<div class="sections" bind:this={sections} bind:clientHeight={sectionsHeight}>
+				{#each manual as one (one.name)}
+					{@const open = one.name === section.name}
+					<a
+						class="section"
+						class:is-open={open}
+						href={resolve(`manual/${one.name}`)}
+						aria-current={open ? 'page' : undefined}>{sectionTitle(one)}</a
+					>
+					{#if open}
+						<!-- A list, so that a screen reader says how many parts the open section has. -->
+						<ul class="parts">
+							{#each one.text.parts as part (part.anchor)}
+								<li>
+									<a
+										class="part"
+										class:is-here={part.anchor === here}
+										href="#{part.anchor}"
+										aria-current={part.anchor === here ? 'location' : undefined}
+										><InlineText inlines={part.title} /></a
+									>
+								</li>
+							{/each}
+						</ul>
+					{/if}
+				{/each}
+			</div>
+		</ManualSearch>
 		<BackButton label={backLabel} {closes} path={wayBackPath(back)} />
 	</nav>
 

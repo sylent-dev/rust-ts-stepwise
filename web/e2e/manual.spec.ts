@@ -1,6 +1,7 @@
 // The page of the manual (see Manual in specs.md): the way back, which closes the tab that a level
 // opened and names that level as the tab shows it now, or leads to the home screen in the same tab;
 // the address of a section and of its anchors; the part in view, marked while the text scrolls;
+// the search, its results under their places, its keys, and the places it opens;
 // the examples, whose lines are never cut, never reach their map and are never covered by their
 // button, and which play on their maps, one at a time; the examples with an error, which show it;
 // the table of the families of Errors, which leads to each common error; the drawings of the
@@ -253,6 +254,122 @@ test('An entry near the end of the text, opened by its address, marks its part',
 	await page.goto('manual/commands#print');
 	await expect(page.locator('#print')).toBeInViewport();
 	await expectHere(page, 'Write');
+});
+
+/** The field of the search, at the top of the column of the sections. */
+function searchField(page: Page) {
+	return page.getByRole('combobox', { name: 'Search the manual' });
+}
+
+/** The results of the search, each with its place: its group, named by the place. */
+async function readResults(page: Page): Promise<[string | null, string[]][]> {
+	const groups = page.getByRole('listbox', { name: 'Results of the search' }).getByRole('group');
+	return Promise.all(
+		(await groups.all()).map(async (group) => [
+			await group
+				.getAttribute('aria-labelledby')
+				.then((id) => (id === null ? null : page.locator(`[id="${id}"]`).textContent())),
+			await group.getByRole('option').allTextContents()
+		])
+	);
+}
+
+test('The search lists the sections, the parts and the entries found, each under its place, and Enter opens the one chosen', async ({
+	page
+}) => {
+	await page.goto('manual/commands');
+	const field = searchField(page);
+	await field.fill('paint');
+	await expect(sections(page).getByRole('status')).toHaveText('8 results');
+	expect(await readResults(page)).toEqual([
+		['2. Commands', ['Paint']],
+		['2. Commands › Paint', ['start_painting(color)', 'stop_painting()']],
+		['2. Commands › Sense', ['is_painting()']],
+		['10. The map', ['Paint']],
+		['10. The map › Paint', ['Paint', 'Painted passages']],
+		['10. The map › Goals', ['Paint to do']]
+	]);
+	// The list of the sections gives way to the results.
+	await expect(sections(page).getByRole('link', { name: '1. Your first program' })).toBeHidden();
+
+	// The first result is chosen; the arrows move the choice, the last one before the first.
+	const chosen = page.getByRole('option', { selected: true });
+	await expect(chosen).toHaveText('Paint');
+	await field.press('ArrowUp');
+	await expect(chosen).toHaveText('Paint to do');
+	await field.press('ArrowDown');
+	await field.press('ArrowDown');
+	await field.press('ArrowDown');
+	await expect(chosen).toHaveText('stop_painting()');
+	await expect(field).toHaveAttribute(
+		'aria-activedescendant',
+		(await chosen.getAttribute('id')) ?? ''
+	);
+
+	// Enter opens it in the section shown: the text scrolls to it, the keyboard stays in the field
+	// and the results stay, so that the next one opens as well.
+	await scrolling(page, () => field.press('Enter'));
+	await expect(page).toHaveURL(/\/manual\/commands#stop_painting$/);
+	await expect(page.locator('#stop_painting')).toBeInViewport();
+	await expect(field).toBeFocused();
+	await expect(chosen).toHaveText('stop_painting()');
+
+	// In another section: it opens at its place, the search still there.
+	for (let press = 0; press < 4; press += 1) await field.press('ArrowDown');
+	await expect(chosen).toHaveText('Painted passages');
+	await field.press('Enter');
+	await expect(page).toHaveURL(/\/manual\/the-map#painted-passages$/);
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('10. The map');
+	await expect(page.locator('#painted-passages')).toBeInViewport();
+	await expect(field).toBeFocused();
+	await expect(field).toHaveValue('paint');
+
+	// Escape clears the search: the sections come back, the part of the place opened marked.
+	await field.press('Escape');
+	await expect(field).toHaveValue('');
+	await expectHere(page, 'Paint');
+});
+
+test('The search reads an underscore as a space, finds a section, and opens it at its top', async ({
+	page
+}) => {
+	await page.goto('manual/loops#break');
+	const field = searchField(page);
+	await field.fill('turn left');
+	expect(await readResults(page)).toEqual([['2. Commands › Move', ['turn_left()']]]);
+
+	// A section lies in the manual itself; the one shown scrolls to its top.
+	await field.fill('loop');
+	expect(await readResults(page)).toEqual([['Manual', ['5. Loops']]]);
+	const text = page.getByRole('main');
+	expect(await text.evaluate((block) => block.scrollTop)).toBeGreaterThan(0);
+	await scrolling(page, () => field.press('Enter'));
+	expect(await text.evaluate((block) => block.scrollTop)).toBe(0);
+	await expect(page).toHaveURL(/\/manual\/loops$/);
+
+	// A click opens a result too, and the keyboard stays in the field.
+	await field.fill('comments');
+	await page.getByRole('option', { name: 'Comments' }).last().click();
+	await expect(page).toHaveURL(/\/manual\/conventions#comments$/);
+	await expect(page.getByRole('heading', { name: 'Comments', level: 2 })).toBeInViewport();
+	await expect(field).toBeFocused();
+	await expect(page.getByRole('option', { selected: true })).toHaveText('Comments');
+});
+
+test('The search that finds nothing says so, and × clears it', async ({ page }) => {
+	await page.goto('manual');
+	const field = searchField(page);
+	await field.fill('  pizza ');
+	await expect(sections(page).getByRole('status')).toHaveText('Nothing in the manual for “pizza”.');
+	await expect(
+		page.getByText('Try the name of a command, such as forward, or a word such as loop.')
+	).toBeVisible();
+	await expect(page.getByRole('option')).toHaveCount(0);
+
+	await page.getByRole('button', { name: 'Clear the search' }).click();
+	await expect(field).toHaveValue('');
+	await expect(field).toBeFocused();
+	await expect(sections(page).getByRole('link', { name: '10. The map' })).toBeVisible();
 });
 
 test('No line of an example is cut, nor eats the margin that keeps it from its map', async ({

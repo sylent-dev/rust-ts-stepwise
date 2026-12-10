@@ -853,3 +853,28 @@ manual-back-home = Back to all levels
 manual-example-play = Run the example
 # The same button while the example plays: it stops it and puts its map back at its start.
 manual-example-stop = Stop and go back to the start
+# The field of the search, at the top of the column of the sections: its text while it is empty,
+# and its name for a screen reader.
+manual-search = Search the manual
+# The cross at the end of the field, which empties it, as Escape does.
+manual-search-clear = Clear the search
+# The list of the results, for a screen reader.
+manual-search-results = Results of the search
+# The number of the results, above them.
+# $count (Number): their number.
+manual-search-count =
+    { $count ->
+        [one] { $count } result
+       *[other] { $count } results
+    }
+# The place of a section found, above it: the manual itself.
+manual-search-place-manual = { screen-manual }
+# When nothing holds the letters typed, beside the disappointed robot.
+# $letters (String): the letters typed, as the learner typed them, without the spaces around.
+manual-search-empty = Nothing in the manual for “{ $letters }”.
+# Under it, what to try.
+# $command (String): the name of a command, `forward`, never translated.
+# $word (String): a word to try (`manual-search-try-word`).
+manual-search-try = Try the name of a command, such as { $command }, or a word such as { $word }.
+# The word to try, which finds a section of the manual.
+manual-search-try-word = loop
