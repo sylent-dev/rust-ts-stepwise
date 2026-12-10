@@ -839,8 +839,6 @@ manual-section-title = { $number }. { $title }
 # A section, in the title of the tab, with the name of the manual: `2. Commands · Manual`.
 # $section (String): the section, as its page titles it (`manual-section-title`).
 manual-tab-title = { $section } · { screen-manual }
-# The parts of the section shown, on the right.
-manual-on-this-page = On this page
 # The way back, at the bottom of the column of the sections, when a level opened the manual in a
 # tab of its own: it closes that tab.
 # $level (String): the number and the title of the level (`screen-level`).

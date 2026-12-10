@@ -1,6 +1,6 @@
-// The manual: its page (the sections on the left, the content, On this page on the right), its search,
+// The manual: its page (the sections on the left with the parts of the open one, the content), its search,
 // and its drawer over the level screen. Every window is live: the search filters as one types, the
-// arrows and Enter move in its results, On this page follows the scroll, each example plays on its map.
+// arrows and Enter move in its results, the parts follow the scroll, each example plays on its map.
 
 // Cells of 48 pixels, as on the level screen: the 5 × 3 map is as high as 6 lines of code, centered beside
 // a longer code.
@@ -147,16 +147,16 @@ const MANUAL_PAGES = {
   2: { anchors: MANUAL_CATEGORIES, article: () => `<h1>2. ${MANUAL_SECTIONS[1]}</h1><p class="manual-lead">${MANUAL_LEAD}</p>${MANUAL_COMMANDS.map(manualCategory).join("")}` },
 };
 
-// The list on the left: the ten sections, the open one with its parts, or the results of a search.
+// The list on the left: the ten sections, the open one with its parts, or the results of a search. The
+// parts are the one list of the page: On this page, on the right, listed the same (removed by the owner
+// on 2026-12-10).
 const manualList = (query, here, chosen, open = 2) => query.trim() ? manualResults(query, chosen) : `<nav class="manual-sections">${MANUAL_SECTIONS.map((title, index) => index === open - 1
-  ? `<a class="manual-section is-open">${index + 1}. ${title}</a>${MANUAL_PAGES[open].anchors.map(anchor => `<a class="manual-category ${anchor === here ? "is-here" : ""}" data-anchor="${anchor}">${anchor}</a>`).join("")}`
+  ? `<a class="manual-section is-open">${index + 1}. ${title}</a><div class="manual-categories">${MANUAL_PAGES[open].anchors.map(anchor => `<a class="manual-category ${anchor === here ? "is-here" : ""}" data-anchor="${anchor}">${anchor}</a>`).join("")}</div>`
   : `<a class="manual-section">${index + 1}. ${title}</a>`).join("")}</nav>`;
 
-const manualToc = (here, open = 2) => `<nav class="manual-toc"><b>On this page</b>${MANUAL_PAGES[open].anchors.map(anchor => `<a class="${anchor === here ? "is-here" : ""}" data-anchor="${anchor}">${anchor}</a>`).join("")}</nav>`;
-
 // The page of the manual, without a header: the column of the sections runs from top to bottom with
-// the name at its top, the content up to the top of the window, the way back at the bottom of the
-// column. `back` is the level it was opened from, in a tab of its own; null when it was opened from the
+// the name at its top, the content up to the top of the window and to its right edge, where its scroll
+// bar stands, the way back at the bottom of the column. `back` is the level it was opened from, in a tab of its own; null when it was opened from the
 // home screen, in the same tab: the button then leads to it, named as the menu Level › All levels, and
 // so does the logo.
 // `query` is a search typed, `result` its result chosen with the arrows.
@@ -167,17 +167,17 @@ function manualWindow({ size = [1280, 720], back = "18. Paint a square", query =
     <div class="manual-body">
       <aside class="manual-side">${back ? `<div class="manual-name">${appWordmark(21)}</div>` : `<a class="manual-name is-home" title="All levels">${appWordmark(21)}</a>`}${manualSearch(query)}<div class="manual-list">${manualList(query, page.anchors[0], result, open)}</div><button type="button" class="manual-back"><span>${back ? `Back to ${back}` : "Back to all levels"}</span></button></aside>
       <div class="manual-content"><article class="manual-text">${page.article()}</article></div>
-      ${manualToc(page.anchors[0], open)}
       ${size[0] >= MANUAL_BUDDY_FROM ? manualBuddy() : ""}
     </div>
   </div>`;
 }
 
-// On a large screen, the room left on the right: the head of the robot says one sentence per visit,
-// drawn at random; a click on it makes it say another, an easter egg to find. Only to fill the room: it
-// never moves by itself. Kind words, readable by a whole class, each on one line: the robot only shows
-// when the room fits the longest (365 pixels at 25 pixels), from about 1840 pixels wide.
-const MANUAL_BUDDY_FROM = 1840;
+// On a large screen, the room left on the right of the text: the head of the robot says one sentence per
+// visit, drawn at random; a click on it makes it say another, an easter egg to find. Only to fill the
+// room: it never moves by itself, nor scrolls with the text. Kind words, readable by a whole class, each
+// on one line: the robot only shows when the room fits the longest (365 pixels at 25 pixels), which it
+// does from the large screen on, On this page gone.
+const MANUAL_BUDDY_FROM = 1600; // LARGE_FROM, of window.js, which loads after this script
 const MANUAL_SAYINGS = [
   "Explicit is better than implicit.",
   "Reading the manual? Impressive.",
@@ -270,9 +270,9 @@ document.addEventListener("click", event => {
 const manualScroller = node => node.closest(".manual-window")?.querySelector(".manual-content") ?? node.closest(".manual-drawer")?.querySelector(".manual-drawer-scroll");
 const manualTop = (scroller, target) => target.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop;
 
-// On this page and the categories on the left: the last heading in the top third of the view is marked
-// while scrolling, the last one once the text is at its end.
-const manualMark = (scroller, anchor) => scroller.closest(".manual-window").querySelectorAll(".manual-toc a, .manual-category").forEach(link => link.classList.toggle("is-here", link.dataset.anchor === anchor));
+// The categories on the left: the last heading in the top third of the view is marked while scrolling,
+// the last one once the text is at its end.
+const manualMark = (scroller, anchor) => scroller.closest(".manual-window").querySelectorAll(".manual-category").forEach(link => link.classList.toggle("is-here", link.dataset.anchor === anchor));
 document.addEventListener("scroll", event => {
   const scroller = event.target;
   if (!scroller.classList?.contains("manual-content") || scroller.dataset.asked) return;
@@ -286,7 +286,7 @@ document.addEventListener("scroll", event => {
 // learner scrolls: the text can't bring a heading near its end up to its top, and the headings passed
 // on the way aren't marked one after the other.
 document.addEventListener("click", event => {
-  const link = event.target.closest?.(".manual-toc a, .manual-category");
+  const link = event.target.closest?.(".manual-category");
   if (!link) return;
   const scroller = manualScroller(link);
   if (scroller.classList.contains("manual-content")) {
@@ -316,7 +316,7 @@ function manualShowSearch(field, chosen = 0) {
     drawer.querySelector(".manual-drawer-results").innerHTML = query.trim() ? manualResults(query, chosen) : "";
   } else {
     const box = field.closest(".manual-window");
-    box.querySelector(".manual-list").innerHTML = manualList(query, box.querySelector(".manual-toc .is-here")?.dataset.anchor, chosen, Number(box.dataset.page));
+    box.querySelector(".manual-list").innerHTML = manualList(query, box.querySelector(".manual-category.is-here")?.dataset.anchor, chosen, Number(box.dataset.page));
   }
 }
 

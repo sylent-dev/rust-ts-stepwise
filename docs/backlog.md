@@ -103,6 +103,7 @@ The ideas, polish and edge cases found along the way that the current step doesn
 - A JSON Schema of the level files, so that VS Code (with Even Better TOML) completes and checks their fields while they are written.
 - The commits of `main` up to #35 keep the address their author had then; since 2026-11-14, the commits carry the no-reply address of GitHub. Giving it to the earlier ones means rewriting the history of `main` (every commit changes its identifier, with a forced push that the Git workflow of `CLAUDE.md` otherwise forbids), then asking GitHub Support to purge the old commits, which the pages of the pull requests keep; it is easiest while the repository has no fork and no release. The owner accepts leaving them as they are (decided on 2026-11-14).
 - The former name of the GitHub account, left in `Cargo.toml` (`repository`), `design-journal.md`, `docs/github-pages-usage.md` and `process.md`, and in the remote of a local clone: GitHub redirects the old addresses as long as nobody takes that name.
+- The browser test *The home screen loads nothing of the code editor* (`web/e2e/home.spec.ts`) failed once in 227 milliseconds on 2026-12-10, in a whole run of `npm run test:e2e`, then passed five times alone and in the next runs: find its cause, maybe the text of a script read while the page goes on to another address (`response.text()` in `editorScripts`).
 
 ## Distribution
 

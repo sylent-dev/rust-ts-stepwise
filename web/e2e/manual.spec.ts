@@ -3,7 +3,8 @@
 // the address of a section and of its anchors; the part in view, marked while the text scrolls;
 // the examples, whose lines are never cut, never reach their map and are never covered by their
 // button, and which play on their maps, one at a time; the examples with an error, which show it;
-// the table of the families of Errors, which leads to each common error.
+// the table of the families of Errors, which leads to each common error; the text up to the right
+// edge of the window, its column narrow enough to read; the column of the sections, whole.
 import { readdirSync } from 'node:fs';
 import type { Locator, Page } from '@playwright/test';
 import { codeOf, expect, levelsDone, openLevelWith, robotCellIn, test } from './test-support.ts';
@@ -44,11 +45,6 @@ async function clickToClose(page: Page, button: Locator) {
 	await closed;
 }
 
-/** The parts of the section in On this page, by their titles. */
-function onThisPage(page: Page) {
-	return page.getByRole('navigation', { name: 'On this page' });
-}
-
 /**
  * Runs `act`, which scrolls the text smoothly, and waits until the text has stopped: its
  * `scrollend`, listened to before `act`, so that the end is never read before the start.
@@ -69,11 +65,9 @@ async function scrollTo(page: Page, link: Locator) {
 	await scrolling(page, () => link.click());
 }
 
-/** The part marked in view in both lists: its title in each. */
+/** The part marked in view, under its section in the column on the left: its title. */
 async function expectHere(page: Page, part: string) {
-	for (const list of [onThisPage(page), sections(page)]) {
-		await expect(list.locator('[aria-current="location"]')).toHaveText(part);
-	}
+	await expect(sections(page).locator('[aria-current="location"]')).toHaveText(part);
 }
 
 test('Help › Manual opens the manual in a tab of its own, which goes back to the level of the tab that opened it', async ({
@@ -143,14 +137,14 @@ test('An anchor of the address shows its entry, and the part in view is marked w
 	await expect(entry).toBeInViewport();
 	await expectHere(page, 'Move');
 
-	// A part of the column: the text scrolls to it, and it is marked, in both lists.
+	// A part of the column: the text scrolls to it, and it is marked.
 	await scrollTo(page, sections(page).getByRole('link', { name: 'Paint' }));
 	await expect(page.getByRole('heading', { name: 'Paint', level: 2 })).toBeInViewport();
 	await expectHere(page, 'Paint');
 	await expect(page).toHaveURL(/\/manual\/commands#paint$/);
 
-	// A part of On this page, near the end: it is marked, as the address names it.
-	await scrollTo(page, onThisPage(page).getByRole('link', { name: 'Write' }));
+	// A part near the end: it is marked, as the address names it.
+	await scrollTo(page, sections(page).getByRole('link', { name: 'Write' }));
 	await expect(page.getByRole('heading', { name: 'Write', level: 2 })).toBeInViewport();
 	await expectHere(page, 'Write');
 	await expect(page).toHaveURL(/\/manual\/commands#write$/);
@@ -189,7 +183,7 @@ test('A part that the text cannot bring up to its top is marked all the same, un
 
 	// A key held for a shortcut while the text scrolls moves nothing: the part stays marked.
 	await scrolling(page, async () => {
-		await onThisPage(page).getByRole('link', { name: 'Comments' }).click();
+		await sections(page).getByRole('link', { name: 'Comments' }).click();
 		await page.keyboard.press('Shift');
 	});
 	const text = page.getByRole('main');
@@ -283,6 +277,38 @@ test('A tab in the code of an example is as wide as the four spaces of the edito
 		};
 	});
 	expect(widths.tab).toBeCloseTo(4 * widths.character, 0);
+});
+
+test('The text of the manual goes up to the right edge of the window, where its scroll bar stands', async ({
+	page
+}) => {
+	for (const width of [1280, 1920]) {
+		await page.setViewportSize({ width, height: 720 });
+		await page.goto('manual/commands');
+		const right = await page
+			.getByRole('main')
+			.evaluate((text) => text.getBoundingClientRect().right);
+		expect(right, `at ${String(width)} pixels`).toBe(width);
+		// Its column stays narrow enough to read, the room on its right left empty.
+		const column = await page.locator('article').boundingBox();
+		expect(column?.width, `at ${String(width)} pixels`).toBeLessThanOrEqual(840);
+	}
+});
+
+test('The column of the sections shows every section and every part of the open one, in the smallest window', async ({
+	page
+}) => {
+	// Nothing scrolls the column to the part in view: the one list of the parts must fit whole, in
+	// the smallest window that the website supports, that of the tests (`SMALLEST_WINDOW`).
+	for (const name of SECTIONS) {
+		await page.goto(`manual/${name}`);
+		const links = sections(page).locator('.section, .part');
+		// The links are read once the column is there: an empty list would hold nothing.
+		await expect(links.first()).toBeVisible();
+		for (const link of await links.all()) {
+			await expect(link, `in ${name}`).toBeInViewport({ ratio: 1 });
+		}
+	}
 });
 
 test('The manual shows its first section at its own address', async ({ page }) => {

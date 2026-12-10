@@ -1,8 +1,8 @@
 <!-- The page of the manual (see Manual in specs.md; mock-up: docs/mockups/interface.html, section
      Manual), laid out as the documentation of a programming language: no header; on the left, the
-     column of the sections, the name at its top and the way back at its bottom; the text of the
-     section in the middle; on the right, *On this page*. The part in view is marked in both lists
-     while the text scrolls. -->
+     column of the sections, the name at its top and the way back at its bottom, the parts of the
+     open section under it, the one in view marked while the text scrolls; the text of the section
+     on the right, up to the right edge of the window, where its scroll bar stands. -->
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { match, resolve } from '$app/paths';
@@ -124,7 +124,7 @@
 	}
 
 	/**
-	 * A click on a link to a place of the section shown, in either list or in the text: the text
+	 * A click on a link to a place of the section shown, in the column of the sections or in the text: the text
 	 * scrolls smoothly to it, at once for a learner who asked for less motion, its part marked,
 	 * and the address takes its anchor, without a new entry in the history. A click that opens
 	 * another tab, or a link to another page, is left to the browser and to SvelteKit.
@@ -194,15 +194,20 @@
 					aria-current={open ? 'page' : undefined}>{sectionTitle(one)}</a
 				>
 				{#if open}
-					{#each one.text.parts as part (part.anchor)}
-						<a
-							class="part"
-							class:is-here={part.anchor === here}
-							href="#{part.anchor}"
-							aria-current={part.anchor === here ? 'location' : undefined}
-							><InlineText inlines={part.title} /></a
-						>
-					{/each}
+					<!-- A list, so that a screen reader says how many parts the open section has. -->
+					<ul class="parts">
+						{#each one.text.parts as part (part.anchor)}
+							<li>
+								<a
+									class="part"
+									class:is-here={part.anchor === here}
+									href="#{part.anchor}"
+									aria-current={part.anchor === here ? 'location' : undefined}
+									><InlineText inlines={part.title} /></a
+								>
+							</li>
+						{/each}
+					</ul>
 				{/if}
 			{/each}
 		</div>
@@ -238,34 +243,23 @@
 			</article>
 		</main>
 	{/key}
-
-	<nav class="on-this-page" aria-label={t('manual-on-this-page')}>
-		<h2>{t('manual-on-this-page')}</h2>
-		{#each section.text.parts as part (part.anchor)}
-			<a
-				class:is-here={part.anchor === here}
-				href="#{part.anchor}"
-				aria-current={part.anchor === here ? 'location' : undefined}
-				><InlineText inlines={part.title} /></a
-			>
-		{/each}
-	</nav>
 </div>
 
 <style>
-	/* The column of the sections, the text, and On this page; on a large screen, the room left on
-	   the right, where the robot comes at step 22d. */
+	/* The column of the sections, then the text up to the right edge of the window, where its
+	   scroll bar stands; on a large screen, the room left on the right of the text, where the robot
+	   comes at step 22d. */
 	.manual {
 		flex: 1;
 		min-height: 0;
 		display: grid;
-		grid-template-columns: 250px minmax(0, 1fr) 200px;
+		grid-template-columns: 250px minmax(0, 1fr);
 		background: var(--surface);
 	}
 
 	@media (min-width: 1600px) {
 		.manual {
-			grid-template-columns: 270px minmax(0, 840px) 230px 1fr;
+			grid-template-columns: 270px minmax(0, 1fr);
 		}
 	}
 
@@ -323,6 +317,14 @@
 		font-weight: var(--weight-strong);
 	}
 
+	/* The parts, their line 12 pixels from the band of their section and 8 from the section under
+	   them, so that the list breathes (chosen by the owner on 2026-12-10, on the mock-up). */
+	.parts {
+		margin: var(--space-12) 0 var(--space-8);
+		padding: 0;
+		list-style: none;
+	}
+
 	.part {
 		margin-left: var(--space-16);
 		border-left: 2px solid var(--band-hover);
@@ -335,7 +337,8 @@
 		font-weight: var(--weight-control);
 	}
 
-	/* The text, in a column narrow enough to read, up to the top of the window. */
+	/* The block of the text, which scrolls, up to the top and the right edge of the window, where its
+	   scroll bar stands; the article in it is the column narrow enough to read. */
 	.text {
 		overflow: hidden auto;
 	}
@@ -399,38 +402,5 @@
 
 	.title :global(code) {
 		font-weight: var(--weight-code-strong);
-	}
-
-	/* On this page: the parts of the section, the one in view marked. Its title, in small
-	   capitals, stands 4 pixels lower than the text, on the line of the title of the section, as
-	   the mock-up tunes it by eye. */
-	.on-this-page {
-		padding: calc(var(--space-40) + 4px) var(--space-16) 0;
-	}
-
-	.on-this-page h2 {
-		margin: 0 0 var(--space-8);
-		color: var(--weak);
-		font: var(--weight-strong) var(--size-label) var(--font-text);
-		letter-spacing: var(--tracking-label);
-		text-transform: uppercase;
-	}
-
-	.on-this-page a {
-		display: block;
-		padding: var(--space-4) 0 var(--space-4) var(--space-12);
-		border-left: 2px solid var(--hover);
-		color: var(--weak);
-		text-decoration: none;
-	}
-
-	.on-this-page a:hover {
-		color: var(--text);
-	}
-
-	.on-this-page a.is-here {
-		border-left-color: var(--accent);
-		color: var(--text);
-		font-weight: var(--weight-control);
 	}
 </style>
