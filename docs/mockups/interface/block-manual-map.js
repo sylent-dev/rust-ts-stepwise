@@ -5,9 +5,8 @@
 // ——— The elements ———
 
 // `cell`: what the drawing stacks, as appCell draws it; `rows` and `links`: a drawing of a few cells, the
-// stroke joining them only along the passages that the robot painted. `scene`: the cells of the tabs 5
-// and 6, side by side, where a few say more than one (`columns`: 2 for a square of four). `text`: its
-// sentence.
+// stroke joining them only along the passages that the robot painted. `scene`: the cells side by side,
+// where a few say more than one (`columns`: 2 for a square of four). `text`: its sentence.
 const MAP_ELEMENTS = {
   floor: { name: "Floor", cell: {},
     text: "The robot moves on the floor, one cell at a time; a thicker line every five cells helps to count them." },
@@ -35,29 +34,26 @@ const MAP_ELEMENTS = {
     text: "After a run, a small red flag is planted on each goal mark that the program missed." },
 };
 
-// ——— The drawing: the open decision ———
+// ——— The drawing ———
 
-// 4. One cell, as the legend draws it, above the name in the margin. 5. A few cells where they say more:
-// the three colors, the item carried, the robot facing each way, the flag on a goal mark. 6. The same
-// cells beside the sentence, the name alone in the margin, as a command and its example.
-const mapScenes = () => chosen.mapDrawing !== "cell";
+// Each element above its name in the margin, as the name of a command, on a few cells where they say
+// more than one: the three colors, the item and the robot that carries it, the robot facing each way, the
+// flag on a goal mark (chosen by the owner on 2026-12-10, over one cell as the legend draws it, and the
+// same cells beside the sentence, the name alone in the margin, where each sentence started elsewhere).
 
 // The drawing of an element, on cells of 48 pixels as the maps of the examples.
 const mapDrawing = element => {
   if (element.rows) return appMap(element.rows, {}, MANUAL_CELL, element.links);
-  const cells = mapScenes() && element.scene ? element.scene : [element.cell];
+  const cells = element.scene ?? [element.cell];
   return `<span class="map-cells" style="--columns:${element.columns ?? cells.length}">${cells.map(cell => appCell(cell, MANUAL_CELL)).join("")}</span>`;
 };
 
-// An entry: its drawing and its name in the margin, as the name of a command, its sentence beside it; or,
-// in the tab 6, its name alone in the margin, its drawing beside its sentence.
+// An entry: its drawing and its name in the margin, its sentence beside it.
 const mapEntry = key => {
   const element = MAP_ELEMENTS[key];
-  const drawing = `<span class="map-drawing">${mapDrawing(element)}</span>`;
-  const beside = chosen.mapDrawing === "beside";
-  return `<section class="manual-entry map-entry ${beside ? "is-beside" : ""}">
-    <h3 class="manual-sign map-sign">${beside ? "" : drawing}<b>${element.name}</b></h3>
-    <div class="manual-about">${beside ? drawing : ""}<p>${element.text}</p></div>
+  return `<section class="manual-entry map-entry">
+    <h3 class="manual-sign map-sign"><span class="map-drawing">${mapDrawing(element)}</span><b>${element.name}</b></h3>
+    <div class="manual-about"><p>${element.text}</p></div>
   </section>`;
 };
 

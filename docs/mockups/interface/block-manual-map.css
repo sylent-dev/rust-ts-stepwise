@@ -7,5 +7,3 @@
 .map-drawing .app-map { box-shadow: none; }
 .map-cells { display: grid; grid-template-columns: repeat(var(--columns), max-content); gap: var(--space-4); }
 .map-entry .manual-about p { margin: 0; }
-/* The tab 6: the name alone in the margin, the drawing beside the sentence. */
-.map-entry.is-beside .manual-about { display: flex; align-items: flex-start; gap: var(--space-16); }
