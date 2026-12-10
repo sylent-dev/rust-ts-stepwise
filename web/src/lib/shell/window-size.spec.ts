@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
 	PHONE_UNDER,
+	SMALLEST_MANUAL_WINDOW,
 	SMALLEST_WINDOW,
 	windowAdvice,
 	windowFit,
@@ -33,6 +34,32 @@ describe('windowFit', () => {
 
 	it('still asks for a larger window at the width where a phone ends', () => {
 		expect(windowFit(PHONE_UNDER, 600)).toBe('small');
+	});
+});
+
+describe('windowFit, for the manual', () => {
+	const manual = SMALLEST_MANUAL_WINDOW;
+
+	it('shows the manual from the width where a phone ends', () => {
+		expect(windowFit(manual.width, manual.height, manual)).toBe('screen');
+		expect(manual.width).toBe(PHONE_UNDER);
+	});
+
+	it('shows the manual on a laptop whose window fills its screen, at 100 or 125 %', () => {
+		// A laptop of 1366 × 768, and one of 1280 × 800 whose system zooms to 125 %.
+		expect(windowFit(1366, 650, manual)).toBe('screen');
+		expect(windowFit(1024, 530, manual)).toBe('screen');
+		expect(windowFit(1366, 650)).toBe('small');
+	});
+
+	it('asks for a larger window under its height, as on a phone held sideways', () => {
+		expect(windowFit(manual.width, manual.height - 1, manual)).toBe('small');
+		expect(windowFit(844, 390, manual)).toBe('small');
+		expect(windowFit(932, 430, manual)).toBe('small');
+	});
+
+	it('asks for a computer under the width of a phone, as every screen', () => {
+		expect(windowFit(PHONE_UNDER - 1, 2000, manual)).toBe('phone');
 	});
 });
 

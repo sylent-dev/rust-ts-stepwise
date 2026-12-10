@@ -54,21 +54,21 @@ A function sees only its parameters and its [own variables](variables#where-a-va
 
 ## `return`
 
-`return` leaves the function at once. `return` with a value gives that value back to the call, which uses it as any value: in a condition, in a variable, in `print()`. Here, `front_is_painted()` is a sensor of your own. A function that ends without giving back a value gives back nothing: using its result is [an error](errors#typeerror).
+`return` leaves the function at once. `return` with a value gives that value back to the call, which uses it as any value: in a condition, in a variable, in `print()`. Here, `here_is_painted()` is a sensor of your own. A function that ends without giving back a value gives back nothing: using its result is [an error](errors#typeerror).
 
 ```stepwise
-function front_is_painted():
-    return front_is(red) or front_is(yellow) or front_is(blue)
+function here_is_painted():
+    return here_is(red) or here_is(yellow) or here_is(blue)
 
-while not front_is_painted():
+while not here_is_painted():
     forward()
 ```
 
 ```map
 terrain = '''
-....
-....
-....
+.....
+.....
+.....
 '''
 robot = { at = [0, 1], facing = "east" }
 paints = [{ color = "yellow", path = [[3, 1]] }]

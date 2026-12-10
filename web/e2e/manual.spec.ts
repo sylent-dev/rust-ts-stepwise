@@ -5,7 +5,9 @@
 // button, and which play on their maps, one at a time; the examples with an error, which show it;
 // the table of the families of Errors, which leads to each common error; the drawings of the
 // elements of The map, above their names; the text up to the right edge of the window, its column
-// narrow enough to read; the column of the sections, whole.
+// narrow enough to read; the column of the sections, whole, or following the part marked in a
+// window too low for it; the manual from 800 × 480 pixels, where the other screens show their
+// message, the name of an entry above it and the map of an example under its code in a narrow one.
 import { readdirSync } from 'node:fs';
 import type { Locator, Page } from '@playwright/test';
 import { codeOf, expect, levelsDone, openLevelWith, robotCellIn, test } from './test-support.ts';
@@ -59,6 +61,49 @@ async function scrolling(page: Page, act: () => Promise<void>) {
 	);
 	await act();
 	await ended;
+}
+
+/**
+ * The windows where the layout of the manual changes, each at the edge of a layout: the room of a
+ * name in the margin and of the longest code beside its map, then of every other code beside its
+ * map, then the smallest window of the manual.
+ */
+const WINDOWS = [
+	{ width: 1280, height: 720 },
+	{ width: 1090, height: 720 },
+	{ width: 890, height: 600 },
+	{ width: 800, height: 480 }
+];
+
+/** Where the name of each entry of the page stands: in the margin, or above what it says. */
+function namePlaces(page: Page) {
+	return page.locator('.entry').evaluateAll((entries) =>
+		entries.map((entry) => {
+			const name = entry.querySelector('h3')?.getBoundingClientRect();
+			const about = entry.querySelector('.about')?.getBoundingClientRect();
+			return name && about && name.bottom <= about.top ? 'above' : 'margin';
+		})
+	);
+}
+
+/** The examples of the page, not their buttons, which name their zone as they do. */
+function examples(page: Page) {
+	return page.locator('div.example');
+}
+
+/**
+ * Where the map of each example of `examples` stands: beside its code, under it, or nowhere, for an
+ * example that the checks refuse.
+ */
+function mapPlaces(examples: Locator) {
+	return examples.evaluateAll((all) =>
+		all.map((example) => {
+			const code = example.querySelector('.code')?.getBoundingClientRect();
+			const map = example.querySelector('.map')?.getBoundingClientRect();
+			if (!code || !map) return 'none';
+			return map.top >= code.bottom ? 'under' : 'beside';
+		})
+	);
 }
 
 /** Clicks `link`, a part of the section, and waits until the text has scrolled to it. */
@@ -208,22 +253,112 @@ test('No line of an example is cut, nor eats the margin that keeps it from its m
 	page
 }) => {
 	expect(SECTIONS).toContain('commands');
-	for (const section of SECTIONS) {
-		await page.goto(`manual/${section}`);
-		await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-		// The words of a line end before the margin on its right: a line that goes past the code
-		// draws over the map, which no scroll of the code would show.
-		const cut = await page.locator('.example .line').evaluateAll((lines) =>
-			lines.flatMap((line) => {
-				const text = document.createRange();
-				text.selectNodeContents(line);
-				const end =
-					line.getBoundingClientRect().right - parseFloat(getComputedStyle(line).paddingRight);
-				return text.getBoundingClientRect().right > end ? [line.textContent] : [];
-			})
-		);
-		expect(cut, section).toStrictEqual([]);
+	for (const shown of WINDOWS) {
+		await page.setViewportSize(shown);
+		const size = `${String(shown.width)} × ${String(shown.height)}`;
+		for (const section of SECTIONS) {
+			await page.goto(`manual/${section}`);
+			await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+			// The words of a line end before the margin on its right: a line that goes past the
+			// code draws over the map, or is cut by the edge of the example, which no scroll of the
+			// code would show.
+			const cut = await page.locator('.example .line').evaluateAll((lines) =>
+				lines.flatMap((line) => {
+					const text = document.createRange();
+					text.selectNodeContents(line);
+					const end =
+						line.getBoundingClientRect().right - parseFloat(getComputedStyle(line).paddingRight);
+					return text.getBoundingClientRect().right > end ? [line.textContent] : [];
+				})
+			);
+			expect(cut, `${section}, at ${size}`).toStrictEqual([]);
+		}
 	}
+});
+
+test('In a narrow window, the name of an entry goes above it, and the map of an example under its code', async ({
+	page
+}) => {
+	// The entries and their examples, read once their maps are drawn: an empty page would hold
+	// nothing.
+	const drawn = examples(page).locator('.map').first();
+	await page.goto('manual/commands');
+	await expect(drawn).toBeVisible();
+	expect(new Set(await namePlaces(page))).toStrictEqual(new Set(['margin']));
+	expect(new Set(await mapPlaces(examples(page)))).toStrictEqual(new Set(['beside']));
+
+	// Too narrow for a name in the margin: it goes above its entry, as in the drawer.
+	await page.setViewportSize({ width: 1024, height: 720 });
+	expect(new Set(await namePlaces(page))).toStrictEqual(new Set(['above']));
+	expect(new Set(await mapPlaces(examples(page)))).toStrictEqual(new Set(['beside']));
+
+	// The long condition of `return` is the first to put its map under its code.
+	await page.goto('manual/functions');
+	const longest = examples(page).filter({ hasText: 'here_is_painted' });
+	await expect(longest.locator('.map')).toBeVisible();
+	expect(await mapPlaces(longest)).toStrictEqual(['under']);
+	expect(await mapPlaces(examples(page).filter({ hasNotText: 'here_is_painted' }))).toContain(
+		'beside'
+	);
+
+	// Too narrow for any code beside its map.
+	await page.setViewportSize({ width: 800, height: 480 });
+	await page.goto('manual/commands');
+	await expect(drawn).toBeVisible();
+	expect(new Set(await namePlaces(page))).toStrictEqual(new Set(['above']));
+	expect(new Set(await mapPlaces(examples(page)))).toStrictEqual(new Set(['under']));
+});
+
+test('The manual shows in a window from 800 × 480 pixels, where the other screens show their message', async ({
+	page
+}) => {
+	const larger = page.getByRole('heading', { name: 'Stepwise needs a larger window' });
+	const title = page.getByRole('heading', { name: '2. Commands', level: 1 });
+	await page.setViewportSize({ width: 800, height: 480 });
+	await page.goto('manual/commands');
+	await expect(title).toBeVisible();
+	await expect(larger).toBeHidden();
+
+	// A pixel lower: the message, which says the smallest window of the manual.
+	await page.setViewportSize({ width: 800, height: 479 });
+	await expect(larger).toBeVisible();
+	await expect(page.getByText('At least 800 × 480 pixels. This one is 800 × 479.')).toBeVisible();
+
+	// A pixel narrower: the window of a phone, as on every screen.
+	await page.setViewportSize({ width: 799, height: 600 });
+	await expect(page.getByRole('heading', { name: 'Stepwise needs a laptop' })).toBeVisible();
+
+	// The way back leads to the home screen in the same tab, which keeps the smallest window of
+	// the other screens.
+	await page.setViewportSize({ width: 1024, height: 720 });
+	await expect(title).toBeVisible();
+	await wayBack(page).click();
+	await expect(page).toHaveURL(/\/levels$/);
+	await expect(larger).toBeVisible();
+	await expect(page.getByText('At least 1280 × 720 pixels.')).toBeVisible();
+});
+
+test('In a window too low for the column of the sections, the part marked stays in sight in it', async ({
+	page
+}) => {
+	await page.setViewportSize({ width: 800, height: 480 });
+	await page.goto('manual/errors');
+	const marked = sections(page).locator('[aria-current="location"]');
+	await expectHere(page, 'Reading an error');
+	await expect(sections(page).getByRole('link', { name: 'RobotError' })).not.toBeInViewport({
+		ratio: 1
+	});
+
+	// The text scrolled to its end marks its last part, which the column brings into sight.
+	await page.getByRole('main').hover();
+	await page.mouse.wheel(0, 100_000);
+	await expectHere(page, 'RobotError');
+	await expect(marked).toBeInViewport({ ratio: 1 });
+
+	// And back to its top.
+	await page.mouse.wheel(0, -100_000);
+	await expectHere(page, 'Reading an error');
+	await expect(marked).toBeInViewport({ ratio: 1 });
 });
 
 test('A table to look things up in heads each row with its first cell, a link to its part', async ({
@@ -343,8 +478,8 @@ test('The text of the manual goes up to the right edge of the window, where its 
 test('The column of the sections shows every section and every part of the open one, in the smallest window', async ({
 	page
 }) => {
-	// Nothing scrolls the column to the part in view: the one list of the parts must fit whole, in
-	// the smallest window that the website supports, that of the tests (`SMALLEST_WINDOW`).
+	// The one list of the parts fits whole in the smallest window of the other screens, that of the
+	// tests (`SMALLEST_WINDOW`); only a lower window, where the manual shows too, makes it scroll.
 	for (const name of SECTIONS) {
 		await page.goto(`manual/${name}`);
 		const links = sections(page).locator('.section, .part');

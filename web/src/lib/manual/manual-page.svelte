@@ -8,6 +8,8 @@
 	import { match, resolve } from '$app/paths';
 	import { t } from '#lib/i18n.ts';
 	import { levelMessage, type LevelEntry } from '#lib/levels/levels.ts';
+	import { screenFitsIn } from '#lib/shell/current-window.svelte.ts';
+	import { SMALLEST_MANUAL_WINDOW } from '#lib/shell/window-size.ts';
 	import Wordmark from '#lib/shell/wordmark.svelte';
 	import BackButton from './back-button.svelte';
 	import InlineText from './inline-text.svelte';
@@ -27,6 +29,10 @@
 	}
 
 	let { manual, section, levels }: Props = $props();
+
+	// A page to read, which lays its text out again in a narrower window: it shows where the other
+	// screens show their message (see Manual in specs.md).
+	screenFitsIn(SMALLEST_MANUAL_WINDOW);
 
 	/** The page of the tab that opened the manual, as it was last read. */
 	let opener = $state.raw<MatchedPage | undefined>();
@@ -64,6 +70,9 @@
 
 	/** The block of the text, which scrolls. */
 	let text = $state<HTMLElement>();
+
+	/** The list of the sections, which scrolls in a window too low to hold it whole. */
+	let sections = $state<HTMLElement>();
 
 	/** The anchor of the part in view. */
 	let here = $state<string>();
@@ -163,6 +172,19 @@
 		if (text) showAddress();
 	});
 
+	// In a window too low to hold it whole, the list of the sections scrolls to keep the part
+	// marked in sight, at once, as the text scrolls; it moves no more than that, by whole pixels,
+	// as a scroll goes, so that no part of a pixel stays out of sight.
+	$effect(() => {
+		if (here === undefined || !sections) return;
+		const marked = sections.querySelector('.is-here');
+		if (!marked) return;
+		const box = sections.getBoundingClientRect();
+		const link = marked.getBoundingClientRect();
+		if (link.top < box.top) sections.scrollTop -= Math.ceil(box.top - link.top);
+		else if (link.bottom > box.bottom) sections.scrollTop += Math.ceil(link.bottom - box.bottom);
+	});
+
 	const sectionTitle = (one: Section) =>
 		t('manual-section-title', { number: one.number, title: one.text.title });
 </script>
@@ -185,7 +207,7 @@
 		{:else}
 			<a class="name" href={resolve('levels')} title={t('screen-home')}><Wordmark /></a>
 		{/if}
-		<div class="sections">
+		<div class="sections" bind:this={sections}>
 			{#each manual as one (one.name)}
 				{@const open = one.name === section.name}
 				<a
@@ -329,8 +351,11 @@
 	}
 
 	/* The block of the text, which scrolls, up to the top and the right edge of the window, where its
-	   scroll bar stands; the article in it is the column narrow enough to read. */
+	   scroll bar stands; the article in it is the column narrow enough to read. Its width, never the
+	   window's, lays out its entries and their examples, so that the drawer, as narrow, lays them
+	   out the same (see Narrow window in specs.md). */
 	.text {
+		container: manual-text / inline-size;
 		overflow: hidden auto;
 	}
 
@@ -340,6 +365,14 @@
 		padding: var(--space-40);
 		font-size: var(--size-lead);
 		line-height: var(--line-reading);
+	}
+
+	/* A text under 640 pixels, in a window under about 890: 24 pixels on its sides, as the other
+	   blocks of a narrow window. */
+	@container manual-text (width < 640px) {
+		article {
+			padding-inline: var(--space-24);
+		}
 	}
 
 	h1 {
