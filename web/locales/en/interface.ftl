@@ -878,3 +878,8 @@ manual-search-empty = Nothing in the manual for “{ $letters }”.
 manual-search-try = Try the name of a command, such as { $command }, or a word such as { $word }.
 # The word to try, which finds a section of the manual.
 manual-search-try-word = loop
+# What a screen reader is told when nothing holds the letters typed: the two sentences above, one
+# after the other.
+# $letters (String): as for `manual-search-empty`.
+# $command (String), $word (String): as for `manual-search-try`.
+manual-search-empty-said = { manual-search-empty } { manual-search-try }

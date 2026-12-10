@@ -2,7 +2,15 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { t } from '#lib/i18n.ts';
 import { loadManual, sectionTitle, type Section } from './manual.ts';
 import { anchorsOf } from './manual-section.ts';
-import { fold, foldQuery, search, searchIndex, type Findable, type Group } from './search.ts';
+import {
+	fold,
+	foldQuery,
+	search,
+	searchIndex,
+	type Findable,
+	type Group,
+	SUGGESTED_COMMAND
+} from './search.ts';
 
 let manual: readonly Section[];
 let index: Findable[];
@@ -109,7 +117,7 @@ describe('search', () => {
 	});
 
 	it('finds something for each word that the search finding nothing suggests', () => {
-		for (const word of ['forward', t('manual-search-try-word')]) {
+		for (const word of [SUGGESTED_COMMAND, t('manual-search-try-word')]) {
 			expect(search(index, word)).not.toEqual([]);
 		}
 	});

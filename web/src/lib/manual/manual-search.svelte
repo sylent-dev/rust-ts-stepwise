@@ -13,7 +13,7 @@
 	import Icon from '#lib/icon.svelte';
 	import IconButton from '#lib/shell/icon-button.svelte';
 	import { type Section, sectionTitle } from './manual.ts';
-	import { type NamePiece, search, searchIndex } from './search.ts';
+	import { type NamePiece, search, searchIndex, SUGGESTED_COMMAND } from './search.ts';
 
 	interface Props {
 		/** The sections of the manual, in their order. */
@@ -117,7 +117,7 @@
 
 	/** What the disappointed robot suggests, cut around the command and the word to try. */
 	const suggestion = tPieces('manual-search-try', {
-		command: 'forward',
+		command: SUGGESTED_COMMAND,
 		word: t('manual-search-try-word')
 	});
 
@@ -131,7 +131,11 @@
 	const said = $derived(
 		results.length > 0
 			? t('manual-search-count', { count: results.length })
-			: `${nothing} ${suggestion.map(({ text }) => text).join('')}`
+			: t('manual-search-empty-said', {
+					letters: query.trim(),
+					command: SUGGESTED_COMMAND,
+					word: t('manual-search-try-word')
+				})
 	);
 </script>
 

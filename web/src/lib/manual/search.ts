@@ -5,6 +5,12 @@
 import type { Section, SectionName } from './manual.ts';
 import { entryAnchors, type Entry, type Inline } from './manual-section.ts';
 
+/**
+ * The command that the search suggests when it finds nothing, a word of the language, never
+ * translated; a test holds that it finds something.
+ */
+export const SUGGESTED_COMMAND = 'forward';
+
 /** A piece of a name: a few words, or a word of code, which the list writes in its font. */
 export interface NamePiece {
 	readonly text: string;
