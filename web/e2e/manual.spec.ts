@@ -64,11 +64,22 @@ async function scrolling(page: Page, act: () => Promise<void>) {
 }
 
 /**
- * The widths of the text where its layout changes, those of its container queries: under the
- * first, the name of an entry goes above it and a wide code puts its map under it; under the
- * second, every code does.
+ * The width of the text under which the name of an entry goes above it, and a wide code puts its
+ * map under it: that of a container query of the manual, which a test holds.
  */
-const TEXT_EDGES = [840, 640];
+const NAMES_ABOVE_UNDER = 840;
+
+/** The width of the text under which every code puts its map under it, as `NAMES_ABOVE_UNDER`. */
+const MAPS_UNDER_UNDER = 640;
+
+/** The widths of the text where its layout changes. */
+const TEXT_EDGES = [NAMES_ABOVE_UNDER, MAPS_UNDER_UNDER];
+
+/** The room that the column of the sections and a scroll bar leave around the text. */
+async function roomAroundText(page: Page) {
+	const width = page.viewportSize()?.width ?? 0;
+	return width - (await page.getByRole('main').evaluate((block) => block.clientWidth));
+}
 
 /** Where the name of each entry of the page stands: in the margin, or above what it says. */
 function namePlaces(page: Page) {
@@ -252,8 +263,7 @@ test('No line of an example is cut, nor eats the margin that keeps it from its m
 	// column of the sections and a scroll bar leave to the text; then the smallest window of the
 	// manual.
 	await page.goto('manual/commands');
-	const text = page.getByRole('main');
-	const around = 1280 - (await text.evaluate((block) => block.clientWidth));
+	const around = await roomAroundText(page);
 	const windows = [
 		{ width: 1280, height: 720 },
 		...TEXT_EDGES.map((edge) => ({ width: edge + around, height: 600 })),
@@ -280,9 +290,44 @@ test('No line of an example is cut, nor eats the margin that keeps it from its m
 			expect(cut, `${section}, at ${size}`).toStrictEqual([]);
 		}
 	}
-	// The windows stood at the edges: the text as wide as the narrowest one.
-	await page.setViewportSize({ width: 640 + around, height: 600 });
-	expect(await text.evaluate((block) => block.clientWidth)).toBe(640);
+});
+
+test('The layout of the manual holds at the edges of its text that the tests measure, and changes a pixel narrower', async ({
+	page
+}) => {
+	const text = page.getByRole('main');
+	const drawn = examples(page).locator('.map').first();
+	await page.goto('manual/commands');
+	await expect(drawn).toBeVisible();
+	const around = await roomAroundText(page);
+
+	/** Shows the text `width` pixels wide, and checks that it is. */
+	async function textOf(width: number) {
+		await page.setViewportSize({ width: width + around, height: 720 });
+		expect(await text.evaluate((block) => block.clientWidth)).toBe(width);
+	}
+
+	// The names in the margin, and the long condition of `return` beside its map.
+	await textOf(NAMES_ABOVE_UNDER);
+	expect(new Set(await namePlaces(page))).toStrictEqual(new Set(['margin']));
+	await textOf(NAMES_ABOVE_UNDER - 1);
+	expect(new Set(await namePlaces(page))).toStrictEqual(new Set(['above']));
+
+	await page.goto('manual/functions');
+	const longest = examples(page).filter({ hasText: 'here_is_painted' });
+	await expect(longest.locator('.map')).toBeVisible();
+	await textOf(NAMES_ABOVE_UNDER);
+	expect(await mapPlaces(longest)).toStrictEqual(['beside']);
+	await textOf(NAMES_ABOVE_UNDER - 1);
+	expect(await mapPlaces(longest)).toStrictEqual(['under']);
+
+	// Every other code beside its map.
+	await page.goto('manual/commands');
+	await expect(drawn).toBeVisible();
+	await textOf(MAPS_UNDER_UNDER);
+	expect(new Set(await mapPlaces(examples(page)))).toStrictEqual(new Set(['beside']));
+	await textOf(MAPS_UNDER_UNDER - 1);
+	expect(new Set(await mapPlaces(examples(page)))).toStrictEqual(new Set(['under']));
 });
 
 test('In a narrow window, the name of an entry goes above it, and the map of an example under its code', async ({

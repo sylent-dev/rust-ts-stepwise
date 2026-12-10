@@ -177,6 +177,8 @@
 	// lower, which a zoom does too. It moves no more than that, by whole pixels, as a scroll goes,
 	// so that no part of a pixel stays out of sight.
 	$effect(() => {
+		// Reading the part marked and the height of the list is what runs this again: neither is
+		// a mere guard.
 		if (markedPart === undefined || !sections || sectionsHeight === 0) return;
 		const marked = sections.querySelector('.is-here');
 		if (!marked) return;

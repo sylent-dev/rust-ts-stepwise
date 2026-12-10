@@ -13,7 +13,7 @@ const CODE_MARGIN = 12;
 
 /**
  * The width of the room of the cross of an error while running, as on the mock-up: a pixel wider
- * than the cross, tuned by eye.
+ * than the cross (`CROSS`, in `example-code.svelte`, which draws both), tuned by eye.
  */
 export const CROSS_ROOM = 12;
 
