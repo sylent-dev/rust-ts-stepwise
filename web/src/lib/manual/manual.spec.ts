@@ -240,19 +240,21 @@ describe('the manual of the website', () => {
 		);
 	});
 
-	it('draws in The map each element of the legend of a map, and the painted passages, once each', async () => {
+	it('draws in The map each element of the legend of a map, and the painted passages, once each, every entry with its drawing', async () => {
 		const map = (await loadManual()).find(({ name }) => name === 'the-map');
 		const drawn = drawnEntries(map?.text).map(({ drawing }) => drawing);
 		expect(drawn.toSorted()).toStrictEqual([...MAP_ELEMENTS, 'painted-passages'].toSorted());
+		const entries = map?.text.parts.flatMap((part) => part.entries);
+		expect(drawn).toHaveLength(entries?.length ?? 0);
 	});
 
 	it('names each element of the map in The map as its legend does, so that the learner finds it there', async () => {
 		const map = (await loadManual()).find(({ name }) => name === 'the-map');
 		const named = drawnEntries(map?.text).flatMap(({ drawing, title }) =>
-			drawing === 'painted-passages' ? [] : [[title, t(elementMessage(drawing, 'name'))]]
+			drawing === 'painted-passages' ? [] : [{ title, legend: t(elementMessage(drawing, 'name')) }]
 		);
 		expect(named).toHaveLength(MAP_ELEMENTS.length);
-		for (const [written, legend] of named) expect(written).toBe(legend);
+		for (const { title, legend } of named) expect(title).toBe(legend);
 	});
 
 	it('links only to sections and anchors that exist', async () => {

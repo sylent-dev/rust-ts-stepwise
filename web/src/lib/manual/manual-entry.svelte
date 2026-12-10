@@ -31,7 +31,7 @@
 </section>
 
 <style>
-	/* An entry: its names in the margin, what it says beside them, a thin line between two. */
+	/* An entry: its heading in the margin, what it says beside it, a thin line between two. */
 	.entry {
 		display: grid;
 		grid-template-columns: 190px minmax(0, 1fr);
@@ -59,8 +59,9 @@
 		font-variant-ligatures: none;
 	}
 
-	/* An entry named by a few words, a common error of Errors: in the font of the text, in the
-	   strong weight of the names of the commands, its words of code without a chip. */
+	/* An entry named by a few words, a common error of Errors or an element of The map: in the
+	   font of the text, in the strong weight of the names of the commands, its words of code
+	   without a chip. */
 	.title {
 		margin: 0;
 		font: var(--weight-strong) var(--size-lead) / var(--line-text) var(--font-text);
