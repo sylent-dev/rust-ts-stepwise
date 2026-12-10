@@ -13,10 +13,11 @@
 // screen (decided at step 13d).
 const MESSAGE_FIX = "Enlarge the window, or zoom out with Ctrl and −.";
 const MESSAGE_FIX_FILLED = "Zoom out with Ctrl and −, or press F11 for the full screen.";
-function appMessage(kind, [width, height], fix = MESSAGE_FIX) {
+// `least` is the smallest window of the screen: the manual shows in a smaller one than the others.
+function appMessage(kind, [width, height], fix = MESSAGE_FIX, least = [1280, 720]) {
   const address = '<p class="message-address">stepwise.sylent.tools</p>';
   const texts = {
-    small: ["Stepwise needs a larger window", `<p>At least 1280 × 720 pixels. This one is <b class="message-size">${width} × ${height}</b>.</p><p>${fix}</p>`],
+    small: ["Stepwise needs a larger window", `<p>At least ${least[0]} × ${least[1]} pixels. This one is <b class="message-size">${width} × ${height}</b>.</p><p>${fix}</p>`],
     phone: ["Stepwise needs a laptop", "<p>It is made for a large window.</p>"],
     old: ["Stepwise needs a recent browser", `<p>This browser cannot run it. Update it, or open Stepwise in a recent Firefox, Chrome, Edge or Safari.</p>${address}`],
     offline: ["Stepwise could not load", '<p>The connection seems to be lost. Check it, then try again.</p><button type="button" class="app-primary">Try again</button>'],
@@ -31,7 +32,7 @@ function appMessage(kind, [width, height], fix = MESSAGE_FIX) {
   return `<div class="app-screen-message ${kind === "phone" ? "is-phone" : ""}">${mark ? `<div class="message-mark" aria-hidden="true">${mark}</div>` : ""}<img class="message-head" src="world-elements/daylight/logo-disappointed.svg" height="${kind === "phone" ? 64 : 72}" alt=""><div class="message-title">${title}</div>${body}</div>`;
 }
 
-const messageWindow = (kind, size, fix) => `<div class="app-window" style="width:${size[0]}px;height:${size[1]}px">${appMessage(kind, size, fix)}</div>`;
+const messageWindow = (kind, size, fix, least) => `<div class="app-window" style="width:${size[0]}px;height:${size[1]}px">${appMessage(kind, size, fix, least)}</div>`;
 
 // The window too small, live: drag its corner. Below 800 pixels wide it asks for a computer; from
 // 1280 × 720 the level screen comes back as it was. Every screen gives way to it, the manual too.
