@@ -1,26 +1,24 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { t } from '#lib/i18n.ts';
-import { loadManual, type Section } from './manual.ts';
+import { loadManual, sectionTitle, type Section } from './manual.ts';
 import { anchorsOf } from './manual-section.ts';
 import { fold, foldQuery, search, searchIndex, type Findable, type Group } from './search.ts';
-
-/** The name of a section, as the list of the sections writes it. */
-const titleOf = (section: Section) =>
-	t('manual-section-title', { number: section.number, title: section.text.title });
 
 let manual: readonly Section[];
 let index: Findable[];
 
 beforeAll(async () => {
 	manual = await loadManual();
-	index = searchIndex(manual, titleOf);
+	index = searchIndex(manual, sectionTitle);
 });
 
 /** The results as text: each place, its names joined, with the names of its results. */
 function read(groups: readonly Group[]): [string, string[]][] {
 	return groups.map(({ place, results }) => [
 		place.map((name) => name.map(({ text }) => text).join('')).join(' › '),
-		results.map(({ name }) => name.map(({ text }) => text).join(''))
+		results.map(({ name }) =>
+			[...name.before, ...name.found, ...name.after].map(({ text }) => text).join('')
+		)
 	]);
 }
 
@@ -75,23 +73,45 @@ describe('search', () => {
 		]);
 	});
 
-	it('marks the letters found, across the words and the code of a name', () => {
+	it('cuts a name around the letters found, across its words and its code', () => {
 		const names = (query: string) =>
 			search(index, query).flatMap(({ results }) => results.map(({ name }) => name));
 		expect(names('a missing :')).toEqual([
-			[
-				{ text: 'A missing ', code: false, found: true },
-				{ text: ':', code: true, found: true }
-			]
+			{
+				before: [],
+				found: [
+					{ text: 'A missing ', code: false },
+					{ text: ':', code: true }
+				],
+				after: []
+			}
 		]);
 		expect(names('out its IF')).toEqual([
-			[
-				{ text: 'else', code: true, found: false },
-				{ text: ' with', code: false, found: false },
-				{ text: 'out its ', code: false, found: true },
-				{ text: 'if', code: true, found: true }
-			]
+			{
+				before: [
+					{ text: 'else', code: true },
+					{ text: ' with', code: false }
+				],
+				found: [
+					{ text: 'out its ', code: false },
+					{ text: 'if', code: true }
+				],
+				after: []
+			}
 		]);
+		expect(names('painted pass')).toEqual([
+			{
+				before: [],
+				found: [{ text: 'Painted pass', code: false }],
+				after: [{ text: 'ages', code: false }]
+			}
+		]);
+	});
+
+	it('finds something for each word that the search finding nothing suggests', () => {
+		for (const word of ['forward', t('manual-search-try-word')]) {
+			expect(search(index, word)).not.toEqual([]);
+		}
 	});
 
 	it('writes the words of code of a place in their font', () => {

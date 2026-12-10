@@ -14,7 +14,7 @@
 	import InlineText from './inline-text.svelte';
 	import ManualEntry from './manual-entry.svelte';
 	import ManualSearch from './manual-search.svelte';
-	import type { Section } from './manual.ts';
+	import { type Section, sectionTitle } from './manual.ts';
 	import TextBlocks from './text-blocks.svelte';
 	import { anchorInSection } from './section-link.ts';
 	import { closesTab, openerAddress, wayBack, wayBackPath, type MatchedPage } from './way-back.ts';
@@ -108,8 +108,12 @@
 	/** The keys held for a shortcut, which move nothing pressed alone. */
 	const HELD_KEYS = ['Shift', 'Control', 'Alt', 'AltGraph', 'Meta'];
 
-	/** A key that may move the text: any but a key held for a shortcut. */
+	/**
+	 * A key that may move the text: any but a key held for a shortcut, one that something took
+	 * before the window (the arrows, Enter and Escape of the search), or one typed in a field.
+	 */
 	function releaseByKey(event: KeyboardEvent) {
+		if (event.defaultPrevented || event.target instanceof HTMLInputElement) return;
 		if (!HELD_KEYS.includes(event.key)) release();
 	}
 
@@ -147,18 +151,22 @@
 		if (!link) return;
 		const anchor = anchorInSection(link, location.href, resolve(`manual/${section.name}`));
 		if (anchor === undefined) return;
-		const place = anchor === '' ? undefined : document.getElementById(anchor);
-		if (place === null) return;
+		const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
+		if (anchor === '') {
+			// The top of the section: its first part, asked for as any other, marked at once.
+			event.preventDefault();
+			here = text?.querySelector('h2[id]')?.id;
+			following = false;
+			text?.scrollTo({ top: 0, behavior });
+			void goto(resolve(`manual/${section.name}`), { shallow: true, replace: true });
+			return;
+		}
+		const place = document.getElementById(anchor);
+		if (!place) return;
 		event.preventDefault();
 		markPart(anchor);
-		const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
-		if (place) place.scrollIntoView({ behavior });
-		else text?.scrollTo({ top: 0, behavior });
-		const address =
-			anchor === ''
-				? resolve(`manual/${section.name}`)
-				: resolve(`manual/${section.name}#${anchor}`);
-		void goto(address, { shallow: true, replace: true });
+		place.scrollIntoView({ behavior });
+		void goto(resolve(`manual/${section.name}#${anchor}`), { shallow: true, replace: true });
 	}
 
 	/**
@@ -195,9 +203,6 @@
 		if (link.top < box.top) sections.scrollTop -= Math.ceil(box.top - link.top);
 		else if (link.bottom > box.bottom) sections.scrollTop += Math.ceil(link.bottom - box.bottom);
 	});
-
-	const sectionTitle = (one: Section) =>
-		t('manual-section-title', { number: one.number, title: one.text.title });
 </script>
 
 <!-- A key, a press of the mouse, of a pen or of a finger, the wheel: the learner may scroll the

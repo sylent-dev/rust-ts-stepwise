@@ -12,8 +12,8 @@
 	import { t, tPieces } from '#lib/i18n.ts';
 	import Icon from '#lib/icon.svelte';
 	import IconButton from '#lib/shell/icon-button.svelte';
-	import type { Section } from './manual.ts';
-	import { type FoundPiece, type NamePiece, search, searchIndex } from './search.ts';
+	import { type Section, sectionTitle } from './manual.ts';
+	import { type NamePiece, search, searchIndex } from './search.ts';
 
 	interface Props {
 		/** The sections of the manual, in their order. */
@@ -24,11 +24,7 @@
 
 	let { manual, children }: Props = $props();
 
-	const index = $derived(
-		searchIndex(manual, (section) =>
-			t('manual-section-title', { number: section.number, title: section.text.title })
-		)
-	);
+	const index = $derived(searchIndex(manual, sectionTitle));
 
 	/** The letters typed. */
 	let query = $state('');
@@ -40,6 +36,16 @@
 
 	/** The results in their order, as the arrows go through them. */
 	const results = $derived(groups.flatMap((group) => group.results));
+
+	/** Each group, with the place of its first result among `results`, as the arrows count. */
+	const placed = $derived.by(() => {
+		let next = 0;
+		return groups.map((group) => {
+			const first = next;
+			next += group.results.length;
+			return { group, first };
+		});
+	});
 
 	/** The place of the result chosen among `results`: the first one, until the arrows move it. */
 	let chosen = $state(0);
@@ -64,6 +70,12 @@
 	}
 
 	function onkeydown(event: KeyboardEvent) {
+		// A key that writes an accent in two presses is still being typed; a key held with another
+		// is a shortcut of the screen (Ctrl+Enter runs the program) or selects the text of the
+		// field.
+		if (event.isComposing || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) {
+			return;
+		}
 		switch (event.key) {
 			case 'ArrowDown':
 			case 'ArrowUp':
@@ -95,55 +107,73 @@
 		field?.focus();
 	}
 
-	// The list scrolls to keep the result chosen in view, as the arrows move it.
+	// The list scrolls to keep the result chosen in view, as the arrows move it; back to the first
+	// one, to its top, with the number of the results and the place above it.
 	$effect(() => {
-		list?.querySelector(`#${CSS.escape(resultId(chosen))}`)?.scrollIntoView({ block: 'nearest' });
+		if (chosen === 0 && box) box.scrollTop = 0;
+		else
+			list?.querySelector(`#${CSS.escape(resultId(chosen))}`)?.scrollIntoView({ block: 'nearest' });
 	});
 
-	/** What the field says to a screen reader as the results change: their number, or none. */
+	/** What the disappointed robot suggests, cut around the command and the word to try. */
+	const suggestion = tPieces('manual-search-try', {
+		command: 'forward',
+		word: t('manual-search-try-word')
+	});
+
+	/** The sentence of the disappointed robot, for the letters typed. */
+	const nothing = $derived(t('manual-search-empty', { letters: query.trim() }));
+
+	/**
+	 * What a screen reader is told as the results change: their number, or that nothing holds the
+	 * letters typed and what to try.
+	 */
 	const said = $derived(
 		results.length > 0
 			? t('manual-search-count', { count: results.length })
-			: t('manual-search-empty', { letters: query.trim() })
+			: `${nothing} ${suggestion.map(({ text }) => text).join('')}`
 	);
 </script>
 
-{#snippet pieces(name: readonly (NamePiece | FoundPiece)[])}
+{#snippet pieces(name: readonly NamePiece[])}
 	{#each name as piece, place (place)}
-		{#if 'found' in piece && piece.found}
-			<mark
-				>{#if piece.code}<code>{piece.text}</code>{:else}{piece.text}{/if}</mark
-			>
-		{:else if piece.code}<code>{piece.text}</code>{:else}{piece.text}{/if}
+		{#if piece.code}<code>{piece.text}</code>{:else}{piece.text}{/if}
 	{/each}
 {/snippet}
 
-<label class="field">
-	<span class="magnifier"><Icon name="search" size={15} /></span>
-	<input
-		bind:this={field}
-		bind:value={query}
-		type="text"
-		role="combobox"
-		aria-label={t('manual-search')}
-		aria-expanded={searching}
-		aria-controls={listId}
-		aria-autocomplete="list"
-		aria-activedescendant={searching && results.length > 0 ? resultId(chosen) : undefined}
-		placeholder={t('manual-search')}
-		spellcheck="false"
-		autocomplete="off"
-		oninput={() => {
-			// New results: the first one chosen, the list at its top.
-			chosen = 0;
-			if (box) box.scrollTop = 0;
-		}}
-		{onkeydown}
-	/>
+<div class="field">
+	<!-- A press on the magnifier gives the keyboard to the field too. -->
+	<label class="typing">
+		<span class="magnifier"><Icon name="search" size={15} /></span>
+		<input
+			bind:this={field}
+			bind:value={query}
+			type="text"
+			role="combobox"
+			aria-label={t('manual-search')}
+			aria-expanded={searching}
+			aria-controls={listId}
+			aria-autocomplete="list"
+			aria-activedescendant={searching && results.length > 0 ? resultId(chosen) : undefined}
+			placeholder={t('manual-search')}
+			spellcheck="false"
+			autocomplete="off"
+			oninput={() => {
+				// New results: the first one chosen, the list at its top.
+				chosen = 0;
+				if (box) box.scrollTop = 0;
+			}}
+			{onkeydown}
+		/>
+	</label>
 	{#if query !== ''}
 		<IconButton icon="close" zone="field" label={t('manual-search-clear')} onclick={clear} />
 	{/if}
-</label>
+</div>
+
+<!-- What a screen reader is told as the results change: a status held from the start, so that the
+     first number of results is said too. -->
+<p class="said" role="status">{searching ? said : ''}</p>
 
 <!-- A press on a result keeps the keyboard in the field, where the arrows go on from it. -->
 <div
@@ -153,14 +183,15 @@
 	bind:this={box}
 	onmousedown={(event) => event.preventDefault()}
 >
-	<p class="count" class:said={results.length === 0} role="status">{searching ? said : ''}</p>
-	{#if searching && results.length === 0}
-		<!-- The sentence is said by the status above. -->
+	{#if results.length > 0}
+		<p class="count" aria-hidden="true">{said}</p>
+	{:else if searching}
+		<!-- Said by the status above. -->
 		<div class="nothing" aria-hidden="true">
 			<img src={logoDisappointed} alt="" height="52" />
-			<p>{t('manual-search-empty', { letters: query.trim() })}</p>
+			<p>{nothing}</p>
 			<span>
-				{#each tPieces( 'manual-search-try', { command: 'forward', word: t('manual-search-try-word') } ) as piece, place (place)}
+				{#each suggestion as piece, place (place)}
 					{#if piece.kind === 'text'}{piece.text}{:else if piece.name === 'command'}<code
 							>{piece.text}</code
 						>{:else}<i>{piece.text}</i>{/if}
@@ -169,9 +200,8 @@
 		</div>
 	{/if}
 	<div id={listId} role="listbox" aria-label={t('manual-search-results')} bind:this={list}>
-		{#each groups as group, number (number)}
+		{#each placed as { group, first }, number (number)}
 			{@const placeId = `${id}-place-${number.toString()}`}
-			{@const first = groups.slice(0, number).reduce((sum, one) => sum + one.results.length, 0)}
 			<div role="group" aria-labelledby={placeId}>
 				<div class="place" id={placeId} role="presentation">
 					{#if group.place.length === 0}
@@ -198,7 +228,9 @@
 						tabindex="-1"
 						aria-selected={place === chosen}
 						data-sveltekit-reset="false"
-						onclick={() => (chosen = place)}>{@render pieces(result.name)}</a
+						onclick={() => (chosen = place)}
+						>{@render pieces(result.name.before)}<mark>{@render pieces(result.name.found)}</mark
+						>{@render pieces(result.name.after)}</a
 					>
 				{/each}
 			</div>
@@ -223,6 +255,15 @@
 		background: var(--field);
 		border-radius: var(--radius);
 		color: var(--weak);
+	}
+
+	/* The magnifier and the text, which a press gives the keyboard to. */
+	.typing {
+		flex: 1;
+		min-width: 0;
+		display: flex;
+		align-items: center;
+		height: 100%;
 	}
 
 	.magnifier {

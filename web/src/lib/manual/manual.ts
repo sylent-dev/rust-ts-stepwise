@@ -2,6 +2,7 @@
 // named after the section, as its address names it (see Manual in specs.md and in
 // docs/technical-choices.md).
 
+import { t } from '#lib/i18n.ts';
 import { readSection } from './read-section.ts';
 import type { ManualSection } from './manual-section.ts';
 
@@ -36,6 +37,14 @@ export interface Section {
 	/** Its number, from 1, as the list of the sections writes it before its title. */
 	readonly number: number;
 	readonly text: ManualSection;
+}
+
+/**
+ * The name of a section, as the list of the sections, the title of its page and the search write
+ * it: `2. Commands`.
+ */
+export function sectionTitle({ number, text }: Section): string {
+	return t('manual-section-title', { number, title: text.title });
 }
 
 /** The files of a folder of the manual as Vite lists them: a way to read each, by its path. */

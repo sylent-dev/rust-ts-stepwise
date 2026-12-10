@@ -356,13 +356,49 @@ test('The search reads an underscore as a space, finds a section, and opens it a
 	await expect(page.getByRole('option', { selected: true })).toHaveText('Comments');
 });
 
+test('A result of the section shown, opened by Enter, marks its part, as a click does', async ({
+	page
+}) => {
+	await page.goto('manual/commands');
+	const field = searchField(page);
+	for (const { query, part } of [
+		{ query: 'drop', part: 'Carry' },
+		{ query: 'print', part: 'Write' }
+	]) {
+		await field.fill(query);
+		await scrolling(page, () => field.press('Enter'));
+		await field.press('Escape');
+		await expectHere(page, part);
+	}
+});
+
+test('The section open, clicked in the column, scrolls its text to its top, its first part marked at once', async ({
+	page
+}) => {
+	await page.goto('manual/commands#print');
+	await expectHere(page, 'Write');
+	const marked = sections(page).locator('[aria-current="location"]');
+	await scrolling(page, async () => {
+		await sections(page).getByRole('link', { name: '2. Commands' }).click();
+		// Read as the text starts to scroll: the parts passed on the way are never marked.
+		expect(await marked.textContent()).toBe('Move');
+	});
+	expect(await page.getByRole('main').evaluate((block) => block.scrollTop)).toBe(0);
+	await expectHere(page, 'Move');
+	await expect(page).toHaveURL(/\/manual\/commands$/);
+});
+
 test('The search that finds nothing says so, and × clears it', async ({ page }) => {
 	await page.goto('manual');
 	const field = searchField(page);
 	await field.fill('  pizza ');
-	await expect(sections(page).getByRole('status')).toHaveText('Nothing in the manual for “pizza”.');
+	await expect(sections(page).getByRole('status')).toHaveText(
+		'Nothing in the manual for “pizza”. Try the name of a command, such as forward, or a word such as loop.'
+	);
 	await expect(
-		page.getByText('Try the name of a command, such as forward, or a word such as loop.')
+		page.getByText('Try the name of a command, such as forward, or a word such as loop.', {
+			exact: true
+		})
 	).toBeVisible();
 	await expect(page.getByRole('option')).toHaveCount(0);
 

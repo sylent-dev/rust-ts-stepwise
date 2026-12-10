@@ -129,20 +129,20 @@ const manualSearch = query => `<label class="manual-search"><span class="manual-
 const manualFold = text => text.toLowerCase().replaceAll("_", " ");
 
 // A name of the index, its words of code (between backticks) in the font of the code, and the letters
-// found on an amber background.
+// found on an amber background: one mark around them, across words and code, so that two marks side by
+// side never darken where their edges meet.
 function manualName(name, words = "") {
   const at = words ? manualFold(name.replaceAll("`", "")).indexOf(words) : -1;
-  let offset = 0;
-  return name.split("`").map((piece, index) => {
-    const from = offset;
-    offset += piece.length;
-    let text = piece;
-    if (at >= 0 && at < offset && at + words.length > from) {
-      const start = Math.max(at, from) - from, end = Math.min(at + words.length, offset) - from;
-      text = `${piece.slice(0, start)}<mark>${piece.slice(start, end)}</mark>${piece.slice(end)}`;
-    }
-    return piece && index % 2 ? `<code>${text}</code>` : text;
-  }).join("");
+  const draw = (from, to) => {
+    let offset = 0;
+    return name.split("`").map((piece, index) => {
+      const start = offset;
+      offset += piece.length;
+      const text = piece.slice(Math.max(from, start) - start, Math.max(to - start, 0));
+      return text && index % 2 ? `<code>${text}</code>` : text;
+    }).join("");
+  };
+  return at < 0 ? draw(0, Infinity) : `${draw(0, at)}<mark>${draw(at, at + words.length)}</mark>${draw(at + words.length, Infinity)}`;
 }
 
 // Whether a name is a word of code alone, drawn in the font of the code.

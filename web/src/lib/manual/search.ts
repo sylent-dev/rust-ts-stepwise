@@ -11,11 +11,6 @@ export interface NamePiece {
 	readonly code: boolean;
 }
 
-/** A piece of a name found, marked when it holds letters found. */
-export interface FoundPiece extends NamePiece {
-	readonly found: boolean;
-}
-
 /** What the search may find: a section, a part or an entry, by one of its names. */
 export interface Findable {
 	/** Its name, as the list writes it: `5. Loops`, `Comparisons`, `turn_left()`. */
@@ -31,10 +26,17 @@ export interface Findable {
 	readonly anchor?: string;
 }
 
-/** A result: what was found, and its name, the letters found marked. */
+/** A name cut around the letters found, the first place where they lie: one span to mark. */
+export interface CutName {
+	readonly before: readonly NamePiece[];
+	readonly found: readonly NamePiece[];
+	readonly after: readonly NamePiece[];
+}
+
+/** A result: what was found, and its name cut around the letters found. */
 export interface Result {
 	readonly findable: Findable;
-	readonly name: readonly FoundPiece[];
+	readonly name: CutName;
 }
 
 /** The results of one place, under it. */
@@ -136,21 +138,24 @@ function textOf(name: readonly NamePiece[]): string {
 	return name.map(({ text }) => text).join('');
 }
 
-/** A name, the letters from `start` to `end` of its text marked, its pieces cut around them. */
-function marked(name: readonly NamePiece[], start: number, end: number): FoundPiece[] {
+/** The pieces of `name` between the letters `start` and `end` of its text, cut where they fall. */
+function between(name: readonly NamePiece[], start: number, end: number): NamePiece[] {
 	let offset = 0;
-	return name.flatMap(({ text, code }): FoundPiece[] => {
+	return name.flatMap(({ text, code }) => {
 		const from = offset;
 		offset += text.length;
-		const first = Math.max(start, from) - from;
-		const last = Math.min(end, offset) - from;
-		if (last <= first) return [{ text, code, found: false }];
-		return [
-			{ text: text.slice(0, first), code, found: false },
-			{ text: text.slice(first, last), code, found: true },
-			{ text: text.slice(last), code, found: false }
-		].filter((piece) => piece.text !== '');
+		const piece = text.slice(Math.max(start, from) - from, Math.max(end - from, 0));
+		return piece === '' ? [] : [{ text: piece, code }];
 	});
+}
+
+/** A name cut around the letters from `start` to `end` of its text. */
+function cut(name: readonly NamePiece[], start: number, end: number): CutName {
+	return {
+		before: between(name, 0, start),
+		found: between(name, start, end),
+		after: between(name, end, Infinity)
+	};
 }
 
 /** The text of a place, its names joined, to tell one place from another. */
@@ -173,7 +178,7 @@ export function search(index: readonly Findable[], query: string): Group[] {
 		if (at < 0) continue;
 		const key = placeKey(findable.place);
 		const group = groups.get(key) ?? { place: findable.place, results: [] };
-		group.results.push({ findable, name: marked(findable.name, at, at + letters.length) });
+		group.results.push({ findable, name: cut(findable.name, at, at + letters.length) });
 		groups.set(key, group);
 	}
 	return [...groups.values()];

@@ -1,5 +1,5 @@
 /* A text said to a screen reader, never shown: the size of one pixel, cut away. The results of
-   the command menu, the name of the home screen above its panel. */
+   the command menu and of the search of the manual, the name of the home screen above its panel. */
 .said {
 	position: absolute;
 	width: 1px;
