@@ -25,7 +25,7 @@ Two themes, chosen in the settings: **Day Desk**, light, by default, and **Night
 
 | Token | Value | Role |
 |---|---|---|
-| `--accent` | `--paint-yellow` | The amber of the yellow paint, what to do: the main button of a screen (**Let's go**, **Play**), **Run**, the path of the home screen, the state *Paused*; and where the learner is on a page (the line of *On this page*, the thumb of a scroll bar). |
+| `--accent` | `--paint-yellow` | The amber of the yellow paint, what to do: the main button of a screen (**Let's go**, **Play**), **Run**, the path of the home screen, the state *Paused*; and where the learner is on a page (the line of the part in view in the column of the manual, the thumb of a scroll bar). |
 | `--accent-hover` | `#ffd25e` | A main button under the pointer. |
 | `--on-accent-weak` | `#3a4250` | A quiet icon on the amber: the magnifier of the search. |
 | `--new` | `#3fc3ff` | The cyan of the eyes of the robot, what is new: the title *New* of a goal, the dot of **Legend**, the label *New* of the legend. |
@@ -298,7 +298,6 @@ The alignments tuned by eye keep their value, written in their block with its re
 - The icon of a note of the console sits 3 pixels lower, on the lowercase letters of its line.
 - The robot of a goal moves 2 pixels to the left in Night Desk, where its dark outline fades into the bubble.
 - The offer of the hint stands 2 pixels lower than the bubble of the goal, under the number of the level, tuned by the owner on the mock-up.
-- *On this page* starts 4 pixels lower than the page of the manual, on the capitals of its title.
 - A stone and the robot of the home screen are placed by their center, and the caret of the editor by its middle: half their size, not a step.
 - What the robot says in the manual keeps distances in `em`, which follow the size of its text.
 
