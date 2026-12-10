@@ -39,7 +39,7 @@ Each family has its part below, with its common errors.
 | [`IndentationError`](#indentationerror) | Before running          | [An indentation of the wrong size](#wrong-indentation)<br>[A tab](#tab)<br>[A block left empty](#empty-block)                                                                                                                                             |
 | [`NameError`](#nameerror)               | Before running          | [A misspelled name](#misspelled-name)<br>[A variable used before its `let`](#used-before-let)<br>[A variable used after its block](#used-after-block)<br>[A call above its function](#call-above-function)<br>[A name not in snake_case](#not-snake-case) |
 | [`TypeError`](#typeerror)               | Before or while running | [A text joined to a number](#text-plus-number)<br>[A condition that is not `true` or `false`](#condition-not-boolean)<br>[A wrong number of values](#wrong-number-of-values)<br>[A function without its parentheses](#missing-parentheses)                |
-| [`ValueError`](#valueerror)             | While running           | [Dividing by zero](#division-by-zero)                                                                                                                                                                                                                     |
+| [`ValueError`](#valueerror)             | Before or while running | [Dividing by zero](#division-by-zero)                                                                                                                                                                                                                     |
 | [`RecursionError`](#recursionerror)     | While running           | [A function that calls itself without end](#endless-recursion)                                                                                                                                                                                            |
 | [`RobotError`](#roboterror)             | While running           | [A wall in the way](#wall-in-the-way)<br>[Nothing to pick up](#nothing-to-pick-up)<br>[An item already carried](#already-carrying)                                                                                                                        |
 
@@ -282,7 +282,7 @@ The parentheses call it: `turn_left()`.
 
 ## `ValueError`
 
-Found while running. A value of the right kind that can't be used there: a division by zero, a count of `repeat` below zero, a number too large.
+Found before running when Stepwise sees it in the code, while running otherwise. A value of the right kind that can't be used there: a division by zero, a count of `repeat` below zero, a number too large.
 
 ### Dividing by zero {#division-by-zero}
 
@@ -310,9 +310,9 @@ Found while running. A function that calls itself, again and again: Stepwise sto
 
 ### A function that calls itself without end {#endless-recursion}
 
-A function may call itself, to do a little of the work each time. A function `walk()` whose block holds `forward()`, then `walk()`, calls itself after each step, without end: each call waits for the next one to end, and none ever does.
+A function may call itself, to do a little of the work each time. A function `spin()` whose block holds `turn_left()`, then `spin()`, calls itself after each quarter turn, without end: each call waits for the next one to end, and none ever does.
 
-A function that calls itself has a case where it does not: here, `if front_is_clear():` around its two lines, so that it stops at the wall.
+A function that calls itself has a case where it does not: here, a parameter `turns`, and `if turns > 0:` around its two lines, the call becoming `spin(turns - 1)`: each call has one turn less to do, and the last one does nothing.
 
 ## `RobotError`
 

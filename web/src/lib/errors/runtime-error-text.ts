@@ -140,6 +140,11 @@ const FAMILIES = {
 	internal: undefined
 } satisfies Record<RuntimeErrorCode, ErrorFamily | undefined>;
 
+/** The families of the errors that stop a program while it runs: *Errors* says them so. */
+export const FAMILIES_WHILE_RUNNING: ReadonlySet<ErrorFamily> = new Set(
+	Object.values(FAMILIES).filter((family) => family !== undefined)
+);
+
 /** Whether a text is the code of an error while running. */
 function isRuntimeErrorCode(code: string): code is RuntimeErrorCode {
 	return Object.hasOwn(VALUES, code);

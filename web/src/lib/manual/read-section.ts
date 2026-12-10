@@ -17,17 +17,18 @@
 //   `` | `a` | **`a and b`** | ``, the tables written one after the other side by side; a table to
 //   look things up in, every column aligned left, `| :--- | :--- |`, across the width of the text,
 //   the first cell of each row heading it; in a cell, `<br>` alone starts a new line, as GitHub
-//   writes it (the common errors of a family, one under the other);
+//   writes it (the common errors of a family, one under the other), between its pieces, never in
+//   a link or a stress;
 // - an example: a block of code `stepwise`, then its map, a block `map` that holds the fields of
 //   the `[map]` of the sandbox, which the core reads; `stepwise endless` for an example that
 //   never ends, on purpose, which ■ alone stops; `stepwise error` for one with an error, on
 //   purpose, followed by its map when it stops on the error while running, without one when the
 //   checks refuse it, since nothing moves.
 //
-// Anything else (a picture, a quote, other HTML, a deeper heading) is refused with its line: the tests
-// read every file, so that the manual never holds what the page can't draw. A table without its
-// line `| --- |` under its headings is read as a paragraph: a line of a paragraph that starts with
-// `|` is refused for it.
+// Anything else (a picture, a quote, other HTML, a deeper heading) is refused with its line: the
+// tests read every file, so that the manual never holds what the page can't draw. A table without
+// its line `| --- |` under its headings is read as a paragraph: a line of a paragraph that starts
+// with `|` is refused for it.
 
 import type {
 	Code,
@@ -79,6 +80,9 @@ const ANCHOR_LIKE = /\{#[^}]*\}$/;
 /** The HTML that a cell of a table may hold, alone: the end of a line. */
 const LINE_BREAK = /^<br\s*\/?>$/;
 
+/** Where the pieces of a sentence stand: a cell of a table may end a line, `<br>`. */
+const CELL = { inCell: true } as const;
+
 /** The error for something of the file that the manual can't read, at the line of `node`. */
 type Fail = (node: Nodes | undefined, reason: string) => Error;
 
@@ -86,7 +90,6 @@ type Fail = (node: Nodes | undefined, reason: string) => Error;
 interface ReadEntry {
 	anchor: string;
 	heading: EntryHeading;
-	aliases: string[];
 	blocks: Block[];
 }
 
@@ -143,9 +146,10 @@ export function readSection(name: string, markdown: string): ManualSection {
 			parts.push({ anchor, title, blocks: [], entries: [] });
 		} else if (node.type === 'heading' && node.depth === 3) {
 			if (!part) throw fail(node, 'an entry `###` stands in a part, under a heading `##`');
-			const { anchor, heading, aliases } = entryHeading(node, name, fail);
+			const { anchor, heading } = entryHeading(node, name, fail);
+			const aliases = heading.kind === 'names' ? heading.aliases : [];
 			for (const one of [anchor, ...aliases]) claim(node, one);
-			part.entries.push({ anchor, heading, aliases, blocks: [] });
+			part.entries.push({ anchor, heading, blocks: [] });
 		} else if (node.type === 'heading') {
 			throw fail(node, 'a section has one title `#`, parts `##` and entries `###`');
 		} else if (node.type === 'code') {
@@ -184,11 +188,11 @@ function entryHeading(
 	node: Heading,
 	name: string,
 	fail: Fail
-): Pick<ReadEntry, 'anchor' | 'heading' | 'aliases'> {
+): Pick<ReadEntry, 'anchor' | 'heading'> {
 	const names = entryNames(node);
 	if (names) {
 		const [anchor = '', ...aliases] = names.map(nameAnchor);
-		return { anchor, heading: { kind: 'names', names }, aliases };
+		return { anchor, heading: { kind: 'names', names, aliases } };
 	}
 	const { title, anchor } = titled(node, name, fail);
 	if (anchor === undefined) {
@@ -197,7 +201,7 @@ function entryHeading(
 			'an entry named by a few words writes its anchor at their end: `{#missing-colon}`'
 		);
 	}
-	return { anchor, heading: { kind: 'title', title }, aliases: [] };
+	return { anchor, heading: { kind: 'title', title } };
 }
 
 /**
@@ -352,9 +356,6 @@ function paragraph(node: Paragraph, name: string, fail: Fail): Inline[] {
 	return phrasing(node.children, name, fail);
 }
 
-/** Where the pieces of a sentence stand: a cell of a table may end a line, `<br>`. */
-const CELL = { inCell: true } as const;
-
 /** The pieces of a sentence. */
 function phrasing(
 	nodes: readonly PhrasingContent[],
@@ -380,7 +381,8 @@ function phrasing(
 				if (!to) throw fail(node, `the link \`${node.url}\` leads to no place of the manual`);
 				return { kind: 'link', to, children: phrasing(node.children, name, fail) };
 			}
-			// A picture, a line break, a reference: the page draws none of them.
+			// A picture, a line broken by two spaces or a `\`, a reference: the page draws none of
+			// them.
 			default:
 				throw fail(node, `the manual reads no ${node.type} in a sentence`);
 		}

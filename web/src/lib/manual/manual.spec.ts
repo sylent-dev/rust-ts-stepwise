@@ -4,8 +4,8 @@ import { check, Level, Sandbox, usedWords, vocabulary, type Outcome } from '#lib
 import { loadLevels } from '#lib/levels/levels.ts';
 import { loadTestCore } from '#lib/core/test-support.ts';
 import { ERROR_FAMILIES, type ErrorFamily } from '#lib/errors/error-family.ts';
-import { errorText } from '#lib/errors/error-text.ts';
-import { runtimeErrorText } from '#lib/errors/runtime-error-text.ts';
+import { errorText, FAMILIES_BEFORE_RUNNING } from '#lib/errors/error-text.ts';
+import { FAMILIES_WHILE_RUNNING, runtimeErrorText } from '#lib/errors/runtime-error-text.ts';
 import { exampleLines, wavePlace } from './example-lines.ts';
 import {
 	isSectionName,
@@ -20,6 +20,7 @@ import {
 	type Example,
 	type Inline,
 	type ManualPlace,
+	plainText,
 	type ManualSection,
 	type Part,
 	type PlayedExample
@@ -97,6 +98,27 @@ function familyOf(example: Example): ErrorFamily | undefined {
 	}
 	const outcome = played(example);
 	return outcome?.type === 'failed' ? runtimeErrorText(outcome.error).family : undefined;
+}
+
+/** The entry of *Errors* that has no example: it would take about 100 seconds to reach its error. */
+const WITHOUT_EXAMPLE = 'endless-recursion';
+
+/**
+ * When the errors of a family are found, as the column *Found* of the table of the families says
+ * it, then the first sentence of its part, from the families that the checks and a run give.
+ */
+function whenFound(family: ErrorFamily): [string, string] {
+	const before = FAMILIES_BEFORE_RUNNING.has(family);
+	const running = FAMILIES_WHILE_RUNNING.has(family);
+	if (before && running) {
+		return [
+			'Before or while running',
+			'Found before running when Stepwise sees it in the code, while running otherwise.'
+		];
+	}
+	return before
+		? ['Before running', 'Found before running.']
+		: ['While running', 'Found while running.'];
 }
 
 /** The examples of the manual, each with the name of its section. */
@@ -260,7 +282,7 @@ describe('the manual of the website', () => {
 		]);
 	});
 
-	it('has in each part of a family of Errors examples whose error is of that family, an example per entry at most', async () => {
+	it('has in each part of a family of Errors examples whose error is of that family, an example per entry but one', async () => {
 		const [, , ...families] = (await sectionNamed('errors')).parts;
 		for (const [index, part] of families.entries()) {
 			const family = ERROR_FAMILIES[index];
@@ -270,7 +292,8 @@ describe('the manual of the website', () => {
 			}
 			for (const entry of part.entries) {
 				const examples = entry.blocks.filter((block) => block.kind === 'example');
-				expect(examples.length, `${String(family)}: ${entry.anchor}`).toBeLessThanOrEqual(1);
+				const expected = entry.anchor === WITHOUT_EXAMPLE ? 0 : 1;
+				expect(examples.length, `${String(family)}: ${entry.anchor}`).toBe(expected);
 			}
 		}
 	});
@@ -279,13 +302,32 @@ describe('the manual of the website', () => {
 		const [, table, ...families] = (await sectionNamed('errors')).parts;
 		const lookup = table?.blocks.find((block) => block.kind === 'lookup');
 		const rows = lookup?.kind === 'lookup' ? lookup.table.rows : [];
+		const address = (anchor: string) => `errors#${anchor}`;
 		expect(
 			rows.map(([family = [], , common = []]) =>
-				[...linksOf(family), ...linksOf(common)].map((to) => to.anchor)
+				[...linksOf(family), ...linksOf(common)].map((to) => `${to.section}#${String(to.anchor)}`)
 			)
 		).toStrictEqual(
-			families.map((part) => [part.anchor, ...part.entries.map((entry) => entry.anchor)])
+			families.map((part) => [
+				address(part.anchor),
+				...part.entries.map((entry) => address(entry.anchor))
+			])
 		);
+	});
+
+	it('says in Errors when the errors of each family are found, as the checks and a run find them', async () => {
+		const [, table, ...families] = (await sectionNamed('errors')).parts;
+		const lookup = table?.blocks.find((block) => block.kind === 'lookup');
+		const rows = lookup?.kind === 'lookup' ? lookup.table.rows : [];
+		// The column Found of its row, and the start of the first sentence of its part.
+		const written = ERROR_FAMILIES.map((family, index) => {
+			const [, found = []] = rows[index] ?? [];
+			const lead = families[index]?.blocks[0];
+			const sentence = lead?.kind === 'paragraph' ? plainText(lead.inlines) : '';
+			const [, start] = whenFound(family);
+			return [family, plainText(found), sentence.slice(0, start.length)];
+		});
+		expect(written).toStrictEqual(ERROR_FAMILIES.map((family) => [family, ...whenFound(family)]));
 	});
 
 	it('has no example that passes every map of a level, so that the manual gives away no solution', async () => {

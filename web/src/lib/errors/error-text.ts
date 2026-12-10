@@ -223,6 +223,9 @@ const FAMILIES = {
 	'expression-alone': 'SyntaxError'
 } satisfies Record<ErrorCode, ErrorFamily>;
 
+/** The families of the errors that the checks find, before running: *Errors* says them so. */
+export const FAMILIES_BEFORE_RUNNING: ReadonlySet<ErrorFamily> = new Set(Object.values(FAMILIES));
+
 /** Whether a text is the code of an error of the checks. */
 function isErrorCode(code: string): code is ErrorCode {
 	return Object.hasOwn(VALUES, code);

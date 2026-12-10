@@ -105,15 +105,20 @@ export interface Entry {
 	 */
 	readonly anchor: string;
 	readonly heading: EntryHeading;
-	/** The anchors of its other names, which lead to it too (`left_is_clear`). */
-	readonly aliases: readonly string[];
 	readonly blocks: readonly Block[];
 }
 
 /** What the margin writes of an entry: its names, or its title. */
 export type EntryHeading =
-	/** Its names, each a word of code, one under the other. */
-	| { readonly kind: 'names'; readonly names: readonly string[] }
+	/**
+	 * Its names, each a word of code, one under the other, and the anchors of the names after the
+	 * first, which lead to it too (`left_is_clear`).
+	 */
+	| {
+			readonly kind: 'names';
+			readonly names: readonly string[];
+			readonly aliases: readonly string[];
+	  }
 	/** A few words, with words of code among them. */
 	| { readonly kind: 'title'; readonly title: readonly Inline[] };
 
@@ -188,6 +193,9 @@ export function plainText(inlines: readonly Inline[]): string {
 export function anchorsOf(section: ManualSection): string[] {
 	return section.parts.flatMap((part) => [
 		part.anchor,
-		...part.entries.flatMap((entry) => [entry.anchor, ...entry.aliases])
+		...part.entries.flatMap((entry) => [
+			entry.anchor,
+			...(entry.heading.kind === 'names' ? entry.heading.aliases : [])
+		])
 	]);
 }

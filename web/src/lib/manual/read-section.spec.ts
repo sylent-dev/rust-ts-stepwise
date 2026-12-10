@@ -78,8 +78,7 @@ describe('a section read from its Markdown', () => {
 		expect(move?.entries).toStrictEqual([
 			{
 				anchor: 'forward',
-				heading: { kind: 'names', names: ['forward()'] },
-				aliases: [],
+				heading: { kind: 'names', names: ['forward()'], aliases: [] },
 				blocks: [
 					{ kind: 'paragraph', inlines: [{ kind: 'text', text: 'Moves the robot.' }] },
 					{ kind: 'example', example: { end: 'ends', code: 'forward()', map: MAP } }
@@ -87,8 +86,11 @@ describe('a section read from its Markdown', () => {
 			},
 			{
 				anchor: 'front_is_clear',
-				heading: { kind: 'names', names: ['front_is_clear()', 'left_is_clear()'] },
-				aliases: ['left_is_clear'],
+				heading: {
+					kind: 'names',
+					names: ['front_is_clear()', 'left_is_clear()'],
+					aliases: ['left_is_clear']
+				},
 				blocks: [
 					{
 						kind: 'paragraph',
@@ -209,7 +211,6 @@ describe('a section read from its Markdown', () => {
 						{ kind: 'code', text: ':' }
 					]
 				},
-				aliases: [],
 				blocks: [{ kind: 'paragraph', inlines: [{ kind: 'text', text: 'A block.' }] }]
 			}
 		]);

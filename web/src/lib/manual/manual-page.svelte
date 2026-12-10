@@ -226,7 +226,7 @@
 							{#if entry.heading.kind === 'names'}
 								<h3 class="names">
 									{#each entry.heading.names as name (name)}<code>{name}</code>{/each}
-									{#each entry.aliases as alias (alias)}<span id={alias}></span>{/each}
+									{#each entry.heading.aliases as alias (alias)}<span id={alias}></span>{/each}
 								</h3>
 							{:else}
 								<h3 class="title"><InlineText inlines={entry.heading.title} /></h3>
