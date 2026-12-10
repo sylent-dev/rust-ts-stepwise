@@ -35,7 +35,8 @@ function appMessage(kind, [width, height], fix = MESSAGE_FIX, least = [1280, 720
 const messageWindow = (kind, size, fix, least) => `<div class="app-window" style="width:${size[0]}px;height:${size[1]}px">${appMessage(kind, size, fix, least)}</div>`;
 
 // The window too small, live: drag its corner. Below 800 pixels wide it asks for a computer; from
-// 1280 × 720 the level screen comes back as it was. Every screen gives way to it, the manual too.
+// 1280 × 720 the level screen comes back as it was. Every screen gives way to it, the manual under
+// 800 × 480 alone.
 const messageLiveWindow = () => `<div class="message-live" style="width:1024px;height:640px"></div>`;
 function messageFill(box) {
   const width = Math.round(box.clientWidth);

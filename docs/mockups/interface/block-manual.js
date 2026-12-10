@@ -272,7 +272,16 @@ const manualTop = (scroller, target) => target.getBoundingClientRect().top - scr
 
 // The categories on the left: the last heading in the top third of the view is marked while scrolling,
 // the last one once the text is at its end.
-const manualMark = (scroller, anchor) => scroller.closest(".manual-window").querySelectorAll(".manual-category").forEach(link => link.classList.toggle("is-here", link.dataset.anchor === anchor));
+// In a window too low for the whole column, the column scrolls to keep the part marked in sight.
+const manualMark = (scroller, anchor) => {
+  scroller.closest(".manual-window").querySelectorAll(".manual-category").forEach(link => link.classList.toggle("is-here", link.dataset.anchor === anchor));
+  const link = scroller.closest(".manual-window").querySelector(".manual-category.is-here");
+  const list = link?.closest(".manual-list");
+  if (!list) return;
+  const [inside, box] = [link.getBoundingClientRect(), list.getBoundingClientRect()];
+  if (inside.top < box.top) list.scrollTop -= box.top - inside.top;
+  else if (inside.bottom > box.bottom) list.scrollTop += inside.bottom - box.bottom;
+};
 document.addEventListener("scroll", event => {
   const scroller = event.target;
   if (!scroller.classList?.contains("manual-content") || scroller.dataset.asked) return;

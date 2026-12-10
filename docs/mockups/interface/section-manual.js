@@ -40,6 +40,8 @@ SECTIONS.push(["Manual", () => `
     <div class="page-slot"><span>1024 × 720, 2. Commands: the name of an entry above it, as in the drawer, the map beside the code</span>${manualWindow({ size: [1024, 720] })}</div>
     <div class="page-slot"><span>800 × 600, 2. Commands, opened from a level: the column of the sections kept, the map under the code, centered on its grey</span>${manualWindow({ size: [800, 600] })}</div>
     <div class="page-slot"><span>800 × 600, 9. Errors: the map under the code, the console of an error across its width under the map</span>${manualWindow({ size: [800, 600], open: 9 })}</div>
+    <div class="page-slot"><span>800 × 480, the smallest window of the manual (chosen by the owner on 2026-12-10, over 800 × 600 and 800 × 720): the column of the sections scrolls, the part in view kept in sight in it</span>${manualWindow({ size: [800, 480] })}</div>
+    <div class="page-slot"><span>1366 × 650, a laptop of 1366 × 768 whose window fills its screen: the manual shows, where the other screens show their message</span>${manualWindow({ size: [1366, 650] })}</div>
   </div>
   <h3>Large screen</h3>
   <div class="page-slot"><span>1920 × 1080, opened from the home screen, in the same tab: the button and the logo lead back to it; the column of text stays under about 760 pixels, the robot in the room left on its right, the scroll bar at the edge of the window</span>${manualWindow({ size: [1920, 1080], back: null })}</div>`]);

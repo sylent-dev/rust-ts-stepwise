@@ -4,8 +4,6 @@
 // is a list and `range` a slider, both setting the CSS `variable` at once, without redrawing the page.
 const VARIANTS = {
   theme: { label: "Style", options: Object.fromEntries(Object.entries(INTERFACE_STYLES).map(([key, style]) => [key, style.title])), fallback: Object.keys(INTERFACE_STYLES)[0] },
-  // Open: the smallest height of the manual (section "Open: the smallest window of the manual").
-  manualHeight: { label: "Smallest manual", options: { 480: "800 × 480", 600: "800 × 600", 720: "800 × 720" }, fallback: "480" },
 };
 
 const params = new URLSearchParams(location.search);
