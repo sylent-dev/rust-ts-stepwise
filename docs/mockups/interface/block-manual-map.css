@@ -1,0 +1,8 @@
+/* The section 10. The map: each element, its drawing above its name in the margin, as the name of a
+   command, its sentence beside it. A drawing of a few cells lies flat on the page, without the shadow of
+   a map. */
+.map-sign { gap: var(--space-6); }
+.map-sign b { font: var(--weight-strong) var(--size-text)/var(--line-text) var(--font-text); }
+.map-drawing { display: block; width: max-content; }
+.map-drawing .app-map { box-shadow: none; }
+.map-entry .manual-about p { margin: 0; }

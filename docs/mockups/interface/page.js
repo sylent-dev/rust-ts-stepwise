@@ -4,6 +4,8 @@
 // is a list and `range` a slider, both setting the CSS `variable` at once, without redrawing the page.
 const VARIANTS = {
   theme: { label: "Style", options: Object.fromEntries(Object.entries(INTERFACE_STYLES).map(([key, style]) => [key, style.title])), fallback: Object.keys(INTERFACE_STYLES)[0] },
+  // 10. The map, in the manual: how its elements are grouped into parts (step 22c4a).
+  mapParts: { label: "10. The map: its parts", options: { kinds: "1. Five parts, by kind", legend: "2. One part per element", spec: "3. The parts of the spec" }, fallback: "kinds" },
 };
 
 const params = new URLSearchParams(location.search);
