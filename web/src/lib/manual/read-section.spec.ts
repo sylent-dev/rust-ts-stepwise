@@ -345,6 +345,11 @@ describe('a section read from its Markdown', () => {
 			'line 5: a row of this table has 2 cells, one per column'
 		],
 		[
+			'a heading of a table and a row of it both wrong, the first in the file named',
+			'# First\n\n| [a](https://example.org) | b |\n| --- | --- |\n| 1 | 2 | 3 |',
+			'line 3: the link `https://example.org` leads to no place of the manual'
+		],
+		[
 			'a row with a cell too many',
 			'# First\n\n| a | b |\n| --- | --- |\n| 1 | 2 | 3 |',
 			'line 5: a row of this table has 2 cells, one per column'

@@ -76,7 +76,10 @@ function linksOf(inlines: readonly Inline[]): ManualPlace[] {
 	});
 }
 
-/** The sentences of a block: its paragraph, the items of its list, the headings and cells of its tables. */
+/**
+ * The sentences of a block: its paragraph, the items of its list, the headings and the cells of
+ * its tables.
+ */
 function sentencesOf(block: Block): (readonly Inline[])[] {
 	switch (block.kind) {
 		case 'paragraph':

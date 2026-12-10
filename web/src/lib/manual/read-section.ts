@@ -49,7 +49,7 @@ import {
 	type LookupTable,
 	type ManualPlace,
 	type ManualSection,
-	type Table
+	type TruthTable
 } from './manual-section.ts';
 
 /** The language of a block of code that holds an example. */
@@ -240,35 +240,37 @@ function isLookup(node: MarkdownTable, fail: Fail): boolean {
 	return false;
 }
 
-/** The headings of a table, the cells of its first row, and its other rows, a cell per column. */
-function cellsOf(
+/**
+ * A table, in the order of its file: its first row, the headings of its columns, each read by
+ * `heading`, then its other rows, a cell per column.
+ */
+function tableOf<Heading>(
 	node: MarkdownTable,
+	heading: (cell: TableCell) => Heading,
 	name: string,
 	fail: Fail
-): [headings: readonly TableCell[], rows: Cell[][]] {
+): { columns: Heading[]; rows: Cell[][] } {
 	const [head, ...rows] = node.children;
-	const headings = head?.children ?? [];
-	return [
-		headings,
-		rows.map((row) => {
-			if (row.children.length !== headings.length) {
-				throw fail(row, `a row of this table has ${String(headings.length)} cells, one per column`);
+	const columns = (head?.children ?? []).map(heading);
+	return {
+		columns,
+		rows: rows.map((row) => {
+			if (row.children.length !== columns.length) {
+				throw fail(row, `a row of this table has ${String(columns.length)} cells, one per column`);
 			}
 			return row.children.map((cell) => phrasing(cell.children, name, fail));
 		})
-	];
+	};
 }
 
 /** A truth table: a heading in bold for a column that holds a result. */
-function truthTable(node: MarkdownTable, name: string, fail: Fail): Table {
-	const [headings, rows] = cellsOf(node, name, fail);
-	return { columns: headings.map((cell) => column(cell, name, fail)), rows };
+function truthTable(node: MarkdownTable, name: string, fail: Fail): TruthTable {
+	return tableOf(node, (cell) => column(cell, name, fail), name, fail);
 }
 
 /** A table to look things up in: its headings as they are written. */
 function lookupTable(node: MarkdownTable, name: string, fail: Fail): LookupTable {
-	const [headings, rows] = cellsOf(node, name, fail);
-	return { columns: headings.map((cell) => phrasing(cell.children, name, fail)), rows };
+	return tableOf(node, (cell) => phrasing(cell.children, name, fail), name, fail);
 }
 
 /**

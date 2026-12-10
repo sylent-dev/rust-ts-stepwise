@@ -44,7 +44,7 @@ export interface Column {
 export type Cell = readonly Inline[];
 
 /** A truth table: its columns, then its rows, a cell per column, each centered. */
-export interface Table {
+export interface TruthTable {
 	readonly columns: readonly Column[];
 	readonly rows: readonly (readonly Cell[])[];
 }
@@ -73,7 +73,7 @@ export type Block =
 			readonly items: readonly (readonly Inline[])[];
 	  }
 	/** Tables written one after the other, side by side: the truth tables of `and`, `or`, `not`. */
-	| { readonly kind: 'tables'; readonly tables: readonly Table[] }
+	| { readonly kind: 'tables'; readonly tables: readonly TruthTable[] }
 	/** A table to look things up in, alone across the width of the text. */
 	| { readonly kind: 'lookup'; readonly table: LookupTable }
 	| { readonly kind: 'example'; readonly example: Example };
