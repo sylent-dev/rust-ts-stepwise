@@ -4,9 +4,8 @@
 // is a list and `range` a slider, both setting the CSS `variable` at once, without redrawing the page.
 const VARIANTS = {
   theme: { label: "Style", options: Object.fromEntries(Object.entries(INTERFACE_STYLES).map(([key, style]) => [key, style.title])), fallback: Object.keys(INTERFACE_STYLES)[0] },
-  results: { label: "Results of the search", options: { places: "1. Under their place", tree: "2. As the list of the sections" }, fallback: "tree" },
-  markNight: { label: "Highlight of the search, Night Desk", range: { min: 10, max: 60, step: 5 }, fallback: "30", variable: "--search-mark-night", unit: "%" },
-  markRadius: { label: "Radius of the highlight", range: { min: 0, max: 10, step: 1 }, fallback: "2", variable: "--search-mark-radius", unit: "px" },
+  markDay: { label: "Highlight of the search, Day Desk", range: { min: 10, max: 80, step: 5 }, fallback: "40", variable: "--search-mark-day", unit: "%" },
+  chosenDay: { label: "Result chosen, Day Desk", range: { min: 4, max: 30, step: 1 }, fallback: "12", variable: "--search-chosen-day", unit: "%" },
 };
 
 const params = new URLSearchParams(location.search);

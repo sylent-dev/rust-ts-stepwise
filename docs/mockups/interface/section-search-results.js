@@ -1,6 +1,6 @@
 // Open (step 22d): how the results of a search read, now that every section has its parts and its
-// entries. The search finds the sections, the parts and the entries by their names; the tabs at the top
-// of the page compare two layouts. Type in any window, use the arrows and Enter.
+// entries. The search finds the sections, the parts and the entries by their names; the sliders at the top
+// of the page tune the colors. Type in any window, use the arrows and Enter.
 
 SECTIONS.push(["Open: the results of the search", () => `
   <div class="page-row">

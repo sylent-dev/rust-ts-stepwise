@@ -149,28 +149,23 @@ function manualName(name, words = "") {
 const manualIsCode = name => /^`[^`]*`$/.test(name);
 
 // The results of a search: the sections, parts and entries whose name holds what is typed, in the order
-// of the manual. Two layouts compared (open at step 22d): `places`, each under its place, as drawn at
-// step 3; `tree`, as the list of the sections they replace, each under the section and the part it
-// lies in, drawn in grey when they aren't found themselves.
+// of the manual, each under its place: the manual for a section, its section for a part, its section and
+// its part for an entry (chosen by the owner on 2026-12-10, over the results drawn as the list of the
+// sections, easier to read and to move in).
 function manualResults(query, picked = 0) {
   const words = manualFold(query.trim());
   const found = MANUAL_INDEX.filter(item => manualFold(item.name.replaceAll("`", "")).includes(words));
   if (!found.length) return `<div class="manual-none"><img src="world-elements/daylight/logo-disappointed.svg" height="52" alt=""><p>Nothing in the manual for “${query.trim()}”.</p><span>Try the name of a command, such as <code>forward</code>, or a word such as <i>loop</i>.</span></div>`;
-  const count = `<div class="manual-count">${found.length} ${found.length === 1 ? "result" : "results"}</div>`;
+  const placeOf = item => [["Manual"], [item.section], [item.section, item.part]][item.depth];
+  const places = [...new Set(found.map(item => placeOf(item).join(" › ")))];
   let index = -1;
-  const result = item => {
-    index += 1;
-    return `<a class="manual-result depth-${item.depth} ${manualIsCode(item.name) ? "is-code" : ""} ${index === picked ? "is-chosen" : ""}" ${item.target ? `data-target="${item.target}"` : ""}>${manualName(item.name, words)}</a>`;
-  };
-  if (document.documentElement.dataset.results === "places") {
-    const placeOf = item => [["Manual"], [item.section], [item.section, item.part]][item.depth];
-    const places = [...new Set(found.map(item => placeOf(item).join(" › ")))];
-    return `${count}${places.map(place => `<div class="manual-place">${placeOf(found.find(item => placeOf(item).join(" › ") === place)).map(name => manualName(name)).join("<i> › </i>")}</div>${found.filter(item => placeOf(item).join(" › ") === place).map(result).join("")}`).join("")}`;
-  }
-  const shown = MANUAL_INDEX.filter(item => found.includes(item) || found.some(one =>
-    one.section === item.section && one.depth > item.depth && (item.depth === 0 || one.part === item.part)));
-  return `${count}<div class="manual-tree">${shown.map(item => found.includes(item) ? result(item)
-    : `<div class="manual-context depth-${item.depth} ${manualIsCode(item.name) ? "is-code" : ""}">${manualName(item.name)}</div>`).join("")}</div>`;
+  return `<div class="manual-count">${found.length} ${found.length === 1 ? "result" : "results"}</div>${places.map(place => {
+    const here = found.filter(item => placeOf(item).join(" › ") === place);
+    return `<div class="manual-place">${placeOf(here[0]).map(name => manualName(name)).join("<i> › </i>")}</div>${here.map(item => {
+      index += 1;
+      return `<a class="manual-result ${manualIsCode(item.name) ? "is-code" : ""} ${index === picked ? "is-chosen" : ""}" ${item.target ? `data-target="${item.target}"` : ""}>${manualName(item.name, words)}</a>`;
+    }).join("")}`;
+  }).join("")}`;
 }
 
 // The sections drawn in a window, by their number: the parts of each, the first one marked at first, and
