@@ -25,5 +25,10 @@ SECTIONS.push(["Manual", () => `
     <div class="page-slot"><span>1280 × 720, 8. Conventions: the table of what Stepwise checks under its lead, each row a link to its part</span>${manualWindow({ open: 8 })}</div>
     <div class="page-slot"><span>The same section in full, as tall as its text; every example plays</span><div class="app-window manual-column"><article class="manual-text">${MANUAL_PAGES[8].article()}</article></div></div>
   </div>
+  <h3>9. Errors</h3>
+  <div class="page-row">
+    <div class="page-slot"><span>1280 × 720, 9. Errors: how to read an error, the table of the families, a link to each common error, then a part per family</span>${manualWindow({ open: 9 })}</div>
+    <div class="page-slot"><span>The same section in full, as tall as its text, an entry per family; ▶ plays an example until its error</span><div class="app-window manual-column"><article class="manual-text">${MANUAL_PAGES[9].article()}</article></div></div>
+  </div>
   <h3>Large screen</h3>
   <div class="page-slot"><span>1920 × 1080, opened from the home screen, in the same tab: the button and the logo lead back to it; the column of text stays under about 760 pixels</span>${manualWindow({ size: [1920, 1080], back: null })}</div>`]);

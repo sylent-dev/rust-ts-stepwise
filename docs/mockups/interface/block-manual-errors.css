@@ -1,0 +1,17 @@
+/* The section 9. Errors (step 22c3b). */
+
+/* An error of 9. Errors: its name in the margin, as a command of 2. Commands, in the font of the text. */
+.app-window .manual-text .errors-sign { display: block; font: var(--weight-strong) var(--size-lead)/var(--line-text) var(--font-text); }
+.errors-sign code { font: var(--weight-code-strong) var(--size-code-in-text) var(--font-code) !important; }
+.errors-fix { margin-top: var(--space-12) !important; }
+.manual-text .manual-example + p { margin-top: var(--space-12); }
+
+/* The table of the families in 9. Errors, drawn as the truth tables, by one line alone; the table of
+   8. Conventions takes its look, every column in the color of the text (the owner, 2026-12-10). */
+.errors-table { width: 100%; margin: 0 0 var(--space-12); border: 1px solid var(--hover); border-collapse: collapse; font-size: var(--size-text); line-height: var(--line-text); }
+.errors-table th, .errors-table td { padding: var(--space-6) var(--space-12); text-align: left; vertical-align: top; border-bottom: 1px solid var(--hover); }
+.errors-table th { color: var(--weak); font-weight: var(--weight-strong); }
+.errors-table td:first-child { background: var(--band); }
+.errors-table code { font: var(--weight-code-strong) var(--size-code-in-text) var(--font-code); }
+/* Each error a link to its entry, as the links of the manual. */
+.manual-text .errors-link { color: var(--accent-text); font-weight: var(--weight-strong); cursor: pointer; }
