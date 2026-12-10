@@ -12,7 +12,7 @@ Conventions are the ways most programmers write their code, so that anyone reads
 
 ## Names in snake_case
 
-A name is written in lowercase letters, its words joined by `_`: `steps_left`, `paint_side`. This way of writing is called snake_case, as its words lie along the line like a snake, and Python names its variables and its functions so too. A name that is not in snake_case, as `stepsLeft`, is an error.
+A name is written in lowercase letters from a to z, digits and `_`, and starts with a letter; its words are joined by `_`: `steps_left`, `paint_side`. This way of writing is called snake_case, as its words lie along the line like a snake, and Python names its variables and its functions so too. A name that is not in snake_case is an error: `stepsLeft`, with a capital letter, or `café`, with an accent.
 
 ```stepwise
 let steps_left = 3

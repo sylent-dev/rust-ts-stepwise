@@ -1,5 +1,5 @@
 <!-- What a section, a part or an entry of the manual says, in its order: its paragraphs, its lists,
-     its tables and its examples. -->
+     its truth tables, its tables to look things up in and its examples. -->
 <script lang="ts">
 	import InlineText from './inline-text.svelte';
 	import ManualExample from './manual-example.svelte';
@@ -24,7 +24,7 @@
 	{:else if block.kind === 'tables'}
 		<div class="tables">
 			{#each block.tables as table, at (at)}
-				<table class={{ lookup: table.lookup }}>
+				<table>
 					<thead>
 						<tr>
 							{#each table.columns as column, place (place)}
@@ -38,19 +38,14 @@
 						{#each table.rows as row, line (line)}
 							<tr>
 								{#each row as cell, place (place)}
-									{#if table.lookup && place === 0}
-										<!-- What the row is about, which heads it. -->
-										<th scope="row"><InlineText inlines={cell} /></th>
-									{:else}
-										{@const value = truthValue(cell)}
-										<td
-											class={{
-												result: table.columns[place]?.result,
-												'is-true': value === true,
-												'is-false': value === false
-											}}><InlineText inlines={cell} /></td
-										>
-									{/if}
+									{@const value = truthValue(cell)}
+									<td
+										class={{
+											result: table.columns[place]?.result,
+											'is-true': value === true,
+											'is-false': value === false
+										}}><InlineText inlines={cell} /></td
+									>
 								{/each}
 							</tr>
 						{/each}
@@ -58,6 +53,27 @@
 				</table>
 			{/each}
 		</div>
+	{:else if block.kind === 'lookup'}
+		<table class="lookup">
+			<thead>
+				<tr>
+					{#each block.table.columns as title, place (place)}
+						<th scope="col"><InlineText inlines={title} /></th>
+					{/each}
+				</tr>
+			</thead>
+			<tbody>
+				{#each block.table.rows as [heading = [], ...cells], line (line)}
+					<tr>
+						<!-- What the row is about, which heads it. -->
+						<th scope="row"><InlineText inlines={heading} /></th>
+						{#each cells as cell, place (place)}
+							<td><InlineText inlines={cell} /></td>
+						{/each}
+					</tr>
+				{/each}
+			</tbody>
+		</table>
 	{:else}
 		<ManualExample example={block.example} />
 	{/if}
@@ -67,7 +83,8 @@
 	p,
 	ul,
 	ol,
-	.tables {
+	.tables,
+	.lookup {
 		margin: 0 0 var(--space-12);
 	}
 
@@ -80,7 +97,8 @@
 	p:last-child,
 	ul:last-child,
 	ol:last-child,
-	.tables:last-child {
+	.tables:last-child,
+	.lookup:last-child {
 		margin-bottom: 0;
 	}
 
@@ -127,7 +145,8 @@
 
 	/* A table to look things up in (chosen by the owner on 2026-12-10, on the mock-up; see Tables to
 	   look things up in the manual in docs/design-system.md): across the width of the text, its cells
-	   on the left, the first one of each row heading it on the gray of a band. */
+	   on the left and at the top, where a cell of several lines starts, the first one of each row
+	   heading it on the gray of a band. */
 	table.lookup {
 		width: 100%;
 	}
@@ -135,6 +154,7 @@
 	.lookup th,
 	.lookup td {
 		text-align: left;
+		vertical-align: top;
 	}
 
 	.lookup tbody th {

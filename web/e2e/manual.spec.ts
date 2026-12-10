@@ -230,6 +230,23 @@ test('No line of an example is cut, nor eats the margin that keeps it from its m
 	}
 });
 
+test('A table to look things up in heads each row with its first cell, a link to its part', async ({
+	page
+}) => {
+	await page.goto('manual/conventions');
+	const table = page.getByRole('table');
+	await expect(table.getByRole('rowheader')).toHaveText([
+		'Names in snake_case',
+		'Clear names',
+		'Four spaces',
+		'One idea per function',
+		'Comments'
+	]);
+	await table.getByRole('rowheader', { name: 'Comments' }).getByRole('link').click();
+	await expect(page).toHaveURL(/\/manual\/conventions#comments$/);
+	await expect(page.getByRole('heading', { name: 'Comments', level: 2 })).toBeInViewport();
+});
+
 test('The manual shows its first section at its own address', async ({ page }) => {
 	await page.goto('manual');
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText('1. Your first program');

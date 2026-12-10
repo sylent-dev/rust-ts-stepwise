@@ -198,7 +198,6 @@ describe('a section read from its Markdown', () => {
 				kind: 'tables',
 				tables: [
 					{
-						lookup: false,
 						columns: [
 							{ title: code('a'), result: false },
 							{ title: code('not a'), result: true }
@@ -211,19 +210,13 @@ describe('a section read from its Markdown', () => {
 							]
 						]
 					},
-					{
-						lookup: false,
-						columns: [{ title: code('b'), result: false }],
-						rows: [[code('false')]]
-					}
+					{ columns: [{ title: code('b'), result: false }], rows: [[code('false')]] }
 				]
 			},
 			{ kind: 'paragraph', inlines: [{ kind: 'text', text: 'Then a sentence.' }] },
 			{
 				kind: 'tables',
-				tables: [
-					{ lookup: false, columns: [{ title: code('c'), result: false }], rows: [[code('true')]] }
-				]
+				tables: [{ columns: [{ title: code('c'), result: false }], rows: [[code('true')]] }]
 			}
 		]);
 	});
@@ -233,35 +226,30 @@ describe('a section read from its Markdown', () => {
 			'conventions',
 			[
 				'# Conventions',
-				'| Convention | Checked |\n| :--- | :--- |\n| [Four spaces](#four-spaces) | Yes |',
+				'| Convention | **Checked** |\n| :--- | :--- |\n| [Four spaces](#four-spaces) | `true` |',
 				'## Four spaces'
 			].join('\n\n')
 		);
 		const text = (words: string) => [{ kind: 'text', text: words }];
+		// A heading in bold stays a stress, and `true` a word of code: no result, no value lit.
 		expect(section.blocks).toStrictEqual([
 			{
-				kind: 'tables',
-				tables: [
-					{
-						lookup: true,
-						columns: [
-							{ title: text('Convention'), result: false },
-							{ title: text('Checked'), result: false }
-						],
-						rows: [
+				kind: 'lookup',
+				table: {
+					columns: [text('Convention'), [{ kind: 'strong', children: text('Checked') }]],
+					rows: [
+						[
 							[
-								[
-									{
-										kind: 'link',
-										to: { section: 'conventions', anchor: 'four-spaces' },
-										children: text('Four spaces')
-									}
-								],
-								text('Yes')
-							]
+								{
+									kind: 'link',
+									to: { section: 'conventions', anchor: 'four-spaces' },
+									children: text('Four spaces')
+								}
+							],
+							[{ kind: 'code', text: 'true' }]
 						]
-					}
-				]
+					]
+				}
 			}
 		]);
 	});
@@ -277,11 +265,12 @@ describe('a section read from its Markdown', () => {
 				'| `b` |\n| --- |\n| `false` |'
 			].join('\n\n')
 		);
-		expect(
-			section.blocks.map((block) =>
-				block.kind === 'tables' ? block.tables.map((table) => table.lookup) : block.kind
-			)
-		).toStrictEqual([[false], [true], [true], [false]]);
+		expect(section.blocks.map((block) => block.kind)).toStrictEqual([
+			'tables',
+			'lookup',
+			'lookup',
+			'tables'
+		]);
 	});
 
 	it.each([
@@ -348,6 +337,11 @@ describe('a section read from its Markdown', () => {
 		[
 			'a row with a cell too few',
 			'# First\n\n| a | b |\n| --- | --- |\n| 1 |',
+			'line 5: a row of this table has 2 cells, one per column'
+		],
+		[
+			'a row of a table to look things up in with a cell too few',
+			'# First\n\n| a | b |\n| :--- | :--- |\n| 1 |',
 			'line 5: a row of this table has 2 cells, one per column'
 		],
 		[
