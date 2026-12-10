@@ -124,7 +124,7 @@
 	}
 
 	/**
-	 * A click on a link to a place of the section shown, in either list or in the text: the text
+	 * A click on a link to a place of the section shown, in the column of the sections or in the text: the text
 	 * scrolls smoothly to it, at once for a learner who asked for less motion, its part marked,
 	 * and the address takes its anchor, without a new entry in the history. A click that opens
 	 * another tab, or a link to another page, is left to the browser and to SvelteKit.
@@ -194,17 +194,20 @@
 					aria-current={open ? 'page' : undefined}>{sectionTitle(one)}</a
 				>
 				{#if open}
-					<div class="parts">
+					<!-- A list, so that a screen reader says how many parts the open section has. -->
+					<ul class="parts">
 						{#each one.text.parts as part (part.anchor)}
-							<a
-								class="part"
-								class:is-here={part.anchor === here}
-								href="#{part.anchor}"
-								aria-current={part.anchor === here ? 'location' : undefined}
-								><InlineText inlines={part.title} /></a
-							>
+							<li>
+								<a
+									class="part"
+									class:is-here={part.anchor === here}
+									href="#{part.anchor}"
+									aria-current={part.anchor === here ? 'location' : undefined}
+									><InlineText inlines={part.title} /></a
+								>
+							</li>
 						{/each}
-					</div>
+					</ul>
 				{/if}
 			{/each}
 		</div>
@@ -318,6 +321,8 @@
 	   them, so that the list breathes (chosen by the owner on 2026-12-10, on the mock-up). */
 	.parts {
 		margin: var(--space-12) 0 var(--space-8);
+		padding: 0;
+		list-style: none;
 	}
 
 	.part {
@@ -332,7 +337,8 @@
 		font-weight: var(--weight-control);
 	}
 
-	/* The text, in a column narrow enough to read, up to the top of the window. */
+	/* The block of the text, which scrolls, up to the top and the right edge of the window, where its
+	   scroll bar stands; the article in it is the column narrow enough to read. */
 	.text {
 		overflow: hidden auto;
 	}

@@ -3,7 +3,8 @@
 // the address of a section and of its anchors; the part in view, marked while the text scrolls;
 // the examples, whose lines are never cut, never reach their map and are never covered by their
 // button, and which play on their maps, one at a time; the examples with an error, which show it;
-// the table of the families of Errors, which leads to each common error.
+// the table of the families of Errors, which leads to each common error; the text up to the right
+// edge of the window, its column narrow enough to read; the column of the sections, whole.
 import { readdirSync } from 'node:fs';
 import type { Locator, Page } from '@playwright/test';
 import { codeOf, expect, levelsDone, openLevelWith, robotCellIn, test } from './test-support.ts';
@@ -288,6 +289,25 @@ test('The text of the manual goes up to the right edge of the window, where its 
 			.getByRole('main')
 			.evaluate((text) => text.getBoundingClientRect().right);
 		expect(right, `at ${String(width)} pixels`).toBe(width);
+		// Its column stays narrow enough to read, the room on its right left empty.
+		const column = await page.locator('article').boundingBox();
+		expect(column?.width, `at ${String(width)} pixels`).toBeLessThanOrEqual(840);
+	}
+});
+
+test('The column of the sections shows every section and every part of the open one, in the smallest window', async ({
+	page
+}) => {
+	// Nothing scrolls the column to the part in view: the one list of the parts must fit whole, in
+	// the smallest window that the website supports, that of the tests (`SMALLEST_WINDOW`).
+	for (const name of SECTIONS) {
+		await page.goto(`manual/${name}`);
+		const links = sections(page).locator('.section, .part');
+		// The links are read once the column is there: an empty list would hold nothing.
+		await expect(links.first()).toBeVisible();
+		for (const link of await links.all()) {
+			await expect(link, `in ${name}`).toBeInViewport({ ratio: 1 });
+		}
 	}
 });
 
