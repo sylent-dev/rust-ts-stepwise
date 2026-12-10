@@ -2,7 +2,8 @@
 // opened and names that level as the tab shows it now, or leads to the home screen in the same tab;
 // the address of a section and of its anchors; the part in view, marked while the text scrolls;
 // the examples, whose lines are never cut, never reach their map and are never covered by their
-// button, and which play on their maps, one at a time; the examples with an error, which show it.
+// button, and which play on their maps, one at a time; the examples with an error, which show it;
+// the table of the families of Errors, which leads to each common error.
 import { readdirSync } from 'node:fs';
 import type { Locator, Page } from '@playwright/test';
 import { codeOf, expect, levelsDone, openLevelWith, robotCellIn, test } from './test-support.ts';
@@ -245,6 +246,43 @@ test('A table to look things up in heads each row with its first cell, a link to
 	await table.getByRole('rowheader', { name: 'Comments' }).getByRole('link').click();
 	await expect(page).toHaveURL(/\/manual\/conventions#comments$/);
 	await expect(page.getByRole('heading', { name: 'Comments', level: 2 })).toBeInViewport();
+});
+
+test('The table of the families of Errors lists the common errors of each one under the other, each a link to its entry, named in the margin', async ({
+	page
+}) => {
+	await page.goto('manual/errors#the-families');
+	const syntax = page
+		.getByRole('row')
+		.filter({ has: page.getByRole('rowheader', { name: 'SyntaxError' }) });
+	const links = syntax.getByRole('cell').last().getByRole('link');
+	await expect(links).toHaveCount(5);
+	// Each starts lower than the one before it.
+	const tops = await links.evaluateAll((all) =>
+		all.map((link) => link.getBoundingClientRect().top)
+	);
+	expect(new Set(tops).size).toBe(tops.length);
+	expect(tops).toStrictEqual(tops.toSorted((a, b) => a - b));
+
+	await links.first().click();
+	await expect(page).toHaveURL(/\/manual\/errors#missing-colon$/);
+	await expect(page.getByRole('heading', { name: 'A missing :', level: 3 })).toBeInViewport();
+});
+
+test('A tab in the code of an example is as wide as the four spaces of the editor', async ({
+	page
+}) => {
+	await page.goto('manual/errors#tab');
+	const widths = await page.locator('#tab div.example').evaluate((example) => {
+		// The code of its first line, `repeat 2:`, gives the width of a character.
+		const first = example.querySelector('.line .text');
+		const tab = example.querySelector('.error-wave');
+		return {
+			character: (first?.getBoundingClientRect().width ?? 0) / (first?.textContent.length ?? 1),
+			tab: tab?.textContent === '\t' ? tab.getBoundingClientRect().width : 0
+		};
+	});
+	expect(widths.tab).toBeCloseTo(4 * widths.character, 0);
 });
 
 test('The manual shows its first section at its own address', async ({ page }) => {

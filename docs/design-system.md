@@ -151,7 +151,11 @@ The truth tables of *Conditions* are tables of a textbook, in a frame (chosen by
 
 ### Tables to look things up in the manual
 
-The table under the lead of *Conventions*, a row per convention, is a table to look things up, not a truth table (chosen by the owner on 2026-12-10, on the mock-up): across the width of the text, its cells on the left, the first one of each row heading it, on `--band`, a link to its part; the other cells in `--text`, *Yes* and *No* above all, which carry what the row says; the headings and the one line of `--hover` as the truth tables.
+The table under the lead of *Conventions*, a row per convention, is a table to look things up, not a truth table (chosen by the owner on 2026-12-10, on the mock-up): across the width of the text, its cells on the left, the first one of each row heading it, on `--band`, a link to its part; the other cells in `--text`, *Yes* and *No* above all, which carry what the row says; the headings and the one line of `--hover` as the truth tables. The table of the families of *Errors* looks the same, its column *Found* in `--text` too (the owner, 2026-12-10, over `--weak` on the mock-up), its last cell listing the common errors of the family one under the other, each a link to its entry.
+
+### Common errors of the manual
+
+A common error of *Errors* is an entry as a command of *Commands*: its name in the margin, in the font of the text in the strong weight at `--size-lead`, its words of code in the extra-bold weight of the code without a chip (*A missing `:`*); beside it, what it is about, its example, then its fix in a sentence (decided by the owner on 2026-12-09, on the mock-up). A tab in the code of an example is as wide as the four spaces of the editor, counted from the code rather than from the number of its line.
 
 ### Examples of the manual with an error
 

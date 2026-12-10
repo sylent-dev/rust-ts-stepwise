@@ -4,21 +4,25 @@
 // the checks (error-text.ts) or that of a run (runtime-error-text.ts). A family is a name of the
 // language, as `forward`: it is never translated, so it is not a message of locales/.
 
-/** The family of an error, the families in the order of the parts of *Errors* in the manual. */
-export type ErrorFamily =
+/** The families, in the order of the parts of *Errors* in the manual, which its tests hold. */
+export const ERROR_FAMILIES = [
 	// The text of the program can't be read: a sign missing or out of place, a word of another
 	// language, a statement where it has no meaning.
-	| 'SyntaxError'
+	'SyntaxError',
 	// The spaces at the start of a line, which place it in a block.
-	| 'IndentationError'
+	'IndentationError',
 	// A name that doesn't exist where it is used, or that can't be given.
-	| 'NameError'
+	'NameError',
 	// A value of the wrong kind: a number where a condition needs a boolean, a call with too many
 	// values, a function named without its parentheses.
-	| 'TypeError'
+	'TypeError',
 	// A value of the right kind that can't be used there: a division by zero, a number too large.
-	| 'ValueError'
+	'ValueError',
 	// A function that calls itself without end.
-	| 'RecursionError'
+	'RecursionError',
 	// What the map refuses to the robot, Stepwise's own: Python has no robot.
-	| 'RobotError';
+	'RobotError'
+] as const;
+
+/** The family of an error. */
+export type ErrorFamily = (typeof ERROR_FAMILIES)[number];

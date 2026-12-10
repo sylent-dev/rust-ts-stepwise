@@ -71,7 +71,7 @@ robot = { at = [0, 1], facing = "east" }
 
 ## `true` and `false`
 
-The [sensors](commands#sense) of the robot and the [comparisons](#comparisons) give `true` or `false`, and a condition takes nothing else: `if 3:` is an error. `true` and `false` can also be written as they are: `while true:` runs its block until a [`break`](loops#break) leaves it.
+The [sensors](commands#sense) of the robot and the [comparisons](#comparisons) give `true` or `false`, and a condition takes nothing else: `if 3:` is [an error](errors#condition-not-boolean). `true` and `false` can also be written as they are: `while true:` runs its block until a [`break`](loops#break) leaves it.
 
 ## Comparisons
 
@@ -80,7 +80,7 @@ A comparison gives `true` or `false`:
 - `a == b` is `true` when `a` and `b` are equal, and `a != b` when they are not. They compare two values of the same type: two numbers, two texts, two colors.
 - `a < b`, `a <= b`, `a > b` and `a >= b` are `true` when `a` is smaller than `b`, smaller or equal, greater, greater or equal. They compare two whole numbers.
 
-`=` gives a value to a variable, and `==` compares two values: `if steps = 3:` is an error. A comparison compares two values only: `1 < steps < 5` is an error, and two comparisons are joined with `and`.
+`=` gives a value to a variable, and `==` compares two values: `if steps = 3:` is [an error](errors#single-equals). A comparison compares two values only: `1 < steps < 5` is [an error](errors#syntaxerror), and two comparisons are joined with `and`.
 
 Here, the robot counts its steps, and paints from the third one.
 

@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { menuEntries } from '#lib/command-menu/words.ts';
-import { check, Level, Sandbox, usedWords, vocabulary } from '#lib/core/core.ts';
+import { check, Level, Sandbox, usedWords, vocabulary, type Outcome } from '#lib/core/core.ts';
 import { loadLevels } from '#lib/levels/levels.ts';
 import { loadTestCore } from '#lib/core/test-support.ts';
+import { ERROR_FAMILIES, type ErrorFamily } from '#lib/errors/error-family.ts';
+import { errorText, FAMILIES_BEFORE_RUNNING } from '#lib/errors/error-text.ts';
+import { FAMILIES_WHILE_RUNNING, runtimeErrorText } from '#lib/errors/runtime-error-text.ts';
 import { exampleLines, wavePlace } from './example-lines.ts';
 import {
 	isSectionName,
@@ -16,7 +19,11 @@ import {
 	type Block,
 	type Example,
 	type Inline,
-	type ManualPlace
+	type ManualPlace,
+	plainText,
+	type ManualSection,
+	type Part,
+	type PlayedExample
 } from './manual-section.ts';
 
 loadTestCore();
@@ -49,6 +56,78 @@ function blocksOf(section: {
 			...part.entries.flatMap((entry) => entry.blocks)
 		])
 	];
+}
+
+/** The section of the manual named `name`. */
+async function sectionNamed(name: string): Promise<ManualSection> {
+	const found = (await loadManual()).find((section) => section.name === name);
+	if (!found) throw new Error(`no section ${name}`);
+	return found.text;
+}
+
+/** The examples of a part, before its entries and in them. */
+function examplesOf(part: Part): Example[] {
+	return [...part.blocks, ...part.entries.flatMap((entry) => entry.blocks)].flatMap((block) =>
+		block.kind === 'example' ? [block.example] : []
+	);
+}
+
+/**
+ * Plays an example on its map, up to its end or a number of steps, then gives how it stopped:
+ * nothing while it still runs.
+ */
+function played({ code, map }: PlayedExample): Outcome | undefined {
+	using sandbox = Sandbox.fromMap(map);
+	using run = sandbox.start(code);
+	let steps = 0;
+	while (run.line !== undefined && steps < MAX_STEPS) {
+		run.step();
+		steps += 1;
+	}
+	return run.outcome();
+}
+
+/**
+ * The family of the error of an example: the first one that the checks find, or the one that stops
+ * it while it runs.
+ */
+function familyOf(example: Example): ErrorFamily | undefined {
+	if (example.end === 'refused') {
+		const [first] = check(example.code);
+		return first && errorText(first).family;
+	}
+	const outcome = played(example);
+	return outcome?.type === 'failed' ? runtimeErrorText(outcome.error).family : undefined;
+}
+
+/**
+ * The entry of *Errors* that has no example: it would take at least 100 seconds to reach its error,
+ * at two steps per second.
+ */
+const WITHOUT_EXAMPLE = 'endless-recursion';
+
+/**
+ * When the errors of a family are found, as the column *Found* of the table of the families says
+ * it, then the first sentence of its part, from the families that the checks and a run give.
+ */
+function whenFound(family: ErrorFamily): [string, string] {
+	const before = FAMILIES_BEFORE_RUNNING.has(family);
+	const running = FAMILIES_WHILE_RUNNING.has(family);
+	if (before && running) {
+		return [
+			'Before or while running',
+			'Found before running when Stepwise sees it in the code, while running otherwise.'
+		];
+	}
+	if (before) return ['Before running', 'Found before running.'];
+	if (running) return ['While running', 'Found while running.'];
+	throw new Error(`${family}: neither the checks nor a run give an error of this family`);
+}
+
+/** The first sentence of a text, up to its first full stop followed by a space, or the whole. */
+function firstSentence(text: string): string {
+	const end = text.indexOf('. ');
+	return end === -1 ? text : text.slice(0, end + 1);
 }
 
 /** The examples of the manual, each with the name of its section. */
@@ -132,7 +211,7 @@ describe('the manual of the website', () => {
 		const commands = (await loadManual()).find(({ name }) => name === 'commands');
 		const written = commands?.text.parts.map((part) => [
 			part.anchor,
-			part.entries.flatMap((entry) => entry.names)
+			part.entries.flatMap((entry) => (entry.heading.kind === 'names' ? entry.heading.names : []))
 		]);
 
 		const menu = menuEntries(vocabulary());
@@ -185,28 +264,78 @@ describe('the manual of the website', () => {
 				continue;
 			}
 			expect(check(code), where).toStrictEqual([]);
-			using sandbox = Sandbox.fromMap(example.map);
-			using run = sandbox.start(code);
-			let steps = 0;
-			while (run.line !== undefined && steps < MAX_STEPS) {
-				run.step();
-				steps += 1;
-			}
+			const outcome = played(example);
 			switch (example.end) {
 				case 'ends':
-					expect(run.outcome(), where).toStrictEqual({ type: 'ended' });
+					expect(outcome, where).toStrictEqual({ type: 'ended' });
 					break;
 				case 'endless':
 					// Still running, and printing nothing: its console, which has the room of what an
 					// example prints once played to its end, would grow as it plays.
-					expect(run.line, `${where} never ends`).toBeDefined();
+					expect(outcome, `${where} never ends`).toBeUndefined();
 					expect(usedWords(code), `${where} never ends`).not.toContain('print()');
 					break;
 				case 'fails':
-					expect(run.outcome()?.type, `${where} stops on an error`).toBe('failed');
+					expect(outcome?.type, `${where} stops on an error`).toBe('failed');
 					break;
 			}
 		}
+	});
+
+	it('has in Errors how to read an error, the table of the families, then a part per family, in their order', async () => {
+		const errors = await sectionNamed('errors');
+		expect(errors.parts.map(({ anchor, title }) => [anchor, title])).toStrictEqual([
+			['reading-an-error', [{ kind: 'text', text: 'Reading an error' }]],
+			['the-families', [{ kind: 'text', text: 'The families' }]],
+			...ERROR_FAMILIES.map((family) => [family.toLowerCase(), [{ kind: 'code', text: family }]])
+		]);
+	});
+
+	it('has in each part of a family of Errors examples whose error is of that family, an example per entry but one', async () => {
+		const [, , ...families] = (await sectionNamed('errors')).parts;
+		for (const [index, part] of families.entries()) {
+			const family = ERROR_FAMILIES[index];
+			for (const example of examplesOf(part)) {
+				const first = JSON.stringify(example.code.split('\n')[0]);
+				expect(familyOf(example), `${String(family)}: the example ${first}`).toBe(family);
+			}
+			for (const entry of part.entries) {
+				const examples = entry.blocks.filter((block) => block.kind === 'example');
+				const expected = entry.anchor === WITHOUT_EXAMPLE ? 0 : 1;
+				expect(examples.length, `${String(family)}: ${entry.anchor}`).toBe(expected);
+			}
+		}
+	});
+
+	it('links from the table of the families of Errors to each family and to each of its entries, in their order', async () => {
+		const [, table, ...families] = (await sectionNamed('errors')).parts;
+		const lookup = table?.blocks.find((block) => block.kind === 'lookup');
+		const rows = lookup?.kind === 'lookup' ? lookup.table.rows : [];
+		const address = (anchor: string) => `errors#${anchor}`;
+		expect(
+			rows.map(([family = [], , common = []]) =>
+				[...linksOf(family), ...linksOf(common)].map((to) => `${to.section}#${String(to.anchor)}`)
+			)
+		).toStrictEqual(
+			families.map((part) => [
+				address(part.anchor),
+				...part.entries.map((entry) => address(entry.anchor))
+			])
+		);
+	});
+
+	it('says in Errors when the errors of each family are found, as the checks and a run find them', async () => {
+		const [, table, ...families] = (await sectionNamed('errors')).parts;
+		const lookup = table?.blocks.find((block) => block.kind === 'lookup');
+		const rows = lookup?.kind === 'lookup' ? lookup.table.rows : [];
+		// The column Found of its row, and the first sentence of its part.
+		const written = ERROR_FAMILIES.map((family, index) => {
+			const [, found = []] = rows[index] ?? [];
+			const lead = families[index]?.blocks[0];
+			const sentence = lead?.kind === 'paragraph' ? firstSentence(plainText(lead.inlines)) : '';
+			return [family, plainText(found), sentence];
+		});
+		expect(written).toStrictEqual(ERROR_FAMILIES.map((family) => [family, ...whenFound(family)]));
 	});
 
 	it('has no example that passes every map of a level, so that the manual gives away no solution', async () => {

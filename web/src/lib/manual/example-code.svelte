@@ -51,9 +51,11 @@
 				>{#if numbered}<span class="number" aria-hidden="true">{index + 1}</span
 					>{/if}{#if end === 'fails'}<span class="cross"
 						>{#if failed === index + 1}<Icon name="close" size={CROSS} />{/if}</span
-					>{/if}{@render pieces(line.before)}{#if line.wave}<span class="error-wave"
-						>{@render pieces(line.wave)}</span
-					>{/if}{@render pieces(line.after)}</span
+					>{/if}<span class="text"
+					>{@render pieces(line.before)}{#if line.wave}<span class="error-wave"
+							>{@render pieces(line.wave)}</span
+						>{/if}{@render pieces(line.after)}</span
+				></span
 			>{/each}</pre>
 	{@render children?.()}
 </div>
@@ -72,6 +74,14 @@
 		color: var(--text);
 		font: var(--weight-code) var(--size-code) / var(--line-code) var(--font-code);
 		font-variant-ligatures: none;
+	}
+
+	/* The code of a line, after its number: a box of its own, where a tab, which an example of
+	   Errors holds, starts from the code and is as wide as the four spaces of the editor, rather
+	   than reaching a stop counted from the number. */
+	.text {
+		display: inline-block;
+		tab-size: 4;
 	}
 
 	/* A line left empty keeps its height. The line of the next step is lit, as in the editor, and

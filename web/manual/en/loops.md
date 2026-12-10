@@ -44,7 +44,7 @@ paints = [{ color = "blue", path = [[1, 1]] }]
 
 ## `break`
 
-`break` leaves the loop at once, wherever it stands in the block: the program goes on after the loop. In a loop inside another loop, it leaves the inner one only. Outside a loop, it is an error.
+`break` leaves the loop at once, wherever it stands in the block: the program goes on after the loop. In a loop inside another loop, it leaves the inner one only. Outside a loop, it is [an error](errors#syntaxerror).
 
 Here, `repeat 4:` would move the robot four cells, but `break` leaves the loop on the blue cell. With `while true:`, whose condition is always `true`, `break` is the only way out of the loop.
 

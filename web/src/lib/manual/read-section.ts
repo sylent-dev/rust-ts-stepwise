@@ -5,8 +5,10 @@
 // - a part under each heading `##`, its anchor from its words (`## Move` gives `#move`), or
 //   written at its end, which a translation keeps, since an address is the same in every language
 //   (`## Déplacer {#move}`);
-// - in a part, an entry under each heading `###` made of its names alone, each a word of code
-//   (`` ### `front_is_clear()` `left_is_clear()` ``), its anchor from its first name;
+// - in a part, an entry under each heading `###`: made of its names alone, each a word of code
+//   (`` ### `front_is_clear()` `left_is_clear()` ``), its anchor from its first name; or of a few
+//   words, a common error of *Errors*, its anchor written at their end (`` ### A missing `:`
+//   {#missing-colon} ``), since its words would make a long one, which a translation changes;
 // - paragraphs and lists, with words of code between backquotes, `**strong**`, `*stressed*`, and
 //   links to a place of the manual, `[the colors](commands#colors)`, or `[red](#colors)` in the
 //   same section;
@@ -14,17 +16,19 @@
 //   since the page centers its cells, the heading of a column that holds a result in bold,
 //   `` | `a` | **`a and b`** | ``, the tables written one after the other side by side; a table to
 //   look things up in, every column aligned left, `| :--- | :--- |`, across the width of the text,
-//   the first cell of each row heading it;
+//   the first cell of each row heading it; in a cell, `<br>` alone starts a new line, as GitHub
+//   writes it (the common errors of a family, one under the other), between its pieces, never in
+//   a link or a stress;
 // - an example: a block of code `stepwise`, then its map, a block `map` that holds the fields of
 //   the `[map]` of the sandbox, which the core reads; `stepwise endless` for an example that
 //   never ends, on purpose, which ■ alone stops; `stepwise error` for one with an error, on
 //   purpose, followed by its map when it stops on the error while running, without one when the
 //   checks refuse it, since nothing moves.
 //
-// Anything else (a picture, a quote, HTML, a deeper heading) is refused with its line: the tests
-// read every file, so that the manual never holds what the page can't draw. A table without its
-// line `| --- |` under its headings is read as a paragraph: a line of a paragraph that starts with
-// `|` is refused for it.
+// Anything else (a picture, a quote, other HTML, a deeper heading) is refused with its line: the
+// tests read every file, so that the manual never holds what the page can't draw. A table without
+// its line `| --- |` under its headings is read as a paragraph: a line of a paragraph that starts
+// with `|` is refused for it.
 
 import type {
 	Code,
@@ -41,11 +45,13 @@ import { gfmTableFromMarkdown } from 'mdast-util-gfm-table';
 import { gfmTable } from 'micromark-extension-gfm-table';
 import {
 	anchorOf,
+	entryAnchors,
 	nameAnchor,
 	plainText,
 	type Block,
 	type Cell,
 	type Column,
+	type EntryHeading,
 	type Example,
 	type Inline,
 	type LookupTable,
@@ -72,14 +78,19 @@ const WRITTEN_ANCHOR = /\s*\{#([a-z0-9_-]+)\}$/;
 /** What is written as an anchor at the end of a heading, well written or not: `{#Move}`. */
 const ANCHOR_LIKE = /\{#[^}]*\}$/;
 
+/** The HTML that a cell of a table may hold, alone: the end of a line. */
+const LINE_BREAK = /^<br\s*\/?>$/;
+
+/** Where the pieces of a sentence stand: a cell of a table may end a line, `<br>`. */
+const CELL = { inCell: true } as const;
+
 /** The error for something of the file that the manual can't read, at the line of `node`. */
 type Fail = (node: Nodes | undefined, reason: string) => Error;
 
 /** An entry as it is read: what it says grows as the file goes on. */
 interface ReadEntry {
 	anchor: string;
-	names: string[];
-	aliases: string[];
+	heading: EntryHeading;
 	blocks: Block[];
 }
 
@@ -136,10 +147,9 @@ export function readSection(name: string, markdown: string): ManualSection {
 			parts.push({ anchor, title, blocks: [], entries: [] });
 		} else if (node.type === 'heading' && node.depth === 3) {
 			if (!part) throw fail(node, 'an entry `###` stands in a part, under a heading `##`');
-			const names = entryNames(node, fail);
-			const [anchor = '', ...aliases] = names.map(nameAnchor);
-			for (const one of [anchor, ...aliases]) claim(node, one);
-			part.entries.push({ anchor, names, aliases, blocks: [] });
+			const { anchor, heading } = entryHeading(node, name, fail);
+			for (const one of entryAnchors({ anchor, heading })) claim(node, one);
+			part.entries.push({ anchor, heading, blocks: [] });
 		} else if (node.type === 'heading') {
 			throw fail(node, 'a section has one title `#`, parts `##` and entries `###`');
 		} else if (node.type === 'code') {
@@ -165,35 +175,68 @@ export function readSection(name: string, markdown: string): ManualSection {
 
 /** The title of a part and its anchor, written at the end of its heading or from its words. */
 function partHeading(node: Heading, name: string, fail: Fail): Pick<ReadPart, 'anchor' | 'title'> {
+	const { title, anchor } = titled(node, name, fail);
+	return { anchor: anchor ?? anchorOf(plainText(title)), title };
+}
+
+/**
+ * The heading of an entry and its anchors: its names, when it holds words of code alone, each
+ * between backquotes, its anchor from the first one; its title otherwise, its anchor written at
+ * its end.
+ */
+function entryHeading(
+	node: Heading,
+	name: string,
+	fail: Fail
+): Pick<ReadEntry, 'anchor' | 'heading'> {
+	const names = entryNames(node);
+	if (names) {
+		const [anchor = '', ...aliases] = names.map(nameAnchor);
+		return { anchor, heading: { kind: 'names', names, aliases } };
+	}
+	const { title, anchor } = titled(node, name, fail);
+	if (anchor === undefined) {
+		throw fail(
+			node,
+			'an entry named by a few words writes its anchor at their end: `{#missing-colon}`'
+		);
+	}
+	return { anchor, heading: { kind: 'title', title } };
+}
+
+/**
+ * The words of a heading, and the anchor written at their end, `{#move}`, if any. A heading made
+ * of its anchor alone has no title.
+ */
+function titled(node: Heading, name: string, fail: Fail): { title: Inline[]; anchor?: string } {
 	const title = phrasing(node.children, name, fail);
-	const fromWords = { anchor: anchorOf(plainText(title)), title };
 	const last = title.at(-1);
-	if (last?.kind !== 'text') return fromWords;
+	if (last?.kind !== 'text') return { title };
 	const written = WRITTEN_ANCHOR.exec(last.text);
 	if (!written) {
 		if (ANCHOR_LIKE.test(last.text)) {
 			throw fail(node, 'an anchor is written `{#move}`: lowercase letters, digits, `-` and `_`');
 		}
-		return fromWords;
+		return { title };
 	}
 	const [, anchor = ''] = written;
 	const words = last.text.slice(0, written.index);
 	const kept = [...title.slice(0, -1), ...(words === '' ? [] : [{ ...last, text: words }])];
-	if (kept.length === 0) throw fail(node, `the part \`${anchor}\` has no title`);
-	return { anchor, title: kept };
+	if (kept.length === 0) throw fail(node, `the heading \`${anchor}\` has no title`);
+	return { title: kept, anchor };
 }
 
-/** The names of an entry: the words of code of its heading, nothing else but spaces. */
-function entryNames(node: Heading, fail: Fail): string[] {
+/**
+ * The names of an entry, the words of code of its heading, when it holds nothing else but spaces;
+ * nothing for a heading of words.
+ */
+function entryNames(node: Heading): string[] | undefined {
 	const names: string[] = [];
 	for (const child of node.children) {
 		if (child.type === 'inlineCode') names.push(child.value);
-		else if (child.type !== 'text' || child.value.trim() !== '') {
-			throw fail(node, 'the heading of an entry holds its names alone, each between backquotes');
-		}
+		else if (child.type !== 'text' || child.value.trim() !== '') return undefined;
 	}
-	if (names.length === 0) throw fail(node, 'an entry has at least one name');
-	return names;
+	return names.length > 0 ? names : undefined;
 }
 
 /**
@@ -277,7 +320,7 @@ function tableOf<Heading>(
 			if (row.children.length !== columns.length) {
 				throw fail(row, `a row of this table has ${String(columns.length)} cells, one per column`);
 			}
-			return row.children.map((cell) => phrasing(cell.children, name, fail));
+			return row.children.map((cell) => phrasing(cell.children, name, fail, CELL));
 		})
 	};
 }
@@ -289,7 +332,7 @@ function truthTable(node: MarkdownTable, name: string, fail: Fail): TruthTable {
 
 /** A table to look things up in: its headings as they are written. */
 function lookupTable(node: MarkdownTable, name: string, fail: Fail): LookupTable {
-	return tableOf(node, (cell) => phrasing(cell.children, name, fail), name, fail);
+	return tableOf(node, (cell) => phrasing(cell.children, name, fail, CELL), name, fail);
 }
 
 /**
@@ -314,9 +357,17 @@ function paragraph(node: Paragraph, name: string, fail: Fail): Inline[] {
 }
 
 /** The pieces of a sentence. */
-function phrasing(nodes: readonly PhrasingContent[], name: string, fail: Fail): Inline[] {
+function phrasing(
+	nodes: readonly PhrasingContent[],
+	name: string,
+	fail: Fail,
+	{ inCell } = { inCell: false }
+): Inline[] {
 	return nodes.map((node): Inline => {
 		switch (node.type) {
+			case 'html':
+				if (inCell && LINE_BREAK.test(node.value)) return { kind: 'break' };
+				throw fail(node, 'the manual reads no HTML in a sentence, but `<br>` in a cell of a table');
 			case 'text':
 				return { kind: 'text', text: node.value };
 			case 'inlineCode':
@@ -330,7 +381,8 @@ function phrasing(nodes: readonly PhrasingContent[], name: string, fail: Fail): 
 				if (!to) throw fail(node, `the link \`${node.url}\` leads to no place of the manual`);
 				return { kind: 'link', to, children: phrasing(node.children, name, fail) };
 			}
-			// A picture, a line break, HTML, a reference: the page draws none of them.
+			// A picture, a line broken by two spaces or a `\`, a reference: the page draws none of
+			// them.
 			default:
 				throw fail(node, `the manual reads no ${node.type} in a sentence`);
 		}
