@@ -21,14 +21,22 @@ describe('a link to a place of the section shown', () => {
 		expect(anchorInSection(to(`${shown}#comments`), shown, SECTION)).toBe('comments');
 	});
 
-	it('gives nothing for another section, another website, another tab, or no anchor', () => {
+	it('gives an empty anchor for the section itself, its top, at either address', () => {
+		const shown = `${SITE}/manual/your-first-program`;
+		expect(anchorInSection(to(shown), `${shown}#comments`, SECTION)).toBe('');
+		expect(
+			anchorInSection(to(`${SITE}/manual/your-first-program`), `${SITE}/manual`, SECTION)
+		).toBe('');
+	});
+
+	it('gives nothing for another section, another website or another tab', () => {
 		const shown = `${SITE}/manual/your-first-program`;
 		expect(anchorInSection(to(`${SITE}/manual/commands#forward`), shown, SECTION)).toBeUndefined();
 		const away = 'https://example.com/stepwise/manual/your-first-program#comments';
 		expect(anchorInSection(to(away), shown, SECTION)).toBeUndefined();
 		const tab = { href: `${shown}#comments`, target: 'stepwise-manual' };
 		expect(anchorInSection(tab, shown, SECTION)).toBeUndefined();
-		expect(anchorInSection(to(shown), `${shown}#comments`, SECTION)).toBeUndefined();
+		expect(anchorInSection(to(`${SITE}/manual/commands`), shown, SECTION)).toBeUndefined();
 		expect(anchorInSection(to(`${shown}?q=1#comments`), shown, SECTION)).toBeUndefined();
 	});
 });

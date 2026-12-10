@@ -89,6 +89,7 @@
 	--accent-soft: #4a3c17;
 	--accent-text: #ffb300;
 	--mark: #4a3c17;
+	--found: color-mix(in srgb, var(--accent) 25%, transparent);
 	--error: #ff7b7b;
 	--on-error: #171b21;
 	--error-soft: #47262c;
@@ -157,6 +158,7 @@
 	--accent-soft: #fff0c7;
 	--accent-text: #8a5a00;
 	--mark: #ffe9ad;
+	--found: color-mix(in srgb, var(--accent) 40%, transparent);
 	--error: #bf2f3a;
 	--on-error: #ffffff;
 	--error-soft: #fbe5e6;

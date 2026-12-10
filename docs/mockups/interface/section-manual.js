@@ -10,7 +10,10 @@ const manualDrawerWindow = () => readyWindow({
 SECTIONS.push(["Manual", () => `
   <div class="page-row">
     <div class="page-slot"><span>1280 × 720, 2. Commands, opened from a level: scroll it, click a part, type in the search</span>${manualWindow()}</div>
-    <div class="page-slot"><span>1280 × 720, paint typed: the results by place, the arrows move in them, Enter opens the one chosen</span>${manualWindow({ query: "paint" })}</div>
+    <div class="page-slot"><span>1280 × 720, paint typed: the parts and the entries of 2. Commands and of 10. The map, each under its place; the arrows move in them, Enter opens the one chosen</span>${manualWindow({ query: "paint" })}</div>
+    <div class="page-slot"><span>1280 × 720, error typed: a section, its parts and its entries at once</span>${manualWindow({ query: "error" })}</div>
+    <div class="page-slot"><span>1280 × 720, turn left typed, with a space: an underscore reads as a space</span>${manualWindow({ query: "turn left" })}</div>
+    <div class="page-slot"><span>1280 × 720, loop typed: a section alone, under the manual</span>${manualWindow({ query: "loop" })}</div>
     <div class="page-slot"><span>1280 × 720, a search that finds nothing</span>${manualWindow({ query: "pizza" })}</div>
     <div class="page-slot"><span>1280 × 720, opened from the home screen: the button and the logo lead back to it</span>${manualWindow({ back: null })}</div>
     <div class="page-slot"><span>1280 × 720, Ctrl+click on forward(): the drawer over the map and the panels, the code still in view</span>${manualDrawerWindow()}</div>

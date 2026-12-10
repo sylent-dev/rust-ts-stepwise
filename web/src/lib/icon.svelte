@@ -30,6 +30,7 @@
 		pause,
 		play,
 		reset,
+		search,
 		step,
 		stop
 	};
@@ -106,6 +107,12 @@
 {#snippet reset()}
 	<path d="M3.2 8a4.8 4.8 0 1 0 1.5-3.5" />
 	<path d="M4.4 1.9v2.8h2.8" />
+{/snippet}
+
+<!-- A magnifier: the search of the manual. -->
+{#snippet search()}
+	<circle cx="7" cy="7" r="4.6" />
+	<path d="m10.4 10.4 3.6 3.6" />
 {/snippet}
 
 <!-- An arrow down onto a dot, as the "step into" of the developer tools. -->

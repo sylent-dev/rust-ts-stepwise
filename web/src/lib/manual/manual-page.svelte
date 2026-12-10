@@ -1,7 +1,8 @@
 <!-- The page of the manual (see Manual in specs.md; mock-up: docs/mockups/interface.html, section
      Manual), laid out as the documentation of a programming language: no header; on the left, the
-     column of the sections, the name at its top and the way back at its bottom, the parts of the
-     open section under it, the one in view marked while the text scrolls; the text of the section
+     column of the sections, the name at its top, the search under it and the way back at its
+     bottom, the parts of the open section under it, the one in view marked while the text scrolls,
+     or the results of the search while letters are typed; the text of the section
      on the right, up to the right edge of the window, where its scroll bar stands. -->
 <script lang="ts">
 	import { goto } from '$app/navigation';
@@ -12,7 +13,8 @@
 	import BackButton from './back-button.svelte';
 	import InlineText from './inline-text.svelte';
 	import ManualEntry from './manual-entry.svelte';
-	import type { Section } from './manual.ts';
+	import ManualSearch from './manual-search.svelte';
+	import { type Section, sectionTitle } from './manual.ts';
 	import TextBlocks from './text-blocks.svelte';
 	import { anchorInSection } from './section-link.ts';
 	import { closesTab, openerAddress, wayBack, wayBackPath, type MatchedPage } from './way-back.ts';
@@ -106,8 +108,12 @@
 	/** The keys held for a shortcut, which move nothing pressed alone. */
 	const HELD_KEYS = ['Shift', 'Control', 'Alt', 'AltGraph', 'Meta'];
 
-	/** A key that may move the text: any but a key held for a shortcut. */
+	/**
+	 * A key that may move the text: any but a key held for a shortcut, one that something took
+	 * before the window (the arrows, Enter and Escape of the search), or one typed in a field.
+	 */
 	function releaseByKey(event: KeyboardEvent) {
+		if (event.defaultPrevented || event.target instanceof HTMLInputElement) return;
 		if (!HELD_KEYS.includes(event.key)) release();
 	}
 
@@ -131,10 +137,11 @@
 	}
 
 	/**
-	 * A click on a link to a place of the section shown, in the column of the sections or in the text: the text
-	 * scrolls smoothly to it, at once for a learner who asked for less motion, its part marked,
-	 * and the address takes its anchor, without a new entry in the history. A click that opens
-	 * another tab, or a link to another page, is left to the browser and to SvelteKit.
+	 * A click on a link to a place of the section shown, or to its top, in the column of the
+	 * sections, among the results of the search or in the text: the text scrolls smoothly to it,
+	 * at once for a learner who asked for less motion, its part marked, and the address takes its
+	 * anchor, without a new entry in the history. A click that opens another tab, or a link to
+	 * another page, is left to the browser and to SvelteKit.
 	 */
 	function followLink(event: MouseEvent) {
 		if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) {
@@ -144,12 +151,21 @@
 		if (!link) return;
 		const anchor = anchorInSection(link, location.href, resolve(`manual/${section.name}`));
 		if (anchor === undefined) return;
+		const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
+		if (anchor === '') {
+			// The top of the section: its first part, asked for as any other, marked at once.
+			event.preventDefault();
+			here = text?.querySelector('h2[id]')?.id;
+			following = false;
+			text?.scrollTo({ top: 0, behavior });
+			void goto(resolve(`manual/${section.name}`), { shallow: true, replace: true });
+			return;
+		}
 		const place = document.getElementById(anchor);
 		if (!place) return;
 		event.preventDefault();
 		markPart(anchor);
-		const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-		place.scrollIntoView({ behavior: still ? 'instant' : 'smooth' });
+		place.scrollIntoView({ behavior });
 		void goto(resolve(`manual/${section.name}#${anchor}`), { shallow: true, replace: true });
 	}
 
@@ -187,9 +203,6 @@
 		if (link.top < box.top) sections.scrollTop -= Math.ceil(box.top - link.top);
 		else if (link.bottom > box.bottom) sections.scrollTop += Math.ceil(link.bottom - box.bottom);
 	});
-
-	const sectionTitle = (one: Section) =>
-		t('manual-section-title', { number: one.number, title: one.text.title });
 </script>
 
 <!-- A key, a press of the mouse, of a pen or of a finger, the wheel: the learner may scroll the
@@ -210,33 +223,36 @@
 		{:else}
 			<a class="name" href={resolve('levels')} title={t('screen-home')}><Wordmark /></a>
 		{/if}
-		<div class="sections" bind:this={sections} bind:clientHeight={sectionsHeight}>
-			{#each manual as one (one.name)}
-				{@const open = one.name === section.name}
-				<a
-					class="section"
-					class:is-open={open}
-					href={resolve(`manual/${one.name}`)}
-					aria-current={open ? 'page' : undefined}>{sectionTitle(one)}</a
-				>
-				{#if open}
-					<!-- A list, so that a screen reader says how many parts the open section has. -->
-					<ul class="parts">
-						{#each one.text.parts as part (part.anchor)}
-							<li>
-								<a
-									class="part"
-									class:is-here={part.anchor === here}
-									href="#{part.anchor}"
-									aria-current={part.anchor === here ? 'location' : undefined}
-									><InlineText inlines={part.title} /></a
-								>
-							</li>
-						{/each}
-					</ul>
-				{/if}
-			{/each}
-		</div>
+		<!-- The search, and under it the sections, or its results while letters are typed. -->
+		<ManualSearch {manual}>
+			<div class="sections" bind:this={sections} bind:clientHeight={sectionsHeight}>
+				{#each manual as one (one.name)}
+					{@const open = one.name === section.name}
+					<a
+						class="section"
+						class:is-open={open}
+						href={resolve(`manual/${one.name}`)}
+						aria-current={open ? 'page' : undefined}>{sectionTitle(one)}</a
+					>
+					{#if open}
+						<!-- A list, so that a screen reader says how many parts the open section has. -->
+						<ul class="parts">
+							{#each one.text.parts as part (part.anchor)}
+								<li>
+									<a
+										class="part"
+										class:is-here={part.anchor === here}
+										href="#{part.anchor}"
+										aria-current={part.anchor === here ? 'location' : undefined}
+										><InlineText inlines={part.title} /></a
+									>
+								</li>
+							{/each}
+						</ul>
+					{/if}
+				{/each}
+			</div>
+		</ManualSearch>
 		<BackButton label={backLabel} {closes} path={wayBackPath(back)} />
 	</nav>
 
