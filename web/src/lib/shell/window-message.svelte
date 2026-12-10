@@ -7,17 +7,20 @@
 	import { currentPlatform } from '#lib/platform.ts';
 	import { currentWindow } from './current-window.svelte.ts';
 	import ScreenMessage from './screen-message.svelte';
-	import { adviceMessage, SMALLEST_WINDOW, windowAdvice } from './window-size.ts';
+	import { adviceMessage, windowAdvice } from './window-size.ts';
 
 	/** A size as a message writes it: `1280 × 720`. */
 	function size(width: number, height: number): string {
 		return t('window-size', { width: String(width), height: String(height) });
 	}
 
-	// The size of the window is drawn in bold, inside its sentence.
-	const [before, after] = tAround('window-small-size', 'size', {
-		least: size(SMALLEST_WINDOW.width, SMALLEST_WINDOW.height)
-	});
+	// The size of the window is drawn in bold, inside its sentence, after the smallest window of
+	// the screen: the manual's is smaller than the others'.
+	const [before, after] = $derived(
+		tAround('window-small-size', 'size', {
+			least: size(currentWindow.smallest.width, currentWindow.smallest.height)
+		})
+	);
 	const platform = currentPlatform();
 
 	/** What to do about it, and only what can work. */

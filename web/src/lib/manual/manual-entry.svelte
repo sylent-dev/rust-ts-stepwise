@@ -1,7 +1,9 @@
 <!-- An entry of the manual (see Manual in specs.md): its heading in the margin, what it says beside
      it, a thin line between two. A built-in function is named by its names, each a word of code,
      the others leading to it too; a common error of *Errors* and an element of *The map* by a few
-     words, an element with its drawing above them. -->
+     words, an element with its drawing above them. Its heading goes above it in a narrow text: it
+     stands in a container named `manual-text`, the text of the page or of the drawer, without which
+     it keeps the wide layout. -->
 <script lang="ts">
 	import ElementDrawing from './element-drawing.svelte';
 	import InlineText from './inline-text.svelte';
@@ -69,6 +71,27 @@
 
 	.title :global(code) {
 		font-weight: var(--weight-code-strong);
+	}
+
+	/* A text under 840 pixels, in a window under about 1090: the name goes above its entry, as in
+	   the drawer, the names of a few side by side (decided on 2026-12-10, on the mock-up). The width
+	   is the one of the text, `manual-text`, never the window's, so that the drawer lays an entry
+	   out the same; 840, the room of a name in the margin, its example beside it, the code of the
+	   longest example beside its map. */
+	@container manual-text (width < 840px) {
+		.entry {
+			grid-template-columns: minmax(0, 1fr);
+		}
+
+		.names {
+			flex-flow: row wrap;
+			gap: var(--space-4) var(--space-16);
+			margin-bottom: var(--space-6);
+		}
+
+		.title {
+			margin-bottom: var(--space-6);
+		}
 	}
 
 	/* An element of *The map*: its drawing above its name, as the mock-up draws it; its words stay

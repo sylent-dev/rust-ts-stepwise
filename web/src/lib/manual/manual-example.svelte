@@ -7,7 +7,8 @@
      full: one that stops on it plays until it; one that the checks refuse has neither map nor ▶,
      since nothing moves, and shows its error at once. The core has loaded: the page of the manual
      opens once it has, so that each map has its size when the page scrolls to the anchor of its
-     address. -->
+     address. Its map goes under its code in a narrow text: it stands in a container named
+     `manual-text`, the text of the page or of the drawer, without which it keeps the wide layout. -->
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { check, type RuntimeError } from '#lib/core/core.ts';
@@ -23,6 +24,7 @@
 	import { EXAMPLE_CELL } from './example-cell.ts';
 	import ExampleConsole from './example-console.svelte';
 	import { wavePlace } from './example-lines.ts';
+	import { BESIDE_MAP_CHARACTERS, exampleWidth } from './example-width.ts';
 	import { ExampleRun } from './example-run.svelte.ts';
 	import type { Example } from './manual-section.ts';
 
@@ -50,6 +52,9 @@
 
 	const state = $derived(run.current?.state ?? 'ready');
 
+	/** Whether its code is too wide to stand beside its map in the narrowest text that keeps them so. */
+	const long = $derived(exampleWidth(example.code, example.end) > BESIDE_MAP_CHARACTERS);
+
 	/** An error while running, as the console lists it. */
 	function listed(error: RuntimeError | undefined) {
 		return error && { line: error.span.line, text: runtimeErrorText(error) };
@@ -74,7 +79,7 @@
 {:else if run.current}
 	{@const played = run.current.played}
 	{@const fails = example.end === 'fails'}
-	<div class="example" class:prints={run.current.prints && !fails} class:fails>
+	<div class="example" class:prints={run.current.prints && !fails} class:fails class:long>
 		<ExampleCode
 			code={example.code}
 			end={example.end}
@@ -176,5 +181,42 @@
 		display: flex;
 		align-items: center;
 		background: var(--hover);
+	}
+
+	/* A text too narrow for the code and its map side by side: the map goes under the code,
+	   centered on its grey, the console under the map (decided on 2026-12-10, on the mock-up). A
+	   code refused keeps its console under it, without a map. Under 640 pixels of text, in a window
+	   under about 890, every example, whose code holds BESIDE_MAP_CHARACTERS there; under 840, in a
+	   window under about 1090, an example whose code is wider, as the long condition of `return`. */
+	@container manual-text (width < 840px) {
+		.example.long:not(.refused) {
+			grid-template-rows: none;
+			grid-template-columns: minmax(0, 1fr);
+			grid-template-areas:
+				'code'
+				'map'
+				'console';
+		}
+
+		.long .map {
+			justify-content: center;
+			padding-block: var(--space-12);
+		}
+	}
+
+	@container manual-text (width < 640px) {
+		.example:not(.refused) {
+			grid-template-rows: none;
+			grid-template-columns: minmax(0, 1fr);
+			grid-template-areas:
+				'code'
+				'map'
+				'console';
+		}
+
+		.map {
+			justify-content: center;
+			padding-block: var(--space-12);
+		}
 	}
 </style>

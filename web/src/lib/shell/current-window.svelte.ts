@@ -1,10 +1,17 @@
 // The window of the browser as it is now, followed as it changes: its size, what it shows, and
 // where it stands on its screen.
 
+import { onDestroy } from 'svelte';
 import { on } from 'svelte/events';
 import { createSubscriber, MediaQuery } from 'svelte/reactivity';
 import { innerHeight, innerWidth } from 'svelte/reactivity/window';
-import { windowFit, type WindowFit, type WindowPlace } from './window-size.ts';
+import {
+	SMALLEST_WINDOW,
+	windowFit,
+	type WindowFit,
+	type WindowPlace,
+	type WindowSize
+} from './window-size.ts';
 
 /** Whether the browser shows the page alone, without its bars. */
 const fullScreen = new MediaQuery('(display-mode: fullscreen)');
@@ -34,6 +41,27 @@ const followPlace = createSubscriber((update) => {
 });
 
 /**
+ * The smallest window of the screen shown, as it set it (`screenFitsIn`). Raw, so that the screen
+ * that set it finds its own object again: a `$state` would hold a proxy of it.
+ */
+let smallest = $state.raw<WindowSize>(SMALLEST_WINDOW);
+
+/**
+ * Lets the screen whose component calls it, as it starts, show in a window down to `size`, until
+ * it goes: the other screens keep the smallest window of the mock-up. The screen that goes takes
+ * back the size it set alone, never the one of a screen already drawn in its place. Called while
+ * the component starts, as `onDestroy`, never later.
+ */
+export function screenFitsIn(size: WindowSize): void {
+	// A copy: two screens that pass the same size each own theirs.
+	const own = { ...size };
+	smallest = own;
+	onDestroy(() => {
+		if (smallest === own) smallest = SMALLEST_WINDOW;
+	});
+}
+
+/**
  * The window of the browser. Its sizes are in pixels of the page: the zoom of the browser counts,
  * as it does for what fits in the window.
  */
@@ -49,7 +77,11 @@ export const currentWindow = {
 	 * (a run, a shortcut, a panel over it) stops while the screen doesn't show.
 	 */
 	get fit(): WindowFit {
-		return windowFit(this.width, this.height);
+		return windowFit(this.width, this.height, smallest);
+	},
+	/** The smallest window that the screen shown fits in: the manual's is smaller than the others'. */
+	get smallest(): WindowSize {
+		return smallest;
 	},
 	/** Where it stands on its screen: whether it can still grow there. */
 	get place(): WindowPlace {

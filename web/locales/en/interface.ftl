@@ -746,7 +746,8 @@ locked-title = This level is locked
 locked-text = Finish { $level } to unlock this level.
 
 window-small-title = Stepwise needs a larger window
-# $least (String): the smallest size a screen fits in, as `window-size` writes it.
+# $least (String): the smallest size the screen fits in (800 × 480 for the manual, 1280 × 720 for
+# the others), as `window-size` writes it.
 # $size (String): the size of the window, as `window-size` writes it; the interface draws it in
 # bold, and it changes as the window does.
 window-small-size = At least { $least } pixels. This one is { $size }.

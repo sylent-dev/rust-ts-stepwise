@@ -65,6 +65,12 @@
 	/** The block of the text, which scrolls. */
 	let text = $state<HTMLElement>();
 
+	/** The list of the sections, which scrolls in a window too low to hold it whole. */
+	let sections = $state<HTMLElement>();
+
+	/** The height of the list of the sections, which the browser follows as the window changes. */
+	let sectionsHeight = $state(0);
+
 	/** The anchor of the part in view. */
 	let here = $state<string>();
 
@@ -163,6 +169,25 @@
 		if (text) showAddress();
 	});
 
+	/** The part marked, in its section: two sections may have parts of the same name. */
+	const markedPart = $derived(here === undefined ? undefined : `${section.name}#${here}`);
+
+	// In a window too low to hold it whole, the list of the sections scrolls to keep the part
+	// marked in sight, at once: as the text scrolls, in another section, and as the window grows
+	// lower, which a zoom does too. It moves no more than that, by whole pixels, as a scroll goes,
+	// so that no part of a pixel stays out of sight.
+	$effect(() => {
+		// Reading the part marked and the height of the list is what runs this again: neither is
+		// a mere guard.
+		if (markedPart === undefined || !sections || sectionsHeight === 0) return;
+		const marked = sections.querySelector('.is-here');
+		if (!marked) return;
+		const box = sections.getBoundingClientRect();
+		const link = marked.getBoundingClientRect();
+		if (link.top < box.top) sections.scrollTop -= Math.ceil(box.top - link.top);
+		else if (link.bottom > box.bottom) sections.scrollTop += Math.ceil(link.bottom - box.bottom);
+	});
+
 	const sectionTitle = (one: Section) =>
 		t('manual-section-title', { number: one.number, title: one.text.title });
 </script>
@@ -185,7 +210,7 @@
 		{:else}
 			<a class="name" href={resolve('levels')} title={t('screen-home')}><Wordmark /></a>
 		{/if}
-		<div class="sections">
+		<div class="sections" bind:this={sections} bind:clientHeight={sectionsHeight}>
 			{#each manual as one (one.name)}
 				{@const open = one.name === section.name}
 				<a
@@ -329,8 +354,11 @@
 	}
 
 	/* The block of the text, which scrolls, up to the top and the right edge of the window, where its
-	   scroll bar stands; the article in it is the column narrow enough to read. */
+	   scroll bar stands; the article in it is the column narrow enough to read. Its width, never the
+	   window's, lays out its entries and their examples, so that the drawer, as narrow, lays them
+	   out the same (see Narrow window in specs.md). */
 	.text {
+		container: manual-text / inline-size;
 		overflow: hidden auto;
 	}
 
@@ -340,6 +368,14 @@
 		padding: var(--space-40);
 		font-size: var(--size-lead);
 		line-height: var(--line-reading);
+	}
+
+	/* A text under 640 pixels, in a window under about 890: 24 pixels on its sides, as the other
+	   blocks of a narrow window. */
+	@container manual-text (width < 640px) {
+		article {
+			padding-inline: var(--space-24);
+		}
 	}
 
 	h1 {

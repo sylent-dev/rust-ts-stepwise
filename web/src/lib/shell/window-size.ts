@@ -3,11 +3,27 @@
 
 import type { Platform } from '#lib/platform.ts';
 
+/** The size of a window, in pixels of the page. */
+export interface WindowSize {
+	readonly width: number;
+	readonly height: number;
+}
+
 /** The smallest window a screen fits in, in pixels: the size of the windows of the mock-up. */
-export const SMALLEST_WINDOW = { width: 1280, height: 720 } as const;
+export const SMALLEST_WINDOW = { width: 1280, height: 720 } as const satisfies WindowSize;
 
 /** Under this width, in pixels, the window is the one of a phone: no zoom makes a screen fit. */
 export const PHONE_UNDER = 800;
+
+/**
+ * The smallest window of the manual, a page to read, which lays its text out again in a narrower
+ * one: from the width where a phone ends, and high enough for a laptop whose window fills its
+ * screen, not for a phone held sideways, 390 to 430 pixels high (see Manual in specs.md).
+ */
+export const SMALLEST_MANUAL_WINDOW = {
+	width: PHONE_UNDER,
+	height: 480
+} as const satisfies WindowSize;
 
 /**
  * What a window shows: the screen, the message that asks for a larger window, or the one that
@@ -15,10 +31,17 @@ export const PHONE_UNDER = 800;
  */
 export type WindowFit = 'screen' | 'small' | 'phone';
 
-/** What a window of `width` × `height` pixels shows. */
-export function windowFit(width: number, height: number): WindowFit {
+/**
+ * What a window of `width` × `height` pixels shows, for a screen that fits in `smallest` and no
+ * smaller window.
+ */
+export function windowFit(
+	width: number,
+	height: number,
+	smallest: WindowSize = SMALLEST_WINDOW
+): WindowFit {
 	if (width < PHONE_UNDER) return 'phone';
-	if (width < SMALLEST_WINDOW.width || height < SMALLEST_WINDOW.height) return 'small';
+	if (width < smallest.width || height < smallest.height) return 'small';
 	return 'screen';
 }
 
