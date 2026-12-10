@@ -3,6 +3,7 @@ import { menuEntries } from '#lib/command-menu/words.ts';
 import { check, Level, Sandbox, usedWords, vocabulary, type Outcome } from '#lib/core/core.ts';
 import { loadLevels } from '#lib/levels/levels.ts';
 import { loadTestCore } from '#lib/core/test-support.ts';
+import { MAP_ELEMENTS } from '#lib/legend/legend.ts';
 import { ERROR_FAMILIES, type ErrorFamily } from '#lib/errors/error-family.ts';
 import { errorText, FAMILIES_BEFORE_RUNNING } from '#lib/errors/error-text.ts';
 import { FAMILIES_WHILE_RUNNING, runtimeErrorText } from '#lib/errors/runtime-error-text.ts';
@@ -222,6 +223,12 @@ describe('the manual of the website', () => {
 				menu.filter((entry) => entry.category === category).map((entry) => entry.label)
 			])
 		);
+	});
+
+	it('draws in The map each element of the legend of a map, and the painted passages, once each', async () => {
+		const map = (await loadManual()).find(({ name }) => name === 'the-map');
+		const drawn = map?.text.parts.flatMap((part) => part.entries.map((entry) => entry.drawing));
+		expect(drawn?.toSorted()).toStrictEqual([...MAP_ELEMENTS, 'painted-passages'].toSorted());
 	});
 
 	it('links only to sections and anchors that exist', async () => {

@@ -2,7 +2,7 @@
    command, its sentence beside it. A drawing of a few cells lies flat on the page, without the shadow of
    a map; cells side by side stand a little apart. */
 .map-sign { gap: var(--space-6); }
-.map-sign b { font: var(--weight-strong) var(--size-text)/var(--line-text) var(--font-text); }
+.map-sign b { font: var(--weight-strong) var(--size-lead)/var(--line-text) var(--font-text); }
 .map-drawing { display: block; width: max-content; }
 .map-drawing .app-map { box-shadow: none; }
 .map-cells { display: grid; grid-template-columns: repeat(var(--columns), max-content); gap: var(--space-4); }

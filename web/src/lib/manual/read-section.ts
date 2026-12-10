@@ -23,7 +23,10 @@
 //   the `[map]` of the sandbox, which the core reads; `stepwise endless` for an example that
 //   never ends, on purpose, which ■ alone stops; `stepwise error` for one with an error, on
 //   purpose, followed by its map when it stops on the error while running, without one when the
-//   checks refuse it, since nothing moves.
+//   checks refuse it, since nothing moves;
+// - right under the heading of an entry, its drawing, which the margin shows above its title: a
+//   block `drawing` that holds the name of one of drawings.ts, an element of the map as a level
+//   file names it (`goal-item`), or `painted-passages`.
 //
 // Anything else (a picture, a quote, other HTML, a deeper heading) is refused with its line: the
 // tests read every file, so that the manual never holds what the page can't draw. A table without
@@ -59,6 +62,7 @@ import {
 	type ManualSection,
 	type TruthTable
 } from './manual-section.ts';
+import { isDrawingName, type DrawingName } from './drawings.ts';
 
 /** The language of a block of code that holds an example. */
 const EXAMPLE = 'stepwise';
@@ -71,6 +75,9 @@ const ERROR = 'error';
 
 /** The language of the block that holds the map of the example above it. */
 const MAP = 'map';
+
+/** The language of the block that holds the drawing of an entry, right under its heading. */
+const DRAWING = 'drawing';
 
 /** An anchor written at the end of the heading of a part: `## Déplacer {#move}`. */
 const WRITTEN_ANCHOR = /\s*\{#([a-z0-9_-]+)\}$/;
@@ -91,6 +98,7 @@ type Fail = (node: Nodes | undefined, reason: string) => Error;
 interface ReadEntry {
 	anchor: string;
 	heading: EntryHeading;
+	drawing?: DrawingName;
 	blocks: Block[];
 }
 
@@ -152,6 +160,16 @@ export function readSection(name: string, markdown: string): ManualSection {
 			part.entries.push({ anchor, heading, blocks: [] });
 		} else if (node.type === 'heading') {
 			throw fail(node, 'a section has one title `#`, parts `##` and entries `###`');
+		} else if (node.type === 'code' && node.lang === DRAWING) {
+			const entry = part?.entries.at(-1);
+			const heading = body[index - 1];
+			if (!entry || heading?.type !== 'heading' || heading.depth !== 3) {
+				throw fail(
+					node,
+					`a drawing \`${DRAWING}\` stands right under the heading \`###\` of its entry`
+				);
+			}
+			entry.drawing = drawingName(node, fail);
 		} else if (node.type === 'code') {
 			// Its map comes right after it, which the loop then skips.
 			const read = example(node, body[index + 1], fail);
@@ -249,7 +267,10 @@ function example(
 	fail: Fail
 ): { example: Example; map?: Code } {
 	if (code.lang !== EXAMPLE) {
-		throw fail(code, `a block of code is an example \`${EXAMPLE}\`, followed by its map`);
+		throw fail(
+			code,
+			`a block of code is an example \`${EXAMPLE}\`, followed by its map, or the drawing of an entry, \`${DRAWING}\``
+		);
 	}
 	if (code.meta != null && code.meta !== ENDLESS && code.meta !== ERROR) {
 		throw fail(
@@ -266,6 +287,17 @@ function example(
 	if (map.meta != null) throw fail(map, `a map is a block \`${MAP}\`, without a word after it`);
 	const end = code.meta === ENDLESS ? 'endless' : code.meta === ERROR ? 'fails' : 'ends';
 	return { example: { end, code: code.value, map: map.value }, map };
+}
+
+/** The name of the drawing that a block `drawing` holds, alone on its line. */
+function drawingName(node: Code, fail: Fail): DrawingName {
+	if (node.meta != null) {
+		throw fail(node, `a drawing is a block \`${DRAWING}\`, without a word after it`);
+	}
+	if (!isDrawingName(node.value)) {
+		throw fail(node, `no drawing is named \`${node.value}\`: see drawings.ts`);
+	}
+	return node.value;
 }
 
 /** A paragraph or a list. */

@@ -10,6 +10,7 @@
 	import { levelMessage, type LevelEntry } from '#lib/levels/levels.ts';
 	import Wordmark from '#lib/shell/wordmark.svelte';
 	import BackButton from './back-button.svelte';
+	import ElementDrawing from './element-drawing.svelte';
 	import InlineText from './inline-text.svelte';
 	import type { Section } from './manual.ts';
 	import TextBlocks from './text-blocks.svelte';
@@ -229,12 +230,16 @@
 					{#each part.entries as entry (entry.anchor)}
 						<section class="entry" id={entry.anchor}>
 							{#if entry.heading.kind === 'names'}
-								<h3 class="names">
+								<h3 class="names" class:drawn={entry.drawing !== undefined}>
+									{#if entry.drawing}<ElementDrawing name={entry.drawing} />{/if}
 									{#each entry.heading.names as name (name)}<code>{name}</code>{/each}
 									{#each entry.heading.aliases as alias (alias)}<span id={alias}></span>{/each}
 								</h3>
 							{:else}
-								<h3 class="title"><InlineText inlines={entry.heading.title} /></h3>
+								<h3 class="title" class:drawn={entry.drawing !== undefined}>
+									{#if entry.drawing}<ElementDrawing name={entry.drawing} />{/if}
+									<InlineText inlines={entry.heading.title} />
+								</h3>
 							{/if}
 							<div class="about"><TextBlocks blocks={entry.blocks} /></div>
 						</section>
@@ -402,5 +407,12 @@
 
 	.title :global(code) {
 		font-weight: var(--weight-code-strong);
+	}
+
+	/* An element of *The map*: its drawing above its name, as the mock-up draws it. */
+	.drawn {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-6);
 	}
 </style>

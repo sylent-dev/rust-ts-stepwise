@@ -217,6 +217,21 @@ describe('a section read from its Markdown', () => {
 		expect(anchorsOf(section)).toStrictEqual(['syntaxerror', 'missing-colon']);
 	});
 
+	it('reads the drawing of an entry, right under its heading, as an element of the map is drawn', () => {
+		const section = readSection(
+			'the-map',
+			'# The map\n\n## Goals\n\n### Item slot {#item-slot}\n\n```drawing\ngoal-item\n```\n\nAn item ends here.'
+		);
+		expect(section.parts[0]?.entries).toStrictEqual([
+			{
+				anchor: 'item-slot',
+				heading: { kind: 'title', title: [{ kind: 'text', text: 'Item slot' }] },
+				drawing: 'goal-item',
+				blocks: [{ kind: 'paragraph', inlines: [{ kind: 'text', text: 'An item ends here.' }] }]
+			}
+		]);
+	});
+
 	it('reads the end of a line in a cell of a table, as GitHub writes it', () => {
 		const section = readSection(
 			'errors',
@@ -388,6 +403,31 @@ describe('a section read from its Markdown', () => {
 			'a map without its example',
 			`# First\n\n\`\`\`map\n${MAP}\n\`\`\``,
 			'line 3: a block of code is an example'
+		],
+		[
+			'a drawing that names none',
+			'# First\n\n## Goals\n\n### Slot {#slot}\n\n```drawing\nslot\n```',
+			'line 7: no drawing is named `slot`'
+		],
+		[
+			'a drawing marked with a word',
+			'# First\n\n## Goals\n\n### Slot {#slot}\n\n```drawing large\ngoal-item\n```',
+			'line 7: a drawing is a block `drawing`, without a word after it'
+		],
+		[
+			'a drawing outside an entry',
+			'# First\n\n## Goals\n\n```drawing\ngoal-item\n```',
+			'line 5: a drawing `drawing` stands right under the heading `###` of its entry'
+		],
+		[
+			'a drawing under what an entry says',
+			'# First\n\n## Goals\n\n### Slot {#slot}\n\nAn item ends here.\n\n```drawing\ngoal-item\n```',
+			'line 9: a drawing `drawing` stands right under the heading `###` of its entry'
+		],
+		[
+			'a second drawing of an entry',
+			'# First\n\n## Goals\n\n### Slot {#slot}\n\n```drawing\ngoal-item\n```\n\n```drawing\nitem\n```',
+			'line 11: a drawing `drawing` stands right under the heading `###` of its entry'
 		],
 		[
 			'a block of another language',
