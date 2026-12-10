@@ -10,9 +10,11 @@
 // - paragraphs and lists, with words of code between backquotes, `**strong**`, `*stressed*`, and
 //   links to a place of the manual, `[the colors](commands#colors)`, or `[red](#colors)` in the
 //   same section;
-// - tables, as GitHub writes them, a cell per column in each row and no alignment, since the page
-//   centers every cell; the heading of a column that holds a result is in bold,
-//   `` | `a` | **`a and b`** | ``, and the tables written one after the other stand side by side;
+// - tables, as GitHub writes them, a cell per column in each row: a truth table without alignment,
+//   since the page centers its cells, the heading of a column that holds a result in bold,
+//   `` | `a` | **`a and b`** | ``, the tables written one after the other side by side; a table to
+//   look things up in, every column aligned left, `| :--- | :--- |`, across the width of the text,
+//   the first cell of each row heading it;
 // - an example: a block of code `stepwise`, then its map, a block `map` that holds the fields of
 //   the `[map]` of the sandbox, which the core reads; `stepwise endless` for an example that
 //   never ends, on purpose, which ■ alone stops.
@@ -40,12 +42,14 @@ import {
 	nameAnchor,
 	plainText,
 	type Block,
+	type Cell,
 	type Column,
 	type Example,
 	type Inline,
+	type LookupTable,
 	type ManualPlace,
 	type ManualSection,
-	type Table
+	type TruthTable
 } from './manual-section.ts';
 
 /** The language of a block of code that holds an example. */
@@ -134,9 +138,11 @@ export function readSection(name: string, markdown: string): ManualSection {
 		} else if (node.type === 'code') {
 			// Its map comes right after it, taken from the same nodes, so that the loop skips it.
 			here.push({ kind: 'example', example: example(node, nodes.next().value, fail) });
+		} else if (node.type === 'table' && isLookup(node, fail)) {
+			here.push({ kind: 'lookup', table: lookupTable(node, name, fail) });
 		} else if (node.type === 'table') {
-			// A table right after another one joins it, side by side.
-			const read = table(node, name, fail);
+			// A truth table right after another one joins it, side by side.
+			const read = truthTable(node, name, fail);
 			const last = here.at(-1);
 			if (last?.kind === 'tables') here.splice(-1, 1, { ...last, tables: [...last.tables, read] });
 			else here.push({ kind: 'tables', tables: [read] });
@@ -219,15 +225,33 @@ function block(node: RootContent, name: string, fail: Fail): Block {
 }
 
 /**
- * A table: its first row holds the headings of its columns, a heading in bold for a column that
- * holds a result, and each other row a cell per column.
+ * Whether a table is one to look things up in, every column aligned left; a truth table has no
+ * alignment, and any other is refused.
  */
-function table(node: MarkdownTable, name: string, fail: Fail): Table {
-	if (node.align?.some((align) => align !== null)) {
-		throw fail(node, 'a table takes no alignment, `:---`: the page centers every cell');
+function isLookup(node: MarkdownTable, fail: Fail): boolean {
+	const align = node.align ?? [];
+	if (align.length > 0 && align.every((side) => side === 'left')) return true;
+	if (align.some((side) => side !== null)) {
+		throw fail(
+			node,
+			'a table is aligned left on every column, `:---`, to look things up in, or not at all, as a truth table'
+		);
 	}
+	return false;
+}
+
+/**
+ * A table, in the order of its file: its first row, the headings of its columns, each read by
+ * `heading`, then its other rows, a cell per column.
+ */
+function tableOf<Heading>(
+	node: MarkdownTable,
+	heading: (cell: TableCell) => Heading,
+	name: string,
+	fail: Fail
+): { columns: Heading[]; rows: Cell[][] } {
 	const [head, ...rows] = node.children;
-	const columns = (head?.children ?? []).map((cell) => column(cell, name, fail));
+	const columns = (head?.children ?? []).map(heading);
 	return {
 		columns,
 		rows: rows.map((row) => {
@@ -237,6 +261,16 @@ function table(node: MarkdownTable, name: string, fail: Fail): Table {
 			return row.children.map((cell) => phrasing(cell.children, name, fail));
 		})
 	};
+}
+
+/** A truth table: a heading in bold for a column that holds a result. */
+function truthTable(node: MarkdownTable, name: string, fail: Fail): TruthTable {
+	return tableOf(node, (cell) => column(cell, name, fail), name, fail);
+}
+
+/** A table to look things up in: its headings as they are written. */
+function lookupTable(node: MarkdownTable, name: string, fail: Fail): LookupTable {
+	return tableOf(node, (cell) => phrasing(cell.children, name, fail), name, fail);
 }
 
 /**

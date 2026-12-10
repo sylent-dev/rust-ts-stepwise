@@ -43,13 +43,28 @@ export interface Column {
 /** A cell of a table: a few words. */
 export type Cell = readonly Inline[];
 
-/** A table: its columns, then its rows, a cell per column. */
-export interface Table {
+/** A truth table: its columns, then its rows, a cell per column, each centered. */
+export interface TruthTable {
 	readonly columns: readonly Column[];
 	readonly rows: readonly (readonly Cell[])[];
 }
 
-/** What a part or an entry says, in its order: a paragraph, a list, tables, an example. */
+/**
+ * A table to look things up in (the conventions, in *Conventions*): across the width of the
+ * text, its cells on the left, the first cell of each row heading it. Neither results nor values
+ * lit: those are a truth table's.
+ */
+export interface LookupTable {
+	/** The headings of its columns. */
+	readonly columns: readonly Cell[];
+	/** Its rows, a cell per column, the first one heading the row. */
+	readonly rows: readonly (readonly Cell[])[];
+}
+
+/**
+ * What a part or an entry says, in its order: a paragraph, a list, truth tables, a table to look
+ * things up in, an example.
+ */
 export type Block =
 	| { readonly kind: 'paragraph'; readonly inlines: readonly Inline[] }
 	| {
@@ -58,7 +73,9 @@ export type Block =
 			readonly items: readonly (readonly Inline[])[];
 	  }
 	/** Tables written one after the other, side by side: the truth tables of `and`, `or`, `not`. */
-	| { readonly kind: 'tables'; readonly tables: readonly Table[] }
+	| { readonly kind: 'tables'; readonly tables: readonly TruthTable[] }
+	/** A table to look things up in, alone across the width of the text. */
+	| { readonly kind: 'lookup'; readonly table: LookupTable }
 	| { readonly kind: 'example'; readonly example: Example };
 
 /**

@@ -221,6 +221,58 @@ describe('a section read from its Markdown', () => {
 		]);
 	});
 
+	it('reads a table to look things up in, every column aligned left, its links in its cells', () => {
+		const section = readSection(
+			'conventions',
+			[
+				'# Conventions',
+				'| Convention | **Checked** |\n| :--- | :--- |\n| [Four spaces](#four-spaces) | `true` |',
+				'## Four spaces'
+			].join('\n\n')
+		);
+		const text = (words: string) => [{ kind: 'text', text: words }];
+		// A heading in bold stays a stress, and `true` a word of code: no result, no value lit.
+		expect(section.blocks).toStrictEqual([
+			{
+				kind: 'lookup',
+				table: {
+					columns: [text('Convention'), [{ kind: 'strong', children: text('Checked') }]],
+					rows: [
+						[
+							[
+								{
+									kind: 'link',
+									to: { section: 'conventions', anchor: 'four-spaces' },
+									children: text('Four spaces')
+								}
+							],
+							[{ kind: 'code', text: 'true' }]
+						]
+					]
+				}
+			}
+		]);
+	});
+
+	it('keeps a table to look things up in apart from the tables beside it', () => {
+		const section = readSection(
+			'first',
+			[
+				'# First',
+				'| `a` |\n| --- |\n| `true` |',
+				'| Name |\n| :--- |\n| x |',
+				'| Name |\n| :--- |\n| y |',
+				'| `b` |\n| --- |\n| `false` |'
+			].join('\n\n')
+		);
+		expect(section.blocks.map((block) => block.kind)).toStrictEqual([
+			'tables',
+			'lookup',
+			'lookup',
+			'tables'
+		]);
+	});
+
 	it.each([
 		['a section without its title', '## Move', 'first.md, line 1: a section starts with its title'],
 		['an empty file', '', 'first.md: a section starts with its title'],
@@ -273,14 +325,29 @@ describe('a section read from its Markdown', () => {
 			'line 5: a table has its line `| --- |` under its headings'
 		],
 		[
-			'a table aligned',
+			'a table aligned left on some of its columns alone',
 			'# First\n\n| a | b |\n| :-- | --- |\n| 1 | 2 |',
-			'line 3: a table takes no alignment'
+			'line 3: a table is aligned left on every column'
+		],
+		[
+			'a table centered',
+			'# First\n\n| a | b |\n| :-: | :-: |\n| 1 | 2 |',
+			'line 3: a table is aligned left on every column'
 		],
 		[
 			'a row with a cell too few',
 			'# First\n\n| a | b |\n| --- | --- |\n| 1 |',
 			'line 5: a row of this table has 2 cells, one per column'
+		],
+		[
+			'a row of a table to look things up in with a cell too few',
+			'# First\n\n| a | b |\n| :--- | :--- |\n| 1 |',
+			'line 5: a row of this table has 2 cells, one per column'
+		],
+		[
+			'a heading of a table and a row of it both wrong, the first in the file named',
+			'# First\n\n| [a](https://example.org) | b |\n| --- | --- |\n| 1 | 2 | 3 |',
+			'line 3: the link `https://example.org` leads to no place of the manual'
 		],
 		[
 			'a row with a cell too many',

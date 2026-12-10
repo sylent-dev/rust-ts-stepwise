@@ -149,6 +149,10 @@ Two themes, chosen in the settings: **Day Desk**, light, by default, and **Night
 
 The truth tables of *Conditions* are tables of a textbook, in a frame (chosen by the owner on 2026-12-09, on the mock-up, among fifteen styles): one line alone draws them, of `--hover`, one pixel wide, under each row, under the headings, before the columns that hold a result and around the table (the owner, 2026-12-09, over a frame, a line under the headings and a stroke two pixels wide before the results, in `--weak`, which stood out); the headings in `--weak` in the strong weight, the cells of a result on `--band`, the words of code without a chip; `true` in `--accent-text` in the extra-bold weight of the code, `false` in `--weak` in the weight of the text, so that the pattern of each operator shows at a glance. Set aside: the same table without a frame, or in a frame with rounded corners, the tables on a card with their headings on a band, alone or with the colors of `true` and `false`, the values on chips with every other row on a band, the results on amber, the values as pills, as lamps or as tiles of the map, each row written as a line of code, and, for the fun of exploring, two switches that light the results, the circuits of `and`, `or` and `not`, and their Venn diagrams (see the [backlog](backlog.md)).
 
+### Tables to look things up in the manual
+
+The table under the lead of *Conventions*, a row per convention, is a table to look things up, not a truth table (chosen by the owner on 2026-12-10, on the mock-up): across the width of the text, its cells on the left, the first one of each row heading it, on `--band`, a link to its part; the other cells in `--text`, *Yes* and *No* above all, which carry what the row says; the headings and the one line of `--hover` as the truth tables.
+
 ### Keyboard focus
 
 | Token | Value | Role |
