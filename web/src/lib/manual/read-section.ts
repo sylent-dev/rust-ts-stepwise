@@ -45,6 +45,7 @@ import { gfmTableFromMarkdown } from 'mdast-util-gfm-table';
 import { gfmTable } from 'micromark-extension-gfm-table';
 import {
 	anchorOf,
+	entryAnchors,
 	nameAnchor,
 	plainText,
 	type Block,
@@ -147,8 +148,7 @@ export function readSection(name: string, markdown: string): ManualSection {
 		} else if (node.type === 'heading' && node.depth === 3) {
 			if (!part) throw fail(node, 'an entry `###` stands in a part, under a heading `##`');
 			const { anchor, heading } = entryHeading(node, name, fail);
-			const aliases = heading.kind === 'names' ? heading.aliases : [];
-			for (const one of [anchor, ...aliases]) claim(node, one);
+			for (const one of entryAnchors({ anchor, heading })) claim(node, one);
 			part.entries.push({ anchor, heading, blocks: [] });
 		} else if (node.type === 'heading') {
 			throw fail(node, 'a section has one title `#`, parts `##` and entries `###`');

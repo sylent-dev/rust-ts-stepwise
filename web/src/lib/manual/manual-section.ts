@@ -189,13 +189,17 @@ export function plainText(inlines: readonly Inline[]): string {
 		.join('');
 }
 
+/** The anchors of an entry: its own, then those of its other names, which lead to it too. */
+export function entryAnchors({ anchor, heading }: Pick<Entry, 'anchor' | 'heading'>): string[] {
+	switch (heading.kind) {
+		case 'names':
+			return [anchor, ...heading.aliases];
+		case 'title':
+			return [anchor];
+	}
+}
+
 /** The anchors of a section: those of its parts, of its entries and of their other names. */
 export function anchorsOf(section: ManualSection): string[] {
-	return section.parts.flatMap((part) => [
-		part.anchor,
-		...part.entries.flatMap((entry) => [
-			entry.anchor,
-			...(entry.heading.kind === 'names' ? entry.heading.aliases : [])
-		])
-	]);
+	return section.parts.flatMap((part) => [part.anchor, ...part.entries.flatMap(entryAnchors)]);
 }

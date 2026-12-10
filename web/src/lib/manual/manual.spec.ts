@@ -100,7 +100,10 @@ function familyOf(example: Example): ErrorFamily | undefined {
 	return outcome?.type === 'failed' ? runtimeErrorText(outcome.error).family : undefined;
 }
 
-/** The entry of *Errors* that has no example: it would take about 100 seconds to reach its error. */
+/**
+ * The entry of *Errors* that has no example: it would take at least 100 seconds to reach its error,
+ * at two steps per second.
+ */
 const WITHOUT_EXAMPLE = 'endless-recursion';
 
 /**
@@ -116,9 +119,15 @@ function whenFound(family: ErrorFamily): [string, string] {
 			'Found before running when Stepwise sees it in the code, while running otherwise.'
 		];
 	}
-	return before
-		? ['Before running', 'Found before running.']
-		: ['While running', 'Found while running.'];
+	if (before) return ['Before running', 'Found before running.'];
+	if (running) return ['While running', 'Found while running.'];
+	throw new Error(`${family}: neither the checks nor a run give an error of this family`);
+}
+
+/** The first sentence of a text, up to its first full stop followed by a space, or the whole. */
+function firstSentence(text: string): string {
+	const end = text.indexOf('. ');
+	return end === -1 ? text : text.slice(0, end + 1);
 }
 
 /** The examples of the manual, each with the name of its section. */
@@ -319,13 +328,12 @@ describe('the manual of the website', () => {
 		const [, table, ...families] = (await sectionNamed('errors')).parts;
 		const lookup = table?.blocks.find((block) => block.kind === 'lookup');
 		const rows = lookup?.kind === 'lookup' ? lookup.table.rows : [];
-		// The column Found of its row, and the start of the first sentence of its part.
+		// The column Found of its row, and the first sentence of its part.
 		const written = ERROR_FAMILIES.map((family, index) => {
 			const [, found = []] = rows[index] ?? [];
 			const lead = families[index]?.blocks[0];
-			const sentence = lead?.kind === 'paragraph' ? plainText(lead.inlines) : '';
-			const [, start] = whenFound(family);
-			return [family, plainText(found), sentence.slice(0, start.length)];
+			const sentence = lead?.kind === 'paragraph' ? firstSentence(plainText(lead.inlines)) : '';
+			return [family, plainText(found), sentence];
 		});
 		expect(written).toStrictEqual(ERROR_FAMILIES.map((family) => [family, ...whenFound(family)]));
 	});

@@ -97,7 +97,7 @@ const ERRORS_PARTS = {
 // An error of 9. Errors: its name in the margin, as the commands of 2. Commands, what it is about and its
 // example beside it, then its fix told in a sentence (chosen by the owner on 2026-12-09, over its name as
 // a heading above it and its fix shown as a second example that plays). A recursion without end has no
-// example: it would take about 100 seconds to reach its 200 calls (the owner, 2026-12-10).
+// example: it would take at least 100 seconds to reach its 200 calls (the owner, 2026-12-10).
 const errorsEntry = entry => `<section class="manual-entry errors-entry"><h3 class="manual-sign errors-sign">${entry.name}</h3><div class="manual-about">
   <p>${entry.text}</p>${entry.example ? errorsExample(entry.example) : ""}<p class="errors-fix">${entry.fix}</p></div></section>`;
 

@@ -360,6 +360,11 @@ describe('a section read from its Markdown', () => {
 			'line 5: the anchor `move` is empty, or given twice'
 		],
 		[
+			'another name of an entry given twice',
+			'# First\n\n## Sense\n\n### `front_is_clear()` `left_is_clear()`\n\n### `left_is_clear()`',
+			'line 7: the anchor `left_is_clear` is empty, or given twice'
+		],
+		[
 			'an example without its map',
 			'# First\n\n```stepwise\nforward()\n```',
 			'line 3: an example is followed by its map'
