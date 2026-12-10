@@ -24,9 +24,9 @@
 //   never ends, on purpose, which ■ alone stops; `stepwise error` for one with an error, on
 //   purpose, followed by its map when it stops on the error while running, without one when the
 //   checks refuse it, since nothing moves;
-// - right under the heading of an entry, its drawing, which the margin shows above its title: a
-//   block `drawing` that holds the name of one of drawings.ts, an element of the map as a level
-//   file names it (`goal-item`), or `painted-passages`.
+// - right under the heading of an entry named by a few words, its drawing, which the margin shows
+//   above its title: a block `drawing` that holds the name of one of drawings.ts, an element of
+//   the map as a level file names it (`goal-item`), or `painted-passages`.
 //
 // Anything else (a picture, a quote, other HTML, a deeper heading) is refused with its line: the
 // tests read every file, so that the manual never holds what the page can't draw. A table without
@@ -98,7 +98,6 @@ type Fail = (node: Nodes | undefined, reason: string) => Error;
 interface ReadEntry {
 	anchor: string;
 	heading: EntryHeading;
-	drawing?: DrawingName;
 	blocks: Block[];
 }
 
@@ -166,10 +165,16 @@ export function readSection(name: string, markdown: string): ManualSection {
 			if (!entry || heading?.type !== 'heading' || heading.depth !== 3) {
 				throw fail(
 					node,
-					`a drawing \`${DRAWING}\` stands right under the heading \`###\` of its entry`
+					`a block \`${DRAWING}\` stands right under the heading \`###\` of its entry`
 				);
 			}
-			entry.drawing = drawingName(node, fail);
+			if (entry.heading.kind !== 'title') {
+				throw fail(
+					node,
+					`a block \`${DRAWING}\` draws an entry named by a few words, not by its names`
+				);
+			}
+			entry.heading = { ...entry.heading, drawing: drawingName(node, fail) };
 		} else if (node.type === 'code') {
 			// Its map comes right after it, which the loop then skips.
 			const read = example(node, body[index + 1], fail);

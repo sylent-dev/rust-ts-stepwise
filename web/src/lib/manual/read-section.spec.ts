@@ -225,8 +225,11 @@ describe('a section read from its Markdown', () => {
 		expect(section.parts[0]?.entries).toStrictEqual([
 			{
 				anchor: 'item-slot',
-				heading: { kind: 'title', title: [{ kind: 'text', text: 'Item slot' }] },
-				drawing: 'goal-item',
+				heading: {
+					kind: 'title',
+					title: [{ kind: 'text', text: 'Item slot' }],
+					drawing: 'goal-item'
+				},
 				blocks: [{ kind: 'paragraph', inlines: [{ kind: 'text', text: 'An item ends here.' }] }]
 			}
 		]);
@@ -417,17 +420,22 @@ describe('a section read from its Markdown', () => {
 		[
 			'a drawing outside an entry',
 			'# First\n\n## Goals\n\n```drawing\ngoal-item\n```',
-			'line 5: a drawing `drawing` stands right under the heading `###` of its entry'
+			'line 5: a block `drawing` stands right under the heading `###` of its entry'
 		],
 		[
 			'a drawing under what an entry says',
 			'# First\n\n## Goals\n\n### Slot {#slot}\n\nAn item ends here.\n\n```drawing\ngoal-item\n```',
-			'line 9: a drawing `drawing` stands right under the heading `###` of its entry'
+			'line 9: a block `drawing` stands right under the heading `###` of its entry'
 		],
 		[
 			'a second drawing of an entry',
 			'# First\n\n## Goals\n\n### Slot {#slot}\n\n```drawing\ngoal-item\n```\n\n```drawing\nitem\n```',
-			'line 11: a drawing `drawing` stands right under the heading `###` of its entry'
+			'line 11: a block `drawing` stands right under the heading `###` of its entry'
+		],
+		[
+			'a drawing of an entry named by its names',
+			'# First\n\n## Carry\n\n### `pick_up()`\n\n```drawing\nitem\n```',
+			'line 7: a block `drawing` draws an entry named by a few words, not by its names'
 		],
 		[
 			'a block of another language',

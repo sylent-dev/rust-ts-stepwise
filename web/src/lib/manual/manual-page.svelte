@@ -10,8 +10,8 @@
 	import { levelMessage, type LevelEntry } from '#lib/levels/levels.ts';
 	import Wordmark from '#lib/shell/wordmark.svelte';
 	import BackButton from './back-button.svelte';
-	import ElementDrawing from './element-drawing.svelte';
 	import InlineText from './inline-text.svelte';
+	import ManualEntry from './manual-entry.svelte';
 	import type { Section } from './manual.ts';
 	import TextBlocks from './text-blocks.svelte';
 	import { anchorInSection } from './section-link.ts';
@@ -228,21 +228,7 @@
 					<h2 id={part.anchor}><InlineText inlines={part.title} /></h2>
 					<TextBlocks blocks={part.blocks} />
 					{#each part.entries as entry (entry.anchor)}
-						<section class="entry" id={entry.anchor}>
-							{#if entry.heading.kind === 'names'}
-								<h3 class="names" class:drawn={entry.drawing !== undefined}>
-									{#if entry.drawing}<ElementDrawing name={entry.drawing} />{/if}
-									{#each entry.heading.names as name (name)}<code>{name}</code>{/each}
-									{#each entry.heading.aliases as alias (alias)}<span id={alias}></span>{/each}
-								</h3>
-							{:else}
-								<h3 class="title" class:drawn={entry.drawing !== undefined}>
-									{#if entry.drawing}<ElementDrawing name={entry.drawing} />{/if}
-									<InlineText inlines={entry.heading.title} />
-								</h3>
-							{/if}
-							<div class="about"><TextBlocks blocks={entry.blocks} /></div>
-						</section>
+						<ManualEntry {entry} />
 					{/each}
 				{/each}
 			</article>
@@ -371,48 +357,8 @@
 		font: var(--weight-strong) var(--size-title) / var(--line-title) var(--font-text);
 	}
 
-	/* A part or an entry reached by its anchor stands a little under the top of the block. */
+	/* A part reached by its anchor stands a little under the top of the block, as an entry does. */
 	article [id] {
 		scroll-margin-top: var(--space-16);
-	}
-
-	/* An entry: its names in the margin, what it says beside them, a thin line between two. */
-	.entry {
-		display: grid;
-		grid-template-columns: 190px minmax(0, 1fr);
-		gap: 0 var(--space-16);
-		margin-top: var(--space-24);
-		padding-top: var(--space-16);
-		border-top: 1px solid var(--hover);
-	}
-
-	.names {
-		display: flex;
-		flex-direction: column;
-		gap: var(--space-2);
-		margin: 0;
-	}
-
-	.names code {
-		font: var(--weight-code-strong) var(--size-code) / var(--line-text) var(--font-code);
-		font-variant-ligatures: none;
-	}
-
-	/* An entry named by a few words, a common error of Errors: in the font of the text, in the
-	   strong weight of the names of the commands, its words of code without a chip. */
-	.title {
-		margin: 0;
-		font: var(--weight-strong) var(--size-lead) / var(--line-text) var(--font-text);
-	}
-
-	.title :global(code) {
-		font-weight: var(--weight-code-strong);
-	}
-
-	/* An element of *The map*: its drawing above its name, as the mock-up draws it. */
-	.drawn {
-		display: flex;
-		flex-direction: column;
-		gap: var(--space-6);
 	}
 </style>

@@ -3,10 +3,12 @@ import { menuEntries } from '#lib/command-menu/words.ts';
 import { check, Level, Sandbox, usedWords, vocabulary, type Outcome } from '#lib/core/core.ts';
 import { loadLevels } from '#lib/levels/levels.ts';
 import { loadTestCore } from '#lib/core/test-support.ts';
-import { MAP_ELEMENTS } from '#lib/legend/legend.ts';
+import { t } from '#lib/i18n.ts';
+import { elementMessage, MAP_ELEMENTS } from '#lib/legend/legend.ts';
 import { ERROR_FAMILIES, type ErrorFamily } from '#lib/errors/error-family.ts';
 import { errorText, FAMILIES_BEFORE_RUNNING } from '#lib/errors/error-text.ts';
 import { FAMILIES_WHILE_RUNNING, runtimeErrorText } from '#lib/errors/runtime-error-text.ts';
+import type { DrawingName } from './drawings.ts';
 import { exampleLines, wavePlace } from './example-lines.ts';
 import {
 	isSectionName,
@@ -42,6 +44,19 @@ function folder(texts: Record<string, string>): ManualFiles {
 			`/manual/en/${name}.md`,
 			() => Promise.resolve(text)
 		])
+	);
+}
+
+/** The entries of a section drawn above their titles, with their drawings and their titles. */
+function drawnEntries(
+	section: ManualSection | undefined
+): { drawing: DrawingName; title: string }[] {
+	return (section?.parts ?? []).flatMap(({ entries }) =>
+		entries.flatMap(({ heading }) =>
+			heading.kind === 'title' && heading.drawing !== undefined
+				? [{ drawing: heading.drawing, title: plainText(heading.title) }]
+				: []
+		)
 	);
 }
 
@@ -227,8 +242,17 @@ describe('the manual of the website', () => {
 
 	it('draws in The map each element of the legend of a map, and the painted passages, once each', async () => {
 		const map = (await loadManual()).find(({ name }) => name === 'the-map');
-		const drawn = map?.text.parts.flatMap((part) => part.entries.map((entry) => entry.drawing));
-		expect(drawn?.toSorted()).toStrictEqual([...MAP_ELEMENTS, 'painted-passages'].toSorted());
+		const drawn = drawnEntries(map?.text).map(({ drawing }) => drawing);
+		expect(drawn.toSorted()).toStrictEqual([...MAP_ELEMENTS, 'painted-passages'].toSorted());
+	});
+
+	it('names each element of the map in The map as its legend does, so that the learner finds it there', async () => {
+		const map = (await loadManual()).find(({ name }) => name === 'the-map');
+		const named = drawnEntries(map?.text).flatMap(({ drawing, title }) =>
+			drawing === 'painted-passages' ? [] : [[title, t(elementMessage(drawing, 'name'))]]
+		);
+		expect(named).toHaveLength(MAP_ELEMENTS.length);
+		for (const [written, legend] of named) expect(written).toBe(legend);
 	});
 
 	it('links only to sections and anchors that exist', async () => {

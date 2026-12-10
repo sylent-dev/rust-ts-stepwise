@@ -284,21 +284,16 @@ test('Each element of The map is drawn above its name in the margin, the robot f
 	page
 }) => {
 	await page.goto('manual/the-map');
-	const headings = page.locator('article .entry h3');
+	const entries = page.locator('article .entry');
 	// The entries are read once the section is there: an empty list would hold nothing.
-	await expect(headings).toHaveCount(10);
-	const places = await headings.evaluateAll((all) =>
-		all.map((heading) => {
-			const drawing = heading.querySelector('.drawing');
-			const name = document.createRange();
-			if (drawing) name.setStartAfter(drawing);
-			name.setEnd(heading, heading.childNodes.length);
-			return {
-				name: name.toString().trim(),
-				drawing: drawing?.getBoundingClientRect(),
-				text: name.getBoundingClientRect()
-			};
-		})
+	await expect(entries).toHaveCount(10);
+	const places = await entries.evaluateAll((all) =>
+		all.map((entry) => ({
+			name: entry.querySelector('h3 .words')?.textContent,
+			drawing: entry.querySelector('h3 .drawing')?.getBoundingClientRect(),
+			words: entry.querySelector('h3 .words')?.getBoundingClientRect(),
+			margin: entry.querySelector('h3')?.getBoundingClientRect()
+		}))
 	);
 	expect(places.map(({ name }) => name)).toStrictEqual([
 		'Floor',
@@ -312,9 +307,13 @@ test('Each element of The map is drawn above its name in the margin, the robot f
 		'Item slot',
 		'Goal not met'
 	]);
-	for (const { name, drawing, text } of places) {
-		expect(drawing?.bottom, name).toBeLessThanOrEqual(text.top);
-		expect(drawing?.left, name).toBe(text.left);
+	for (const { name, drawing, words, margin } of places) {
+		expect(drawing?.bottom, `${String(name)}: above its name`).toBeLessThanOrEqual(words?.top ?? 0);
+		expect(drawing?.left, `${String(name)}: in line with its name`).toBe(words?.left);
+		// A drawing wider than the margin would reach the text of its entry.
+		expect(drawing?.right, `${String(name)}: in the margin`).toBeLessThanOrEqual(
+			margin?.right ?? 0
+		);
 	}
 
 	const robot = page.locator('#robot .drawing svg');

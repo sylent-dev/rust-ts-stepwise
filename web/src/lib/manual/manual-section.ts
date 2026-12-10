@@ -107,8 +107,6 @@ export interface Entry {
 	 */
 	readonly anchor: string;
 	readonly heading: EntryHeading;
-	/** The drawing above its heading, an element of *The map*, if any. */
-	readonly drawing?: DrawingName;
 	readonly blocks: readonly Block[];
 }
 
@@ -123,8 +121,11 @@ export type EntryHeading =
 			readonly names: readonly string[];
 			readonly aliases: readonly string[];
 	  }
-	/** A few words, with words of code among them. */
-	| { readonly kind: 'title'; readonly title: readonly Inline[] };
+	/**
+	 * A few words, with words of code among them, and the drawing above them of an element of *The
+	 * map*, if any.
+	 */
+	| { readonly kind: 'title'; readonly title: readonly Inline[]; readonly drawing?: DrawingName };
 
 /** A part of a section, under its heading: a category of the commands, a notion. */
 export interface Part {
