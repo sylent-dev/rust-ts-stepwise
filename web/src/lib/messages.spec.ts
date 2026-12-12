@@ -28,6 +28,7 @@ import { ERROR_PARTS, ERROR_SUBJECTS, errorMessage } from '#lib/errors/error-tex
 import { RUNTIME_ERROR_SUBJECTS } from '#lib/errors/runtime-error-text.ts';
 import { COMMAND_TEXTS, commandMessage } from '#lib/level-screen/level-commands.ts';
 import { ELEMENT_PARTS, elementMessage, MAP_ELEMENTS } from '#lib/legend/legend.ts';
+import { SAYINGS, sayingMessage } from '#lib/manual/sayings.ts';
 import { chapters } from '#lib/core/core.ts';
 import { levelFile, loadTestCore } from '#lib/core/test-support.ts';
 import {
@@ -92,6 +93,7 @@ const FAMILIES: Readonly<Record<string, Family>> = {
 		names: MENU_WORDS.flatMap((word) => WORD_PARTS.map((part) => wordMessage(word, part)))
 	},
 	givenMessage: { prefix: 'commands-given-', names: GIVEN_NAMES.map(givenMessage) },
+	sayingMessage: { prefix: 'manual-saying-', names: SAYINGS.map(sayingMessage) },
 	errorMessage: {
 		prefix: 'error-',
 		names: [...ERROR_SUBJECTS, ...RUNTIME_ERROR_SUBJECTS].flatMap((subject) =>

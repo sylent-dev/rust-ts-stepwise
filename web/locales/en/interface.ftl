@@ -883,3 +883,28 @@ manual-search-try-word = loop
 # $letters (String): as for `manual-search-empty`.
 # $command (String), $word (String): as for `manual-search-try`.
 manual-search-empty-said = { manual-search-empty } { manual-search-try }
+
+## The robot of the large screen, on the right of the text of the manual: one sentence per visit,
+## drawn at random, and the next one at each click on its head. Kind winks that a whole class can
+## read, without a signature. Each holds on one line: the robot only shows where the longest one
+## fits, so a longer translation only shows it in a wider window.
+
+# A saying of the Zen of Python (PEP 20), in the public domain: its usual translation.
+manual-saying-explicit = Explicit is better than implicit.
+manual-saying-impressive = Reading the manual? Impressive.
+# The indentation of a block is four spaces (see Indentation and blocks in the manual).
+manual-saying-four-spaces = Four spaces. Not three. Four.
+# A saying of the Zen of Python, as `manual-saying-explicit`.
+manual-saying-readability = Readability counts.
+manual-saying-try-again = Try it. Then try again.
+manual-saying-errors-talk = Errors talk. Listen to them.
+# Named after the command of the level screen that runs one step of the program.
+manual-saying-step = No shame in pressing { command-step }.
+# A saying of the Zen of Python, as `manual-saying-explicit`.
+manual-saying-simple = Simple is better than complex.
+manual-saying-loops = Loops? I could go on forever.
+manual-saying-good-name = A good name says it all.
+manual-saying-walls = I never bump into walls. Almost.
+# A saying of the Zen of Python, as `manual-saying-explicit`.
+manual-saying-errors-silent = Errors should never pass silently.
+manual-saying-one-step = One step at a time.

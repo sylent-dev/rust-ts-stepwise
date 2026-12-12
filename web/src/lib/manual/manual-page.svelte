@@ -3,7 +3,8 @@
      column of the sections, the name at its top, the search under it and the way back at its
      bottom, the parts of the open section under it, the one in view marked while the text scrolls,
      or the results of the search while letters are typed; the text of the section
-     on the right, up to the right edge of the window, where its scroll bar stands. -->
+     on the right, up to the right edge of the window, where its scroll bar stands; on a large
+     screen, the robot in the room left on the right of the text. -->
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { match, resolve } from '$app/paths';
@@ -13,6 +14,7 @@
 	import BackButton from './back-button.svelte';
 	import InlineText from './inline-text.svelte';
 	import ManualEntry from './manual-entry.svelte';
+	import ManualRobot from './manual-robot.svelte';
 	import ManualSearch from './manual-search.svelte';
 	import { type Section, sectionTitle } from './manual.ts';
 	import TextBlocks from './text-blocks.svelte';
@@ -275,13 +277,17 @@
 			</article>
 		</main>
 	{/key}
+	<!-- Outside the block of the text, which each section draws again: one sentence per visit. -->
+	<div class="robot"><ManualRobot /></div>
 </div>
 
 <style>
 	/* The column of the sections, then the text up to the right edge of the window, where its
-	   scroll bar stands; on a large screen, the room left on the right of the text, where the robot
-	   comes at step 22d. */
+	   scroll bar stands; the column narrow enough to read, and the room left on its right, where
+	   the robot stands over the text. */
 	.manual {
+		--text-width: 840px;
+
 		flex: 1;
 		min-height: 0;
 		display: grid;
@@ -374,16 +380,36 @@
 	   window's, lays out its entries and their examples, so that the drawer, as narrow, lays them
 	   out the same (see Narrow window in specs.md). */
 	.text {
+		grid-area: 1 / 2;
 		container: manual-text / inline-size;
 		overflow: hidden auto;
 	}
 
 	article {
 		box-sizing: border-box;
-		max-width: 840px;
+		max-width: var(--text-width);
 		padding: var(--space-40);
 		font-size: var(--size-lead);
 		line-height: var(--line-reading);
+	}
+
+	/* The room on the right of the column of text, over the block of the text, which the wheel
+	   still scrolls through it: only from the large screen on, where the column of the sections
+	   keeps its width, so that the robot never shows where that column is narrower. Hidden, it
+	   keeps the sentence of the visit. */
+	.robot {
+		display: none;
+		grid-area: 1 / 2;
+		justify-self: end;
+		width: calc(100% - var(--text-width));
+		min-height: 0;
+		pointer-events: none;
+	}
+
+	@media (min-width: 1600px) {
+		.robot {
+			display: block;
+		}
 	}
 
 	/* A text under 640 pixels, in a window under about 890: 24 pixels on its sides, as the other

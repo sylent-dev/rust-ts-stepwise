@@ -6,8 +6,9 @@
 // button, and which play on their maps, one at a time; the examples with an error, which show it;
 // the table of the families of Errors, which leads to each common error; the drawings of the
 // elements of The map, above their names; the text up to the right edge of the window, its column
-// narrow enough to read; the column of the sections, whole, or following the part marked in a
-// window too low for it; the manual from 800 × 480 pixels, where the other screens show their
+// narrow enough to read; the robot on its right, which shows only where its longest sentence fits,
+// never under the large screen; the column of the sections, whole, or following the part marked in
+// a window too low for it; the manual from 800 × 480 pixels, where the other screens show their
 // message, the name of an entry above it and the map of an example under its code in a narrow one.
 import { readdirSync } from 'node:fs';
 import type { Locator, Page } from '@playwright/test';
@@ -683,9 +684,136 @@ test('The text of the manual goes up to the right edge of the window, where its 
 			.getByRole('main')
 			.evaluate((text) => text.getBoundingClientRect().right);
 		expect(right, `at ${String(width)} pixels`).toBe(width);
-		// Its column stays narrow enough to read, the room on its right left empty.
+		// Its column stays narrow enough to read, the room on its right left to the robot.
 		const column = await page.locator('article').boundingBox();
 		expect(column?.width, `at ${String(width)} pixels`).toBeLessThanOrEqual(840);
+	}
+});
+
+/** The robot of the large screen, in the room on the right of the column of text. */
+function robot(page: Page) {
+	return page.locator('.robot');
+}
+
+/** The room that the robot keeps on each side of the bubble of its longest sentence. */
+const ROBOT_MARGIN = 24;
+
+/**
+ * Counts in `data-pops` of the robot the animations that start in it from now on: one that a
+ * check would read too late, once played, is counted all the same. Once per page, or each would be
+ * counted twice.
+ */
+async function countPops(page: Page) {
+	await robot(page).evaluate((room) => {
+		room.dataset.pops = '0';
+		room.addEventListener('animationstart', () => {
+			room.dataset.pops = String(Number(room.dataset.pops) + 1);
+		});
+	});
+}
+
+test('On a large screen, the robot says one sentence on the right of the text, and the next one at each click on its head', async ({
+	page
+}) => {
+	// Its pops counted before it shows: hidden in a window under the large screen.
+	await page.setViewportSize({ width: 1280, height: 1080 });
+	await page.goto('manual/commands');
+	await countPops(page);
+	await page.setViewportSize({ width: 1920, height: 1080 });
+	const head = robot(page).locator('.head');
+	const bubble = robot(page).locator('.shown');
+	await expect(head).toBeVisible();
+
+	// One of its sentences, which it measures in their order, and which doesn't pop.
+	const sayings = await robot(page).locator('.sayings p').allTextContents();
+	const first = (await bubble.textContent()) ?? '';
+	expect(sayings).toContain(first);
+	await expect(bubble).toHaveCSS('animation-name', 'none');
+	await expect(robot(page)).toHaveAttribute('data-pops', '0');
+	const after = (saying: string) =>
+		sayings.at((sayings.indexOf(saying) + 1) % sayings.length) ?? '';
+	const next = after(first);
+
+	// Centered in the room on the right of the column of text, above the head.
+	const room = await page.locator('article').evaluate((column) => ({
+		left: column.getBoundingClientRect().right,
+		right: window.innerWidth
+	}));
+	const said = await bubble.boundingBox();
+	const drawn = await head.boundingBox();
+	if (!said || !drawn) throw new Error('the bubble or the head of the robot isn’t drawn');
+	expect(Math.abs(said.x + said.width / 2 - (room.left + room.right) / 2)).toBeLessThan(1);
+	expect(said.y + said.height).toBeLessThanOrEqual(drawn.y);
+
+	// A click says the next sentence, the keyboard staying in the text; the new one pops.
+	const text = page.getByRole('main');
+	await text.focus();
+	await head.click();
+	await expect(bubble).toHaveText(next);
+	await expect(text).toBeFocused();
+	await expect(robot(page)).toHaveAttribute('data-pops', '1');
+	// Once, never again when the robot shows again in a window widened.
+	await expect(bubble).toHaveCSS('animation-name', 'none');
+	await page.setViewportSize({ width: 1280, height: 1080 });
+	await expect(head).toBeHidden();
+	await page.setViewportSize({ width: 1920, height: 1080 });
+	await expect(bubble).toHaveText(next);
+	await expect(bubble).toHaveCSS('animation-name', 'none');
+	await expect(robot(page)).toHaveAttribute('data-pops', '1');
+
+	// A decoration: a screen reader doesn't read it, and Tab never reaches its head.
+	expect(await robot(page).ariaSnapshot()).toBe('');
+	await expect(head).toHaveAttribute('tabindex', '-1');
+
+	// One sentence per visit: another section keeps it.
+	await sections(page).getByRole('link', { name: '4. Conditions' }).click();
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('4. Conditions');
+	await expect(bubble).toHaveText(next);
+
+	// The wheel over the bubble scrolls the text under it.
+	const over = await bubble.boundingBox();
+	if (!over) throw new Error('the bubble of the robot isn’t drawn');
+	await page.mouse.move(over.x + over.width / 2, over.y + over.height / 2);
+	await page.mouse.wheel(0, 300);
+	await expect.poll(() => text.evaluate((block) => block.scrollTop)).toBeGreaterThan(0);
+
+	// For a learner who asked for less motion, the new sentence doesn't pop, nor later, when they
+	// no longer ask.
+	await page.emulateMedia({ reducedMotion: 'reduce' });
+	await head.click();
+	await expect(bubble).toHaveText(after(next));
+	await expect(bubble).toHaveCSS('animation-name', 'none');
+	await expect(robot(page)).toHaveAttribute('data-pops', '1');
+	await page.emulateMedia({ reducedMotion: 'no-preference' });
+	await expect(bubble).toHaveCSS('animation-name', 'none');
+	await expect(robot(page)).toHaveAttribute('data-pops', '1');
+});
+
+test('The robot shows only where its longest sentence fits beside the column of text', async ({
+	page
+}) => {
+	await page.setViewportSize({ width: 1920, height: 1080 });
+	await page.goto('manual/commands');
+	const head = robot(page).locator('.head');
+	await expect(head).toBeVisible();
+	const longest = await robot(page)
+		.locator('.sayings')
+		.evaluate((sayings) => sayings.clientWidth);
+	const column = await page
+		.locator('article')
+		.evaluate((article) => article.getBoundingClientRect().right);
+	const from = column + longest + 2 * ROBOT_MARGIN;
+	// The column of the sections keeps its width from the large screen on, where the robot shows.
+	expect(from).toBeGreaterThanOrEqual(1600);
+
+	// Each width from one where it shows: a head hidden already would be found hidden before the
+	// page measures the new window. Never below the large screen, even where its sentence would fit
+	// beside the narrower column of the sections, as at 1599 pixels.
+	for (const width of [from - 1, 1599, 1280]) {
+		await page.setViewportSize({ width: from, height: 900 });
+		await expect(head).toBeVisible();
+		await page.setViewportSize({ width, height: 900 });
+		await expect(head).toBeHidden();
 	}
 });
 

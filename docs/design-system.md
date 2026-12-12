@@ -54,7 +54,7 @@ Two themes, chosen in the settings: **Day Desk**, light, by default, and **Night
 | Token | Day Desk | Night Desk | Role |
 |---|---|---|---|
 | `--app-bg` | `#c9d0d9` | `#39424f` | The window, behind its blocks. |
-| `--band` | `#eceff3` | `#171b21` | The header, the status bar, the rows of tabs, the sides of the manual and its examples of code; the columns of a table of the manual that hold a result, apart from the values they come from. |
+| `--band` | `#eceff3` | `#171b21` | The header, the status bar, the rows of tabs, the sides of the manual and its examples of code, the bubble of its robot on a large screen; the columns of a table of the manual that hold a result, apart from the values they come from. |
 | `--band-hover` | `#dde2e8` | `#2a313b` | A button of a band under the pointer; **All levels** at rest along the bottom of the success panel, so that it stands apart from **Stay on this level**, in `--band`, without a line between them (decided on 2026-12-05). |
 | `--surface` | `#fafbfc` | `#1e232b` | The editor and the content of a screen. |
 | `--hover` | `#e4e8ed` | `#333b47` | A row under the pointer, on a surface or in what opens over the screen; in a menu, the row chosen with the keys, the row of the screen already shown, lit as if already chosen, and the row whose choices show beside it; a thin line between two rows, and the one at the 80th column of the editor; the fill of the pair of parentheses at the cursor; the track of a scroll bar; the console under the map of an example of the manual, and the side of its map, the map centered in it when the code is taller (decided by the owner on 2026-12-09, over the grey of the code, so that the map reads apart from it); every line of a table of the manual: under a row, under the headings, before the columns of a result, and its frame (the owner, 2026-12-09: one line alone, the `--weak` of the frame stood out). |
@@ -215,7 +215,7 @@ In pixels, as the whole layout: the zoom of the browser scales them together.
 | `--size-text` | `13.5px` | The text of the interface: the menus, the tabs, the buttons, the sentences. |
 | `--size-lead` | `15px` | What is read at length (the manual, a message in place of the screen), what names a zone (the level, a chapter), a large button. |
 | `--size-title` | `18px` | The title of a panel or of a goal, a question, **Let's go**, the level chosen on the home screen, a section of the manual, the words used by a level done. |
-| `--size-display` | `27px` | The title of a page, a great moment. |
+| `--size-display` | `27px` | The title of a page, a great moment; what the robot of the large screen says in the manual. |
 | `--size-code` | `14px` | The code: the editor, the list of the command menu, the examples of the manual. |
 | `--size-code-small` | `13px` | The code in the denser panels: the console, the variables, an example of the command menu. |
 | `--size-code-in-text` | `0.96em` | A word of code in a sentence, from the size of the sentence (see Code in a message). |

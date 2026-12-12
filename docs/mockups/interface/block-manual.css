@@ -179,10 +179,10 @@ a.manual-name:hover { background: var(--band-hover); }
 @media (prefers-reduced-motion: reduce) { .manual-example.is-done .manual-run { animation: none; } }
 
 /* The robot of the large screen, centered in the room left on the right of the text, over the content
-   that scrolls under it, its speech bubble above it; the size of the head (80 px) and of the words
-   (25 px) tuned by eye; each sentence on one line. The wheel goes through it to the text, its head
-   alone taking a click. */
-.manual-buddy { position: absolute; top: 0; right: 0; bottom: 0; left: calc(270px + 840px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(25px * .7); padding: 0 var(--space-40); pointer-events: none; }
+   that scrolls under it, its speech bubble above it; the size of the head (80 px) tuned by eye, the
+   words in the size of the title of a page; each sentence on one line, 24 pixels at least on each
+   side of the bubble. The wheel goes through it to the text, its head alone taking a click. */
+.manual-buddy { position: absolute; top: 0; right: 0; bottom: 0; left: calc(270px + 840px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .7em; padding: 0 var(--space-24); font-size: var(--size-display); pointer-events: none; }
 .manual-buddy-head { pointer-events: auto; }
 .manual-bubble { position: relative; white-space: nowrap; padding: .7em 1em; background: var(--band); color: var(--text); border-radius: var(--radius-bubble); font: var(--weight-strong) var(--size-display)/var(--line-title) var(--font-name); text-align: center; }
 .manual-bubble::after { content: ""; position: absolute; left: calc(50% - 12px); bottom: -11px; border: 12px solid transparent; border-bottom: 0; border-top-color: var(--band); }
