@@ -200,21 +200,27 @@ function manualWindow({ size = [1280, 720], back = "18. Paint a square", query =
 }
 
 // On a large screen, the room left on the right of the text: the head of the robot says one sentence per
-// visit, drawn at random; a click on it makes it say another, an easter egg to find. Only to fill the
-// room: it never moves by itself, nor scrolls with the text. Kind words, readable by a whole class, each
-// on one line: the robot only shows when the room fits the longest (365 pixels at 25 pixels), which it
-// does from the large screen on, On this page gone.
-const MANUAL_BUDDY_FROM = 1600; // LARGE_FROM, of window.js, which loads after this script
+// visit, drawn at random; a click on it makes it say the next one, an easter egg to find. Only to fill
+// the room: it never moves by itself, nor scrolls with the text. Kind words, readable by a whole class,
+// each on one line: the robot only shows when the room fits the longest with 24 pixels on each side,
+// which the application measures (decided on 2026-12-12): its bubble is 455 pixels wide at 27 pixels,
+// shown from about 1630 pixels wide, where 1600 left it 10 to 17 pixels from the edge. Nine sentences
+// of the mock-up, and four more of the robot's own (the owner, 2026-12-12).
+const MANUAL_BUDDY_FROM = 1630;
 const MANUAL_SAYINGS = [
   "Explicit is better than implicit.",
   "Reading the manual? Impressive.",
   "Four spaces. Not three. Four.",
   "Readability counts.",
+  "Try it. Then try again.",
   "Errors talk. Listen to them.",
   "No shame in pressing Step.",
   "Simple is better than complex.",
+  "Loops? I could go on forever.",
+  "A good name says it all.",
   "I never bump into walls. Almost.",
   "Errors should never pass silently.",
+  "One step at a time.",
 ];
 let manualSaying = 0;
 const manualSays = index => `<p>${MANUAL_SAYINGS[index % MANUAL_SAYINGS.length]}</p>`;
