@@ -3,7 +3,7 @@
      first. It blocks nothing: the learner may go on typing under it, and it stays until they
      answer it, or until a program starts. Its words are its links, without buttons, as the
      mock-up draws them: the word *manual* opens the manual at the place of the level, in the tab
-     of the manual, which answers nothing, the offer staying; the word *hint* accepts it; ×, at the
+     of the manual, which a screen reader hears, and answers nothing, the offer staying; the word *hint* accepts it; ×, at the
      end of its words, or Escape refuses it. It leaves the keyboard where it is: the keys reach it
      after the place of the level. A screen reader says it as it comes. It is there at once,
      without a motion, as the bubble of the goal (see Motion in docs/design-system.md). -->
@@ -30,6 +30,12 @@
 	}
 
 	let { open = $bindable(), manual, onaccept, onleave }: Props = $props();
+
+	/**
+	 * What a screen reader hears after the word *manual*, that it opens another tab: a description,
+	 * kept out of the words that it says as the offer comes, never a part of their sentence.
+	 */
+	const otherTab = $props.id();
 
 	/** Its words, cut around the words *manual* and *hint*, which are its links. */
 	const words = tPieces('hint-offer', {
@@ -74,6 +80,7 @@
 							class="link"
 							href={resolve(manualPath(manual))}
 							target={MANUAL_TAB}
+							aria-describedby={otherTab}
 							onmousedown={keepFocus}>{piece.text}</a
 						>{:else}<button
 							type="button"
@@ -99,6 +106,8 @@
 		</div>
 	{/if}
 </div>
+<!-- Out of the zone, which would say it with the offer; hidden, a description all the same. -->
+<span id={otherTab} hidden>{t('screen-other-tab')}</span>
 
 <style>
 	/* Under the place of the level, centered on the crossing of the two columns as the bubble of

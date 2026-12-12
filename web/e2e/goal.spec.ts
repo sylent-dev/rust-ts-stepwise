@@ -151,10 +151,11 @@ test('Read the manual opens the manual at the place of the level, in a tab of it
 	const bubble = bubbleOf(page, 'A long way');
 	await expect(bubble).toBeVisible();
 	await expect(codeOf(page)).toBeFocused();
-	const [manual] = await Promise.all([
-		context.waitForEvent('page'),
-		bubble.getByRole('link', { name: 'Read the manual' }).click()
-	]);
+	const read = bubble.getByRole('link', { name: 'Read the manual' });
+	// A screen reader hears that it opens another tab; the eye sees the name alone.
+	await expect(read).toHaveAccessibleName('Read the manual (opens in another tab)');
+	await expect(read.locator('.said')).toHaveCSS('clip-path', 'inset(50%)');
+	const [manual] = await Promise.all([context.waitForEvent('page'), read.click()]);
 	await expect(manual).toHaveURL(/\/manual\/loops#repeat$/);
 	await expect(manual.getByRole('heading', { level: 1 })).toHaveText('5. Loops');
 	await expect(

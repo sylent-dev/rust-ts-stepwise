@@ -205,7 +205,8 @@
 						{t('goal-show-hint')}
 					</button>
 				{/if}
-				<!-- The manual opens in a tab of its own: the keyboard stays here, the code most often. -->
+				<!-- The manual opens in a tab of its own, which a screen reader hears: the keyboard stays
+			     here, the code most often. -->
 				<a
 					class="goal-link"
 					href={resolve(manualPath(manual))}
@@ -213,6 +214,7 @@
 					onmousedown={keepFocus}
 				>
 					{t('goal-read-manual')}
+					<span class="said">{t('screen-other-tab')}</span>
 				</a>
 			</div>
 		</div>

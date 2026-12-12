@@ -2,7 +2,7 @@
 // with the step that codes its command, never greyed before it (see roadmap.md).
 
 import { t } from '#lib/i18n.ts';
-import { MANUAL_TAB } from '#lib/manual/manual-link.ts';
+import { MANUAL_TAB, manualPath } from '#lib/manual/manual-link.ts';
 import type { Menu, MenuRow } from '#lib/shell/menus.ts';
 import type { LevelCommand, LevelCommands } from './level-commands.ts';
 import { speedChoices, type SpeedSetting } from './speeds.ts';
@@ -84,7 +84,8 @@ export function levelMenus(
 					kind: 'link',
 					id: 'manual',
 					label: t('screen-manual'),
-					to: 'manual',
+					// At its start, as the menu of a program opens its help.
+					to: manualPath(),
 					tab: MANUAL_TAB
 				},
 				SEPARATOR,

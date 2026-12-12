@@ -292,6 +292,9 @@ test('The map in the manual opens the section The map in a tab of its own, the l
 	await expect(manual).toHaveURL(/\/manual\/the-map$/);
 	await expect(manual.getByRole('heading', { level: 1 })).toHaveText('10. The map');
 	await expect(legendOf(page)).toBeVisible();
+	await expect(
+		legendOf(page).getByRole('link', { name: 'The map in the manual' })
+	).toHaveAccessibleName('The map in the manual (opens in another tab)');
 });
 
 test('The sandbox has its legend, without a dot nor an element marked new', async ({ page }) => {

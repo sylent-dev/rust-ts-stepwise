@@ -17,6 +17,7 @@
 	import ManualRobot from './manual-robot.svelte';
 	import ManualSearch from './manual-search.svelte';
 	import { type Section, sectionTitle } from './manual.ts';
+	import { manualPath } from './manual-link.ts';
 	import TextBlocks from './text-blocks.svelte';
 	import { anchorInSection } from './section-link.ts';
 	import { closesTab, openerAddress, wayBack, wayBackPath, type MatchedPage } from './way-back.ts';
@@ -151,7 +152,11 @@
 		}
 		const link = event.target instanceof Element ? event.target.closest('a') : null;
 		if (!link) return;
-		const anchor = anchorInSection(link, location.href, resolve(`manual/${section.name}`));
+		const anchor = anchorInSection(
+			link,
+			location.href,
+			resolve(manualPath({ section: section.name }))
+		);
 		if (anchor === undefined) return;
 		const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
 		if (anchor === '') {
@@ -160,7 +165,7 @@
 			here = text?.querySelector('h2[id]')?.id;
 			following = false;
 			text?.scrollTo({ top: 0, behavior });
-			void goto(resolve(`manual/${section.name}`), { shallow: true, replace: true });
+			void goto(resolve(manualPath({ section: section.name })), { shallow: true, replace: true });
 			return;
 		}
 		const place = document.getElementById(anchor);
@@ -168,7 +173,10 @@
 		event.preventDefault();
 		markPart(anchor);
 		place.scrollIntoView({ behavior });
-		void goto(resolve(`manual/${section.name}#${anchor}`), { shallow: true, replace: true });
+		void goto(resolve(manualPath({ section: section.name, anchor })), {
+			shallow: true,
+			replace: true
+		});
 	}
 
 	/**
@@ -233,7 +241,7 @@
 					<a
 						class="section"
 						class:is-open={open}
-						href={resolve(`manual/${one.name}`)}
+						href={resolve(manualPath({ section: one.name }))}
 						aria-current={open ? 'page' : undefined}>{sectionTitle(one)}</a
 					>
 					{#if open}

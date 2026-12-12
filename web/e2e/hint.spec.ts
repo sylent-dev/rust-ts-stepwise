@@ -152,6 +152,8 @@ test('The word manual opens the manual at the place of the level, in a tab of it
 }) => {
 	await openLevel(page, { tries: 2 });
 	await failTry(page);
+	// A screen reader hears that it opens another tab, out of the sentence that the offer says.
+	await expect(manualWord(page)).toHaveAccessibleDescription('(opens in another tab)');
 	const [manual] = await Promise.all([context.waitForEvent('page'), manualWord(page).click()]);
 	await expect(manual).toHaveURL(/\/manual\/your-first-program$/);
 	await expect(manual.getByRole('heading', { level: 1 })).toHaveText('1. Your first program');
@@ -167,10 +169,11 @@ test('Show hint comes before Read the manual under the goal, which stays there o
 	await openLevel(page, { tries: 3, hintOffered: true });
 	await placeOf(page).click();
 	const links = bubbleOf(page).locator('.links').locator('a, button');
-	await expect(links).toHaveText(['Show hint', 'Read the manual']);
+	// A screen reader hears that the manual opens in another tab.
+	await expect(links).toHaveText(['Show hint', 'Read the manual (opens in another tab)']);
 	await showHint(page).click();
 	await expect(bubbleOf(page)).toContainText(HINT);
-	await expect(links).toHaveText(['Read the manual']);
+	await expect(links).toHaveText(['Read the manual (opens in another tab)']);
 });
 
 test('A map passed brings no offer, even from the third try', async ({ page }) => {

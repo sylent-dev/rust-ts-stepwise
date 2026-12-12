@@ -13,6 +13,7 @@
 	import Icon from '#lib/icon.svelte';
 	import IconButton from '#lib/shell/icon-button.svelte';
 	import { type Section, sectionTitle } from './manual.ts';
+	import { manualPath } from './manual-link.ts';
 	import { type NamePiece, search, searchIndex, SUGGESTED_COMMAND } from './search.ts';
 
 	interface Props {
@@ -219,15 +220,11 @@
 				</div>
 				{#each group.results as result, inGroup (inGroup)}
 					{@const place = first + inGroup}
-					<!-- The address it opens: its section, at its anchor if it has one. -->
-					{@const { section, anchor } = result.findable}
 					<a
 						class="result"
 						class:chosen={place === chosen}
 						id={resultId(place)}
-						href={anchor === undefined
-							? resolve(`manual/${section}`)
-							: resolve(`manual/${section}#${anchor}`)}
+						href={resolve(manualPath(result.findable))}
 						role="option"
 						tabindex="-1"
 						aria-selected={place === chosen}

@@ -40,6 +40,9 @@ screen-home = All levels
 screen-level = { $number }. { $title }
 screen-sandbox = Sandbox
 screen-manual = Manual
+# Said to a screen reader after a link that opens its screen in another tab, as the manual from a
+# level, and never shown.
+screen-other-tab = (opens in another tab)
 
 ## The title screen: its one button, which leads to the home screen, **Play** until the learner
 ## has opened a level, then **Continue**.
@@ -142,8 +145,8 @@ goal-new = New
 ## level once, under its place, and names the manual first. Its words are its links, without
 ## buttons.
 
-# $manual (String): the word that opens the manual, `hint-offer-manual`, and $hint (String): the
-# word that shows the hint, `hint-offer-hint`, which the interface draws as links.
+# $manual (String): the word that opens the manual, `hint-offer-manual`, drawn as a link.
+# $hint (String): the word that shows the hint, `hint-offer-hint`, drawn as a link.
 hint-offer = Stuck? The { $manual } may help, or I can give you a { $hint }.
 hint-offer-manual = manual
 hint-offer-hint = hint

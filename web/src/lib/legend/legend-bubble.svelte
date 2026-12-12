@@ -12,6 +12,7 @@
 	import type { MapElement } from '#lib/core/core.ts';
 	import { t } from '#lib/i18n.ts';
 	import { MANUAL_TAB, manualPath } from '#lib/manual/manual-link.ts';
+	import type { SectionName } from '#lib/manual/manual.ts';
 	import { screenInReach } from '#lib/shell/current-screen.svelte.ts';
 	import IconButton from '#lib/shell/icon-button.svelte';
 	import { elementMessage } from './legend.ts';
@@ -94,14 +95,16 @@
 			</li>
 		{/each}
 	</ul>
-	<!-- The manual opens in a tab of its own: the keyboard stays here, the code most often. -->
+	<!-- The manual opens in a tab of its own, which a screen reader hears: the keyboard stays here,
+	     the code most often. -->
 	<a
 		class="goal-link manual"
-		href={resolve(manualPath({ section: 'the-map' }))}
+		href={resolve(manualPath({ section: 'the-map' satisfies SectionName }))}
 		target={MANUAL_TAB}
 		onmousedown={keepFocus}
 	>
 		{t('legend-manual')}
+		<span class="said">{t('screen-other-tab')}</span>
 	</a>
 	<div class="close">
 		<IconButton

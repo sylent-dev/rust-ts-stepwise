@@ -130,10 +130,10 @@ test('Help › Manual opens the manual in a tab of its own, which goes back to t
 }) => {
 	await openLevelWith(page, 1, levelsDone(['first-steps']));
 	await page.getByRole('menuitem', { name: 'Help', exact: true }).click();
-	const [manual] = await Promise.all([
-		context.waitForEvent('page'),
-		page.getByRole('menu').getByRole('menuitem', { name: 'Manual' }).click()
-	]);
+	const row = page.getByRole('menu').getByRole('menuitem', { name: 'Manual' });
+	// A screen reader hears that it opens another tab.
+	await expect(row).toHaveAccessibleName('Manual (opens in another tab)');
+	const [manual] = await Promise.all([context.waitForEvent('page'), row.click()]);
 	await expect(manual.getByRole('heading', { level: 1 })).toHaveText('1. Your first program');
 	await expect(manual).toHaveTitle('1. Your first program · Manual · Stepwise');
 	await expect(wayBack(manual)).toHaveText('Back to 1. First steps');

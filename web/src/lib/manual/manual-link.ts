@@ -12,7 +12,9 @@ export interface ManualPlace {
 
 /**
  * The tab of the browser that shows the manual when a level or the sandbox opens it: always the
- * same one, so that the code and the map stay open in their own tab.
+ * same one, so that the code and the map stay open in their own tab. A link to it keeps
+ * `window.opener`, never `rel="noopener"`: the way back of the manual reads the page of the tab
+ * that opened it (way-back.ts).
  */
 export const MANUAL_TAB = 'stepwise-manual';
 
