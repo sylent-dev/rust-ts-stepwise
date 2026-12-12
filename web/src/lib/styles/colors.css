@@ -51,6 +51,9 @@
 	--goal-side-key-edge: #ffffff59;
 	--goal-side-weak: #ffffffa6;
 	--goal-side-line: #ffffff33;
+	/* A word of the language there, a link to its entry of the manual: in the amber of a link of
+	   the manual on a dark ground, `--on-goal-side` under the pointer. */
+	--goal-side-link: var(--accent);
 	/* The head of the robot that offers the hint, which stands over the code. */
 	--offer-robot-shadow: drop-shadow(0 2px 4px #00000040);
 }

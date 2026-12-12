@@ -16,9 +16,11 @@ const goalKeys = keys => keys ? appKeyCaps(keys) : "";
 // `hint` is the hint of the level, `hintShown` whether the learner has asked for it: the hint takes the
 // place of its button, in a block of the tint of the bubble where the robot says the title (decided on
 // 2026-12-02, over a label with plain text, and over Hide hint with the hint under it).
-function appGoal({ title, goal, words = [], commands = [], hint, hintShown = false } = PAINT_A_SQUARE) {
+// Each word is a link to its entry of the manual, in amber (decided on 2026-12-12); `pointed` is the word
+// drawn under the pointer.
+function appGoal({ title, goal, words = [], commands = [], hint, hintShown = false, pointed } = PAINT_A_SQUARE) {
   const rows = [
-    ...words.map(word => `<code class="goal-word">${word.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</code>`),
+    ...words.map(word => `<code class="goal-word${word === pointed ? " is-pointed" : ""}">${word.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</code>`),
     ...commands.map(([name, keys], index) => `<span class="goal-command${index === 0 && words.length ? " is-after-words" : ""}"><span class="goal-command-name">${name}</span>${goalKeys(keys)}</span>`),
   ];
   const shown = hintShown && hint;
