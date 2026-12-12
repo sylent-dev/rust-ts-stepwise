@@ -35,13 +35,16 @@ export {
  * The words of the language that an error carries (see crates/wasm/src/word.rs), the operators
  * among them, each list a union of the words as they are written: a table keyed by one of them, written
  * `satisfies Record<ForeignWord, …>`, names every word, and a word added to the core is refused
- * until it is placed. The colors have their type with the world (`Color`).
+ * until it is placed. The colors have their type with the world (`Color`). The notions, as the
+ * column **New** of a goal writes them (`forward()`, `else if`, `+`, `parameters`), are a union
+ * built from them (`Notion`), which `newWords()` and `usedWords` give.
  */
 export {
 	type BinaryOperator,
 	type Builtin,
 	type ForeignWord,
 	type Keyword,
+	type Notion,
 	type UnaryOperator
 } from '#lib/wasm/stepwise.js';
 

@@ -59,8 +59,9 @@ impl Level {
     }
 
     /// The words of the language that the level brings, as the column **New** of its goal
-    /// writes them (`forward()`, `else if`, `+`), in the order of the file, each once.
-    #[wasm_bindgen(js_name = newWords)]
+    /// writes them (`forward()`, `else if`, `+`), in the order of the file, each once: notions,
+    /// as the type `Notion` writes them (see `word.rs`).
+    #[wasm_bindgen(js_name = newWords, unchecked_return_type = "Notion[]")]
     #[must_use]
     pub fn new_words(&self) -> Vec<String> {
         self.0.new_words().iter().map(ToString::to_string).collect()

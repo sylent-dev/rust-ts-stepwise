@@ -81,6 +81,16 @@ describe('menuEntries', () => {
 		expect(entryOf('else if')?.label).toBe('else if');
 	});
 
+	it('writes each word as the column New does, each built-in function of the core with its parentheses', () => {
+		const builtins = vocabulary().builtins.map(({ name }) => name);
+
+		for (const { word, notion } of entries()) {
+			const expected = builtins.some((name) => name === word) ? `${word}()` : word;
+			expect([word, notion]).toEqual([word, expected]);
+		}
+		expect(entryOf('else if')?.notion).toBe('else if');
+	});
+
 	it('inserts a call with the cursor between its parentheses when it takes values, after them otherwise', () => {
 		expect(entryOf('forward')?.snippet).toBe('forward()${}');
 		expect(entryOf('here_is')?.snippet).toBe('here_is(${})');

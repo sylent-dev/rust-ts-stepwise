@@ -227,6 +227,8 @@ commands-name-parameter = A parameter of `{ $function }()`, on line { NUMBER($li
 # A function of the program.
 # $line (Number): the line of its definition, from 1.
 commands-name-function = A function of your program, defined on line { NUMBER($line, useGrouping: 0) }.
+# Under the details of a word, the link to its entry of the manual, as under the goal.
+commands-read-manual = { goal-read-manual }
 # Your names without a name: none is declared above the cursor.
 commands-names-none = Your variables and functions appear here once they are declared above the cursor.
 # The same, when a syntax error above the cursor hides them.

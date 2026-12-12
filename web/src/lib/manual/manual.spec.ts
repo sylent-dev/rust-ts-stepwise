@@ -23,11 +23,13 @@ import {
 	type Block,
 	type Example,
 	type Inline,
+	nameAnchor,
 	plainText,
 	type ManualSection,
 	type Part,
 	type PlayedExample
 } from './manual-section.ts';
+import { WORD_PLACES } from './word-places.ts';
 
 loadTestCore();
 
@@ -394,6 +396,48 @@ describe('the manual of the website', () => {
 		}
 		// Every level that leads nowhere, named at once.
 		expect(wrong).toStrictEqual([]);
+	});
+
+	it('places each word of the language at a place that exists', async () => {
+		const anchors = new Map<string, Set<string>>(
+			(await loadManual()).map(({ name, text }) => [name, new Set(anchorsOf(text))])
+		);
+		const wrong: string[] = [];
+		for (const [word, written] of Object.entries(WORD_PLACES)) {
+			const { section, anchor } = placeOf(written);
+			const there = anchors.get(section);
+			if (!there) wrong.push(`${word}: no section ${section}`);
+			else if (anchor !== undefined && !there.has(anchor)) {
+				wrong.push(`${word}: no anchor ${anchor} in ${section}`);
+			}
+		}
+		// Every word that leads nowhere, named at once.
+		expect(wrong).toStrictEqual([]);
+	});
+
+	it('places each word that a part or an entry is named by at that part or entry', async () => {
+		/** The word that a heading names, as the column New writes it: `start_painting()`. */
+		const wordOf = (name: string) => name.replace(/\(.*\)$/, '()');
+		const named: [string, string][] = [];
+		for (const { name: section, text } of await loadManual()) {
+			for (const part of text.parts) {
+				const [only, ...more] = part.title;
+				if (only?.kind === 'code' && more.length === 0) {
+					named.push([only.text, `${section}#${part.anchor}`]);
+				}
+				for (const { heading } of part.entries) {
+					if (heading.kind !== 'names') continue;
+					for (const name of heading.names) {
+						named.push([wordOf(name), `${section}#${nameAnchor(name)}`]);
+					}
+				}
+			}
+		}
+		const placed = new Map<string, string>(Object.entries(WORD_PLACES));
+		const words = named.filter(([word]) => placed.has(word));
+		// The parts of Conditions, Loops, Variables and Functions, and the entries of Commands.
+		expect(words.length).toBeGreaterThan(30);
+		for (const [word, place] of words) expect([word, placed.get(word)]).toEqual([word, place]);
 	});
 
 	it('has no example that passes every map of a level, so that the manual gives away no solution', async () => {

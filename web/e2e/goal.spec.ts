@@ -2,8 +2,9 @@
 // time a level opens, the code keeping the keyboard, and never again; the place of the level, its
 // number and **Level › Goal** open it; Escape, ×, a press elsewhere, **Let's go**, a program that
 // starts and the command menu close it; the keys of a goal stand on their caps; its column New
-// lists what the level brings, and grows to its longest word; **Read the manual** opens the manual
-// at the place of the level, in a tab of its own. On levels of the website, First steps, Mixed-up
+// lists what the level brings, each word a link to its entry of the manual, and grows to its
+// longest word; **Read the manual** opens the manual at the place of the level, in a tab of its
+// own. On levels of the website, First steps, Mixed-up
 // lines, A long way, Bug hunt and Blue doors (`web/levels/chapters.toml`).
 import type { Page } from '@playwright/test';
 import {
@@ -189,9 +190,10 @@ test('The column New lists what the level brings, each word on its chip and each
 	await openLevel(page, 1);
 	const column = bubbleOf(page).getByRole('group', { name: 'New' });
 	await expect(column).toBeVisible();
+	// Each word says to a screen reader that it opens another tab.
 	await expect(column.getByRole('listitem')).toHaveText([
-		'#',
-		'forward()',
+		/^#\s*\(opens in another tab\)$/,
+		/^forward\(\)\s*\(opens in another tab\)$/,
 		/^Run\s*Ctrl\s*\+\s*Enter$/
 	]);
 	await expect(column.locator('code')).toHaveText(['#', 'forward()']);
@@ -213,6 +215,44 @@ test('The column New lists what the level brings, each word on its chip and each
 	await openLevel(page, 6, Object.fromEntries(before.map((name) => [name, done])));
 	await expect(bubbleOf(page, 'Bug hunt')).toBeVisible();
 	await expect(bubbleOf(page, 'Bug hunt').getByRole('group', { name: 'New' })).toHaveCount(0);
+});
+
+test('Each word of the column New opens its entry of the manual, in amber, in the tab of the manual, the code keeping the keyboard', async ({
+	page,
+	context
+}) => {
+	await openLevel(page, 16, { 'no-red-left': { done: true, passed: {} } });
+	const bubble = bubbleOf(page, 'Blue doors');
+	await expect(bubble).toBeVisible();
+	const links = bubble.getByRole('group', { name: 'New' }).getByRole('link');
+	await expect(links).toHaveCount(4);
+	const places = await links.evaluateAll((all) =>
+		all.map((link) => [
+			link.querySelector('code')?.textContent,
+			link.getAttribute('href'),
+			link.getAttribute('target')
+		])
+	);
+	const leadsTo = (place: string) => expect.stringMatching(new RegExp(`/manual/${place}$`));
+	expect(places).toEqual([
+		['left_is_clear()', leadsTo('commands#left_is_clear'), 'stepwise-manual'],
+		['right_is_clear()', leadsTo('commands#right_is_clear'), 'stepwise-manual'],
+		['not', leadsTo('conditions#and-or-not'), 'stepwise-manual'],
+		['and', leadsTo('conditions#and-or-not'), 'stepwise-manual']
+	]);
+	const not = links.filter({ hasText: /^not/ });
+	await expect(not).toHaveAccessibleName('not (opens in another tab)');
+	// In amber, as a link of the manual, and in the white of the side under the pointer.
+	await expect(not.locator('code')).toHaveCSS('color', 'rgb(255, 179, 0)');
+	await not.hover();
+	await expect(not.locator('code')).toHaveCSS('color', 'rgb(255, 255, 255)');
+
+	const [manual] = await Promise.all([context.waitForEvent('page'), not.click()]);
+	await expect(manual).toHaveURL(/\/manual\/conditions#and-or-not$/);
+	await expect(manual.getByRole('heading', { level: 1 })).toHaveText('4. Conditions');
+	// The bubble blocks nothing: it stays, and the code keeps the keyboard.
+	await expect(bubble).toBeVisible();
+	await expect(codeOf(page)).toBeFocused();
 });
 
 test('The column New grows to its longest word: no chip of Blue doors leaves it', async ({

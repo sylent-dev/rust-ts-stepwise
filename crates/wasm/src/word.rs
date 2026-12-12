@@ -8,10 +8,38 @@
 //! name: the conversion names them all, and two tests compare what the interface reads with
 //! what the core writes, the words then their conversion. The colors have their enum with the
 //! world (`world.rs`), and are held by the same tests.
+//!
+//! The notions of the language, as the column **New** of a goal writes them, are a union built
+//! from those (`Notion`), which a third test compares with the core.
 
 use serde::Serialize;
 use stepwise_core::{builtin, foreign_word, interpreter, lexer};
 use tsify::Tsify;
+use wasm_bindgen::prelude::wasm_bindgen;
+
+/// The type of a notion of the language, as the column **New** of a goal writes it and as
+/// `newWords()` and `usedWords()` give it (`stepwise_core::notion::Notion`): `#`, `else if`,
+/// `parameters`, `=`, a keyword, a built-in function with its parentheses, a color, or the sign
+/// of an operator (`and`, `or` and `not` being keywords). A table of the interface keyed by it,
+/// written `satisfies Record<Notion, …>`, names every notion. The test
+/// `the_type_notion_writes_each_notion_of_the_core` builds it as it is written here.
+#[wasm_bindgen(typescript_custom_section)]
+const NOTION: &str = r##"
+/**
+ * A notion of the language, as the column **New** of a goal writes it: `#`, `else if`,
+ * `parameters`, `=`, a keyword, a built-in function with its parentheses (`forward()`), a color,
+ * or the sign of an operator (`+`, `==`).
+ */
+export type Notion =
+    | "#"
+    | "else if"
+    | "parameters"
+    | "="
+    | Keyword
+    | `${Builtin}()`
+    | Color
+    | Exclude<BinaryOperator | UnaryOperator, Keyword>;
+"##;
 
 /// A keyword of the language.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Tsify)]
@@ -218,6 +246,7 @@ impl From<interpreter::BinaryOperator> for BinaryOperator {
 
 #[cfg(test)]
 mod tests {
+    use stepwise_core::notion::{Notion, Sign};
     use stepwise_core::{builtin, color, foreign_word, interpreter, lexer};
     use tsify::Tsify;
 
@@ -286,6 +315,52 @@ mod tests {
                 BinaryOperator::from(operator) as usize,
                 rank,
                 "{operator:?}"
+            );
+        }
+    }
+
+    /// How the type `Notion` writes `notion`, built as its declaration builds it: from the
+    /// words of the unions of the bridge. Each variant is named, so that a notion added to the
+    /// core is refused here until the type writes it too.
+    fn written_by_the_type(notion: Notion) -> Option<String> {
+        let keywords = union(Keyword::DECL);
+        let among = |words: Vec<&str>, word: &str| words.contains(&word).then(|| word.to_owned());
+        match notion {
+            Notion::Comment => Some("#".to_owned()),
+            Notion::ElseIf => Some("else if".to_owned()),
+            Notion::Parameters => Some("parameters".to_owned()),
+            Notion::Keyword(keyword) => among(keywords, keyword.as_str()),
+            Notion::Builtin(function) => {
+                among(union(Builtin::DECL), function.as_str()).map(|name| format!("{name}()"))
+            }
+            Notion::Color(color) => among(union(Color::DECL), color.as_str()),
+            Notion::Sign(Sign::Assign) => Some("=".to_owned()),
+            Notion::Sign(sign) => {
+                let operators = union(BinaryOperator::DECL)
+                    .into_iter()
+                    .chain(union(UnaryOperator::DECL))
+                    .filter(|operator| !keywords.contains(operator))
+                    .collect();
+                among(operators, sign.as_str())
+            }
+        }
+    }
+
+    /// The interface reads the words of the column **New** as the type `Notion`, which keys
+    /// the table of their places in the manual: it must write each notion of the core as the
+    /// core does.
+    #[test]
+    fn the_type_notion_writes_each_notion_of_the_core() {
+        let mut notions = vec![Notion::Comment, Notion::ElseIf, Notion::Parameters];
+        notions.extend(lexer::Keyword::ALL.map(Notion::Keyword));
+        notions.extend(builtin::Builtin::ALL.map(Notion::Builtin));
+        notions.extend(color::Color::ALL.map(Notion::Color));
+        notions.extend(Sign::ALL.map(Notion::Sign));
+        for notion in notions {
+            assert_eq!(
+                written_by_the_type(notion),
+                Some(notion.to_string()),
+                "{notion:?}"
             );
         }
     }

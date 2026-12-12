@@ -2,7 +2,7 @@
 // the sandbox, the level screen without goal. In the core, `Level` and `Sandbox` stay two types,
 // since a map of a level without goal must not exist; the screen reads both as one, here.
 
-import type { Goals, Level, MapElement, Run, Sandbox, World } from '#lib/core/core.ts';
+import type { Goals, Level, MapElement, Notion, Run, Sandbox, World } from '#lib/core/core.ts';
 import { SANDBOX } from '#lib/levels/sandbox.ts';
 import { placeOf, type ManualPlace } from '#lib/manual/manual-link.ts';
 import { isNewCommand, type NewCommand } from './new-commands.ts';
@@ -12,7 +12,7 @@ import { isNewCommand, type NewCommand } from './new-commands.ts';
  * the core writes them (`forward()`), and the commands of the screen, by their names.
  */
 export interface LevelNews {
-	readonly words: readonly string[];
+	readonly words: readonly Notion[];
 	readonly commands: readonly NewCommand[];
 }
 

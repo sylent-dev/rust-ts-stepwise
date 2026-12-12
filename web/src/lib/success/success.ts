@@ -2,7 +2,7 @@
 // the lines and the steps of the code that passed it, the words of the language that this code
 // uses, and the next level.
 
-import { classifyLine, usedWords } from '#lib/core/core.ts';
+import { classifyLine, type Notion, usedWords } from '#lib/core/core.ts';
 import { STRETCH_CLASSES } from '#lib/editor/code-colors.ts';
 
 /** The level done, as the panel names it. */
@@ -27,7 +27,7 @@ export interface Success extends DoneLevel {
 	/** The steps of the run that made the level done. */
 	readonly steps: number;
 	/** The words of the language that the code uses, each once, in the order it first writes them. */
-	readonly used: readonly string[];
+	readonly used: readonly Notion[];
 }
 
 /**

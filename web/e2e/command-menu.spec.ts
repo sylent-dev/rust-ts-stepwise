@@ -86,6 +86,42 @@ test('The mouse chooses a category and inserts a word; nothing found shows the r
 	await expectCode(page, 'blue pizza');
 });
 
+test('Read the manual opens the entry of the word chosen, in the tab of the manual, the code keeping the keyboard; a name of the program has none', async ({
+	page,
+	context
+}) => {
+	await writeCode(page, 'let steps = 0\n');
+	await page.keyboard.press('Control+End');
+	await page.keyboard.type('pai');
+	await page.keyboard.press('Control+Space');
+	await expect(chosenWord(page)).toHaveText('start_painting(color)');
+	const read = page.getByRole('link', { name: 'Read the manual (opens in another tab)' });
+	await expect(read).toHaveAttribute('href', /\/manual\/commands#start_painting$/);
+	await expect(read).toHaveAttribute('target', 'stepwise-manual');
+	// The keys of the menu stay in the code: Tab never reaches it.
+	await expect(read).toHaveAttribute('tabindex', '-1');
+	await page.keyboard.press('ArrowDown');
+	await expect(chosenWord(page)).toHaveText('stop_painting()');
+	await expect(read).toHaveAttribute('href', /\/manual\/commands#stop_painting$/);
+
+	const [manual] = await Promise.all([context.waitForEvent('page'), read.click()]);
+	await expect(manual).toHaveURL(/\/manual\/commands#stop_painting$/);
+	await expect(manual.getByRole('heading', { level: 1 })).toHaveText('2. Commands');
+	await expect(codeOf(page)).toBeFocused();
+
+	// A word that a part teaches leads to that part; a name of the program has no entry.
+	await page.keyboard.press('Escape');
+	await page.keyboard.press('Shift+Home');
+	await page.keyboard.press('Backspace');
+	await page.keyboard.press('Control+Space');
+	await page.getByRole('button', { name: 'Control' }).click();
+	await menuList(page).getByRole('option', { name: 'else if' }).hover();
+	await expect(read).toHaveAttribute('href', /\/manual\/conditions#else-if$/);
+	await page.getByRole('button', { name: 'Your names' }).click();
+	await expect(chosenWord(page)).toHaveText('steps');
+	await expect(read).toHaveCount(0);
+});
+
 test('Edit › Commands opens the menu in the code, and is greyed while the program runs', async ({
 	page
 }) => {
