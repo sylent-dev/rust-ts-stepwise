@@ -394,13 +394,22 @@
 	}
 
 	/* The room on the right of the column of text, over the block of the text, which the wheel
-	   still scrolls through it: none while the column is narrower than its width. */
+	   still scrolls through it: only from the large screen on, where the column of the sections
+	   keeps its width, so that the robot never shows where that column is narrower. Hidden, it
+	   keeps the sentence of the visit. */
 	.robot {
+		display: none;
 		grid-area: 1 / 2;
 		justify-self: end;
 		width: calc(100% - var(--text-width));
 		min-height: 0;
 		pointer-events: none;
+	}
+
+	@media (min-width: 1600px) {
+		.robot {
+			display: block;
+		}
 	}
 
 	/* A text under 640 pixels, in a window under about 890: 24 pixels on its sides, as the other

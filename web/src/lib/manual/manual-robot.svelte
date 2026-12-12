@@ -7,6 +7,7 @@
      shows it in a wider window alone. A decoration, which says nothing of the manual: a screen
      reader doesn't read it, and Tab doesn't reach its head. -->
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import { logo } from '#lib/elements.ts';
 	import { t } from '#lib/i18n.ts';
 	import { firstSaying, nextSaying, SAYINGS, sayingMessage } from './sayings.ts';
@@ -14,17 +15,34 @@
 	/** The sentence said. */
 	let saying = $state(firstSaying(Math.random()));
 
-	/** Whether a click brought it, and it pops: never the sentence of the visit. */
+	/**
+	 * Whether a click brought it, until it has popped: never the sentence of the visit, nor the
+	 * one said again when the robot shows again, in a window widened.
+	 */
 	let clicked = $state(false);
 
+	/** Where the robot stands, whose font the sentences are measured in. */
+	let stage: HTMLElement | undefined = $state();
+
+	/** Whether that font is there, or can't load: before it, the sentences have another width. */
+	let fontReady = $state(false);
+
 	/** The room for the bubble, inside its margins. */
-	let room = $state(0);
+	let bubbleRoom = $state(0);
 
 	/** The width of the bubble of the longest sentence, once the page has drawn it. */
-	let longest = $state(0);
+	let longestBubble = $state(0);
 
-	/** Whether the bubble of the longest sentence fits in the room. */
-	const fits = $derived(longest > 0 && longest <= room);
+	/** Whether the bubble of the longest sentence fits in the room, measured in its own font. */
+	const fits = $derived(fontReady && longestBubble > 0 && longestBubble <= bubbleRoom);
+
+	onMount(() => {
+		if (!stage) return;
+		const { fontWeight, fontSize, fontFamily } = getComputedStyle(stage);
+		const ready = () => (fontReady = true);
+		// A font that can't load leaves the one that the page draws instead, which the measure reads.
+		document.fonts.load(`${fontWeight} ${fontSize} ${fontFamily}`).then(ready, ready);
+	});
 
 	function sayNext() {
 		saying = nextSaying(saying);
@@ -38,10 +56,10 @@
 </script>
 
 <div class="room" aria-hidden="true">
-	<div class="stage" bind:clientWidth={room}>
+	<div class="stage" bind:this={stage} bind:clientWidth={bubbleRoom}>
 		<!-- Every sentence in its bubble, unseen, one over the other: as wide as the longest. -->
 		<div class="ruler">
-			<div class="sayings" bind:clientWidth={longest}>
+			<div class="sayings" bind:clientWidth={longestBubble}>
 				{#each SAYINGS as one (one)}
 					<p class="bubble">{t(sayingMessage(one))}</p>
 				{/each}
@@ -49,7 +67,9 @@
 		</div>
 		{#if fits}
 			{#key saying}
-				<p class="bubble shown" class:pops={clicked}>{t(sayingMessage(saying))}</p>
+				<p class="bubble shown" class:pops={clicked} onanimationend={() => (clicked = false)}>
+					{t(sayingMessage(saying))}
+				</p>
 			{/key}
 			<button type="button" class="head" tabindex="-1" onmousedown={keepFocus} onclick={sayNext}>
 				<img src={logo} alt="" />
