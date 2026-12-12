@@ -1,0 +1,5 @@
+/* The link of an error to the manual (step 22e3): the bubbles of the editor alone, each on a board at its
+   real size. */
+.error-links-notes { display: grid; grid-template-columns: repeat(2, 640px); gap: 22px 0; margin-top: 22px; }
+.app-window.error-links-note { width: max-content; height: auto; padding: var(--space-12); box-shadow: none; overflow: visible; }
+.error-links-note .app-popup { position: relative; top: 0; left: 0; }

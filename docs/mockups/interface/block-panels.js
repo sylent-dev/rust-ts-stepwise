@@ -22,5 +22,12 @@ const appVariables = (where, values, calls, chosen = calls.length - 1, none = ""
 // the rule under them (the family chosen by the owner on 2026-12-09, over a code such as E012).
 const appErrorSentences = (title, help, family) =>
   `${family ? `<span class="app-error-family">${family}:</span> ` : ""}<b>${title}</b><br>${help}`;
-const appConsoleError = (place, title, help, family) =>
-  `<div class="app-message"><span class="app-place-link">${place}</span><span>${appErrorSentences(title, help, family)}</span></div>`;
+// The sentences of an error, then its link to the manual under the rule (step 22e3): Read the manual,
+// to its entry of 9. Errors, or else to the part of its family, which `manual` names. Chosen by the
+// owner on 2026-12-12, over the name of that place and over a book at the end of the first line.
+// `hover` draws the link under the pointer.
+const appErrorWithManual = (sentences, manual, hover = false) => manual
+  ? `<span>${sentences}<br><a class="app-error-manual ${hover ? "is-hover" : ""}" data-place="${manual}">Read the manual</a></span>`
+  : `<span>${sentences}</span>`;
+const appConsoleError = (place, title, help, family, manual, hover = false) =>
+  `<div class="app-message ${hover ? "is-hover" : ""}"><span class="app-place-link">${place}</span>${appErrorWithManual(appErrorSentences(title, help, family), manual, hover)}</div>`;

@@ -33,13 +33,18 @@ function appControls({ main = "run", stepOff = false, pale = false, tip } = {}) 
 
 // `next` is the line of the next step, `error` the line of an error while running, `breakpoints` the
 // lines with a breakpoint. `underlines` lists { line, col, length, kind }: an error, or "long" for the
-// dots past the 80th column; `hint` is the message shown on hover, { line, col, title, help }.
+// dots past the 80th column; `hint` is the message shown on hover, { line, col, title, help, family,
+// manual }, `manual` naming the place of the manual that its link opens (step 22e3).
 // `controls` gives appControls. `state` and `tone` give the status bar (paused, failed, flash, passed),
 // `errors` the number of errors, `steps` its counter, `cursor` its position. `selected` lists the lines
 // selected and `caret` the place of the text cursor, { line, col }. `matches` lists the two
 // parentheses of the pair that the cursor touches, { line, col }. `locked` lists the locked lines of
 // the starting code, a padlock beside each (step 24c), `lit` the lines whose padlock lights up, and
 // `start` numbers the first line shown.
+// The bubble of an underline under the pointer: its sentences, after the family of an error, then the link
+// of an error or of the advice of a long line to the manual.
+const appHoverNote = (hint, style = "") => `<div class="app-popup app-hover-note" style="${style}">${appErrorWithManual(
+  hint.family ? appErrorSentences(hint.title, hint.help, hint.family) : `<b>${hint.title}</b>${hint.help ? `<br>${hint.help}` : ""}`, hint.manual, hint.hover)}</div>`;
 function appEditor({ lines, next, error, breakpoints = [], underlines = [], hint, controls, state, tone = "", errors, steps, cursor, selected = [], caret, matches = [], locked = [], lit = [], start = 1 }) {
   const row = (text, index) => {
     const number = index + start;
@@ -51,7 +56,7 @@ function appEditor({ lines, next, error, breakpoints = [], underlines = [], hint
     const kind = number === next ? "is-next" : number === error ? "is-error" : "";
     const marks = underlines.filter(underline => underline.line === number).map(underline =>
       `<span class="app-underline is-${underline.kind ?? "error"}" style="left:calc(14px + ${underline.col - 1}ch);width:${underline.length}ch"></span>`).join("");
-    const note = hint?.line === number ? `<div class="app-popup app-hover-note" style="left:calc(14px + ${hint.col - 1}ch)">${hint.family ? appErrorSentences(hint.title, hint.help, hint.family) : `<b>${hint.title}</b>${hint.help ? `<br>${hint.help}` : ""}`}</div>` : "";
+    const note = hint?.line === number ? appHoverNote(hint, `left:calc(14px + ${hint.col - 1}ch)`) : "";
     const selection = selected.includes(number) ? `<span class="app-selection" style="width:${text.length + 1}ch"></span>` : "";
     const textCursor = caret?.line === number ? `<span class="app-caret" style="left:calc(14px + ${caret.col - 1}ch)"></span>` : "";
     const pair = matches.filter(match => match.line === number).map(match =>
