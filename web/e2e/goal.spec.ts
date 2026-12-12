@@ -4,8 +4,8 @@
 // starts and the command menu close it; the keys of a goal stand on their caps; its column New
 // lists what the level brings, each word a link to its entry of the manual, and grows to its
 // longest word; **Read the manual** opens the manual at the place of the level, in a tab of its
-// own. On levels of the website, First steps, Mixed-up
-// lines, A long way, Bug hunt and Blue doors (`web/levels/chapters.toml`).
+// own. On levels of the website, First steps, Mixed-up lines, A long way, Bug hunt and Blue doors
+// (`web/levels/chapters.toml`).
 import type { Page } from '@playwright/test';
 import {
 	codeOf,

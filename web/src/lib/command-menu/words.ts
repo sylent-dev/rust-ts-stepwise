@@ -219,7 +219,7 @@ function callOf({ name, parameters }: BuiltinFunction): Pick<WordEntry, 'label' 
  */
 export function menuEntries(vocabulary: Vocabulary): readonly WordEntry[] {
 	return MENU_WORDS.map((word) => {
-		const notion = isBuiltin(word) ? (`${word}()` as const) : word;
+		const notion = isBuiltin(word, vocabulary) ? (`${word}()` as const) : word;
 		const entry = { kind: 'word', word, notion, text: word, category: CATEGORY_OF[word] } as const;
 		const builtin = vocabulary.builtins.find(({ name }) => name === word);
 		if (builtin) return { ...entry, ...callOf(builtin) };
@@ -227,15 +227,9 @@ export function menuEntries(vocabulary: Vocabulary): readonly WordEntry[] {
 	});
 }
 
-/** The categories of the built-in functions, which come first. */
-const CALLS: readonly WordCategory[] = ['move', 'paint', 'carry', 'sense', 'write'];
-
-/**
- * Whether a word of the menu is a built-in function, by its category; a test checks that the
- * core says the same (`vocabulary`).
- */
-function isBuiltin(word: MenuWord): word is Builtin {
-	return CALLS.includes(CATEGORY_OF[word]);
+/** Whether a word of the menu is a built-in function, as the core lists them. */
+function isBuiltin(word: MenuWord, { builtins }: Vocabulary): word is Builtin {
+	return builtins.some(({ name }) => name === word);
 }
 
 /** What a built-in function is given, as the menu names it; nothing for one that takes no value. */

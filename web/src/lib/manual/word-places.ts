@@ -8,7 +8,7 @@
 import type { Notion } from '#lib/core/core.ts';
 import { placeOf, type ManualPlace } from './manual-link.ts';
 
-/** The place of each word, in the order of the lists of the core. */
+/** The place of each word, in the order of the type `Notion`. */
 export const WORD_PLACES = {
 	'#': 'your-first-program#comments',
 	'else if': 'conditions#else-if',

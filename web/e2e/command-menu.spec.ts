@@ -1,6 +1,7 @@
 // The command menu (see Command menu in specs.md): Ctrl+Space at the cursor, the letters typed in
 // the code that filter it, the keys and the mouse that choose and insert, the places of a
-// statement to fill in, and the menu greyed while the code is locked.
+// statement to fill in, **Read the manual**, which the mouse alone reaches, and the menu greyed
+// while the code is locked.
 import {
 	codeOf,
 	control,
