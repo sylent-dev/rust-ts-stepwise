@@ -2,7 +2,6 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { loadTestCore } from '#lib/core/test-support.ts';
 import { editorSetup } from '#lib/editor/setup.ts';
 import { stateOf, takes } from '#lib/editor/test-support.ts';
-import { errorText } from '#lib/errors/error-text.ts';
 import { findMessage } from '#lib/i18n.ts';
 import {
 	LEVEL_FILE_NAMES,
@@ -14,6 +13,7 @@ import type { Platform } from '#lib/platform.ts';
 import { keyParts } from '#lib/shell/commands.ts';
 import { rowKeys, type ShortcutRow } from '#lib/shell/shortcuts.ts';
 import { textMarks } from '#lib/shell/text-marks.ts';
+import { editorNotes } from './editor-notes.ts';
 import { LEVEL_COMMANDS, levelCommands } from './level-commands.ts';
 import { levelShortcutKeys, levelShortcuts } from './level-shortcuts.ts';
 import { NEW_COMMAND_NAMES, newCommandRows } from './new-commands.ts';
@@ -121,7 +121,7 @@ describe('levelShortcuts', () => {
 		beforeAll(loadTestCore);
 
 		it('are taken by the editor as the panel lists them, without a command', () => {
-			const code = stateOf('forward()|\n', editorSetup('Your code', errorText));
+			const code = stateOf('forward()|\n', editorSetup('Your code', editorNotes()));
 
 			// Tab and Shift+Tab indent and unindent the lines.
 			expect([takes(code, 'Tab'), takes(code, 'Tab', true)]).toEqual([true, true]);

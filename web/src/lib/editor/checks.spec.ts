@@ -5,7 +5,15 @@
 import { EditorState, Text } from '@codemirror/state';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { loadTestCore } from '#lib/core/test-support.ts';
-import { checkAgain, checks, errorCount, LINE_LENGTH, notesAt, underlinesOf } from './checks.ts';
+import {
+	checkAgain,
+	checks,
+	errorCount,
+	type Explain,
+	LINE_LENGTH,
+	notesAt,
+	underlinesOf
+} from './checks.ts';
 import { explainByCode } from './test-support.ts';
 
 beforeAll(loadTestCore);
@@ -51,6 +59,24 @@ describe('underlinesOf', () => {
 		const comment = `# ${'a'.repeat(LINE_LENGTH - 2)}`;
 		expect(underlined(`${comment}\n${comment}xy`)).toEqual([
 			'long-line Lines are easier to read under 80 characters. “xy”'
+		]);
+	});
+
+	it('gives each note the link that explain writes: that of its error, and that of a long line', () => {
+		const link = (href: string) => ({ href, target: 'manual', text: 'Read', said: '(tab)' });
+		const linked: Explain = {
+			error: ({ kind }) => ({ title: kind.code, link: link(kind.code) }),
+			longLine: link('long-line')
+		};
+		const document = Text.of([`print(sidse) # ${'a'.repeat(LINE_LENGTH)}`]);
+		expect(underlinesOf(document, linked).map(({ note }) => note.link?.href)).toEqual([
+			'unknown-name',
+			'long-line'
+		]);
+		// Without its link, the advice of a long line has none.
+		expect(underlinesOf(document, explainByCode).map(({ note }) => note.link)).toEqual([
+			undefined,
+			undefined
 		]);
 	});
 

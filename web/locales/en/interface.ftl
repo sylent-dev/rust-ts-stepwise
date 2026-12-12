@@ -515,6 +515,8 @@ console-cut = Earlier lines are not shown: the console keeps the last { $kept }.
 # The line of an error, before its two sentences: the editor shows its place.
 # $line (Number): the line, from 1.
 console-line = Ln { NUMBER($line, useGrouping: 0) }
+# Under the two sentences of an error, the link to its place in the manual, as under the goal.
+console-read-manual = { goal-read-manual }
 # The messages of the level, once a program has ended without error: one per goal not met, in the
 # order of the goals, after what the program printed. They count the cells, since the core knows
 # what a goal asks, never the shape that the goals draw together.
@@ -839,6 +841,9 @@ editor-locked-line = Locked line: write your code above it.
 # Under the pointer, on a line too long, underlined with dots: an advice, not an error.
 # $length (Number): the longest line that reads well, in characters.
 editor-long-line = Lines are easier to read under { $length } characters.
+# Under the pointer, under the two sentences of an error and under the advice of a long line: the link
+# to its place in the manual, as under the goal.
+editor-read-manual = { goal-read-manual }
 
 ## The manual.
 

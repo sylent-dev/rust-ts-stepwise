@@ -26,20 +26,38 @@ import { check, type ProgramError } from '#lib/core/core.ts';
 import { t } from '#lib/i18n.ts';
 
 /**
+ * A link of a note to the place of the manual that explains it, as the screen writes it: its
+ * address, the tab of the browser that it opens, its text, and what a screen reader hears after
+ * its text, never shown.
+ */
+export interface NoteLink {
+	readonly href: string;
+	readonly target: string;
+	readonly text: string;
+	readonly said: string;
+}
+
+/**
  * What the editor says of a stretch it underlines: one sentence in extra-bold, maybe after the
- * family of its error (`NameError`), and maybe a rule.
+ * family of its error (`NameError`), maybe a rule, and maybe a link to the manual under them.
  */
 export interface Note {
 	readonly family?: string;
 	readonly title: string;
 	readonly rule?: string;
+	readonly link?: NoteLink;
 }
 
 /**
- * Writes the sentences of an error of the checks. The screen gives it, from the messages of the
- * errors, which the editor doesn't know.
+ * What the screen gives the editor to say of its underlines, from the messages of the errors and
+ * the places of the manual, which the editor doesn't know.
  */
-export type Explain = (error: ProgramError) => Note;
+export interface Explain {
+	/** Writes the sentences of an error of the checks, and its link. */
+	readonly error: (error: ProgramError) => Note;
+	/** The link of the advice of a long line, whose sentence the editor writes. */
+	readonly longLine?: NoteLink;
+}
 
 /** A stretch of the document that the editor underlines, and what it says there. */
 export interface Underline {
@@ -78,8 +96,9 @@ function offsetAfter(text: string, count: number): number | undefined {
  * The lines longer than `LINE_LENGTH` characters, from their first character too many: counted as
  * the learner and the core count, an emoji or an accent being one character.
  */
-function longLines(document: Text): Underline[] {
-	const note: Note = { title: t('editor-long-line', { length: LINE_LENGTH }) };
+function longLines(document: Text, link: NoteLink | undefined): Underline[] {
+	const title = t('editor-long-line', { length: LINE_LENGTH });
+	const note: Note = link ? { title, link } : { title };
 	const found: Underline[] = [];
 	for (let number = 1; number <= document.lines; number += 1) {
 		const line = document.line(number);
@@ -97,9 +116,9 @@ export function underlinesOf(document: Text, explain: Explain): Underline[] {
 		from: error.span.from,
 		to: error.span.to,
 		kind: 'error',
-		note: explain(error)
+		note: explain.error(error)
 	}));
-	return [...errors, ...longLines(document)];
+	return [...errors, ...longLines(document, explain.longLine)];
 }
 
 /** The place of an error where something is missing: a wave one character wide, after it. */
@@ -242,13 +261,33 @@ export function notesAt(state: EditorState, place: number, side: -1 | 1): NotesA
 }
 
 /**
+ * The link of a note: the manual opens in a tab of its own, which a screen reader hears, and the
+ * keyboard stays in the code.
+ */
+function linkOf({ href, target, text, said }: NoteLink): HTMLElement {
+	const link = document.createElement('a');
+	link.className = 'error-link';
+	link.href = href;
+	link.target = target;
+	const heard = document.createElement('span');
+	heard.className = 'said';
+	heard.textContent = said;
+	link.append(text, heard);
+	link.addEventListener('mousedown', (event) => {
+		event.preventDefault();
+	});
+	return link;
+}
+
+/**
  * The tip of the underlines under the pointer: each note, its sentence in extra-bold first, after
- * the family of its error, as the console writes it (`NameError: No function is named foward.`).
+ * the family of its error, as the console writes it (`NameError: No function is named foward.`),
+ * then its rule and its link to the manual, each on a line of its own.
  */
 function tipOf(notes: readonly Note[]): HTMLElement {
 	const tip = document.createElement('div');
 	tip.className = 'underline-tip';
-	for (const { family, title, rule } of notes) {
+	for (const { family, title, rule, link } of notes) {
 		const note = document.createElement('p');
 		const heading = document.createElement('span');
 		heading.className = 'underline-title';
@@ -267,6 +306,7 @@ function tipOf(notes: readonly Note[]): HTMLElement {
 			sentence.textContent = rule;
 			note.append(sentence);
 		}
+		if (link) note.append(linkOf(link));
 		tip.append(note);
 	}
 	return tip;
@@ -295,7 +335,8 @@ const tips = hoverTooltip(
 
 /**
  * The checks as the learner types: what the core finds wrong, and the lines too long, each
- * underlined with what it says under the pointer. `explain` writes the sentences of an error.
+ * underlined with what it says under the pointer. `explain` writes the sentences of an error and
+ * the links to the manual.
  */
 export function checks(explain: Explain): Extension {
 	return [explainer.of(explain), underlines, scheduler, tips];

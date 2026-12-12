@@ -79,3 +79,58 @@ test('An error that stops the program is in the console, and its click shows its
 	await expect(cursorOf(page)).toHaveText(/^Ln 3, /);
 	await expect(codeOf(page)).toBeFocused();
 });
+
+test('An error of the console opens its entry of the manual, in amber, in the tab of the manual, the code keeping the keyboard', async ({
+	page,
+	context
+}) => {
+	await writeCode(page, 'let zero = 0\nprint(10 / zero)\n');
+	await page.keyboard.press('ControlOrMeta+Enter');
+	await expect(stateOf(page)).toHaveText('Error at line 2');
+	const consolePanel = panelOf(page, 'Console');
+	const error = consolePanel.getByRole('button', { name: /^Ln 2 / });
+	const link = consolePanel.getByRole('link', { name: 'Read the manual (opens in another tab)' });
+	await expect(link).toHaveAttribute('href', /\/manual\/errors#division-by-zero$/);
+	await expect(link).toHaveAttribute('target', 'stepwise-manual');
+
+	// Beside the button, which Tab reaches first: the button keeps its two sentences alone.
+	await expect(error).toHaveAccessibleName(
+		/^Ln 2 ValueError: The program divided by zero\. .* right\.$/
+	);
+	await error.focus();
+	await page.keyboard.press('Tab');
+	await expect(link).toBeFocused();
+
+	// In the amber of a text, as a link of the manual, in the text under the pointer, the error lit
+	// whole: Day Desk, the theme of a light browser.
+	await expect(link).toHaveCSS('color', 'rgb(138, 90, 0)');
+	await link.hover();
+	await expect(link).toHaveCSS('color', 'rgb(27, 32, 40)');
+	await expect(consolePanel.locator('.error')).toHaveCSS('background-color', 'rgb(211, 217, 225)');
+
+	// A click beside the link, under the line of the error, still puts the cursor on its line.
+	await lineOf(page, 1).click();
+	const box = await link.boundingBox();
+	if (!box) throw new Error('the link has no box');
+	await page.mouse.click(box.x - 20, box.y + box.height / 2);
+	await expect(cursorOf(page)).toHaveText(/^Ln 2, /);
+	await expect(codeOf(page)).toBeFocused();
+
+	const [manual] = await Promise.all([context.waitForEvent('page'), link.click()]);
+	await expect(manual).toHaveURL(/\/manual\/errors#division-by-zero$/);
+	await expect(manual.getByRole('heading', { level: 1 })).toHaveText('9. Errors');
+	await expect(codeOf(page)).toBeFocused();
+});
+
+test('An error found before running links to its entry, and an error without one to the part of its family', async ({
+	page
+}) => {
+	await writeCode(page, 'forwrd()\nbreak\n');
+	await page.keyboard.press('ControlOrMeta+Enter');
+	const links = panelOf(page, 'Console').getByRole('link');
+	await expect(links).toHaveCount(2);
+	expect(await links.evaluateAll((all) => all.map((link) => link.getAttribute('href')))).toEqual([
+		expect.stringMatching(/\/manual\/errors#misspelled-name$/),
+		expect.stringMatching(/\/manual\/errors#syntaxerror$/)
+	]);
+});

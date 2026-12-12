@@ -45,7 +45,6 @@
 	import { kept } from '#lib/core/core-ready.svelte.ts';
 	import CodeEditor from '#lib/editor/code-editor.svelte';
 	import type { CodeChange, Editing } from '#lib/editor/edits.ts';
-	import { errorText } from '#lib/errors/error-text.ts';
 	import GoalBubble from '#lib/goal/goal-bubble.svelte';
 	import HintOffer from '#lib/goal/hint-offer.svelte';
 	import { t } from '#lib/i18n.ts';
@@ -83,6 +82,7 @@
 	import SuccessPanel from '#lib/success/success-panel.svelte';
 	import { successOf, type Success } from '#lib/success/success.ts';
 	import { Bubbles } from './bubbles.svelte.ts';
+	import { editorNotes } from './editor-notes.ts';
 	import { levelCommands, type Side } from './level-commands.ts';
 	import { levelMenus, type LevelScreenKind } from './level-menus.ts';
 	import { goalNotes, passedNote } from './level-notes.ts';
@@ -704,7 +704,7 @@
 							text={opening.text}
 							lockedCode={playground.lockedCode}
 							breakpoints={opening.breakpoints}
-							explain={errorText}
+							explain={editorNotes()}
 							parts={commandMenu.parts()}
 							locked={program.current?.locked}
 							next={program.current?.played.line}

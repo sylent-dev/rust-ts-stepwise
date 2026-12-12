@@ -39,8 +39,10 @@ type KindOf = { [C in ErrorCode]: Extract<ProgramErrorKind, { code: C }> };
  * word. The codes of the errors while running are subjects too: no code is one of both kinds
  * (tested with the bridge, core/run.spec.ts).
  */
-export type ErrorSubject =
-	Exclude<ErrorCode, 'foreign-word'> | `foreign-word-${ForeignWord}` | RuntimeErrorKind['code'];
+export type ErrorSubject = CheckErrorSubject | RuntimeErrorKind['code'];
+
+/** What the messages of an error of the checks are about. */
+export type CheckErrorSubject = Exclude<ErrorCode, 'foreign-word'> | `foreign-word-${ForeignWord}`;
 
 /** The two parts of what an error says, each a message. */
 export const ERROR_PARTS = ['title', 'rule'] as const;
@@ -247,7 +249,7 @@ export const ERROR_SUBJECTS: readonly ErrorSubject[] = [
  * language, the word. The place of the error in the manual is keyed by it too
  * (manual/error-places.ts).
  */
-export function errorSubject(kind: ProgramErrorKind): ErrorSubject {
+export function errorSubject(kind: ProgramErrorKind): CheckErrorSubject {
 	return kind.code === 'foreign-word' ? FOREIGN_WORDS[kind.word] : kind.code;
 }
 

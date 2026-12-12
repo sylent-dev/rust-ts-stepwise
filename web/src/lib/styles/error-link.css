@@ -1,0 +1,16 @@
+/* The link of an error to its place in the manual, under its two sentences (docs/design-system.md,
+   An error): in the amber of a link of the manual and the extra-bold of the code, the text under
+   the pointer, on a line of its own and no wider than its words. A class, shared by the console
+   (console/console-panel.svelte) and the bubble of the editor (editor/checks.ts), each in the font
+   of the code already; the bubble gives it to the advice of a long line too. */
+.error-link {
+	display: block;
+	width: fit-content;
+	color: var(--accent-text);
+	font-weight: var(--weight-code-strong);
+	text-decoration: none;
+}
+
+.error-link:hover {
+	color: var(--text);
+}

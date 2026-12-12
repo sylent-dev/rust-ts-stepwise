@@ -1,11 +1,12 @@
 <!-- The console, under the map (see Console in specs.md): the log of the last **Run** of the
      program shown (console-log.svelte.ts), in the font of the code. The lines that `print` wrote,
      in order, the last ones in sight while the program writes; the errors, each one big button
-     that puts the cursor at its place in the code; under the errors that kept the program from
-     starting, why nothing moved; once a program of a level has ended, its messages: each goal not
-     met, with the flag of the map, or the map passed, with a check. The block that places it gives it its name and its role
-     (level-screen/panels.svelte): a tab beside the variables, or a title from 1,600 pixels wide,
-     where the two stand side by side.
+     that puts the cursor at its place in the code, with under its sentences, beside the button,
+     its link to its place in the manual, which opens in the tab of the manual; under the errors
+     that kept the program from starting, why nothing moved; once a program of a level has ended,
+     its messages: each goal not met, with the flag of the map, or the map passed, with a check.
+     The block that places it gives it its name and its role (level-screen/panels.svelte): a tab
+     beside the variables, or a title from 1,600 pixels wide, where the two stand side by side.
 
      It isn't read to a screen reader as it changes: a program may print thousands of lines in a
      second, and the status bar says already where the program stands. Only why a **Run** started
@@ -14,11 +15,14 @@
      themselves when it holds no button. -->
 <script lang="ts">
 	import type { HTMLAttributes } from 'svelte/elements';
+	import { resolve } from '$app/paths';
 	import ErrorSentences from '#lib/errors/error-sentences.svelte';
 	import { errorText, type ErrorText } from '#lib/errors/error-text.ts';
 	import { runtimeErrorText } from '#lib/errors/runtime-error-text.ts';
 	import { t } from '#lib/i18n.ts';
 	import Icon from '#lib/icon.svelte';
+	import { checkErrorPlace, runtimeErrorPlace } from '#lib/manual/error-places.ts';
+	import { MANUAL_TAB, manualPath, type ManualPlace } from '#lib/manual/manual-link.ts';
 	import { KEPT_LINES, shownLine, type ListedError, type LogView } from './console-log.svelte.ts';
 
 	interface Props extends HTMLAttributes<HTMLDivElement> {
@@ -70,6 +74,18 @@
 	function sentences(listed: ListedError): ErrorText {
 		return listed.found === 'checks' ? errorText(listed.error) : runtimeErrorText(listed.error);
 	}
+
+	/** The place of the manual that explains an error listed; none for a mistake of the core. */
+	function placeOf(listed: ListedError): ManualPlace | undefined {
+		return listed.found === 'checks'
+			? checkErrorPlace(listed.error)
+			: runtimeErrorPlace(listed.error);
+	}
+
+	/** Keeps the keyboard where it was, the code most often, as the manual opens in its tab. */
+	function keepFocus(event: MouseEvent) {
+		event.preventDefault();
+	}
 </script>
 
 <!-- svelte-ignore a11y_no_noninteractive_tabindex (a block that scrolls is reached by Tab, so that the keyboard scrolls it) -->
@@ -88,16 +104,31 @@
 			</div>
 		{/if}
 		{#each log.errors as listed, index (index)}
-			<button
-				type="button"
-				class="error"
-				onclick={() => {
-					onshow(listed.at);
-				}}
-			>
-				<span class="line">{t('console-line', { line: listed.line })}</span>
-				<ErrorSentences text={sentences(listed)} />
-			</button>
+			{@const place = placeOf(listed)}
+			<div class="error">
+				<button
+					type="button"
+					class="show"
+					onclick={() => {
+						onshow(listed.at);
+					}}
+				>
+					<span class="line">{t('console-line', { line: listed.line })}</span>
+					<ErrorSentences text={sentences(listed)} />
+				</button>
+				{#if place}
+					<!-- The manual opens in a tab of its own, which a screen reader hears. -->
+					<a
+						class="manual error-link"
+						href={resolve(manualPath(place))}
+						target={MANUAL_TAB}
+						onmousedown={keepFocus}
+					>
+						{t('console-read-manual')}
+						<span class="said">{t('screen-other-tab')}</span>
+					</a>
+				{/if}
+			</div>
 		{/each}
 		{#each log.notes as note, index (index)}
 			<p class="note {note.kind}" style:--icon="{ICON_SIZE}px">
@@ -177,23 +208,45 @@
 		color: var(--passed-text);
 	}
 
-	/* An error is one big button to its place in the code, which lights up whole on hover; its
-	   line takes one column, so that the messages of a list line up. */
+	/* An error is one big button to its place in the code, which lights up whole on hover, its
+	   link to the manual included; its line takes one column, so that the messages of a list line
+	   up, and its link stands under its sentences (the class `error-link` of the styles). */
 	.error {
+		position: relative;
 		display: grid;
 		grid-template-columns: 7ch 1fr;
-		gap: var(--space-12);
-		width: calc(100% + 2 * var(--space-6));
+		column-gap: var(--space-12);
 		margin: 0 calc(-1 * var(--space-6));
 		padding: var(--space-2) var(--space-6);
-		border: 0;
 		border-radius: var(--radius);
-		background: none;
-		text-align: left;
 	}
 
 	.error:hover {
 		background: var(--chosen-soft);
+	}
+
+	/* The button takes the two columns of the error, and its click the whole error, but its link,
+	   which stands above it. */
+	.show {
+		grid-column: 1 / -1;
+		display: grid;
+		grid-template-columns: subgrid;
+		padding: 0;
+		border: 0;
+		background: none;
+		text-align: left;
+	}
+
+	.show::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		border-radius: inherit;
+	}
+
+	.manual {
+		position: relative;
+		grid-column: 2;
 	}
 
 	/* The line of an error, in its red; its sentences have a component of their own
