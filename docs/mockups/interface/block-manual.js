@@ -204,9 +204,9 @@ function manualWindow({ size = [1280, 720], back = "18. Paint a square", query =
 // the room: it never moves by itself, nor scrolls with the text. Kind words, readable by a whole class,
 // each on one line: the robot only shows when the room fits the longest with 24 pixels on each side,
 // which the application measures (decided on 2026-12-12): its bubble is 455 pixels wide at 27 pixels,
-// shown from about 1630 pixels wide, where 1600 left it 10 to 17 pixels from the edge. Nine sentences
-// of the mock-up, and four more of the robot's own (the owner, 2026-12-12).
-const MANUAL_BUDDY_FROM = 1630;
+// shown from 1613 pixels wide, where 1600 left it 10 to 17 pixels from the edge. Nine sentences of
+// the mock-up, and four more of the robot's own (the owner, 2026-12-12).
+const MANUAL_BUDDY_FROM = 1613;
 const MANUAL_SAYINGS = [
   "Explicit is better than implicit.",
   "Reading the manual? Impressive.",
