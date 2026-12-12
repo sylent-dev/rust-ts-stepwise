@@ -1,30 +1,41 @@
 <!-- The offer of the hint (see Goal in specs.md): at the end of the third try that fails, the
-     robot offers the hint of the level, once, under the place of the level. It blocks nothing: the
-     learner may go on typing under it, and it stays until they answer it, or until a program
-     starts. Its words are its links, without buttons, as the mock-up draws them: the word *hint*
-     accepts it; ×, at the end of its words, or Escape refuses it. It leaves the keyboard where it
-     is: the keys reach it after the place of the level. A screen reader says it as it comes. It
-     is there at once, without a motion, as the bubble of the goal (see Motion in
-     docs/design-system.md). The word *manual*, which it names first, comes with step 22. -->
+     robot offers the hint of the level, once, under the place of the level, and names the manual
+     first. It blocks nothing: the learner may go on typing under it, and it stays until they
+     answer it, or until a program starts. Its words are its links, without buttons, as the
+     mock-up draws them: the word *manual* opens the manual at the place of the level, in the tab
+     of the manual, which answers nothing, the offer staying; the word *hint* accepts it; ×, at the
+     end of its words, or Escape refuses it. It leaves the keyboard where it is: the keys reach it
+     after the place of the level. A screen reader says it as it comes. It is there at once,
+     without a motion, as the bubble of the goal (see Motion in docs/design-system.md). -->
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import { logo } from '#lib/elements.ts';
-	import { t, tAround } from '#lib/i18n.ts';
+	import { t, tPieces } from '#lib/i18n.ts';
+	import { MANUAL_TAB, manualPath, type ManualPlace } from '#lib/manual/manual-link.ts';
 	import { screenInReach } from '#lib/shell/current-screen.svelte.ts';
 	import IconButton from '#lib/shell/icon-button.svelte';
 
 	interface Props {
 		/** Whether it shows. It closes itself as the learner refuses it, and says so here. */
 		open: boolean;
+		/**
+		 * The place of the manual that the level needs, which the word *manual* opens; nothing for a
+		 * level that opens the manual at its start.
+		 */
+		manual?: ManualPlace | undefined;
 		/** The word *hint*: the learner accepts it, by the keys (Enter, Space) or the mouse. */
 		onaccept: (byKeys: boolean) => void;
 		/** It closes while the keyboard is in it, whatever closes it: the screen takes it back. */
 		onleave: () => void;
 	}
 
-	let { open = $bindable(), onaccept, onleave }: Props = $props();
+	let { open = $bindable(), manual, onaccept, onleave }: Props = $props();
 
-	/** Its words on both sides of the word *hint*, which is its link. */
-	const [before, after] = tAround('hint-offer', 'hint');
+	/** Its words, cut around the words *manual* and *hint*, which are its links. */
+	const words = tPieces('hint-offer', {
+		manual: t('hint-offer-manual'),
+		hint: t('hint-offer-hint')
+	});
 
 	let root = $state<HTMLElement>();
 
@@ -59,15 +70,20 @@
 		<div class="offer">
 			<img class="robot" src={logo} alt="" />
 			<p class="words">
-				{before}<button
-					type="button"
-					class="link"
-					onmousedown={keepFocus}
-					onclick={(event) => {
-						// A click from the keyboard, Enter or Space, has no detail.
-						onaccept(event.detail === 0);
-					}}>{t('hint-offer-hint')}</button
-				>{after}
+				{#each words as piece, place (place)}{#if piece.kind === 'text'}{piece.text}{:else if piece.name === 'manual'}<a
+							class="link"
+							href={resolve(manualPath(manual))}
+							target={MANUAL_TAB}
+							onmousedown={keepFocus}>{piece.text}</a
+						>{:else}<button
+							type="button"
+							class="link"
+							onmousedown={keepFocus}
+							onclick={(event) => {
+								// A click from the keyboard, Enter or Space, has no detail.
+								onaccept(event.detail === 0);
+							}}>{piece.text}</button
+						>{/if}{/each}
 				<span class="close">
 					<IconButton
 						icon="close"
@@ -157,8 +173,8 @@
 		pointer-events: none;
 	}
 
-	/* The word that accepts it: a link in its sentence, in the strong weight, without a line under
-	   it, another tone under the pointer. */
+	/* Its links, the word that opens the manual and the one that accepts the hint: a link in its
+	   sentence, in the strong weight, without a line under it, another tone under the pointer. */
 	.link {
 		display: inline;
 		padding: 0;
@@ -166,6 +182,7 @@
 		background: none;
 		color: var(--offer-link);
 		font-weight: var(--weight-strong);
+		text-decoration: none;
 	}
 
 	.link:hover {

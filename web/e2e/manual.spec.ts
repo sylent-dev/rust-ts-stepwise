@@ -154,6 +154,53 @@ test('Help › Manual opens the manual in a tab of its own, which goes back to t
 	await clickToClose(manual, wayBack(manual));
 });
 
+test('Every link of a level leads the one tab of the manual to its place, a new anchor of the section shown included', async ({
+	page,
+	context
+}) => {
+	await openLevelWith(page, 1, {
+		'first-steps': { goalSeen: true },
+		'around-the-corner': { done: true, passed: {} }
+	});
+	await page.getByRole('menuitem', { name: 'Help', exact: true }).click();
+	const [manual] = await Promise.all([
+		context.waitForEvent('page'),
+		page.getByRole('menu').getByRole('menuitem', { name: 'Manual' }).click()
+	]);
+	await expect(manual).toHaveURL(/\/manual$/);
+
+	// The goal of the first level leads it to the top of its section.
+	await page
+		.getByRole('heading', { level: 1 })
+		.getByRole('button', { name: 'First steps' })
+		.click();
+	const readFirst = page
+		.getByRole('dialog', { name: 'First steps' })
+		.getByRole('link', { name: 'Read the manual' });
+	await readFirst.click();
+	await expect(manual).toHaveURL(/\/manual\/your-first-program$/);
+
+	// The goal of the third level, to a part of the same section: the address changes its anchor
+	// alone, and the page marks the part all the same.
+	await page.goto('levels/3');
+	await page
+		.getByRole('dialog', { name: 'Mixed-up lines' })
+		.getByRole('link', { name: 'Read the manual' })
+		.click();
+	await expect(manual).toHaveURL(/\/manual\/your-first-program#from-top-to-bottom$/);
+	await expectHere(manual, 'From top to bottom');
+
+	// The legend, to another section.
+	await page.getByRole('button', { name: 'Legend', exact: true }).click();
+	await page
+		.getByRole('dialog', { name: 'Legend of the map' })
+		.getByRole('link', { name: 'The map in the manual' })
+		.click();
+	await expect(manual).toHaveURL(/\/manual\/the-map$/);
+	await expect(wayBack(manual)).toHaveText('Back to 3. Mixed-up lines');
+	expect(context.pages()).toHaveLength(2);
+});
+
 test('A browser that refuses to close the tab of the manual leads it to the level instead', async ({
 	page,
 	context

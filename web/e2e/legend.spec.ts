@@ -4,8 +4,9 @@
 // a press elsewhere closes it, but on its button and on a tab of the maps, which shows another map
 // under it; a program that starts closes it, and so does another level; it takes the place of the
 // bubble of the goal and of the command menu, and the other way round. The button carries a dot
-// until the legend of a level that brings new elements has been seen, which the progress keeps. At
-// the speed **Instant**, so that a program ends at once.
+// until the legend of a level that brings new elements has been seen, which the progress keeps.
+// *The map in the manual* opens the section of the manual in a tab of its own. At the speed
+// **Instant**, so that a program ends at once.
 import type { Locator, Page } from '@playwright/test';
 import {
 	codeOf,
@@ -165,7 +166,7 @@ test('Escape, × and a press elsewhere close the legend, and so does a program t
 	await expect(legendOf(page)).toBeHidden();
 });
 
-test('The keys open the legend on its button, Tab goes into it, and as it closes the keyboard goes back to the button', async ({
+test('The keys open the legend on its button, Tab goes into it, its link to the manual then ×, and as it closes the keyboard goes back to the button', async ({
 	page
 }) => {
 	await openFirstLevel(page, { legendSeen: true });
@@ -180,6 +181,8 @@ test('The keys open the legend on its button, Tab goes into it, and as it closes
 
 	await page.keyboard.press('Enter');
 	await page.keyboard.press('Tab');
+	await expect(legendOf(page).getByRole('link', { name: 'The map in the manual' })).toBeFocused();
+	await page.keyboard.press('Tab');
 	const close = legendOf(page).getByRole('button', { name: 'Close' });
 	await expect(close).toBeFocused();
 	await page.keyboard.press('Escape');
@@ -187,6 +190,7 @@ test('The keys open the legend on its button, Tab goes into it, and as it closes
 	await expect(buttonOf(page)).toBeFocused();
 
 	await page.keyboard.press('Enter');
+	await page.keyboard.press('Tab');
 	await page.keyboard.press('Tab');
 	await page.keyboard.press('Enter');
 	await expect(legendOf(page)).toBeHidden();
@@ -273,6 +277,21 @@ test('The Escape that ends the places of a statement closes the legend too, bein
 	// The places have ended: Tab leaves the code.
 	await page.keyboard.press('Tab');
 	await expect(control(page, 'Run')).toBeFocused();
+});
+
+test('The map in the manual opens the section The map in a tab of its own, the legend staying open', async ({
+	page,
+	context
+}) => {
+	await openFirstLevel(page);
+	await buttonOf(page).click();
+	const [manual] = await Promise.all([
+		context.waitForEvent('page'),
+		legendOf(page).getByRole('link', { name: 'The map in the manual' }).click()
+	]);
+	await expect(manual).toHaveURL(/\/manual\/the-map$/);
+	await expect(manual.getByRole('heading', { level: 1 })).toHaveText('10. The map');
+	await expect(legendOf(page)).toBeVisible();
 });
 
 test('The sandbox has its legend, without a dot nor an element marked new', async ({ page }) => {

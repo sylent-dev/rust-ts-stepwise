@@ -132,16 +132,20 @@ goal-start = Let’s go
 goal-show-hint = Show hint
 # The name of the hint once shown, for a screen reader.
 goal-hint = Hint
+# The link under the goal that opens the manual at the place of the level, in a tab of its own.
+goal-read-manual = Read the manual
 # The title of the dark column on its right, which lists the words of the language and the
 # commands of the screen that the level brings.
 goal-new = New
 
 ## The offer of the hint: at the end of the third try that fails, the robot offers the hint of the
-## level once, under its place. Its words are its links, without buttons.
+## level once, under its place, and names the manual first. Its words are its links, without
+## buttons.
 
-# $hint (String): the word that shows the hint, `hint-offer-hint`, which the interface draws as a
-# link.
-hint-offer = Stuck? I can give you a { $hint }.
+# $manual (String): the word that opens the manual, `hint-offer-manual`, and $hint (String): the
+# word that shows the hint, `hint-offer-hint`, which the interface draws as links.
+hint-offer = Stuck? The { $manual } may help, or I can give you a { $hint }.
+hint-offer-manual = manual
 hint-offer-hint = hint
 # The cross at the end of its words, which refuses it.
 hint-offer-refuse = No, thanks
@@ -800,6 +804,8 @@ legend-title = { command-legend-of-the-map }
 legend-close = Close
 # Beside the name of an element that the level shows first in the game, in small capitals.
 legend-new = New
+# The link under the elements, which opens the section The map of the manual in a tab of its own.
+legend-manual = The map in the manual
 # The name and the sentence of each element: `legend-element-<element>-<part>`
 # (`elementMessage`), the element as a level file names it.
 legend-element-floor-name = Floor
