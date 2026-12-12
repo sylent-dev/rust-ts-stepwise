@@ -1,0 +1,40 @@
+// A link to a place of the manual (see Manual in specs.md): the place, its address, and the tab of
+// the browser that shows it when a level or the sandbox opens it. Every link to the manual reads
+// them here, those of its own text as those of the other screens.
+
+/** A place of the manual that a link leads to: a section, by its name, and an anchor in it. */
+export interface ManualPlace {
+	/** The name of the section, as its address writes it: `commands`. */
+	readonly section: string;
+	/** The anchor of a part or of an entry, as the address writes it after `#`: `forward`. */
+	readonly anchor?: string;
+}
+
+/**
+ * The tab of the browser that shows the manual when a level or the sandbox opens it: always the
+ * same one, so that the code and the map stay open in their own tab. A link to it keeps
+ * `window.opener`, never `rel="noopener"`: the way back of the manual reads the page of the tab
+ * that opened it (way-back.ts).
+ */
+export const MANUAL_TAB = 'stepwise-manual';
+
+/**
+ * The address of `place`, as what follows the root of the website; the start of the manual, its
+ * first section, for no place.
+ */
+export function manualPath(place?: ManualPlace): 'manual' | `manual/${string}` {
+	if (place === undefined) return 'manual';
+	const { section, anchor } = place;
+	return anchor === undefined ? `manual/${section}` : `manual/${section}#${anchor}`;
+}
+
+/**
+ * The place written as the address of the manual writes it after `/manual/`, as a level file names
+ * it: `loops`, `loops#while`. The core has checked its form; the tests, that it exists.
+ */
+export function placeOf(written: string): ManualPlace {
+	const at = written.indexOf('#');
+	return at < 0
+		? { section: written }
+		: { section: written.slice(0, at), anchor: written.slice(at + 1) };
+}

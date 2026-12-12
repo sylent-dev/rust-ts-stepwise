@@ -5,6 +5,7 @@ level_code = "RAINY-BOAT"
 
 new_words = ["let", "=", "+"]
 new_commands = ["variables"]
+manual = "variables"
 
 starting_code = '''
 # Climb as high as the wall is far, on every map

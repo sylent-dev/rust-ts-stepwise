@@ -1,0 +1,21 @@
+/* A link of the bubble of the goal, **Show hint** and **Read the manual**, which the legend of the
+   map takes for *The map in the manual*, as the mock-up draws it: a slate background, as the
+   walls, lighter on hover, without a border. It is a class, not a component: a link and a button
+   share this look. A component that uses it never styles `a` or `button` by its tag. */
+.goal-link {
+	display: inline-block;
+	/* Its text sits half a pixel high, tuned by eye on the owner's screen (see Spacing in
+	   docs/design-system.md). */
+	padding: 4.5px var(--space-12) 5.5px;
+	border: 0;
+	border-radius: var(--radius);
+	background: var(--goal-link);
+	color: var(--on-goal-link);
+	font-weight: var(--weight-control);
+	text-decoration: none;
+	white-space: nowrap;
+}
+
+.goal-link:hover {
+	background: var(--goal-link-hover);
+}

@@ -2,6 +2,8 @@
 version = 1
 level_code = "YOUNG-KOALA"
 
+manual = "functions"
+
 starting_code = '''
 # Write the functions step_up() and step_down() above these lines
 repeat 3:

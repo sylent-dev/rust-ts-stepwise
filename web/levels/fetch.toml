@@ -2,6 +2,8 @@
 version = 1
 level_code = "SECRET-RADIO"
 
+manual = "commands#carry"
+
 starting_code = '''
 # Bring the item back to the slot, on every map
 '''

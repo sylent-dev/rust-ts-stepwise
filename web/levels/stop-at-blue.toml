@@ -4,6 +4,7 @@ version = 1
 level_code = "ANGRY-GOOSE"
 
 new_words = ["break"]
+manual = "loops#break"
 
 starting_code = '''
 # Paint the hall yellow up to the blue mark, on every map

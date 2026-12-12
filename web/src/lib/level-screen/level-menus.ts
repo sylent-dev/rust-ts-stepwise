@@ -2,15 +2,10 @@
 // with the step that codes its command, never greyed before it (see roadmap.md).
 
 import { t } from '#lib/i18n.ts';
+import { MANUAL_TAB, manualPath } from '#lib/manual/manual-link.ts';
 import type { Menu, MenuRow } from '#lib/shell/menus.ts';
 import type { LevelCommand, LevelCommands } from './level-commands.ts';
 import { speedChoices, type SpeedSetting } from './speeds.ts';
-
-/**
- * The tab of the browser that shows the manual when a level opens it: always the same one, so
- * that the code and the map stay open in the tab of the level (see Manual in specs.md).
- */
-const MANUAL_TAB = 'stepwise-manual';
 
 /**
  * Which level screen it is: the one of a level, or the sandbox, the level screen without goal.
@@ -89,7 +84,8 @@ export function levelMenus(
 					kind: 'link',
 					id: 'manual',
 					label: t('screen-manual'),
-					to: 'manual',
+					// At its start, as the menu of a program opens its help.
+					to: manualPath(),
 					tab: MANUAL_TAB
 				},
 				SEPARATOR,

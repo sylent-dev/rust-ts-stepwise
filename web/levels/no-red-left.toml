@@ -3,6 +3,7 @@ version = 1
 level_code = "SWEET-APPLE"
 
 new_words = ["else if", "left_is()"]
+manual = "conditions#else-if"
 
 starting_code = '''
 # Erase the red path to the square, on every map

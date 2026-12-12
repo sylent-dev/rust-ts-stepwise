@@ -3,6 +3,7 @@ version = 1
 level_code = "CRISPY-TOAST"
 
 new_words = ["or"]
+manual = "conditions#and-or-not"
 
 starting_code = '''
 # Paint every turning yellow, on every map

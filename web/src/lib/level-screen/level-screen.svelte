@@ -663,6 +663,7 @@
 				hint={goalHint}
 				shortcuts={shortcutKeys}
 				{brought}
+				manual={playground?.manual}
 				onshowhint={askHint}
 				onstart={() => {
 					bubbles.close('goal');
@@ -675,6 +676,7 @@
 				bind:open={
 					() => bubbles.offer, (open) => (open ? bubbles.offerHint() : bubbles.close('offer'))
 				}
+				manual={playground?.manual}
 				onaccept={acceptHint}
 				onleave={() => {
 					// Accepted by the keys, the offer gives them to the bubble of the goal instead:

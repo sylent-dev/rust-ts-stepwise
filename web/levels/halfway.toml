@@ -3,6 +3,7 @@ version = 1
 level_code = "JOLLY-DONKEY"
 
 new_words = ["/"]
+manual = "variables#computing"
 
 starting_code = '''
 # Stop in the middle of the hall, on every map

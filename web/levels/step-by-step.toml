@@ -3,6 +3,7 @@ version = 1
 level_code = "CALM-KITE"
 
 new_commands = ["indent-lines", "unindent-lines"]
+manual = "indentation-and-blocks"
 
 starting_code = '''
 # Climb the staircase to the square

@@ -3,6 +3,7 @@ version = 1
 level_code = "SMART-PENCIL"
 
 new_words = ["%", "=="]
+manual = "variables#computing"
 
 starting_code = '''
 # Paint the hall in yellow and blue stripes, on every map

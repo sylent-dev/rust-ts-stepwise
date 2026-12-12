@@ -2,6 +2,8 @@
 version = 1
 level_code = "CUTE-MONKEY"
 
+manual = "functions#return"
+
 starting_code = '''
 # Write the function walk_to_wall() above these lines
 let steps = walk_to_wall()

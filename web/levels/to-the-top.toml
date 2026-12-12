@@ -3,6 +3,8 @@
 version = 1
 level_code = "SOFT-SCARF"
 
+manual = "loops#break"
+
 starting_code = '''
 # Climb the staircase, then along the landing, on every map
 '''

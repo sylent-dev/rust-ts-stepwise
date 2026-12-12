@@ -3,6 +3,8 @@
 version = 1
 level_code = "FUNNY-SOCK"
 
+manual = "errors#reading-an-error"
+
 starting_code = '''
 # Two mistakes: the editor underlines one, the run shows the other
 repeat 3:

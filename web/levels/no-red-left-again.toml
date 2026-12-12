@@ -4,6 +4,7 @@ level_code = "SILLY-HAT"
 
 new_words = ["true", "right_is()"]
 new_commands = ["speed"]
+manual = "loops#break"
 
 starting_code = '''
 # Erase the red path to its end, on every map

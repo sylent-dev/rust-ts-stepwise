@@ -3,6 +3,8 @@
 version = 1
 level_code = "FAMOUS-VIOLIN"
 
+manual = "errors#reading-an-error"
+
 starting_code = '''
 # Two mistakes: the editor underlines one, the run shows the other
 function is_door():

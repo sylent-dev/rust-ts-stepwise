@@ -641,6 +641,7 @@ mod brought {
             "new_words = ['if']",
             "new_commands = ['run']",
             "new_elements = ['floor']",
+            "manual = 'loops'",
         ] {
             let source = format!("version = 1\nstarting_code = ''\n{field}\n\n[map]\n{SMALL}");
             let LevelErrorKind::Syntax(message) = Sandbox::from_toml(&source).unwrap_err().kind
@@ -649,6 +650,66 @@ mod brought {
             };
             assert!(message.contains("unknown field"), "{message}");
         }
+    }
+}
+
+mod manual {
+    use super::*;
+
+    /// A level of one map whose place of the manual is written `place`.
+    fn opening(place: &str) -> Result<Level, LevelError> {
+        let source = source(&[&small("")]).replace(
+            "starting_code = ''\n",
+            &format!("starting_code = ''\nmanual = '{place}'\n"),
+        );
+        Level::from_toml(&source)
+    }
+
+    #[test]
+    fn the_place_of_the_manual_is_read_as_written() {
+        for place in [
+            "loops",
+            "loops#while",
+            "commands#turn_left",
+            "conventions#names-in-snake_case",
+            "your-first-program#from-top-to-bottom",
+        ] {
+            assert_eq!(opening(place).unwrap().manual(), Some(place));
+        }
+    }
+
+    #[test]
+    fn a_level_opens_the_manual_at_its_start_by_default() {
+        assert_eq!(level(&small("")).manual(), None);
+    }
+
+    #[test]
+    fn a_place_out_of_the_form_of_an_address_of_the_manual_is_refused_as_written() {
+        for place in [
+            "",
+            "Loops",
+            "loops#",
+            "#while",
+            "loops#While",
+            "loops#while#again",
+            "/manual/loops",
+            "loops/while",
+            "the_map",
+            "loops #while",
+        ] {
+            let error = opening(place).unwrap_err();
+            assert_eq!(error.map, None, "{error}");
+            assert_eq!(error.kind, LevelErrorKind::ManualPlace(place.to_owned()));
+        }
+    }
+
+    #[test]
+    fn the_error_says_what_a_place_of_the_manual_is() {
+        assert_eq!(
+            opening("Loops").unwrap_err().to_string(),
+            "`Loops` is not a place of the manual: the name of a section in kebab-case, then `#` \
+             and an anchor for a part or an entry of it (`loops#while`)"
+        );
     }
 }
 

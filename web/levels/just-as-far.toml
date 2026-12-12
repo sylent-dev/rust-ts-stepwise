@@ -2,6 +2,8 @@
 version = 1
 level_code = "STORMY-WHALE"
 
+manual = "variables"
+
 starting_code = '''
 # Carry the item as far again, on every map
 '''

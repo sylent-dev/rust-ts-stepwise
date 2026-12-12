@@ -3,6 +3,7 @@ version = 1
 level_code = "FANCY-TEAPOT"
 
 new_commands = ["toggle-breakpoint"]
+manual = "variables#computing"
 
 starting_code = '''
 # Paint every third cell blue, on every map

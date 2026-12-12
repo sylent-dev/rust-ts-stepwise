@@ -90,6 +90,15 @@ impl Level {
             .collect()
     }
 
+    /// The place of the manual that the level needs, which **Read the manual** opens, as the
+    /// address of the manual writes it after `/manual/` (`loops#while`): the core checks its form
+    /// alone, and the interface that it exists. Nothing for a level that opens the manual at its
+    /// start.
+    #[must_use]
+    pub fn manual(&self) -> Option<String> {
+        self.0.manual().map(str::to_owned)
+    }
+
     /// How many maps the level has, from one to three, without building them: the home screen
     /// draws a square for each, under the stone of every level.
     #[wasm_bindgen(js_name = mapCount)]
@@ -529,6 +538,18 @@ robot = { at = [0, 0], facing = "north" }
         let level = Level::new(&bringing).expect("a valid level file");
         assert_eq!(level.new_words(), ["print()", "else if", "%"]);
         assert_eq!(level.new_commands(), ["move-line-up"]);
+    }
+
+    #[test]
+    fn a_level_gives_its_place_of_the_manual_as_written() {
+        let level = Level::new(LEVEL).expect("a valid level file");
+        assert_eq!(level.manual(), None);
+        let placed = LEVEL.replace(
+            "'''\n# Paint a square\n'''\n",
+            "'''\n# Paint a square\n'''\nmanual = 'functions#parameters'\n",
+        );
+        let level = Level::new(&placed).expect("a valid level file");
+        assert_eq!(level.manual().as_deref(), Some("functions#parameters"));
     }
 
     #[test]

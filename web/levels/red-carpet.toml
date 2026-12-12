@@ -4,6 +4,7 @@ level_code = "COLD-PIZZA"
 
 new_words = ["start_painting()", "stop_painting()", "red"]
 new_elements = ["paint", "goal-paint"]
+manual = "commands#paint"
 
 starting_code = '''
 # Paint the red line, then go to the square

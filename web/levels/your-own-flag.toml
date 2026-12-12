@@ -2,6 +2,8 @@
 version = 1
 level_code = "COZY-SOFA"
 
+manual = "conventions#clear-names"
+
 starting_code = '''
 # Paint the flag, on every map
 '''

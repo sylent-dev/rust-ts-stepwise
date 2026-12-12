@@ -3,6 +3,7 @@
 // letters found lie in each name. Pure, so it is tested without a page.
 
 import type { Section, SectionName } from './manual.ts';
+import type { ManualPlace } from './manual-link.ts';
 import { entryAnchors, type Entry, type Inline } from './manual-section.ts';
 
 /**
@@ -17,8 +18,11 @@ export interface NamePiece {
 	readonly code: boolean;
 }
 
-/** What the search may find: a section, a part or an entry, by one of its names. */
-export interface Findable {
+/**
+ * What the search may find: a section, a part or an entry, by one of its names, and the place of
+ * the manual that it opens.
+ */
+export interface Findable extends ManualPlace {
 	/** Its name, as the list writes it: `5. Loops`, `Comparisons`, `turn_left()`. */
 	readonly name: readonly NamePiece[];
 	/**
@@ -26,10 +30,11 @@ export interface Findable {
 	 * manual, its section for a part, its section and its part for an entry.
 	 */
 	readonly place: readonly (readonly NamePiece[])[];
-	/** The section it opens. */
+	/**
+	 * The section it opens, at the anchor of a part or of an entry; a section has none, and opens
+	 * at its top.
+	 */
 	readonly section: SectionName;
-	/** Its anchor in its section; nothing for a section, which opens at its top. */
-	readonly anchor?: string;
 }
 
 /** A name cut around the letters found, the first place where they lie: one span to mark. */

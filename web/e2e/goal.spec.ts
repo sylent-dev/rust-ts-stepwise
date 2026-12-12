@@ -2,8 +2,9 @@
 // time a level opens, the code keeping the keyboard, and never again; the place of the level, its
 // number and **Level › Goal** open it; Escape, ×, a press elsewhere, **Let's go**, a program that
 // starts and the command menu close it; the keys of a goal stand on their caps; its column New
-// lists what the level brings, and grows to its longest word. On levels of the website, First
-// steps, Mixed-up lines, Bug hunt and Blue doors (`web/levels/chapters.toml`).
+// lists what the level brings, and grows to its longest word; **Read the manual** opens the manual
+// at the place of the level, in a tab of its own. On levels of the website, First steps, Mixed-up
+// lines, A long way, Bug hunt and Blue doors (`web/levels/chapters.toml`).
 import type { Page } from '@playwright/test';
 import {
 	codeOf,
@@ -140,6 +141,31 @@ test('Level › Goal opens the goal, the keyboard going back to the code, and a 
 
 	await page.keyboard.press('ControlOrMeta+Enter');
 	await expect(bubble).toBeHidden();
+});
+
+test('Read the manual opens the manual at the place of the level, in a tab of its own, the code keeping the keyboard', async ({
+	page,
+	context
+}) => {
+	await openLevel(page, 4, { 'mixed-up-lines': { done: true, passed: {} } });
+	const bubble = bubbleOf(page, 'A long way');
+	await expect(bubble).toBeVisible();
+	await expect(codeOf(page)).toBeFocused();
+	const read = bubble.getByRole('link', { name: 'Read the manual' });
+	// A screen reader hears that it opens another tab; the eye sees the name alone.
+	await expect(read).toHaveAccessibleName('Read the manual (opens in another tab)');
+	await expect(read.locator('.said')).toHaveCSS('clip-path', 'inset(50%)');
+	const [manual] = await Promise.all([context.waitForEvent('page'), read.click()]);
+	await expect(manual).toHaveURL(/\/manual\/loops#repeat$/);
+	await expect(manual.getByRole('heading', { level: 1 })).toHaveText('5. Loops');
+	await expect(
+		manual
+			.getByRole('navigation', { name: 'Sections of the manual' })
+			.locator('[aria-current="location"]')
+	).toHaveText('repeat');
+	// The bubble blocks nothing: it stays, and the code keeps the keyboard.
+	await expect(bubble).toBeVisible();
+	await expect(codeOf(page)).toBeFocused();
 });
 
 test('The goal gives the keys of the screen to its text, each on its cap, never the name of its row', async ({

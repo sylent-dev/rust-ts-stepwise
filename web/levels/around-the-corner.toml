@@ -3,6 +3,7 @@ version = 1
 level_code = "BRAVE-LION"
 
 new_words = ["turn_left()", "turn_right()"]
+manual = "commands#move"
 
 starting_code = '''
 # Go around the corners to the square

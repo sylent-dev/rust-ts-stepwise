@@ -3,6 +3,7 @@ version = 1
 level_code = "KIND-BEAR"
 
 new_words = ["front_is()"]
+manual = "commands#sense"
 
 starting_code = '''
 # Follow the red line to the square, on every map

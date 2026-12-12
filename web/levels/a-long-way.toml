@@ -3,6 +3,7 @@ version = 1
 level_code = "LUCKY-FROG"
 
 new_words = ["repeat"]
+manual = "loops#repeat"
 
 starting_code = '''
 # Reach the square at the end of the hall

@@ -1,15 +1,18 @@
 <!-- The legend of the map (see Map in specs.md), in a bubble under its button, against the right
      end of the row above the map: each element of the map shown, in the order that the core
      gives, with its drawing, its name and one sentence, those that the level shows first marked
-     *New*. It blocks nothing, as the bubble of the goal: the learner may keep it open while
-     typing, and it leaves the keyboard where it is. Escape, ×, or a press elsewhere closes it, but
-     on its button, which opens and closes it itself, and on a tab of the maps, which shows another
-     map under it. It is there at once, without a motion (see Motion in
-     docs/design-system.md). The link to the section **The map** of the manual comes with step
-     22. -->
+     *New*, then *The map in the manual*, which opens the section **The map** of the manual in the
+     tab of the manual. It blocks nothing, as the bubble of the goal: the learner may keep it open
+     while typing, and it leaves the keyboard where it is. Escape, ×, or a press elsewhere closes
+     it, but on its button, which opens and closes it itself, and on a tab of the maps, which shows
+     another map under it. It is there at once, without a motion (see Motion in
+     docs/design-system.md). -->
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import type { MapElement } from '#lib/core/core.ts';
 	import { t } from '#lib/i18n.ts';
+	import { MANUAL_TAB, manualPath } from '#lib/manual/manual-link.ts';
+	import type { SectionName } from '#lib/manual/manual.ts';
 	import { screenInReach } from '#lib/shell/current-screen.svelte.ts';
 	import IconButton from '#lib/shell/icon-button.svelte';
 	import { elementMessage } from './legend.ts';
@@ -92,6 +95,17 @@
 			</li>
 		{/each}
 	</ul>
+	<!-- The manual opens in a tab of its own, which a screen reader hears: the keyboard stays here,
+	     the code most often. -->
+	<a
+		class="goal-link manual"
+		href={resolve(manualPath({ section: 'the-map' satisfies SectionName }))}
+		target={MANUAL_TAB}
+		onmousedown={keepFocus}
+	>
+		{t('legend-manual')}
+		<span class="said">{t('screen-other-tab')}</span>
+	</a>
 	<div class="close">
 		<IconButton
 			icon="close"
@@ -165,6 +179,11 @@
 		letter-spacing: var(--tracking-label);
 		text-transform: uppercase;
 		vertical-align: 1px;
+	}
+
+	/* The link to the manual, a link of the goal (styles/goal-link.css), under the elements. */
+	.manual {
+		margin-top: var(--space-12);
 	}
 
 	/* The cross stands at the same distance from the top and the right borders. */

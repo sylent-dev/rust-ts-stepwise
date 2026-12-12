@@ -3,6 +3,7 @@ version = 1
 level_code = "LOUD-PIANO"
 
 new_words = ["yellow"]
+manual = "indentation-and-blocks#blocks-in-blocks"
 
 starting_code = '''
 # Paint a yellow square of side 4

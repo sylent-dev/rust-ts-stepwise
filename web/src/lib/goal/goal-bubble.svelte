@@ -5,16 +5,19 @@
      (`takeKeys`). Escape, ×, or a press elsewhere closes it, but a press on what opens it,
      which opens and closes it itself. It is there at once, without a motion (see Motion in
      docs/design-system.md); on hover, the robot crosses **Let's go**, its paint covering the
-     button behind it, which only lights up for a learner who asked for less motion. Once the
-     learner has earned the hint, **Show hint** comes under the goal; asked, the hint takes its
-     place, in a block of the tint of the bubble of the title, and stays there. On the right, a
-     dark column, **New**, lists what the level brings: the words of the language, each on its
-     chip, then, after a thin line, the commands of the screen, each name in bold with its keys on
-     their caps under it, as the goal marks them; a level that brings nothing has no column.
-     **Read the manual** comes with step 22. -->
+     button behind it, which only lights up for a learner who asked for less motion. Under the
+     goal, **Read the manual** opens the manual at the place of the level, in the tab of the
+     manual; once the learner has earned the hint, **Show hint** comes before it; asked, the hint
+     takes its place, in a block of the tint of the bubble of the title, under the goal, and stays
+     there. On the right, a dark column, **New**, lists what the level brings: the words of the
+     language, each on its chip, then, after a thin line, the commands of the screen, each name in
+     bold with its keys on their caps under it, as the goal marks them; a level that brings
+     nothing has no column. -->
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import { logo } from '#lib/elements.ts';
 	import { t } from '#lib/i18n.ts';
+	import { MANUAL_TAB, manualPath, type ManualPlace } from '#lib/manual/manual-link.ts';
 	import BarButton from '#lib/shell/bar-button.svelte';
 	import type { Shortcut } from '#lib/shell/commands.ts';
 	import IconButton from '#lib/shell/icon-button.svelte';
@@ -34,6 +37,11 @@
 		shortcuts: ReadonlyMap<string, Shortcut>;
 		/** What the level brings, which its column **New** lists; nothing until the core has read it. */
 		brought?: Brought | undefined;
+		/**
+		 * The place of the manual that the level needs, which **Read the manual** opens; nothing for
+		 * a level that opens the manual at its start, or until the core has read the level.
+		 */
+		manual?: ManualPlace | undefined;
 		/**
 		 * The hint of the level, a marked text, and whether the learner has asked for it, once they
 		 * may: nothing before, nor for a level without hint.
@@ -58,6 +66,7 @@
 		goal,
 		shortcuts,
 		brought,
+		manual,
 		hint,
 		onshowhint,
 		open = $bindable(),
@@ -180,12 +189,13 @@
 				>
 					<span id={hintId}><MarkedText text={hint.text} {shortcuts} /></span>
 				</p>
-			{:else if hint}
-				<div class="links">
+			{/if}
+			<div class="links">
+				{#if hint && !hint.shown}
 					<!-- A click from the keyboard, Enter or Space, has no detail: the hint takes it. -->
 					<button
 						type="button"
-						class="link"
+						class="goal-link"
 						onmousedown={keepFocus}
 						onclick={(event) => {
 							hintKeys = event.detail === 0;
@@ -194,8 +204,19 @@
 					>
 						{t('goal-show-hint')}
 					</button>
-				</div>
-			{/if}
+				{/if}
+				<!-- The manual opens in a tab of its own, which a screen reader hears: the keyboard stays
+			     here, the code most often. -->
+				<a
+					class="goal-link"
+					href={resolve(manualPath(manual))}
+					target={MANUAL_TAB}
+					onmousedown={keepFocus}
+				>
+					{t('goal-read-manual')}
+					<span class="said">{t('screen-other-tab')}</span>
+				</a>
+			</div>
 		</div>
 		{#if bringsSomething}
 			<!-- A part of the bubble under its title, as a list of the panel of the commands: a group,
@@ -317,29 +338,12 @@
 		background: var(--goal-bubble);
 	}
 
-	/* The links under the goal: a slate background, as the walls, lighter on hover, without a
-	   border. */
+	/* The links under the goal, each a link of the goal (styles/goal-link.css). */
 	.links {
 		display: flex;
 		flex-wrap: wrap;
 		gap: var(--space-8);
 		margin-top: var(--space-16);
-	}
-
-	/* Its text sits half a pixel high, tuned by eye on the owner's screen (see Spacing in
-	   docs/design-system.md). */
-	.link {
-		padding: 4.5px var(--space-12) 5.5px;
-		border: 0;
-		border-radius: var(--radius);
-		background: var(--goal-link);
-		color: var(--on-goal-link);
-		font-weight: var(--weight-control);
-		white-space: nowrap;
-	}
-
-	.link:hover {
-		background: var(--goal-link-hover);
 	}
 
 	/* What is new: a dark column, its title in the cyan of the eyes of the robot, 132 pixels wide

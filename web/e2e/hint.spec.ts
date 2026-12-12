@@ -2,8 +2,9 @@
 // its beginning is a try, kept in the progress; at the end of the third try that fails, the robot
 // offers the hint once, under the place of the level, without taking the keyboard; the word *hint*
 // opens the bubble of the goal with the hint shown, which stays; × or Escape refuses the offer, and
-// so does a program that starts, **Show hint** then waiting in the bubble. On the first level of
-// the website, First steps (`web/levels/chapters.toml`), at the speed **Instant**.
+// so does a program that starts, **Show hint** then waiting in the bubble, before **Read the
+// manual**; the word *manual* opens the manual, the offer staying. On the first level of the
+// website, First steps (`web/levels/chapters.toml`), at the speed **Instant**.
 import type { Locator, Page } from '@playwright/test';
 import {
 	codeOf,
@@ -87,6 +88,11 @@ function offerOf(page: Page): Locator {
 	return page.getByRole('status').filter({ hasText: 'Stuck?' });
 }
 
+/** The word of the offer that opens the manual. */
+function manualWord(page: Page): Locator {
+	return offerOf(page).getByRole('link', { name: 'manual', exact: true });
+}
+
 /** The word of the offer that accepts it. */
 function hintWord(page: Page): Locator {
 	return offerOf(page).getByRole('button', { name: 'hint', exact: true });
@@ -129,13 +135,45 @@ test('Three tries that fail earn the offer, never sooner, and a program that Ste
 
 	// The third try: the robot offers the hint, the code keeping the keyboard.
 	await failTry(page);
-	await expect(offerOf(page)).toContainText('Stuck? I can give you a hint.');
+	await expect(offerOf(page)).toContainText(
+		'Stuck? The manual may help, or I can give you a hint.'
+	);
 	await expect.poll(() => savedLevel(page, NAME)).toMatchObject(hintSaved(3, true));
 	await expect(codeOf(page)).toBeFocused();
 	await page.keyboard.press('End');
 	await page.keyboard.type('X');
 	await expect.poll(() => codeText(page)).toContain('X');
 	await expect(offerOf(page)).toBeVisible();
+});
+
+test('The word manual opens the manual at the place of the level, in a tab of its own, and the offer stays', async ({
+	page,
+	context
+}) => {
+	await openLevel(page, { tries: 2 });
+	await failTry(page);
+	// A screen reader hears that it opens another tab, out of the sentence that the offer says.
+	await expect(manualWord(page)).toHaveAccessibleDescription('(opens in another tab)');
+	const [manual] = await Promise.all([context.waitForEvent('page'), manualWord(page).click()]);
+	await expect(manual).toHaveURL(/\/manual\/your-first-program$/);
+	await expect(manual.getByRole('heading', { level: 1 })).toHaveText('1. Your first program');
+	// The manual answers nothing: the offer stays, and the code keeps the keyboard.
+	await expect(offerOf(page)).toBeVisible();
+	await expect(codeOf(page)).toBeFocused();
+	await expect.poll(() => savedLevel(page, NAME)).toMatchObject(hintSaved(3, true));
+});
+
+test('Show hint comes before Read the manual under the goal, which stays there once the hint shows', async ({
+	page
+}) => {
+	await openLevel(page, { tries: 3, hintOffered: true });
+	await placeOf(page).click();
+	const links = bubbleOf(page).locator('.links').locator('a, button');
+	// A screen reader hears that the manual opens in another tab.
+	await expect(links).toHaveText(['Show hint', 'Read the manual (opens in another tab)']);
+	await showHint(page).click();
+	await expect(bubbleOf(page)).toContainText(HINT);
+	await expect(links).toHaveText(['Read the manual (opens in another tab)']);
 });
 
 test('A map passed brings no offer, even from the third try', async ({ page }) => {
@@ -269,6 +307,11 @@ test('A level without a hint, of Challenges, offers nothing after three tries th
 	await place.click();
 	await expect(bubble).toBeVisible();
 	await expect(bubble.getByRole('button', { name: 'Show hint' })).toHaveCount(0);
+	// Nor does the manual: it opens at its start, which hints at no way.
+	await expect(bubble.getByRole('link', { name: 'Read the manual' })).toHaveAttribute(
+		'href',
+		/\/manual$/
+	);
 
 	await saveProgress(page, { [LAST_LEVEL.name]: { goalSeen: true, done: true, passed: {} } });
 	await page.reload();
@@ -290,6 +333,8 @@ test('The keys reach the offer after the place of the level, and × gives them b
 	await openLevel(page, { tries: 2 });
 	await failTry(page);
 	await placeOf(page).focus();
+	await page.keyboard.press('Tab');
+	await expect(manualWord(page)).toBeFocused();
 	await page.keyboard.press('Tab');
 	await expect(hintWord(page)).toBeFocused();
 	await page.keyboard.press('Tab');

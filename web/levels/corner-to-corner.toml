@@ -4,6 +4,7 @@ level_code = "LAZY-CAMEL"
 
 new_words = ["while"]
 new_commands = ["pause", "reset"]
+manual = "loops#while"
 
 starting_code = '''
 # Go to the far corner of the room, on every map

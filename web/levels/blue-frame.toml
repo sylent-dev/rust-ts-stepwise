@@ -2,6 +2,8 @@
 version = 1
 level_code = "TINY-DRUM"
 
+manual = "loops#while"
+
 starting_code = '''
 # Paint the border of the room, on every map
 '''

@@ -4,6 +4,7 @@ level_code = "SHY-MOUSE"
 
 new_words = ["if", "front_is_clear()"]
 new_commands = ["commands"]
+manual = "conditions#if"
 
 starting_code = '''
 # Walk to the square by the wall, on every map

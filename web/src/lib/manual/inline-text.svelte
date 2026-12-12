@@ -4,7 +4,8 @@
      the sentence would show. -->
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import type { Inline, ManualPlace } from './manual-section.ts';
+	import { manualPath } from './manual-link.ts';
+	import type { Inline } from './manual-section.ts';
 
 	interface Props {
 		inlines: readonly Inline[];
@@ -16,11 +17,6 @@
 	}
 
 	let { inlines, sentence = false }: Props = $props();
-
-	/** The address of a place of the manual, as what follows the root of the website. */
-	function pathOf({ section, anchor }: ManualPlace): `manual/${string}` {
-		return anchor === undefined ? `manual/${section}` : `manual/${section}#${anchor}`;
-	}
 </script>
 
 {#snippet pieces(all: readonly Inline[])}
@@ -28,7 +24,7 @@
 				class={sentence ? 'code-chip' : undefined}>{inline.text}</code
 			>{:else if inline.kind === 'strong'}<strong>{@render pieces(inline.children)}</strong
 			>{:else if inline.kind === 'emphasis'}<em>{@render pieces(inline.children)}</em
-			>{:else if inline.kind === 'break'}<br />{:else}<a href={resolve(pathOf(inline.to))}
+			>{:else if inline.kind === 'break'}<br />{:else}<a href={resolve(manualPath(inline.to))}
 				>{@render pieces(inline.children)}</a
 			>{/if}{/each}
 {/snippet}

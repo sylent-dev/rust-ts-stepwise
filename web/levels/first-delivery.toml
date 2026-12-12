@@ -5,6 +5,7 @@ level_code = "SHINY-CROWN"
 
 new_words = ["pick_up()", "drop()", "item_here()"]
 new_elements = ["item", "goal-item"]
+manual = "commands#carry"
 
 starting_code = '''
 # Bring the item to the slot by the wall, on every map

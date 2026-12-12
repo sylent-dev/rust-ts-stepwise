@@ -2,6 +2,8 @@
 version = 1
 level_code = "FROZEN-BANANA"
 
+manual = "commands#carry"
+
 starting_code = '''
 # Move every item one cell to the right, on every map
 '''

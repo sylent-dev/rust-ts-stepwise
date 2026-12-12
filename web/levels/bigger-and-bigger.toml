@@ -3,6 +3,8 @@
 version = 1
 level_code = "MUDDY-PIG"
 
+manual = "variables#changing-a-value"
+
 starting_code = '''
 # Paint the spiral up to the wall, on every map
 '''
