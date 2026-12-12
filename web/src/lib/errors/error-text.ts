@@ -242,8 +242,12 @@ export const ERROR_SUBJECTS: readonly ErrorSubject[] = [
 	...Object.values(FOREIGN_WORDS)
 ];
 
-/** What the messages of an error are about. */
-function subjectOf(kind: ProgramErrorKind): ErrorSubject {
+/**
+ * What the messages of an error of the checks are about: its code, or for a word of another
+ * language, the word. The place of the error in the manual is keyed by it too
+ * (manual/error-places.ts).
+ */
+export function errorSubject(kind: ProgramErrorKind): ErrorSubject {
 	return kind.code === 'foreign-word' ? FOREIGN_WORDS[kind.word] : kind.code;
 }
 
@@ -259,7 +263,7 @@ function valuesOf<C extends ErrorCode>(kind: KindOf[C]): MessageArguments {
  * message may write the line of the error (`$line`).
  */
 export function errorText(error: ProgramError): ErrorText {
-	const subject = subjectOf(error.kind);
+	const subject = errorSubject(error.kind);
 	const values = { line: error.span.line, ...valuesOf(error.kind) };
 	return {
 		family: FAMILIES[error.kind.code],
