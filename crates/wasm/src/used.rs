@@ -7,8 +7,9 @@ use wasm_bindgen::prelude::wasm_bindgen;
 /// The words of the language that `source` uses, as the column **New** of a goal writes them
 /// (`forward()`, `else if`, `+`, `parameters`), each once, in the order the source first writes
 /// them; a comment is none. Nothing for a source that the checks refuse, which never runs, so
-/// that it isn't taken for a program that uses no word.
-#[wasm_bindgen(js_name = usedWords)]
+/// that it isn't taken for a program that uses no word. Notions, as the type `Notion` writes them
+/// (see `word.rs`).
+#[wasm_bindgen(js_name = usedWords, unchecked_return_type = "Notion[] | undefined")]
 #[must_use]
 pub fn used_words(source: &str) -> Option<Vec<String>> {
     let checked = program::check(source).ok()?;

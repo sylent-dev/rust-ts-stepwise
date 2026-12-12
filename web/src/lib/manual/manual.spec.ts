@@ -23,11 +23,13 @@ import {
 	type Block,
 	type Example,
 	type Inline,
+	nameAnchor,
 	plainText,
 	type ManualSection,
 	type Part,
 	type PlayedExample
 } from './manual-section.ts';
+import { WORD_PLACES } from './word-places.ts';
 
 loadTestCore();
 
@@ -194,6 +196,22 @@ function sentencesOf(block: Block): (readonly Inline[])[] {
 	}
 }
 
+/** The anchors of each section of the manual, by its name. */
+async function manualAnchors(): Promise<Map<string, Set<string>>> {
+	return new Map((await loadManual()).map(({ name, text }) => [name, new Set(anchorsOf(text))]));
+}
+
+/** Why `place` leads nowhere among `anchors`; nothing when it leads to a place that exists. */
+function missingPlace(
+	anchors: ReadonlyMap<string, ReadonlySet<string>>,
+	{ section, anchor }: ManualPlace
+): string | undefined {
+	const there = anchors.get(section);
+	if (!there) return `no section ${section}`;
+	if (anchor !== undefined && !there.has(anchor)) return `no anchor ${anchor} in ${section}`;
+	return undefined;
+}
+
 describe('the sections of the manual', () => {
 	it('are read from their files, in their order, numbered from 1', async () => {
 		const texts = Object.fromEntries(SECTION_NAMES.map((name) => [name, `# The ${name}`]));
@@ -258,24 +276,21 @@ describe('the manual of the website', () => {
 	});
 
 	it('links only to sections and anchors that exist', async () => {
-		const sections = await loadManual();
-		const anchors = new Map<string, Set<string>>(
-			sections.map(({ name, text }) => [name, new Set(anchorsOf(text))])
-		);
-		for (const { name, text } of sections) {
+		const anchors = await manualAnchors();
+		const wrong: string[] = [];
+		for (const { name, text } of await loadManual()) {
 			const sentences = [
 				text.lead,
 				...text.parts.map((part) => part.title),
 				...blocksOf(text).flatMap(sentencesOf)
 			];
 			for (const to of sentences.flatMap(linksOf)) {
-				const there = anchors.get(to.section);
-				expect(there, `${name}: a link to the section ${to.section}`).toBeDefined();
-				if (to.anchor !== undefined) {
-					expect(there?.has(to.anchor), `${name}: a link to ${to.section}#${to.anchor}`).toBe(true);
-				}
+				const missing = missingPlace(anchors, to);
+				if (missing !== undefined) wrong.push(`${name}: a link, ${missing}`);
 			}
 		}
+		// Every link that leads nowhere, named at once.
+		expect(wrong).toStrictEqual([]);
 	});
 
 	it('has examples that the checks accept, on a map that the core reads, run to their end without error, but those that never end or have an error on purpose', async () => {
@@ -372,9 +387,7 @@ describe('the manual of the website', () => {
 	});
 
 	it('opens each level at a place that exists, and a level without a hint at its start, so that the manual gives no hint either', async () => {
-		const anchors = new Map<string, Set<string>>(
-			(await loadManual()).map(({ name, text }) => [name, new Set(anchorsOf(text))])
-		);
+		const anchors = await manualAnchors();
 		const wrong: string[] = [];
 		for (const entry of await loadLevels()) {
 			using level = new Level(await entry.file());
@@ -385,15 +398,58 @@ describe('the manual of the website', () => {
 				continue;
 			}
 			if (!hinted) wrong.push(`${entry.name}: a place of the manual, and no hint`);
-			const { section, anchor } = placeOf(written);
-			const there = anchors.get(section);
-			if (!there) wrong.push(`${entry.name}: no section ${section}`);
-			else if (anchor !== undefined && !there.has(anchor)) {
-				wrong.push(`${entry.name}: no anchor ${anchor} in ${section}`);
-			}
+			const missing = missingPlace(anchors, placeOf(written));
+			if (missing !== undefined) wrong.push(`${entry.name}: ${missing}`);
 		}
 		// Every level that leads nowhere, named at once.
 		expect(wrong).toStrictEqual([]);
+	});
+
+	it('places each word of the language at a place that exists', async () => {
+		const anchors = await manualAnchors();
+		const wrong: string[] = [];
+		for (const [word, written] of Object.entries(WORD_PLACES)) {
+			const missing = missingPlace(anchors, placeOf(written));
+			if (missing !== undefined) wrong.push(`${word}: ${missing}`);
+		}
+		// Every word that leads nowhere, named at once.
+		expect(wrong).toStrictEqual([]);
+	});
+
+	it('places each word that a level of the website brings, as the core gives it', async () => {
+		const unplaced: string[] = [];
+		for (const entry of await loadLevels()) {
+			using level = new Level(await entry.file());
+			for (const word of level.newWords()) {
+				if (!Object.hasOwn(WORD_PLACES, word)) unplaced.push(`${entry.name}: ${word}`);
+			}
+		}
+		expect(unplaced).toStrictEqual([]);
+	});
+
+	it('places each word that a part or an entry is named by at that part or entry', async () => {
+		/** The word that a heading names, as the column New writes it: `start_painting()`. */
+		const wordOf = (name: string) => name.replace(/\(.*\)$/, '()');
+		const named: [string, string][] = [];
+		for (const { name: section, text } of await loadManual()) {
+			for (const part of text.parts) {
+				const [only, ...more] = part.title;
+				if (only?.kind === 'code' && more.length === 0) {
+					named.push([only.text, `${section}#${part.anchor}`]);
+				}
+				for (const { heading } of part.entries) {
+					if (heading.kind !== 'names') continue;
+					for (const name of heading.names) {
+						named.push([wordOf(name), `${section}#${nameAnchor(name)}`]);
+					}
+				}
+			}
+		}
+		const placed = new Map<string, string>(Object.entries(WORD_PLACES));
+		const words = named.filter(([word]) => placed.has(word));
+		// The parts of Conditions, Loops, Variables and Functions, and the entries of Commands.
+		expect(words.length).toBeGreaterThan(30);
+		for (const [word, place] of words) expect([word, placed.get(word)]).toEqual([word, place]);
 	});
 
 	it('has no example that passes every map of a level, so that the manual gives away no solution', async () => {

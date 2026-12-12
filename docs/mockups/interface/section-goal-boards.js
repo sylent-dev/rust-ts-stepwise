@@ -1,7 +1,8 @@
 // Section: the bubble of the goal, alone, then in the first visit of a level, over the starting code.
 // Alone, six levels with their real texts (web/locales/en/levels.ftl) and what they bring
-// (docs/mockups/levels.html): words, signs and commands of the screen in the column New, the longest
-// words, and one that brings nothing new and has no column. Then the hint once shown, in three levels: one with its column
+// (docs/mockups/levels.html): words, signs and commands of the screen in the column New, each word a
+// link to its entry of the manual, one drawn under the pointer, the longest words, and one that brings
+// nothing new and has no column. Then the hint once shown, in three levels: one with its column
 // New, one without, and the longest hint of the game.
 const goalBoard = (title, level) => `<div><span class="goal-board-title">${title}</span><div class="app-window goal-board">${appGoal(level)}</div></div>`;
 
@@ -32,6 +33,7 @@ const BLUE_DOORS = {
   title: "Blue doors",
   goal: appText("Paint every door blue, and nothing else: a door has a wall on the robot’s left `and` a wall on its right. `left_is_clear()` and `right_is_clear()` read the cells on either side, as `front_is_clear()` reads the one in front. `not` turns a condition around: `not left_is_clear()` is true when the cell on the left is a wall. `and` joins two conditions, and is true when both are true."),
   words: ["left_is_clear()", "right_is_clear()", "not", "and"],
+  pointed: "right_is_clear()",
 };
 const BUG_HUNT = {
   title: "Bug hunt",
@@ -70,7 +72,7 @@ const firstVisitWindow = () => appWindow({
 SECTIONS.push(["The bubble of the goal", () => `
   <div class="goal-boards">
     ${goalBoard("A sign, a function, a line, then a command: 1. First steps", FIRST_STEPS)}
-    ${goalBoard("The longest words, the column grown to them: 16. Blue doors", BLUE_DOORS)}
+    ${goalBoard("The longest words, the column grown to them, one under the pointer: 16. Blue doors", BLUE_DOORS)}
     ${goalBoard("A keyword, a line, then the longest keys: 19. Corner to corner", CORNER_TO_CORNER)}
     ${goalBoard("A keyword, two signs, a line, then a panel without keys: 31. As high as far", AS_HIGH_AS_FAR)}
     ${goalBoard("A sign alone: 53. Small, medium, large", SMALL_MEDIUM_LARGE)}

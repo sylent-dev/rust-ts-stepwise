@@ -32,6 +32,11 @@
    list of the command menu, on a chip all the same, so that a sign alone (-, =) reads as code (chosen
    by the owner on 2026-12-05, over Manrope and over the font of the code without a chip). */
 .goal-word { align-self: flex-start; padding: 0 var(--space-4); border-radius: var(--radius); background: var(--goal-side-veil); font: var(--weight-code) var(--size-code)/var(--line-code) var(--font-code); font-variant-ligatures: none; }
+/* Each word is a link to its entry of the manual, in the tab of the manual: in amber, as a link of the
+   manual, in the white of the side under the pointer (chosen by the owner on 2026-12-12, step 22e2, over
+   the chip lighter under the pointer and over a line under the word). `.is-pointed` draws the pointer on it. */
+.goal-word { color: var(--goal-side-link); cursor: pointer; }
+.goal-word:is(:hover, .is-pointed) { color: var(--on-goal-side); }
 /* A command of the screen: its name in bold, then its keys under it, each on its cap, as a sentence of the
    goal marks them, the caps in the colors of the column; a thin line between the words and the commands,
    as between two groups of rows of a menu (chosen by the owner on 2026-12-05, over the name and its keys

@@ -4,7 +4,14 @@
 // the core: the table is keyed by them, so that a word added to the core is refused here until it
 // has its category. The text of each word, its description and its example, are messages.
 
-import type { Builtin, BuiltinFunction, Color, Keyword, Vocabulary } from '#lib/core/core.ts';
+import type {
+	Builtin,
+	BuiltinFunction,
+	Color,
+	Keyword,
+	Notion,
+	Vocabulary
+} from '#lib/core/core.ts';
 import { t } from '#lib/i18n.ts';
 
 /** The categories of the menu, in their order. */
@@ -147,6 +154,11 @@ export interface WordEntry extends Entry {
 	readonly kind: 'word';
 	readonly category: WordCategory;
 	readonly word: MenuWord;
+	/**
+	 * The word as the column **New** of a goal writes it, a built-in function with its
+	 * parentheses (`forward()`): what its place in the manual is looked up by.
+	 */
+	readonly notion: Notion;
 }
 
 /** A name of the program, in Your names (names.ts). */
@@ -207,11 +219,17 @@ function callOf({ name, parameters }: BuiltinFunction): Pick<WordEntry, 'label' 
  */
 export function menuEntries(vocabulary: Vocabulary): readonly WordEntry[] {
 	return MENU_WORDS.map((word) => {
-		const entry = { kind: 'word', word, text: word, category: CATEGORY_OF[word] } as const;
+		const notion = isBuiltin(word, vocabulary) ? (`${word}()` as const) : word;
+		const entry = { kind: 'word', word, notion, text: word, category: CATEGORY_OF[word] } as const;
 		const builtin = vocabulary.builtins.find(({ name }) => name === word);
 		if (builtin) return { ...entry, ...callOf(builtin) };
 		return { ...entry, label: word, snippet: STATEMENTS[word] ?? `${word}\${}` };
 	});
+}
+
+/** Whether a word of the menu is a built-in function, as the core lists them. */
+function isBuiltin(word: MenuWord, { builtins }: Vocabulary): word is Builtin {
+	return builtins.some(({ name }) => name === word);
 }
 
 /** What a built-in function is given, as the menu names it; nothing for one that takes no value. */

@@ -10,14 +10,15 @@
      manual; once the learner has earned the hint, **Show hint** comes before it; asked, the hint
      takes its place, in a block of the tint of the bubble of the title, under the goal, and stays
      there. On the right, a dark column, **New**, lists what the level brings: the words of the
-     language, each on its chip, then, after a thin line, the commands of the screen, each name in
-     bold with its keys on their caps under it, as the goal marks them; a level that brings
-     nothing has no column. -->
+     language, each on its chip, a link in amber to its entry of the manual, in the tab of the
+     manual, then, after a thin line, the commands of the screen, each name in bold with its keys
+     on their caps under it, as the goal marks them; a level that brings nothing has no column. -->
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { logo } from '#lib/elements.ts';
 	import { t } from '#lib/i18n.ts';
 	import { MANUAL_TAB, manualPath, type ManualPlace } from '#lib/manual/manual-link.ts';
+	import { wordPlace } from '#lib/manual/word-places.ts';
 	import BarButton from '#lib/shell/bar-button.svelte';
 	import type { Shortcut } from '#lib/shell/commands.ts';
 	import IconButton from '#lib/shell/icon-button.svelte';
@@ -225,7 +226,18 @@
 				<h3 id={newId}>{t('goal-new')}</h3>
 				<ul>
 					{#each words as word (word)}
-						<li class="word"><code>{word}</code></li>
+						<!-- Its entry of the manual, in the tab of the manual, as **Read the manual**. -->
+						<li class="word">
+							<a
+								class="word-link"
+								href={resolve(manualPath(wordPlace(word)))}
+								target={MANUAL_TAB}
+								onmousedown={keepFocus}
+							>
+								<code>{word}</code>
+								<span class="said">{t('screen-other-tab')}</span>
+							</a>
+						</li>
 					{/each}
 					{#each commandRows as { name, label, keys } (name)}
 						<li class="command">
@@ -399,9 +411,27 @@
 		border-top: 1px solid var(--goal-side-line);
 	}
 
-	/* A word of the language, alone on its line, in the font of the code as the list of the
-	   command menu, on its chip all the same, so that a sign alone (`-`, `=`) reads as code (see
-	   Code in a message in docs/design-system.md). */
+	/* A word of the language, a link to its entry of the manual, in amber as a link of the
+	   manual, in the white of the side under the pointer (decided on 2026-12-12). */
+	.word-link {
+		color: var(--goal-side-link);
+		text-decoration: none;
+	}
+
+	.word-link:hover {
+		color: var(--on-goal-side);
+	}
+
+	/* The ring of the keys on the edge of the chip, where the 4 pixels inside of the other
+	   elements would lie on the word, which its chip holds without a margin above and below:
+	   the column leaves room around it, so nothing cuts the ring there (tuned by eye). */
+	.word-link:focus-visible {
+		outline-offset: 0;
+	}
+
+	/* The word alone on its line, in the font of the code as the list of the command menu, on its
+	   chip all the same, so that a sign alone (`-`, `=`) reads as code (see Code in a message in
+	   docs/design-system.md). */
 	code {
 		padding: 0 var(--space-4);
 		border-radius: var(--radius);

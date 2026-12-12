@@ -2,6 +2,7 @@
 // words of the language, as the core writes them (`forward()`), then the commands of the screen,
 // each with its text and its keys, which the screen gives (see level-screen/new-commands.ts).
 
+import type { Notion } from '#lib/core/core.ts';
 import type { Shortcut } from '#lib/shell/commands.ts';
 
 /** A command of the screen as the column shows it: its text, then its keys, if it has some. */
@@ -14,6 +15,6 @@ export interface BroughtCommand {
 
 /** What a level brings, as the column shows it. */
 export interface Brought {
-	readonly words: readonly string[];
+	readonly words: readonly Notion[];
 	readonly commands: readonly BroughtCommand[];
 }
