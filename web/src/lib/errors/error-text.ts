@@ -39,8 +39,10 @@ type KindOf = { [C in ErrorCode]: Extract<ProgramErrorKind, { code: C }> };
  * word. The codes of the errors while running are subjects too: no code is one of both kinds
  * (tested with the bridge, core/run.spec.ts).
  */
-export type ErrorSubject =
-	Exclude<ErrorCode, 'foreign-word'> | `foreign-word-${ForeignWord}` | RuntimeErrorKind['code'];
+export type ErrorSubject = CheckErrorSubject | RuntimeErrorKind['code'];
+
+/** What the messages of an error of the checks are about. */
+export type CheckErrorSubject = Exclude<ErrorCode, 'foreign-word'> | `foreign-word-${ForeignWord}`;
 
 /** The two parts of what an error says, each a message. */
 export const ERROR_PARTS = ['title', 'rule'] as const;
@@ -160,9 +162,10 @@ const VALUES: { [C in ErrorCode]: (kind: KindOf[C]) => MessageArguments } = {
 /**
  * The family of each error of the checks, as Python would name it: a sign out of place is a
  * `SyntaxError`, a call with too many values a `TypeError`, as in Python, even if the checks find
- * it before running. A code added to the core is refused here until it is placed.
+ * it before running. A code added to the core is refused here until it is placed. The tests hold
+ * its place in the manual in the part of its family (manual/error-places.ts).
  */
-const FAMILIES = {
+export const CHECK_ERROR_FAMILIES = {
 	// The characters of the source: the lexer.
 	tab: 'IndentationError',
 	'wrong-indent': 'IndentationError',
@@ -224,7 +227,9 @@ const FAMILIES = {
 } satisfies Record<ErrorCode, ErrorFamily>;
 
 /** The families of the errors that the checks find, before running: *Errors* says them so. */
-export const FAMILIES_BEFORE_RUNNING: ReadonlySet<ErrorFamily> = new Set(Object.values(FAMILIES));
+export const FAMILIES_BEFORE_RUNNING: ReadonlySet<ErrorFamily> = new Set(
+	Object.values(CHECK_ERROR_FAMILIES)
+);
 
 /** Whether a text is the code of an error of the checks. */
 function isErrorCode(code: string): code is ErrorCode {
@@ -242,8 +247,12 @@ export const ERROR_SUBJECTS: readonly ErrorSubject[] = [
 	...Object.values(FOREIGN_WORDS)
 ];
 
-/** What the messages of an error are about. */
-function subjectOf(kind: ProgramErrorKind): ErrorSubject {
+/**
+ * What the messages of an error of the checks are about: its code, or for a word of another
+ * language, the word. The place of the error in the manual is keyed by it too
+ * (manual/error-places.ts).
+ */
+export function errorSubject(kind: ProgramErrorKind): CheckErrorSubject {
 	return kind.code === 'foreign-word' ? FOREIGN_WORDS[kind.word] : kind.code;
 }
 
@@ -259,10 +268,10 @@ function valuesOf<C extends ErrorCode>(kind: KindOf[C]): MessageArguments {
  * message may write the line of the error (`$line`).
  */
 export function errorText(error: ProgramError): ErrorText {
-	const subject = subjectOf(error.kind);
+	const subject = errorSubject(error.kind);
 	const values = { line: error.span.line, ...valuesOf(error.kind) };
 	return {
-		family: FAMILIES[error.kind.code],
+		family: CHECK_ERROR_FAMILIES[error.kind.code],
 		title: t(errorMessage(subject, 'title'), values),
 		rule: t(errorMessage(subject, 'rule'), values)
 	};

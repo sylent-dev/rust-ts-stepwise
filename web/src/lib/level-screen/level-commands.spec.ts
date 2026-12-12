@@ -6,7 +6,6 @@ import { loadTestCore } from '#lib/core/test-support.ts';
 import { EDITS } from '#lib/editor/edit-names.ts';
 import type { Editing } from '#lib/editor/edits.ts';
 import { editorSetup } from '#lib/editor/setup.ts';
-import { errorText } from '#lib/errors/error-text.ts';
 import type { Platform } from '#lib/platform.ts';
 import {
 	commandFor,
@@ -15,6 +14,7 @@ import {
 	type ScreenCommand,
 	type Shortcut
 } from '#lib/shell/commands.ts';
+import { editorNotes } from './editor-notes.ts';
 import { commandMessage, LEVEL_COMMANDS, levelCommands, type Side } from './level-commands.ts';
 import type { ProgramControls } from './program.ts';
 import { type EditorAsk, editorFor, programFor, screenWith } from './test-support.ts';
@@ -480,7 +480,7 @@ describe('the keys of the editor', () => {
 
 	it('are none of the shortcuts of the commands, which the screen alone hears, those of the command menu included', () => {
 		const bindings = EditorState.create({
-			extensions: [editorSetup('Your code', errorText), editorMenu('command-menu')]
+			extensions: [editorSetup('Your code', editorNotes()), editorMenu('command-menu')]
 		})
 			.facet(keymap)
 			.flat();

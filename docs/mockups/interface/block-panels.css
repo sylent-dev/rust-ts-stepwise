@@ -33,3 +33,8 @@
 .app-message b { font-weight: var(--weight-code-strong); }
 /* The family of an error before its first sentence, in the red of an error, as Python writes it. */
 .app-error-family { color: var(--error); font-weight: var(--weight-code-strong); }
+/* The link of an error to the manual under its rule (step 22e3), in the amber of a link of the manual,
+   the text under the pointer, the error lit whole (chosen by the owner on 2026-12-12). */
+.app-error-manual { color: var(--accent-text); font-weight: var(--weight-code-strong); text-decoration: none; cursor: pointer; }
+.app-error-manual:hover, .app-error-manual.is-hover { color: var(--text); }
+.app-message.is-hover { background: var(--chosen-soft); }

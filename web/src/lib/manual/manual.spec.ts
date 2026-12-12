@@ -6,10 +6,25 @@ import { loadTestCore } from '#lib/core/test-support.ts';
 import { findMessage, t } from '#lib/i18n.ts';
 import { elementMessage, MAP_ELEMENTS } from '#lib/legend/legend.ts';
 import { ERROR_FAMILIES, type ErrorFamily } from '#lib/errors/error-family.ts';
-import { errorText, FAMILIES_BEFORE_RUNNING } from '#lib/errors/error-text.ts';
-import { FAMILIES_WHILE_RUNNING, runtimeErrorText } from '#lib/errors/runtime-error-text.ts';
+import {
+	CHECK_ERROR_FAMILIES,
+	errorText,
+	FAMILIES_BEFORE_RUNNING
+} from '#lib/errors/error-text.ts';
+import {
+	FAMILIES_WHILE_RUNNING,
+	RUNTIME_ERROR_FAMILIES,
+	runtimeErrorText
+} from '#lib/errors/runtime-error-text.ts';
 import type { DrawingName } from './drawings.ts';
 import { placeOf, type ManualPlace } from './manual-link.ts';
+import {
+	checkErrorPlace,
+	ERROR_PLACES,
+	LONG_LINE_PLACE,
+	runtimeErrorPlace,
+	TEXT_PLUS_NUMBER
+} from './error-places.ts';
 import { exampleLines, wavePlace } from './example-lines.ts';
 import {
 	isSectionName,
@@ -140,6 +155,25 @@ function whenFound(family: ErrorFamily): [string, string] {
 	if (before) return ['Before running', 'Found before running.'];
 	if (running) return ['While running', 'Found while running.'];
 	throw new Error(`${family}: neither the checks nor a run give an error of this family`);
+}
+
+/** A place as a level file writes it: `errors#tab`. */
+function written({ section, anchor }: ManualPlace): string {
+	return anchor === undefined ? section : `${section}#${anchor}`;
+}
+
+/**
+ * The place of the manual that the error of an example leads to: that of the first error that the
+ * checks find, or of the one that stops it while it runs.
+ */
+function errorPlaceOf(example: Example): string | undefined {
+	if (example.end === 'refused') {
+		const [first] = check(example.code);
+		return first && written(checkErrorPlace(first));
+	}
+	const outcome = played(example);
+	const place = outcome?.type === 'failed' ? runtimeErrorPlace(outcome.error) : undefined;
+	return place && written(place);
 }
 
 /** The first sentence of a text, up to its first full stop followed by a space, or the whole. */
@@ -450,6 +484,79 @@ describe('the manual of the website', () => {
 		// The parts of Conditions, Loops, Variables and Functions, and the entries of Commands.
 		expect(words.length).toBeGreaterThan(30);
 		for (const [word, place] of words) expect([word, placed.get(word)]).toEqual([word, place]);
+	});
+
+	it('places each error, and the advice of a long line, at a place that exists', async () => {
+		const anchors = await manualAnchors();
+		const places: [string, string | undefined][] = [
+			...Object.entries(ERROR_PLACES),
+			['binary-operands of + between a text and a number', TEXT_PLUS_NUMBER],
+			['a long line', LONG_LINE_PLACE]
+		];
+		const wrong: string[] = [];
+		for (const [subject, place] of places) {
+			const missing = place === undefined ? undefined : missingPlace(anchors, placeOf(place));
+			if (missing !== undefined) wrong.push(`${subject}: ${missing}`);
+		}
+		// Every error that leads nowhere, named at once.
+		expect(wrong).toStrictEqual([]);
+		// The internal error alone, a mistake of the core, leads nowhere.
+		expect(places.filter(([, place]) => place === undefined)).toStrictEqual([
+			['internal', undefined]
+		]);
+	});
+
+	it('leads the error of the example of each entry of Errors to that entry', async () => {
+		const [, , ...families] = (await sectionNamed('errors')).parts;
+		const led = families.flatMap((part) =>
+			part.entries.flatMap(({ anchor, blocks }) =>
+				blocks.flatMap((block): [string, string | undefined][] =>
+					block.kind === 'example' ? [[anchor, errorPlaceOf(block.example)]] : []
+				)
+			)
+		);
+		const entries = families.flatMap((part) => part.entries.map(({ anchor }) => anchor));
+		expect(led.map(([anchor]) => anchor)).toStrictEqual(
+			entries.filter((anchor) => anchor !== WITHOUT_EXAMPLE)
+		);
+		expect(led).toStrictEqual(led.map(([anchor]) => [anchor, `errors#${anchor}`]));
+	});
+
+	it('places each error in the part of its family, or at one of its entries', async () => {
+		const [, , ...families] = (await sectionNamed('errors')).parts;
+		// The family of each place of Errors: its part, and each entry of its part.
+		const familyAt = new Map(
+			families.flatMap((part, index) =>
+				[part.anchor, ...part.entries.map(({ anchor }) => anchor)].map(
+					(anchor): [string, ErrorFamily | undefined] => [`errors#${anchor}`, ERROR_FAMILIES[index]]
+				)
+			)
+		);
+		const familyOf = new Map<string, ErrorFamily | undefined>([
+			...Object.entries(CHECK_ERROR_FAMILIES),
+			...Object.entries(RUNTIME_ERROR_FAMILIES)
+		]);
+		/** The code of an error that a subject names: a word of another language is one code. */
+		const codeOf = (subject: string) =>
+			subject.startsWith('foreign-word-') ? 'foreign-word' : subject;
+		const wrong = Object.entries(ERROR_PLACES).flatMap(([subject, place]) => {
+			const family = familyOf.get(codeOf(subject));
+			return place !== undefined && familyAt.get(place) !== family
+				? [`${subject}, a ${String(family)}: ${place}`]
+				: [];
+		});
+		// Every error placed in another family, named at once.
+		expect(wrong).toStrictEqual([]);
+		expect(familyAt.get(TEXT_PLUS_NUMBER)).toBe(familyOf.get('binary-operands'));
+	});
+
+	it('leads an error to each entry of Errors, so that each is reached from the console', async () => {
+		const [, , ...families] = (await sectionNamed('errors')).parts;
+		const reached = new Set<string | undefined>([...Object.values(ERROR_PLACES), TEXT_PLUS_NUMBER]);
+		const entries = families.flatMap((part) =>
+			part.entries.map(({ anchor }) => `errors#${anchor}`)
+		);
+		expect(entries.filter((entry) => !reached.has(entry))).toStrictEqual([]);
 	});
 
 	it('has no example that passes every map of a level, so that the manual gives away no solution', async () => {

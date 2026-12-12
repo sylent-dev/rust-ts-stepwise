@@ -149,4 +149,4 @@ export function type(
  * Writes an error as its code alone, where the screen writes its sentences: the tests of the
  * editor read which error it underlines, not what it says.
  */
-export const explainByCode: Explain = ({ kind }) => ({ title: kind.code });
+export const explainByCode: Explain = { error: ({ kind }) => ({ title: kind.code }) };

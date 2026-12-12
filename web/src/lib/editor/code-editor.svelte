@@ -38,8 +38,8 @@
 		 */
 		breakpoints?: readonly number[];
 		/**
-		 * Writes the sentences of an error of the checks, which the editor underlines; read once,
-		 * as the editor is made.
+		 * Writes the sentences of an error of the checks, which the editor underlines, and the
+		 * links to the manual of what the underlines say; read once, as the editor is made.
 		 */
 		explain: Explain;
 		/**

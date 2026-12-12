@@ -1,12 +1,13 @@
 # Conventions
 
-Conventions are the ways most programmers write their code, so that anyone reads it at a glance. Stepwise checks two of them; the others are good practice, up to you.
+Conventions are the ways most programmers write their code, so that anyone reads it at a glance. Stepwise refuses a program that breaks two of them, and points out a long line; the others are good practice, up to you.
 
 | Convention                                      | Checked by Stepwise | Otherwise                             |
 | :---------------------------------------------- | :------------------ | :------------------------------------ |
 | [Names in snake_case](#names-in-snake_case)     | Yes                 | An error, before running              |
 | [Clear names](#clear-names)                     | No                  | A program harder to read              |
 | [Four spaces](#four-spaces)                     | Yes                 | An error, before running              |
+| [Short lines](#short-lines)                     | Yes                 | A line underlined with dots           |
 | [One idea per function](#one-idea-per-function) | No                  | Functions harder to name and to reuse |
 | [Comments](#comments)                           | No                  | Lines harder to understand            |
 
@@ -59,6 +60,10 @@ paints = [{ color = "red", path = [[1, 1]] }, { color = "blue", path = [[3, 1]] 
 ## Four spaces
 
 Each line of a block is indented by four more spaces than the line that opens it, as in Python. Python only advises it; Stepwise asks for it: [a tab](errors#tab), or [another number of spaces](errors#wrong-indentation), is an error. [Indentation and blocks](indentation-and-blocks#four-spaces) shows how a block is written.
+
+## Short lines
+
+A line holds 80 characters at most, so that it reads at a glance, without scrolling sideways: a thin line in the code stands after the 80th column. A longer line is no error, and the program runs; its end is underlined with dots, as advice. A long condition gets shorter as a function of its own, whose name says it: `here_is_painted()`, in [Clear names](#clear-names).
 
 ## One idea per function
 

@@ -632,6 +632,7 @@ test('A table to look things up in heads each row with its first cell, a link to
 		'Names in snake_case',
 		'Clear names',
 		'Four spaces',
+		'Short lines',
 		'One idea per function',
 		'Comments'
 	]);

@@ -108,8 +108,9 @@ const VALUES: { [C in RuntimeErrorCode]: (kind: KindOf[C]) => MessageArguments }
 /**
  * The family of each error while running, as Python would name it; a mistake of the core has none,
  * since the program has no mistake. A code added to the core is refused here until it is placed.
+ * The tests hold its place in the manual in the part of its family (manual/error-places.ts).
  */
-const FAMILIES = {
+export const RUNTIME_ERROR_FAMILIES = {
 	// The values a statement or an operator refuses.
 	'condition-not-boolean': 'TypeError',
 	'repeat-count-not-number': 'TypeError',
@@ -142,7 +143,7 @@ const FAMILIES = {
 
 /** The families of the errors that stop a program while it runs: *Errors* says them so. */
 export const FAMILIES_WHILE_RUNNING: ReadonlySet<ErrorFamily> = new Set(
-	Object.values(FAMILIES).filter((family) => family !== undefined)
+	Object.values(RUNTIME_ERROR_FAMILIES).filter((family) => family !== undefined)
 );
 
 /** Whether a text is the code of an error while running. */
@@ -168,7 +169,7 @@ function valuesOf<C extends RuntimeErrorCode>(kind: KindOf[C]): MessageArguments
 export function runtimeErrorText(error: RuntimeError): ErrorText {
 	const values = { line: error.span.line, ...valuesOf(error.kind) };
 	return {
-		family: FAMILIES[error.kind.code],
+		family: RUNTIME_ERROR_FAMILIES[error.kind.code],
 		title: t(errorMessage(error.kind.code, 'title'), values),
 		rule: t(errorMessage(error.kind.code, 'rule'), values)
 	};
