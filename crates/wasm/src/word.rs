@@ -10,7 +10,7 @@
 //! world (`world.rs`), and are held by the same tests.
 //!
 //! The notions of the language, as the column **New** of a goal writes them, are a union built
-//! from those (`Notion`), which a third test compares with the core.
+//! from those (`Notion`), which two tests compare with the core.
 
 use serde::Serialize;
 use stepwise_core::{builtin, foreign_word, interpreter, lexer};
@@ -21,38 +21,12 @@ use wasm_bindgen::prelude::wasm_bindgen;
 /// `newWords()` and `usedWords()` give it (`stepwise_core::notion::Notion`): `#`, `else if`,
 /// `parameters`, `=`, a keyword, a built-in function with its parentheses, a color, or the sign
 /// of an operator (`and`, `or` and `not` being keywords). A table of the interface keyed by it,
-/// written `satisfies Record<Notion, …>`, names every notion. Two tests hold it against the
-/// core: each notion of the core is a word it writes between quotes or a word of one of the
-/// unions it is built from, and it is built from those unions.
-#[cfg_attr(
-    not(test),
-    expect(
-        dead_code,
-        reason = "wasm-bindgen reads it at compile time to write the declaration in the \
-                  module (`NOTION_SECTION`), which the lint doesn't see; the tests read it"
-    )
-)]
-const NOTION: &str = r##"
-/**
- * A notion of the language, as the column **New** of a goal writes it: `#`, `else if`,
- * `parameters`, `=`, a keyword, a built-in function with its parentheses (`forward()`), a color,
- * or the sign of an operator (`+`, `==`).
- */
-export type Notion =
-    | "#"
-    | "else if"
-    | "parameters"
-    | "="
-    | Keyword
-    | `${Builtin}()`
-    | Color
-    | Exclude<BinaryOperator | UnaryOperator, Keyword>;
-"##;
-
-/// The declaration of `Notion`, which `wasm-bindgen` writes in the TypeScript of the module: it
-/// takes the constant, which the tests read as `NOTION`.
+/// written `satisfies Record<Notion, …>`, names every notion. Its declaration is a file of its
+/// own, which the tests read too: each notion of the core is a word that it writes between
+/// quotes or a word of one of the unions that it is built from, and its other members are those
+/// unions.
 #[wasm_bindgen(typescript_custom_section)]
-const NOTION_SECTION: &str = NOTION;
+const NOTION: &str = include_str!("notion.d.ts");
 
 /// A keyword of the language.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Tsify)]
@@ -263,7 +237,7 @@ mod tests {
     use stepwise_core::{builtin, color, foreign_word, interpreter, lexer};
     use tsify::Tsify;
 
-    use super::{BinaryOperator, Builtin, ForeignWord, Keyword, NOTION, UnaryOperator};
+    use super::{BinaryOperator, Builtin, ForeignWord, Keyword, UnaryOperator};
     use crate::world::Color;
 
     /// The words of a TypeScript union of texts, in its order: what its declaration holds
@@ -332,6 +306,21 @@ mod tests {
         }
     }
 
+    /// The declaration of the type `Notion`, which the module writes.
+    const NOTION: &str = include_str!("notion.d.ts");
+
+    /// The members of the type `Notion`, one a line, as its declaration writes them after its
+    /// doc comment, which TypeScript doesn't read: nothing if it no longer declares the type.
+    fn notion_members() -> Vec<&'static str> {
+        NOTION
+            .split_once("export type Notion =")
+            .map_or("", |(_, members)| members)
+            .lines()
+            .map(|line| line.trim().trim_end_matches(';'))
+            .filter(|line| !line.is_empty())
+            .collect()
+    }
+
     /// The members of the type `Notion` built from the unions of the bridge, as its
     /// declaration writes them.
     const BUILT_MEMBERS: [&str; 4] = [
@@ -341,16 +330,17 @@ mod tests {
         "| Exclude<BinaryOperator | UnaryOperator, Keyword>",
     ];
 
-    /// How the type `Notion` writes `notion`: a word that its declaration writes between
-    /// quotes, read from it, or a word of the union of the bridge that a member of it is built
-    /// from (`BUILT_MEMBERS`). Each variant is named, so that a notion added to the core is
-    /// refused here until it is placed, and until the declaration writes it.
+    /// How the type `Notion` writes `notion`: a word that its members write between quotes,
+    /// read from them, or a word of the union of the bridge that a member of it is built from
+    /// (`BUILT_MEMBERS`). Each variant is named, so that a notion added to a list of the core is
+    /// refused here until the declaration writes it; a new kind of notion joins the list of the
+    /// test below too.
     fn written_by_the_type(notion: Notion) -> Option<String> {
         let keywords = union(Keyword::DECL);
         let among = |words: &[&str], word: &str| words.contains(&word).then(|| word.to_owned());
         match notion {
             Notion::Comment | Notion::ElseIf | Notion::Parameters | Notion::Sign(Sign::Assign) => {
-                among(&union(NOTION), &notion.to_string())
+                among(&union(&notion_members().join(" ")), &notion.to_string())
             }
             Notion::Keyword(keyword) => among(&keywords, keyword.as_str()),
             Notion::Builtin(function) => {
@@ -370,8 +360,17 @@ mod tests {
 
     #[test]
     fn the_type_notion_is_built_from_the_unions_of_the_bridge() {
+        let members = notion_members();
         for member in BUILT_MEMBERS {
-            assert!(NOTION.contains(member), "{member}");
+            assert!(members.contains(&member), "{member}");
+        }
+        // Nothing else, which would widen it: `| string` would make every table keyed by it
+        // name nothing.
+        for member in members {
+            let quoted = member
+                .strip_prefix("| \"")
+                .is_some_and(|word| word.ends_with('"'));
+            assert!(quoted || BUILT_MEMBERS.contains(&member), "{member}");
         }
     }
 
@@ -380,6 +379,8 @@ mod tests {
     /// core does.
     #[test]
     fn the_type_notion_writes_each_notion_of_the_core() {
+        // Every notion of the core, as `every_notion` lists them in its tests: a new kind of
+        // notion joins both lists.
         let mut notions = vec![Notion::Comment, Notion::ElseIf, Notion::Parameters];
         notions.extend(lexer::Keyword::ALL.map(Notion::Keyword));
         notions.extend(builtin::Builtin::ALL.map(Notion::Builtin));

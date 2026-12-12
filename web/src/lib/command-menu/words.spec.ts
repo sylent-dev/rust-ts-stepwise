@@ -2,6 +2,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { check, classifyLine, vocabulary } from '#lib/core/core.ts';
 import { loadTestCore } from '#lib/core/test-support.ts';
 import { t } from '#lib/i18n.ts';
+import { WORD_PLACES } from '#lib/manual/word-places.ts';
 import { wrongMarks } from '#lib/shell/test-support.ts';
 import {
 	CATEGORIES,
@@ -81,14 +82,19 @@ describe('menuEntries', () => {
 		expect(entryOf('else if')?.label).toBe('else if');
 	});
 
-	it('writes each word as the column New does, each built-in function of the core with its parentheses', () => {
-		const builtins = vocabulary().builtins.map(({ name }) => name);
-
-		for (const { word, notion } of entries()) {
-			const expected = builtins.some((name) => name === word) ? `${word}()` : word;
-			expect([word, notion]).toEqual([word, expected]);
-		}
+	it('writes each word as the column New does, a built-in function with its parentheses', () => {
+		expect(entryOf('forward')?.notion).toBe('forward()');
+		expect(entryOf('start_painting')?.notion).toBe('start_painting()');
+		expect(entryOf('print')?.notion).toBe('print()');
+		expect(entryOf('repeat')?.notion).toBe('repeat');
 		expect(entryOf('else if')?.notion).toBe('else if');
+		expect(entryOf('red')?.notion).toBe('red');
+	});
+
+	it('gives each word a place in the manual, which Read the manual opens', () => {
+		const unplaced = entries().filter(({ notion }) => !Object.hasOwn(WORD_PLACES, notion));
+
+		expect(unplaced.map(({ word }) => word)).toEqual([]);
 	});
 
 	it('inserts a call with the cursor between its parentheses when it takes values, after them otherwise', () => {
