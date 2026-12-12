@@ -3,14 +3,7 @@
 // written in, which read-section.ts reads into it.
 
 import type { DrawingName } from './drawings.ts';
-
-/** A place of the manual that a link leads to: a section, by its name, and an anchor in it. */
-export interface ManualPlace {
-	/** The name of the section, as its address writes it: `commands`. */
-	readonly section: string;
-	/** The anchor of a part or of an entry, as the address writes it after `#`: `forward`. */
-	readonly anchor?: string;
-}
+import type { ManualPlace } from './manual-link.ts';
 
 /**
  * A piece of a sentence: a text, a word of code, a stress, a link to a place of the manual, or, in

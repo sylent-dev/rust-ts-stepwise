@@ -3,6 +3,8 @@
 version = 1
 level_code = "WINDY-CANDLE"
 
+manual = "variables"
+
 starting_code = '''
 # Paint a line as long as the upper hall, on every map
 '''

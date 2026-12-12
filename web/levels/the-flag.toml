@@ -3,6 +3,8 @@
 version = 1
 level_code = "BOUNCY-PONY"
 
+manual = "functions#parameters"
+
 starting_code = '''
 # Write the function stripe(color, length) above these lines
 stripe(red, 7)

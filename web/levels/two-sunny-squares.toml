@@ -4,6 +4,7 @@ version = 1
 level_code = "MESSY-COOKIE"
 
 new_words = ["function"]
+manual = "functions"
 
 starting_code = '''
 # Write the function square() above these lines

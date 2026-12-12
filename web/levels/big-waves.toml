@@ -3,6 +3,7 @@ version = 1
 level_code = "QUICK-FOX"
 
 new_commands = ["step"]
+manual = "loops#repeat"
 
 starting_code = '''
 # Ride the waves, then along the hall

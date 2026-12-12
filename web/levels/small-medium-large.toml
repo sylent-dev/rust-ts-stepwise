@@ -3,6 +3,7 @@ version = 1
 level_code = "GRUMPY-SHEEP"
 
 new_words = ["-"]
+manual = "functions#parameters"
 
 starting_code = '''
 # Write the function square(side) above these lines

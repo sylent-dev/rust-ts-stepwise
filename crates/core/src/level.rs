@@ -41,6 +41,7 @@ pub struct Level {
     new_words: Vec<Notion>,
     new_commands: Vec<String>,
     new_elements: Vec<MapElement>,
+    manual: Option<String>,
     maps: Vec<LevelMap>,
 }
 
@@ -101,6 +102,17 @@ impl Level {
     #[must_use]
     pub fn new_elements(&self) -> &[MapElement] {
         &self.new_elements
+    }
+
+    /// The place of the manual that the level needs, which **Read the manual** opens in the
+    /// bubble of its goal (see *Level screen* in `specs.md`), as the address of the manual writes
+    /// it after `/manual/`: a section, `loops`, or a part or an entry of it, `loops#while`. The
+    /// core checks its form alone, and the interface that the place exists. `None` for a level
+    /// that opens the manual at its start, as a level of *Challenges*, which gives no hint and
+    /// names no place either.
+    #[must_use]
+    pub fn manual(&self) -> Option<&str> {
+        self.manual.as_deref()
     }
 
     /// The maps of the level, from one to [`MAX_MAPS`], in the order of the file.

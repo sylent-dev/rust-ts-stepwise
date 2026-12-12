@@ -4,6 +4,7 @@ version = 1
 level_code = "SNOWY-GOAT"
 
 new_words = ["print()"]
+manual = "commands#write"
 
 starting_code = '''
 # Print the length of the hall, on every map

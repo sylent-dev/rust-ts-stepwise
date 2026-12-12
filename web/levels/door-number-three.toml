@@ -3,6 +3,7 @@ version = 1
 level_code = "DUSTY-BOOT"
 
 new_words = ["<"]
+manual = "conditions#comparisons"
 
 starting_code = '''
 # Stop on the third door, on every map

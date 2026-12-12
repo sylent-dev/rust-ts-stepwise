@@ -83,6 +83,8 @@ pub enum LevelErrorKind {
     UnknownElement(String),
     /// A word, a command or an element brought twice, as written the second time.
     BroughtTwice(String),
+    /// A place of the manual that isn't written as an address of the manual, as written.
+    ManualPlace(String),
     /// The map can't be built: its size, or an item, a paint or the robot on a wall or
     /// outside it.
     Map(BuildError),
@@ -191,6 +193,11 @@ impl fmt::Display for LevelErrorKind {
                 )
             }
             Self::BroughtTwice(name) => write!(f, "the level brings `{name}` twice"),
+            Self::ManualPlace(place) => write!(
+                f,
+                "`{place}` is not a place of the manual: the name of a section in kebab-case, \
+                 then `#` and an anchor for a part or an entry of it (`loops#while`)"
+            ),
             Self::Map(error) => write_build_error(f, *error),
             Self::Stroke(error) => write_stroke_error(f, *error),
             Self::Goals(error) => write_goals_error(f, *error),

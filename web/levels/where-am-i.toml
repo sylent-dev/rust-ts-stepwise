@@ -2,6 +2,8 @@
 version = 1
 level_code = "STICKY-HONEY"
 
+manual = "conventions#one-idea-per-function"
+
 starting_code = '''
 # Find the center of the room and print its coordinates, on every map
 '''

@@ -4,6 +4,7 @@
 
 import type { Goals, Level, MapElement, Run, Sandbox, World } from '#lib/core/core.ts';
 import { SANDBOX } from '#lib/levels/sandbox.ts';
+import { placeOf, type ManualPlace } from '#lib/manual/manual-link.ts';
 import { isNewCommand, type NewCommand } from './new-commands.ts';
 
 /**
@@ -43,6 +44,11 @@ export interface Playground {
 	readonly lockedCode?: string | undefined;
 	/** What the level brings; the sandbox brings nothing, having no goal. */
 	readonly brought?: LevelNews;
+	/**
+	 * The place of the manual that the level needs, which **Read the manual** opens; none for a
+	 * level that opens the manual at its start, and for the sandbox, which has no goal.
+	 */
+	readonly manual?: ManualPlace | undefined;
 	/** The elements that the map shows, in the order of its legend. */
 	readonly elements: readonly MapElement[];
 	/**
@@ -74,6 +80,7 @@ export function levelPlayground(name: string, level: Level, map: number): Playgr
 		startingCode: level.startingCode(),
 		lockedCode: level.lockedCode(),
 		brought: brought(level),
+		manual: placed(level.manual()),
 		elements: found.elements,
 		newElements: level.newElements(),
 		start: (text) => level.start(map, text)
@@ -86,6 +93,11 @@ export function levelPlayground(name: string, level: Level, map: number): Playgr
  */
 function brought(level: Level): LevelNews {
 	return { words: level.newWords(), commands: level.newCommands().filter(isNewCommand) };
+}
+
+/** The place of the manual written `written`, if any. */
+function placed(written: string | undefined): ManualPlace | undefined {
+	return written === undefined ? undefined : placeOf(written);
 }
 
 /** The sandbox: its open map, without goal. */

@@ -47,6 +47,9 @@ pub(super) struct LevelFile {
     /// marks *New*.
     #[serde(default)]
     pub(super) new_elements: Vec<String>,
+    /// The place of the manual that the level needs, as the address of the manual writes it after
+    /// `/manual/`: `loops#while`.
+    pub(super) manual: Option<String>,
     #[serde(default)]
     pub(super) maps: Vec<MapFile>,
 }

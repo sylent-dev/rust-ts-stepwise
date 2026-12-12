@@ -1,14 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { menuEntries } from '#lib/command-menu/words.ts';
 import { check, Level, Sandbox, usedWords, vocabulary, type Outcome } from '#lib/core/core.ts';
-import { loadLevels } from '#lib/levels/levels.ts';
+import { levelMessage, loadLevels } from '#lib/levels/levels.ts';
 import { loadTestCore } from '#lib/core/test-support.ts';
-import { t } from '#lib/i18n.ts';
+import { findMessage, t } from '#lib/i18n.ts';
 import { elementMessage, MAP_ELEMENTS } from '#lib/legend/legend.ts';
 import { ERROR_FAMILIES, type ErrorFamily } from '#lib/errors/error-family.ts';
 import { errorText, FAMILIES_BEFORE_RUNNING } from '#lib/errors/error-text.ts';
 import { FAMILIES_WHILE_RUNNING, runtimeErrorText } from '#lib/errors/runtime-error-text.ts';
 import type { DrawingName } from './drawings.ts';
+import { placeOf, type ManualPlace } from './manual-link.ts';
 import { exampleLines, wavePlace } from './example-lines.ts';
 import {
 	isSectionName,
@@ -22,7 +23,6 @@ import {
 	type Block,
 	type Example,
 	type Inline,
-	type ManualPlace,
 	plainText,
 	type ManualSection,
 	type Part,
@@ -369,6 +369,31 @@ describe('the manual of the website', () => {
 			return [family, plainText(found), sentence];
 		});
 		expect(written).toStrictEqual(ERROR_FAMILIES.map((family) => [family, ...whenFound(family)]));
+	});
+
+	it('opens each level at a place that exists, and a level without a hint at its start, so that the manual gives no hint either', async () => {
+		const anchors = new Map<string, Set<string>>(
+			(await loadManual()).map(({ name, text }) => [name, new Set(anchorsOf(text))])
+		);
+		const wrong: string[] = [];
+		for (const entry of await loadLevels()) {
+			using level = new Level(await entry.file());
+			const written = level.manual();
+			const hinted = findMessage(levelMessage(entry.name, 'hint')) !== undefined;
+			if (written === undefined) {
+				if (hinted) wrong.push(`${entry.name}: a hint, and no place of the manual`);
+				continue;
+			}
+			if (!hinted) wrong.push(`${entry.name}: a place of the manual, and no hint`);
+			const { section, anchor } = placeOf(written);
+			const there = anchors.get(section);
+			if (!there) wrong.push(`${entry.name}: no section ${section}`);
+			else if (anchor !== undefined && !there.has(anchor)) {
+				wrong.push(`${entry.name}: no anchor ${anchor} in ${section}`);
+			}
+		}
+		// Every level that leads nowhere, named at once.
+		expect(wrong).toStrictEqual([]);
 	});
 
 	it('has no example that passes every map of a level, so that the manual gives away no solution', async () => {

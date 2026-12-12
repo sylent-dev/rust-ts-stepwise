@@ -3,6 +3,8 @@
 version = 1
 level_code = "FRESH-CARROT"
 
+manual = "functions"
+
 starting_code = '''
 # Write the function deliver() above these lines
 while front_is_clear():

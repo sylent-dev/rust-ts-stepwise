@@ -3,6 +3,7 @@ version = 1
 level_code = "NOISY-DUCK"
 
 new_words = ["*"]
+manual = "variables#computing"
 
 starting_code = '''
 # Climb twice as high as the wall is far, on every map

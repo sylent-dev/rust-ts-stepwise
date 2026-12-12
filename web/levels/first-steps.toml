@@ -5,6 +5,7 @@ level_code = "HAPPY-PANDA"
 new_words = ["#", "forward()"]
 new_commands = ["run"]
 new_elements = ["floor", "wall", "robot", "goal-stand", "goal-missed"]
+manual = "your-first-program"
 
 starting_code = '''
 # Bring the robot onto the square

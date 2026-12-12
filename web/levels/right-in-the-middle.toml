@@ -2,6 +2,8 @@
 version = 1
 level_code = "GENTLE-ZEBRA"
 
+manual = "variables#computing"
+
 starting_code = '''
 # Find the center of the room, on every map
 '''

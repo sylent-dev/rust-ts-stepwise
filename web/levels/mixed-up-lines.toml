@@ -3,6 +3,7 @@ version = 1
 level_code = "SLEEPY-CAT"
 
 new_commands = ["move-line-up", "move-line-down"]
+manual = "your-first-program#from-top-to-bottom"
 
 starting_code = '''
 # The right lines, in the wrong order

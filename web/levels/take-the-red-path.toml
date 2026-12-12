@@ -3,6 +3,8 @@
 version = 1
 level_code = "GOLDEN-BELL"
 
+manual = "commands#carry"
+
 starting_code = '''
 # Carry the item along the red path to the slot, on every map
 '''

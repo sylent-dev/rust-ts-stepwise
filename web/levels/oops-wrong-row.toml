@@ -3,6 +3,7 @@ version = 1
 level_code = "WILD-HORSE"
 
 new_words = ["start_erasing()", "stop_erasing()", "blue"]
+manual = "commands#paint"
 
 starting_code = '''
 # Erase the red line, then paint it blue below

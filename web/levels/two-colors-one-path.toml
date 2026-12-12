@@ -3,6 +3,8 @@
 version = 1
 level_code = "CRAZY-CLOCK"
 
+manual = "conditions#and-or-not"
+
 starting_code = '''
 # Follow the path to the square, on every map
 '''

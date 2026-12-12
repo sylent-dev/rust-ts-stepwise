@@ -2,6 +2,8 @@
 version = 1
 level_code = "EARLY-TRAIN"
 
+manual = "functions#return"
+
 starting_code = '''
 # Write the function is_even(number) above these lines
 let step = 0

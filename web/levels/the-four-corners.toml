@@ -2,6 +2,8 @@
 version = 1
 level_code = "ROUND-CACTUS"
 
+manual = "functions"
+
 starting_code = '''
 # Write the function corner() above these lines
 repeat 4:

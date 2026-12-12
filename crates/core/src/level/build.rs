@@ -38,6 +38,11 @@ pub(super) fn level(file: LevelFile) -> Result<Level, LevelError> {
     let new_words = new_words(file.new_words).map_err(LevelError::file)?;
     let new_commands = new_commands(file.new_commands).map_err(LevelError::file)?;
     let new_elements = new_elements(file.new_elements).map_err(LevelError::file)?;
+    let manual = file
+        .manual
+        .map(manual_place)
+        .transpose()
+        .map_err(LevelError::file)?;
     let maps = (1..)
         .zip(file.maps)
         .map(|(number, map)| level_map(map).map_err(|kind| LevelError::map(number, kind)))
@@ -49,6 +54,7 @@ pub(super) fn level(file: LevelFile) -> Result<Level, LevelError> {
         new_words,
         new_commands,
         new_elements,
+        manual,
         maps,
     })
 }
@@ -89,6 +95,31 @@ fn new_elements(names: Vec<String>) -> Result<Vec<MapElement>, LevelErrorKind> {
     each_once(names, |name| {
         MapElement::from_word(name).ok_or_else(|| LevelErrorKind::UnknownElement(name.to_owned()))
     })
+}
+
+/// The place of the manual `place` as written: the name of a section, in kebab-case as a stable
+/// name, then, for a part or an entry of it, `#` and its anchor, of lowercase ASCII letters,
+/// digits, `-` and `_` (`loops#while`, `commands#turn_left`). The core knows nothing of the
+/// manual: the interface checks that the section and its anchor exist.
+fn manual_place(place: String) -> Result<String, LevelErrorKind> {
+    let is_anchor = |anchor: &str| {
+        !anchor.is_empty()
+            && anchor.chars().all(|character| {
+                character.is_ascii_lowercase()
+                    || character.is_ascii_digit()
+                    || character == '-'
+                    || character == '_'
+            })
+    };
+    let fits = match place.split_once('#') {
+        Some((section, anchor)) => is_stable_name(section) && is_anchor(anchor),
+        None => is_stable_name(&place),
+    };
+    if fits {
+        Ok(place)
+    } else {
+        Err(LevelErrorKind::ManualPlace(place))
+    }
 }
 
 /// What a level brings, `written` in its file, each read by `read`, and each once: the first

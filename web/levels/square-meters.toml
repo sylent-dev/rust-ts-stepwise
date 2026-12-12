@@ -2,6 +2,8 @@
 version = 1
 level_code = "CLEVER-OTTER"
 
+manual = "variables#computing"
+
 starting_code = '''
 # Print the number of cells of the room, on every map
 '''

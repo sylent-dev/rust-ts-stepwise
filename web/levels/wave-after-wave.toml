@@ -3,6 +3,8 @@
 version = 1
 level_code = "HUNGRY-WOLF"
 
+manual = "loops#while"
+
 starting_code = '''
 # Ride the waves, then along the hall, on every map
 '''

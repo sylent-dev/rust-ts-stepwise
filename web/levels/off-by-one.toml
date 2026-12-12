@@ -3,6 +3,8 @@
 version = 1
 level_code = "RUSTY-BIKE"
 
+manual = "errors#reading-an-error"
+
 starting_code = '''
 # Two mistakes: the editor underlines one, the run shows the other
 let doors = 1

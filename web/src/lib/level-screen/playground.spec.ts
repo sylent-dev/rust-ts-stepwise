@@ -11,11 +11,12 @@ loadTestCore();
 
 /**
  * A level of two corridors whose goal is to stand on a cell: two steps east of the robot on the
- * first map, one step west of it on the second, beside a wall.
+ * first map, one step west of it on the second, beside a wall. It opens the manual at its goal.
  */
-const level = new Level(`version = 1
+const LEVEL = `version = 1
 level_code = "GREEN-OWL"
 new_elements = ["floor", "wall", "robot", "goal-stand", "goal-missed"]
+manual = "the-map#where-to-stand"
 starting_code = '''
 # Walk to the mark
 '''
@@ -33,7 +34,8 @@ robot = { at = [5, 0], facing = "west" }
 
 [maps.goals]
 robot_at = [4, 0]
-`);
+`;
+const level = new Level(LEVEL);
 /** A corridor without goal. */
 const sandbox = new Sandbox(`version = 1
 starting_code = '''
@@ -73,6 +75,15 @@ describe('the playground of a map of a level', () => {
 		expect(first?.elements).toEqual(['floor', 'robot', 'goal-stand', 'goal-missed']);
 		expect(second?.elements).toEqual(['floor', 'wall', 'robot', 'goal-stand', 'goal-missed']);
 		expect(second?.newElements).toEqual(['floor', 'wall', 'robot', 'goal-stand', 'goal-missed']);
+	});
+
+	it('holds the place of the manual that the level needs, a section and its anchor', () => {
+		expect(levelPlayground('walk-to-the-mark', level, 1)?.manual).toStrictEqual({
+			section: 'the-map',
+			anchor: 'where-to-stand'
+		});
+		using atStart = new Level(LEVEL.replace('manual = "the-map#where-to-stand"\n', ''));
+		expect(levelPlayground('walk-to-the-mark', atStart, 0)?.manual).toBeUndefined();
 	});
 
 	it('starts a program on its map, with the goals of that map', () => {
@@ -121,6 +132,10 @@ describe('the playground of the sandbox', () => {
 	it('holds the elements of its map, none of them new', () => {
 		expect(playground.elements).toEqual(['floor', 'robot']);
 		expect(playground.newElements).toEqual([]);
+	});
+
+	it('names no place of the manual, having no goal', () => {
+		expect(playground.manual).toBeUndefined();
 	});
 
 	it('starts a program on its map, which ends without goal to meet', () => {

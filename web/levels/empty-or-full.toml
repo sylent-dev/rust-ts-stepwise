@@ -3,6 +3,7 @@ version = 1
 level_code = "SILVER-MOON"
 
 new_words = ["is_carrying()"]
+manual = "commands#carry"
 
 starting_code = '''
 # Drop an item in the slot by the wall, on every map

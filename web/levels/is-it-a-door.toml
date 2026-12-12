@@ -3,6 +3,7 @@ version = 1
 level_code = "HEAVY-GUITAR"
 
 new_words = ["return"]
+manual = "functions#return"
 
 starting_code = '''
 # Write the function is_door() above these lines

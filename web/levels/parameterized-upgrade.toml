@@ -3,6 +3,7 @@ version = 1
 level_code = "SPICY-CRAB"
 
 new_words = ["parameters"]
+manual = "functions#parameters"
 
 starting_code = '''
 # Write the function walk(steps) above these lines

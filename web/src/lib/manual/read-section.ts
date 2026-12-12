@@ -58,11 +58,11 @@ import {
 	type Example,
 	type Inline,
 	type LookupTable,
-	type ManualPlace,
 	type ManualSection,
 	type TruthTable
 } from './manual-section.ts';
 import { isDrawingName, type DrawingName } from './drawings.ts';
+import type { ManualPlace } from './manual-link.ts';
 
 /** The language of a block of code that holds an example. */
 const EXAMPLE = 'stepwise';
