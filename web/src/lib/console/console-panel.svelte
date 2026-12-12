@@ -1,6 +1,6 @@
 <!-- The console, under the map (see Console in specs.md): the log of the last **Run** of the
      program shown (console-log.svelte.ts), in the font of the code. The lines that `print` wrote,
-     in order, the last ones in sight while the program writes; the errors, each one big button
+     in order, the last ones in sight while the program writes; the errors, a list, each one big button
      that puts the cursor at its place in the code, with under its sentences, beside the button,
      its link to its place in the manual, which opens in the tab of the manual; under the errors
      that kept the program from starting, why nothing moved; once a program of a level has ended,
@@ -76,7 +76,7 @@
 	}
 
 	/** The place of the manual that explains an error listed; none for a mistake of the core. */
-	function placeOf(listed: ListedError): ManualPlace | undefined {
+	function manualPlaceOf(listed: ListedError): ManualPlace | undefined {
 		return listed.found === 'checks'
 			? checkErrorPlace(listed.error)
 			: runtimeErrorPlace(listed.error);
@@ -103,33 +103,39 @@
 				{/each}
 			</div>
 		{/if}
-		{#each log.errors as listed, index (index)}
-			{@const place = placeOf(listed)}
-			<div class="error">
-				<button
-					type="button"
-					class="show"
-					onclick={() => {
-						onshow(listed.at);
-					}}
-				>
-					<span class="line">{t('console-line', { line: listed.line })}</span>
-					<ErrorSentences text={sentences(listed)} />
-				</button>
-				{#if place}
-					<!-- The manual opens in a tab of its own, which a screen reader hears. -->
-					<a
-						class="manual error-link"
-						href={resolve(manualPath(place))}
-						target={MANUAL_TAB}
-						onmousedown={keepFocus}
-					>
-						{t('console-read-manual')}
-						<span class="said">{t('screen-other-tab')}</span>
-					</a>
-				{/if}
-			</div>
-		{/each}
+		<!-- A list, which a screen reader counts, and in which each link to the manual is heard with
+		     its error, its item: the links of several errors have the same name. -->
+		{#if log.errors.length > 0}
+			<ul class="errors">
+				{#each log.errors as listed, index (index)}
+					{@const place = manualPlaceOf(listed)}
+					<li class="error">
+						<button
+							type="button"
+							class="show"
+							onclick={() => {
+								onshow(listed.at);
+							}}
+						>
+							<span class="line">{t('console-line', { line: listed.line })}</span>
+							<ErrorSentences text={sentences(listed)} />
+						</button>
+						{#if place}
+							<!-- The manual opens in a tab of its own, which a screen reader hears. -->
+							<a
+								class="manual error-link"
+								href={resolve(manualPath(place))}
+								target={MANUAL_TAB}
+								onmousedown={keepFocus}
+							>
+								{t('console-read-manual')}
+								<span class="said">{t('screen-other-tab')}</span>
+							</a>
+						{/if}
+					</li>
+				{/each}
+			</ul>
+		{/if}
 		{#each log.notes as note, index (index)}
 			<p class="note {note.kind}" style:--icon="{ICON_SIZE}px">
 				<Icon name={note.kind === 'goal' ? 'flag' : 'check'} size={ICON_SIZE} />
@@ -177,7 +183,7 @@
 	}
 
 	/* Each kind of message leaves a little room around it. */
-	.prints + .error,
+	.prints + .errors,
 	.error + .error,
 	.prints + .note,
 	.note + .note,
@@ -206,6 +212,12 @@
 
 	.passed {
 		color: var(--passed-text);
+	}
+
+	.errors {
+		margin: 0;
+		padding: 0;
+		list-style: none;
 	}
 
 	/* An error is one big button to its place in the code, which lights up whole on hover, its
@@ -242,6 +254,17 @@
 		position: absolute;
 		inset: 0;
 		border-radius: inherit;
+	}
+
+	/* The ring of the keys around the whole error, as its light under the pointer: on the box
+	   stretched over the error, never on the button, which holds its text without a margin. */
+	.show:focus-visible {
+		outline: none;
+	}
+
+	.show:focus-visible::after {
+		outline: var(--focus-ring);
+		outline-offset: var(--focus-offset);
 	}
 
 	.manual {

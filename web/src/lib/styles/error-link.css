@@ -14,3 +14,9 @@
 .error-link:hover {
 	color: var(--text);
 }
+
+/* The ring of the keys on the edge of the link, which holds its words without a margin: the
+   4 pixels inside of the other elements would lie on its letters. */
+.error-link:focus-visible {
+	outline-offset: 0;
+}

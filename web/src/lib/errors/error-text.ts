@@ -162,9 +162,10 @@ const VALUES: { [C in ErrorCode]: (kind: KindOf[C]) => MessageArguments } = {
 /**
  * The family of each error of the checks, as Python would name it: a sign out of place is a
  * `SyntaxError`, a call with too many values a `TypeError`, as in Python, even if the checks find
- * it before running. A code added to the core is refused here until it is placed.
+ * it before running. A code added to the core is refused here until it is placed. The tests hold
+ * its place in the manual in the part of its family (manual/error-places.ts).
  */
-const FAMILIES = {
+export const CHECK_ERROR_FAMILIES = {
 	// The characters of the source: the lexer.
 	tab: 'IndentationError',
 	'wrong-indent': 'IndentationError',
@@ -226,7 +227,9 @@ const FAMILIES = {
 } satisfies Record<ErrorCode, ErrorFamily>;
 
 /** The families of the errors that the checks find, before running: *Errors* says them so. */
-export const FAMILIES_BEFORE_RUNNING: ReadonlySet<ErrorFamily> = new Set(Object.values(FAMILIES));
+export const FAMILIES_BEFORE_RUNNING: ReadonlySet<ErrorFamily> = new Set(
+	Object.values(CHECK_ERROR_FAMILIES)
+);
 
 /** Whether a text is the code of an error of the checks. */
 function isErrorCode(code: string): code is ErrorCode {
@@ -268,7 +271,7 @@ export function errorText(error: ProgramError): ErrorText {
 	const subject = errorSubject(error.kind);
 	const values = { line: error.span.line, ...valuesOf(error.kind) };
 	return {
-		family: FAMILIES[error.kind.code],
+		family: CHECK_ERROR_FAMILIES[error.kind.code],
 		title: t(errorMessage(subject, 'title'), values),
 		rule: t(errorMessage(subject, 'rule'), values)
 	};

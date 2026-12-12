@@ -6,8 +6,16 @@ import { loadTestCore } from '#lib/core/test-support.ts';
 import { findMessage, t } from '#lib/i18n.ts';
 import { elementMessage, MAP_ELEMENTS } from '#lib/legend/legend.ts';
 import { ERROR_FAMILIES, type ErrorFamily } from '#lib/errors/error-family.ts';
-import { errorText, FAMILIES_BEFORE_RUNNING } from '#lib/errors/error-text.ts';
-import { FAMILIES_WHILE_RUNNING, runtimeErrorText } from '#lib/errors/runtime-error-text.ts';
+import {
+	CHECK_ERROR_FAMILIES,
+	errorText,
+	FAMILIES_BEFORE_RUNNING
+} from '#lib/errors/error-text.ts';
+import {
+	FAMILIES_WHILE_RUNNING,
+	RUNTIME_ERROR_FAMILIES,
+	runtimeErrorText
+} from '#lib/errors/runtime-error-text.ts';
 import type { DrawingName } from './drawings.ts';
 import { placeOf, type ManualPlace } from './manual-link.ts';
 import {
@@ -502,14 +510,44 @@ describe('the manual of the website', () => {
 		const [, , ...families] = (await sectionNamed('errors')).parts;
 		const led = families.flatMap((part) =>
 			part.entries.flatMap(({ anchor, blocks }) =>
-				blocks.flatMap((block) =>
+				blocks.flatMap((block): [string, string | undefined][] =>
 					block.kind === 'example' ? [[anchor, errorPlaceOf(block.example)]] : []
 				)
 			)
 		);
-		// Every entry but the one without an example.
-		expect(led.length).toBe(families.flatMap((part) => part.entries).length - 1);
-		expect(led).toStrictEqual(led.map(([anchor]) => [anchor, `errors#${String(anchor)}`]));
+		const entries = families.flatMap((part) => part.entries.map(({ anchor }) => anchor));
+		expect(led.map(([anchor]) => anchor)).toStrictEqual(
+			entries.filter((anchor) => anchor !== WITHOUT_EXAMPLE)
+		);
+		expect(led).toStrictEqual(led.map(([anchor]) => [anchor, `errors#${anchor}`]));
+	});
+
+	it('places each error in the part of its family, or at one of its entries', async () => {
+		const [, , ...families] = (await sectionNamed('errors')).parts;
+		// The family of each place of Errors: its part, and each entry of its part.
+		const familyAt = new Map(
+			families.flatMap((part, index) =>
+				[part.anchor, ...part.entries.map(({ anchor }) => anchor)].map(
+					(anchor): [string, ErrorFamily | undefined] => [`errors#${anchor}`, ERROR_FAMILIES[index]]
+				)
+			)
+		);
+		const familyOf = new Map<string, ErrorFamily | undefined>([
+			...Object.entries(CHECK_ERROR_FAMILIES),
+			...Object.entries(RUNTIME_ERROR_FAMILIES)
+		]);
+		/** The code of an error that a subject names: a word of another language is one code. */
+		const codeOf = (subject: string) =>
+			subject.startsWith('foreign-word-') ? 'foreign-word' : subject;
+		const wrong = Object.entries(ERROR_PLACES).flatMap(([subject, place]) => {
+			const family = familyOf.get(codeOf(subject));
+			return place !== undefined && familyAt.get(place) !== family
+				? [`${subject}, a ${String(family)}: ${place}`]
+				: [];
+		});
+		// Every error placed in another family, named at once.
+		expect(wrong).toStrictEqual([]);
+		expect(familyAt.get(TEXT_PLUS_NUMBER)).toBe(familyOf.get('binary-operands'));
 	});
 
 	it('leads an error to each entry of Errors, so that each is reached from the console', async () => {
