@@ -39,7 +39,7 @@ Two themes, chosen in the settings: **Day Desk**, light, by default, and **Night
 | `--shade` | `#0001` | A light shade under the pointer, on a colored zone: the **×** of the banner and of the offer of the hint. |
 | `--drawer-shadow` | `-12px 0 34px #22293530` | The shadow of the drawer of the manual on the screen. |
 | `--offer-robot-shadow` | `drop-shadow(0 2px 4px #00000040)` | The shadow of the head of the robot that offers the hint, which stands over the code. |
-| `--goal-link` | `#5d687a` | A link of the goal (**Show hint**, **Read the manual**), the slate of the walls. |
+| `--goal-link` | `#5d687a` | A link of the goal (**Show hint**, **Read the manual**), which the legend takes for *The map in the manual*, the slate of the walls (the class `goal-link`, `web/src/lib/styles/goal-link.css`). |
 | `--goal-link-hover` | `#6b778a` | The same under the pointer. |
 | `--on-goal-link`, `--on-goal-side` | `#ffffff` | The text on a link of the goal, and on its dark side. |
 | `--goal-side-veil` | `#ffffff1a` | A veil of `--on-goal-side` at 10% on the dark side of a goal, the column **New**, the same in both themes, as the side is dark in both: the chip of a word of the language (see Code in a message), and the fill of the cross under the pointer when it lies there. |
