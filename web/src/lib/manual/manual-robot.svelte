@@ -16,8 +16,9 @@
 	let saying = $state(firstSaying(Math.random()));
 
 	/**
-	 * Whether a click brought it, until it has popped: never the sentence of the visit, nor the
-	 * one said again when the robot shows again, in a window widened.
+	 * Whether a click brought it, until it has popped or the robot hides: never the sentence of the
+	 * visit, nor the one said again when the robot shows again, nor any for a learner who asked for
+	 * less motion.
 	 */
 	let clicked = $state(false);
 
@@ -44,9 +45,15 @@
 		document.fonts.load(`${fontWeight} ${fontSize} ${fontFamily}`).then(ready, ready);
 	});
 
+	// The robot hidden before the end of a pop: its sentence comes back without popping.
+	$effect(() => {
+		if (!fits) clicked = false;
+	});
+
 	function sayNext() {
 		saying = nextSaying(saying);
-		clicked = true;
+		// No pop for a learner who asked for less motion, nor one kept for when they no longer ask.
+		clicked = !matchMedia('(prefers-reduced-motion: reduce)').matches;
 	}
 
 	/** A press of the mouse moves no focus: the keyboard stays where it was, in the text most often. */

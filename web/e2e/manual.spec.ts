@@ -6,10 +6,10 @@
 // button, and which play on their maps, one at a time; the examples with an error, which show it;
 // the table of the families of Errors, which leads to each common error; the drawings of the
 // elements of The map, above their names; the text up to the right edge of the window, its column
-// narrow enough to read; the robot on its right, which shows only where its longest sentence fits;
-// the column of the sections, whole, or following the part marked in a window too low for it; the
-// manual from 800 × 480 pixels, where the other screens show their message, the name of an entry
-// above it and the map of an example under its code in a narrow one.
+// narrow enough to read; the robot on its right, which shows only where its longest sentence fits,
+// never under the large screen; the column of the sections, whole, or following the part marked in
+// a window too low for it; the manual from 800 × 480 pixels, where the other screens show their
+// message, the name of an entry above it and the map of an example under its code in a narrow one.
 import { readdirSync } from 'node:fs';
 import type { Locator, Page } from '@playwright/test';
 import { codeOf, expect, levelsDone, openLevelWith, robotCellIn, test } from './test-support.ts';
@@ -700,7 +700,8 @@ const ROBOT_MARGIN = 24;
 
 /**
  * Counts in `data-pops` of the robot the animations that start in it from now on: one that a
- * check would read too late, once played, is counted all the same.
+ * check would read too late, once played, is counted all the same. Once per page, or each would be
+ * counted twice.
  */
 async function countPops(page: Page) {
 	await robot(page).evaluate((room) => {
@@ -714,18 +715,21 @@ async function countPops(page: Page) {
 test('On a large screen, the robot says one sentence on the right of the text, and the next one at each click on its head', async ({
 	page
 }) => {
-	await page.setViewportSize({ width: 1920, height: 1080 });
+	// Its pops counted before it shows: hidden in a window under the large screen.
+	await page.setViewportSize({ width: 1280, height: 1080 });
 	await page.goto('manual/commands');
+	await countPops(page);
+	await page.setViewportSize({ width: 1920, height: 1080 });
 	const head = robot(page).locator('.head');
 	const bubble = robot(page).locator('.shown');
 	await expect(head).toBeVisible();
-	await countPops(page);
 
 	// One of its sentences, which it measures in their order, and which doesn't pop.
 	const sayings = await robot(page).locator('.sayings p').allTextContents();
 	const first = (await bubble.textContent()) ?? '';
 	expect(sayings).toContain(first);
 	await expect(bubble).toHaveCSS('animation-name', 'none');
+	await expect(robot(page)).toHaveAttribute('data-pops', '0');
 	const after = (saying: string) =>
 		sayings.at((sayings.indexOf(saying) + 1) % sayings.length) ?? '';
 	const next = after(first);
@@ -755,6 +759,7 @@ test('On a large screen, the robot says one sentence on the right of the text, a
 	await page.setViewportSize({ width: 1920, height: 1080 });
 	await expect(bubble).toHaveText(next);
 	await expect(bubble).toHaveCSS('animation-name', 'none');
+	await expect(robot(page)).toHaveAttribute('data-pops', '1');
 
 	// A decoration: a screen reader doesn't read it, and Tab never reaches its head.
 	expect(await robot(page).ariaSnapshot()).toBe('');
@@ -772,11 +777,16 @@ test('On a large screen, the robot says one sentence on the right of the text, a
 	await page.mouse.wheel(0, 300);
 	await expect.poll(() => text.evaluate((block) => block.scrollTop)).toBeGreaterThan(0);
 
-	// For a learner who asked for less motion, the new sentence doesn't pop.
+	// For a learner who asked for less motion, the new sentence doesn't pop, nor later, when they
+	// no longer ask.
 	await page.emulateMedia({ reducedMotion: 'reduce' });
 	await head.click();
 	await expect(bubble).toHaveText(after(next));
 	await expect(bubble).toHaveCSS('animation-name', 'none');
+	await expect(robot(page)).toHaveAttribute('data-pops', '1');
+	await page.emulateMedia({ reducedMotion: 'no-preference' });
+	await expect(bubble).toHaveCSS('animation-name', 'none');
+	await expect(robot(page)).toHaveAttribute('data-pops', '1');
 });
 
 test('The robot shows only where its longest sentence fits beside the column of text', async ({
