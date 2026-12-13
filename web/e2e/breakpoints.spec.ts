@@ -134,6 +134,6 @@ test('The arrow beside a breakpoint passes over no figure of a line number of th
 		text.selectNodeContents(number);
 		return text.getBoundingClientRect().left;
 	});
-	// The mock-up leaves 2 pixels between them, before a number of two figures.
+	// The box of the arrow ends 1 pixel before the first figure, and its tip 3 pixels inside its box.
 	expect(figures - (arrow.x + arrow.width)).toBeGreaterThan(0);
 });

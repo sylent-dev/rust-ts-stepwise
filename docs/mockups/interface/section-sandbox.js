@@ -1,7 +1,7 @@
 // Section: the sandbox, the level screen without what belongs to a goal, on its open map of 16 × 10
 // cells (the owner, 2026-12-13: cells of 34 pixels at 1280 × 720, the shape of the block of the map).
 // Its map, "Districts" (chosen by the owner on 2026-12-13, over an open field, a workshop and a
-// little maze): a large open space, and around it a corner for an idea of the game, a room with a
+// little maze): a large open space, and around it a corner for each idea of the game: a room with a
 // door and an item inside, a row of colored dots, a corridor with items to fetch. Its starting code
 // is a comment that leads to the manual, and no program (the owner, 2026-12-13, over a program that
 // paints the letters HI, to change into the learner's initials, which the window "ended" keeps as a
