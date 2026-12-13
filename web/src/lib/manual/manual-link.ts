@@ -38,3 +38,20 @@ export function placeOf(written: string): ManualPlace {
 		? { section: written }
 		: { section: written.slice(0, at), anchor: written.slice(at + 1) };
 }
+
+/**
+ * The place of the manual that the address `href` leads to, as a link of the manual writes it
+ * (`/manual/loops#while`), the manual being at the address `root` (`/manual`, under the path of the
+ * website), both in full: what a link of the drawer of the level screen opens in the drawer.
+ * Nothing for another page, nor for `root` alone, which names no section.
+ */
+export function placeOfAddress(href: string, root: string): ManualPlace | undefined {
+	const to = new URL(href);
+	const manual = new URL(root);
+	const start = `${manual.pathname}/`;
+	if (to.origin !== manual.origin || !to.pathname.startsWith(start)) return undefined;
+	const section = to.pathname.slice(start.length);
+	const anchor = decodeURIComponent(to.hash.slice(1));
+	if (section === '' || section.includes('/')) return undefined;
+	return anchor === '' ? { section } : { section, anchor };
+}

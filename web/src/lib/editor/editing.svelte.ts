@@ -10,7 +10,7 @@ import {
 	toggleBreakpointAt
 } from './breakpoints.ts';
 import { errorCount } from './checks.ts';
-import { cursorOf } from './cursor.ts';
+import { cursorLineOf, cursorOf } from './cursor.ts';
 import { applyEdit, canEdit, type Editing } from './edits.ts';
 
 /** An editor followed for the screen. */
@@ -54,6 +54,7 @@ export function followEditing(
 			get cursor() {
 				return cursorOf(latest);
 			},
+			cursorLine: () => cursorLineOf(editor.state),
 			get errors() {
 				return errorCount(latest);
 			},

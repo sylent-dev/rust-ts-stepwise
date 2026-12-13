@@ -337,6 +337,7 @@ What stands over the screen has a layer: its place in the stacking order, by its
 
 | Token | Value | Role |
 |---|---|---|
+| `--layer-drawer` | `3` | The drawer of the manual on the level screen, over the map and the panels, under the column of the code, whose tips and command menu, wider than the column, open over it (step 22f1); the code casts its shadow on itself, from a box past its right edge (`.beside-drawer` in `level-screen/level-screen.svelte`), as the drawer of the mock-up casts it on the code. |
 | `--layer-code` | `5` | The column of the code of the level screen, whose tips and command menu open over the map and the panels beside it (step 20a): under what opens from the header. |
 | `--layer-bubble` | `8` | The bubbles that stay open beside the work, the code taking the keyboard: the goal of a level (step 21e2) and the offer of its hint, at its place (step 21e3a), under the header, and the legend of the map, under its button (step 21g2): over the code, the map and the panels, under a menu of the header that the keyboard opens over them. |
 | `--layer-pop` | `10` | What opens from a control, over the blocks of the screen: a menu of the header. |

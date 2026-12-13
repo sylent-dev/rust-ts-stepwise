@@ -88,6 +88,7 @@ export function levelMenus(
 					to: manualPath(),
 					tab: MANUAL_TAB
 				},
+				command('look-up'),
 				SEPARATOR,
 				command('legend-of-the-map'),
 				command('keyboard-shortcuts')

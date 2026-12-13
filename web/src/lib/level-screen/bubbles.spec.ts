@@ -104,4 +104,56 @@ describe('the bubbles beside the work', () => {
 		shown.levelArrived(true);
 		expect(seen(shown)).toEqual({ under: 'goal', legend: false });
 	});
+
+	it('show the drawer of the manual in place of the bubbles, beside the command menu', () => {
+		const { shown, asked } = bubbles();
+		shown.offerHint();
+		shown.openLegend();
+		shown.openDrawer();
+		expect(seen(shown)).toEqual({ under: undefined, legend: false });
+		expect(shown.drawer).toBe(true);
+		// The command menu opens and closes beside it, which it leaves where it is.
+		shown.toggleMenu();
+		expect(shown.drawer).toBe(true);
+		expect(asked).toEqual(['close', 'close', 'toggle']);
+	});
+
+	it('close the drawer as a bubble opens in its place', () => {
+		const opened = (open: (shown: Bubbles) => void) => {
+			const { shown } = bubbles();
+			shown.openDrawer();
+			open(shown);
+			return shown.drawer;
+		};
+		expect(
+			opened((shown) => {
+				shown.openGoal();
+			})
+		).toBe(false);
+		expect(
+			opened((shown) => {
+				shown.offerHint();
+			})
+		).toBe(false);
+		expect(
+			opened((shown) => {
+				shown.openLegend();
+			})
+		).toBe(false);
+	});
+
+	it('close the drawer by itself, as a program starts, and as another level shows', () => {
+		const { shown } = bubbles();
+		shown.openDrawer();
+		shown.close('legend');
+		expect(shown.drawer).toBe(true);
+		shown.close('drawer');
+		expect(shown.drawer).toBe(false);
+		shown.openDrawer();
+		shown.programStarted();
+		expect(shown.drawer).toBe(false);
+		shown.openDrawer();
+		shown.levelArrived(false);
+		expect(shown.drawer).toBe(false);
+	});
 });

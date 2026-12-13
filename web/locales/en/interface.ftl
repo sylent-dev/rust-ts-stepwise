@@ -188,6 +188,8 @@ command-pause = Pause
 command-resume = Resume
 command-step = Step
 command-reset = Reset
+# In the menu Help: F1, which opens the drawer of the manual at the word of the code at the cursor.
+command-look-up = Look up in the manual
 # In the menu Help, and the title of the legend that it opens.
 command-legend-of-the-map = Legend of the map
 # In the menu Help, and the title of the panel that it opens.
@@ -643,6 +645,7 @@ settings-clear-done-note = Every level is back at its start.
 ## a command doesn't name. Its title is the text of the command that opens it.
 
 shortcuts-group-run = Run
+shortcuts-group-manual = { screen-manual }
 shortcuts-group-edit = Edit
 # The row of one command, one shortcut, which the menu names by what it does now: its three
 # texts, as the menu writes them.
@@ -874,6 +877,8 @@ manual-example-stop = Stop and go back to the start
 manual-search = Search the manual
 # The cross at the end of the field, which empties it, as Escape does.
 manual-search-clear = Clear the search
+# The cross of the drawer of the manual on the level screen, which closes it, as Escape does.
+manual-drawer-close = Close
 # The list of the results, for a screen reader.
 manual-search-results = Results of the search
 # The number of the results, above them.

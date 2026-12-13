@@ -19,13 +19,33 @@ const FADE = 0.01;
  */
 const LEAD = 1 / 60;
 
+/**
+ * Sounds of the player that stop together, apart from the others: those of the program of a level,
+ * those of the examples of the manual, which may play at once, an example in the drawer of the
+ * manual beside a program of the level screen.
+ */
+export interface SoundChannel {
+	/** Plays `sound` in `delay` milliseconds, as the player does. */
+	play(sound: Sound, delay?: number): void;
+	/**
+	 * Stops what plays on the channel, and what was to play on it, with the sounds of the player
+	 * itself (the success that the settings play as the sounds turn on); the other channels go on.
+	 */
+	stop(): void;
+}
+
+/** A channel, by the object that names it. */
+type ChannelKey = object;
+
 export class SoundPlayer {
 	readonly #makeContext: () => AudioContext | undefined;
 	#context: AudioContext | undefined;
 	/** Every sound at the volume of every sound, into the speakers. */
 	#volume: GainNode | undefined;
-	/** The sounds since the last `stop`, which a `stop` fades out together. */
-	#playing: GainNode | undefined;
+	/** The sounds of each channel since its last `stop`, which its `stop` fades out together. */
+	readonly #playing = new Map<ChannelKey, GainNode>();
+	/** The channel of the sounds played by the player itself, such as the one of the settings. */
+	readonly #own: ChannelKey = {};
 
 	/**
 	 * A player that makes its context with `makeContext`, the one of the browser by default;
@@ -57,41 +77,75 @@ export class SoundPlayer {
 	 * take for an error of the application.
 	 */
 	play(sound: Sound, delay = 0): void {
+		this.#play(this.#own, sound, delay);
+	}
+
+	/**
+	 * Stops what plays, and what was to play, on every channel, in a fade too short to hear: the
+	 * setting **Sounds** has just been turned off. What plays next starts anew.
+	 */
+	stop(): void {
+		for (const key of [...this.#playing.keys()]) this.#stop(key);
+	}
+
+	/**
+	 * A channel of its own, whose `stop` stops its sounds and those of the player itself, but not
+	 * the other channels: the program of a level, whose map is put back, leaves an example of the
+	 * manual playing, and the other way round, but fades out the success of the settings, as a
+	 * new run fades out what played before it.
+	 */
+	channel(): SoundChannel {
+		const key: ChannelKey = {};
+		return {
+			play: (sound, delay = 0) => {
+				this.#play(key, sound, delay);
+			},
+			stop: () => {
+				this.#stop(key);
+				this.#stop(this.#own);
+			}
+		};
+	}
+
+	/** Plays `sound` on the channel `key`, as `play` says. */
+	#play(key: ChannelKey, sound: Sound, delay: number): void {
 		this.wake();
 		const context = this.#context;
 		if (!context) return;
 		try {
-			const out = this.#out(context);
+			const out = this.#out(context, key);
 			playSound(sound, out, context.currentTime + LEAD + Math.max(delay, 0) / 1000);
 		} catch (error) {
 			console.warn(`sounds: the sound "${sound}" could not play`, error);
 		}
 	}
 
-	/**
-	 * Stops what plays, and what was to play, in a fade too short to hear: the map that showed it
-	 * was put back. What plays next starts anew.
-	 */
-	stop(): void {
-		const playing = this.#playing;
+	/** Stops the channel `key`, as `stop` says. */
+	#stop(key: ChannelKey): void {
+		const playing = this.#playing.get(key);
 		const context = this.#context;
 		if (!playing || !context) return;
-		this.#playing = undefined;
+		this.#playing.delete(key);
 		playing.gain.setTargetAtTime(0, context.currentTime, FADE / 3);
 	}
 
-	/** The gain that the sounds since the last `stop` go through, at the volume of every sound. */
-	#out(context: AudioContext): GainNode {
+	/**
+	 * The gain that the sounds of the channel `key` since its last `stop` go through, at the volume
+	 * of every sound.
+	 */
+	#out(context: AudioContext, key: ChannelKey): GainNode {
 		if (!this.#volume) {
 			this.#volume = context.createGain();
 			this.#volume.gain.value = VOLUME;
 			this.#volume.connect(context.destination);
 		}
-		if (!this.#playing) {
-			this.#playing = context.createGain();
-			this.#playing.connect(this.#volume);
+		let playing = this.#playing.get(key);
+		if (!playing) {
+			playing = context.createGain();
+			playing.connect(this.#volume);
+			this.#playing.set(key, playing);
 		}
-		return this.#playing;
+		return playing;
 	}
 }
 

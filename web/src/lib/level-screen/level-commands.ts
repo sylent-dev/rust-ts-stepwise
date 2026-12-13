@@ -4,7 +4,7 @@
 // command arrives with the step that codes it: the edits of the editor first, then **Restore
 // starting code**, then the three of the program, then **Keyboard shortcuts**, then the two of
 // the breakpoints, then **Commands**, then **Previous level** and **Next level**, then **Goal**,
-// then **Legend of the map**.
+// then **Legend of the map**, then **Look up in the manual**.
 
 import { EDITS, type Edit } from '#lib/editor/edit-names.ts';
 import type { Editing } from '#lib/editor/edits.ts';
@@ -29,6 +29,7 @@ export const LEVEL_COMMANDS = [
 	'run',
 	'step',
 	'reset',
+	'look-up',
 	'legend-of-the-map',
 	'keyboard-shortcuts'
 ] as const;
@@ -74,6 +75,11 @@ export interface CommandTarget {
 	confirmRestore(): void;
 	/** The program of the screen; nothing until the core has given the map. */
 	program(): ProgramControls | undefined;
+	/**
+	 * Opens the drawer of the manual at the word of the language at the cursor of the code, or on
+	 * its search when the cursor is on none.
+	 */
+	lookUp(): void;
 	/** Whether the legend of the map can open: the core has given the map. */
 	hasLegend(): boolean;
 	/** Opens the legend of the map, or leaves it open. */
@@ -134,6 +140,7 @@ export function levelCommands(target: CommandTarget, platform: Platform): LevelC
 		id: name,
 		label: t(commandMessage(name)),
 		...keys[name],
+		editsText: true,
 		get enabled() {
 			return target.editing()?.can(name) ?? false;
 		},
@@ -267,8 +274,22 @@ export function levelCommands(target: CommandTarget, platform: Platform): LevelC
 				target.program()?.reset();
 			}
 		},
-		// No shortcut, as the other commands of the menu **Help**: few shortcuts to learn. The button
-		// **Legend** above the map opens it too, with a click or with the keyboard.
+		// F1, the key of the help, for the word at the cursor (see Manual in specs.md): it reads the
+		// code, so it waits for an editor; held down, it opens the drawer once.
+		'look-up': {
+			id: 'look-up',
+			label: t(commandMessage('look-up')),
+			shortcut: { key: 'F1' },
+			get enabled() {
+				return target.editing() !== undefined;
+			},
+			run() {
+				target.lookUp();
+			}
+		},
+		// No shortcut, as the commands of the menu **Help** but **Look up in the manual**: few
+		// shortcuts to learn. The button **Legend** above the map opens it too, with a click or with
+		// the keyboard.
 		'legend-of-the-map': {
 			id: 'legend-of-the-map',
 			label: t(commandMessage('legend-of-the-map')),

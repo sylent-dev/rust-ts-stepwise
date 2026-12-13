@@ -130,7 +130,7 @@ test('Help › Manual opens the manual in a tab of its own, which goes back to t
 }) => {
 	await openLevelWith(page, 1, levelsDone(['first-steps']));
 	await page.getByRole('menuitem', { name: 'Help', exact: true }).click();
-	const row = page.getByRole('menu').getByRole('menuitem', { name: 'Manual' });
+	const row = page.getByRole('menu').getByRole('menuitem', { name: /^Manual/ });
 	// A screen reader hears that it opens another tab.
 	await expect(row).toHaveAccessibleName('Manual (opens in another tab)');
 	const [manual] = await Promise.all([context.waitForEvent('page'), row.click()]);
@@ -165,7 +165,10 @@ test('Every link of a level leads the one tab of the manual to its place, a new 
 	await page.getByRole('menuitem', { name: 'Help', exact: true }).click();
 	const [manual] = await Promise.all([
 		context.waitForEvent('page'),
-		page.getByRole('menu').getByRole('menuitem', { name: 'Manual' }).click()
+		page
+			.getByRole('menu')
+			.getByRole('menuitem', { name: /^Manual/ })
+			.click()
 	]);
 	await expect(manual).toHaveURL(/\/manual$/);
 
@@ -209,7 +212,10 @@ test('A browser that refuses to close the tab of the manual leads it to the leve
 	await page.getByRole('menuitem', { name: 'Help', exact: true }).click();
 	const [manual] = await Promise.all([
 		context.waitForEvent('page'),
-		page.getByRole('menu').getByRole('menuitem', { name: 'Manual' }).click()
+		page
+			.getByRole('menu')
+			.getByRole('menuitem', { name: /^Manual/ })
+			.click()
 	]);
 	await expect(wayBack(manual)).toHaveText('Back to 1. First steps');
 	await manual.evaluate(() => {

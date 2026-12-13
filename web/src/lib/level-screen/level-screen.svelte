@@ -31,8 +31,11 @@
      **Legend**, above the map, and **Help › Legend of the map** open the legend of the map shown,
      which takes the place of the bubble of the goal and of the command menu, and the other way
      round; a program that starts closes it. Its button carries a dot until the legend of a level
-     that brings new elements has been seen, which the progress keeps (see Map in specs.md). The
-     rules between what opens beside the work are those of `Bubbles` (bubbles.svelte.ts). -->
+     that brings new elements has been seen, which the progress keeps (see Map in specs.md). F1,
+     and **Help › Look up in the manual**, open the drawer of the manual over the map and the
+     panels, at the word of the language at the cursor of the code, or on its search (see Manual in
+     specs.md); a program that starts closes it, so that the map shows. The rules between what
+     opens beside the work are those of `Bubbles` (bubbles.svelte.ts). -->
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { goto } from '$app/navigation';
@@ -48,6 +51,11 @@
 	import GoalBubble from '#lib/goal/goal-bubble.svelte';
 	import HintOffer from '#lib/goal/hint-offer.svelte';
 	import { t } from '#lib/i18n.ts';
+	import type { DrawerKeys, DrawerView } from '#lib/manual/drawer-view.ts';
+	import { lookUpAt } from '#lib/manual/look-up.ts';
+	import { loadManual, SECTION_NAMES, type Section } from '#lib/manual/manual.ts';
+	import ManualDrawer from '#lib/manual/manual-drawer.svelte';
+	import type { ManualPlace } from '#lib/manual/manual-link.ts';
 	import { PASSED_TIME } from '#lib/map/actions.ts';
 	import { loadFailed } from '#lib/page/startup.svelte.ts';
 	import { currentPlatform } from '#lib/platform.ts';
@@ -191,6 +199,12 @@
 	const breakpointLines = $derived(new Set(editing?.breakpoints));
 
 	/**
+	 * The sounds of the programs of the screen, on a channel of their own: an example played in
+	 * the drawer of the manual stops its own sounds alone, and the other way round.
+	 */
+	const programSounds = soundsWhileOn();
+
+	/**
 	 * The program of the screen: the code of the editor, played on the map shown. A program of
 	 * its own for each map, made with it, so that the map never draws the program of another
 	 * one, and freed with its run once another one has taken its place or the screen closes; at
@@ -228,7 +242,7 @@
 							ended(ground, outcome, code);
 						},
 						onBroken: loadFailed,
-						sounds: soundsWhileOn
+						sounds: programSounds
 					})
 			)
 		);
@@ -444,6 +458,47 @@
 	let showingShortcuts = $state(false);
 
 	/**
+	 * What the drawer of the manual shows while it is open (`bubbles.drawer`): the place that F1
+	 * looked up, or the one that a link of the drawer leads to. It stays once the drawer closes:
+	 * F1 on no word opens it there again, on its search.
+	 */
+	let drawerView = $state.raw<DrawerView>();
+
+	/** The manual, read the first time the drawer opens; nothing until then. */
+	let manual = $state.raw<readonly Section[]>();
+
+	/** Whether the manual is being read, or has been. */
+	let manualAsked = false;
+
+	/** The block of the drawer, which says whether the keyboard is in it as it closes. */
+	let drawerZone = $state<HTMLElement>();
+
+	/**
+	 * F1, or **Help › Look up in the manual**: opens the drawer at the word of the language at the
+	 * cursor of the code, its text taking the keyboard; on no word, on its search, at the place it
+	 * showed last, or else at the start of the manual. A manual that can't be read is an error
+	 * that the application didn't foresee: the page says it.
+	 */
+	function lookUp() {
+		const line = editing?.cursorLine();
+		const place = line && lookUpAt(line.text, line.at);
+		drawerView = place
+			? { place, keys: 'text' }
+			: { place: drawerView?.place ?? { section: SECTION_NAMES[0] }, keys: 'search' };
+		if (!manualAsked) {
+			manualAsked = true;
+			void loadManual().then((read) => (manual = read), loadFailed);
+		}
+		bubbles.openDrawer();
+	}
+
+	// The drawer closes while the keyboard is in it, whatever closes it (Escape, ×, **Run** pressed
+	// in it): the keyboard goes back to the code, before the browser drops it as the drawer goes.
+	$effect.pre(() => {
+		if (!bubbles.drawer && drawerZone?.contains(document.activeElement)) editing?.focus();
+	});
+
+	/**
 	 * The code of the level shown, as the editor holds it, with its breakpoints: what is saved,
 	 * and what is compared with the starting code. Nothing while the screen has no editor.
 	 */
@@ -544,6 +599,7 @@
 				restoring = true;
 			},
 			program: () => program.current,
+			lookUp,
 			hasLegend: () => playground !== undefined,
 			showLegend: openLegend,
 			showShortcuts: () => {
@@ -689,7 +745,7 @@
 		<SettingsButton gear />
 	</Header>
 	<main>
-		<div class="code">
+		<div class="code" class:beside-drawer={bubbles.drawer}>
 			<div class="editor-zone">
 				{#if playground}
 					<!-- One editor per level, whichever of its maps is shown: the code belongs to the
@@ -770,6 +826,18 @@
 				onchoose={(index: number) => program.current?.showCall(index)}
 			/>
 		</div>
+		{#if bubbles.drawer && drawerView}
+			<div class="drawer" bind:this={drawerZone}>
+				<ManualDrawer
+					{manual}
+					view={drawerView}
+					onfollow={(place: ManualPlace, keys: DrawerKeys) => (drawerView = { place, keys })}
+					onclose={() => {
+						bubbles.close('drawer');
+					}}
+				/>
+			</div>
+		{/if}
 	</main>
 </div>
 <Confirmation
@@ -830,12 +898,14 @@
 
 	/* The code on the whole height, its status bar under it. What opens from the code, the tip
 	   of an error or the command menu, stands over the map and the panels beside it, which come
-	   later in the page. */
+	   later in the page. Each block has its place in the grid: the drawer of the manual, placed
+	   over the map and the panels, would take it from them otherwise. */
 	.code {
 		position: relative;
 		z-index: var(--layer-code);
 		display: flex;
 		flex-direction: column;
+		grid-column: 1;
 		grid-row: 1 / 3;
 		min-width: 0;
 		min-height: 0;
@@ -856,15 +926,46 @@
 		bottom: var(--space-12);
 	}
 
+	/* The shadow of the drawer of the manual, which stands under the code: the code casts it on
+	   itself, from a box just past its right edge, wider than the blur of the shadow, so that its
+	   tips and its command menu open over it. Clipped to the code: no shadow over the drawer
+	   under the box, nor over the header above it (64 pixels, past the reach of the shadow, tuned
+	   by eye). */
+	.beside-drawer::after {
+		content: '';
+		position: absolute;
+		top: 0;
+		bottom: 0;
+		left: 100%;
+		width: 100px;
+		box-shadow: var(--drawer-shadow);
+		clip-path: inset(0 100% 0 -64px);
+		pointer-events: none;
+	}
+
 	.map {
 		display: flex;
 		flex-direction: column;
+		grid-column: 2;
+		grid-row: 1;
 		min-width: 0;
 		min-height: 0;
 	}
 
 	.panels {
+		grid-column: 2;
+		grid-row: 2;
 		min-height: 0;
 		background: var(--band);
+	}
+
+	/* The drawer of the manual, over the map and the panels, under the column of the code, whose
+	   tips and command menu, wider than the column, open over it (see Manual in specs.md). */
+	.drawer {
+		grid-column: 2;
+		grid-row: 1 / 3;
+		z-index: var(--layer-drawer);
+		min-width: 0;
+		min-height: 0;
 	}
 </style>

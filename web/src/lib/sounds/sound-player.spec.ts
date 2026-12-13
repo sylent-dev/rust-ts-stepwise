@@ -2,6 +2,12 @@ import { describe, expect, it, vi } from 'vitest';
 import { SoundPlayer } from './sound-player.ts';
 import { FakeAudioContext, heardIn } from './test-support.ts';
 
+/** The gains of the channels of a context, which go into the volume of every sound, in order. */
+function channelsOf(context: FakeAudioContext) {
+	const [volume] = context.gains;
+	return context.gains.filter((gain) => volume && gain.outputs.includes(volume));
+}
+
 /** A player, and the contexts it made. */
 function playerOf(state: 'suspended' | 'running' = 'running') {
 	const made: FakeAudioContext[] = [];
@@ -117,12 +123,50 @@ describe('the player of the sounds', () => {
 		expect(under[1]?.gain.events).toEqual([]);
 	});
 
+	it('stops a channel with the sounds of the player itself, the other channels going on', () => {
+		const { player, made } = playerOf();
+		const program = player.channel();
+		const example = player.channel();
+		program.play('move');
+		example.play('turn');
+		player.play('success');
+		const context = made[0];
+		if (!context) throw new Error('no context made');
+		const [programGain, exampleGain, ownGain] = channelsOf(context);
+		program.stop();
+		expect(programGain?.gain.events).toEqual([{ kind: 'target', value: 0, time: 0 }]);
+		expect(exampleGain?.gain.events).toEqual([]);
+		expect(ownGain?.gain.events).toEqual([{ kind: 'target', value: 0, time: 0 }]);
+		// The channel stopped plays anew, on a gain of its own; the other one keeps its gain.
+		program.play('move');
+		example.play('turn');
+		expect(channelsOf(context)).toHaveLength(4);
+	});
+
+	it('stops every channel at a stop of the player', () => {
+		const { player, made } = playerOf();
+		player.channel().play('move');
+		player.channel().play('turn');
+		player.play('success');
+		player.stop();
+		const context = made[0];
+		if (!context) throw new Error('no context made');
+		expect(context.gains[0]?.gain.events).toEqual([]);
+		expect(channelsOf(context).map((gain) => gain.gain.events)).toEqual([
+			[{ kind: 'target', value: 0, time: 0 }],
+			[{ kind: 'target', value: 0, time: 0 }],
+			[{ kind: 'target', value: 0, time: 0 }]
+		]);
+	});
+
 	it('plays nothing, and never throws, where the browser makes no context', () => {
 		const player = new SoundPlayer(() => undefined);
 		expect(() => {
 			player.wake();
 			player.play('success');
 			player.stop();
+			player.channel().play('move');
+			player.channel().stop();
 		}).not.toThrow();
 	});
 });

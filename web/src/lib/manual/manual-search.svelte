@@ -4,7 +4,9 @@
      list of the sections): their number, then each under its place, the letters found marked. The
      arrows move the result chosen, Enter opens it, Escape or × clears the search; the results stay
      once one is opened, so that the next one opens as well. The keyboard stays in the field, which
-     a screen reader is told is a combobox, the result chosen being the one it reads. -->
+     a screen reader is told is a combobox, the result chosen being the one it reads. The page and
+     the drawer of the level screen take it, each with what it holds otherwise; the drawer empties
+     it once a result opens, since the results take the place of its text (`query`). -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import { resolve } from '$app/paths';
@@ -19,16 +21,18 @@
 	interface Props {
 		/** The sections of the manual, in their order. */
 		manual: readonly Section[];
-		/** What shows under the field while nothing is typed: the list of the sections. */
+		/**
+		 * What shows under the field while nothing is typed: the list of the sections, or the text
+		 * of the drawer.
+		 */
 		children: Snippet;
+		/** The letters typed, empty at first. */
+		query?: string;
 	}
 
-	let { manual, children }: Props = $props();
+	let { manual, children, query = $bindable('') }: Props = $props();
 
 	const index = $derived(searchIndex(manual, sectionTitle));
-
-	/** The letters typed. */
-	let query = $state('');
 
 	const groups = $derived(search(index, query));
 
