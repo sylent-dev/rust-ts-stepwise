@@ -4,6 +4,8 @@
 // is a list and `range` a slider, both setting the CSS `variable` at once, without redrawing the page.
 const VARIANTS = {
   theme: { label: "Style", options: Object.fromEntries(Object.entries(INTERFACE_STYLES).map(([key, style]) => [key, style.title])), fallback: Object.keys(INTERFACE_STYLES)[0] },
+  // Open (step 22f1): what the drawer of the manual shows (section 1).
+  drawer: { label: "Drawer", options: { entry: "1 · The entry and what follows", section: "2 · The whole section, at the entry" }, fallback: "section" },
 };
 
 const params = new URLSearchParams(location.search);

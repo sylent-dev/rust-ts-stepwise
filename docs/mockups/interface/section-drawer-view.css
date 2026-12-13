@@ -1,0 +1,8 @@
+/* Section, open (step 22f1): what the drawer of the manual shows. */
+.drawer-view-intro { max-width: 880px; margin: 4px 0 12px; color: #dee2e6; }
+
+/* 2: the place fixed under the search, on the surface of the text, which scrolls under it; hidden with
+   the text while the search shows its results. */
+.manual-drawer-place.is-fixed { flex: none; padding: var(--space-16) var(--space-24) var(--space-8); }
+.manual-drawer-results:not([hidden]) ~ .manual-drawer-place { display: none; }
+.manual-drawer.is-section .manual-text { padding-top: var(--space-8); }
