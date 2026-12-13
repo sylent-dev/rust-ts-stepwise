@@ -39,13 +39,11 @@ import type {
 	Nodes,
 	Paragraph,
 	PhrasingContent,
+	Root,
 	RootContent,
 	Table as MarkdownTable,
 	TableCell
 } from 'mdast';
-import { fromMarkdown } from 'mdast-util-from-markdown';
-import { gfmTableFromMarkdown } from 'mdast-util-gfm-table';
-import { gfmTable } from 'micromark-extension-gfm-table';
 import {
 	anchorOf,
 	entryAnchors,
@@ -109,21 +107,37 @@ interface ReadPart {
 	entries: ReadEntry[];
 }
 
+/** The parser of Markdown, which gives the tree of a text. */
+export type ParseMarkdown = (markdown: string) => Root;
+
 /**
- * Reads the Markdown of the section `name`, the name that its links to a place of the same
- * section take. It throws an `Error` that names the file, the line and the reason, for what it
- * can't read.
+ * The parser of Markdown, with its tables, read the first time the manual is: its packages, the
+ * larger part of what reads the manual, stay out of the scripts of the level screen, which reads
+ * the manual only once its drawer opens (an `import()` of a package, which the layout of the code
+ * allows; see Manual in docs/technical-choices.md).
  */
-export function readSection(name: string, markdown: string): ManualSection {
+export async function markdownParser(): Promise<ParseMarkdown> {
+	const [{ fromMarkdown }, { gfmTableFromMarkdown }, { gfmTable }] = await Promise.all([
+		import('mdast-util-from-markdown'),
+		import('mdast-util-gfm-table'),
+		import('micromark-extension-gfm-table')
+	]);
+	return (markdown) =>
+		fromMarkdown(markdown, { extensions: [gfmTable()], mdastExtensions: [gfmTableFromMarkdown()] });
+}
+
+/**
+ * Reads the Markdown of the section `name` with `parse`, the name that its links to a place of the
+ * same section take. It throws an `Error` that names the file, the line and the reason, for what
+ * it can't read.
+ */
+export function readSection(name: string, markdown: string, parse: ParseMarkdown): ManualSection {
 	const fail: Fail = (node, reason) => {
 		const line = node?.position?.start.line;
 		const at = line === undefined ? '' : `, line ${line}`;
 		return new Error(`manual: ${name}.md${at}: ${reason}`);
 	};
-	const [first, ...rest] = fromMarkdown(markdown, {
-		extensions: [gfmTable()],
-		mdastExtensions: [gfmTableFromMarkdown()]
-	}).children;
+	const [first, ...rest] = parse(markdown).children;
 	if (first?.type !== 'heading' || first.depth !== 1) {
 		throw fail(first, 'a section starts with its title, written `# Title`');
 	}

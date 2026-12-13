@@ -13,7 +13,7 @@ import type { Platform } from '#lib/platform.ts';
  * A key that writes no character, named as a keyboard event names it (`key`). Tab is no shortcut
  * of a command, since it belongs to the code: the panel of the shortcuts shows it (Shift+Tab).
  */
-export type NamedKey = 'ArrowUp' | 'ArrowDown' | 'Enter' | 'Tab' | 'F9' | 'F10';
+export type NamedKey = 'ArrowUp' | 'ArrowDown' | 'Enter' | 'Tab' | 'F1' | 'F9' | 'F10';
 
 /** The keys held with the key of a shortcut. */
 interface Held {
@@ -64,6 +64,12 @@ export interface ScreenCommand {
 	 * **Run** held down would start and pause the program many times a second.
 	 */
 	repeats?: true;
+	/**
+	 * Whether it edits the code, as a code editor does (**Undo**, **Comment lines**): in another
+	 * text field that holds the keyboard, the search of the manual, its keys are left to that
+	 * field, where they edit what is typed there (Ctrl+Z undoes in the field, never in the code).
+	 */
+	editsText?: true;
 	/**
 	 * Whether it can run now: a row greyed otherwise, and a shortcut that does nothing. It
 	 * follows the state of the screen: what shows it reads it again.
@@ -182,6 +188,7 @@ function namedKey(key: NamedKey): KeyPart {
 			return { text: t(keyMessage('enter')) };
 		case 'Tab':
 			return { text: t(keyMessage('tab')) };
+		case 'F1':
 		case 'F9':
 		case 'F10':
 			return { text: key };

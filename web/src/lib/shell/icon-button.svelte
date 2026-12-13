@@ -18,9 +18,10 @@
 	 * which lists what is new, the banner of a browser that refuses to save, the words of the
 	 * robot that offers the hint, the corner of the code, where the controls of a program float
 	 * over it, the corner of the code of an example of the manual, where ▶ plays it, or the end
-	 * of a field, where × empties it.
+	 * of a field, where × empties it, or the band of the drawer of the manual, where × closes it.
 	 */
-	type Zone = 'band' | 'pop' | 'side' | 'banner' | 'offer' | 'code' | 'example' | 'field';
+	type Zone =
+		'band' | 'pop' | 'side' | 'banner' | 'offer' | 'code' | 'example' | 'field' | 'drawer';
 
 	/**
 	 * What the component writes itself is left out, so that a caller can't give it twice, and what
@@ -96,7 +97,10 @@
 		example: { icon: 14, side: '32px', fill: 'var(--control)', ownTip: false },
 		// The cross at the end of the search of the manual: its icon of 13 pixels, as in the
 		// mock-up, in a square that fits in the field.
-		field: { icon: 13, side: '24px', fill: 'var(--hover)', ownTip: false }
+		field: { icon: 13, side: '24px', fill: 'var(--hover)', ownTip: false },
+		// The cross of the drawer of the manual, on its band: its icon of 15 pixels, as in the
+		// mock-up.
+		drawer: { icon: 15, side: '24px', fill: 'var(--band-hover)', ownTip: false }
 	} as const satisfies Record<Zone, { icon: number; side: string; fill: string; ownTip: boolean }>;
 
 	const look = $derived(LOOKS[zone]);

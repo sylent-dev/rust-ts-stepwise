@@ -3,7 +3,13 @@
 // It reads and changes the state of the editor alone, so it is tested without a page; the panel
 // that shows it is given by the screen (`menuPanel`), which mounts it.
 
-import { clearSnippet, nextSnippetField, snippet, snippetKeymap } from '@codemirror/autocomplete';
+import {
+	clearSnippet,
+	hasNextSnippetField,
+	nextSnippetField,
+	snippet,
+	snippetKeymap
+} from '@codemirror/autocomplete';
 import {
 	type EditorState,
 	type Extension,
@@ -92,6 +98,16 @@ export const menuField = StateField.define<OpenMenu | null>({
 /** The menu open in a state of the editor, or nothing. */
 export function openMenuOf(state: EditorState): OpenMenu | null {
 	return state.field(menuField, false) ?? null;
+}
+
+/**
+ * Whether an Escape in the code ends something of the menu: closes it, or ends the places of a
+ * statement inserted, which CodeMirror keeps active only while a place follows. The key goes on to
+ * the code after that (`leaving`), so what else an Escape closes on the screen, the drawer of the
+ * manual, asks this before the key reaches the code, so that one Escape closes one thing.
+ */
+export function endsWithEscape(state: EditorState): boolean {
+	return openMenuOf(state) !== null || hasNextSnippetField(state);
 }
 
 /** The letters typed since the start of the name, which filter the words. */

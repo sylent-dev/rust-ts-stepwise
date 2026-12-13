@@ -24,8 +24,12 @@
 	   `z-index`. They are only compared with each other; a new one takes its place in this
 	   order, the figures spaced so that the others keep theirs. An order inside a block (behind
 	   its own text, over its own fill) is no layer: see the rule in the design system. */
+	/* The drawer of the manual on the level screen, over the map and the panels: under the
+	   column of the code, whose tips and command menu open over it. */
+	--layer-drawer: 3;
 	/* The column of the code of the level screen, whose tips and command menu open over the
-	   map and the panels beside it: under what opens from the header. */
+	   map and the panels beside it, and over the drawer of the manual: under what opens from the
+	   header. */
 	--layer-code: 5;
 	/* The bubbles that stay open beside the work: the goal of a level and the offer of its hint,
 	   at its place, under the header, and the legend of the map, under its button: over the code,

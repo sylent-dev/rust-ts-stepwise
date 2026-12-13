@@ -9,6 +9,16 @@
      opens once it has, so that each map has its size when the page scrolls to the anchor of its
      address. Its map goes under its code in a narrow text: it stands in a container named
      `manual-text`, the text of the page or of the drawer, without which it keeps the wide layout. -->
+<script lang="ts" module>
+	import { soundsWhileOn } from '#lib/settings/sounds-while-on.ts';
+
+	/**
+	 * The sounds of the examples, on one channel: one example plays at a time (`ExampleRun`), and
+	 * stopping one leaves the program of the level screen playing beside the drawer.
+	 */
+	const exampleSounds = soundsWhileOn();
+</script>
+
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { check, type RuntimeError } from '#lib/core/core.ts';
@@ -18,7 +28,6 @@
 	import { t } from '#lib/i18n.ts';
 	import MapView from '#lib/map/map-view.svelte';
 	import { loadFailed } from '#lib/page/startup.svelte.ts';
-	import { soundsWhileOn } from '#lib/settings/sounds-while-on.ts';
 	import IconButton from '#lib/shell/icon-button.svelte';
 	import ExampleCode from './example-code.svelte';
 	import { EXAMPLE_CELL } from './example-cell.ts';
@@ -44,7 +53,7 @@
 		const shown = example;
 		if (shown.end === 'refused') return undefined;
 		// Made out of the reach of the signals: only another example makes another run.
-		return untrack(() => new ExampleRun(shown, { sounds: soundsWhileOn, onBroken: loadFailed }));
+		return untrack(() => new ExampleRun(shown, { sounds: exampleSounds, onBroken: loadFailed }));
 	});
 
 	/** The error that the checks find in an example that they refuse: one, as its tests hold. */

@@ -23,3 +23,20 @@ export function cursorOf(state: EditorState): Cursor {
 	const before = [...line.text.slice(0, head - line.from)];
 	return { line: line.number, column: before.length + 1 };
 }
+
+/**
+ * The line of the cursor, as F1 looks up the word at the cursor in the manual (see Manual in
+ * specs.md): its text, and the place of the cursor in it, as an offset of that text.
+ */
+export interface CursorLine {
+	readonly text: string;
+	/** In units of a JavaScript text from the start of the line, as the core reads a line. */
+	readonly at: number;
+}
+
+/** The line of the cursor of a state: the end of the selection that moves. */
+export function cursorLineOf(state: EditorState): CursorLine {
+	const { head } = state.selection.main;
+	const line = state.doc.lineAt(head);
+	return { text: line.text, at: head - line.from };
+}

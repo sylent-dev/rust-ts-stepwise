@@ -1,10 +1,15 @@
 // Section: the manual. Every window is live: type in the search, use the arrows and Enter, scroll the
 // page or click a part of the open section; each example plays on its small map.
 
-// The drawer: Ctrl+click on forward(), on line 5 of the sample code; the hand of the mouse on the name.
+// The drawer: Ctrl+click on forward(), on line 5 of the sample code, the hand of the mouse on the name;
+// F1 on stop_painting(), on line 6, the cursor there.
 const manualDrawerWindow = () => readyWindow({
   editor: { underlines: [{ line: 5, col: 9, length: 9, kind: "link" }] },
   overlay: `${manualDrawer()}<span class="manual-hand-place">${MANUAL_HAND}</span>`,
+});
+const manualDrawerKeysWindow = () => readyWindow({
+  editor: { cursor: "Ln 6, Col 7" },
+  overlay: manualDrawer("stop_painting"),
 });
 
 SECTIONS.push(["Manual", () => `
@@ -16,7 +21,8 @@ SECTIONS.push(["Manual", () => `
     <div class="page-slot"><span>1280 × 720, loop typed: a section alone, under the manual</span>${manualWindow({ query: "loop" })}</div>
     <div class="page-slot"><span>1280 × 720, a search that finds nothing</span>${manualWindow({ query: "pizza" })}</div>
     <div class="page-slot"><span>1280 × 720, opened from the home screen: the button and the logo lead back to it</span>${manualWindow({ back: null })}</div>
-    <div class="page-slot"><span>1280 × 720, Ctrl+click on forward(): the drawer over the map and the panels, the code still in view</span>${manualDrawerWindow()}</div>
+    <div class="page-slot"><span>1280 × 720, Ctrl+click on forward(): the drawer over the map and the panels, the code still in view; the place at the top of the text, which scrolls with it</span>${manualDrawerWindow()}</div>
+    <div class="page-slot"><span>1280 × 720, F1 on stop_painting(), line 6: the entry and what follows it in its section, without what comes before it</span>${manualDrawerKeysWindow()}</div>
   </div>
   <h3>Examples and tables</h3>
   <div class="page-row">

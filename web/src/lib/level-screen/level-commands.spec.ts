@@ -99,9 +99,16 @@ describe('levelCommands', () => {
 			'Run',
 			'Step',
 			'Reset',
+			'Look up in the manual',
 			'Legend of the map',
 			'Keyboard shortcuts'
 		]);
+	});
+
+	it('leaves the keys of the edits of the code to another text field, and those of the others to the screen', () => {
+		const commands = levelCommands(screenWith(), 'other');
+
+		expect(LEVEL_COMMANDS.filter((name) => commands[name].editsText)).toEqual([...EDITS]);
 	});
 
 	it('names the message of a command', () => {
@@ -206,8 +213,44 @@ describe('levelCommands', () => {
 			'comment-lines',
 			'commands',
 			'toggle-breakpoint',
+			'look-up',
 			'keyboard-shortcuts'
 		]);
+	});
+
+	it('gives Look up in the manual F1, which opens the drawer once the screen has an editor', () => {
+		const screen = screenWith(() => editorFor());
+		const commands = levelCommands(screen, 'other');
+		const all = Object.values(commands);
+
+		expect(commandFor(press('F1'), all, 'other')).toBe(commands['look-up']);
+		expect(commandFor(press('F1', 'ctrl'), all, 'other')).toBeUndefined();
+		expect(commands['look-up'].enabled).toBe(true);
+		commands['look-up'].run();
+		expect(screen.lookUps).toBe(1);
+		expect(levelCommands(screenWith(), 'other')['look-up'].enabled).toBe(false);
+	});
+
+	it('leaves Look up in the manual on while a program runs, as while it is paused', () => {
+		const running = levelCommands(
+			screenWith(
+				() => editorFor(),
+				false,
+				() => programFor('pause', false)
+			),
+			'other'
+		);
+		const paused = levelCommands(
+			screenWith(
+				() => editorFor(),
+				false,
+				() => programFor('resume')
+			),
+			'other'
+		);
+
+		expect(running['look-up'].enabled).toBe(true);
+		expect(paused['look-up'].enabled).toBe(true);
 	});
 
 	it('can toggle a breakpoint whenever the screen has an editor, and remove them while it has some', () => {
@@ -374,6 +417,7 @@ describe('levelCommands', () => {
 			'Ctrl+Enter',
 			'F10',
 			'Ctrl+Shift+Enter',
+			'F1',
 			undefined,
 			undefined
 		]);

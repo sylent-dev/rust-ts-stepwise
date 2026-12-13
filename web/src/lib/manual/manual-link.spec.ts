@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { manualPath, placeOf } from './manual-link.ts';
+import { manualPath, placeOf, placeOfAddress } from './manual-link.ts';
 
 describe('a link to a place of the manual', () => {
 	it('leads to a section, a part or an entry of it, or the start of the manual', () => {
@@ -17,5 +17,27 @@ describe('a link to a place of the manual', () => {
 			section: 'conventions',
 			anchor: 'names-in-snake_case'
 		});
+	});
+});
+
+describe('placeOfAddress', () => {
+	const root = 'https://example.org/stepwise/manual';
+
+	it('reads the place that a link of the manual leads to, under the path of the website', () => {
+		expect(placeOfAddress('https://example.org/stepwise/manual/loops#while', root)).toStrictEqual({
+			section: 'loops',
+			anchor: 'while'
+		});
+		expect(placeOfAddress('https://example.org/stepwise/manual/errors', root)).toStrictEqual({
+			section: 'errors'
+		});
+	});
+
+	it('reads no place for another page, another website, or the manual without a section', () => {
+		expect(placeOfAddress('https://example.org/stepwise/levels/3', root)).toBeUndefined();
+		expect(placeOfAddress('https://example.org/stepwise/manualx/loops', root)).toBeUndefined();
+		expect(placeOfAddress('https://other.org/stepwise/manual/loops', root)).toBeUndefined();
+		expect(placeOfAddress('https://example.org/stepwise/manual', root)).toBeUndefined();
+		expect(placeOfAddress('https://example.org/stepwise/manual/', root)).toBeUndefined();
 	});
 });

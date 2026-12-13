@@ -25,6 +25,7 @@ export function editorFor(
 		apply: (edit) => asked.push(edit),
 		text: '',
 		cursor: { line: 1, column: 1 },
+		cursorLine: () => ({ text: '', at: 0 }),
 		errors: 0,
 		breakpoints,
 		toggleBreakpoint: () => asked.push('toggle-breakpoint'),
@@ -58,9 +59,10 @@ export function programFor(
 /**
  * What a screen gives its commands: the editor shown, if any, whether its code has something
  * to restore, and its program, if any. It counts the goals, the legends, the confirmations, the
- * panels of the shortcuts and the command menus it was asked to open, and lists the levels it was
- * asked to open; it has a goal, a legend once it has a program, as the core gives both with the
- * map, the menu can open while there is an editor, and no level beside it is open.
+ * panels of the shortcuts, the command menus and the drawers of the manual it was asked to open,
+ * and lists the levels it was asked to open; it has a goal, a legend once it has a program, as the
+ * core gives both with the map, the menu can open while there is an editor, and no level beside it
+ * is open.
  */
 export function screenWith(
 	editing: () => Editing | undefined = () => undefined,
@@ -72,6 +74,7 @@ export function screenWith(
 	confirmations: number;
 	shortcutPanels: number;
 	commandMenus: number;
+	lookUps: number;
 	wentTo: Side[];
 } {
 	const screen = {
@@ -80,6 +83,7 @@ export function screenWith(
 		confirmations: 0,
 		shortcutPanels: 0,
 		commandMenus: 0,
+		lookUps: 0,
 		wentTo: [] as Side[],
 		hasGoal: () => true,
 		showGoal: () => {
@@ -95,6 +99,9 @@ export function screenWith(
 			screen.confirmations += 1;
 		},
 		program,
+		lookUp: () => {
+			screen.lookUps += 1;
+		},
 		hasLegend: () => program() !== undefined,
 		showLegend: () => {
 			screen.legends += 1;

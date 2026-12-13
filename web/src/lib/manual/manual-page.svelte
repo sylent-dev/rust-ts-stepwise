@@ -13,13 +13,13 @@
 	import Wordmark from '#lib/shell/wordmark.svelte';
 	import BackButton from './back-button.svelte';
 	import InlineText from './inline-text.svelte';
-	import ManualEntry from './manual-entry.svelte';
 	import ManualRobot from './manual-robot.svelte';
 	import ManualSearch from './manual-search.svelte';
+	import ManualText from './manual-text.svelte';
 	import { type Section, sectionTitle } from './manual.ts';
 	import { manualPath } from './manual-link.ts';
-	import TextBlocks from './text-blocks.svelte';
 	import { anchorInSection } from './section-link.ts';
+	import { wholeSection } from './shown-text.ts';
 	import { closesTab, openerAddress, wayBack, wayBackPath, type MatchedPage } from './way-back.ts';
 
 	interface Props {
@@ -269,20 +269,7 @@
 	{#key section.name}
 		<!-- svelte-ignore a11y_no_noninteractive_tabindex (a block that scrolls is reached by Tab, so that the keyboard scrolls it) -->
 		<main class="text" tabindex="0" bind:this={text} onscroll={followScroll}>
-			<article>
-				<h1>{sectionTitle(section)}</h1>
-				{#if section.text.lead.length > 0}
-					<p class="lead"><InlineText inlines={section.text.lead} sentence /></p>
-				{/if}
-				<TextBlocks blocks={section.text.blocks} />
-				{#each section.text.parts as part (part.anchor)}
-					<h2 id={part.anchor}><InlineText inlines={part.title} /></h2>
-					<TextBlocks blocks={part.blocks} />
-					{#each part.entries as entry (entry.anchor)}
-						<ManualEntry {entry} />
-					{/each}
-				{/each}
-			</article>
+			<ManualText {section} shown={wholeSection(section.text)} />
 		</main>
 	{/key}
 	<!-- Outside the block of the text, which each section draws again: one sentence per visit. -->
@@ -291,8 +278,8 @@
 
 <style>
 	/* The column of the sections, then the text up to the right edge of the window, where its
-	   scroll bar stands; the column narrow enough to read, and the room left on its right, where
-	   the robot stands over the text. */
+	   scroll bar stands; the column narrow enough to read, 840 pixels at most (manual-text.svelte),
+	   and the room left on its right, where the robot stands over the text. */
 	.manual {
 		--text-width: 840px;
 
@@ -384,21 +371,13 @@
 	}
 
 	/* The block of the text, which scrolls, up to the top and the right edge of the window, where its
-	   scroll bar stands; the article in it is the column narrow enough to read. Its width, never the
+	   scroll bar stands; the text in it is the column narrow enough to read. Its width, never the
 	   window's, lays out its entries and their examples, so that the drawer, as narrow, lays them
 	   out the same (see Narrow window in specs.md). */
 	.text {
 		grid-area: 1 / 2;
 		container: manual-text / inline-size;
 		overflow: hidden auto;
-	}
-
-	article {
-		box-sizing: border-box;
-		max-width: var(--text-width);
-		padding: var(--space-40);
-		font-size: var(--size-lead);
-		line-height: var(--line-reading);
 	}
 
 	/* The room on the right of the column of text, over the block of the text, which the wheel
@@ -418,33 +397,5 @@
 		.robot {
 			display: block;
 		}
-	}
-
-	/* A text under 640 pixels, in a window under about 890: 24 pixels on its sides, as the other
-	   blocks of a narrow window. */
-	@container manual-text (width < 640px) {
-		article {
-			padding-inline: var(--space-24);
-		}
-	}
-
-	h1 {
-		margin: 0 0 var(--space-8);
-		font: var(--weight-strong) var(--size-display) / var(--line-title) var(--font-text);
-	}
-
-	.lead {
-		margin: 0 0 var(--space-12);
-		color: var(--weak);
-	}
-
-	article h2 {
-		margin: var(--space-40) 0 var(--space-6);
-		font: var(--weight-strong) var(--size-title) / var(--line-title) var(--font-text);
-	}
-
-	/* A part reached by its anchor stands a little under the top of the block, as an entry does. */
-	article [id] {
-		scroll-margin-top: var(--space-16);
 	}
 </style>

@@ -38,7 +38,7 @@ function panel(platform: Platform = 'other', screen = screenWith()) {
 }
 
 describe('levelShortcuts', () => {
-	it('lists the shortcuts under Run on the left and Edit on the right, as the menus name them', () => {
+	it('lists the shortcuts under Run and Manual on the left and Edit on the right, as the menus name them', () => {
 		expect(panel()).toEqual([
 			[
 				[
@@ -47,7 +47,8 @@ describe('levelShortcuts', () => {
 					'Step: F10',
 					'Reset: Ctrl+Shift+Enter',
 					'Toggle breakpoint: F9'
-				]
+				],
+				['Manual', 'Look up in the manual: F1']
 			],
 			[
 				[
@@ -75,7 +76,8 @@ describe('levelShortcuts', () => {
 					'Step: F10',
 					'Reset: Cmd+Shift+Enter',
 					'Toggle breakpoint: F9'
-				]
+				],
+				['Manual', 'Look up in the manual: F1']
 			],
 			[
 				[

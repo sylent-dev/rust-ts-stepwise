@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cursorOf } from './cursor.ts';
+import { cursorLineOf, cursorOf } from './cursor.ts';
 import { stateOf } from './test-support.ts';
 
 describe('cursorOf', () => {
@@ -21,5 +21,21 @@ describe('cursorOf', () => {
 		expect(cursorOf(down)).toEqual({ line: 2, column: 12 });
 		const up = down.update({ selection: { anchor: 21, head: 3 } }).state;
 		expect(cursorOf(up)).toEqual({ line: 1, column: 4 });
+	});
+});
+
+describe('cursorLineOf', () => {
+	it('gives the line of the cursor, the cursor counted in units of a text, as the core reads a line', () => {
+		expect(cursorLineOf(stateOf('forward()\nprint("🤖") o|r true'))).toEqual({
+			text: 'print("🤖") or true',
+			at: 13
+		});
+	});
+
+	it('follows the end of the selection that moves, as the learner selects', () => {
+		const up = stateOf('forward()\nturn_left()').update({
+			selection: { anchor: 21, head: 3 }
+		}).state;
+		expect(cursorLineOf(up)).toEqual({ text: 'forward()', at: 3 });
 	});
 });

@@ -1,7 +1,8 @@
 // The panel of the keyboard shortcuts of the level screen and of the sandbox (see Level screen
-// in specs.md): the shortcuts of its commands, grouped under **Run** and **Edit**, with the keys
-// of the code that are no command. A row arrives with the step that makes its keys work, as a
-// row of a menu does: **Commands** at step 20, the group **Manual** at step 22.
+// in specs.md): the shortcuts of its commands, grouped under **Run**, **Manual** and **Edit**, with
+// the keys of the code that are no command. A row arrives with the step that makes its keys work,
+// as a row of a menu does: **Commands** at step 20, the group **Manual** at step 22f1, with F1,
+// its row **Ctrl+click** at step 22f2.
 
 import { t } from '#lib/i18n.ts';
 import type { Platform } from '#lib/platform.ts';
@@ -10,11 +11,11 @@ import { commandRow, rowKeys, type ShortcutColumns } from '#lib/shell/shortcuts.
 import { type CommandTarget, levelCommands, type LevelCommands } from './level-commands.ts';
 
 /**
- * The groups of the panel, **Run** on the left, **Edit** on the right, as in the mock-up. Each
- * row of a command says its text, as its row of a menu does; **Run**, whose text follows the
- * program, says the three. Tab and Shift+Tab indent and unindent the lines (`editor/typing.ts`),
- * and Escape, then Tab, leaves the code, as CodeMirror lets it while no key of the editor takes
- * Escape: keys of the editor, which the screen doesn't hear.
+ * The groups of the panel, **Run** then **Manual** on the left, **Edit** on the right, as in the
+ * mock-up. Each row of a command says its text, as its row of a menu does; **Run**, whose text
+ * follows the program, says the three. Tab and Shift+Tab indent and unindent the lines
+ * (`editor/typing.ts`), and Escape, then Tab, leaves the code, as CodeMirror lets it while no key
+ * of the editor takes Escape: keys of the editor, which the screen doesn't hear.
  */
 export function levelShortcuts(commands: LevelCommands): ShortcutColumns {
 	return [
@@ -28,6 +29,11 @@ export function levelShortcuts(commands: LevelCommands): ShortcutColumns {
 					...commandRow(commands.reset),
 					...commandRow(commands['toggle-breakpoint'])
 				]
+			},
+			{
+				id: 'manual',
+				title: t('shortcuts-group-manual'),
+				rows: [...commandRow(commands['look-up'])]
 			}
 		],
 		[
@@ -69,6 +75,7 @@ const NO_SCREEN: CommandTarget = {
 	confirmRestore: () => undefined,
 	program: () => undefined,
 	hasLegend: () => false,
+	lookUp: () => undefined,
 	showLegend: () => undefined,
 	showShortcuts: () => undefined,
 	canOpenCommands: () => false,

@@ -16,6 +16,7 @@ import { indentation } from '#lib/editor/typing.ts';
 import {
 	closeMenu,
 	editorMenu,
+	endsWithEscape,
 	menuViewOf,
 	openMenu,
 	openMenuOf,
@@ -149,6 +150,14 @@ describe('the open menu', () => {
 		expect(openMenuOf(press(state, 'Escape'))).toBeNull();
 	});
 
+	it('says that an Escape ends it, and only while it is open', () => {
+		const state = opened('pai|');
+
+		expect(endsWithEscape(state)).toBe(true);
+		expect(endsWithEscape(press(state, 'Escape'))).toBe(false);
+		expect(endsWithEscape(stateOf('pai|'))).toBe(false);
+	});
+
 	it('closes once the keyboard leaves the code', () => {
 		const state = opened('pai|');
 		const effects = state
@@ -275,6 +284,10 @@ describe('what the menu inserts', () => {
 		expect(takes(state, 'Tab')).toBe(false);
 		// The Escape of the code too, so that Tab then leaves the code.
 		expect(takes(inserted, 'Escape')).toBe(false);
+		// An Escape ends the places while one follows, and no longer once the last one is reached.
+		expect(endsWithEscape(inserted)).toBe(true);
+		expect(endsWithEscape(state)).toBe(false);
+		expect(endsWithEscape(press(type(inserted, 'True'), 'Tab'))).toBe(false);
 	});
 
 	it('chooses a word of the code once a place holds one', () => {
