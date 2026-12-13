@@ -86,7 +86,9 @@ interface Point {
 
 /**
  * The character of the code under the pointer, an offset of the document: the one whose drawing
- * holds the point, never the last one of a line for a point past its end, nor a line break.
+ * holds the point across, on the whole height of its line, its spacing included, as a click finds
+ * its line; never the last one of a line for a point past its end, nor one of the last line for a
+ * point under it, nor a line break.
  */
 function characterAt(view: EditorView, point: Point): number | undefined {
 	const found = view.posAndSideAtCoords(point);
@@ -97,11 +99,12 @@ function characterAt(view: EditorView, point: Point): number | undefined {
 	const start = view.coordsAtPos(at, 1);
 	const end = view.coordsAtPos(at + 1, -1);
 	if (!start || !end) return undefined;
+	// The coordinates of a character are those of its letters, shorter than its line: CodeMirror
+	// places the lines themselves.
+	const line = view.lineBlockAt(at);
+	const top = view.documentTop + line.top;
 	const holds =
-		point.x >= start.left &&
-		point.x <= end.right &&
-		point.y >= start.top &&
-		point.y <= start.bottom;
+		point.x >= start.left && point.x <= end.right && point.y >= top && point.y < top + line.height;
 	return holds ? at : undefined;
 }
 
@@ -124,8 +127,6 @@ export function codeLinks<Link extends CodeLink>(
 			pointer: Point | undefined;
 			/** Whether the key is held, alone, as the last event said. */
 			held = false;
-			/** The word underlined, while there is one. */
-			shown: Link | undefined;
 			/** The last character looked up, in its document, and the word found there. */
 			last: { doc: Text; at: number; link: Link | undefined } | undefined;
 			readonly view: EditorView;
@@ -137,12 +138,6 @@ export function codeLinks<Link extends CodeLink>(
 				this.window?.addEventListener('keydown', this.heard, true);
 				this.window?.addEventListener('keyup', this.heard, true);
 				this.window?.addEventListener('blur', this.left);
-			}
-
-			update(): void {
-				// A change of the code takes the underline away (`underlined`): the next move of the
-				// pointer finds the word again.
-				if (underlinedIn(this.view.state) === undefined) this.shown = undefined;
 			}
 
 			destroy(): void {
@@ -163,11 +158,15 @@ export function codeLinks<Link extends CodeLink>(
 				return this.last.link;
 			}
 
-			/** Underlines the word under the pointer while the key is held, and nothing else. */
+			/**
+			 * Underlines the word under the pointer while the key is held, and nothing else. A change
+			 * of the code takes the underline away (`underlined`): the next move of the pointer, or of
+			 * the code under it, finds the word again.
+			 */
 			refresh(): void {
 				const link = this.held && this.pointer ? this.linkAt(this.pointer) : undefined;
-				if (link?.from === this.shown?.from && link?.to === this.shown?.to) return;
-				this.shown = link;
+				const shown = underlinedIn(this.view.state);
+				if (link?.from === shown?.from && link?.to === shown?.to) return;
 				this.view.dispatch({
 					effects: underline.of(link ? { from: link.from, to: link.to } : null)
 				});
@@ -219,6 +218,11 @@ export function codeLinks<Link extends CodeLink>(
 				},
 				mousedown(event) {
 					return this.pressed(event);
+				},
+				// The code scrolls under a pointer that stays (the wheel with Cmd held, Ctrl+End, the
+				// jump to a declaration out of view): the word under it changes.
+				scroll() {
+					this.refresh();
 				}
 			}
 		}

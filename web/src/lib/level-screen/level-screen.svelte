@@ -510,9 +510,11 @@
 	/**
 	 * Ctrl+click on a word of the code that leads somewhere (word-leads.ts): a word of the language
 	 * opens the drawer at its place, the code keeping the keyboard and its cursor; a name of the
-	 * program puts the cursor at its declaration.
+	 * program puts the cursor at its declaration. The command menu closes, as a click in the code
+	 * closes it, so that one help shows at a time, as F1 from the menu does.
 	 */
 	function followWord(lead: LeadingWord) {
+		commandMenu.close();
 		if (lead.kind === 'declaration') editing?.showPlace(lead.at);
 		else showDrawer({ place: lead.place, keys: 'code' });
 	}
@@ -790,7 +792,7 @@
 							breakpoints={opening.breakpoints}
 							explain={editorNotes()}
 							parts={[
-								commandMenu.parts(),
+								commandMenu.parts(commands['look-up'].shortcut),
 								codeLinks(
 									{
 										find: (code, place) => wordLeadAt(code, place, 'pointer'),

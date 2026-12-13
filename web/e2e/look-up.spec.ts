@@ -14,9 +14,12 @@ import {
 	drawerSearchOf,
 	drawerTextOf,
 	expect,
+	levelsDone,
 	lineOf,
+	litPadlocks,
 	menuName,
 	openLevelWith,
+	padlocks,
 	shortcutKeys,
 	test,
 	writeCode
@@ -28,7 +31,8 @@ async function openFirstLevel(page: Page, code: string): Promise<void> {
 	await writeCode(page, code);
 }
 
-const CODE = 'let steps = 2\nfunction walk(length):\n    repeat length:\n        forward()\nwalk(steps)\n';
+const CODE =
+	'let steps = 2\nfunction walk(length):\n    repeat length:\n        forward()\nwalk(steps)\n';
 
 /** A place of the window. */
 interface Point {
@@ -39,7 +43,7 @@ interface Point {
 /** The middle of the first `word` of line `number` of the code, in the window. */
 async function wordPoint(page: Page, number: number, word: string): Promise<Point> {
 	return lineOf(page, number).evaluate((line, searched) => {
-		const start = (line.textContent ?? '').indexOf(searched);
+		const start = line.textContent.indexOf(searched);
 		const range = document.createRange();
 		const walker = document.createTreeWalker(line, NodeFilter.SHOW_TEXT);
 		let passed = 0;
@@ -97,12 +101,18 @@ test('Holding Ctrl underlines the word under the pointer that leads somewhere, u
 	await page.mouse.move(number.x, number.y);
 	await expect(underlined(page)).toHaveCount(0);
 
+	// The whole height of a line finds its words, its spacing included.
+	const fourth = await lineOf(page, 4).boundingBox();
+	if (!fourth) throw new Error('The line 4 of the code is not drawn.');
+	await page.mouse.move(forward.x, fourth.y + fourth.height - 1);
+	await expect(underlined(page)).toHaveText('forward');
+	await page.mouse.move(forward.x, fourth.y + 1);
+	await expect(underlined(page)).toHaveText('forward');
+
 	// Past the end of a line, nothing is under the pointer.
-	const line = await lineOf(page, 4).boundingBox();
-	if (!line) throw new Error('The line 4 of the code is not drawn.');
 	await page.mouse.move(forward.x, forward.y);
 	await expect(underlined(page)).toHaveText('forward');
-	await page.mouse.move(line.x + line.width - 20, forward.y);
+	await page.mouse.move(fourth.x + fourth.width - 20, forward.y);
 	await expect(underlined(page)).toHaveCount(0);
 
 	await page.mouse.move(forward.x, forward.y);
@@ -215,6 +225,38 @@ test('F1 in the command menu opens the entry of the command chosen in the drawer
 	await page.keyboard.press('F1');
 	await expect(drawerSearchOf(page)).toBeFocused();
 	await expect(commands).toBeHidden();
+});
+
+test('The underline follows the code that scrolls under the pointer, the key held', async ({
+	page
+}) => {
+	const lines = Array.from({ length: 40 }, (_, index) => (index % 2 ? 'turn_left()' : 'forward()'));
+	await openFirstLevel(page, `${lines.join('\n')}\n`);
+	// The code written, the editor shows its end: back to its start.
+	await page.keyboard.press('Control+Home');
+	const forward = await wordPoint(page, 1, 'forward');
+	await page.mouse.move(forward.x, forward.y);
+	await page.keyboard.down('Control');
+	await expect(underlined(page)).toHaveText('forward');
+
+	// One line down, without the pointer moving: the word under it is the next one.
+	await page.locator('.cm-scroller').evaluate((scroller) => {
+		scroller.scrollTop += 21;
+	});
+	await expect(underlined(page)).toHaveText('turn_left');
+	await page.keyboard.up('Control');
+});
+
+test('Ctrl+click on a locked line follows its word, and lights no padlock', async ({ page }) => {
+	// Two sunny squares, whose last four lines are locked: `forward()` on its line 4.
+	await openLevelWith(page, 48, {
+		...levelsDone(['fizz-buzz']),
+		'two-sunny-squares': { goalSeen: true, legendSeen: true }
+	});
+	await expect(padlocks(page)).toHaveCount(4);
+	await clickWord(page, 4, 'forward');
+	await expect(drawerPlaceOf(page)).toHaveText('Manual › 2. Commands › Move');
+	await expect(litPadlocks(page)).toHaveCount(0);
 });
 
 test('The panel of the shortcuts lists Ctrl+click under Manual', async ({ page }) => {

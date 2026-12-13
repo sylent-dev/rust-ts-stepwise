@@ -102,6 +102,11 @@ describe('wordLeadAt', () => {
 		expect(leadAt('paint_si|de(3)\nfunction paint_side(length):\n    forward()')).toBeUndefined();
 	});
 
+	it('leads nowhere from a name that the blocks open there do not see', () => {
+		expect(leadAt('let steps = 1\nfunction f():\n    print(st|eps)')).toBeUndefined();
+		expect(leadAt('if true:\n    let a = 1\nprint(|a)')).toBeUndefined();
+	});
+
 	it('leads nowhere from a name under a syntax error, which hides the names', () => {
 		expect(leadAt('let steps = 0\nrepeat 4\nprint(st|eps)')).toBeUndefined();
 	});
