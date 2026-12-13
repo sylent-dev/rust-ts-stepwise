@@ -171,10 +171,16 @@
 		</span>
 		{#if lookUp}
 			<span>
+				<!-- Each key and each `+` in an element of its own, which the row of the key lays out
+				     side by side: no space of this markup is drawn between two of them. -->
 				<kbd>
 					{#each keyParts(lookUp, currentPlatform()) as part, index (index)}
-						{#if index > 0}+{/if}
-						{#if 'icon' in part}<Icon name={part.icon} size={13} />{:else}{part.text}{/if}
+						{#if index > 0}<span>+</span>{/if}
+						{#if 'icon' in part}
+							<Icon name={part.icon} size={13} />
+						{:else}
+							<span>{part.text}</span>
+						{/if}
 					{/each}
 				</kbd>
 				{t('commands-keys-manual')}

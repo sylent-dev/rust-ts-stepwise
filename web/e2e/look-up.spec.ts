@@ -154,10 +154,21 @@ test('Ctrl+click on a word of the language opens its entry in the drawer, the co
 	await expect(codeOf(page)).toBeFocused();
 	await expect(cursorOf(page)).toHaveText('Ln 1, Col 4');
 
+	// The command menu open, Ctrl+click closes it, so that one help shows at a time.
+	const commands = page.getByRole('listbox', { name: 'Commands' });
+	await putCursor(page, 6, 1);
+	await page.keyboard.press('Control+Space');
+	await expect(commands).toBeVisible();
+	await clickWord(page, 3, 'repeat');
+	await expect(commands).toBeHidden();
+	await expect(drawerPlaceOf(page)).toHaveText('Manual › 5. Loops');
+	await expect(codeOf(page)).toBeFocused();
+	await expect(cursorOf(page)).toHaveText('Ln 6, Col 1');
+
 	// A plain click puts the cursor there, as always.
 	const forward = await wordPoint(page, 4, 'forward');
 	await page.mouse.click(forward.x, forward.y);
-	await expect(cursorOf(page)).not.toHaveText('Ln 1, Col 4');
+	await expect(cursorOf(page)).toHaveText(/^Ln 4, Col (9|1\d)$/);
 });
 
 test('Ctrl+click on a name of the program puts the cursor at its declaration, the code holding the keyboard', async ({
@@ -232,17 +243,23 @@ test('The underline follows the code that scrolls under the pointer, the key hel
 }) => {
 	const lines = Array.from({ length: 40 }, (_, index) => (index % 2 ? 'turn_left()' : 'forward()'));
 	await openFirstLevel(page, `${lines.join('\n')}\n`);
-	// The code written, the editor shows its end: back to its start.
-	await page.keyboard.press('Control+Home');
+	// The code written, the editor shows its end: back to its top.
+	const scroller = page.locator('.cm-scroller');
+	await scroller.evaluate((box) => {
+		box.scrollTop = 0;
+	});
+	await expect.poll(() => scroller.evaluate((box) => box.scrollTop)).toBe(0);
+	await expect(lineOf(page, 1)).toHaveText('forward()');
 	const forward = await wordPoint(page, 1, 'forward');
 	await page.mouse.move(forward.x, forward.y);
 	await page.keyboard.down('Control');
 	await expect(underlined(page)).toHaveText('forward');
 
 	// One line down, without the pointer moving: the word under it is the next one.
-	await page.locator('.cm-scroller').evaluate((scroller) => {
-		scroller.scrollTop += 21;
-	});
+	const height = (await lineOf(page, 1).boundingBox())?.height ?? 0;
+	await scroller.evaluate((box, by) => {
+		box.scrollTop += by;
+	}, height);
 	await expect(underlined(page)).toHaveText('turn_left');
 	await page.keyboard.up('Control');
 });
@@ -254,9 +271,17 @@ test('Ctrl+click on a locked line follows its word, and lights no padlock', asyn
 		'two-sunny-squares': { goalSeen: true, legendSeen: true }
 	});
 	await expect(padlocks(page)).toHaveCount(4);
-	await clickWord(page, 4, 'forward');
-	await expect(drawerPlaceOf(page)).toHaveText('Manual › 2. Commands › Move');
+	// A plain click there lights its padlock, which then fades out.
+	const forward = await wordPoint(page, 4, 'forward');
+	await page.mouse.click(forward.x, forward.y);
+	await expect(litPadlocks(page)).toHaveCount(1);
 	await expect(litPadlocks(page)).toHaveCount(0);
+
+	// The cursor on the locked line, Ctrl+click there lights nothing: a padlock would light at
+	// once, in the click itself, and stay lit for most of a second.
+	await clickWord(page, 4, 'forward');
+	expect(await litPadlocks(page).count()).toBe(0);
+	await expect(drawerPlaceOf(page)).toHaveText('Manual › 2. Commands › Move');
 });
 
 test('The panel of the shortcuts lists Ctrl+click under Manual', async ({ page }) => {
