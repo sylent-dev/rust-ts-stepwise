@@ -1,9 +1,10 @@
-// What F1 looks up in the manual (see Manual and Code editor in specs.md): the word of the language
-// at the cursor of the code, at its place in the manual, the one of the column **New** of a goal
-// (word-places.ts). The core says what each stretch of the line is (`classifyLine`), as it does to
-// color the code, so that no rule of the language is written here.
+// What F1 and Ctrl+click look up in the manual (see Manual and Code editor in specs.md): the word
+// of the language that a stretch of a line of code is, at its place in the manual, the one of the
+// column **New** of a goal (word-places.ts). The core says what each stretch of the line is
+// (`classifyLine`), as it does to color the code, so that no rule of the language is written here;
+// which stretch the cursor or the pointer is on, the level screen says (word-leads.ts).
 
-import { classifyLine, type Notion, type Stretch } from '#lib/core/core.ts';
+import type { Notion, Stretch } from '#lib/core/core.ts';
 import type { ManualPlace } from './manual-link.ts';
 import { WORD_PLACES, wordPlace } from './word-places.ts';
 
@@ -59,29 +60,15 @@ function notionAt(line: string, stretches: readonly Stretch[], index: number): N
 }
 
 /**
- * Whether the cursor, at `at` in the line, is on `stretch`: in it, or just after it, as on a word
- * just typed. A comment is looked up by its `#` alone, the cursor before or after it: the rest is
- * the learner's text.
+ * The place in the manual of the word of the language that the stretch at `index` of `line` is,
+ * `stretches` being the stretches of that line; nothing for a stretch that is no word of the
+ * language: a name, a function of the program, a number, a text, a parenthesis.
  */
-function touches(stretch: Stretch, at: number): boolean {
-	const end = stretch.kind === 'comment' ? stretch.from + 1 : stretch.to;
-	return stretch.from <= at && at <= end;
-}
-
-/**
- * The place of the manual that F1 opens for the cursor at `at`, an offset of the text of its
- * `line`: the place of the word of the language that the cursor is on, or just after; when it
- * touches two stretches (`x+`), the one that it is in, then the one before it. Nothing when it
- * touches no word of the language: a blank, a number, a text, a name.
- */
-export function lookUpAt(line: string, at: number): ManualPlace | undefined {
-	const stretches = classifyLine(line);
-	// From the last to the first: the stretch that the cursor is in, before the one that ends at
-	// it.
-	const touched = stretches.flatMap((stretch, index) => (touches(stretch, at) ? [index] : []));
-	for (const index of touched.reverse()) {
-		const notion = notionAt(line, stretches, index);
-		if (notion !== undefined) return wordPlace(notion);
-	}
-	return undefined;
+export function wordPlaceAt(
+	line: string,
+	stretches: readonly Stretch[],
+	index: number
+): ManualPlace | undefined {
+	const notion = notionAt(line, stretches, index);
+	return notion === undefined ? undefined : wordPlace(notion);
 }

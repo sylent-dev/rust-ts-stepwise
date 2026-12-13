@@ -32,7 +32,7 @@ function shown({ label, keys }: ShortcutRow, platform: Platform = 'other'): stri
 
 /** The groups of the panel, column by column, each with its rows as the panel shows them. */
 function panel(platform: Platform = 'other', screen = screenWith()) {
-	return levelShortcuts(levelCommands(screen, platform)).map((column) =>
+	return levelShortcuts(levelCommands(screen, platform), platform).map((column) =>
 		column.map(({ title, rows }) => [title, ...rows.map((row) => shown(row, platform))])
 	);
 }
@@ -48,7 +48,7 @@ describe('levelShortcuts', () => {
 					'Reset: Ctrl+Shift+Enter',
 					'Toggle breakpoint: F9'
 				],
-				['Manual', 'Look up in the manual: F1']
+				['Manual', 'Look up in the manual: F1', 'Look up with the mouse: Ctrl+click']
 			],
 			[
 				[
@@ -67,7 +67,7 @@ describe('levelShortcuts', () => {
 		]);
 	});
 
-	it('names Cmd on a computer of Apple, and its own shortcut for Redo', () => {
+	it('names Cmd on a computer of Apple, with a click too, and its own shortcut for Redo', () => {
 		expect(panel('mac')).toEqual([
 			[
 				[
@@ -77,7 +77,7 @@ describe('levelShortcuts', () => {
 					'Reset: Cmd+Shift+Enter',
 					'Toggle breakpoint: F9'
 				],
-				['Manual', 'Look up in the manual: F1']
+				['Manual', 'Look up in the manual: F1', 'Look up with the mouse: Cmd+click']
 			],
 			[
 				[
@@ -108,7 +108,7 @@ describe('levelShortcuts', () => {
 
 	it('lists every command that has a shortcut, once', () => {
 		const commands = levelCommands(screenWith(), 'other');
-		const listed = levelShortcuts(commands)
+		const listed = levelShortcuts(commands, 'other')
 			.flat()
 			.flatMap(({ rows }) => rows.map(({ id }) => id));
 
@@ -136,7 +136,7 @@ describe('levelShortcuts', () => {
 
 describe('rowKeys', () => {
 	it('gives the keys of each row of the panel by its name, but those written as a sentence', () => {
-		const keys = rowKeys(levelShortcuts(levelCommands(screenWith(), 'other')));
+		const keys = rowKeys(levelShortcuts(levelCommands(screenWith(), 'other'), 'other'));
 
 		expect(keys.get('move-line-up')).toEqual({ key: 'ArrowUp', alt: true });
 		expect(keys.get('unindent-lines')).toEqual({ key: 'Tab', shift: true });
@@ -147,14 +147,14 @@ describe('rowKeys', () => {
 	it('are the same away from the level screen, for the goal on the home screen', () => {
 		for (const platform of ['other', 'mac', 'chromeos'] as const satisfies readonly Platform[]) {
 			expect(levelShortcutKeys(platform)).toStrictEqual(
-				rowKeys(levelShortcuts(levelCommands(screenWith(), platform)))
+				rowKeys(levelShortcuts(levelCommands(screenWith(), platform), platform))
 			);
 		}
 	});
 });
 
 describe('the shortcuts that the texts of the levels name', () => {
-	const keys = rowKeys(levelShortcuts(levelCommands(screenWith(), 'other')));
+	const keys = rowKeys(levelShortcuts(levelCommands(screenWith(), 'other'), 'other'));
 	/** Each shortcut that a text names, with the name of its message. */
 	const named = LEVEL_FILE_NAMES.flatMap((name) =>
 		[...LEVEL_PARTS, ...OPTIONAL_LEVEL_PARTS].flatMap((part) => {
@@ -176,7 +176,7 @@ describe('the shortcuts that the texts of the levels name', () => {
 });
 
 describe('the commands that a level may bring', () => {
-	const keys = rowKeys(levelShortcuts(levelCommands(screenWith(), 'other')));
+	const keys = rowKeys(levelShortcuts(levelCommands(screenWith(), 'other'), 'other'));
 
 	// The column New shows the keys of a command under its name: each finds them in the panel,
 	// but those that have none.

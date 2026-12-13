@@ -14,7 +14,7 @@ import {
 	undoDepth
 } from '@codemirror/commands';
 import { EditorState, type Extension, type StateCommand } from '@codemirror/state';
-import type { Cursor, CursorLine } from './cursor.ts';
+import type { Cursor, LinePlace } from './cursor.ts';
 import type { Edit } from './edit-names.ts';
 import { type Changed, followPlace } from './follow.ts';
 
@@ -95,8 +95,8 @@ export interface Editing {
 	readonly text: string;
 	/** The place of the cursor. It follows the cursor as it moves. */
 	readonly cursor: Cursor;
-	/** The line of the cursor, as it is now: what F1 looks up in the manual. */
-	cursorLine(): CursorLine;
+	/** The place of the cursor by its line, as it is now: where F1 looks up the word. */
+	cursorLine(): LinePlace;
 	/**
 	 * The number of errors that the checks underline: it follows them, a moment after the last
 	 * change (checks.ts).

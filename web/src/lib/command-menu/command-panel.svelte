@@ -162,6 +162,8 @@
 			<kbd>{t(keyMessage('enter'))}</kbd>
 			{t('commands-keys-insert')}
 		</span>
+		<!-- A function key, written as it is printed on its key. -->
+		<span><kbd>F1</kbd> {t('commands-keys-manual')}</span>
 		<span><kbd>{t(keyMessage('escape'))}</kbd> {t('commands-keys-close')}</span>
 		<span>{t('commands-keys-search')}</span>
 	</div>

@@ -21,6 +21,7 @@ import {
 	openMenuOf
 } from './editor-menu.ts';
 import { namesAtCursor } from './names.ts';
+import type { MenuView } from './results.ts';
 import { type Category, type MenuEntry, menuEntries, type WordEntry } from './words.ts';
 
 /** The menus made so far, which give each list an id of its own in the page. */
@@ -67,6 +68,15 @@ export class CommandMenu {
 	takesEscape(): boolean {
 		const view = this.#view;
 		return view !== undefined && view.hasFocus && endsWithEscape(view.state);
+	}
+
+	/**
+	 * What the menu shows while it is open in the code, the entry chosen in it first, as F1 reads it
+	 * to open that entry in the drawer of the manual; nothing while it is closed.
+	 */
+	showing(): MenuView | undefined {
+		const view = this.#view;
+		return view && menuViewOf(view.state);
 	}
 
 	/** Closes the menu, if it is open; the keyboard stays where it is. */

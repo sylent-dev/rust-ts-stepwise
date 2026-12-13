@@ -319,6 +319,26 @@ export function menuName(page: Page, name: string): Locator {
 	return page.getByRole('menubar').getByRole('menuitem', { name, exact: true });
 }
 
+/** The drawer of the manual on the level screen, by its name. */
+export function drawerOf(page: Page): Locator {
+	return page.getByRole('complementary', { name: 'Manual', exact: true });
+}
+
+/** The block of the text of the drawer, which scrolls, the place in the manual at its top. */
+export function drawerTextOf(page: Page): Locator {
+	return drawerOf(page).locator('.text:has(> .place)');
+}
+
+/** The place in the manual, at the top of the text of the drawer. */
+export function drawerPlaceOf(page: Page): Locator {
+	return drawerTextOf(page).locator('> .place');
+}
+
+/** The field of the search of the drawer. */
+export function drawerSearchOf(page: Page): Locator {
+	return drawerOf(page).getByRole('combobox', { name: 'Search the manual' });
+}
+
 /** The keys that a row of the panel of the shortcuts gives for what it names. */
 export function shortcutKeys(panel: Locator, name: string): Locator {
 	return panel

@@ -28,6 +28,7 @@ describe('cursorLineOf', () => {
 	it('gives the line of the cursor, the cursor counted in units of a text, as the core reads a line', () => {
 		expect(cursorLineOf(stateOf('forward()\nprint("🤖") o|r true'))).toEqual({
 			text: 'print("🤖") or true',
+			from: 10,
 			at: 13
 		});
 	});
@@ -36,6 +37,6 @@ describe('cursorLineOf', () => {
 		const up = stateOf('forward()\nturn_left()').update({
 			selection: { anchor: 21, head: 3 }
 		}).state;
-		expect(cursorLineOf(up)).toEqual({ text: 'forward()', at: 3 });
+		expect(cursorLineOf(up)).toEqual({ text: 'forward()', from: 0, at: 3 });
 	});
 });

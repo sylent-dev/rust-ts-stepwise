@@ -80,12 +80,13 @@
 
 	// A place shown takes the keyboard as it says, once its text is drawn, the manual read: F1 on
 	// a word gives it to the text, the search emptied so that the text shows; F1 on no word, to
-	// the search.
+	// the search; Ctrl+click on a word leaves it in the code, the search emptied too.
 	$effect(() => {
 		const current = view;
 		if (manual === undefined) return;
 		untrack(() => {
-			if (current.keys === 'text') query = '';
+			if (current.keys !== 'search') query = '';
+			if (current.keys === 'code') return;
 			void tick().then(() => {
 				if (view !== current) return;
 				if (current.keys === 'text') text?.focus();
