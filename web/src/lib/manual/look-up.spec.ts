@@ -1,69 +1,59 @@
 import { describe, expect, it } from 'vitest';
+import { classifyLine } from '#lib/core/core.ts';
 import { loadTestCore } from '#lib/core/test-support.ts';
-import { lookUpAt } from './look-up.ts';
+import { wordPlaceAt } from './look-up.ts';
 import { manualPath } from './manual-link.ts';
 
 loadTestCore();
 
 /**
- * The address of the place that F1 opens on the line `marked`, the cursor where `|` stands;
- * `undefined` when nothing is looked up.
+ * The address of the place in the manual of the stretch of `marked` that holds the character
+ * after `|`; `undefined` when it is no word of the language.
  */
-function lookUp(marked: string): string | undefined {
+function placeAt(marked: string): string | undefined {
 	const at = marked.indexOf('|');
-	const place = lookUpAt(marked.replace('|', ''), at);
+	const line = marked.replace('|', '');
+	const stretches = classifyLine(line);
+	const index = stretches.findIndex(({ from, to }) => from <= at && at < to);
+	const place = wordPlaceAt(line, stretches, index);
 	return place && manualPath(place);
 }
 
-describe('lookUpAt', () => {
-	it('opens a built-in function at its entry, the cursor in it or just after it', () => {
-		expect(lookUp('    |forward()')).toBe('manual/commands#forward');
-		expect(lookUp('    for|ward()')).toBe('manual/commands#forward');
-		expect(lookUp('    forward|()')).toBe('manual/commands#forward');
-		expect(lookUp('start_painting(r|ed)')).toBe('manual/commands#red');
+describe('wordPlaceAt', () => {
+	it('places a built-in function and a color at their entries', () => {
+		expect(placeAt('    for|ward()')).toBe('manual/commands#forward');
+		expect(placeAt('start_painting(r|ed)')).toBe('manual/commands#red');
 	});
 
-	it('opens a keyword, true and false at their places', () => {
-		expect(lookUp('rep|eat 4:')).toBe('manual/loops#repeat');
-		expect(lookUp('while not| front_is_clear():')).toBe('manual/conditions#and-or-not');
-		expect(lookUp('let done = tr|ue')).toBe('manual/conditions#true-and-false');
-		expect(lookUp('let| sides = 0')).toBe('manual/variables#let');
+	it('places a keyword, true and false at their places', () => {
+		expect(placeAt('rep|eat 4:')).toBe('manual/loops#repeat');
+		expect(placeAt('while |not front_is_clear():')).toBe('manual/conditions#and-or-not');
+		expect(placeAt('let done = tr|ue')).toBe('manual/conditions#true-and-false');
+		expect(placeAt('l|et sides = 0')).toBe('manual/variables#let');
 	});
 
-	it('finds the word at the cursor after an emoji, which counts two units of a text', () => {
-		expect(lookUp('print("🤖") o|r true')).toBe('manual/conditions#and-or-not');
+	it('places else if from either of its words, and else alone at its own place', () => {
+		expect(placeAt('el|se if x > 1:')).toBe('manual/conditions#else-if');
+		expect(placeAt('else |if x > 1:')).toBe('manual/conditions#else-if');
+		expect(placeAt('els|e:')).toBe('manual/conditions#else');
 	});
 
-	it('opens else if from either of its words, and else alone at its own place', () => {
-		expect(lookUp('el|se if x > 1:')).toBe('manual/conditions#else-if');
-		expect(lookUp('else i|f x > 1:')).toBe('manual/conditions#else-if');
-		expect(lookUp('els|e:')).toBe('manual/conditions#else');
+	it('places an operator and =', () => {
+		expect(placeAt('let a = b |% 2')).toBe('manual/variables#computing');
+		expect(placeAt('if a =|= b:')).toBe('manual/conditions#comparisons');
+		expect(placeAt('sides |= sides + 1')).toBe('manual/variables#changing-a-value');
 	});
 
-	it('opens an operator and =, the cursor before or after its sign', () => {
-		expect(lookUp('let a = b |% 2')).toBe('manual/variables#computing');
-		expect(lookUp('if a =|= b:')).toBe('manual/conditions#comparisons');
-		expect(lookUp('sides |= sides + 1')).toBe('manual/variables#changing-a-value');
+	it('places a comment, from any of its characters', () => {
+		expect(placeAt('|# Paint a square')).toBe('manual/your-first-program#comments');
+		expect(placeAt('# Paint |a square')).toBe('manual/your-first-program#comments');
 	});
 
-	it('prefers the stretch that the cursor is in to the one that ends at it', () => {
-		expect(lookUp('let a = b|+1')).toBe('manual/variables#computing');
-		expect(lookUp('print(|steps)')).toBeUndefined();
-	});
-
-	it('opens a comment by its # alone', () => {
-		expect(lookUp('|# Paint a square')).toBe('manual/your-first-program#comments');
-		expect(lookUp('forward()  #| go')).toBe('manual/your-first-program#comments');
-		expect(lookUp('# Paint |a square')).toBeUndefined();
-	});
-
-	it('looks up nothing on a name, a function of the program, a number, a text or a blank', () => {
-		expect(lookUp('let si|des = 0')).toBeUndefined();
-		expect(lookUp('paint_si|de(3)')).toBeUndefined();
-		expect(lookUp('repeat 4|:')).toBeUndefined();
-		expect(lookUp('print("He|llo")')).toBeUndefined();
-		expect(lookUp('forward(|)')).toBeUndefined();
-		expect(lookUp('|')).toBeUndefined();
-		expect(lookUp('  |  forward()')).toBeUndefined();
+	it('places no name, function of the program, number, text nor parenthesis', () => {
+		expect(placeAt('let si|des = 0')).toBeUndefined();
+		expect(placeAt('paint_si|de(3)')).toBeUndefined();
+		expect(placeAt('repeat |4:')).toBeUndefined();
+		expect(placeAt('print("He|llo")')).toBeUndefined();
+		expect(placeAt('forward|()')).toBeUndefined();
 	});
 });

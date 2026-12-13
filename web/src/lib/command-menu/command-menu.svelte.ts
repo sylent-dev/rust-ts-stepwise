@@ -7,6 +7,7 @@ import type { Extension } from '@codemirror/state';
 import { type EditorView, type TooltipView, ViewPlugin } from '@codemirror/view';
 import { mount, unmount } from 'svelte';
 import { vocabulary } from '#lib/core/core.ts';
+import type { Shortcut } from '#lib/shell/commands.ts';
 import CommandPanel from './command-panel.svelte';
 import {
 	chooseCategoryOf,
@@ -21,6 +22,7 @@ import {
 	openMenuOf
 } from './editor-menu.ts';
 import { namesAtCursor } from './names.ts';
+import type { MenuView } from './results.ts';
 import { type Category, type MenuEntry, menuEntries, type WordEntry } from './words.ts';
 
 /** The menus made so far, which give each list an id of its own in the page. */
@@ -39,13 +41,18 @@ export class CommandMenu {
 	readonly #listId = `command-menu-${String((made += 1))}`;
 	/** The words of the language, once the editor is made. */
 	#words: readonly WordEntry[] = [];
+	/** The shortcut that opens the entry of the word chosen in the drawer, once the editor is made. */
+	#lookUp: Shortcut | undefined;
 
 	/**
 	 * The parts of the editor that make the menu, read as the editor is made, once the core has
-	 * loaded: the menu lists the words that it gives.
+	 * loaded: the menu lists the words that it gives. `lookUp` is the shortcut of the command of
+	 * the screen that opens the entry of the word chosen in the drawer of the manual, F1, which the
+	 * line of the keys of the menu names.
 	 */
-	parts(): Extension {
+	parts(lookUp?: Shortcut): Extension {
 		this.#words = menuEntries(vocabulary());
+		this.#lookUp = lookUp;
 		return [
 			editorMenu(this.#listId),
 			menuPanel.of((view) => this.#panel(view)),
@@ -67,6 +74,15 @@ export class CommandMenu {
 	takesEscape(): boolean {
 		const view = this.#view;
 		return view !== undefined && view.hasFocus && endsWithEscape(view.state);
+	}
+
+	/**
+	 * What the menu shows while it is open in the code, the entry chosen in it first, as F1 reads it
+	 * to open that entry in the drawer of the manual; nothing while it is closed.
+	 */
+	showing(): MenuView | undefined {
+		const view = this.#view;
+		return view && menuViewOf(view.state);
 	}
 
 	/** Closes the menu, if it is open; the keyboard stays where it is. */
@@ -107,6 +123,7 @@ export class CommandMenu {
 				return current;
 			},
 			listId: this.#listId,
+			lookUp: this.#lookUp,
 			onpoint: (entry: MenuEntry) => {
 				chooseEntry(view, entry);
 			},

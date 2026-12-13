@@ -6,11 +6,15 @@
 // as from the drawer, one thing at a time, and × too, the code taking the keyboard back; a program
 // that starts closes it, and so does another level. Its search keeps Ctrl+Z, which never undoes
 // in the code. At the speed **Instant**, so that a program ends at once.
-import type { Locator, Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
 import {
 	codeOf,
 	codeText,
 	control,
+	drawerOf,
+	drawerPlaceOf,
+	drawerSearchOf,
+	drawerTextOf,
 	expect,
 	lineOf,
 	menuName,
@@ -25,26 +29,6 @@ import {
 async function openFirstLevel(page: Page, code: string): Promise<void> {
 	await openLevelWith(page, 1, { 'first-steps': { goalSeen: true, legendSeen: true } });
 	await writeCode(page, code);
-}
-
-/** The drawer, by its name. */
-function drawerOf(page: Page): Locator {
-	return page.getByRole('complementary', { name: 'Manual', exact: true });
-}
-
-/** The block of its text, which scrolls, the place at its top. */
-function textOf(page: Page): Locator {
-	return drawerOf(page).locator('.text:has(> .place)');
-}
-
-/** The place in the manual, at the top of its text. */
-function placeOf(page: Page): Locator {
-	return textOf(page).locator('> .place');
-}
-
-/** The field of its search. */
-function searchOf(page: Page): Locator {
-	return drawerOf(page).getByRole('combobox', { name: 'Search the manual' });
 }
 
 /** Puts the cursor of the code at the start of the text of line `number`, from 1, and presses F1. */
@@ -64,21 +48,21 @@ test('F1 on a word of the language opens the drawer at its entry, the place at t
 
 	await lookUpLine(page, 1);
 	await expect(drawerOf(page)).toBeVisible();
-	await expect(placeOf(page)).toHaveText('Manual › 2. Commands › Move');
+	await expect(drawerPlaceOf(page)).toHaveText('Manual › 2. Commands › Move');
 	// The entry and what follows it, without what comes before it: the lead of the section.
 	const entries = drawerOf(page).getByRole('heading', { level: 3 });
 	await expect(entries.first()).toHaveText('forward()');
 	await expect(drawerOf(page).getByRole('heading', { level: 1 })).toHaveCount(0);
-	await expect(textOf(page)).toBeFocused();
+	await expect(drawerTextOf(page)).toBeFocused();
 	await page.keyboard.press('ArrowDown');
-	await expect.poll(() => textOf(page).evaluate((text) => text.scrollTop)).toBeGreaterThan(0);
+	await expect.poll(() => drawerTextOf(page).evaluate((text) => text.scrollTop)).toBeGreaterThan(0);
 
 	// Another word, from the code, from the top of its text: a part, which its heading names.
 	await lookUpLine(page, 3);
-	await expect(placeOf(page)).toHaveText('Manual › 5. Loops');
+	await expect(drawerPlaceOf(page)).toHaveText('Manual › 5. Loops');
 	await expect(drawerOf(page).getByRole('heading', { level: 2 }).first()).toHaveText('break');
-	await expect(textOf(page)).toBeFocused();
-	expect(await textOf(page).evaluate((text) => text.scrollTop)).toBe(0);
+	await expect(drawerTextOf(page)).toBeFocused();
+	expect(await drawerTextOf(page).evaluate((text) => text.scrollTop)).toBe(0);
 });
 
 test('F1 on no word opens the drawer on its search, at the start of the manual, then at the place it showed last', async ({
@@ -87,16 +71,16 @@ test('F1 on no word opens the drawer on its search, at the start of the manual, 
 	await openFirstLevel(page, CODE);
 	await lookUpLine(page, 4);
 	await expect(drawerOf(page)).toBeVisible();
-	await expect(searchOf(page)).toBeFocused();
-	await expect(placeOf(page)).toHaveText('Manual › 1. Your first program');
+	await expect(drawerSearchOf(page)).toBeFocused();
+	await expect(drawerPlaceOf(page)).toHaveText('Manual › 1. Your first program');
 
 	await page.keyboard.press('Escape');
 	await lookUpLine(page, 1);
-	await expect(placeOf(page)).toHaveText('Manual › 2. Commands › Move');
+	await expect(drawerPlaceOf(page)).toHaveText('Manual › 2. Commands › Move');
 	await page.keyboard.press('Escape');
 	await lookUpLine(page, 4);
-	await expect(searchOf(page)).toBeFocused();
-	await expect(placeOf(page)).toHaveText('Manual › 2. Commands › Move');
+	await expect(drawerSearchOf(page)).toBeFocused();
+	await expect(drawerPlaceOf(page)).toHaveText('Manual › 2. Commands › Move');
 });
 
 test('Escape closes the drawer from the drawer as from the code, after the search it empties, and × too; the code takes the keyboard back', async ({
@@ -126,7 +110,7 @@ test('Escape closes the drawer from the drawer as from the code, after the searc
 	await lookUpLine(page, 4);
 	await page.keyboard.type('loop');
 	await page.keyboard.press('Escape');
-	await expect(searchOf(page)).toHaveValue('');
+	await expect(drawerSearchOf(page)).toHaveValue('');
 	await expect(drawerOf(page)).toBeVisible();
 	await page.keyboard.press('Escape');
 	await expect(drawerOf(page)).toBeHidden();
@@ -185,7 +169,7 @@ test('Run from the search of the drawer closes it, and gives the keyboard back t
 }) => {
 	await openFirstLevel(page, CODE);
 	await lookUpLine(page, 4);
-	await expect(searchOf(page)).toBeFocused();
+	await expect(drawerSearchOf(page)).toBeFocused();
 	await page.keyboard.type('loop');
 	await page.keyboard.press('ControlOrMeta+Enter');
 	await expect(stateOf(page)).not.toHaveText('Ready');
@@ -214,18 +198,18 @@ test('A link of the drawer and a result of its search show their place in the dr
 
 	await lookUpLine(page, 3);
 	await drawerOf(page).getByRole('link', { name: 'an error' }).click();
-	await expect(placeOf(page)).toHaveText('Manual › 9. Errors');
+	await expect(drawerPlaceOf(page)).toHaveText('Manual › 9. Errors');
 	await expect(drawerOf(page).getByRole('heading', { level: 2 }).first()).toHaveText('SyntaxError');
-	await expect(textOf(page)).toBeFocused();
+	await expect(drawerTextOf(page)).toBeFocused();
 	expect(page.url()).toBe(address);
 
-	await searchOf(page).fill('turn_right');
+	await drawerSearchOf(page).fill('turn_right');
 	await page.keyboard.press('Enter');
-	await expect(placeOf(page)).toHaveText('Manual › 2. Commands › Move');
+	await expect(drawerPlaceOf(page)).toHaveText('Manual › 2. Commands › Move');
 	await expect(drawerOf(page).getByRole('heading', { level: 3 }).first()).toHaveText(
 		'turn_right()'
 	);
-	await expect(searchOf(page)).toHaveValue('');
+	await expect(drawerSearchOf(page)).toHaveValue('');
 	expect(page.url()).toBe(address);
 });
 
@@ -240,10 +224,10 @@ test('Ctrl+Z in the search of the drawer undoes in the field, never in the code'
 	// The empty line under it, where F1 looks up no word.
 	await page.keyboard.press('ArrowDown');
 	await page.keyboard.press('F1');
-	await expect(searchOf(page)).toBeFocused();
+	await expect(drawerSearchOf(page)).toBeFocused();
 	await page.keyboard.type('loop');
 	await page.keyboard.press('ControlOrMeta+z');
-	await expect(searchOf(page)).not.toHaveValue('loop');
+	await expect(drawerSearchOf(page)).not.toHaveValue('loop');
 	expect(await codeText(page)).toBe(written);
 });
 
@@ -281,9 +265,9 @@ test('Help › Look up in the manual does as F1, which the panel of the shortcut
 	await page.keyboard.press('Home');
 	await menuName(page, 'Help').click();
 	await page.getByRole('menuitem', { name: 'Look up in the manual' }).click();
-	await expect(placeOf(page)).toHaveText('Manual › 5. Loops');
+	await expect(drawerPlaceOf(page)).toHaveText('Manual › 5. Loops');
 	await expect(drawerOf(page).getByRole('heading', { level: 2 }).first()).toHaveText('repeat');
-	await expect(textOf(page)).toBeFocused();
+	await expect(drawerTextOf(page)).toBeFocused();
 
 	await page.keyboard.press('Escape');
 	await menuName(page, 'Help').click();

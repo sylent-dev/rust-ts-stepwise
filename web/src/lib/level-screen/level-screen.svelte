@@ -33,9 +33,11 @@
      round; a program that starts closes it. Its button carries a dot until the legend of a level
      that brings new elements has been seen, which the progress keeps (see Map in specs.md). F1,
      and **Help › Look up in the manual**, open the drawer of the manual over the map and the
-     panels, at the word of the language at the cursor of the code, or on its search (see Manual in
-     specs.md); a program that starts closes it, so that the map shows. The rules between what
-     opens beside the work are those of `Bubbles` (bubbles.svelte.ts). -->
+     panels, at the word of the language at the cursor of the code, or at the entry chosen in the
+     command menu, or on its search; on a name of the program, they put the cursor at its
+     declaration, as Ctrl+click on a word does with the pointer (see Code editor and Manual in
+     specs.md; word-leads.ts); a program that starts closes the drawer, so that the map shows. The
+     rules between what opens beside the work are those of `Bubbles` (bubbles.svelte.ts). -->
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { goto } from '$app/navigation';
@@ -47,15 +49,16 @@
 	import type { Outcome } from '#lib/core/core.ts';
 	import { kept } from '#lib/core/core-ready.svelte.ts';
 	import CodeEditor from '#lib/editor/code-editor.svelte';
+	import { codeLinks } from '#lib/editor/code-links.ts';
 	import type { CodeChange, Editing } from '#lib/editor/edits.ts';
 	import GoalBubble from '#lib/goal/goal-bubble.svelte';
 	import HintOffer from '#lib/goal/hint-offer.svelte';
 	import { t } from '#lib/i18n.ts';
 	import { type DrawerView, lookedUp } from '#lib/manual/drawer-view.ts';
-	import { lookUpAt } from '#lib/manual/look-up.ts';
 	import { loadManual, type Section } from '#lib/manual/manual.ts';
 	import ManualDrawer from '#lib/manual/manual-drawer.svelte';
 	import type { ManualPlace } from '#lib/manual/manual-link.ts';
+	import { wordPlace } from '#lib/manual/word-places.ts';
 	import { PASSED_TIME } from '#lib/map/actions.ts';
 	import { loadFailed } from '#lib/page/startup.svelte.ts';
 	import { currentPlatform } from '#lib/platform.ts';
@@ -107,6 +110,7 @@
 	import type { SpeedSetting } from './speeds.ts';
 	import { statusState } from './status.ts';
 	import StatusBar from './status-bar.svelte';
+	import { type LeadingWord, wordLeadAt } from './word-leads.ts';
 
 	/** A level has a number, the sandbox none. */
 	type Props = {
@@ -471,17 +475,48 @@
 	let drawerZone = $state<HTMLElement>();
 
 	/**
-	 * F1, or **Help › Look up in the manual**: opens the drawer at the word of the language at the
-	 * cursor of the code, its text taking the keyboard; on no word, on its search, at the place it
-	 * showed last, or else at the start of the manual. A manual that can't be read is an error
-	 * that the application didn't foresee: the page says it.
+	 * Opens the drawer of the manual on a view, or shows it there. A manual that can't be read is
+	 * an error that the application didn't foresee: the page says it.
 	 */
-	function lookUp() {
-		const line = editing?.cursorLine();
-		drawerView = lookedUp(line && lookUpAt(line.text, line.at), drawerView);
+	function showDrawer(view: DrawerView) {
+		drawerView = view;
 		// Read once: the same promise each time, until the manual is there.
 		if (manual === undefined) void loadManual().then((read) => (manual = read), loadFailed);
 		bubbles.openDrawer();
+	}
+
+	/**
+	 * F1, or **Help › Look up in the manual**. While the command menu is open, the drawer opens at
+	 * the entry of the word chosen in it, or on its search for a name of the program, which the
+	 * manual doesn't know. Otherwise, at the word at the cursor of the code (word-leads.ts): a word
+	 * of the language opens the drawer at its place, its text taking the keyboard, and a name of the
+	 * program puts the cursor at its declaration; on nothing to look up, the drawer opens on its
+	 * search, at the place it showed last, or else at the start of the manual.
+	 */
+	function lookUp() {
+		const menu = commandMenu.showing();
+		if (menu) {
+			const { chosen } = menu;
+			showDrawer(
+				lookedUp(chosen?.kind === 'word' ? wordPlace(chosen.notion) : undefined, drawerView)
+			);
+			return;
+		}
+		const lead = editing && wordLeadAt(editing.text, editing.cursorLine(), 'cursor');
+		if (lead?.kind === 'declaration') editing?.showPlace(lead.at);
+		else showDrawer(lookedUp(lead?.place, drawerView));
+	}
+
+	/**
+	 * Ctrl+click on a word of the code that leads somewhere (word-leads.ts): a word of the language
+	 * opens the drawer at its place, the code keeping the keyboard and its cursor; a name of the
+	 * program puts the cursor at its declaration. The command menu closes, as a click in the code
+	 * closes it, so that one help shows at a time, as F1 from the menu does.
+	 */
+	function followWord(lead: LeadingWord) {
+		commandMenu.close();
+		if (lead.kind === 'declaration') editing?.showPlace(lead.at);
+		else showDrawer({ place: lead.place, keys: 'code' });
 	}
 
 	// The drawer closes while the keyboard is in it, whatever closes it (Escape, ×, **Run** pressed
@@ -569,6 +604,9 @@
 			!levelProgress(playground.name).legendSeen
 	);
 
+	/** The computer that the page runs on, whose keys the shortcuts and Ctrl+click follow. */
+	const platform = currentPlatform();
+
 	/** The commands of the screen: the rows of its menus run them, and its shortcuts. */
 	const commands = levelCommands(
 		{
@@ -602,11 +640,11 @@
 				bubbles.toggleMenu();
 			}
 		},
-		currentPlatform()
+		platform
 	);
 
 	/** The keys of the shortcuts of the screen, by the name of their row, which a goal names. */
-	const shortcutKeys = $derived(rowKeys(levelShortcuts(commands)));
+	const shortcutKeys = $derived(rowKeys(levelShortcuts(commands, platform)));
 
 	/**
 	 * What the level shown brings, as the column **New** of its goal shows it, the commands with
@@ -753,7 +791,16 @@
 							lockedCode={playground.lockedCode}
 							breakpoints={opening.breakpoints}
 							explain={editorNotes()}
-							parts={commandMenu.parts()}
+							parts={[
+								commandMenu.parts(commands['look-up'].shortcut),
+								codeLinks(
+									{
+										find: (code, place) => wordLeadAt(code, place, 'pointer'),
+										follow: followWord
+									},
+									platform
+								)
+							]}
 							locked={program.current?.locked}
 							next={program.current?.played.line}
 							failed={failedLine}
@@ -852,7 +899,7 @@
 <ShortcutsPanel
 	bind:open={showingShortcuts}
 	title={commands['keyboard-shortcuts'].label}
-	columns={levelShortcuts(commands)}
+	columns={levelShortcuts(commands, platform)}
 />
 
 <style>

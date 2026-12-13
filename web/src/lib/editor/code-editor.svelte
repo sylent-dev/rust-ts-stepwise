@@ -44,7 +44,8 @@
 		explain: Explain;
 		/**
 		 * The parts that the screen adds to the editor, which the editor doesn't know: the command
-		 * menu. Read once, as the editor is made.
+		 * menu, and Ctrl+click on the words of the code, which lead where the screen says
+		 * (code-links.ts). Read once, as the editor is made.
 		 */
 		parts?: Extension;
 		/**
@@ -373,6 +374,25 @@
 			height: 4px;
 			background: radial-gradient(circle at 1.5px 2px, var(--weak) 1.1px, transparent 1.4px) 0 0 /
 				4px 4px repeat-x;
+			pointer-events: none;
+		}
+
+		/* The word that Ctrl+click follows, under the pointer while the key is held (code-links.ts):
+		   a hand over it, and a thin line in the color of the text just under its letters, as in
+		   the mock-up: 1.5 pixels high, half a pixel under the letters, tuned by eye there. */
+		.cm-editor .code-link {
+			position: relative;
+			cursor: pointer;
+		}
+
+		.cm-editor .code-link::after {
+			content: '';
+			position: absolute;
+			right: 0;
+			bottom: -0.5px;
+			left: 0;
+			height: 1.5px;
+			background: var(--text);
 			pointer-events: none;
 		}
 

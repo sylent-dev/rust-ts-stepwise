@@ -12,7 +12,8 @@
 	import { logoDisappointed } from '#lib/elements.ts';
 	import { t } from '#lib/i18n.ts';
 	import Icon from '#lib/icon.svelte';
-	import { keyMessage } from '#lib/shell/commands.ts';
+	import { currentPlatform } from '#lib/platform.ts';
+	import { keyMessage, keyParts, type Shortcut } from '#lib/shell/commands.ts';
 	import { optionId } from './editor-menu.ts';
 	import EntryDetails from './entry-details.svelte';
 	import type { EmptyMenu, MenuView } from './results.ts';
@@ -29,9 +30,15 @@
 		onpick: (entry: MenuEntry) => void;
 		/** A category clicked. */
 		oncategory: (category: Category) => void;
+		/**
+		 * The shortcut of the command of the screen that opens the entry of the word chosen in the
+		 * drawer of the manual, F1, which the line of the keys names; none where the screen has no
+		 * drawer.
+		 */
+		lookUp?: Shortcut | undefined;
 	}
 
-	let { view, listId, onpoint, onpick, oncategory }: Props = $props();
+	let { view, listId, onpoint, onpick, oncategory, lookUp }: Props = $props();
 
 	/** What takes the place of the words and of their details, when there are none to show. */
 	function sentenceOf(empty: EmptyMenu): string {
@@ -162,6 +169,23 @@
 			<kbd>{t(keyMessage('enter'))}</kbd>
 			{t('commands-keys-insert')}
 		</span>
+		{#if lookUp}
+			<span>
+				<!-- Each key and each `+` in an element of its own, which the row of the key lays out
+				     side by side: no space of this markup is drawn between two of them. -->
+				<kbd>
+					{#each keyParts(lookUp, currentPlatform()) as part, index (index)}
+						{#if index > 0}<span>+</span>{/if}
+						{#if 'icon' in part}
+							<Icon name={part.icon} size={13} />
+						{:else}
+							<span>{part.text}</span>
+						{/if}
+					{/each}
+				</kbd>
+				{t('commands-keys-manual')}
+			</span>
+		{/if}
 		<span><kbd>{t(keyMessage('escape'))}</kbd> {t('commands-keys-close')}</span>
 		<span>{t('commands-keys-search')}</span>
 	</div>

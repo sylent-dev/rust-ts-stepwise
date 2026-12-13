@@ -25,7 +25,7 @@ export function editorFor(
 		apply: (edit) => asked.push(edit),
 		text: '',
 		cursor: { line: 1, column: 1 },
-		cursorLine: () => ({ text: '', at: 0 }),
+		cursorLine: () => ({ text: '', from: 0, at: 0 }),
 		errors: 0,
 		breakpoints,
 		toggleBreakpoint: () => asked.push('toggle-breakpoint'),

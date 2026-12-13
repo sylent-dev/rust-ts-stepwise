@@ -66,3 +66,5 @@ robot = { at = [0, 1], facing = "east" }
 ## The keyboard
 
 In the code, **Tab** indents a line. To leave the code with the keyboard, press **Escape**, then, within two seconds, **Tab** to go on to the next block, or **Shift+Tab** to go back to the header.
+
+**F1** opens this manual beside the code, at the word under the cursor: `forward()`, `repeat`, a color. On a name of your program, it goes to where the name is declared: the definition of a function, the `let` of a variable, or a parameter in its function. With the mouse, hold **Ctrl** and click the word, or **Cmd** on a Mac: the word under the mouse is underlined when it leads somewhere.

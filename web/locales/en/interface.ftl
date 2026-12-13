@@ -242,6 +242,8 @@ commands-keys-category = category
 # Between Tab and Enter, which both insert the word chosen.
 commands-keys-or = or
 commands-keys-insert = insert
+# After F1, which opens the entry of the word chosen in the drawer of the manual.
+commands-keys-manual = manual
 commands-keys-close = close
 commands-keys-search = type to search
 # The family of what a built-in function is given, as the menu writes it between its
@@ -654,6 +656,12 @@ shortcuts-run = { command-run }, { command-pause }, { command-resume }
 # the column **New** of the goal of the level that brings them.
 shortcuts-indent-lines = Indent lines
 shortcuts-unindent-lines = Unindent lines
+# A click on a word of the code with Ctrl held: it opens the entry of the word in the drawer of
+# the manual, or goes to where a name of the program is declared.
+shortcuts-look-up-with-the-mouse = Look up with the mouse
+# The keys of `shortcuts-look-up-with-the-mouse`: `$held` is the key of the shortcuts of the
+# computer, `key-ctrl`, or `key-cmd` on a computer of Apple.
+shortcuts-look-up-with-the-mouse-keys = { $held }+click
 # Tab belongs to the code: the keyboard leaves it with Escape, then Tab.
 shortcuts-leave-editor = Leave the editor
 # The keys of `shortcuts-leave-editor`, pressed one after the other.

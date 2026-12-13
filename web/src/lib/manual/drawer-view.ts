@@ -6,9 +6,10 @@ import type { ManualPlace } from './manual-link.ts';
 
 /**
  * What takes the keyboard as the drawer shows a place: its text, which the arrows scroll (F1 on a
- * word, a link or a result followed in the drawer), or its search (F1 on no word).
+ * word, a link or a result followed in the drawer); its search (F1 on no word); or the code, which
+ * keeps it (Ctrl+click on a word).
  */
-export type DrawerKeys = 'text' | 'search';
+export type DrawerKeys = 'text' | 'search' | 'code';
 
 /** A place shown in the drawer: a new one each time it shows one, which the drawer follows. */
 export interface DrawerView {
