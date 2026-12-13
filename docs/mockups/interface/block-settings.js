@@ -59,25 +59,15 @@ new MutationObserver(() => {
 // progress is cleared (the owner, 2026-12-08).
 const SETTINGS_CLEAR = '<button type="button" class="settings-clear"><span class="settings-clear-names"><span>Clear all progress</span><span>Progress cleared</span></span><span class="settings-clear-fill" aria-hidden="true">Clear all progress</span></button>';
 
-// The rows of the sounds and of the music, open at step 28a (the tab "Music setting"): A, a setting
-// Music of its own beside Sounds; B, Sounds alone, which turns the music on too; C, Sounds in three
-// choices, the music only with the sounds.
-function settingsSoundRows(sounds, music) {
-  const onOff = { off: "Off", on: "On" };
-  if (chosen.musicSetting === "levels") {
-    return `<div class="settings-row"><b>Sounds</b>${settingsSegments({ off: "Off", sounds: "Sounds", music: "Sounds and music" }, !sounds ? "off" : music ? "music" : "sounds", "data-settings-sounds")}</div>`;
-  }
-  const soundsRow = `<div class="settings-row"><b>Sounds</b>${settingsSegments(onOff, sounds ? "on" : "off", "data-settings-sounds")}</div>`;
-  if (chosen.musicSetting === "sounds") return soundsRow;
-  return soundsRow + `<div class="settings-row"><b>Music</b>${settingsSegments(onOff, music ? "on" : "off", "data-settings-music")}</div>`;
-}
-
-// `sounds` and `music` are the states of the settings Sounds and Music, both off by default.
+// `sounds` and `music` are the states of the settings Sounds and Music, both off by default. Music is a
+// setting of its own, so that a learner may keep the sounds of a run without the music while they
+// think, or the reverse (the owner, 2026-12-14, over Sounds alone and over Sounds in three choices).
 function appSettings({ sounds = false, music = false } = {}) {
   return `<div class="app-veil"><div class="app-popup app-settings">
     <div class="app-shortcuts-head"><b>Settings</b><button type="button" title="Close">${ICONS.close(16)}</button></div>
     <div class="settings-row"><div><b>Theme</b><p>Only the interface changes: the map keeps its look.</p></div>${settingsSegments(SETTINGS_THEMES, chosen.theme, "data-settings-theme")}</div>
-    ${settingsSoundRows(sounds, music)}
+    <div class="settings-row"><b>Sounds</b>${settingsSegments({ off: "Off", on: "On" }, sounds ? "on" : "off", "data-settings-sounds")}</div>
+    <div class="settings-row"><b>Music</b>${settingsSegments({ off: "Off", on: "On" }, music ? "on" : "off", "data-settings-music")}</div>
     <div class="settings-row is-end">${SETTINGS_CLEAR}</div>
   </div></div>`;
 }
