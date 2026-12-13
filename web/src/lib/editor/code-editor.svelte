@@ -260,10 +260,13 @@
 		}
 
 		/* A number sits 9 pixels from the code side of the margin and is a little smaller than
-		   the code, both tuned by eye on the mock-up. */
+		   the code, both tuned by eye on the mock-up. On its other side, the room of the arrow
+		   beside a breakpoint, which passes the marks by 6 pixels, and 2 pixels of air, as before
+		   a number of two figures in the mock-up: a number of three figures widens the margin
+		   rather than passing under the arrow. */
 		.cm-editor .cm-lineNumbers .cm-gutterElement {
 			min-width: calc(var(--margin) - var(--marks));
-			padding: 0 9px 0 0;
+			padding: 0 9px 0 8px;
 			font-size: 0.88em;
 		}
 
