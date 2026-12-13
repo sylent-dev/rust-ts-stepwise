@@ -6,10 +6,10 @@
      search, shows its place in the drawer, never in the tab of the level. The search shows its
      results in place of the text, and empties itself once one opens. Escape closes the drawer,
      wherever the keyboard is on the screen, one thing at a time: the search, the command menu or
-     the places of a statement inserted in the code first. It shows its band at once, the first time too, while
-     the manual is still being read: Escape closes it then as well. Its text is a container named
-     `manual-text`, as the one of the page, so that its entries and their examples take the layout
-     of a narrow text. -->
+     the places of a statement inserted in the code first; a key held down closes nothing more than
+     its first press did. It shows its band at once, the first time too, while the manual is still
+     being read: Escape closes it then as well. Its text is a container named `manual-text`, as the
+     one of the page, so that its entries and their examples take the layout of a narrow text. -->
 <script lang="ts">
 	import { tick, untrack } from 'svelte';
 	import { resolve } from '$app/paths';
@@ -123,14 +123,15 @@
 	/**
 	 * Escape closes the drawer, wherever the keyboard is on the screen, but for an Escape that
 	 * something took before (the search, which empties itself), that closes something else of the
-	 * screen first (`escapeTaken`), or that ends a key that writes an accent in two presses. In
+	 * screen first (`escapeTaken`), that the keyboard repeats as the key stays down (the first
+	 * press closed the menu), or that ends a key that writes an accent in two presses. In
 	 * the code, it goes on to the code after it, where it is the Escape that lets Tab leave the
 	 * code, as the bubble of the goal leaves it. Nothing is heard under a panel, nor under a
 	 * message in place of the screen, where the drawer waits.
 	 */
 	function onkeydown(event: KeyboardEvent) {
 		if (event.key !== 'Escape' || event === taken || event.defaultPrevented) return;
-		if (event.isComposing) return;
+		if (event.repeat || event.isComposing) return;
 		if (screenInReach()) onclose();
 	}
 </script>

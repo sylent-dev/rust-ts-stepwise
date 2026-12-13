@@ -57,18 +57,22 @@ function fileOf(files: ManualFiles, name: string): () => Promise<string> {
 }
 
 /**
- * Reads every section of `files`, in their order. It fails for a file that is missing or that the
- * manual can't read (`readSection`), and the page says so.
+ * Reads every section of `files`, in their order, the parser and the files fetched together. It
+ * fails for a file that is missing or that the manual can't read (`readSection`), and the page says
+ * so.
  */
 export async function readManual(files: ManualFiles): Promise<Section[]> {
-	const parse = await markdownParser();
-	return Promise.all(
-		SECTION_NAMES.map(async (name, index) => ({
-			name,
-			number: index + 1,
-			text: readSection(name, await fileOf(files, name)(), parse)
-		}))
-	);
+	const [parse, texts] = await Promise.all([
+		markdownParser(),
+		Promise.all(
+			SECTION_NAMES.map(async (name) => ({ name, markdown: await fileOf(files, name)() }))
+		)
+	]);
+	return texts.map(({ name, markdown }, index) => ({
+		name,
+		number: index + 1,
+		text: readSection(name, markdown, parse)
+	}));
 }
 
 // For Vite, a pattern that starts with `/` starts at the root of `web/`: the folder

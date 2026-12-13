@@ -139,11 +139,14 @@ test('One Escape closes one thing: the command menu or the places of a statement
 	await openFirstLevel(page, CODE);
 	const commands = page.getByRole('listbox', { name: 'Commands' });
 
+	// Held down, the key closes the menu alone: its repeats close nothing more.
 	await lookUpLine(page, 1);
 	await lineOf(page, 4).click();
 	await page.keyboard.press('Control+Space');
 	await expect(commands).toBeVisible();
-	await page.keyboard.press('Escape');
+	await page.keyboard.down('Escape');
+	await page.keyboard.down('Escape');
+	await page.keyboard.up('Escape');
 	await expect(commands).toBeHidden();
 	await expect(drawerOf(page)).toBeVisible();
 	await page.keyboard.press('Escape');
@@ -158,6 +161,20 @@ test('One Escape closes one thing: the command menu or the places of a statement
 	await expect(commands).toBeHidden();
 	await page.keyboard.press('Escape');
 	await expect(drawerOf(page)).toBeVisible();
+	await page.keyboard.press('Escape');
+	await expect(drawerOf(page)).toBeHidden();
+	await expect(codeOf(page)).toBeFocused();
+
+	// The places stay as the keyboard leaves the code, where an Escape in the drawer doesn't go:
+	// it closes the drawer.
+	await writeCode(page, CODE);
+	await lineOf(page, 4).click();
+	await page.keyboard.press('Control+Space');
+	await page.keyboard.type('whi');
+	await page.keyboard.press('Enter');
+	await page.keyboard.press('F1');
+	await expect(drawerOf(page)).toBeVisible();
+	await expect(codeOf(page)).not.toBeFocused();
 	await page.keyboard.press('Escape');
 	await expect(drawerOf(page)).toBeHidden();
 	await expect(codeOf(page)).toBeFocused();
