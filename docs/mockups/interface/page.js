@@ -4,8 +4,8 @@
 // is a list and `range` a slider, both setting the CSS `variable` at once, without redrawing the page.
 const VARIANTS = {
   theme: { label: "Style", options: Object.fromEntries(Object.entries(INTERFACE_STYLES).map(([key, style]) => [key, style.title])), fallback: Object.keys(INTERFACE_STYLES)[0] },
-  // Open (step 25): the map of the sandbox, drawn in its section.
-  sandboxMap: { label: "Sandbox map", options: { field: "A · Open field", districts: "B · Districts", workshop: "C · Workshop", maze: "D · Little maze" }, fallback: "districts" },
+  // Open (step 25): how the starting code of the sandbox is written, drawn in its section.
+  sandboxCode: { label: "Starting code", options: { functions: "A · Two functions", commands: "B · Commands alone" }, fallback: "functions" },
 };
 
 const params = new URLSearchParams(location.search);
