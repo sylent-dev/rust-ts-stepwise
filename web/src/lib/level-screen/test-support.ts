@@ -60,9 +60,9 @@ export function programFor(
  * What a screen gives its commands: the editor shown, if any, whether its code has something
  * to restore, and its program, if any. It counts the goals, the legends, the confirmations, the
  * panels of the shortcuts, the command menus and the drawers of the manual it was asked to open,
- * and lists the levels it was
- * asked to open; it has a goal, a legend once it has a program, as the core gives both with the
- * map, the menu can open while there is an editor, and no level beside it is open.
+ * and lists the levels it was asked to open; it has a goal, a legend once it has a program, as the
+ * core gives both with the map, the menu can open while there is an editor, and no level beside it
+ * is open.
  */
 export function screenWith(
 	editing: () => Editing | undefined = () => undefined,

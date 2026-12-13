@@ -6,8 +6,8 @@ import { manualPath } from './manual-link.ts';
 loadTestCore();
 
 /**
- * The address of the place that F1 opens on `line`, the cursor where `|` stands; `undefined`
- * when nothing is looked up.
+ * The address of the place that F1 opens on the line `marked`, the cursor where `|` stands;
+ * `undefined` when nothing is looked up.
  */
 function lookUp(marked: string): string | undefined {
 	const at = marked.indexOf('|');
@@ -28,6 +28,10 @@ describe('lookUpAt', () => {
 		expect(lookUp('while not| front_is_clear():')).toBe('manual/conditions#and-or-not');
 		expect(lookUp('let done = tr|ue')).toBe('manual/conditions#true-and-false');
 		expect(lookUp('let| sides = 0')).toBe('manual/variables#let');
+	});
+
+	it('finds the word at the cursor after an emoji, which counts two units of a text', () => {
+		expect(lookUp('print("🤖") o|r true')).toBe('manual/conditions#and-or-not');
 	});
 
 	it('opens else if from either of its words, and else alone at its own place', () => {

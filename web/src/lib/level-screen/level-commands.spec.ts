@@ -231,6 +231,28 @@ describe('levelCommands', () => {
 		expect(levelCommands(screenWith(), 'other')['look-up'].enabled).toBe(false);
 	});
 
+	it('leaves Look up in the manual on while a program runs, as while it is paused', () => {
+		const running = levelCommands(
+			screenWith(
+				() => editorFor(),
+				false,
+				() => programFor('pause', false)
+			),
+			'other'
+		);
+		const paused = levelCommands(
+			screenWith(
+				() => editorFor(),
+				false,
+				() => programFor('resume')
+			),
+			'other'
+		);
+
+		expect(running['look-up'].enabled).toBe(true);
+		expect(paused['look-up'].enabled).toBe(true);
+	});
+
 	it('can toggle a breakpoint whenever the screen has an editor, and remove them while it has some', () => {
 		const editor = editorFor([], [3]);
 		const commands = levelCommands(

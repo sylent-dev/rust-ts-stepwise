@@ -15,6 +15,7 @@ import {
 	editorMenu,
 	insertEntry,
 	menuPanel,
+	endsWithEscape,
 	menuViewOf,
 	openMenu,
 	openMenuOf
@@ -57,6 +58,15 @@ export class CommandMenu {
 				};
 			})
 		];
+	}
+
+	/**
+	 * Whether the next Escape belongs to the menu: it is open in the code, or the places of a
+	 * statement inserted are, and the code holds the keyboard. Read before the code hears the key.
+	 */
+	takesEscape(): boolean {
+		const view = this.#view;
+		return view !== undefined && view.hasFocus && endsWithEscape(view.state);
 	}
 
 	/** Closes the menu, if it is open; the keyboard stays where it is. */

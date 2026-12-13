@@ -3,9 +3,9 @@
 // of the code, its text holding the keyboard, or on its search for no word. It shows the entry and
 // what follows it in its section, the place in the manual at the top of its text. A link of its
 // text and a result of its search show their place in the drawer. Escape closes it, from the code
-// as from the drawer, and × too, the code taking the keyboard back; a program that starts closes
-// it, and so does another level. Its search keeps Ctrl+Z, which never undoes in the code. At the
-// speed **Instant**, so that a program ends at once.
+// as from the drawer, one thing at a time, and × too, the code taking the keyboard back; a program
+// that starts closes it, and so does another level. Its search keeps Ctrl+Z, which never undoes
+// in the code. At the speed **Instant**, so that a program ends at once.
 import type { Locator, Page } from '@playwright/test';
 import {
 	codeOf,
@@ -129,6 +129,49 @@ test('Escape closes the drawer from the drawer as from the code, after the searc
 	await expect(searchOf(page)).toHaveValue('');
 	await expect(drawerOf(page)).toBeVisible();
 	await page.keyboard.press('Escape');
+	await expect(drawerOf(page)).toBeHidden();
+	await expect(codeOf(page)).toBeFocused();
+});
+
+test('One Escape closes one thing: the command menu or the places of a statement in the code first, then the drawer', async ({
+	page
+}) => {
+	await openFirstLevel(page, CODE);
+	const commands = page.getByRole('listbox', { name: 'Commands' });
+
+	await lookUpLine(page, 1);
+	await lineOf(page, 4).click();
+	await page.keyboard.press('Control+Space');
+	await expect(commands).toBeVisible();
+	await page.keyboard.press('Escape');
+	await expect(commands).toBeHidden();
+	await expect(drawerOf(page)).toBeVisible();
+	await page.keyboard.press('Escape');
+	await expect(drawerOf(page)).toBeHidden();
+
+	// A statement inserted, whose places an Escape ends before it closes the drawer.
+	await lookUpLine(page, 1);
+	await lineOf(page, 4).click();
+	await page.keyboard.press('Control+Space');
+	await page.keyboard.type('whi');
+	await page.keyboard.press('Enter');
+	await expect(commands).toBeHidden();
+	await page.keyboard.press('Escape');
+	await expect(drawerOf(page)).toBeVisible();
+	await page.keyboard.press('Escape');
+	await expect(drawerOf(page)).toBeHidden();
+	await expect(codeOf(page)).toBeFocused();
+});
+
+test('Run from the search of the drawer closes it, and gives the keyboard back to the code', async ({
+	page
+}) => {
+	await openFirstLevel(page, CODE);
+	await lookUpLine(page, 4);
+	await expect(searchOf(page)).toBeFocused();
+	await page.keyboard.type('loop');
+	await page.keyboard.press('ControlOrMeta+Enter');
+	await expect(stateOf(page)).not.toHaveText('Ready');
 	await expect(drawerOf(page)).toBeHidden();
 	await expect(codeOf(page)).toBeFocused();
 });

@@ -118,29 +118,15 @@ describe('the bubbles beside the work', () => {
 		expect(asked).toEqual(['close', 'close', 'toggle']);
 	});
 
-	it('close the drawer as a bubble opens in its place', () => {
-		const opened = (open: (shown: Bubbles) => void) => {
+	it.each(['openGoal', 'offerHint', 'openLegend'] as const)(
+		'close the drawer as %s opens a bubble in its place',
+		(open) => {
 			const { shown } = bubbles();
 			shown.openDrawer();
-			open(shown);
-			return shown.drawer;
-		};
-		expect(
-			opened((shown) => {
-				shown.openGoal();
-			})
-		).toBe(false);
-		expect(
-			opened((shown) => {
-				shown.offerHint();
-			})
-		).toBe(false);
-		expect(
-			opened((shown) => {
-				shown.openLegend();
-			})
-		).toBe(false);
-	});
+			shown[open]();
+			expect(shown.drawer).toBe(false);
+		}
+	);
 
 	it('close the drawer by itself, as a program starts, and as another level shows', () => {
 		const { shown } = bubbles();

@@ -51,9 +51,9 @@
 	import GoalBubble from '#lib/goal/goal-bubble.svelte';
 	import HintOffer from '#lib/goal/hint-offer.svelte';
 	import { t } from '#lib/i18n.ts';
-	import type { DrawerKeys, DrawerView } from '#lib/manual/drawer-view.ts';
+	import { type DrawerView, lookedUp } from '#lib/manual/drawer-view.ts';
 	import { lookUpAt } from '#lib/manual/look-up.ts';
-	import { loadManual, SECTION_NAMES, type Section } from '#lib/manual/manual.ts';
+	import { loadManual, type Section } from '#lib/manual/manual.ts';
 	import ManualDrawer from '#lib/manual/manual-drawer.svelte';
 	import type { ManualPlace } from '#lib/manual/manual-link.ts';
 	import { PASSED_TIME } from '#lib/map/actions.ts';
@@ -467,9 +467,6 @@
 	/** The manual, read the first time the drawer opens; nothing until then. */
 	let manual = $state.raw<readonly Section[]>();
 
-	/** Whether the manual is being read, or has been. */
-	let manualAsked = false;
-
 	/** The block of the drawer, which says whether the keyboard is in it as it closes. */
 	let drawerZone = $state<HTMLElement>();
 
@@ -481,14 +478,9 @@
 	 */
 	function lookUp() {
 		const line = editing?.cursorLine();
-		const place = line && lookUpAt(line.text, line.at);
-		drawerView = place
-			? { place, keys: 'text' }
-			: { place: drawerView?.place ?? { section: SECTION_NAMES[0] }, keys: 'search' };
-		if (!manualAsked) {
-			manualAsked = true;
-			void loadManual().then((read) => (manual = read), loadFailed);
-		}
+		drawerView = lookedUp(line && lookUpAt(line.text, line.at), drawerView);
+		// Read once: the same promise each time, until the manual is there.
+		if (manual === undefined) void loadManual().then((read) => (manual = read), loadFailed);
 		bubbles.openDrawer();
 	}
 
@@ -831,10 +823,11 @@
 				<ManualDrawer
 					{manual}
 					view={drawerView}
-					onfollow={(place: ManualPlace, keys: DrawerKeys) => (drawerView = { place, keys })}
+					onfollow={(place: ManualPlace) => (drawerView = { place, keys: 'text' })}
 					onclose={() => {
 						bubbles.close('drawer');
 					}}
+					escapeTaken={() => commandMenu.takesEscape()}
 				/>
 			</div>
 		{/if}

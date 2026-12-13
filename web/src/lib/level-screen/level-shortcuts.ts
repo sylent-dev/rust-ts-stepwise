@@ -12,11 +12,10 @@ import { type CommandTarget, levelCommands, type LevelCommands } from './level-c
 
 /**
  * The groups of the panel, **Run** then **Manual** on the left, **Edit** on the right, as in the
- * mock-up. Each
- * row of a command says its text, as its row of a menu does; **Run**, whose text follows the
- * program, says the three. Tab and Shift+Tab indent and unindent the lines (`editor/typing.ts`),
- * and Escape, then Tab, leaves the code, as CodeMirror lets it while no key of the editor takes
- * Escape: keys of the editor, which the screen doesn't hear.
+ * mock-up. Each row of a command says its text, as its row of a menu does; **Run**, whose text
+ * follows the program, says the three. Tab and Shift+Tab indent and unindent the lines
+ * (`editor/typing.ts`), and Escape, then Tab, leaves the code, as CodeMirror lets it while no key
+ * of the editor takes Escape: keys of the editor, which the screen doesn't hear.
  */
 export function levelShortcuts(commands: LevelCommands): ShortcutColumns {
 	return [

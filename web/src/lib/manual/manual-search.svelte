@@ -16,6 +16,7 @@
 	import IconButton from '#lib/shell/icon-button.svelte';
 	import { type Section, sectionTitle } from './manual.ts';
 	import { manualPath } from './manual-link.ts';
+	import PlacePath from './place-path.svelte';
 	import { type NamePiece, search, searchIndex, SUGGESTED_COMMAND } from './search.ts';
 
 	interface Props {
@@ -216,10 +217,9 @@
 					{#if group.place.length === 0}
 						{t('manual-search-place-manual')}
 					{:else}
-						{#each group.place as name, step (step)}
-							<!-- eslint-disable-next-line svelte/no-useless-mustaches -- Svelte trims the spaces of a text alone in an element, which a screen reader and a copy need -->
-							{#if step > 0}<span class="between">{' › '}</span>{/if}{@render pieces(name)}
-						{/each}
+						<PlacePath steps={group.place}>
+							{#snippet step(name: readonly NamePiece[])}{@render pieces(name)}{/snippet}
+						</PlacePath>
 					{/if}
 				</div>
 				{#each group.results as result, inGroup (inGroup)}
@@ -334,10 +334,6 @@
 		font: var(--weight-code) var(--size-code-small) var(--font-code);
 		letter-spacing: normal;
 		text-transform: none;
-	}
-
-	.between {
-		opacity: 0.6;
 	}
 
 	.result {
