@@ -30,8 +30,11 @@ const BUMP = [180, 432, 'noise'];
 const MOVE = [659];
 const TURN = [784, 659];
 
-/** A move, a turn, then a bump into the top edge of the map of the sandbox. */
-const BUMPING = 'forward()\nturn_left()\nforward()\n';
+/**
+ * A turn back toward the left edge of the map of the sandbox, a move, then a bump into that edge:
+ * the robot starts one cell from it, facing away.
+ */
+const BUMPING = 'turn_left()\nturn_left()\nforward()\nforward()\n';
 
 test.beforeEach(async ({ page }) => {
 	// Every audio context of the page writes down what it is asked, before the application loads.
@@ -120,11 +123,11 @@ async function turnSoundsOn(page: Page): Promise<void> {
 test('the sounds stay off at first: a run opens no audio of the system', async ({ page }) => {
 	await writeCode(page, BUMPING);
 	await control(page, 'Run').click();
-	await expect(stateOf(page)).toHaveText('Error at line 3');
+	await expect(stateOf(page)).toHaveText('Error at line 4');
 	expect(await heardIn(page)).toEqual({ contexts: 0, notes: [], fades: 0 });
 });
 
-test('Sounds turned on plays a success once, then a run plays its move, its turn and its bump', async ({
+test('Sounds turned on plays a success once, then a run plays its turns, its move and its bump', async ({
 	page
 }) => {
 	await turnSoundsOn(page);
@@ -133,11 +136,11 @@ test('Sounds turned on plays a success once, then a run plays its move, its turn
 
 	await writeCode(page, BUMPING);
 	await control(page, 'Run').click();
-	await expect(stateOf(page)).toHaveText('Error at line 3');
+	await expect(stateOf(page)).toHaveText('Error at line 4');
 	// The Run fades out what the success still played.
 	expect(await heardIn(page)).toEqual({
 		contexts: 1,
-		notes: [...MOVE, ...TURN, ...BUMP],
+		notes: [...TURN, ...TURN, ...MOVE, ...BUMP],
 		fades: 1
 	});
 });

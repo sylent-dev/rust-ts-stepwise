@@ -6,6 +6,7 @@ import {
 	codeOf,
 	control,
 	expect,
+	lineNumberOf,
 	lineOf,
 	menuName,
 	openSandbox,
@@ -113,4 +114,26 @@ test('The breakpoints come back after a reload, and Restore starting code takes 
 	await page.getByRole('button', { name: 'Restore starting code' }).click();
 	await expect(breakpointDots(page)).toHaveCount(0);
 	await expect.poll(() => savedBreakpoints(page)).toBeUndefined();
+});
+
+test('The arrow beside a breakpoint passes over no figure of a line number of three', async ({
+	page
+}) => {
+	// Comments run nothing: the program pauses at once, before its line 105.
+	await writeCode(page, `${'#\n'.repeat(104)}turn_left()`);
+	await codeOf(page).press('Control+End');
+	await page.keyboard.press('F9');
+	await expect.poll(() => savedBreakpoints(page)).toEqual([105]);
+	await control(page, 'Run').click();
+	await expect(stateOf(page)).toHaveText('Paused at line 105 · breakpoint · Reset to edit');
+
+	const arrow = await page.locator('.margin-mark.with-breakpoint svg').boundingBox();
+	if (!arrow) throw new Error('The arrow of the next step isn’t drawn.');
+	const figures = await lineNumberOf(page, 105).evaluate((number) => {
+		const text = document.createRange();
+		text.selectNodeContents(number);
+		return text.getBoundingClientRect().left;
+	});
+	// The box of the arrow ends 1 pixel before the first figure, and its tip 3 pixels inside its box.
+	expect(figures - (arrow.x + arrow.width)).toBeGreaterThan(0);
 });

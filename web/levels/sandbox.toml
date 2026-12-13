@@ -1,25 +1,31 @@
-# The sandbox: an open map without goal (see Sandbox in specs.md). Its final map is drawn at
-# step 25.
+# The sandbox: an open map without goal (see Sandbox in specs.md), whose corners each hold an idea
+# of the game around a large open space: a room with a door and an item inside, a row of colored
+# dots, a corridor with items to fetch. Its starting code leads to the manual, and runs nothing.
 version = 1
 
 starting_code = '''
-# Try anything here.
+# Try anything here: there is no goal.
+# The manual explains every command: Help › Manual, or F1.
 '''
 
 [map]
 terrain = '''
-............
-....#.......
-....#.......
-....####....
-............
-.........##.
-.##.........
-............
+............#...
+............#...
+............#...
+............#.##
+................
+................
+................
+..........######
+................
+..........######
 '''
-robot = { at = [0, 0], facing = "east" }
-items = [[8, 2], [9, 6], [1, 4]]
+robot = { at = [1, 5], facing = "east" }
+items = [[14, 1], [12, 8], [15, 8]]
 paints = [
-    { color = "blue", path = [[1, 2], [2, 2], [2, 3]] },
-    { color = "yellow", path = [[9, 0], [10, 0], [11, 0]] },
+    { color = "red", path = [[1, 8]] },
+    { color = "yellow", path = [[3, 8]] },
+    { color = "blue", path = [[5, 8]] },
+    { color = "red", path = [[7, 8]] },
 ]

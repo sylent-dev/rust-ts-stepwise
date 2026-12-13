@@ -260,10 +260,15 @@
 		}
 
 		/* A number sits 9 pixels from the code side of the margin and is a little smaller than
-		   the code, both tuned by eye on the mock-up. */
+		   the code, both tuned by eye on the mock-up. On its other side, the room of the arrow
+		   beside a breakpoint, which passes the marks by 6 pixels, and 1 pixel of air, the tip
+		   of the arrow ending 3 pixels inside its box: a number of three figures widens the
+		   margin rather than passing under the arrow. 7 pixels and not more, so that two figures
+		   still fit in the margin where a figure is wider than 7 pixels (7.4 on a Mac, in
+		   Firefox), and the code doesn't move when a program reaches its tenth line. */
 		.cm-editor .cm-lineNumbers .cm-gutterElement {
 			min-width: calc(var(--margin) - var(--marks));
-			padding: 0 9px 0 0;
+			padding: 0 9px 0 7px;
 			font-size: 0.88em;
 		}
 
