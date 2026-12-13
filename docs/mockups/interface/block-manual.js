@@ -237,17 +237,25 @@ document.addEventListener("click", event => {
   bubble.classList.add("is-new");
 });
 
-// The drawer over the level screen, opened by Ctrl+click or F1 on `forward()`: the search, the place
-// in the manual, the entry and the rest of its category, and Full page.
-const manualDrawer = () => `<aside class="app-popup manual-drawer">
+// The drawer over the level screen, opened by Ctrl+click or F1 on a word of the code: the search, then
+// the entry `id` of 2. Commands and what follows it in its section, the place in the manual at the top of
+// the text, which scrolls with it; what comes before the entry isn't in the drawer, which Full page opens
+// in full (decided on 2026-12-13, over its whole section scrolled to the entry, the place fixed under the
+// search and following the part read).
+const manualDrawer = (id = "forward") => {
+  const category = MANUAL_COMMANDS.find(({ entries }) => entries.some(entry => entry.id === id));
+  const entries = category.entries.slice(category.entries.findIndex(entry => entry.id === id));
+  const after = MANUAL_COMMANDS.slice(MANUAL_COMMANDS.indexOf(category) + 1);
+  return `<aside class="app-popup manual-drawer">
   <div class="manual-drawer-head"><b>Manual</b><button type="button" class="app-chip manual-full">Full page${ICONS.external(13)}</button><button type="button" class="manual-drawer-close" title="Close (Esc)">${ICONS.close(15)}</button></div>
   <div class="manual-drawer-search">${manualSearch("")}</div>
   <div class="manual-drawer-results" hidden></div>
   <div class="manual-drawer-scroll">
-    <div class="manual-drawer-place">Manual<i> › </i>2. ${MANUAL_SECTIONS[1]}<i> › </i>Move</div>
-    <article class="manual-text">${MANUAL_COMMANDS[0].entries.map(manualEntry).join("")}${manualCategory(MANUAL_COMMANDS[1])}</article>
+    <div class="manual-drawer-place">Manual<i> › </i>2. ${MANUAL_SECTIONS[1]}<i> › </i>${category.category}</div>
+    <article class="manual-text">${entries.map(manualEntry).join("")}${after.map(manualCategory).join("")}</article>
   </div>
 </aside>`;
+};
 
 // The hand of the mouse, Ctrl held over a name of the code.
 const MANUAL_HAND = '<svg class="manual-hand" width="17" height="21" viewBox="0 0 17 21" aria-hidden="true"><path d="M5.6 1.2c.9 0 1.6.7 1.6 1.6v5.7l.5-.1c.8-.2 1.6.2 1.9.9l.5-.1c.8-.2 1.6.2 1.9.9l.4-.1c.9-.1 1.8.5 1.9 1.4l.3 3.6c.2 2.9-2 5.4-4.9 5.4H8.6c-1.3 0-2.6-.6-3.4-1.7L1.6 13.6c-.5-.7-.4-1.7.3-2.2.7-.5 1.6-.4 2.2.2L4 11.4V2.8c0-.9.7-1.6 1.6-1.6Z" fill="#ffffff" stroke="#222935" stroke-width="1.2" stroke-linejoin="round"/></svg>';
