@@ -239,15 +239,15 @@ document.addEventListener("click", event => {
 
 // The drawer over the level screen, opened by Ctrl+click or F1 on a word of the code: the search, then
 // the entry `id` of 2. Commands and what follows it in its section, the place in the manual at the top of
-// the text, which scrolls with it; what comes before the entry isn't in the drawer, which Full page opens
-// in full (decided on 2026-12-13, over its whole section scrolled to the entry, the place fixed under the
-// search and following the part read).
+// the text, which scrolls with it; what comes before the entry isn't in the drawer (decided on 2026-12-13,
+// over its whole section scrolled to the entry, the place fixed under the search and following the part
+// read). No Full page: Help › Manual opens the page (the owner, 2026-12-13).
 const manualDrawer = (id = "forward") => {
   const category = MANUAL_COMMANDS.find(({ entries }) => entries.some(entry => entry.id === id));
   const entries = category.entries.slice(category.entries.findIndex(entry => entry.id === id));
   const after = MANUAL_COMMANDS.slice(MANUAL_COMMANDS.indexOf(category) + 1);
   return `<aside class="app-popup manual-drawer">
-  <div class="manual-drawer-head"><b>Manual</b><button type="button" class="app-chip manual-full">Full page${ICONS.external(13)}</button><button type="button" class="manual-drawer-close" title="Close (Esc)">${ICONS.close(15)}</button></div>
+  <div class="manual-drawer-head"><b>Manual</b><button type="button" class="manual-drawer-close" title="Close (Esc)">${ICONS.close(15)}</button></div>
   <div class="manual-drawer-search">${manualSearch("")}</div>
   <div class="manual-drawer-results" hidden></div>
   <div class="manual-drawer-scroll">

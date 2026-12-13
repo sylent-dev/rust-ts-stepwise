@@ -148,7 +148,6 @@ a.manual-name:hover { background: var(--band-hover); }
 .app-window.is-large .manual-drawer { width: calc(100% - var(--crossing)); }
 .manual-drawer-head { display: flex; align-items: center; gap: var(--space-12); height: 44px; padding: 0 var(--space-12) 0 var(--space-16); background: var(--band); color: var(--text); }
 .manual-drawer-head b { margin-right: auto; font: var(--weight-strong) var(--size-lead) var(--font-text); }
-.app-window .manual-full { display: flex; align-items: center; gap: var(--space-6); }
 .app-window .manual-drawer-close { display: flex; padding: var(--space-4); background: none; border: 0; color: var(--weak); }
 .manual-drawer-search { padding: var(--space-12) var(--space-4) 0; background: var(--band); }
 .manual-drawer-search .manual-search { margin: 0 var(--space-12) var(--space-12); }
