@@ -3,7 +3,7 @@
 // docs/technical-choices.md).
 
 import { t } from '#lib/i18n.ts';
-import { readSection } from './read-section.ts';
+import { markdownParser, readSection } from './read-section.ts';
 import type { ManualSection } from './manual-section.ts';
 
 /**
@@ -61,11 +61,12 @@ function fileOf(files: ManualFiles, name: string): () => Promise<string> {
  * manual can't read (`readSection`), and the page says so.
  */
 export async function readManual(files: ManualFiles): Promise<Section[]> {
+	const parse = await markdownParser();
 	return Promise.all(
 		SECTION_NAMES.map(async (name, index) => ({
 			name,
 			number: index + 1,
-			text: readSection(name, await fileOf(files, name)())
+			text: readSection(name, await fileOf(files, name)(), parse)
 		}))
 	);
 }

@@ -1,6 +1,17 @@
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import { anchorOf, anchorsOf, nameAnchor, truthValue } from './manual-section.ts';
-import { readSection } from './read-section.ts';
+import { markdownParser, type ParseMarkdown, readSection } from './read-section.ts';
+
+let parse: ParseMarkdown;
+
+beforeAll(async () => {
+	parse = await markdownParser();
+});
+
+/** Reads the Markdown of the section `name`, as the manual does. */
+function read(name: string, markdown: string) {
+	return readSection(name, markdown, parse);
+}
 
 /** A map of one cell, as an example writes it. */
 const MAP = 'terrain = \'.\'\nrobot = { at = [0, 0], facing = "east" }';
@@ -47,7 +58,7 @@ describe('the value of a cell of a table', () => {
 
 describe('a section read from its Markdown', () => {
 	it('has its title, its lead, its parts and their entries', () => {
-		const section = readSection(
+		const section = read(
 			'commands',
 			[
 				'# Commands',
@@ -115,18 +126,15 @@ describe('a section read from its Markdown', () => {
 	});
 
 	it('keeps what stands before its first part, and has no lead when a heading follows its title', () => {
-		const section = readSection('first', `# First\n\n## Lines\n\nOne per line.`);
+		const section = read('first', `# First\n\n## Lines\n\nOne per line.`);
 		expect(section.lead).toStrictEqual([]);
 		expect(section.parts[0]?.blocks).toHaveLength(1);
-		const before = readSection(
-			'first',
-			`# First\n\nThe lead.\n\nBefore.\n\n${example('forward()')}`
-		);
+		const before = read('first', `# First\n\nThe lead.\n\nBefore.\n\n${example('forward()')}`);
 		expect(before.blocks.map((block) => block.kind)).toStrictEqual(['paragraph', 'example']);
 	});
 
 	it('reads an example that never ends, on purpose', () => {
-		const section = readSection(
+		const section = read(
 			'loops',
 			`# Loops\n\n\`\`\`stepwise endless\nwhile true:\n    turn_left()\n\`\`\`\n\n\`\`\`map\n${MAP}\n\`\`\``
 		);
@@ -139,7 +147,7 @@ describe('a section read from its Markdown', () => {
 	});
 
 	it('reads an example with an error, on purpose: one that stops on it with its map, one that the checks refuse without one', () => {
-		const section = readSection(
+		const section = read(
 			'errors',
 			`# Errors\n\n\`\`\`stepwise error\nrepeat 4:\n    forward()\n\`\`\`\n\n\`\`\`map\n${MAP}\n\`\`\`\n\n\`\`\`stepwise error\nfoward()\n\`\`\`\n\nThe fix.`
 		);
@@ -151,7 +159,7 @@ describe('a section read from its Markdown', () => {
 	});
 
 	it('reads the lists, each item one paragraph', () => {
-		const section = readSection('first', '# First\n\nThe lead.\n\n- one\n- `two`\n\n1. first');
+		const section = read('first', '# First\n\nThe lead.\n\n- one\n- `two`\n\n1. first');
 		expect(section.blocks).toStrictEqual([
 			{
 				kind: 'list',
@@ -163,7 +171,7 @@ describe('a section read from its Markdown', () => {
 	});
 
 	it('reads the links to a place of the manual, in another section or in its own', () => {
-		const section = readSection(
+		const section = read(
 			'first',
 			'# First\n\n[All](commands), [red](commands#colors) and [here](#lines).'
 		);
@@ -176,7 +184,7 @@ describe('a section read from its Markdown', () => {
 	});
 
 	it('takes the anchor of a part written at the end of its heading, as a translation keeps it', () => {
-		const section = readSection(
+		const section = read(
 			'commands',
 			'# Commandes\n\n## Déplacer {#move}\n\n## Les `couleurs`   {#colors}\n\n## Écrire'
 		);
@@ -195,7 +203,7 @@ describe('a section read from its Markdown', () => {
 	});
 
 	it('reads an entry named by a few words, its anchor written at their end', () => {
-		const section = readSection(
+		const section = read(
 			'errors',
 			'# Errors\n\n## `SyntaxError`\n\n### A missing `:` {#missing-colon}\n\nA block.'
 		);
@@ -218,7 +226,7 @@ describe('a section read from its Markdown', () => {
 	});
 
 	it('reads the drawing of an entry, right under its heading, as an element of the map is drawn', () => {
-		const section = readSection(
+		const section = read(
 			'the-map',
 			'# The map\n\n## Goals\n\n### Item slot {#item-slot}\n\n```drawing\ngoal-item\n```\n\nAn item ends here.'
 		);
@@ -236,7 +244,7 @@ describe('a section read from its Markdown', () => {
 	});
 
 	it('reads the end of a line in a cell of a table, as GitHub writes it', () => {
-		const section = readSection(
+		const section = read(
 			'errors',
 			'# Errors\n\n| Family | Errors |\n| :--- | :--- |\n| `NameError` | [A typo](#typo)<br>A call<br/>Last |'
 		);
@@ -260,7 +268,7 @@ describe('a section read from its Markdown', () => {
 	});
 
 	it('reads a table, its results in bold, and the tables that follow one another side by side', () => {
-		const section = readSection(
+		const section = read(
 			'conditions',
 			[
 				'# Conditions',
@@ -301,7 +309,7 @@ describe('a section read from its Markdown', () => {
 	});
 
 	it('reads a table to look things up in, every column aligned left, its links in its cells', () => {
-		const section = readSection(
+		const section = read(
 			'conventions',
 			[
 				'# Conventions',
@@ -334,7 +342,7 @@ describe('a section read from its Markdown', () => {
 	});
 
 	it('keeps a table to look things up in apart from the tables beside it', () => {
-		const section = readSection(
+		const section = read(
 			'first',
 			[
 				'# First',
@@ -529,6 +537,6 @@ describe('a section read from its Markdown', () => {
 			'line 3: the link `../levels` leads to no place'
 		]
 	])('refuses %s, with its line', (_, markdown, reason) => {
-		expect(() => readSection('first', markdown)).toThrow(reason);
+		expect(() => read('first', markdown)).toThrow(reason);
 	});
 });
