@@ -43,6 +43,11 @@
 		border-top: 1px solid var(--hover);
 	}
 
+	/* A text that starts at an entry, in the drawer: the entry at its top, its line still drawn. */
+	.entry:first-child {
+		margin-top: 0;
+	}
+
 	/* An entry reached by its anchor, or by another of its names, stands a little under the top of
 	   the block, as a part does. */
 	[id] {
