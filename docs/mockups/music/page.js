@@ -4,16 +4,23 @@
 // The code changed in the editor stays in this browser (localStorage), a mark on its card, until
 // Restore brings back the variant as written.
 
+// Each track shows its variants by group, in this order: what is still open first. `fallback` is the
+// choice when the address names none: the one already chosen, or the first to hear.
 const TRACKS = {
-  theme: { title: "Theme", where: "the title screen and the home screen, in a loop", variants: THEME_VARIANTS },
-  calm: { title: "Calm", where: "the level screen and the sandbox, while the learner thinks", variants: CALM_VARIANTS },
+  theme: {
+    title: "Theme", where: "the title screen and the home screen, in a loop", variants: THEME_VARIANTS, fallback: "h1",
+    groups: { explore: "Explorations of Neon workshop", chosen: "Chosen on 2026-12-14" },
+  },
+  calm: {
+    title: "Calm", where: "the level screen and the sandbox, while the learner thinks", variants: CALM_VARIANTS, fallback: "f1",
+    groups: { flute: "Flutes of a fantasy adventure", liquid: "Liquid drum and bass", smooth: "Smooth synthwave" },
+  },
 };
-const TEMPERATURES = { normal: "Normal", high: "High", explosive: "Explosive", fun: "Fun and exploration" };
 
 const params = new URLSearchParams(location.search);
 const variantOf = (track, id) => TRACKS[track].variants.find(variant => variant.id === id);
 const chosen = Object.fromEntries(Object.entries(TRACKS).map(([key, track]) =>
-  [key, variantOf(key, params.get(key)) ? params.get(key) : track.variants[0].id]));
+  [key, variantOf(key, params.get(key)) ? params.get(key) : track.fallback]));
 // The variant in the editor: the choice of the track named by the address.
 const loadedTrack = params.get("track") in TRACKS ? params.get("track") : "theme";
 const loaded = { track: loadedTrack, id: chosen[loadedTrack] };
@@ -70,7 +77,7 @@ function showState() {
   }
   const variant = variantOf(loaded.track, loaded.id);
   const edited = savedCode(loaded.track, loaded.id) !== null;
-  document.getElementById("player-head").innerHTML = `<p class="music-meta">${TRACKS[loaded.track].title} · ${TEMPERATURES[variant.temperature]} · ${variant.tempo}</p>
+  document.getElementById("player-head").innerHTML = `<p class="music-meta">${TRACKS[loaded.track].title} · ${TRACKS[loaded.track].groups[variant.group]} · ${variant.tempo}</p>
     <h2>${variant.id.toUpperCase()}. ${variant.title}${edited ? ' <span class="is-edited">· changed</span>' : ""}</h2><p>${variant.text}</p>`;
   document.getElementById("play").textContent = isPlaying() ? "■ Stop" : "▶ Play";
   document.getElementById("restore").disabled = !edited;
@@ -80,10 +87,10 @@ function render() {
   const sheet = document.getElementById("sheet");
   sheet.innerHTML = `
     <header class="page-header"><h1>Music workshop</h1><p>Click a card to hear it: it becomes the choice of its track, kept in the address. Its code opens on the right: change it and press Ctrl+Enter to hear the change at once, Ctrl+. to stop. A change stays in this browser, marked on its card; Copy puts the code in the clipboard to send it, Restore brings back the variant as written. Every variant plays at about the same loudness, so that a louder one doesn't win only for that.</p></header>
-    ${Object.entries(TRACKS).map(([track, { title, where, variants }], index) => `<section class="page-section" id="section-${index + 1}">
+    ${Object.entries(TRACKS).map(([track, { title, where, variants, groups }], index) => `<section class="page-section" id="section-${index + 1}">
       <h2>${index + 1}. ${title}: ${where}</h2>
-      ${Object.entries(TEMPERATURES).map(([temperature, label]) => `<h3>${label}</h3>
-        <div class="music-row">${variants.filter(variant => variant.temperature === temperature).map(variant => card(track, variant)).join("")}</div>`).join("")}
+      ${Object.entries(groups).map(([group, label]) => `<h3>${label}</h3>
+        <div class="music-row">${variants.filter(variant => variant.group === group).map(variant => card(track, variant)).join("")}</div>`).join("")}
     </section>`).join("")}`;
   showState();
 }
