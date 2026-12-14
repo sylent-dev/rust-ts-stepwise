@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Music workshop</title>
+<link rel="icon" type="image/svg+xml" href="../../web/static/favicon.svg">
+<!--
+  Workshop of the music (roadmap step 28a): the variants of each track, played and changed live in
+  the editor of Strudel (strudel.cc), loaded from unpkg at a pinned version (AGPL-3.0-or-later).
+  The tracks use only the synthesizers of Strudel and the samples of VCSL (CC0).
+
+  Serve the repository root, then open http://127.0.0.1:<port>/docs/mockups/music.html:
+    python3 docs/mockups/serve.py 8765
+-->
+<link rel="stylesheet" href="world-elements/page.css">
+<link rel="stylesheet" href="music/page.css">
+<script src="https://unpkg.com/@strudel/repl@1.4.0"></script>
+</head>
+<body>
+<p class="page-warning" id="file-warning" hidden>Opened as a file: serve the repository root (see the comment at the top of this page).</p>
+<div class="music-layout">
+  <main id="sheet"></main>
+  <aside class="music-player" aria-label="Player">
+    <div id="player-head"></div>
+    <div class="music-buttons">
+      <button type="button" id="play">▶ Play</button>
+      <button type="button" id="restore" title="Bring back the variant as written">Restore</button>
+      <button type="button" id="copy" title="Put the code in the clipboard">Copy</button>
+    </div>
+    <div class="music-editor" id="editor"></div>
+    <p class="music-keys">Ctrl+Enter plays the code as it is now · Ctrl+. stops</p>
+  </aside>
+</div>
+<script src="music/theme-variants.js"></script>
+<script src="music/calm-variants.js"></script>
+<script src="music/page.js"></script>
+</body>
+</html>
