@@ -16,7 +16,7 @@ function appWordmark(fontSize) {
 // The sandbox has no goal and no progress: its header is 3 pixels shorter, without the bar.
 function appHeader({ menu, goalOpen = false, sandbox = false, place, settings = false } = {}) {
   return `<header class="app-header ${sandbox ? "is-barless" : ""}">
-    ${appWordmark(21)}
+    <a class="app-back" title="All levels">${appWordmark(21)}</a>
     <nav class="app-menus">${["Level", "Edit", "Run", "Help"].map(item =>
       `<button type="button" class="app-menu ${item === menu ? "is-open" : ""}">${item}</button>`).join("")}</nav>
     ${sandbox ? appPlaceSandbox() : appPlace(goalOpen, place)}

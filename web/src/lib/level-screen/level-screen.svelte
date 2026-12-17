@@ -724,7 +724,7 @@
 <ScreenShortcuts commands={Object.values(commands)} />
 <svelte:window {onpointermove} />
 <div class="level-screen" class:with-progress={progress !== undefined}>
-	<Header {progress}>
+	<Header {progress} back="home">
 		<MenuBar menus={levelMenus(screen, commands, speed)} />
 		<!-- The diamond is the mark of the sandbox. The bubble of the goal follows the place that
 		     opens it, for the keys. -->

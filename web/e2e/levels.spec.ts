@@ -1,8 +1,9 @@
 // The levels in their order (see Levels and progression in specs.md): the header of a level, its
-// chapter, its number and the bar of the progress; the levels opening in order, a level still
-// locked opened by its address; **Previous level** and **Next level**; a goal of the last line
-// printed; the locked lines of a starting code. On the first levels of the website, in their order
-// (`web/levels/chapters.toml`), on Tell me how far, on Two sunny squares, and on its last level.
+// chapter, its number and the bar of the progress, and its name, which leads back to every level;
+// the levels opening in order, a level still locked opened by its address; **Previous level** and
+// **Next level**; a goal of the last line printed; the locked lines of a starting code. On the first
+// levels of the website, in their order (`web/levels/chapters.toml`), on Tell me how far, on Two
+// sunny squares, and on its last level.
 import type { Page } from '@playwright/test';
 import {
 	codeOf,
@@ -88,6 +89,17 @@ test('A level names its chapter and its number in the header, whose bar fills wi
 		`1 of ${String(LAST_LEVEL.number)} levels done`
 	);
 	await expect(page).toHaveTitle('2. Around the corner · Stepwise');
+});
+
+test('The name in the header leads back to every level, from a level and from the sandbox', async ({
+	page
+}) => {
+	for (const screen of ['levels/1', 'sandbox']) {
+		await page.goto(screen);
+		await page.getByTitle('All levels').click();
+		await expect(page).toHaveURL(/\/levels$/);
+		await expect(page).toHaveTitle('All levels · Stepwise');
+	}
 });
 
 test('A level still locked, opened by its address, names the level to play, and opens once that one is done in another tab', async ({

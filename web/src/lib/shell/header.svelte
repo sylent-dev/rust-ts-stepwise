@@ -14,19 +14,22 @@
 	interface Props {
 		/** The levels done, and how many there are: the bar of the progress. */
 		progress?: LevelsDone;
-		/** Whether the name leads back to the title screen: the home screen's, the only way back. */
-		leadsBack?: boolean;
+		/**
+		 * The screen that the name leads back to, one step up: the title screen from the home
+		 * screen, the home screen from a level and from the sandbox.
+		 */
+		back: 'title' | 'home';
 		children?: Snippet;
 	}
 
-	let { progress, leadsBack = false, children }: Props = $props();
+	let { progress, back, children }: Props = $props();
 </script>
 
 <header class:with-progress={progress !== undefined}>
-	{#if leadsBack}
+	{#if back === 'title'}
 		<a class="back" href={resolve('')} title={t('screen-title')}><Wordmark /></a>
 	{:else}
-		<Wordmark />
+		<a class="back" href={resolve('levels')} title={t('screen-home')}><Wordmark /></a>
 	{/if}
 	{@render children?.()}
 	{#if progress}<ProgressBar done={progress.done} total={progress.total} />{/if}
@@ -54,7 +57,7 @@
 		padding-bottom: var(--progress-height);
 	}
 
-	/* The name that leads back to the title screen lights up under the pointer over the height of
+	/* The name, which leads one screen back, lights up under the pointer over the height of
 	   the header above its bar, from its left edge, as the mock-up draws it (decided on
 	   2026-12-06). */
 	.back {
