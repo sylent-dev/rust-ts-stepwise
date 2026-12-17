@@ -11,7 +11,16 @@
 .music-buttons button:hover { border-color: #868e96; }
 .music-buttons #play { min-width: 92px; background: #e9ecef; color: #1b1d20; border-color: #e9ecef; }
 .music-buttons button:disabled { opacity: .4; cursor: default; }
-/* The parts of a long version: a click plays from there, the one that plays is marked. */
+/* The level of the music under the sounds of a run. */
+.music-text { max-width: 760px; color: #adb5bd; }
+.level-buttons { flex-wrap: wrap; align-items: center; }
+.level-buttons #level-play { min-width: 92px; background: #e9ecef; color: #1b1d20; border-color: #e9ecef; }
+.level-buttons button[aria-pressed="true"] { border-color: #e9ecef; }
+.level-buttons label { margin-left: 8px; color: #adb5bd; }
+.level-slider { display: flex; align-items: center; gap: 12px; margin-top: 14px; }
+.level-slider input { width: 360px; accent-color: #e9ecef; }
+.level-slider output { font-variant-numeric: tabular-nums; }
+/* The parts of a track: a click plays from there, the one that plays is marked. */
 .music-position[hidden] { display: none; }
 .music-position p { margin-bottom: 6px; font-size: 13px; font-variant-numeric: tabular-nums; }
 .music-position div { display: flex; flex-wrap: wrap; gap: 6px; }

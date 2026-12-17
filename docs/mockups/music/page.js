@@ -8,16 +8,16 @@
 // choice when the address names none: the one already chosen, or the first to hear.
 const TRACKS = {
   theme: {
-    title: "Theme", where: "the title screen and the home screen, in a loop", variants: THEME_VARIANTS, fallback: "h1",
-    groups: { long: "Long version, to hear", chosen: "Chosen on 2026-12-17" },
+    title: "Theme", where: "the title screen and the home screen, in a loop", variants: THEME_VARIANTS, fallback: "h1-long",
+    groups: { chosen: "Chosen on 2026-12-17" },
   },
   calm: {
-    title: "Calm", where: "the level screen and the sandbox, while the learner thinks", variants: CALM_VARIANTS, fallback: "b1",
-    groups: { long: "Long version, to hear", chosen: "Chosen on 2026-12-17" },
+    title: "Calm", where: "the level screen and the sandbox, while the learner thinks", variants: CALM_VARIANTS, fallback: "b1-long",
+    groups: { chosen: "Chosen on 2026-12-17" },
   },
 };
 
-// The length of a long version, in bars: every one lasts as many.
+// The length of a track, in bars: every one lasts as many (see export-tracks.mjs).
 const BARS = 64;
 
 const params = new URLSearchParams(location.search);
@@ -27,7 +27,7 @@ const chosen = Object.fromEntries(Object.entries(TRACKS).map(([key, track]) =>
 // The variant in the editor: the choice of the track named by the address.
 const loadedTrack = params.get("track") in TRACKS ? params.get("track") : "theme";
 const loaded = { track: loadedTrack, id: chosen[loadedTrack] };
-const keepInAddress = () => history.replaceState(null, "", "?" + new URLSearchParams({ ...chosen, track: loaded.track }) + location.hash);
+const keepInAddress = () => history.replaceState(null, "", "?" + new URLSearchParams({ ...chosen, track: loaded.track, level: level.volume }) + location.hash);
 
 const storageKey = (track, id) => `stepwise-music:${track}:${id}`;
 const savedCode = (track, id) => localStorage.getItem(storageKey(track, id));
@@ -60,6 +60,7 @@ const isPlaying = () => Boolean(repl.editor?.repl?.scheduler?.started);
 let startBar = 0;
 async function playFrom(bar) {
   await ready;
+  stopLevel();
   repl.editor.stop();
   startBar = bar;
   if (bar === 0) return repl.editor.evaluate();
@@ -123,8 +124,9 @@ function render() {
   const sheet = document.getElementById("sheet");
   sheet.innerHTML = `
     <header class="page-header"><h1>Music workshop</h1><p>Click a card to hear it: it becomes the choice of its track, kept in the address. Its code opens on the right: change it and press Ctrl+Enter to hear the change at once, Ctrl+. to stop. A change stays in this browser, marked on its card; Copy puts the code in the clipboard to send it, Restore brings back the variant as written. Every variant plays at about the same loudness, so that a louder one doesn't win only for that.</p></header>
-    ${Object.entries(TRACKS).map(([track, { title, where, variants, groups }], index) => `<section class="page-section" id="section-${index + 1}">
-      <h2>${index + 1}. ${title}: ${where}</h2>
+    ${levelSection()}
+    ${Object.entries(TRACKS).map(([track, { title, where, variants, groups }], index) => `<section class="page-section" id="section-${index + 2}">
+      <h2>${index + 2}. ${title}: ${where}</h2>
       ${Object.entries(groups).map(([group, label]) => `<h3>${label}</h3>
         <div class="music-row">${variants.filter(variant => variant.group === group).map(variant => card(track, variant)).join("")}</div>`).join("")}
     </section>`).join("")}`;
