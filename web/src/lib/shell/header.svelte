@@ -5,6 +5,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import { resolve } from '$app/paths';
+	import type { Path } from '$app/types';
 	import { t } from '#lib/i18n.ts';
 	import type { LevelsDone } from '#lib/progress/progress.ts';
 	import ProgressBar from './progress-bar.svelte';
@@ -22,15 +23,19 @@
 		children?: Snippet;
 	}
 
+	/** Where the name leads, and its tip, by the screen that it leads back to. */
+	const leads = {
+		title: { to: '', tip: t('screen-title') },
+		home: { to: 'levels', tip: t('screen-home') }
+	} as const satisfies Record<Props['back'], { to: Path; tip: string }>;
+
 	let { progress, back, children }: Props = $props();
+
+	const lead = $derived(leads[back]);
 </script>
 
 <header class:with-progress={progress !== undefined}>
-	{#if back === 'title'}
-		<a class="back" href={resolve('')} title={t('screen-title')}><Wordmark /></a>
-	{:else}
-		<a class="back" href={resolve('levels')} title={t('screen-home')}><Wordmark /></a>
-	{/if}
+	<a class="back" href={resolve(lead.to)} title={lead.tip}><Wordmark /></a>
 	{@render children?.()}
 	{#if progress}<ProgressBar done={progress.done} total={progress.total} />{/if}
 </header>
@@ -59,12 +64,13 @@
 
 	/* The name, which leads one screen back, lights up under the pointer over the height of
 	   the header above its bar, from its left edge, as the mock-up draws it (decided on
-	   2026-12-06). */
+	   2026-12-06). Its margins take back its padding, so that the menus beside it keep their
+	   place. */
 	.back {
 		align-self: stretch;
 		display: flex;
 		align-items: center;
-		margin-left: calc(-1 * var(--space-12));
+		margin: 0 calc(-1 * var(--space-12));
 		padding: 0 var(--space-12);
 		color: inherit;
 		text-decoration: none;
