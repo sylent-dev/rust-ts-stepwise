@@ -9,13 +9,16 @@
 const TRACKS = {
   theme: {
     title: "Theme", where: "the title screen and the home screen, in a loop", variants: THEME_VARIANTS, fallback: "h1",
-    groups: { chosen: "Chosen on 2026-12-17" },
+    groups: { long: "Long version, to hear", chosen: "Chosen on 2026-12-17" },
   },
   calm: {
     title: "Calm", where: "the level screen and the sandbox, while the learner thinks", variants: CALM_VARIANTS, fallback: "b1",
-    groups: { chosen: "Chosen on 2026-12-17" },
+    groups: { long: "Long version, to hear", chosen: "Chosen on 2026-12-17" },
   },
 };
+
+// The length of a long version, in bars: every one lasts as many.
+const BARS = 64;
 
 const params = new URLSearchParams(location.search);
 const variantOf = (track, id) => TRACKS[track].variants.find(variant => variant.id === id);
@@ -51,6 +54,39 @@ const ready = repl.editor.prebaked
   .then(map => samples({ ...map, _base: VCSL_BASE }));
 window.workshopReady = ready;
 const isPlaying = () => Boolean(repl.editor?.repl?.scheduler?.started);
+
+// Plays the code of the editor from its first bar, or from the bar where a part starts. The player
+// of Strudel always starts at 0 and can't be moved: the music is brought forward instead.
+let startBar = 0;
+async function playFrom(bar) {
+  await ready;
+  repl.editor.stop();
+  startBar = bar;
+  if (bar === 0) return repl.editor.evaluate();
+  const pattern = await repl.editor.repl.evaluate(editorCode(), false);
+  if (pattern) await repl.editor.repl.scheduler.setPattern(pattern.early(bar), true);
+}
+
+// Where the music is, in a version that has parts: its bar (a cycle of Strudel), its time, its part.
+function showPosition() {
+  const { parts } = variantOf(loaded.track, loaded.id);
+  const position = document.getElementById("position");
+  position.hidden = !parts;
+  if (!parts) return;
+  const { scheduler } = repl.editor.repl;
+  const bar = isPlaying() ? (Math.max(0, scheduler.now()) + startBar) % BARS : 0;
+  const current = parts.findLastIndex(([start]) => start <= bar);
+  const seconds = Math.floor(bar / scheduler.cps);
+  position.querySelector("p").textContent = isPlaying()
+    ? `Bar ${Math.floor(bar) + 1} of ${BARS} · ${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")} · ${parts[current][1]}`
+    : `${BARS} bars: a click on a part plays from there`;
+  [...position.querySelectorAll("button")].forEach((button, index) => button.classList.toggle("is-current", isPlaying() && index === current));
+}
+function drawParts() {
+  const parts = variantOf(loaded.track, loaded.id).parts ?? [];
+  document.querySelector("#position div").innerHTML = parts.map(([bar, name]) => `<button type="button" data-bar="${bar}">${name}</button>`).join("");
+  showPosition();
+}
 
 // Keeps the code of the editor for its variant, or forgets it once it is the variant as written.
 function keepEdits() {
@@ -92,6 +128,7 @@ function render() {
       ${Object.entries(groups).map(([group, label]) => `<h3>${label}</h3>
         <div class="music-row">${variants.filter(variant => variant.group === group).map(variant => card(track, variant)).join("")}</div>`).join("")}
     </section>`).join("")}`;
+  drawParts();
   showState();
 }
 
@@ -104,17 +141,22 @@ document.getElementById("sheet").addEventListener("click", event => {
   Object.assign(loaded, { track, id });
   keepInAddress();
   repl.editor.setCode(codeOf(track, id));
-  ready.then(() => repl.editor.evaluate());
+  drawParts();
+  playFrom(0);
   showState();
+});
+document.getElementById("position").addEventListener("click", event => {
+  const button = event.target.closest("button");
+  if (button) playFrom(Number(button.dataset.bar));
 });
 document.getElementById("play").addEventListener("click", () => {
   if (isPlaying()) repl.editor.stop();
-  else ready.then(() => repl.editor.evaluate());
+  else playFrom(0);
 });
 document.getElementById("restore").addEventListener("click", () => {
   localStorage.removeItem(storageKey(loaded.track, loaded.id));
   repl.editor.setCode(variantOf(loaded.track, loaded.id).code);
-  if (isPlaying()) repl.editor.evaluate();
+  if (isPlaying()) playFrom(0);
   showState();
 });
 document.getElementById("copy").addEventListener("click", event => {
@@ -126,6 +168,9 @@ document.getElementById("copy").addEventListener("click", event => {
 // A change typed in the editor is kept at once; the editor tells when it starts or stops.
 document.getElementById("editor").addEventListener("keyup", () => { keepEdits(); showState(); });
 repl.addEventListener("update", showState);
+// Ctrl+Enter gives the player the code as written: it goes on from its own bar, no longer moved.
+document.getElementById("editor").addEventListener("keydown", event => { if (event.ctrlKey && event.key === "Enter") startBar = 0; }, true);
+setInterval(showPosition, 250);
 
 document.getElementById("file-warning").hidden = location.protocol !== "file:";
 render();

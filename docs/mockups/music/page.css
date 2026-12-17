@@ -11,6 +11,13 @@
 .music-buttons button:hover { border-color: #868e96; }
 .music-buttons #play { min-width: 92px; background: #e9ecef; color: #1b1d20; border-color: #e9ecef; }
 .music-buttons button:disabled { opacity: .4; cursor: default; }
+/* The parts of a long version: a click plays from there, the one that plays is marked. */
+.music-position[hidden] { display: none; }
+.music-position p { margin-bottom: 6px; font-size: 13px; font-variant-numeric: tabular-nums; }
+.music-position div { display: flex; flex-wrap: wrap; gap: 6px; }
+.music-position button { padding: 3px 9px; border: 1px solid #3a3f45; border-radius: 4px; background: #24272b; color: #adb5bd; font: inherit; font-size: 12px; cursor: pointer; }
+.music-position button:hover { border-color: #868e96; }
+.music-position button.is-current { border-color: #f0c36d; color: #f0c36d; }
 .music-editor { flex: 1; min-height: 320px; overflow: auto; border-radius: 4px; background: #222; }
 .music-keys { font-size: 12px; }
 
