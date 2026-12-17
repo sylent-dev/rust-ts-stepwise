@@ -1,0 +1,42 @@
+/* The workshop of the music: the cards of the variants on the left, the player on the right, which
+   stays in sight while the page scrolls. */
+.music-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(420px, 40%); align-items: start; }
+.music-player { position: sticky; top: 0; display: flex; flex-direction: column; gap: 10px; height: 100vh; box-sizing: border-box; padding: 18px 16px; background: #1b1d20; overflow: auto; }
+.music-player h2 { margin: 0; font-size: 16px; }
+.music-player p { margin: 0; color: #adb5bd; }
+.music-player .music-meta { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: #868e96; }
+.music-player .is-edited { color: #f0c36d; }
+.music-buttons { display: flex; gap: 8px; }
+.music-buttons button { padding: 6px 14px; border: 1px solid #3a3f45; border-radius: 4px; background: #24272b; color: #dee2e6; font: inherit; cursor: pointer; }
+.music-buttons button:hover { border-color: #868e96; }
+.music-buttons #play { min-width: 92px; background: #e9ecef; color: #1b1d20; border-color: #e9ecef; }
+.music-buttons button:disabled { opacity: .4; cursor: default; }
+/* The level of the music under the sounds of a run. */
+.music-text { max-width: 760px; color: #adb5bd; }
+.level-buttons { flex-wrap: wrap; align-items: center; }
+.level-buttons #level-play { min-width: 92px; background: #e9ecef; color: #1b1d20; border-color: #e9ecef; }
+.level-buttons button[aria-pressed="true"] { border-color: #e9ecef; }
+.level-buttons label { margin-left: 8px; color: #adb5bd; }
+/* The parts of a track: a click plays from there, the one that plays is marked. */
+.music-position[hidden] { display: none; }
+.music-position p { margin-bottom: 6px; font-size: 13px; font-variant-numeric: tabular-nums; }
+.music-position div { display: flex; flex-wrap: wrap; gap: 6px; }
+.music-position button { padding: 3px 9px; border: 1px solid #3a3f45; border-radius: 4px; background: #24272b; color: #adb5bd; font: inherit; font-size: 12px; cursor: pointer; }
+.music-position button:hover { border-color: #868e96; }
+.music-position button.is-current { border-color: #f0c36d; color: #f0c36d; }
+.music-editor { flex: 1; min-height: 320px; overflow: auto; border-radius: 4px; background: #222; }
+.music-keys { font-size: 12px; }
+
+/* A row of three cards per temperature. A card is a button: a click plays it and makes it the choice
+   of its track. */
+.music-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.music-card { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border: 1px solid #3a3f45; border-radius: 6px; background: #24272b; color: #dee2e6; font: inherit; text-align: left; cursor: pointer; }
+.music-card:hover { border-color: #868e96; }
+.music-card b { font-size: 14px; }
+.music-card small { color: #868e96; font-size: 12px; }
+.music-card span { color: #adb5bd; font-size: 13px; }
+/* The choice of its track, kept in the address. */
+.music-card[aria-pressed="true"] { border-color: #e9ecef; box-shadow: inset 0 0 0 1px #e9ecef; }
+/* The one in the editor, and whether it plays or was changed. */
+.music-card.is-loaded { background: #30353a; }
+.music-card .music-state { min-height: 1.4em; color: #f0c36d; font-size: 12px; }

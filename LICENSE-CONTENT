@@ -24,6 +24,9 @@ The content is the files and folders below, and only them:
 - docs/teachers-guide.md: the guide for the teachers, with the codes of the
   levels
 - web/manual/: the manual of the language, its texts and its examples
+- docs/mockups/music.html and docs/mockups/music/: the workshop where the
+  music is composed, with the scores of its tracks, and the tracks exported
+  (docs/mockups/music/tracks/)
 
 To credit it: "Stepwise" by Aunim HASSAN
 (https://github.com/sylent-dev/rust-ts-stepwise), licensed under
