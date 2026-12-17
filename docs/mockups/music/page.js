@@ -27,7 +27,7 @@ const chosen = Object.fromEntries(Object.entries(TRACKS).map(([key, track]) =>
 // The variant in the editor: the choice of the track named by the address.
 const loadedTrack = params.get("track") in TRACKS ? params.get("track") : "theme";
 const loaded = { track: loadedTrack, id: chosen[loadedTrack] };
-const keepInAddress = () => history.replaceState(null, "", "?" + new URLSearchParams({ ...chosen, track: loaded.track, level: level.volume }) + location.hash);
+const keepInAddress = () => history.replaceState(null, "", "?" + new URLSearchParams({ ...chosen, track: loaded.track }) + location.hash);
 
 const storageKey = (track, id) => `stepwise-music:${track}:${id}`;
 const savedCode = (track, id) => localStorage.getItem(storageKey(track, id));
@@ -124,12 +124,12 @@ function render() {
   const sheet = document.getElementById("sheet");
   sheet.innerHTML = `
     <header class="page-header"><h1>Music workshop</h1><p>Click a card to hear it: it becomes the choice of its track, kept in the address. Its code opens on the right: change it and press Ctrl+Enter to hear the change at once, Ctrl+. to stop. A change stays in this browser, marked on its card; Copy puts the code in the clipboard to send it, Restore brings back the variant as written. Every variant plays at about the same loudness, so that a louder one doesn't win only for that.</p></header>
-    ${levelSection()}
-    ${Object.entries(TRACKS).map(([track, { title, where, variants, groups }], index) => `<section class="page-section" id="section-${index + 2}">
-      <h2>${index + 2}. ${title}: ${where}</h2>
+    ${Object.entries(TRACKS).map(([track, { title, where, variants, groups }], index) => `<section class="page-section" id="section-${index + 1}">
+      <h2>${index + 1}. ${title}: ${where}</h2>
       ${Object.entries(groups).map(([group, label]) => `<h3>${label}</h3>
         <div class="music-row">${variants.filter(variant => variant.group === group).map(variant => card(track, variant)).join("")}</div>`).join("")}
-    </section>`).join("")}`;
+    </section>`).join("")}
+    ${levelSection(Object.keys(TRACKS).length + 1)}`;
   drawParts();
   showState();
 }

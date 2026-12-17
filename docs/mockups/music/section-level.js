@@ -1,7 +1,7 @@
-// Section, open: the level of the music under the sounds of a run, tuned by ear with a slider. The
-// music is the track as exported (tracks/), looped as the application will; the sounds are those of
-// the sheet of elements (sound.js), at their own level, played by three runs in a loop at 2 steps
-// per second, where the blips of the moves are heard.
+// Section: the level of the music under the sounds of a run, tuned by ear by the owner. The music is
+// the track as exported (tracks/), looped as the application will; the sounds are those of the sheet
+// of elements (sound.js), at their own level, played by three runs in a loop at 2 steps per second,
+// where the blips of the moves are heard.
 
 // sound.js names its functions as Strudel does (`note`): it is read here in a scope of its own.
 const runSounds = Promise.all(["sounds-made.js", "sound.js"].map(file => fetch(`world-elements/${file}`).then(response => response.text())))
@@ -15,26 +15,22 @@ const RUNS = [
   { steps: ["turn", "forward", "forward", "turn", "forward"], end: "failure", says: "A goal not met" },
 ];
 
-// The volume is on the scale of the sounds: from 0 to 100, its square as the gain, so that their 60
-// and the music read alike. 35 puts the full beat 6 dB under the arpeggio of a success, as measured.
-const level = { volume: 35, track: "calm", withRun: true, music: undefined, timer: undefined };
-{
-  const asked = Number(new URLSearchParams(location.search).get("level") ?? NaN);
-  if (asked >= 0 && asked <= 100) level.volume = asked;
-}
-const levelGain = () => (level.volume / 100) ** 2;
-const levelText = () => level.volume === 0 ? "0 · silent" : `${level.volume} · ${(20 * Math.log10(levelGain())).toFixed(0).replace("-", "−")} dB`;
+// Decided on 2026-12-17, for both tracks: 20 on the scale of the sounds, from 0 to 100, its square as
+// the gain, where they play at 60. The full beat is then about 16 dB under the arpeggio of a success
+// and as loud as the blip of a move, as measured.
+const MUSIC_VOLUME = 20;
+const MUSIC_GAIN = (MUSIC_VOLUME / 100) ** 2;
+const level = { track: "calm", withRun: true, music: undefined, timer: undefined };
 const exportedOf = track => TRACKS[track].variants.find(variant => variant.file);
 
-const levelSection = () => `<section class="page-section" id="section-1">
-  <h2>1. To decide: the level of the music under the sounds of a run</h2>
-  <p class="music-text">Press Play: the music loops while three runs follow one another, a success, a bump, a goal not met, with the sounds of the game at their own level. Move the slider until the music stays behind: each sound is heard at once, and the music is still there. Set the volume of the computer as you would for Stepwise first.</p>
+const levelSection = number => `<section class="page-section" id="section-${number}">
+  <h2>${number}. The level of the music under the sounds of a run</h2>
+  <p class="music-text">Decided on 2026-12-17: 20, for both tracks, where the sounds of a run play at 60 (a gain of 0.04, −28 dB), so that the music stays behind. Press Play: the exported track loops, as it will in the application, while three runs follow one another, a success, a bump, a goal not met.</p>
   <div class="music-buttons level-buttons">
     <button type="button" id="level-play">▶ Play</button>
     ${Object.entries(TRACKS).map(([track, { title }]) => `<button type="button" data-level-track="${track}" aria-pressed="${level.track === track}">${title}: ${exportedOf(track).title}</button>`).join("")}
     <label><input type="checkbox" id="level-run"${level.withRun ? " checked" : ""}> Sounds of a run</label>
   </div>
-  <label class="level-slider">Music <input type="range" id="level-volume" min="0" max="100" value="${level.volume}"> <output id="level-value">${levelText()}</output></label>
   <p class="music-text" id="level-state">Stopped</p>
 </section>`;
 
@@ -79,7 +75,7 @@ async function startLevel() {
   const gain = ctx.createGain();
   Object.assign(source, { buffer, loop: true, loopStart: 0.5, loopEnd: 0.5 + loop });
   gain.gain.value = 0;
-  gain.gain.setTargetAtTime(levelGain(), ctx.currentTime, 0.3);
+  gain.gain.setTargetAtTime(MUSIC_GAIN, ctx.currentTime, 0.3);
   source.connect(gain).connect(ctx.destination);
   source.start();
   level.music = { source, gain, ctx };
@@ -100,9 +96,4 @@ document.getElementById("sheet").addEventListener("click", event => {
 });
 document.getElementById("sheet").addEventListener("input", event => {
   if (event.target.id === "level-run") level.withRun = event.target.checked;
-  if (event.target.id !== "level-volume") return;
-  level.volume = Number(event.target.value);
-  document.getElementById("level-value").textContent = levelText();
-  level.music?.gain.gain.setTargetAtTime(levelGain(), level.music.ctx.currentTime, 0.03);
-  keepInAddress();
 });

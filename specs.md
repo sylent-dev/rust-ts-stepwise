@@ -464,6 +464,22 @@ When the setting **Sounds** is on, a run plays a few sounds, synthesized in the 
 - Painting, erasing, a `pick_up()` or a `drop()` that succeeds, and the lines without action make no sound: their animation shows them, and fewer sounds keep their meaning.
 - No volume setting: the volume of the system. The sounds follow the setting **Sounds** alone, not the request for less motion.
 
+### Music
+
+When the setting **Music** is on, a track loops behind the screen, composed with the owner in live coding (step 28a). The reference is the workshop, [`docs/mockups/music.html`](docs/mockups/music.html): the score of each track, its file and its level (see [Strudel usage](docs/strudel-usage.md)).
+
+| Where | Track | Length |
+|---|---|---|
+| The title screen and the home screen | **Neon workshop**: a joyful synthwave, wide chords, an arpeggio, a driving bass, with a pause in the middle (the owner, 2026-12-17, over eighteen others). | 2:10 |
+| The level screen and the sandbox | **Engines idling**: an electronic breakbeat held back, as the wait before the start of a race; its drums come and go little by little, so that nothing startles a learner who thinks (the owner, 2026-12-17, over twenty-three calm ones). | 2:08 |
+| The manual in its own tab | None: silence, for the reading. Its drawer, over the level screen, leaves the music of the level playing. | |
+
+- A track loops without a seam. It goes on from the title screen to the home screen, and from one level to the next; between two tracks, one fades out as the other fades in.
+- It stays behind the sounds of a run: both tracks play at 20 on the scale where the sounds play at 60, a gain of 0.04 (tuned by ear by the owner over the sounds of three runs, 2026-12-17). No volume setting, as for the sounds.
+- The files (MP3, 2.6 MB each) are loaded only once the music is on.
+- The browser plays nothing before a first click or a first key on the page: the music starts with it.
+- The music follows the setting **Music** alone, not the request for less motion.
+
 ## Local files
 
 Stepwise has no files of its own on the learner's computer: everything is kept in the browser's `localStorage`, one key per kind of data, starting with `stepwise.` (`stepwise.settings`), each value with the version number of its shape.
@@ -472,7 +488,7 @@ Stepwise has no files of its own on the learner's computer: everything is kept i
 |---|---|
 | Progress | The levels done, the levels opened by a code, and the variants passed with their code; for each level, whether its goal has opened by itself, its tries, and whether its hint was offered and asked. |
 | Code | The code and the breakpoints of each level and of the sandbox. |
-| Settings | The theme, the speed, **Sounds**. |
+| Settings | The theme, the speed, **Sounds**, **Music**. |
 
 The levels and the manual are files of the website, written in the repository.
 
