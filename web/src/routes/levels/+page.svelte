@@ -26,7 +26,7 @@
 	<title>{t('tab-title', { page: t('screen-home') })}</title>
 </svelte:head>
 
-<Header {progress} leadsBack>
+<Header {progress} back="title">
 	<!-- A screen reader hears it from the bar of the progress. -->
 	<p class="done" aria-hidden="true">{t('progress-done', { ...progress })}</p>
 	<nav>
