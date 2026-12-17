@@ -9,11 +9,11 @@
 const TRACKS = {
   theme: {
     title: "Theme", where: "the title screen and the home screen, in a loop", variants: THEME_VARIANTS, fallback: "h1",
-    groups: { kept: "Kept aside on 2026-12-17" },
+    groups: { chosen: "Chosen on 2026-12-17" },
   },
   calm: {
-    title: "Calm", where: "the level screen and the sandbox, while the learner thinks", variants: CALM_VARIANTS, fallback: "f1",
-    groups: { flute: "Flutes of a fantasy adventure", liquid: "Liquid drum and bass", smooth: "Smooth synthwave" },
+    title: "Calm", where: "the level screen and the sandbox, while the learner thinks", variants: CALM_VARIANTS, fallback: "b1",
+    groups: { chosen: "Chosen on 2026-12-17" },
   },
 };
 
