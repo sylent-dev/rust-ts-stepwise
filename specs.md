@@ -478,6 +478,7 @@ When the setting **Music** is on, a track loops behind the screen, composed with
 - It stays behind the sounds of a run: both tracks play at 20 on the scale where the sounds play at 60, a gain of 0.04 (tuned by ear by the owner over the sounds of three runs, 2026-12-17). No volume setting, as for the sounds.
 - The files (MP3, 2.6 MB each) are loaded only once the music is on.
 - The browser plays nothing before a first click or a first key on the page: the music starts with it.
+- While its tab is hidden (another tab in front, the window minimized), the music is silent: it fades out, then goes on from where it stopped once the tab is back (the owner, 2026-12-17). A learner who leaves for a video or for another lesson hears nothing of Stepwise. A window that stays in sight behind another one keeps its music.
 - The scene of the title screen has no music of its own (the owner, 2026-12-17): it plays as the page opens, before any click, so it would hardly ever be heard. Where the browser lets a sound play at once, **Neon workshop** starts with the scene: its first bars, the chords alone, go with the robot that comes in.
 - The music follows the setting **Music** alone, not the request for less motion.
 
