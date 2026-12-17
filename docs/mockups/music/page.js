@@ -9,7 +9,7 @@
 const TRACKS = {
   theme: {
     title: "Theme", where: "the title screen and the home screen, in a loop", variants: THEME_VARIANTS, fallback: "h1",
-    groups: { kept: "Kept aside on 2026-12-14" },
+    groups: { race: "Breakbeat of a night race", kept: "Kept aside on 2026-12-14" },
   },
   calm: {
     title: "Calm", where: "the level screen and the sandbox, while the learner thinks", variants: CALM_VARIANTS, fallback: "f1",
