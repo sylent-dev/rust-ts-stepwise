@@ -104,16 +104,16 @@ level-no-red-left-goal = Follow the red line to the square at its end, erasing i
 level-no-red-left-hint = Press **{ command-step }** until the robot goes the wrong way: on which side does the red go on, and which condition of your program looks at that side?
 
 level-blue-doors-title = Blue doors
-level-blue-doors-goal = Paint every door blue, and nothing else: a door has a wall on the robot’s left `and` a wall on its right. `left_is_clear()` and `right_is_clear()` read the cells on either side, as `front_is_clear()` reads the one in front. `not` turns a condition around: `not left_is_clear()` is true when the cell on the left is a wall. `and` joins two conditions, and is true when both are. To paint one cell, put the brush down and lift it at once: it paints its cell as soon as it is down.
-level-blue-doors-hint = Look at the cells that the map flags after the run: what stands on either side of each?
+level-blue-doors-goal = Paint every door blue, and nothing else: a door has a wall on both sides.
+level-blue-doors-hint = Look at the cells with a red flag after the run: what stands on each side of them?
 
 level-street-lights-title = Street lights
-level-street-lights-goal = Paint yellow every cell where a street opens on the robot’s left `or` on its right, and nothing else. `or` joins two conditions, and is true when one of them is true, or both.
-level-street-lights-hint = Look at the turnings that the map flags: on which side does each open, and is your condition true there?
+level-street-lights-goal = Paint yellow every cell where a street opens on the robot’s left or on its right, and nothing else.
+level-street-lights-hint = Look at the cells with a red flag: on which side does a street open at each, and is your condition true there?
 
 level-two-colors-one-path-title = Two colors, one path
-level-two-colors-one-path-goal = A path in yellow and blue, different on each map: follow it to the square at its end. A sensor reads one color: join two of them with `or`, as in `front_is(yellow) or front_is(blue)`.
-level-two-colors-one-path-hint = Press **{ command-step }** up to where the robot leaves the path: which color, on which side, did your conditions not read?
+level-two-colors-one-path-goal = A line in yellow and blue, different on each map: follow it to the square at its end.
+level-two-colors-one-path-hint = Press **{ command-step }** up to where the robot leaves the line: which color, on which side, did your conditions not look for?
 
 level-corner-to-corner-title = Corner to corner
 level-corner-to-corner-goal = Go to the far corner of the room, never the same size. `while` runs its block as long as its condition is true: it checks the condition before each round, and stops as soon as it is false. No count to find. A loop whose condition stays true never ends: **{ command-pause }** stops the robot where it is, and **{ command-reset }** puts the map back to its start.

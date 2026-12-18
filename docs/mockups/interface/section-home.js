@@ -6,19 +6,19 @@
 const HOME_SCENE_SAMPLES = [
   { number: 4, chapter: "II · Again and again", title: "A long way", maps: 1,
     rows: ["................", "................", "................"], marks: { "0,1": { robot: "east" }, "13,1": { goalStand: true } },
-    goal: "The square is thirteen cells away. Rather than writing `forward()` thirteen times, write a `repeat`: `repeat 3:` runs the lines of its block three times, the lines under it indented by four spaces." },
+    goal: "Bring the robot onto the square, far ahead." },
   { number: 41, chapter: "IX · Do the math", title: "Square meters", maps: 3,
     rows: [".....", ".....", "....."], marks: { "0,0": { robot: "east" }, "4,2": { goalStand: true } },
     goal: "Measure the room on the way to its far corner, then print its area, the number of its cells: a room of 3 rows of 4 cells holds 12. The room has a different size on each map." },
   { number: 2, chapter: "I · Hello, robot", title: "Around the corner", maps: 1,
     rows: ["#######", "####..#", "####.##", "#....##", "#######"], marks: { "1,3": { robot: "east" }, "5,1": { goalStand: true } },
-    goal: "Take the robot around both corners to the square. `turn_left()` and `turn_right()` turn it a quarter turn on its cell, without moving it." },
+    goal: "Take the robot around both corners to the square." },
   { number: 39, chapter: "IX · Do the math", title: "Twice as high", maps: 3,
     rows: [...Array.from({ length: 10 }, () => "##.#######"), "...#######"], marks: { "0,10": { robot: "east" }, "2,6": { goalStand: true } },
     goal: "Walk to the wall, then climb twice as many cells as the robot walked, to the square. The wall is at a different distance on each map. `*` multiplies: `steps * 2` is twice `steps`." },
   { number: 16, chapter: "V · And, or, not", title: "Blue doors", maps: 3,
     rows: ["...#.#..#...", "...#.#..#...", "............", "...#....#.#.", "...#....#.#."], marks: { "0,2": { robot: "east" }, "3,2": { goalPaint: "blue" }, "8,2": { goalPaint: "blue" } },
-    goal: "Paint every door blue, and nothing else: a door has a wall on the robot’s left `and` a wall on its right. `left_is_clear()` and `right_is_clear()` read the cells on either side, as `front_is_clear()` reads the one in front. `not` turns a condition around: `not left_is_clear()` is true when the cell on the left is a wall. `and` joins two conditions, and is true when both are. To paint one cell, put the brush down and lift it at once: it paints its cell as soon as it is down." },
+    goal: "Paint every door blue, and nothing else: a door has a wall on both sides." },
 ];
 
 // A panel of the level to play, its first map shown.

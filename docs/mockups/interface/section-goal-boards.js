@@ -31,7 +31,7 @@ const SMALL_MEDIUM_LARGE = {
 };
 const BLUE_DOORS = {
   title: "Blue doors",
-  goal: appText("Paint every door blue, and nothing else: a door has a wall on the robot’s left `and` a wall on its right. `left_is_clear()` and `right_is_clear()` read the cells on either side, as `front_is_clear()` reads the one in front. `not` turns a condition around: `not left_is_clear()` is true when the cell on the left is a wall. `and` joins two conditions, and is true when both are true."),
+  goal: appText("Paint every door blue, and nothing else: a door has a wall on both sides."),
   words: ["left_is_clear()", "right_is_clear()", "not", "and"],
   pointed: "right_is_clear()",
 };
