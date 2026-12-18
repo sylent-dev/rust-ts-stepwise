@@ -13,6 +13,7 @@ import {
 	cursorOf,
 	editorSays,
 	expect,
+	expectCode,
 	levelsDone,
 	lineOf,
 	litPadlocks,
@@ -39,14 +40,16 @@ const TELL_ME_HOW_FAR = { number: 32, levelBefore: 'as-high-as-far' };
 
 /**
  * Two sunny squares, the first level whose starting code locks its lines: its number, the stable
- * name of the level before it, its starting code, its locked lines 2 to 5 calling `square()`, and
- * the function that paints its squares, written above them.
+ * name of the level before it, its starting code, the line of its task and an empty line, where the
+ * learner writes, above its locked lines 3 to 6 calling `square()`, these lines, and the function
+ * that paints its squares, written above them.
  */
 const TWO_SUNNY_SQUARES = {
 	number: 48,
 	levelBefore: 'fizz-buzz',
 	startingCode:
-		'# Write the function square() above these lines\nsquare()\nrepeat 6:\n    forward()\nsquare()\n',
+		'# Write the function square() above these lines\n\nsquare()\nrepeat 6:\n    forward()\nsquare()\n',
+	locked: 'square()\nrepeat 6:\n    forward()\nsquare()\n',
 	square:
 		'function square():\n    start_painting(yellow)\n    repeat 4:\n        repeat 3:\n            forward()\n        turn_right()\n    stop_painting()\n\n'
 };
@@ -148,10 +151,11 @@ test('Next level, greyed until the level is done, opens the next one with the ke
 	await page.keyboard.press('Control+Space');
 	await expect(page.getByRole('listbox', { name: 'Commands' })).toBeVisible();
 	await page.keyboard.press('Escape');
+	const mixedUp = await codeText(page);
 	await page.keyboard.type('x');
-	await expect.poll(() => codeText(page)).toMatch(/\nx$/);
+	await expectCode(page, `${mixedUp}x`);
 	await page.keyboard.press('ControlOrMeta+z');
-	await expect.poll(() => codeText(page)).not.toMatch(/x$/);
+	await expectCode(page, mixedUp);
 
 	await menuName(page, 'Level').click();
 	await expect(menuRow(page, 'Next level')).toHaveAttribute('aria-disabled', 'true');
@@ -206,20 +210,19 @@ test('A level opens with the cursor where the learner writes next: under its sta
 	await page.keyboard.type('forward()');
 	expect(await codeText(page)).toBe(`${starting}forward()`);
 
-	const { number, levelBefore, startingCode } = TWO_SUNNY_SQUARES;
-	const task = startingCode.slice(0, startingCode.indexOf('\n'));
+	const { number, levelBefore, startingCode, locked } = TWO_SUNNY_SQUARES;
 	await openLevel(page, number, [levelBefore]);
 	await expect(codeOf(page)).toBeFocused();
-	await expect(cursorOf(page)).toHaveText(`Ln 1, Col ${String(task.length + 1)}`);
+	await expect(cursorOf(page)).toHaveText('Ln 2, Col 1');
 	await page.keyboard.type('!');
-	expect(await codeText(page)).toBe(startingCode.replace(task, `${task}!`));
+	expect(await codeText(page)).toBe(startingCode.replace(`\n${locked}`, `!\n${locked}`));
 	await expect(litPadlocks(page)).toHaveCount(0);
 });
 
 test('A locked line of a starting code refuses every change and lights its padlock, and the function is written above', async ({
 	page
 }) => {
-	const { number, levelBefore, startingCode, square } = TWO_SUNNY_SQUARES;
+	const { number, levelBefore, locked, square } = TWO_SUNNY_SQUARES;
 	await openLevel(page, number, [levelBefore]);
 	await expect(padlocks(page)).toHaveCount(4);
 	const code = await codeText(page);
@@ -244,7 +247,6 @@ test('A locked line of a starting code refuses every change and lights its padlo
 
 	// The line of the task, selected whole by a triple click, then typed over: the locked lines
 	// stay apart from it.
-	const locked = startingCode.slice(startingCode.indexOf('\n') + 1);
 	await lineOf(page, 1).click({ clickCount: 3 });
 	await page.keyboard.type('#');
 	expect(await codeText(page)).toBe(`#\n${locked}`);

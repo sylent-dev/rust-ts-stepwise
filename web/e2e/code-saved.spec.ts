@@ -4,6 +4,7 @@
 import {
 	codeOf,
 	codeText,
+	cursorOf,
 	expect,
 	expectCode,
 	holdKey,
@@ -25,6 +26,13 @@ test('The code typed comes back after a reload', async ({ page }) => {
 	await page.reload();
 	await expect(codeOf(page)).toBeVisible();
 	await expectCode(page, typed);
+});
+
+test('A long code opens scrolled to its cursor, at its end', async ({ page }) => {
+	await writeCode(page, `${'turn_left()\n'.repeat(59)}turn_right()\n`);
+	await page.reload();
+	await expect(cursorOf(page)).toHaveText('Ln 61, Col 1');
+	await expect(page.locator('.cm-line', { hasText: 'turn_right()' })).toBeInViewport();
 });
 
 test('Restore starting code restores on a new press of Enter, and leaves nothing to undo', async ({
@@ -55,6 +63,8 @@ test('Restore starting code restores on a new press of Enter, and leaves nothing
 	await expect(confirmation).toBeHidden();
 	await expectCode(page, starting);
 	await expect(codeOf(page)).toBeFocused();
+	// The cursor at the end of the starting code, where the learner writes next.
+	await expect(cursorOf(page)).toHaveText(`Ln ${String(starting.split('\n').length)}, Col 1`);
 
 	// The code that was replaced can't come back.
 	await page.keyboard.press('ControlOrMeta+Z');

@@ -7,6 +7,7 @@ manual = "functions#parameters"
 
 starting_code = '''
 # Write the function walk(steps) above these lines
+
 walk(3)
 turn_left()
 walk(4)
@@ -15,7 +16,7 @@ walk(5)
 turn_right()
 walk(2)
 '''
-locked_from_line = 2
+locked_from_line = 3
 
 [[maps]]
 terrain = '''

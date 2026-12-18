@@ -265,21 +265,21 @@ test('The underline follows the code that scrolls under the pointer, the key hel
 });
 
 test('Ctrl+click on a locked line follows its word, and lights no padlock', async ({ page }) => {
-	// Two sunny squares, whose last four lines are locked: `forward()` on its line 4.
+	// Two sunny squares, whose last four lines are locked: `forward()` on its line 5.
 	await openLevelWith(page, 48, {
 		...levelsDone(['fizz-buzz']),
 		'two-sunny-squares': { goalSeen: true, legendSeen: true }
 	});
 	await expect(padlocks(page)).toHaveCount(4);
 	// A plain click there lights its padlock, which then fades out.
-	const forward = await wordPoint(page, 4, 'forward');
+	const forward = await wordPoint(page, 5, 'forward');
 	await page.mouse.click(forward.x, forward.y);
 	await expect(litPadlocks(page)).toHaveCount(1);
 	await expect(litPadlocks(page)).toHaveCount(0);
 
 	// The cursor on the locked line, Ctrl+click there lights nothing: a padlock would light at
 	// once, in the click itself, and stay lit for most of a second.
-	await clickWord(page, 4, 'forward');
+	await clickWord(page, 5, 'forward');
 	expect(await litPadlocks(page).count()).toBe(0);
 	await expect(drawerPlaceOf(page)).toHaveText('Manual › 2. Commands › Move');
 });
