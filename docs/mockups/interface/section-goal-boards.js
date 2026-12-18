@@ -14,7 +14,7 @@ const FIRST_STEPS = {
 };
 const CORNER_TO_CORNER = {
   title: "Corner to corner",
-  goal: appText("Go to the far corner of the room, never the same size."),
+  goal: appText("Go to the far corner of the room: the room is never the same size."),
   words: ["while"],
   commands: [["Pause", "Ctrl+Enter"], ["Reset", "Ctrl+Shift+Enter"]],
 };

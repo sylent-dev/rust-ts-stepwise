@@ -6,7 +6,7 @@ new_words = ["yellow"]
 manual = "indentation-and-blocks#blocks-in-blocks"
 
 starting_code = '''
-# Paint a yellow square of side 4
+# Paint a yellow square of side four
 '''
 
 [[maps]]

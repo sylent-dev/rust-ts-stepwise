@@ -6,7 +6,7 @@ new_words = ["else"]
 manual = "conditions#else"
 
 starting_code = '''
-# Follow the corridor on every map
+# Follow the corridor to the square, on every map
 '''
 
 [[maps]]

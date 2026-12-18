@@ -6,7 +6,7 @@ level_code = "FUNNY-SOCK"
 manual = "errors#reading-an-error"
 
 starting_code = '''
-# Two mistakes: the editor underlines one, the run shows the other
+# Fix the two mistakes in this program
 repeat 3:
     foward()
     forward()
