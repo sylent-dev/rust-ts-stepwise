@@ -105,6 +105,7 @@ Follow [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.
 - Run it once per pull request, on the whole branch, to save tokens; a step too large for one review is split into sub-steps in `roadmap.md`.
 - It writes its recommendations, in French, to `outputs/<YYYY-MM-DD>-<branch>-code-review.md`. These notes are ignored by Git.
 - When the pull request touches the animations (the map, the robot, a transition of the interface), also run the `animation-reviewer` subagent (`.claude/agents/animation-reviewer.md`), once, beside `code-reviewer`: it checks what can be measured (an action visible long enough at every speed, the state at rest in both themes, the stacking order, less motion), the taste staying with the owner. It writes to `outputs/<YYYY-MM-DD>-<branch>-animation-review.md`.
+- When the pull request changes texts that the learners or the teachers read (`web/locales/`, `web/manual/`, the starting codes of `web/levels/`, `docs/teachers-guide.md`), also run the shared `i18n-reviewer` agent, once, beside `code-reviewer` when the code changes too: it reads the facts of Stepwise in `docs/agents.md` and the glossary, `docs/glossary.md`, and writes, in French, to `outputs/<YYYY-MM-DD>-<branch>-i18n-review.md`.
 - Summarize the recommendations to the user and apply only the ones they approve, then open the pull request.
 
 ## Development
