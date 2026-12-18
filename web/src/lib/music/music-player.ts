@@ -57,7 +57,7 @@ export class MusicPlayer {
 	 * only the one that sounds is kept decoded, and a track that comes back is decoded again.
 	 */
 	readonly #files = new Map<Track, Promise<ArrayBuffer | undefined>>();
-	/** The tracks that couldn't load or decode: silent until the page loads again. */
+	/** The tracks that couldn't load, decode or play: silent until the page loads again. */
 	readonly #broken = new Set<Track>();
 	#hidden = false;
 	/** Whether the player has put the context to sleep, its tab hidden. */
@@ -118,7 +118,9 @@ export class MusicPlayer {
 		if (context && volume) {
 			volume.gain.setTargetAtTime(MUSIC_VOLUME, context.currentTime, HIDE_FADE / 4);
 		}
-		if (this.#asleep) this.#awake();
+		// Put to sleep by the player, it wakes whatever its state says yet: Firefox and Safari still
+		// say `running` until it has fallen asleep.
+		if (context && this.#asleep) resume(context);
 		this.#asleep = false;
 		this.#start();
 	}

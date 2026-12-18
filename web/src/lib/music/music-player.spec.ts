@@ -366,6 +366,22 @@ describe('the player of the music', () => {
 		player.play(undefined);
 		expect(context.sources[0]?.stoppedAt).toBe(40);
 		expect(targetsOf(fadeOf(context.sources[0]))).toEqual([[1, 0]]);
+		// Shown again, the context wakes all the same, for the sounds of a run that share it.
+		player.hide(false);
+		expect(context.resumed).toBe(1);
+	});
+
+	it('wakes the context shown again as it falls asleep', async () => {
+		vi.useFakeTimers();
+		const { player, context } = playerOf();
+		player.play(FIRST);
+		await settle();
+		player.hide(true);
+		await vi.advanceTimersByTimeAsync(HIDE_FADE * 1000);
+		// As in Firefox and Safari, the context says it runs until it has fallen asleep.
+		context.state = 'running';
+		player.hide(false);
+		expect(context.resumed).toBe(1);
 	});
 
 	it('leaves the context awake as its tab is hidden while no music is asked', async () => {

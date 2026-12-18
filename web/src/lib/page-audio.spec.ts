@@ -29,7 +29,21 @@ describe('the audio of the page', () => {
 		expect(audioAllowed()).toBe(true);
 	});
 
-	it('is one context, made at the first call, for the sounds and the music', () => {
+	it('is none until the browser makes one, then the same one for the sounds and the music', () => {
+		// Node, which runs the tests, has no audio.
+		expect(pageAudio()).toBeUndefined();
+		vi.stubGlobal(
+			'AudioContext',
+			class {
+				readonly state = 'suspended';
+
+				constructor() {
+					throw new Error('too many contexts');
+				}
+			}
+		);
+		expect(pageAudio()).toBeUndefined();
+
 		const made: object[] = [];
 		vi.stubGlobal(
 			'AudioContext',
