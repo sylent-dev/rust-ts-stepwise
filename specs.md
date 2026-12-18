@@ -474,7 +474,7 @@ When the setting **Music** is on, a track loops behind the screen, composed with
 | The level screen and the sandbox | **Engines idling**: an electronic breakbeat held back, as the wait before the start of a race; its drums come and go little by little, so that nothing startles a learner who thinks (the owner, 2026-12-17, over twenty-three calm ones). | 2:08 |
 | The manual in its own tab | None: silence, for the reading. Its drawer, over the level screen, leaves the music of the level playing. | |
 
-- A track loops without a seam. It goes on from the title screen to the home screen, and from one level to the next; between two tracks, one fades out as the other fades in.
+- A track loops without a seam. It goes on from the title screen to the home screen, and from one level to the next; between two tracks, one fades out as the other fades in. A track that comes back starts from its beginning, whose first bars are the softest (the owner, 2026-12-18, over where it stopped, which could bring it back at its height): from a level back to the home screen, **Neon workshop** starts again with its chords alone.
 - It stays behind the sounds of a run: both tracks play at 20 on the scale where the sounds play at 60, a gain of 0.04 (tuned by ear by the owner over the sounds of three runs, 2026-12-17). No volume setting, as for the sounds.
 - The files (MP3, 2.6 MB each) are loaded only once the music is on.
 - The browser plays nothing before a first click or a first key on the page: the music starts with it.
