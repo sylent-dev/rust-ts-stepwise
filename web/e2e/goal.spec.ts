@@ -172,16 +172,12 @@ test('Read the manual opens the manual at the place of the level, in a tab of it
 test('The goal gives the keys of the screen to its text, each on its cap, never the name of its row', async ({
 	page
 }) => {
-	const done = { done: true, passed: {} };
-	await openLevel(page, 3, { 'first-steps': done, 'around-the-corner': done });
-	const bubble = bubbleOf(page, 'Mixed-up lines');
+	await openLevel(page, 5, { 'a-long-way': { done: true, passed: {} } });
+	const bubble = bubbleOf(page, 'Step by step');
 	await expect(bubble).toBeVisible();
 
-	expect(await keyCaps(bubble.getByRole('paragraph'))).toEqual([
-		['Alt', '↑'],
-		['Alt', '↓']
-	]);
-	await expect(bubble).not.toContainText('move-line');
+	expect(await keyCaps(bubble.getByRole('paragraph'))).toEqual([['Tab'], ['Shift', 'Tab']]);
+	await expect(bubble).not.toContainText('indent-lines');
 });
 
 test('The column New lists what the level brings, each word on its chip and each command with its keys on their caps; a level that brings nothing has none', async ({

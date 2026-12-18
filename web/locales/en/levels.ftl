@@ -44,15 +44,15 @@ chapter-challenges-title = Challenges
 ## The levels, in the order of the list: their title, their goal and their hint, if they have one.
 
 level-first-steps-title = First steps
-level-first-steps-goal = Bring the robot onto the square, three cells ahead. The robot moves on the floor and bumps into the walls. Each line `forward()` moves it one cell: write the lines it needs, then press **{ command-run }** to watch your program.
+level-first-steps-goal = Bring the robot onto the square, three cells ahead.
 level-first-steps-hint = Press **{ command-run }**: where does the robot stop, and why there?
 
 level-around-the-corner-title = Around the corner
-level-around-the-corner-goal = Take the robot around both corners to the square. `turn_left()` and `turn_right()` turn it a quarter turn on its cell, without moving it.
-level-around-the-corner-hint = Follow the path with your finger from the robot: count the cells straight ahead, then say which way it turns, to its own left or right.
+level-around-the-corner-goal = Take the robot around both corners to the square.
+level-around-the-corner-hint = Follow the corridor with your finger from the robot: count the cells straight ahead, then say which way it turns, to its own left or right.
 
 level-mixed-up-lines-title = Mixed-up lines
-level-mixed-up-lines-goal = Every line the robot needs is already written, in the wrong order. Put them back in order to bring it to the square: [[move-line-up]] and [[move-line-down]] move the line of the cursor.
+level-mixed-up-lines-goal = Put these lines in the right order, so that the robot reaches the square.
 level-mixed-up-lines-hint = The robot starts facing down: on which side of the screen is its left? Run the program and look at the line where it bumps.
 
 level-a-long-way-title = A long way

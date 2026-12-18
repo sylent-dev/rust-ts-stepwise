@@ -8,7 +8,7 @@ const goalBoard = (title, level) => `<div><span class="goal-board-title">${title
 
 const FIRST_STEPS = {
   title: "First steps",
-  goal: appText("Bring the robot onto the square, three cells ahead. The robot moves on the floor and bumps into the walls. Each line `forward()` moves it one cell: write the lines it needs, then press **Run** to watch your program."),
+  goal: appText("Bring the robot onto the square, three cells ahead."),
   words: ["#", "forward()"],
   commands: [["Run", "Ctrl+Enter"]],
 };
@@ -42,7 +42,7 @@ const BUG_HUNT = {
 
 const HINT_FIRST_STEPS = {
   title: "First steps",
-  goal: appText("Bring the robot onto the square, three cells ahead. The robot moves on the floor and bumps into the walls. Each line `forward()` moves it one cell: write the lines it needs, then press **Run** to watch your program."),
+  goal: appText("Bring the robot onto the square, three cells ahead."),
   hint: appText("Press **Run**: where does the robot stop, and why there?"),
   words: FIRST_STEPS.words,
   commands: FIRST_STEPS.commands,
