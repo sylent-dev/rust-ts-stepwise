@@ -633,6 +633,12 @@ settings-sounds = Sounds
 # The family of the values of Sounds: `sounds-<value>` (`soundsMessage`).
 sounds-off = Off
 sounds-on = On
+# Whether a track plays behind the screen, apart from the sounds, without a sentence: its two values
+# say it.
+settings-music = Music
+# The family of the values of Music: `music-<value>` (`musicMessage`).
+music-off = Off
+music-on = On
 # The button that clears the progress, without a sentence: its name says what it does. It fills
 # in red while the pointer or the focus rests on it, and a press counts only once it is full.
 settings-clear = Clear all progress

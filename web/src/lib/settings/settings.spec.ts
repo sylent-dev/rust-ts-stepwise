@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { NORMAL_SPEED, SPEEDS } from '#lib/run/pace.ts';
-import { DEFAULT_SETTINGS, isTheme, SOUNDS, soundsMessage, THEMES } from './settings.ts';
+import {
+	DEFAULT_SETTINGS,
+	isTheme,
+	MUSIC,
+	musicMessage,
+	SOUNDS,
+	soundsMessage,
+	THEMES
+} from './settings.ts';
 
 describe('the themes', () => {
 	it('are told from any other value', () => {
@@ -27,5 +35,15 @@ describe('the sounds', () => {
 
 	it('show Off then On, each by its message', () => {
 		expect(SOUNDS.map(soundsMessage)).toEqual(['sounds-off', 'sounds-on']);
+	});
+});
+
+describe('the music', () => {
+	it('is off at a first visit, apart from the sounds', () => {
+		expect(DEFAULT_SETTINGS.music).toBe(false);
+	});
+
+	it('shows Off then On, each by its message', () => {
+		expect(MUSIC.map(musicMessage)).toEqual(['music-off', 'music-on']);
 	});
 });

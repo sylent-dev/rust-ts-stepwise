@@ -34,6 +34,15 @@ export function chooseSounds(on: boolean): void {
 	saveSettings(store, current);
 }
 
+/**
+ * Turns the music on or off: the track of the screen fades in, or what plays fades out, and it is
+ * saved. The panel wakes the music as it is turned on, so that the browser lets it play.
+ */
+export function chooseMusic(on: boolean): void {
+	current.music = on;
+	saveSettings(store, current);
+}
+
 /** Takes the settings as the browser holds them now: another tab has just saved them. */
 export function followSavedSettings(): void {
 	Object.assign(current, loadSettings(store));

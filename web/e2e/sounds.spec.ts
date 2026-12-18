@@ -109,14 +109,17 @@ async function forget(page: Page): Promise<void> {
 /** Turns **Sounds** off in the panel of the settings, then closes it. */
 async function turnSoundsOff(page: Page): Promise<void> {
 	await page.getByRole('button', { name: 'Settings' }).click();
-	await page.getByRole('radio', { name: 'Off' }).click();
+	await page
+		.getByRole('radiogroup', { name: 'Sounds' })
+		.getByRole('radio', { name: 'Off' })
+		.click();
 	await page.keyboard.press('Escape');
 }
 
 /** Turns **Sounds** on in the panel of the settings, then closes it. */
 async function turnSoundsOn(page: Page): Promise<void> {
 	await page.getByRole('button', { name: 'Settings' }).click();
-	await page.getByRole('radio', { name: 'On' }).click();
+	await page.getByRole('radiogroup', { name: 'Sounds' }).getByRole('radio', { name: 'On' }).click();
 	await page.keyboard.press('Escape');
 }
 

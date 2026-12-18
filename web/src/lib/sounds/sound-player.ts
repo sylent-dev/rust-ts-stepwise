@@ -1,6 +1,6 @@
-// What plays the sounds in the page (see Sounds in specs.md): one audio context, made at the first
-// sound, since a page that never plays one opens no audio of the system, and woken by a press of
-// the learner, since a browser plays the sounds of a page only after one.
+// What plays the sounds in the page (see Sounds in specs.md): the audio context of the page, asked
+// for at the first sound, since a page that never plays one opens no audio of the system, and woken
+// by a press of the learner, since a browser plays the sounds of a page only after one.
 
 import { playSound, VOLUME, type Sound } from './recipes.ts';
 
@@ -48,10 +48,10 @@ export class SoundPlayer {
 	readonly #own: ChannelKey = {};
 
 	/**
-	 * A player that makes its context with `makeContext`, the one of the browser by default;
-	 * nothing plays where it makes none.
+	 * A player that asks for its context with `makeContext`, once, at its first sound: the one of
+	 * the page (`pageAudio`), which the music shares. Nothing plays where it gets none.
 	 */
-	constructor(makeContext: () => AudioContext | undefined = browserContext) {
+	constructor(makeContext: () => AudioContext | undefined) {
 		this.#makeContext = makeContext;
 	}
 
@@ -146,20 +146,5 @@ export class SoundPlayer {
 			this.#playing.set(key, playing);
 		}
 		return playing;
-	}
-}
-
-/**
- * The audio context of the browser; none where the browser has none, or refuses to make one,
- * where the page goes on without sounds.
- */
-function browserContext(): AudioContext | undefined {
-	// The types of a browser say that `AudioContext` is always there: it isn't in a test, which
-	// Node runs.
-	if (!('AudioContext' in globalThis)) return undefined;
-	try {
-		return new AudioContext();
-	} catch {
-		return undefined;
 	}
 }

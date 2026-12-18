@@ -31,16 +31,19 @@ export interface Settings {
 	speed: number;
 	/** Whether a run plays its sounds (see Sounds in specs.md). */
 	sounds: boolean;
+	/** Whether a track plays behind the screen (see Music in specs.md), apart from the sounds. */
+	music: boolean;
 }
 
 /**
  * The settings of a first visit: Day Desk, so that a whole class sees the same screen, the normal
- * speed, and no sound, so that a classroom stays quiet.
+ * speed, and neither sound nor music, so that a classroom stays quiet.
  */
 export const DEFAULT_SETTINGS: Readonly<Settings> = {
 	theme: 'day-desk',
 	speed: NORMAL_SPEED,
-	sounds: false
+	sounds: false,
+	music: false
 };
 
 /** The two values of **Sounds**, as its segments show them, from left to right. */
@@ -52,4 +55,18 @@ export type SoundsValue = (typeof SOUNDS)[number];
 /** The name of the message that holds a value of **Sounds**: `sounds-on`. */
 export function soundsMessage(value: SoundsValue): string {
 	return `sounds-${value}`;
+}
+
+/** The two values of **Music**, as its segments show them, from left to right. */
+export const MUSIC = ['off', 'on'] as const;
+
+/** A value of **Music**, as its segments show it. */
+export type MusicValue = (typeof MUSIC)[number];
+
+/**
+ * The name of the message that holds a value of **Music**: `music-on`. Its own, beside those of
+ * **Sounds**, since a language may say it otherwise (in French, *la musique* is feminine).
+ */
+export function musicMessage(value: MusicValue): string {
+	return `music-${value}`;
 }

@@ -31,13 +31,20 @@ describe('the settings saved', () => {
 		expect(loadSettings(store)).toEqual({ ...DEFAULT_SETTINGS, sounds });
 	});
 
+	it.each([true, false])('come back as they were saved, with the music %s', (music) => {
+		const { store } = storeWith(SETTINGS_KEY);
+		saveSettings(store, { ...DEFAULT_SETTINGS, music });
+		expect(loadSettings(store)).toEqual({ ...DEFAULT_SETTINGS, music });
+	});
+
 	it('are saved with the version of their shape, the speed as its steps per second', () => {
 		const { store, held } = storeWith(SETTINGS_KEY);
-		saveSettings(store, { theme: 'night-desk', speed: 5, sounds: true });
+		saveSettings(store, { theme: 'night-desk', speed: 5, sounds: true, music: false });
 		expect(JSON.parse(held[SETTINGS_KEY] ?? '')).toEqual({
 			theme: 'night-desk',
 			speed: 5,
 			sounds: true,
+			music: false,
 			version: 1
 		});
 	});
@@ -47,12 +54,13 @@ describe('the settings saved', () => {
 			SETTINGS_KEY,
 			'{"theme":"day-desk","language":"fr","version":1}'
 		);
-		saveSettings(store, { theme: 'night-desk', speed: 5, sounds: false });
+		saveSettings(store, { theme: 'night-desk', speed: 5, sounds: false, music: true });
 		expect(JSON.parse(held[SETTINGS_KEY] ?? '')).toEqual({
 			theme: 'night-desk',
 			language: 'fr',
 			speed: 5,
 			sounds: false,
+			music: true,
 			version: 1
 		});
 	});
@@ -63,11 +71,12 @@ describe('the settings saved', () => {
 			'{"theme":"day-desk","language":"fr","version":0}'
 		]) {
 			const { store, held } = storeWith(SETTINGS_KEY, value);
-			saveSettings(store, { theme: 'night-desk', speed: 5, sounds: false });
+			saveSettings(store, { theme: 'night-desk', speed: 5, sounds: false, music: true });
 			expect(JSON.parse(held[SETTINGS_KEY] ?? '')).toEqual({
 				theme: 'night-desk',
 				speed: 5,
 				sounds: false,
+				music: true,
 				version: 1
 			});
 		}
@@ -76,7 +85,7 @@ describe('the settings saved', () => {
 	it('leave what a newer version saved, which they can’t read', () => {
 		const newer = '{"theme":"day-desk","language":"fr","version":2}';
 		const { store, held } = storeWith(SETTINGS_KEY, newer);
-		saveSettings(store, { theme: 'night-desk', speed: 5, sounds: false });
+		saveSettings(store, { theme: 'night-desk', speed: 5, sounds: false, music: true });
 		expect(held[SETTINGS_KEY]).toBe(newer);
 	});
 
@@ -130,25 +139,41 @@ describe('the settings saved', () => {
 		expect(loadSettings(storeWith(SETTINGS_KEY, value).store).sounds).toBe(false);
 	});
 
+	it.each([
+		['no music', '{"theme":"night-desk","sounds":true,"version":1}'],
+		['music written as a text', '{"music":"true","version":1}'],
+		['music written as a number', '{"music":1,"version":1}'],
+		['another version', '{"music":true,"version":2}']
+	])('take no music with %s', (_, value) => {
+		expect(loadSettings(storeWith(SETTINGS_KEY, value).store).music).toBe(false);
+	});
+
 	it('keep each setting beside one they can’t read', () => {
 		expect(
 			loadSettings(
-				storeWith(SETTINGS_KEY, '{"theme":"night-desk","speed":"fast","sounds":true,"version":1}')
-					.store
+				storeWith(
+					SETTINGS_KEY,
+					'{"theme":"night-desk","speed":"fast","sounds":true,"music":"on","version":1}'
+				).store
 			)
 		).toEqual({
 			theme: 'night-desk',
 			speed: DEFAULT_SETTINGS.speed,
-			sounds: true
+			sounds: true,
+			music: false
 		});
 		expect(
 			loadSettings(
-				storeWith(SETTINGS_KEY, '{"theme":"dusk-desk","speed":20,"sounds":"on","version":1}').store
+				storeWith(
+					SETTINGS_KEY,
+					'{"theme":"dusk-desk","speed":20,"sounds":"on","music":true,"version":1}'
+				).store
 			)
 		).toEqual({
 			theme: DEFAULT_SETTINGS.theme,
 			speed: 20,
-			sounds: false
+			sounds: false,
+			music: true
 		});
 	});
 });

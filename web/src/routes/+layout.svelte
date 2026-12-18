@@ -1,9 +1,10 @@
 <!-- What every page shares: its styles (lib/styles/app.css); the settings, which the page
-     follows, its sounds included; the progress, which follows another tab, its clearing too; and
-     the message of a window too small, which takes the place of any screen. -->
+     follows, its sounds and its music included; the progress, which follows another tab, its
+     clearing too; and the message of a window too small, which takes the place of any screen. -->
 <script lang="ts">
 	import '#lib/styles/app.css';
 	import { onMount } from 'svelte';
+	import { page } from '$app/state';
 	import { applicationStarted } from '#lib/page/startup.svelte.ts';
 	import { followClearing, followSavedProgress } from '#lib/progress/current-progress.svelte.ts';
 	import { clearedBy, PROGRESS_KEY } from '#lib/progress/saved-progress.ts';
@@ -11,6 +12,8 @@
 	import { SETTINGS_KEY } from '#lib/settings/saved-settings.ts';
 	import { currentWindow } from '#lib/shell/current-window.svelte.ts';
 	import WindowMessage from '#lib/shell/window-message.svelte';
+	import { pageMusic } from '#lib/music/page-music.ts';
+	import { screenTrack } from '#lib/music/tracks.ts';
 	import { pageSounds } from '#lib/sounds/page-sounds.ts';
 	import type { LayoutProps } from './$types';
 
@@ -47,6 +50,29 @@
 		if (!settings.sounds) pageSounds.stop();
 	});
 
+	/** Whether the tab of the page is hidden: another tab in front, the window minimized. */
+	let hidden = $state(document.hidden);
+
+	// The music fades out while the tab is hidden, then goes on from where it stopped. It is told
+	// first, so that a page opened in a tab behind another one starts no track.
+	$effect(() => {
+		pageMusic.hide(hidden);
+	});
+
+	// The track of the screen while the setting **Music** is on, here or in another tab: none on
+	// the page of an error. Turned off, what plays fades out.
+	$effect(() => {
+		pageMusic.play(settings.music && !page.error ? screenTrack(page.route.id) : undefined);
+	});
+
+	/**
+	 * A press of the learner: the browser lets the page play after the first one, so the music
+	 * starts with it, and wakes with any one after the browser has put it to sleep.
+	 */
+	function wakeMusic() {
+		pageMusic.wake();
+	}
+
 	/**
 	 * Another tab where Stepwise is open has saved something: a change of the settings applies
 	 * here too, at once, a map passed there is passed here, and every level that it put back in
@@ -59,7 +85,12 @@
 	}
 </script>
 
-<svelte:window {onstorage} />
+<svelte:window {onstorage} onpointerdowncapture={wakeMusic} onkeydowncapture={wakeMusic} />
+<svelte:document
+	onvisibilitychange={() => {
+		hidden = document.hidden;
+	}}
+/>
 
 <!-- Under the message of a window too small, the screen stays in the page as it was, out of
      sight and out of reach: it comes back with its state once the window is large enough. -->

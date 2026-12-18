@@ -1,15 +1,25 @@
 <!-- The panel of the settings (see Settings in specs.md): a row per setting, its name and its
      sentence on the left, its control on the right. A change applies at once and is saved; the
      sounds turned on play the sound of a success once, so that the learner hears at once that
-     they work, and how loud. **Clear all progress** stands alone at its end. -->
+     they work, and how loud; the music turned on fades in, from the layout of the page, which
+     follows the setting. **Clear all progress** stands alone at its end. -->
 <script lang="ts">
 	import { t } from '#lib/i18n.ts';
 	import Panel from '#lib/shell/panel.svelte';
 	import { pageSounds } from '#lib/sounds/page-sounds.ts';
 	import ClearProgressButton from './clear-progress-button.svelte';
-	import { chooseSounds, chooseTheme, settings } from './current-settings.svelte.ts';
+	import { chooseMusic, chooseSounds, chooseTheme, settings } from './current-settings.svelte.ts';
 	import Segments from './segments.svelte';
-	import { SOUNDS, soundsMessage, themeMessage, THEMES, type SoundsValue } from './settings.ts';
+	import {
+		MUSIC,
+		musicMessage,
+		SOUNDS,
+		soundsMessage,
+		themeMessage,
+		THEMES,
+		type MusicValue,
+		type SoundsValue
+	} from './settings.ts';
 
 	let { open = $bindable() }: { open: boolean } = $props();
 
@@ -19,10 +29,17 @@
 
 	const sounds = SOUNDS.map((value) => ({ value, label: t(soundsMessage(value)) }));
 
+	const music = MUSIC.map((value) => ({ value, label: t(musicMessage(value)) }));
+
 	/** Turns the sounds on or off; on, the sound of a success plays once, in this tab alone. */
 	function chooseSoundsValue(value: SoundsValue) {
 		chooseSounds(value === 'on');
 		if (value === 'on') pageSounds.play('success');
+	}
+
+	/** Turns the music on or off, in every tab where Stepwise is open. */
+	function chooseMusicValue(value: MusicValue) {
+		chooseMusic(value === 'on');
 	}
 </script>
 
@@ -48,6 +65,15 @@
 				options={sounds}
 				value={settings.sounds ? 'on' : 'off'}
 				onchoose={chooseSoundsValue}
+			/>
+		</div>
+		<div class="row">
+			<b id="{id}-music">{t('settings-music')}</b>
+			<Segments
+				labelledby="{id}-music"
+				options={music}
+				value={settings.music ? 'on' : 'off'}
+				onchoose={chooseMusicValue}
 			/>
 		</div>
 		<div class="row is-end">
