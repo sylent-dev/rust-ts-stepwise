@@ -1,5 +1,6 @@
-// What the tests of the sounds share: an audio context that plays nothing and writes down what it
-// is asked, since Node, which runs the tests, has no Web Audio API. Used by the tests alone.
+// What the tests of the sounds and of the music share: an audio context that plays nothing and
+// writes down what it is asked, since Node, which runs the tests, has no Web Audio API. Used by the
+// tests alone.
 
 /** What a parameter of a node is asked: its value, set or ramped to, from `time` in seconds. */
 export interface ParamEvent {
@@ -57,22 +58,28 @@ export class FakeGain extends FakeNode {
 	readonly gain = new FakeParam(1);
 }
 
-/** What makes a sound: an oscillator, or the buffer of a burst of noise. */
+/** What makes a sound: an oscillator, or a buffer, a burst of noise or a track of the music. */
 export class FakeSource extends FakeNode {
-	readonly kind: 'oscillator' | 'noise';
+	readonly kind: 'oscillator' | 'buffer';
 	type = 'sine';
 	readonly frequency = new FakeParam(440);
 	buffer: unknown;
+	loop = false;
+	loopStart = 0;
+	loopEnd = 0;
 	startedAt: number | undefined;
+	/** Where in its buffer it starts, in seconds. */
+	startedFrom: number | undefined;
 	stoppedAt: number | undefined;
 
-	constructor(context: FakeAudioContext, kind: 'oscillator' | 'noise') {
+	constructor(context: FakeAudioContext, kind: 'oscillator' | 'buffer') {
 		super(context);
 		this.kind = kind;
 	}
 
-	start(time: number): void {
+	start(time: number, offset = 0): void {
 		this.startedAt = time;
+		this.startedFrom = offset;
 	}
 
 	stop(time: number): void {
@@ -86,6 +93,11 @@ export class FakeAudioContext {
 	/** `interrupted` is a state of Safari alone, which the types of a browser don't know. */
 	state: 'suspended' | 'running' | 'closed' | 'interrupted';
 	resumed = 0;
+	suspended = 0;
+	/** The bytes given to decode, in order. */
+	readonly decoded: ArrayBuffer[] = [];
+	/** Whether a decoding fails, as for a file that isn't audio. */
+	decodingFails = false;
 	readonly destination: FakeNode;
 	/** The sources made, in order. */
 	readonly sources: FakeSource[] = [];
@@ -103,6 +115,19 @@ export class FakeAudioContext {
 		return Promise.resolve();
 	}
 
+	suspend(): Promise<void> {
+		this.suspended += 1;
+		this.state = 'suspended';
+		return Promise.resolve();
+	}
+
+	/** A buffer as long, in seconds, as the bytes it is given are many. */
+	decodeAudioData(bytes: ArrayBuffer): Promise<{ duration: number }> {
+		this.decoded.push(bytes);
+		if (this.decodingFails) return Promise.reject(new Error('not audio'));
+		return Promise.resolve({ duration: bytes.byteLength });
+	}
+
 	createGain(): FakeGain {
 		const gain = new FakeGain(this);
 		this.gains.push(gain);
@@ -116,7 +141,7 @@ export class FakeAudioContext {
 	}
 
 	createBufferSource(): FakeSource {
-		const source = new FakeSource(this, 'noise');
+		const source = new FakeSource(this, 'buffer');
 		this.sources.push(source);
 		return source;
 	}
@@ -157,8 +182,8 @@ export function heardIn(context: FakeAudioContext): Heard[] {
 	return context.sources.map((source) => {
 		const first = source.frequency.events[0];
 		return {
-			kind: source.kind,
-			freq: source.kind === 'noise' || !first ? undefined : Math.round(first.value),
+			kind: source.kind === 'buffer' ? 'noise' : 'oscillator',
+			freq: source.kind === 'buffer' || !first ? undefined : Math.round(first.value),
 			at: source.startedAt === undefined ? undefined : Math.round(source.startedAt * 1000)
 		};
 	});

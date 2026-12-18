@@ -34,6 +34,15 @@ export function chooseSounds(on: boolean): void {
 	saveSettings(store, current);
 }
 
+/**
+ * Turns the music on or off, and it is saved: the layout of the page follows the setting, the
+ * track of the screen fading in, or what plays fading out.
+ */
+export function chooseMusic(on: boolean): void {
+	current.music = on;
+	saveSettings(store, current);
+}
+
 /** Takes the settings as the browser holds them now: another tab has just saved them. */
 export function followSavedSettings(): void {
 	Object.assign(current, loadSettings(store));

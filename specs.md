@@ -474,11 +474,12 @@ When the setting **Music** is on, a track loops behind the screen, composed with
 | The level screen and the sandbox | **Engines idling**: an electronic breakbeat held back, as the wait before the start of a race; its drums come and go little by little, so that nothing startles a learner who thinks (the owner, 2026-12-17, over twenty-three calm ones). | 2:08 |
 | The manual in its own tab | None: silence, for the reading. Its drawer, over the level screen, leaves the music of the level playing. | |
 
-- A track loops without a seam. It goes on from the title screen to the home screen, and from one level to the next; between two tracks, one fades out as the other fades in.
+- A track loops without a seam. It goes on from the title screen to the home screen, and from one level to the next; between two tracks, one fades out as the other fades in, in about 2 seconds, as a track fades in when the music is turned on, and out when it is turned off. A track that comes back starts from its beginning, whose first bars are the softest (the owner, 2026-12-18, over where it stopped, which could bring it back at its height): from a level back to the home screen, **Neon workshop** starts again with its chords alone.
 - It stays behind the sounds of a run: both tracks play at 20 on the scale where the sounds play at 60, a gain of 0.04 (tuned by ear by the owner over the sounds of three runs, 2026-12-17). No volume setting, as for the sounds.
-- The files (MP3, 2.6 MB each) are loaded only once the music is on.
-- The browser plays nothing before a first click or a first key on the page: the music starts with it.
-- While its tab is hidden (another tab in front, the window minimized), the music is silent: it fades out, then goes on from where it stopped once the tab is back (the owner, 2026-12-17). A learner who leaves for a video or for another lesson hears nothing of Stepwise. A window that stays in sight behind another one keeps its music.
+- The files (MP3, 2.6 MB each) are loaded only once the music is on, each when a screen first asks for it, and the music starts once its file is there: the screen before keeps its own until then.
+- The browser plays nothing before a first click or a first key on the page: the music starts with it, its file loaded before.
+- A track whose file can't load or play leaves its screens silent, without a message, until the page loads again: the music is never worth an error. The page of an error has no music.
+- While its tab is hidden (another tab in front, the window minimized), the music is silent: it fades out in about a second, then goes on from where it stopped once the tab is back, as it fades in (the owner, 2026-12-17). A learner who leaves for a video or for another lesson hears nothing of Stepwise. A window that stays in sight behind another one keeps its music.
 - The scene of the title screen has no music of its own (the owner, 2026-12-17): it plays as the page opens, before any click, so it would hardly ever be heard. Where the browser lets a sound play at once, **Neon workshop** starts with the scene: its first bars, the chords alone, go with the robot that comes in.
 - The music follows the setting **Music** alone, not the request for less motion.
 

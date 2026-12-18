@@ -36,6 +36,11 @@ const LEAVES_BUT_FOR_A_DRAWING = leavesItsFolder(
 	String.raw`\.\./\.\./\.\./docs/mockups/world-elements/daylight/[^/]+\.svg(\?raw)?`
 );
 
+// The tracks of the music live with their workshop, outside `web/`.
+const LEAVES_BUT_FOR_A_TRACK = leavesItsFolder(
+	String.raw`\.\./\.\./\.\./\.\./docs/mockups/music/tracks/[^/]+\.mp3`
+);
+
 const GENERATED_MODULE = {
 	regex: '^#lib/wasm/',
 	message:
@@ -267,6 +272,11 @@ export default defineConfig(
 		// The one module that reads the drawings: the rule of the root, but for their files.
 		files: ['src/lib/elements.ts'],
 		rules: refuse(LEAVES_BUT_FOR_A_DRAWING, GENERATED_MODULE, ANY_FOLDER)
+	},
+	{
+		// The one module that reads the tracks: the rule of its folder, but for their files.
+		files: ['src/lib/music/tracks.ts'],
+		rules: refuse(LEAVES_BUT_FOR_A_TRACK, GENERATED_MODULE, itsOwnFolder('music'))
 	},
 	{
 		files: ['src/lib/map/**'],

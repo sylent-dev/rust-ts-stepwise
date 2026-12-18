@@ -40,7 +40,14 @@ import {
 	levelMessage,
 	OPTIONAL_LEVEL_PARTS
 } from '#lib/levels/levels.ts';
-import { SOUNDS, soundsMessage, themeMessage, THEMES } from '#lib/settings/settings.ts';
+import {
+	MUSIC,
+	musicMessage,
+	SOUNDS,
+	soundsMessage,
+	themeMessage,
+	THEMES
+} from '#lib/settings/settings.ts';
 import { KEY_NAMES, keyMessage } from '#lib/shell/commands.ts';
 import { adviceMessage, WINDOW_ADVICES } from '#lib/shell/window-size.ts';
 import page from '../app.html?raw';
@@ -78,6 +85,7 @@ const FAMILIES: Readonly<Record<string, Family>> = {
 	},
 	themeMessage: { prefix: 'theme-', names: THEMES.map(themeMessage) },
 	soundsMessage: { prefix: 'sounds-', names: SOUNDS.map(soundsMessage) },
+	musicMessage: { prefix: 'music-', names: MUSIC.map(musicMessage) },
 	adviceMessage: { prefix: 'window-advice-', names: WINDOW_ADVICES.map(adviceMessage) },
 	commandMessage: { prefix: 'command-', names: COMMAND_TEXTS.map(commandMessage) },
 	elementMessage: {
