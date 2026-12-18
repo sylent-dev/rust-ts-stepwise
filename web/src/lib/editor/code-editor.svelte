@@ -10,7 +10,7 @@
      the editor hides no line once the code has scrolled to its end: the padding of the code by
      default. -->
 <script lang="ts">
-	import { EditorState, type Extension } from '@codemirror/state';
+	import { EditorState, type Extension, Text } from '@codemirror/state';
 	import { EditorView } from '@codemirror/view';
 	import { untrack } from 'svelte';
 	import { t } from '#lib/i18n.ts';
@@ -19,7 +19,7 @@
 	import { followEditing } from './editing.svelte.ts';
 	import { type CodeChange, codeChange, type Editing } from './edits.ts';
 	import { lockOf, setLock } from './lock.ts';
-	import { lockedLines } from './locked-lines.ts';
+	import { lockedLines, openingCursor } from './locked-lines.ts';
 	import { type RunLine, showLine } from './run-lines.ts';
 	import { editorSetup } from './setup.ts';
 	import { isTyped } from './typing.ts';
@@ -132,11 +132,12 @@
 		const lockedPart = lockedText ? lockedLines(lockedText, t('editor-locked-line')) : [];
 		/**
 		 * A state of the editor on a text and its breakpoints, its code locked or not as the screen
-		 * says now.
+		 * says now, the cursor where the learner writes next.
 		 */
 		const stateOn = (doc: string, saved: readonly number[]) =>
 			EditorState.create({
 				doc,
+				selection: { anchor: openingCursor(Text.of(doc.split(/\r\n?|\n/)), lockedText) },
 				extensions: [
 					extensions,
 					untrack(() => parts),

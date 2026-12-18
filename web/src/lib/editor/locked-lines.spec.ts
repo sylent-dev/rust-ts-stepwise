@@ -9,6 +9,7 @@ import {
 	litPadlocks,
 	lockedLines,
 	lockedStart,
+	openingCursor,
 	padlockLight,
 	padlockLines,
 	touchedPadlocks
@@ -66,6 +67,17 @@ describe('the place of the locked lines', () => {
 		]) {
 			expect(lockedStart(Text.of(text.split('\n')), LOCKED), text).toBeUndefined();
 		}
+	});
+
+	it('opens the code with the cursor at the end of the line above them, or at the end of the code', () => {
+		const doc = (text: string) => Text.of(text.split('\n'));
+		expect(openingCursor(doc(STARTING), LOCKED)).toBe(STARTING.indexOf('\nsquare()'));
+		expect(openingCursor(doc(LOCKED), LOCKED)).toBe(0);
+		// A code that doesn't end with them, as one saved before its level locked them, and a code
+		// without locked lines, end where the learner writes.
+		const changed = STARTING.replace('repeat 6', 'repeat 7');
+		expect(openingCursor(doc(changed), LOCKED)).toBe(changed.length);
+		expect(openingCursor(doc('# Paint\nforward()\n'), undefined)).toBe(18);
 	});
 
 	it('gives a padlock to each locked line, not to the empty line after them', () => {

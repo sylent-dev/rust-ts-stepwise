@@ -1,7 +1,8 @@
 // The levels in their order (see Levels and progression in specs.md): the header of a level, its
 // chapter, its number and the bar of the progress, and its name, which leads back to every level;
 // the levels opening in order, a level still locked opened by its address; **Previous level** and
-// **Next level**; a goal of the last line printed; the locked lines of a starting code. On the first
+// **Next level**; a goal of the last line printed; the locked lines of a starting code; the cursor
+// where the learner writes next when a level opens. On the first
 // levels of the website, in their order (`web/levels/chapters.toml`), on Tell me how far, on Two
 // sunny squares, and on its last level.
 import type { Page } from '@playwright/test';
@@ -9,6 +10,7 @@ import {
 	codeOf,
 	codeText,
 	control,
+	cursorOf,
 	editorSays,
 	expect,
 	levelsDone,
@@ -147,9 +149,9 @@ test('Next level, greyed until the level is done, opens the next one with the ke
 	await expect(page.getByRole('listbox', { name: 'Commands' })).toBeVisible();
 	await page.keyboard.press('Escape');
 	await page.keyboard.type('x');
-	await expect(codeOf(page)).toContainText('x#');
+	await expect.poll(() => codeText(page)).toMatch(/\nx$/);
 	await page.keyboard.press('ControlOrMeta+z');
-	await expect(codeOf(page)).not.toContainText('x#');
+	await expect.poll(() => codeText(page)).not.toMatch(/x$/);
 
 	await menuName(page, 'Level').click();
 	await expect(menuRow(page, 'Next level')).toHaveAttribute('aria-disabled', 'true');
@@ -192,6 +194,26 @@ test('A goal of the last line printed names the line in the console, and passes 
 	await control(page, 'Run').click();
 	await expect(stateOf(page)).toHaveText('Ended · map 1 passed');
 	await expect(consolePanel).toContainText('Map 1 passed. Try map 2.');
+});
+
+test('A level opens with the cursor where the learner writes next: under its starting code, or above its locked lines', async ({
+	page
+}) => {
+	await openLevel(page, 1);
+	await expect(codeOf(page)).toBeFocused();
+	const starting = await codeText(page);
+	await expect(cursorOf(page)).toHaveText(`Ln ${String(starting.split('\n').length)}, Col 1`);
+	await page.keyboard.type('forward()');
+	expect(await codeText(page)).toBe(`${starting}forward()`);
+
+	const { number, levelBefore, startingCode } = TWO_SUNNY_SQUARES;
+	const task = startingCode.slice(0, startingCode.indexOf('\n'));
+	await openLevel(page, number, [levelBefore]);
+	await expect(codeOf(page)).toBeFocused();
+	await expect(cursorOf(page)).toHaveText(`Ln 1, Col ${String(task.length + 1)}`);
+	await page.keyboard.type('!');
+	expect(await codeText(page)).toBe(startingCode.replace(task, `${task}!`));
+	await expect(litPadlocks(page)).toHaveCount(0);
 });
 
 test('A locked line of a starting code refuses every change and lights its padlock, and the function is written above', async ({
