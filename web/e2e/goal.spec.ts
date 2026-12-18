@@ -4,8 +4,8 @@
 // starts and the command menu close it; the keys of a goal stand on their caps; its column New
 // lists what the level brings, each word a link to its entry of the manual, and grows to its
 // longest word; **Read the manual** opens the manual at the place of the level, in a tab of its
-// own. On levels of the website, First steps, Mixed-up lines, A long way, Bug hunt and Blue doors
-// (`web/levels/chapters.toml`).
+// own. On levels of the website, First steps, Around the corner, A long way, Bug hunt, Blue doors
+// and Blue dots, the last goal that names a key (`web/levels/chapters.toml`).
 import type { Page } from '@playwright/test';
 import {
 	codeOf,
@@ -177,6 +177,7 @@ test('The goal gives the keys of the screen to its text, each on its cap, never 
 	await expect(bubble).toBeVisible();
 
 	expect(await keyCaps(bubble.getByRole('paragraph'))).toEqual([['F9']]);
+	await expect(bubble).not.toContainText('toggle-breakpoint');
 	await expect(bubble).not.toContainText('[[');
 });
 

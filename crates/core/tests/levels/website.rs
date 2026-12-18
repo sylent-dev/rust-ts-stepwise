@@ -57,8 +57,7 @@ struct ProgramToFix {
     /// What fixes these errors alone, `(before, after)`: the program it gives still passes no
     /// map, so that the run shows the mistakes that the checks don't see.
     checks_fixed: &'static [(&'static str, &'static str)],
-    /// What the run of that program shows on every map, as the goal of the level tells the
-    /// learner to watch it.
+    /// What the run of that program shows on every map: the mistake that the checks don't see.
     run_shows: RunShows,
 }
 

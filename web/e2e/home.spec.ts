@@ -1,13 +1,14 @@
 // The home screen (see Home screen in specs.md): the path of the levels, a stone for each, which the
 // arrows move along where they point, and on the right the level chosen, its goal and its one
-// button, and on a level locked the field of a level code. On the first levels of the website, in
-// their order (`web/levels/chapters.toml`): First steps, Around the corner, Mixed-up lines, then the
-// four of Again and again.
+// button, and on a level locked the field of a level code. On the levels of the website, the first
+// ones most, in their order (`web/levels/chapters.toml`), and on Blue dots, the last goal that names
+// a key.
 import { readdirSync, readFileSync } from 'node:fs';
 import type { Locator, Page, Response } from '@playwright/test';
 import {
 	codeOf,
 	expect,
+	keyCaps,
 	levelsDone,
 	robotCellIn,
 	saveCode,
@@ -197,9 +198,11 @@ test('The goal names its shortcuts by their keys, as on the level screen', async
 	await openHome(page, ['garland']);
 	await stone(page, 43).click();
 	await expect(panel(page)).toHaveAccessibleName('43. Blue dots');
-	await expect(panel(page).getByText('Walk to the wall and paint')).toBeVisible();
+	const goal = panel(page).getByText('Walk to the wall and paint');
+	await expect(goal).toBeVisible();
+	expect(await keyCaps(goal)).toEqual([['F9']]);
+	await expect(panel(page)).not.toContainText('toggle-breakpoint');
 	await expect(panel(page)).not.toContainText('[[');
-	await expect(panel(page).locator('kbd').first()).toBeVisible();
 });
 
 test('The scene shows the start of the level to play, and the drawing of a level done', async ({
