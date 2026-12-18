@@ -1,7 +1,8 @@
 // The levels in their order (see Levels and progression in specs.md): the header of a level, its
 // chapter, its number and the bar of the progress, and its name, which leads back to every level;
 // the levels opening in order, a level still locked opened by its address; **Previous level** and
-// **Next level**; a goal of the last line printed; the locked lines of a starting code. On the first
+// **Next level**; a goal of the last line printed; the locked lines of a starting code; the cursor
+// where the learner writes next when a level opens. On the first
 // levels of the website, in their order (`web/levels/chapters.toml`), on Tell me how far, on Two
 // sunny squares, and on its last level.
 import type { Page } from '@playwright/test';
@@ -9,8 +10,10 @@ import {
 	codeOf,
 	codeText,
 	control,
+	cursorOf,
 	editorSays,
 	expect,
+	expectCode,
 	levelsDone,
 	lineOf,
 	litPadlocks,
@@ -37,14 +40,16 @@ const TELL_ME_HOW_FAR = { number: 32, levelBefore: 'as-high-as-far' };
 
 /**
  * Two sunny squares, the first level whose starting code locks its lines: its number, the stable
- * name of the level before it, its starting code, its locked lines 2 to 5 calling `square()`, and
- * the function that paints its squares, written above them.
+ * name of the level before it, its starting code, the line of its task and an empty line, where the
+ * learner writes, above its locked lines 3 to 6 calling `square()`, these lines, and the function
+ * that paints its squares, written above them.
  */
 const TWO_SUNNY_SQUARES = {
 	number: 48,
 	levelBefore: 'fizz-buzz',
 	startingCode:
-		'# Write the function square() above these lines\nsquare()\nrepeat 6:\n    forward()\nsquare()\n',
+		'# Write the function square() above these lines\n\nsquare()\nrepeat 6:\n    forward()\nsquare()\n',
+	locked: 'square()\nrepeat 6:\n    forward()\nsquare()\n',
 	square:
 		'function square():\n    start_painting(yellow)\n    repeat 4:\n        repeat 3:\n            forward()\n        turn_right()\n    stop_painting()\n\n'
 };
@@ -146,10 +151,11 @@ test('Next level, greyed until the level is done, opens the next one with the ke
 	await page.keyboard.press('Control+Space');
 	await expect(page.getByRole('listbox', { name: 'Commands' })).toBeVisible();
 	await page.keyboard.press('Escape');
+	const mixedUp = await codeText(page);
 	await page.keyboard.type('x');
-	await expect(codeOf(page)).toContainText('x#');
+	await expectCode(page, `${mixedUp}x`);
 	await page.keyboard.press('ControlOrMeta+z');
-	await expect(codeOf(page)).not.toContainText('x#');
+	await expectCode(page, mixedUp);
 
 	await menuName(page, 'Level').click();
 	await expect(menuRow(page, 'Next level')).toHaveAttribute('aria-disabled', 'true');
@@ -194,10 +200,29 @@ test('A goal of the last line printed names the line in the console, and passes 
 	await expect(consolePanel).toContainText('Map 1 passed. Try map 2.');
 });
 
+test('A level opens with the cursor where the learner writes next: under its starting code, or above its locked lines', async ({
+	page
+}) => {
+	await openLevel(page, 1);
+	await expect(codeOf(page)).toBeFocused();
+	const starting = await codeText(page);
+	await expect(cursorOf(page)).toHaveText(`Ln ${String(starting.split('\n').length)}, Col 1`);
+	await page.keyboard.type('forward()');
+	expect(await codeText(page)).toBe(`${starting}forward()`);
+
+	const { number, levelBefore, startingCode, locked } = TWO_SUNNY_SQUARES;
+	await openLevel(page, number, [levelBefore]);
+	await expect(codeOf(page)).toBeFocused();
+	await expect(cursorOf(page)).toHaveText('Ln 2, Col 1');
+	await page.keyboard.type('!');
+	expect(await codeText(page)).toBe(startingCode.replace(`\n${locked}`, `!\n${locked}`));
+	await expect(litPadlocks(page)).toHaveCount(0);
+});
+
 test('A locked line of a starting code refuses every change and lights its padlock, and the function is written above', async ({
 	page
 }) => {
-	const { number, levelBefore, startingCode, square } = TWO_SUNNY_SQUARES;
+	const { number, levelBefore, locked, square } = TWO_SUNNY_SQUARES;
 	await openLevel(page, number, [levelBefore]);
 	await expect(padlocks(page)).toHaveCount(4);
 	const code = await codeText(page);
@@ -222,7 +247,6 @@ test('A locked line of a starting code refuses every change and lights its padlo
 
 	// The line of the task, selected whole by a triple click, then typed over: the locked lines
 	// stay apart from it.
-	const locked = startingCode.slice(startingCode.indexOf('\n') + 1);
 	await lineOf(page, 1).click({ clickCount: 3 });
 	await page.keyboard.type('#');
 	expect(await codeText(page)).toBe(`#\n${locked}`);

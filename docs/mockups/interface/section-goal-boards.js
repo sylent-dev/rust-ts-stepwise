@@ -8,13 +8,13 @@ const goalBoard = (title, level) => `<div><span class="goal-board-title">${title
 
 const FIRST_STEPS = {
   title: "First steps",
-  goal: appText("Bring the robot onto the square, three cells ahead. The robot moves on the floor and bumps into the walls. Each line `forward()` moves it one cell: write the lines it needs, then press **Run** to watch your program."),
+  goal: appText("Bring the robot onto the square, three cells ahead."),
   words: ["#", "forward()"],
   commands: [["Run", "Ctrl+Enter"]],
 };
 const CORNER_TO_CORNER = {
   title: "Corner to corner",
-  goal: appText("Go to the far corner of the room, never the same size. `while` runs its block as long as its condition is true: it checks the condition before each round, and stops as soon as it is false. No count to find. A loop whose condition stays true never ends: **Pause** stops the robot where it is, and **Reset** puts the map back to its start."),
+  goal: appText("Go to the far corner of the room: the room is never the same size."),
   words: ["while"],
   commands: [["Pause", "Ctrl+Enter"], ["Reset", "Ctrl+Shift+Enter"]],
 };
@@ -31,18 +31,18 @@ const SMALL_MEDIUM_LARGE = {
 };
 const BLUE_DOORS = {
   title: "Blue doors",
-  goal: appText("Paint every door blue, and nothing else: a door has a wall on the robot’s left `and` a wall on its right. `left_is_clear()` and `right_is_clear()` read the cells on either side, as `front_is_clear()` reads the one in front. `not` turns a condition around: `not left_is_clear()` is true when the cell on the left is a wall. `and` joins two conditions, and is true when both are true."),
+  goal: appText("Paint every door blue, and nothing else: a door has a wall on both sides."),
   words: ["left_is_clear()", "right_is_clear()", "not", "and"],
   pointed: "right_is_clear()",
 };
 const BUG_HUNT = {
   title: "Bug hunt",
-  goal: appText("This program has two mistakes: fix them, so that the robot walks around the block to the square. The editor underlines the first one before the run: hold the mouse over it to read its message. Only the run shows the second one: watch where the robot goes."),
+  goal: appText("Fix the two mistakes in this program."),
 };
 
 const HINT_FIRST_STEPS = {
   title: "First steps",
-  goal: appText("Bring the robot onto the square, three cells ahead. The robot moves on the floor and bumps into the walls. Each line `forward()` moves it one cell: write the lines it needs, then press **Run** to watch your program."),
+  goal: appText("Bring the robot onto the square, three cells ahead."),
   hint: appText("Press **Run**: where does the robot stop, and why there?"),
   words: FIRST_STEPS.words,
   commands: FIRST_STEPS.commands,

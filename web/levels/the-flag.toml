@@ -7,11 +7,12 @@ manual = "functions#parameters"
 
 starting_code = '''
 # Write the function stripe(color, length) above these lines
+
 stripe(red, 7)
 stripe(yellow, 5)
 stripe(blue, 3)
 '''
-locked_from_line = 2
+locked_from_line = 3
 
 [[maps]]
 terrain = '''

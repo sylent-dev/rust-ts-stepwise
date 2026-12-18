@@ -6,13 +6,14 @@ manual = "functions"
 
 starting_code = '''
 # Write the function corner() above these lines
+
 repeat 4:
     while front_is_clear():
         forward()
     corner()
     turn_right()
 '''
-locked_from_line = 2
+locked_from_line = 3
 
 [[maps]]
 terrain = '''

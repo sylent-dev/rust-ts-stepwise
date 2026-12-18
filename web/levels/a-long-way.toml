@@ -6,7 +6,7 @@ new_words = ["repeat"]
 manual = "loops#repeat"
 
 starting_code = '''
-# Reach the square at the end of the hall
+# Bring the robot onto the square, far ahead
 '''
 
 [[maps]]

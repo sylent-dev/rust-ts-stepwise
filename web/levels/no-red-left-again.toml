@@ -7,7 +7,7 @@ new_commands = ["speed"]
 manual = "loops#break"
 
 starting_code = '''
-# Erase the red path to its end, on every map
+# Erase the red line to its end, on every map
 '''
 
 [[maps]]

@@ -8,12 +8,13 @@ manual = "functions"
 
 starting_code = '''
 # Write the function square() above these lines
+
 square()
 repeat 6:
     forward()
 square()
 '''
-locked_from_line = 2
+locked_from_line = 3
 
 [[maps]]
 terrain = '''

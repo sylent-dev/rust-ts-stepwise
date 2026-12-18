@@ -7,13 +7,14 @@ manual = "functions#return"
 
 starting_code = '''
 # Write the function is_door() above these lines
+
 while front_is_clear():
     forward()
     if is_door():
         start_painting(blue)
         stop_painting()
 '''
-locked_from_line = 2
+locked_from_line = 3
 
 [[maps]]
 terrain = '''

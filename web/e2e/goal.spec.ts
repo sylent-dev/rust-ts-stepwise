@@ -4,8 +4,8 @@
 // starts and the command menu close it; the keys of a goal stand on their caps; its column New
 // lists what the level brings, each word a link to its entry of the manual, and grows to its
 // longest word; **Read the manual** opens the manual at the place of the level, in a tab of its
-// own. On levels of the website, First steps, Mixed-up lines, A long way, Bug hunt and Blue doors
-// (`web/levels/chapters.toml`).
+// own. On levels of the website, First steps, Around the corner, A long way, Bug hunt, Blue doors
+// and Blue dots, the last goal that names a key (`web/levels/chapters.toml`).
 import type { Page } from '@playwright/test';
 import {
 	codeOf,
@@ -172,16 +172,13 @@ test('Read the manual opens the manual at the place of the level, in a tab of it
 test('The goal gives the keys of the screen to its text, each on its cap, never the name of its row', async ({
 	page
 }) => {
-	const done = { done: true, passed: {} };
-	await openLevel(page, 3, { 'first-steps': done, 'around-the-corner': done });
-	const bubble = bubbleOf(page, 'Mixed-up lines');
+	await openLevel(page, 43, { garland: { done: true, passed: {} } });
+	const bubble = bubbleOf(page, 'Blue dots');
 	await expect(bubble).toBeVisible();
 
-	expect(await keyCaps(bubble.getByRole('paragraph'))).toEqual([
-		['Alt', '↑'],
-		['Alt', '↓']
-	]);
-	await expect(bubble).not.toContainText('move-line');
+	expect(await keyCaps(bubble.getByRole('paragraph'))).toEqual([['F9']]);
+	await expect(bubble).not.toContainText('toggle-breakpoint');
+	await expect(bubble).not.toContainText('[[');
 });
 
 test('The column New lists what the level brings, each word on its chip and each command with its keys on their caps; a level that brings nothing has none', async ({

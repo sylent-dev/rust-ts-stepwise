@@ -10,6 +10,7 @@ manual = "your-first-program"
 starting_code = '''
 # Bring the robot onto the square
 # A line that starts with # is a comment: the robot skips it
+forward()
 '''
 
 [[maps]]

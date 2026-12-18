@@ -29,10 +29,11 @@ const CODE_TEXT_SQUARES = {
   title: "Small, medium, large",
   goal: appText("The program is written, its lines locked: it calls `square(2)`, `square(3)` and `square(4)`. Write the function above it, so that each call paints a yellow square of that side. `function square(side):` gives the function a parameter, `side`, and `-` subtracts."),
 };
+// The last goal that names a key, which goes at step 30b2 with the keys of the level texts.
 const CODE_TEXT_LINES = {
-  title: "Mixed-up lines",
-  goal: appText("Every line the robot needs is already written, in the wrong order. Put them back in order to bring it to the square: [[Alt+↑]] and [[Alt+↓]] move the line of the cursor."),
-  commands: [["Move line up", "Alt+↑"], ["Move line down", "Alt+↓"]],
+  title: "Blue dots",
+  goal: appText("Walk to the wall and paint every third cell blue, the cell in front of the robot being the first. The hall has a different length on each map. A click in the margin, left of a line number, sets a breakpoint there, and [[F9]] on the line of the cursor: the program pauses each time it reaches that line."),
+  commands: [["Toggle breakpoint", "F9"]],
 };
 const CODE_TEXT_ELSE_IF = {
   name: "else if",

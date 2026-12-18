@@ -10,7 +10,7 @@
      the editor hides no line once the code has scrolled to its end: the padding of the code by
      default. -->
 <script lang="ts">
-	import { EditorState, type Extension } from '@codemirror/state';
+	import { EditorState, type Extension, Text } from '@codemirror/state';
 	import { EditorView } from '@codemirror/view';
 	import { untrack } from 'svelte';
 	import { t } from '#lib/i18n.ts';
@@ -19,7 +19,7 @@
 	import { followEditing } from './editing.svelte.ts';
 	import { type CodeChange, codeChange, type Editing } from './edits.ts';
 	import { lockOf, setLock } from './lock.ts';
-	import { lockedLines } from './locked-lines.ts';
+	import { lockedLines, openingCursor } from './locked-lines.ts';
 	import { type RunLine, showLine } from './run-lines.ts';
 	import { editorSetup } from './setup.ts';
 	import { isTyped } from './typing.ts';
@@ -132,11 +132,15 @@
 		const lockedPart = lockedText ? lockedLines(lockedText, t('editor-locked-line')) : [];
 		/**
 		 * A state of the editor on a text and its breakpoints, its code locked or not as the screen
-		 * says now.
+		 * says now, the cursor where the learner writes next. The text is split into lines as
+		 * CodeMirror splits a text that it is given, without a `lineSeparator` of its own, so that
+		 * the cursor is placed in the document that the editor keeps.
 		 */
-		const stateOn = (doc: string, saved: readonly number[]) =>
-			EditorState.create({
+		const stateOn = (code: string, saved: readonly number[]) => {
+			const doc = Text.of(code.split(/\r\n?|\n/));
+			return EditorState.create({
 				doc,
+				selection: { anchor: openingCursor(doc, lockedText) },
 				extensions: [
 					extensions,
 					untrack(() => parts),
@@ -148,13 +152,15 @@
 					)
 				]
 			});
-		const view = new EditorView({
-			parent: block,
-			state: stateOn(
-				untrack(() => text),
-				untrack(() => breakpoints)
-			)
-		});
+		};
+		/** Scrolls the code just enough to show the cursor of a state, as it opens. */
+		const cursorInView = (state: EditorState) =>
+			EditorView.scrollIntoView(state.selection.main.head, { y: 'nearest' });
+		const first = stateOn(
+			untrack(() => text),
+			untrack(() => breakpoints)
+		);
+		const view = new EditorView({ parent: block, state: first, scrollTo: cursorInView(first) });
 		/** Shows a line of the run as the screen gives it now, unless it stands there already. */
 		const showNow = (line: RunLine, at: number | undefined) => {
 			const shown = showLine(view.state, line, at);
@@ -168,6 +174,7 @@
 			view,
 			(reopened) => {
 				view.setState(stateOn(reopened, []));
+				view.dispatch({ effects: cursorInView(view.state) });
 				untrack(() => {
 					showNow('next', next);
 					showNow('failed', failed);

@@ -44,125 +44,125 @@ chapter-challenges-title = Challenges
 ## The levels, in the order of the list: their title, their goal and their hint, if they have one.
 
 level-first-steps-title = First steps
-level-first-steps-goal = Bring the robot onto the square, three cells ahead. The robot moves on the floor and bumps into the walls. Each line `forward()` moves it one cell: write the lines it needs, then press **{ command-run }** to watch your program.
+level-first-steps-goal = Bring the robot onto the square, three cells ahead.
 level-first-steps-hint = Press **{ command-run }**: where does the robot stop, and why there?
 
 level-around-the-corner-title = Around the corner
-level-around-the-corner-goal = Take the robot around both corners to the square. `turn_left()` and `turn_right()` turn it a quarter turn on its cell, without moving it.
-level-around-the-corner-hint = Follow the path with your finger from the robot: count the cells straight ahead, then say which way it turns, to its own left or right.
+level-around-the-corner-goal = Take the robot around both corners to the square.
+level-around-the-corner-hint = Follow the corridor with your finger from the robot: count the cells straight ahead, then say which way the robot turns, to its own left or right.
 
 level-mixed-up-lines-title = Mixed-up lines
-level-mixed-up-lines-goal = Every line the robot needs is already written, in the wrong order. Put them back in order to bring it to the square: [[move-line-up]] and [[move-line-down]] move the line of the cursor.
+level-mixed-up-lines-goal = Put these lines in the right order, so that the robot reaches the square.
 level-mixed-up-lines-hint = The robot starts facing down: on which side of the screen is its left? Run the program and look at the line where it bumps.
 
 level-a-long-way-title = A long way
-level-a-long-way-goal = The square is thirteen cells away. Rather than writing `forward()` thirteen times, write a `repeat`: `repeat 3:` runs the lines of its block three times, the lines under it indented by four spaces.
-level-a-long-way-hint = Does your `repeat` look exactly like `repeat 3:` in the goal, its colon and the indented line under it included?
+level-a-long-way-goal = Bring the robot onto the square, far ahead.
+level-a-long-way-hint = Have you read the entry of `repeat`, in the column beside this hint? Does your `repeat` look exactly like its example, its colon and its indented line included?
 
 level-step-by-step-title = Step by step
-level-step-by-step-goal = Climb the staircase to the square. Each step is the same four moves: write them once, in the block of a `repeat`. The lines of a block are indented by four spaces, and the line after the block goes back to the left: [[indent-lines]] and [[unindent-lines]] move a line by four spaces.
-level-step-by-step-hint = Follow one stair with your finger: which moves bring the robot onto the next stair, facing right again as at the start? Then look at what is left after the last stair.
+level-step-by-step-goal = Climb the staircase to the square.
+level-step-by-step-hint = Follow one stair with your finger: which moves bring the robot onto the next stair, facing right again as at the start? Then look at what remains after the last stair.
 
 level-bug-hunt-title = Bug hunt
-level-bug-hunt-goal = This program has two mistakes: fix them, so that the robot walks around the block to the square. The editor underlines the first one before the run: hold the mouse over it to read its message. Only the run shows the second one: watch where the robot goes.
+level-bug-hunt-goal = Fix the two mistakes in this program.
 level-bug-hunt-hint = The line where the robot bumps is not always the line to fix: look at what the robot did before it.
 
 level-big-waves-title = Big waves
-level-big-waves-goal = Ride the waves, then go along the hall to the square. Each wave is the same moves: write them once, in the block of a `repeat`. The moves after the last wave go under the block, back to the left. Press **{ command-step }** to run the program one line at a time: each line of the block runs at each wave.
+level-big-waves-goal = Cross the waves, then go along the hall to the square.
 level-big-waves-hint = Press **{ command-step }** through the first wave: when the block ends, does the robot stand at the foot of the next wave, facing right as at the start?
 
 level-small-waves-title = Small waves
-level-small-waves-goal = Smaller waves this time: ride them to the square, one round of the block for each wave, then the moves after the last wave, back to the left.
-level-small-waves-hint = Trace one wave with your finger, from the robot to the foot of the next: what changes from a wave of { level-big-waves-title }? Then count the waves on the map.
+level-small-waves-goal = Smaller waves this time: cross them to the square.
+level-small-waves-hint = Follow one wave with your finger, from the robot to the foot of the next: how is it different from a wave of { level-big-waves-title }? Then count the waves on the map.
 
 level-red-carpet-title = Red carpet
-level-red-carpet-goal = Paint the four marked cells red, the robot’s cell first, then go to the square without painting the cells after them. `start_painting(red)` puts the brush down: it paints its cell, then every cell the robot moves into, until `stop_painting()` lifts it.
-level-red-carpet-hint = Look at the cells that the map flags after the run, then press **{ command-step }**: after which cell should the brush be lifted?
+level-red-carpet-goal = Paint the four marked cells red, the robot’s cell first, then go to the square without painting any other cell.
+level-red-carpet-hint = Look at the cells with a red flag after the run, then press **{ command-step }**: after which cell should the robot lift the brush?
 
 level-sunny-square-title = Sunny square
-level-sunny-square-goal = Paint a yellow square of side four. Each side is the same moves: a `repeat` can hold another `repeat`, its block indented four spaces further.
-level-sunny-square-hint = The robot already stands on the first cell of a side: how many steps does it take to reach the fourth?
+level-sunny-square-goal = Paint a yellow square of side four.
+level-sunny-square-hint = The robot already stands on the first cell of a side: how many moves forward bring it to the fourth?
 
 level-oops-wrong-row-title = Oops, wrong row
-level-oops-wrong-row-goal = The red line was painted on the wrong row. Erase it, then paint it blue on the row below, where the marks are. `start_erasing()` puts the eraser down: it removes the paint of its cell, then of every cell the robot moves into, until `stop_erasing()` lifts it.
-level-oops-wrong-row-hint = Press **{ command-step }** once the red is erased: where does the robot stand, and which way does it face, when the brush goes down?
+level-oops-wrong-row-goal = Erase the red line, then paint it blue on the row below.
+level-oops-wrong-row-hint = Press **{ command-step }** after the red is erased: where does the robot stand, and which way does it face, when the brush goes down?
 
 level-where-is-the-wall-title = Where is the wall?
-level-where-is-the-wall-goal = Walk to the square by the wall. This level has three maps, in the tabs above the map, and one program must pass them all: the wall is never at the same place. `if` runs its block only when its condition is true, and `front_is_clear()` is true when the cell in front of the robot is free; the edge of the map is a wall too. [[commands]] in the code lists every word the robot knows, the sensors among them.
+level-where-is-the-wall-goal = Walk to the square by the wall. This level has three maps, and the wall is never in the same place: one program must pass them all.
 level-where-is-the-wall-hint = Run your program on each map: where does the robot bump? Does it look in front before it moves?
 
 level-always-left-title = Always left
-level-always-left-goal = The corridor turns left, never at the same place. `else` follows the block of an `if`: its own block runs when the condition is false.
+level-always-left-goal = Follow the corridor to the square: it turns left, never in the same place.
 level-always-left-hint = Press **{ command-step }** up to the first corner: what does your program make the robot do when the cell in front is not free?
 
 level-on-the-red-line-title = On the red line
-level-on-the-red-line-goal = A red line on the floor, different on each map, turns left only: follow it to the square at its end. `front_is(red)` is true when the cell in front of the robot is red.
-level-on-the-red-line-hint = Your program of { level-always-left-title } followed the walls of a corridor, and nothing blocks the robot here: what can it read in front of it instead?
+level-on-the-red-line-goal = A red line on the floor, different on each map, turns left only: follow it to the square at its end.
+level-on-the-red-line-hint = Your program of { level-always-left-title } followed the walls of a corridor, and nothing blocks the robot here: what can it look at in front of it instead?
 
 level-no-red-left-title = No red left
-level-no-red-left-goal = A red path, different on each map, turns both ways now: put the eraser down and follow the path to the square at its end, so that no red is left. `left_is(red)` is true when the cell on the robot’s left is red, as `front_is(red)` for the cell in front. `else if` tries another condition when the one before is false.
-level-no-red-left-hint = Press **{ command-step }** until the robot goes the wrong way: on which side does the red go on, and which condition of your program reads that side?
+level-no-red-left-goal = Follow the red line to the square at its end, erasing it all: it turns both ways now, different on each map.
+level-no-red-left-hint = Press **{ command-step }** until the robot goes the wrong way: on which side does the red line continue, and which condition of your program looks at that side?
 
 level-blue-doors-title = Blue doors
-level-blue-doors-goal = Paint every door blue, and nothing else: a door has a wall on the robot’s left `and` a wall on its right. `left_is_clear()` and `right_is_clear()` read the cells on either side, as `front_is_clear()` reads the one in front. `not` turns a condition around: `not left_is_clear()` is true when the cell on the left is a wall. `and` joins two conditions, and is true when both are. To paint one cell, put the brush down and lift it at once: it paints its cell as soon as it is down.
-level-blue-doors-hint = Look at the cells that the map flags after the run: what stands on either side of each?
+level-blue-doors-goal = Paint every door blue, and nothing else: a door has a wall on both sides.
+level-blue-doors-hint = Look at the cells with a red flag after the run: what stands on each side of them?
 
 level-street-lights-title = Street lights
-level-street-lights-goal = Paint yellow every cell where a street opens on the robot’s left `or` on its right, and nothing else. `or` joins two conditions, and is true when one of them is true, or both.
-level-street-lights-hint = Look at the turnings that the map flags: on which side does each open, and is your condition true there?
+level-street-lights-goal = Paint yellow every cell where a street opens on the robot’s left or on its right, and nothing else.
+level-street-lights-hint = Look at the cells with a red flag: on which side does a street open at each, and is your condition true there?
 
 level-two-colors-one-path-title = Two colors, one path
-level-two-colors-one-path-goal = A path in yellow and blue, different on each map: follow it to the square at its end. A sensor reads one color: join two of them with `or`, as in `front_is(yellow) or front_is(blue)`.
-level-two-colors-one-path-hint = Press **{ command-step }** up to where the robot leaves the path: which color, on which side, did your conditions not read?
+level-two-colors-one-path-goal = A line in yellow and blue, different on each map: follow it to the square at its end.
+level-two-colors-one-path-hint = Press **{ command-step }** up to where the robot leaves the line: which color, on which side, did your conditions not look for?
 
 level-corner-to-corner-title = Corner to corner
-level-corner-to-corner-goal = Go to the far corner of the room, never the same size. `while` runs its block as long as its condition is true: it checks the condition before each round, and stops as soon as it is false. No count to find. A loop whose condition stays true never ends: **{ command-pause }** stops the robot where it is, and **{ command-reset }** puts the map back to its start.
+level-corner-to-corner-goal = Go to the far corner of the room: the room is never the same size.
 level-corner-to-corner-hint = Where does the robot stop on each map, and which way is the far corner from there?
 
 level-blue-frame-title = Blue frame
-level-blue-frame-goal = Paint the border of the room blue, all around, and nothing else: the room is never the same size. A `while` can go in the block of a `repeat`, as a `repeat` went in another.
+level-blue-frame-goal = Paint the border of the room blue, and nothing else: the room is never the same size.
 # "Your sunny square" names the square that the learner painted rather than the title of the level, on
 # purpose (decided with the owner on 2026-12-05): a title reads poorly in the middle of a sentence.
 level-blue-frame-hint = Your sunny square had sides of four cells: what ends a side here?
 
 level-wave-after-wave-title = Wave after wave
-level-wave-after-wave-goal = Ride the waves, then go along the hall to the square: a different number of waves on each map. A wave starts where the way goes up on the robot’s left.
-level-wave-after-wave-hint = Your `repeat` of { level-small-waves-title } counted the waves: how many are there on each map, and what can the robot see instead of counting?
+level-wave-after-wave-goal = Cross the waves, then go along the hall to the square: a different number of waves on each map.
+level-wave-after-wave-hint = Your `repeat` of { level-small-waves-title } counted the waves: how many are there on each map, and what can the robot look at instead of counting?
 
 level-stop-at-blue-title = Stop at blue
-level-stop-at-blue-goal = Paint the hall yellow up to the blue mark, without painting over it; on a map without a mark, up to the wall. `break` leaves the loop at once, wherever it stands in the block.
-level-stop-at-blue-hint = Watch the robot with **{ command-step }** as it nears the blue mark: does it look at the cell in front before it steps onto it, or after?
+level-stop-at-blue-goal = Paint the hall yellow up to the blue cell, without painting over it; on a map without a blue cell, up to the wall.
+level-stop-at-blue-hint = Watch the robot with **{ command-step }** when it comes close to the blue cell: does it look at the cell in front before it moves onto it, or after?
 
 level-no-red-left-again-title = No red left, again
-level-no-red-left-again-goal = Erase the red path again, never the same length. `while true` runs its block until a `break` leaves it: the loop ends where the path ends, when no red is left in front of the robot, on its left or on its right. `right_is(red)` is true when the cell on its right is red. The path is long: **{ speed-name }**, in the status bar, makes the robot go faster.
-level-no-red-left-again-hint = Watch the robot at the end of the path: what does your program make it do there?
+level-no-red-left-again-goal = Erase the red line again, following it to the square at its end: it is never the same length.
+level-no-red-left-again-hint = Watch the robot at the end of the red line: what does your program make it do there?
 
 level-to-the-top-title = To the top
-level-to-the-top-goal = Climb the staircase, then go along the landing to the square: a different number of steps on each map. `while true` runs its block until a `break` leaves it, wherever the `break` stands in the block.
-level-to-the-top-hint = In each round, does the robot learn that the staircase is over before its step forward, or after?
+level-to-the-top-goal = Climb the staircase to the square at the top: a different number of stairs on each map.
+level-to-the-top-hint = In each round, does the robot learn that the staircase is over before it moves forward, or after?
 
 level-first-delivery-title = First delivery
-level-first-delivery-goal = An item lies in the hall, never at the same place: pick it up, then drop it in the slot by the wall. `pick_up()` picks up the item of the robot’s cell, `drop()` drops the item it carries, and `item_here()` is true when the cell of the robot holds an item.
-level-first-delivery-hint = The item is never at the same place: what can the robot ask at each step to know that it stands on it?
+level-first-delivery-goal = An item lies in the hall, never in the same place: bring it to the slot by the wall.
+level-first-delivery-hint = What can the robot look at, on each cell, to know whether it stands on the item?
 
 level-which-side-title = Which side?
-level-which-side-goal = The item lies where a side corridor opens, on the left or on the right, never at the same place: pick it up and drop it in the slot at the end of the side corridor.
+level-which-side-goal = The item lies where a side corridor opens, on the left or on the right, never in the same place: bring it to the slot at the end of that corridor.
 level-which-side-hint = Look at the walls around the item on each map: what tells the robot which way to turn?
 
 level-fetch-title = Fetch!
-level-fetch-goal = The item lies further down the hall, never at the same place: fetch it and bring it back to the slot by the wall behind the robot.
+level-fetch-goal = The item lies ahead in the hall, never in the same place: fetch it and bring it back to the slot by the wall behind the robot.
 level-fetch-hint = The robot has no half-turn: how can it face the slot behind it, with the turns it knows?
 
 level-take-the-red-path-title = Take the red path
-level-take-the-red-path-goal = An item lies at the start of the red path: carry it along the path to the slot at its end, the path different on each map.
-level-take-the-red-path-hint = The robot already follows any path with your loop of { level-no-red-left-again-title }: what must it do before that loop, and after it?
+level-take-the-red-path-goal = Carry the item along the red line to the slot at its end: the line is different on each map.
+level-take-the-red-path-hint = The robot already follows any red line with your loop of { level-no-red-left-again-title }: what must it do before that loop, and after it?
 
 level-empty-or-full-title = Empty or full?
-level-empty-or-full-goal = On one map the robot already carries an item, on the others it must fetch one in the hall: drop an item in the slot by the wall, on every map. The robot carries one item at a time: carrying one, it walks past the others. `is_carrying()` is true when the robot carries an item.
+level-empty-or-full-goal = Drop an item in the slot by the wall: on one map the robot already carries one, on the others it fetches one in the hall.
 level-empty-or-full-hint = On the map where the robot already carries an item, which part of your program of { level-first-delivery-title } should it skip?
 
 level-everything-in-its-place-title = Everything in its place
-level-everything-in-its-place-goal = Move every item one cell to the right, into the slot beside it, then stop on the square at the end of the hall. The items lie at different places on each map.
+level-everything-in-its-place-goal = Move every item one cell to the right, into the slot beside it, then stop on the square at the end of the hall. The items lie in different places on each map.
 level-everything-in-its-place-hint = On each cell, how can the robot know whether to pick up or to drop?
 
 level-as-high-as-far-title = As high as far

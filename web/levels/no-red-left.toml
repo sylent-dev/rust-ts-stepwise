@@ -6,7 +6,7 @@ new_words = ["else if", "left_is()"]
 manual = "conditions#else-if"
 
 starting_code = '''
-# Erase the red path to the square, on every map
+# Erase the red line to the square, on every map
 '''
 
 [[maps]]

@@ -37,6 +37,17 @@ export function lockedStart(doc: Text, locked: string): number | undefined {
 }
 
 /**
+ * Where the cursor stands when a code opens: at the end of what the learner may change, where they
+ * write next, the end of the code or, above the locked lines `locked`, the end of the line before
+ * them (see Code editor in specs.md); a code locked whole opens at its start, where Enter alone
+ * opens a line to write on.
+ */
+export function openingCursor(doc: Text, locked: string | undefined): number {
+	const start = locked ? lockedStart(doc, locked) : undefined;
+	return start === undefined ? doc.length : Math.max(start - 1, 0);
+}
+
+/**
  * The numbers of the lines that show a padlock, in order: each locked line, but the empty line
  * after their last line break, which has nothing to lock. None while `doc` doesn't end with them.
  */
