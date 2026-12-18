@@ -194,9 +194,10 @@ test('The wheel over the panel scrolls the path, the panel staying in place', as
 });
 
 test('The goal names its shortcuts by their keys, as on the level screen', async ({ page }) => {
-	await openHome(page, FIRST_LEVELS);
-	await expect(panel(page)).toHaveAccessibleName('12. Where is the wall?');
-	await expect(panel(page).getByText('Walk to the square by the wall')).toBeVisible();
+	await openHome(page, ['garland']);
+	await stone(page, 43).click();
+	await expect(panel(page)).toHaveAccessibleName('43. Blue dots');
+	await expect(panel(page).getByText('Walk to the wall and paint')).toBeVisible();
 	await expect(panel(page)).not.toContainText('[[');
 	await expect(panel(page).locator('kbd').first()).toBeVisible();
 });

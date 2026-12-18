@@ -172,11 +172,11 @@ test('Read the manual opens the manual at the place of the level, in a tab of it
 test('The goal gives the keys of the screen to its text, each on its cap, never the name of its row', async ({
 	page
 }) => {
-	await openLevel(page, 12, { 'oops-wrong-row': { done: true, passed: {} } });
-	const bubble = bubbleOf(page, 'Where is the wall?');
+	await openLevel(page, 43, { garland: { done: true, passed: {} } });
+	const bubble = bubbleOf(page, 'Blue dots');
 	await expect(bubble).toBeVisible();
 
-	expect(await keyCaps(bubble.getByRole('paragraph'))).toEqual([['Ctrl', 'Space']]);
+	expect(await keyCaps(bubble.getByRole('paragraph'))).toEqual([['F9']]);
 	await expect(bubble).not.toContainText('[[');
 });
 

@@ -88,20 +88,20 @@ level-oops-wrong-row-goal = Erase the red line, then paint it blue on the row be
 level-oops-wrong-row-hint = Press **{ command-step }** once the red is erased: where does the robot stand, and which way does it face, when the brush goes down?
 
 level-where-is-the-wall-title = Where is the wall?
-level-where-is-the-wall-goal = Walk to the square by the wall. This level has three maps, in the tabs above the map, and one program must pass them all: the wall is never at the same place. `if` runs its block only when its condition is true, and `front_is_clear()` is true when the cell in front of the robot is free; the edge of the map is a wall too. [[commands]] in the code lists every word the robot knows, the sensors among them.
+level-where-is-the-wall-goal = Walk to the square by the wall. This level has three maps, the wall never at the same place, and one program must pass them all.
 level-where-is-the-wall-hint = Run your program on each map: where does the robot bump? Does it look in front before it moves?
 
 level-always-left-title = Always left
-level-always-left-goal = The corridor turns left, never at the same place. `else` follows the block of an `if`: its own block runs when the condition is false.
+level-always-left-goal = Follow the corridor to the square: it turns left, never at the same place.
 level-always-left-hint = Press **{ command-step }** up to the first corner: what does your program make the robot do when the cell in front is not free?
 
 level-on-the-red-line-title = On the red line
-level-on-the-red-line-goal = A red line on the floor, different on each map, turns left only: follow it to the square at its end. `front_is(red)` is true when the cell in front of the robot is red.
-level-on-the-red-line-hint = Your program of { level-always-left-title } followed the walls of a corridor, and nothing blocks the robot here: what can it read in front of it instead?
+level-on-the-red-line-goal = A red line on the floor, different on each map, turns left only: follow it to the square at its end.
+level-on-the-red-line-hint = Your program of { level-always-left-title } followed the walls of a corridor, and nothing blocks the robot here: what can it look at in front of it instead?
 
 level-no-red-left-title = No red left
-level-no-red-left-goal = A red path, different on each map, turns both ways now: put the eraser down and follow the path to the square at its end, so that no red is left. `left_is(red)` is true when the cell on the robot’s left is red, as `front_is(red)` for the cell in front. `else if` tries another condition when the one before is false.
-level-no-red-left-hint = Press **{ command-step }** until the robot goes the wrong way: on which side does the red go on, and which condition of your program reads that side?
+level-no-red-left-goal = Follow the red line to the square at its end, erasing it all: it turns both ways now, different on each map.
+level-no-red-left-hint = Press **{ command-step }** until the robot goes the wrong way: on which side does the red go on, and which condition of your program looks at that side?
 
 level-blue-doors-title = Blue doors
 level-blue-doors-goal = Paint every door blue, and nothing else: a door has a wall on the robot’s left `and` a wall on its right. `left_is_clear()` and `right_is_clear()` read the cells on either side, as `front_is_clear()` reads the one in front. `not` turns a condition around: `not left_is_clear()` is true when the cell on the left is a wall. `and` joins two conditions, and is true when both are. To paint one cell, put the brush down and lift it at once: it paints its cell as soon as it is down.
