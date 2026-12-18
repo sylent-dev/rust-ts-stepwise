@@ -35,8 +35,8 @@ export function chooseSounds(on: boolean): void {
 }
 
 /**
- * Turns the music on or off: the track of the screen fades in, or what plays fades out, and it is
- * saved. The panel wakes the music as it is turned on, so that the browser lets it play.
+ * Turns the music on or off, and it is saved: the layout of the page follows the setting, the
+ * track of the screen fading in, or what plays fading out.
  */
 export function chooseMusic(on: boolean): void {
 	current.music = on;

@@ -52,10 +52,6 @@ export class FakeNode {
 		this.outputs.push(node);
 		return node;
 	}
-
-	disconnect(): void {
-		this.outputs.length = 0;
-	}
 }
 
 export class FakeGain extends FakeNode {

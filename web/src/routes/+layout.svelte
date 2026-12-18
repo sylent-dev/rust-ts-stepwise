@@ -67,7 +67,8 @@
 
 	/**
 	 * A press of the learner: the browser lets the page play after the first one, so the music
-	 * starts with it, and wakes with any one after the browser has put it to sleep.
+	 * starts with it, and wakes with any one after the browser has put it to sleep. A mouse
+	 * counts as it presses, a finger or a pen as it lifts.
 	 */
 	function wakeMusic() {
 		pageMusic.wake();
@@ -85,7 +86,12 @@
 	}
 </script>
 
-<svelte:window {onstorage} onpointerdowncapture={wakeMusic} onkeydowncapture={wakeMusic} />
+<svelte:window
+	{onstorage}
+	onpointerdowncapture={wakeMusic}
+	onpointerupcapture={wakeMusic}
+	onkeydowncapture={wakeMusic}
+/>
 <svelte:document
 	onvisibilitychange={() => {
 		hidden = document.hidden;

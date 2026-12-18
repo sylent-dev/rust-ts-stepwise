@@ -89,9 +89,7 @@ export class MusicPlayer {
 	 */
 	wake(): void {
 		if (!this.#asked || this.#hidden || !this.#devices.allowed()) return;
-		this.#context ??= this.#devices.context();
-		const context = this.#context;
-		if (context && context.state !== 'running' && context.state !== 'closed') resume(context);
+		this.#awake();
 		this.#start();
 	}
 
@@ -120,31 +118,47 @@ export class MusicPlayer {
 		if (context && volume) {
 			volume.gain.setTargetAtTime(MUSIC_VOLUME, context.currentTime, HIDE_FADE / 4);
 		}
-		if (context && this.#asleep) resume(context);
+		if (this.#asleep) this.#awake();
 		this.#asleep = false;
 		this.#start();
 	}
 
 	/**
 	 * Starts the track asked for, unless it already sounds or is on its way: once its file is
-	 * loaded and decoded, if it is still asked and the tab still shown.
+	 * loaded and decoded, if it is still asked and the tab still shown. A track that can't play
+	 * leaves the screen silent, rather than with the track of the screen before.
 	 */
 	#start(): void {
 		const track = this.#asked;
 		if (!track || track === this.#sounding?.track || track === this.#preparing) return;
-		if (this.#hidden || this.#broken.has(track) || !this.#devices.allowed()) return;
-		this.#context ??= this.#devices.context();
-		const context = this.#context;
+		if (this.#broken.has(track)) {
+			this.#fadeOut();
+			return;
+		}
+		if (this.#hidden || !this.#devices.allowed()) return;
+		const context = this.#awake();
 		if (!context) return;
 		this.#preparing = track;
 		void this.#decode(context, track).then((buffer) => {
 			// Another track asked since is on its way: it starts in place of this one.
 			if (this.#preparing !== track) return;
 			this.#preparing = undefined;
-			if (!buffer || this.#asked !== track) return;
-			if (this.#hidden) return;
-			this.#begin(context, track, buffer);
+			if (this.#asked !== track) return;
+			if (!buffer) this.#fadeOut();
+			else if (!this.#hidden) this.#begin(context, track, buffer);
 		});
+	}
+
+	/**
+	 * The context, made if it isn't, and woken if it sleeps: the browser may have made it asleep,
+	 * or put it to sleep since, as Safari does with a state of its own, `interrupted`, which the
+	 * types of a browser don't know. Only once the browser lets the page play, with its tab shown.
+	 */
+	#awake(): AudioContext | undefined {
+		this.#context ??= this.#devices.context();
+		const context = this.#context;
+		if (context && context.state !== 'running' && context.state !== 'closed') resume(context);
+		return context;
 	}
 
 	/** Starts `track` from its beginning as it fades in, while what sounded fades out. */
@@ -165,16 +179,25 @@ export class MusicPlayer {
 			this.#sounding = { track, source, fade };
 		} catch (error) {
 			console.warn('music: the track could not play', error);
+			this.#broken.add(track);
 		}
 	}
 
-	/** Fades out the track that sounds, then stops it. */
+	/**
+	 * Fades out the track that sounds, then stops it; at once while the context sleeps, its tab
+	 * hidden: its clock stands still, and a fade would play once the tab is back, as the music
+	 * fades in again.
+	 */
 	#fadeOut(): void {
 		const sounding = this.#sounding;
 		const context = this.#context;
 		if (!sounding || !context) return;
 		this.#sounding = undefined;
 		const now = context.currentTime;
+		if (this.#asleep) {
+			sounding.source.stop(now);
+			return;
+		}
 		sounding.fade.gain.setTargetAtTime(0, now, FADE / 4);
 		sounding.source.stop(now + FADE);
 	}

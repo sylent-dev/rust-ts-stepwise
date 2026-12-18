@@ -208,16 +208,44 @@ describe('the player of the music', () => {
 		expect(context.sources[0]?.stoppedAt).toBe(FADE);
 	});
 
-	it('wakes a context that the browser put to sleep, at a press', async () => {
+	it('wakes the context as a track starts, and at a press once the browser has put it to sleep', async () => {
 		vi.useFakeTimers();
+		// Made by the sounds, then put to sleep by the browser: the music turned on wakes it.
 		const { player, context } = playerOf({ state: 'suspended' });
 		player.play(FIRST);
+		expect(context.resumed).toBe(1);
 		await settle();
-		expect(context.resumed).toBe(0);
 		player.wake();
 		expect(context.resumed).toBe(1);
+
+		context.state = 'interrupted';
 		player.wake();
-		expect(context.resumed).toBe(1);
+		expect(context.resumed).toBe(2);
+		player.wake();
+		expect(context.resumed).toBe(2);
+	});
+
+	it('fades out the track of the screen before when the next one can’t load', async () => {
+		vi.useFakeTimers();
+		vi.spyOn(console, 'warn').mockImplementation(() => {});
+		const { player, context, page } = playerOf();
+		page.failing.add('second.mp3');
+		player.play(FIRST);
+		await settle();
+		context.currentTime = 20;
+		player.play(SECOND);
+		await settle();
+		expect(context.sources).toHaveLength(1);
+		expect(context.sources[0]?.stoppedAt).toBe(20 + FADE);
+
+		// Asked again, the track known broken leaves the screen silent at once.
+		player.play(FIRST);
+		await settle();
+		context.currentTime = 50;
+		player.play(SECOND);
+		expect(context.sources).toHaveLength(2);
+		expect(context.sources[1]?.stoppedAt).toBe(50 + FADE);
+		expect(page.loads).toEqual(['first.mp3', 'second.mp3']);
 	});
 
 	it('keeps silent a track whose file can’t load, without loading it again', async () => {
@@ -247,6 +275,21 @@ describe('the player of the music', () => {
 		await settle();
 		expect(context.decoded).toHaveLength(1);
 		expect(context.sources).toHaveLength(0);
+		expect(warn).toHaveBeenCalledOnce();
+	});
+
+	it('keeps silent a track that can’t play, without decoding it again', async () => {
+		vi.useFakeTimers();
+		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+		const { player, context } = playerOf();
+		vi.spyOn(context, 'createBufferSource').mockImplementation(() => {
+			throw new Error('no source');
+		});
+		player.play(FIRST);
+		await settle();
+		player.wake();
+		await settle();
+		expect(context.decoded).toHaveLength(1);
 		expect(warn).toHaveBeenCalledOnce();
 	});
 
@@ -310,6 +353,19 @@ describe('the player of the music', () => {
 		player.hide(false);
 		await settle();
 		expect(context.sources).toHaveLength(1);
+	});
+
+	it('stops at once a track turned off while its tab sleeps, whose clock stands still', async () => {
+		vi.useFakeTimers();
+		const { player, context } = playerOf();
+		player.play(FIRST);
+		await settle();
+		context.currentTime = 40;
+		player.hide(true);
+		await vi.advanceTimersByTimeAsync(HIDE_FADE * 1000);
+		player.play(undefined);
+		expect(context.sources[0]?.stoppedAt).toBe(40);
+		expect(targetsOf(fadeOf(context.sources[0]))).toEqual([[1, 0]]);
 	});
 
 	it('leaves the context awake as its tab is hidden while no music is asked', async () => {
