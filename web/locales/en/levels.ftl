@@ -116,30 +116,30 @@ level-two-colors-one-path-goal = A line in yellow and blue, different on each ma
 level-two-colors-one-path-hint = Press **{ command-step }** up to where the robot leaves the line: which color, on which side, did your conditions not look for?
 
 level-corner-to-corner-title = Corner to corner
-level-corner-to-corner-goal = Go to the far corner of the room, never the same size. `while` runs its block as long as its condition is true: it checks the condition before each round, and stops as soon as it is false. No count to find. A loop whose condition stays true never ends: **{ command-pause }** stops the robot where it is, and **{ command-reset }** puts the map back to its start.
+level-corner-to-corner-goal = Go to the far corner of the room, never the same size.
 level-corner-to-corner-hint = Where does the robot stop on each map, and which way is the far corner from there?
 
 level-blue-frame-title = Blue frame
-level-blue-frame-goal = Paint the border of the room blue, all around, and nothing else: the room is never the same size. A `while` can go in the block of a `repeat`, as a `repeat` went in another.
+level-blue-frame-goal = Paint the border of the room blue, and nothing else: the room is never the same size.
 # "Your sunny square" names the square that the learner painted rather than the title of the level, on
 # purpose (decided with the owner on 2026-12-05): a title reads poorly in the middle of a sentence.
-level-blue-frame-hint = Your sunny square had sides of four cells: what ends a side here?
+level-blue-frame-hint = In { level-sunny-square-title }, the sides had four cells: what ends a side here?
 
 level-wave-after-wave-title = Wave after wave
-level-wave-after-wave-goal = Ride the waves, then go along the hall to the square: a different number of waves on each map. A wave starts where the way goes up on the robot’s left.
-level-wave-after-wave-hint = Your `repeat` of { level-small-waves-title } counted the waves: how many are there on each map, and what can the robot see instead of counting?
+level-wave-after-wave-goal = Cross the waves, then go along the hall to the square: a different number of waves on each map.
+level-wave-after-wave-hint = Your `repeat` of { level-small-waves-title } counted the waves: how many are there on each map, and what can the robot look at instead of counting?
 
 level-stop-at-blue-title = Stop at blue
-level-stop-at-blue-goal = Paint the hall yellow up to the blue mark, without painting over it; on a map without a mark, up to the wall. `break` leaves the loop at once, wherever it stands in the block.
-level-stop-at-blue-hint = Watch the robot with **{ command-step }** as it nears the blue mark: does it look at the cell in front before it steps onto it, or after?
+level-stop-at-blue-goal = Paint the hall yellow up to the blue cell, without painting over it; on a map without a blue cell, up to the wall.
+level-stop-at-blue-hint = Watch the robot with **{ command-step }** as it nears the blue cell: does it look at the cell in front before it moves onto it, or after?
 
 level-no-red-left-again-title = No red left, again
-level-no-red-left-again-goal = Erase the red path again, never the same length. `while true` runs its block until a `break` leaves it: the loop ends where the path ends, when no red is left in front of the robot, on its left or on its right. `right_is(red)` is true when the cell on its right is red. The path is long: **{ speed-name }**, in the status bar, makes the robot go faster.
-level-no-red-left-again-hint = Watch the robot at the end of the path: what does your program make it do there?
+level-no-red-left-again-goal = Erase the red line again, following it to the square at its end: it is never the same length.
+level-no-red-left-again-hint = Watch the robot at the end of the line: what does your program make it do there?
 
 level-to-the-top-title = To the top
-level-to-the-top-goal = Climb the staircase, then go along the landing to the square: a different number of steps on each map. `while true` runs its block until a `break` leaves it, wherever the `break` stands in the block.
-level-to-the-top-hint = In each round, does the robot learn that the staircase is over before its step forward, or after?
+level-to-the-top-goal = Climb the staircase to the square at the top: a different number of stairs on each map.
+level-to-the-top-hint = In each round, does the robot learn that the staircase is over before it moves forward, or after?
 
 level-first-delivery-title = First delivery
 level-first-delivery-goal = An item lies in the hall, never at the same place: pick it up, then drop it in the slot by the wall. `pick_up()` picks up the item of the robot’s cell, `drop()` drops the item it carries, and `item_here()` is true when the cell of the robot holds an item.

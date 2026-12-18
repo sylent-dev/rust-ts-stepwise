@@ -6,7 +6,7 @@ level_code = "SOFT-SCARF"
 manual = "loops#break"
 
 starting_code = '''
-# Climb the staircase, then along the landing, on every map
+# Climb the staircase to the square at the top, on every map
 '''
 
 [[maps]]

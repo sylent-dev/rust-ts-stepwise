@@ -14,7 +14,7 @@ const FIRST_STEPS = {
 };
 const CORNER_TO_CORNER = {
   title: "Corner to corner",
-  goal: appText("Go to the far corner of the room, never the same size. `while` runs its block as long as its condition is true: it checks the condition before each round, and stops as soon as it is false. No count to find. A loop whose condition stays true never ends: **Pause** stops the robot where it is, and **Reset** puts the map back to its start."),
+  goal: appText("Go to the far corner of the room, never the same size."),
   words: ["while"],
   commands: [["Pause", "Ctrl+Enter"], ["Reset", "Ctrl+Shift+Enter"]],
 };

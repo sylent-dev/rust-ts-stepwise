@@ -7,7 +7,7 @@ new_words = ["break"]
 manual = "loops#break"
 
 starting_code = '''
-# Paint the hall yellow up to the blue mark, on every map
+# Paint the hall yellow up to the blue cell, on every map
 '''
 
 [[maps]]
