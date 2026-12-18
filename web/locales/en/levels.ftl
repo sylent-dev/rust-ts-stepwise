@@ -76,15 +76,15 @@ level-small-waves-goal = Smaller waves this time: cross them to the square.
 level-small-waves-hint = Follow one wave with your finger, from the robot to the foot of the next: what changes from a wave of { level-big-waves-title }? Then count the waves on the map.
 
 level-red-carpet-title = Red carpet
-level-red-carpet-goal = Paint the four marked cells red, the robot’s cell first, then go to the square without painting the cells after them. `start_painting(red)` puts the brush down: it paints its cell, then every cell the robot moves into, until `stop_painting()` lifts it.
-level-red-carpet-hint = Look at the cells that the map flags after the run, then press **{ command-step }**: after which cell should the brush be lifted?
+level-red-carpet-goal = Paint the four marked cells red, the robot’s cell first, then go to the square without painting any other cell.
+level-red-carpet-hint = Look at the cells with a red flag after the run, then press **{ command-step }**: after which cell should the brush be lifted?
 
 level-sunny-square-title = Sunny square
-level-sunny-square-goal = Paint a yellow square of side four. Each side is the same moves: a `repeat` can hold another `repeat`, its block indented four spaces further.
-level-sunny-square-hint = The robot already stands on the first cell of a side: how many steps does it take to reach the fourth?
+level-sunny-square-goal = Paint a yellow square of side four.
+level-sunny-square-hint = The robot already stands on the first cell of a side: how many moves forward bring it to the fourth?
 
 level-oops-wrong-row-title = Oops, wrong row
-level-oops-wrong-row-goal = The red line was painted on the wrong row. Erase it, then paint it blue on the row below, where the marks are. `start_erasing()` puts the eraser down: it removes the paint of its cell, then of every cell the robot moves into, until `stop_erasing()` lifts it.
+level-oops-wrong-row-goal = Erase the red line, then paint it blue on the row below.
 level-oops-wrong-row-hint = Press **{ command-step }** once the red is erased: where does the robot stand, and which way does it face, when the brush goes down?
 
 level-where-is-the-wall-title = Where is the wall?
