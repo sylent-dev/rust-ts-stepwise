@@ -49,10 +49,12 @@ How a text is written (its voice, its capitals, its punctuation, its numbers) is
 | The mark where the robot must end | *the square* | *Where to stand*, *the right place* | The word that the goals use from the first level; **Square** in the legend (decided on 2026-12-18). A square painted on the map is named with its color and its side: *a yellow square of side four*. |
 | A cell to paint | *paint to do* | | |
 | A goal that a run missed | *red flag* | *the map flags* | A noun: *the cells with a red flag*. |
-| A step of a staircase | *stair* | *step* | *Step* is the one of the program. |
+| A step of a staircase | *stair* | *step* | *Step* is the one of the program. Its top is named by what stands there, *the square at the top*: *landing* is rare. |
 | A long straight hall, a narrow way that turns, a room as wide as deep | *hall*, *corridor*, *room* | | |
+| A way that opens on a side of a hall | *street* | *turning* | *Street lights*: *turning* is British. |
+| A line of paint to follow | *the red line*, *a line in yellow and blue* | *path*, *the line* alone | Named with its color, since *line* alone is one of the code. The titles keep *path* (*Take the red path*). |
 | A gap in a wall | *opening* | *passage* | |
-| The rising and falling ground of *Big waves* | *wave* | | The underline of an error is a *wavy line*. |
+| The rising and falling ground of *Big waves* | *wave* | | The robot *crosses* the waves, never *rides* them. The underline of an error is a *wavy line*. |
 
 ## The robot
 
@@ -67,7 +69,7 @@ How a text is written (its voice, its capitals, its punctuation, its numbers) is
 | Taking, leaving, holding an item | *pick up*, *drop*, *carry* | | |
 | Meeting a wall | *bump into* | *meet* | |
 | Taking paint away | *erase* | *remove*, *take away* | The verb of `start_erasing()`. |
-| What tells the robot what is around it | *sensor* | | Its verb: *look* (*Look and decide*). |
+| What tells the robot what is around it | *sensor* | | Its verbs: *look*, *look at*, *look for* (*Look and decide*); never *read*, *ask* nor *see*. |
 
 ## Running
 
@@ -97,7 +99,7 @@ How a text is written (its voice, its capitals, its punctuation, its numbers) is
 |---|---|---|---|
 | What runs | *program* | | |
 | What the learner writes | *code* | | *your code*. |
-| A line of the code or of the console | *line* | | A *red line* on the map, where the map shows it. |
+| A line of the code or of the console | *line* | | A line of paint on the map is named with its color (*the red line*, see The map). |
 | What a line says to do | *instruction* | *statement* | *One instruction per line.* |
 | A function that Stepwise gives (`forward()`) | *command* | *built-in function* | Defined once in the manual: *a function that Stepwise gives*. |
 | A word that Stepwise knows (`while`, `forward`, `red`) | *word of the language* | *keyword* | *`elif` is not a word of Stepwise.* |
