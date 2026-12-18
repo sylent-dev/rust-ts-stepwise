@@ -37,7 +37,7 @@ const BLUE_DOORS = {
 };
 const BUG_HUNT = {
   title: "Bug hunt",
-  goal: appText("This program has two mistakes: fix them, so that the robot walks around the block to the square. The editor underlines the first one before the run: hold the mouse over it to read its message. Only the run shows the second one: watch where the robot goes."),
+  goal: appText("Fix the two mistakes in this program."),
 };
 
 const HINT_FIRST_STEPS = {

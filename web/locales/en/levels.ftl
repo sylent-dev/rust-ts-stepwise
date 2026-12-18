@@ -56,24 +56,24 @@ level-mixed-up-lines-goal = Put these lines in the right order, so that the robo
 level-mixed-up-lines-hint = The robot starts facing down: on which side of the screen is its left? Run the program and look at the line where it bumps.
 
 level-a-long-way-title = A long way
-level-a-long-way-goal = The square is thirteen cells away. Rather than writing `forward()` thirteen times, write a `repeat`: `repeat 3:` runs the lines of its block three times, the lines under it indented by four spaces.
-level-a-long-way-hint = Does your `repeat` look exactly like `repeat 3:` in the goal, its colon and the indented line under it included?
+level-a-long-way-goal = Bring the robot onto the square, far ahead.
+level-a-long-way-hint = Have you opened `repeat`, in the column beside this hint? Does your `repeat` look exactly like its example, its colon and its indented line included?
 
 level-step-by-step-title = Step by step
-level-step-by-step-goal = Climb the staircase to the square. Each step is the same four moves: write them once, in the block of a `repeat`. The lines of a block are indented by four spaces, and the line after the block goes back to the left: [[indent-lines]] and [[unindent-lines]] move a line by four spaces.
-level-step-by-step-hint = Follow one stair with your finger: which moves bring the robot onto the next stair, facing right again as at the start? Then look at what is left after the last stair.
+level-step-by-step-goal = Climb the staircase to the square.
+level-step-by-step-hint = Follow one stair with your finger: which moves bring the robot onto the next stair, facing right again as at the start? Then look at what remains after the last stair.
 
 level-bug-hunt-title = Bug hunt
-level-bug-hunt-goal = This program has two mistakes: fix them, so that the robot walks around the block to the square. The editor underlines the first one before the run: hold the mouse over it to read its message. Only the run shows the second one: watch where the robot goes.
+level-bug-hunt-goal = Fix the two mistakes in this program.
 level-bug-hunt-hint = The line where the robot bumps is not always the line to fix: look at what the robot did before it.
 
 level-big-waves-title = Big waves
-level-big-waves-goal = Ride the waves, then go along the hall to the square. Each wave is the same moves: write them once, in the block of a `repeat`. The moves after the last wave go under the block, back to the left. Press **{ command-step }** to run the program one line at a time: each line of the block runs at each wave.
+level-big-waves-goal = Cross the waves, then go along the hall to the square.
 level-big-waves-hint = Press **{ command-step }** through the first wave: when the block ends, does the robot stand at the foot of the next wave, facing right as at the start?
 
 level-small-waves-title = Small waves
-level-small-waves-goal = Smaller waves this time: ride them to the square, one round of the block for each wave, then the moves after the last wave, back to the left.
-level-small-waves-hint = Trace one wave with your finger, from the robot to the foot of the next: what changes from a wave of { level-big-waves-title }? Then count the waves on the map.
+level-small-waves-goal = Smaller waves this time: cross them to the square.
+level-small-waves-hint = Follow one wave with your finger, from the robot to the foot of the next: what changes from a wave of { level-big-waves-title }? Then count the waves on the map.
 
 level-red-carpet-title = Red carpet
 level-red-carpet-goal = Paint the four marked cells red, the robot’s cell first, then go to the square without painting the cells after them. `start_painting(red)` puts the brush down: it paints its cell, then every cell the robot moves into, until `stop_painting()` lifts it.

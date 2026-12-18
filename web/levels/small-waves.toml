@@ -5,7 +5,7 @@ level_code = "WISE-TURTLE"
 manual = "loops#repeat"
 
 starting_code = '''
-# Ride the small waves to the square
+# Cross the small waves to the square
 '''
 
 [[maps]]

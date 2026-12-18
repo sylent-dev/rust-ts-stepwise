@@ -6,7 +6,7 @@ new_commands = ["step"]
 manual = "loops#repeat"
 
 starting_code = '''
-# Ride the waves, then along the hall
+# Cross the waves, then along the hall
 '''
 
 [[maps]]
