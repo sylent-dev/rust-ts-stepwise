@@ -142,11 +142,11 @@ level-to-the-top-goal = Climb the staircase to the square at the top: a differen
 level-to-the-top-hint = In each round, does the robot learn that the staircase is over before it moves forward, or after?
 
 level-first-delivery-title = First delivery
-level-first-delivery-goal = An item lies in the hall, never at the same place: pick it up, then drop it in the slot by the wall. `pick_up()` picks up the item of the robot’s cell, `drop()` drops the item it carries, and `item_here()` is true when the cell of the robot holds an item.
-level-first-delivery-hint = The item is never at the same place: what can the robot ask at each step to know that it stands on it?
+level-first-delivery-goal = An item lies in the hall, never at the same place: bring it to the slot by the wall.
+level-first-delivery-hint = What can the robot ask at each cell to know that it stands on the item?
 
 level-which-side-title = Which side?
-level-which-side-goal = The item lies where a side corridor opens, on the left or on the right, never at the same place: pick it up and drop it in the slot at the end of the side corridor.
+level-which-side-goal = The item lies where a side corridor opens, on the left or on the right, never at the same place: bring it to the slot at the end of that corridor.
 level-which-side-hint = Look at the walls around the item on each map: what tells the robot which way to turn?
 
 level-fetch-title = Fetch!
@@ -154,11 +154,11 @@ level-fetch-goal = The item lies further down the hall, never at the same place:
 level-fetch-hint = The robot has no half-turn: how can it face the slot behind it, with the turns it knows?
 
 level-take-the-red-path-title = Take the red path
-level-take-the-red-path-goal = An item lies at the start of the red path: carry it along the path to the slot at its end, the path different on each map.
-level-take-the-red-path-hint = The robot already follows any path with your loop of { level-no-red-left-again-title }: what must it do before that loop, and after it?
+level-take-the-red-path-goal = An item lies at the start of the red line: carry it along the line to the slot at its end, the line different on each map.
+level-take-the-red-path-hint = The robot already follows any red line with your loop of { level-no-red-left-again-title }: what must it do before that loop, and after it?
 
 level-empty-or-full-title = Empty or full?
-level-empty-or-full-goal = On one map the robot already carries an item, on the others it must fetch one in the hall: drop an item in the slot by the wall, on every map. The robot carries one item at a time: carrying one, it walks past the others. `is_carrying()` is true when the robot carries an item.
+level-empty-or-full-goal = Drop an item in the slot by the wall: on one map the robot already carries one, on the others it fetches one in the hall.
 level-empty-or-full-hint = On the map where the robot already carries an item, which part of your program of { level-first-delivery-title } should it skip?
 
 level-everything-in-its-place-title = Everything in its place
