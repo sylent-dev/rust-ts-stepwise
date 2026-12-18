@@ -20,7 +20,7 @@ const CORNER_TO_CORNER = {
 };
 const AS_HIGH_AS_FAR = {
   title: "As high as far",
-  goal: appText("Walk to the wall, then climb as many cells as the robot walked, to the square. The wall is at a different distance on each map. `let steps = 0` declares a variable, a name that holds a value; `steps = steps + 1` changes it, `+` adding 1 to its value. Run the program with **Step**: the tab **Variables** opens and shows `steps` rising."),
+  goal: appText("Walk to the wall, then climb as many cells as the robot walked, to the square. The wall is at a different distance on each map."),
   words: ["let", "=", "+"],
   commands: [["Variables", ""]],
 };

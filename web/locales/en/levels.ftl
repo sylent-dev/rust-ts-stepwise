@@ -166,31 +166,31 @@ level-everything-in-its-place-goal = Move every item one cell to the right, into
 level-everything-in-its-place-hint = On each cell, how can the robot know whether to pick up or to drop?
 
 level-as-high-as-far-title = As high as far
-level-as-high-as-far-goal = Walk to the wall, then climb as many cells as the robot walked, to the square. The wall is at a different distance on each map. `let steps = 0` declares a variable, a name that holds a value; `steps = steps + 1` changes it, `+` adding 1 to its value. Run the program with **{ command-step }**: the tab **{ variables-name }** opens and shows `steps` rising.
+level-as-high-as-far-goal = Walk to the wall, then climb as many cells as the robot walked, to the square. The wall is at a different distance on each map.
 level-as-high-as-far-hint = Until now, `repeat` took a number written by hand: which count does the robot hold when it reaches the wall?
 
 level-tell-me-how-far-title = Tell me how far
-level-tell-me-how-far-goal = Walk to the wall, then print how many steps the robot took: the wall is at a different distance on each map. `print(steps)` writes the value of `steps` to the console.
-level-tell-me-how-far-hint = Which number does the **{ console-name }** show after the run, and how many steps did the robot take on the map?
+level-tell-me-how-far-goal = Walk to the wall, then print how many cells the robot walked: the wall is at a different distance on each map.
+level-tell-me-how-far-hint = Which number does the **{ console-name }** show after the run, and how many cells did the robot walk on the map?
 
 level-copy-and-paste-title = Copy and paste
-level-copy-and-paste-goal = Measure the upper hall, then paint a blue line of the same length on the lower row, starting under the passage. The hall has a different length on each map.
-level-copy-and-paste-hint = Look at the cells that the map flags after the run: does your line start under the passage, and is it as long as the hall above?
+level-copy-and-paste-goal = Paint a blue line on the lower row, as long as the upper hall, from under the opening. The hall has a different length on each map.
+level-copy-and-paste-hint = Look at the cells with a red flag after the run: does your line start under the opening, and is it as long as the hall above?
 
 level-just-as-far-title = Just as far
-level-just-as-far-goal = An item lies in the hall, never at the same place: pick it up and carry it as many cells further as the robot walked to reach it, to the slot.
+level-just-as-far-goal = An item lies in the hall, never at the same place: bring it to the slot, as many cells further as the robot walked to reach it.
 level-just-as-far-hint = Press **{ command-step }** and watch your count in **{ variables-name }** when the robot picks up the item: is it the number of cells it walked?
 
 level-door-number-three-title = Door number three
-level-door-number-three-goal = Stop on the third door, never at the same place. `<` compares two numbers: `doors < 3` is true while `doors` is less than 3.
-level-door-number-three-hint = Press **{ command-step }** and watch `doors` in **{ variables-name }**: does it go up at each door, and only there?
+level-door-number-three-goal = Stop on the third door, never at the same place.
+level-door-number-three-hint = Press **{ command-step }** and watch your count in **{ variables-name }**: does it go up at each door, and only there?
 
 level-off-by-one-title = Off by one
-level-off-by-one-goal = This program counts the doors of the hall, then goes down the corridor at its end, as many cells as it counted, to the square. It has two mistakes: fix them, on every map. The editor underlines the first one before the run: hold the mouse over it to read its message. Only the run shows the second one: watch where the robot stops.
+level-off-by-one-goal = This program counts the doors of the hall, then goes down the corridor at its end, as many cells as it counted, to the square. Fix its two mistakes, on every map.
 level-off-by-one-hint = Press **{ command-step }** until `doors` shows in **{ variables-name }**: how many doors has the robot gone through by then?
 
 level-bigger-and-bigger-title = Bigger and bigger
-level-bigger-and-bigger-goal = Paint the yellow spiral, each side one cell longer than the one before, until the robot faces the wall. The spiral has a different size on each map.
+level-bigger-and-bigger-goal = Paint the yellow spiral up to the wall: it has a different size on each map.
 level-bigger-and-bigger-hint = Which number changes from one side to the next, and where can the robot keep it?
 
 level-halfway-title = Halfway

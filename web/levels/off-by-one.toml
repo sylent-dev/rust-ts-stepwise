@@ -6,7 +6,7 @@ level_code = "RUSTY-BIKE"
 manual = "errors#reading-an-error"
 
 starting_code = '''
-# Two mistakes: the editor underlines one, the run shows the other
+# Fix the two mistakes in this program, on every map
 let doors = 1
 while front_is_clear():
     forward()
