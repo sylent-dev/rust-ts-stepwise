@@ -1,10 +1,10 @@
 # Loops
 
-A loop runs its block again and again: a number of times, or as long as a condition is `true`.
+A loop runs its block again and again: as many times as a count says, or as long as a condition is `true`.
 
 ## `repeat`
 
-`repeat` runs its block as many times as its number says. The number is counted once, before the first time: it can be a variable, `repeat distance:`, but never a negative number, and `repeat 0:` runs nothing. Its line is lit again before each time, to count. Here, at each of three cells, the robot looks to its left.
+`repeat` runs its block as many times as its count says. The count is a whole number, 0 or more, and `repeat 0:` runs nothing. It is computed once, before the first time, and can be a variable: `repeat distance:`. Its line is lit again before each time, to count. Here, at each of three cells, the robot looks to its left.
 
 ```stepwise
 repeat 3:
@@ -24,7 +24,7 @@ robot = { at = [0, 1], facing = "east" }
 
 ## `while`
 
-`while` runs its block as long as its condition is `true`. The condition is checked before each time, its line lit, and a last time when it is `false`: the program then goes on after the block. When the condition is `false` at first, the block never runs. Here, the robot turns until the blue cell is in front of it, then steps onto it.
+`while` runs its block as long as its condition is `true`. Its line is lit before each time, to test the condition, and one last time, when the condition is `false`: the program then goes on after the block. When the condition is `false` at first, the block never runs. Here, the robot turns until the blue cell is in front of it, then moves onto it.
 
 ```stepwise
 while not front_is(blue):
@@ -68,9 +68,9 @@ paints = [{ color = "blue", path = [[2, 1]] }]
 
 ## A program that never ends
 
-A loop whose condition stays `true` never ends: `while true:` without a `break`, or a `while` whose block changes nothing that its condition looks at. On a level, the robot goes on, and the steps keep rising in the status bar: **Pause** freezes the program, to look at the map and the variables, and **Reset** ends it.
+A loop whose condition stays `true` never ends: `while true:` without a `break`, or a `while` whose block changes nothing that its condition looks at. On a level, the robot goes on, and the number of steps in the status bar keeps going up. **Pause** stops the program where it is, so that you can look at the map and the variables; **Reset** ends it.
 
-Here, the robot turns on its cell, and its condition looks at that cell, which never changes: the loop never ends. ■ stops it.
+Here, the robot turns on its cell, and the condition of the loop looks at that cell, which never changes: the loop never ends. ■ stops it.
 
 ```stepwise endless
 while not here_is(blue):

@@ -55,7 +55,7 @@ level-mixed-up-lines-hint = The robot starts facing down: on which side of the s
 
 level-a-long-way-title = A long way
 level-a-long-way-goal = Bring the robot onto the square, far ahead.
-level-a-long-way-hint = Have you read the entry of `repeat`, in the column beside this hint? Does your `repeat` look exactly like its example, its colon and its indented line included?
+level-a-long-way-hint = Have you read the entry of `repeat`, in the column beside this hint? Does your `repeat` look exactly like its example, its colon and its indented lines included?
 
 level-step-by-step-title = Step by step
 level-step-by-step-goal = Climb the staircase to the square.

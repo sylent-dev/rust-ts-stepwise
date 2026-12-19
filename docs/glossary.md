@@ -118,7 +118,7 @@ How a text is written (its voice, its capitals, its punctuation, its numbers) is
 | Writing a function, giving a variable its first value | *define*, *declare* | | A function is defined, a variable declared. |
 | What a function gives back | *return* | *tells*, for a number | *gives back* to explain it once, and for a number in a goal (*Measuring tape*); a sensor *tells whether* (*Is it even?*). *Tell* alone is to print (*Tell me how far*). |
 | What an operation or a function gives | *result* | | |
-| What decides whether a block runs | *condition* | | |
+| What decides whether a block runs | *condition* | | A condition is *tested*: *checked* belongs to the checks before running. |
 | `true` or `false` | *boolean* | | The errors say it: the manual defines it (Conditions). |
 | `==`, `<`, `>`… | *comparison* | | |
 | `+`, `:`, `(`… | *sign* | *operator* | *A sign alone*. `and`, `or` and `not` are words of the language, never signs: a text that names both writes *a sign such as '+'* and *a word such as `if`*. A *character* is any one of a line; an *ordinary space*, the one of the space bar, against a character that only looks like one (a non-breaking space). |
