@@ -50,8 +50,8 @@ const HINT_FIRST_STEPS = {
 };
 const HINT_GARLAND = {
   title: "Garland",
-  goal: appText("Paint the hall in stripes to the wall, from the cell in front of the robot: that cell yellow, the next blue, and so on. The hall has a different length on each map. `%` gives the remainder of a division, and `==` compares two values: `step % 2 == 0` is true when `step` is even."),
-  hint: appText("Press **Step** and watch `step` in **Variables** at each cell: which color goes with an odd number, and which with an even one?"),
+  goal: appText("Paint the hall in yellow and blue stripes up to the wall: the hall has a different length on each map."),
+  hint: appText("Press **Step** and watch your count in **Variables** at each cell: which color goes with an odd number, and which with an even one?"),
   hintShown: true,
 };
 const HINT_WHERE_AM_I = {

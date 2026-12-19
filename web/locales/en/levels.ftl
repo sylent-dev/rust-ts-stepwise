@@ -194,39 +194,39 @@ level-bigger-and-bigger-goal = Paint the yellow spiral up to the wall: it has a 
 level-bigger-and-bigger-hint = Which number changes from one side to the next, and where can the robot keep it?
 
 level-halfway-title = Halfway
-level-halfway-goal = Walk to the wall, then come back to the square in the middle of the hall. The hall has a different length on each map. `/` divides a whole number: `steps / 2` is half of `steps`.
-level-halfway-hint = Watch the robot at the wall with **{ command-step }**: which way does it face before it walks back, and how many steps does it take?
+level-halfway-goal = Stop in the middle of the hall: the hall has a different length on each map.
+level-halfway-hint = Watch the robot at the wall with **{ command-step }**: which way does it face before it walks back, and how many cells does it walk?
 
 level-twice-as-high-title = Twice as high
-level-twice-as-high-goal = Walk to the wall, then climb twice as many cells as the robot walked, to the square. The wall is at a different distance on each map. `*` multiplies: `steps * 2` is twice `steps`.
-level-twice-as-high-hint = Press **{ command-step }** to the foot of the climb and look at `steps` in **{ variables-name }**: how many cells are left to the square?
+level-twice-as-high-goal = Walk to the wall, then climb twice as many cells as the robot walked, to the square. The wall is at a different distance on each map.
+level-twice-as-high-hint = Press **{ command-step }** to the foot of the climb and look at your count in **{ variables-name }**: how many cells does the robot still have to climb?
 
 level-right-in-the-middle-title = Right in the middle
-level-right-in-the-middle-goal = Find the square in the center of the room, never the same size: measure its width and its depth from the corner, then come back half of each. `/` divides a whole number: `width / 2` is half of `width`.
+level-right-in-the-middle-goal = Stop in the center of the room: the room is never the same size.
 level-right-in-the-middle-hint = At the far corner, which way does the robot face, and which two numbers does **{ variables-name }** show?
 
 level-square-meters-title = Square meters
-level-square-meters-goal = Measure the room on the way to its far corner, then print its area, the number of its cells: a room of 3 rows of 4 cells holds 12. The room has a different size on each map.
-level-square-meters-hint = Count the cells of one side on the map, then the steps the robot takes along it: are they the same number?
+level-square-meters-goal = Go to the far corner of the room, then print its area, the number of its cells: the room has a different size on each map.
+level-square-meters-hint = Count the cells of one side on the map, then the moves that the robot makes along it: are they the same number?
 
 level-garland-title = Garland
-level-garland-goal = Paint the hall in stripes to the wall, from the cell in front of the robot: that cell yellow, the next blue, and so on. The hall has a different length on each map. `%` gives the remainder of a division, and `==` compares two values: `step % 2 == 0` is true when `step` is even.
-level-garland-hint = Press **{ command-step }** and watch `step` in **{ variables-name }** at each cell: which color goes with an odd number, and which with an even one?
+level-garland-goal = Paint the hall in yellow and blue stripes up to the wall: the hall has a different length on each map.
+level-garland-hint = Press **{ command-step }** and watch your count in **{ variables-name }** at each cell: which color goes with an odd number, and which with an even one?
 
 level-blue-dots-title = Blue dots
-level-blue-dots-goal = Walk to the wall and paint every third cell blue, the cell in front of the robot being the first. The hall has a different length on each map. A click in the margin, left of a line number, sets a breakpoint there, and [[toggle-breakpoint]] on the line of the cursor: the program pauses each time it reaches that line.
-level-blue-dots-hint = Put a breakpoint on the line that paints, then press **{ command-run }**: is your count a multiple of 3 each time the robot pauses there?
+level-blue-dots-goal = Paint every third cell of the hall blue, up to the wall: the hall has a different length on each map.
+level-blue-dots-hint = Put a breakpoint on the line that paints, then press **{ command-run }**: is your count a multiple of 3 each time the program pauses there?
 
 level-red-and-yellow-dots-title = Red and yellow dots
-level-red-and-yellow-dots-goal = Walk to the wall and paint every third cell, the cell in front of the robot being the first: the first dot red, the next yellow, then red again, and so on. The hall has a different length on each map.
-level-red-and-yellow-dots-hint = The colors take turns from one dot to the next: what can the robot count to know which comes next?
+level-red-and-yellow-dots-goal = Paint every third cell of the hall up to the wall, red, then yellow, and so on: the hall has a different length on each map.
+level-red-and-yellow-dots-hint = What can the robot count to know whether the next dot is red or yellow?
 
 level-odd-or-even-title = Odd or even
-level-odd-or-even-goal = Count the red cells of the hall, then go up the corridor at its end when the count is even, down when it is odd: a different number of red cells on each map. `here_is(red)` is true when the cell of the robot is red.
+level-odd-or-even-goal = At the end of the hall, go up when the hall has an even number of red cells, down when it has an odd number: the number changes on each map.
 level-odd-or-even-hint = Press **{ command-step }** and watch your count in **{ variables-name }**: does it go up on each red cell, and only there?
 
 level-the-vote-title = The vote
-level-the-vote-goal = Count the red cells and the blue cells of the hall, then go up the corridor at its end when there are more red cells, down when there are more blue ones, and stay between the two when there are as many of each: a different number of each on every map. `reds > blues` is true when `reds` is greater than `blues`.
+level-the-vote-goal = At the end of the hall, go up when the hall has more red cells than blue ones, down when it has more blue ones, and stay there when it has as many of each: the colors change on each map.
 level-the-vote-hint = Run your program on the map where the colors tie: what does the robot do at the end of the hall, and should it turn?
 
 level-fizz-buzz-title = Fizz buzz
