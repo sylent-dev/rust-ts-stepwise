@@ -21,13 +21,13 @@ function themeTokens(theme) {
   return declarations.join(";");
 }
 
-const CODE_TEXT_GARLAND = {
-  title: "Garland",
-  goal: appText("Paint the hall in stripes to the wall, from the cell in front of the robot: that cell yellow, the next blue, and so on. The hall has a different length on each map. `%` gives the remainder of a division, and `==` compares two values: `step % 2 == 0` is true when `step` is even."),
+const CODE_TEXT_FLAG = {
+  title: "The flag",
+  goal: appText("Write the function `stripe(color, length)`, so that each call paints a stripe of that color and length."),
 };
 const CODE_TEXT_SQUARES = {
   title: "Small, medium, large",
-  goal: appText("The program is written, its lines locked: it calls `square(2)`, `square(3)` and `square(4)`. Write the function above it, so that each call paints a yellow square of that side. `function square(side):` gives the function a parameter, `side`, and `-` subtracts."),
+  goal: appText("Write the function `square(side)`, so that each call paints a yellow square of that side."),
 };
 // The last goal that names a key, which goes at step 30b2 with the keys of the level texts.
 const CODE_TEXT_LINES = {
@@ -46,7 +46,7 @@ const CODE_TEXT_MANUAL = "Each line holds one instruction. Here, <code>forward()
 const codeTextTheme = theme => `<div class="code-text-theme is-${theme}" style="${themeTokens(theme)}">
   <span class="goal-board-title">${INTERFACE_STYLES[theme].title}</span>
   <div class="app-window code-text-manual"><article class="manual-text"><h2>One instruction per line</h2><p>${CODE_TEXT_MANUAL}</p></article></div>
-  <div class="app-window goal-board">${appGoal(CODE_TEXT_GARLAND)}</div>
+  <div class="app-window goal-board">${appGoal(CODE_TEXT_FLAG)}</div>
   <div class="app-window goal-board">${appGoal(CODE_TEXT_SQUARES)}</div>
   <div class="app-window goal-board">${appGoal(CODE_TEXT_LINES)}</div>
   <div class="app-window commands-board">${appCommandMenu({ category: "Control", groups: [[null, ["if", "else if", "else", "while", "repeat", "break"]]], chosen: "else if", details: CODE_TEXT_ELSE_IF, left: 0, top: 0 })}</div>

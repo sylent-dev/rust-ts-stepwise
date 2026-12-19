@@ -26,7 +26,7 @@ const AS_HIGH_AS_FAR = {
 };
 const SMALL_MEDIUM_LARGE = {
   title: "Small, medium, large",
-  goal: appText("The program is written, its lines locked: it calls `square(2)`, `square(3)` and `square(4)`. Write the function above it, so that each call paints a yellow square of that side. `function square(side):` gives the function a parameter, `side`, and `-` subtracts."),
+  goal: appText("Write the function `square(side)`, so that each call paints a yellow square of that side."),
   words: ["-"],
 };
 const BLUE_DOORS = {
@@ -56,7 +56,7 @@ const HINT_GARLAND = {
 };
 const HINT_WHERE_AM_I = {
   title: "Where am I?",
-  goal: appText("Find the square in the center of the room, never the same size, then print its coordinates with `print(x, y)`: `x` counts the steps from the left edge, `y` from the top, so that the corner where the robot starts is `0 0`. No program is given this time: write the measure of a side once, as a function of your own that returns its count, and choose its name. A name says what the function does, in lowercase words joined by `_`."),
+  goal: appText("Stop in the center of the room, never the same size, then print its coordinates, `x y`, from `0 0` in the robot’s corner. Write a function of your own for it."),
   hint: appText("Look at the **Console** after the run: which two numbers did your program print, and where does the robot stand on the map?"),
   hintShown: true,
 };
