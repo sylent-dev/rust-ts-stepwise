@@ -26,7 +26,7 @@ test('A name mistyped is underlined a moment after the last key, and says why un
 	await waves.hover();
 	const tip = underlineTip(page);
 	await expect(tip).toContainText('NameError: No function is named forwrd.');
-	await expect(tip).toContainText('A call needs a function, built in or defined above it.');
+	await expect(tip).toContainText('A call needs a function: a command, or one defined above it.');
 });
 
 test('The bubble of an error opens its entry of the manual, which the pointer reaches, the code keeping the keyboard', async ({

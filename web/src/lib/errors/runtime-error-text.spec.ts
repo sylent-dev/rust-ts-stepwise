@@ -149,7 +149,7 @@ describe('runtimeErrorText', () => {
 	it('says what the robot can’t do in familiar words, and the rule in exact ones', () => {
 		expect(textOf('forward()\nforward()\npick_up()\n')).toEqual([
 			'There is nothing to pick up here.',
-			'pick_up() needs an item on the cell of the robot.'
+			'pick_up() needs an item on the robot’s cell.'
 		]);
 		expect(textOf('drop()\n')[0]).toBe('The robot has nothing to drop.');
 		expect(textOf('pick_up()\nforward()\ndrop()\n')[0]).toBe('There is already an item here.');
@@ -168,7 +168,7 @@ describe('runtimeErrorText', () => {
 		expect(errorOf(source).kind).toMatchObject({ code: 'too-many-calls', function: 'show' });
 		expect(textOf(source)).toEqual([
 			'200 calls in progress: the limit is reached.',
-			'A function that calls itself needs a case where it does not.'
+			'A function that calls itself needs a situation where it does not.'
 		]);
 	});
 });

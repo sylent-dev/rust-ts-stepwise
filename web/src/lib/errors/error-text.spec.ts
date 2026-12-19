@@ -12,8 +12,10 @@ function nested(count: number): string {
 }
 
 /**
- * A program for each error of the checks, each the first error of its program. A code added to
- * the core has no program here until one is written, and the test of the subjects says so.
+ * A program for each error of the checks, each the first error of its program, and one for each
+ * title that the interface chooses (a character that looks like a space, or that shows nothing),
+ * so that every sentence is read below. A code added to the core has no program here until one is
+ * written, and the test of the subjects says so.
  */
 const PROGRAMS: readonly string[] = [
 	'\tforward()\n',
@@ -25,6 +27,8 @@ const PROGRAMS: readonly string[] = [
 	'let 2nd = 1\n',
 	'if a && b:\n    forward()\n',
 	'let a = @\n',
+	'let a =\u00a03\n',
+	'let a = \u200b3\n',
 	'let a =\n',
 	'print(1,)\n',
 	'let a = 1 == not true\n',
@@ -135,8 +139,8 @@ describe('errorText', () => {
 		]);
 		expect(textOf('let paintSide = 3\n')[0]).toBe('paintSide is not in snake_case.');
 		expect(textOf('if a && b:\n    forward()\n')).toEqual([
-			'&& is not a sign of Stepwise.',
-			'Stepwise writes and instead of &&.'
+			"'&&' is not a sign of Stepwise.",
+			"Stepwise writes and instead of '&&'."
 		]);
 		expect(textOf('let a = 9223372036854775808\n')[1]).toBe(
 			'A number is written up to 9223372036854775807.'
@@ -162,14 +166,32 @@ describe('errorText', () => {
 		);
 	});
 
+	it('says when a character refused looks like a space or cannot be seen, rather than quote it', () => {
+		expect(textOf('let a = @\n')[0]).toBe("The character '@' has no meaning here.");
+		expect(textOf('let a =\u00a03\n')[0]).toBe(
+			'This line holds a character that looks like a space, but is not one.'
+		);
+		expect(textOf('if a\u202f!= b:\n    forward()\n')[0]).toBe(
+			'This line holds a character that looks like a space, but is not one.'
+		);
+		expect(textOf('let a = \u200b3\n')[0]).toBe('This line holds a character that cannot be seen.');
+		expect(textOf('\ufeffforward()\n')[0]).toBe('This line holds a character that cannot be seen.');
+		expect(textOf('repeat 3\ufe0f\u20e3:\n    forward()\n')[0]).toBe(
+			'This line holds a character that cannot be seen.'
+		);
+		expect(textOf('let a =\u000c3\n')[0]).toBe('This line holds a character that cannot be seen.');
+	});
+
 	it('gives the lines that an error names: its own, and the one of a let or a definition', () => {
 		expect(textOf('walk()\n\nfunction walk():\n    forward()\n')[0]).toBe(
 			'walk is called on line 1 but defined on line 3.'
 		);
 		expect(textOf('print(sides)\nlet sides = 4\n')[0]).toBe(
-			'sides is used before its let, on line 2.'
+			'sides is used before its let, which is on line 2.'
 		);
-		expect(textOf('let sides = sides + 1\n')[0]).toBe('sides is used before its let, on line 1.');
+		expect(textOf('let sides = sides + 1\n')[0]).toBe(
+			'sides is used before its let, which is on line 1.'
+		);
 		expect(textOf('let sides = 4\n\nlet sides = 5\n')[0]).toBe(
 			'sides is already declared, on line 1.'
 		);
@@ -180,7 +202,7 @@ describe('errorText', () => {
 			(error) => errorText(error).title
 		);
 		expect(color).toBe('red is a color of Stepwise.');
-		expect(builtin).toBe('forward is a built-in function of Stepwise.');
+		expect(builtin).toBe('forward is a command of Stepwise.');
 	});
 
 	it('shows the way of Stepwise for a word of another language', () => {
@@ -194,13 +216,13 @@ describe('errorText', () => {
 	it('names every place where a value is missing, a count of repeat included', () => {
 		expect(textOf('repeat:\n    forward()\n')).toEqual([
 			'A value is missing here.',
-			"A value is expected after an operator, a ',' or a '=', and after if, while and repeat."
+			"A value is expected after a sign such as '+', ',' or '=', and after a word such as if, while or repeat."
 		]);
 	});
 
 	it('says that the blocks around an expression count in its depth', () => {
 		expect(textOf(`print(${'('.repeat(300)}1${')'.repeat(300)})\n`)[1]).toBe(
-			'An expression nests up to 200 levels, the blocks around it included.'
+			'A value nests up to 200 deep, the blocks around it included.'
 		);
 	});
 });

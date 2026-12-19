@@ -121,7 +121,7 @@ How a text is written (its voice, its capitals, its punctuation, its numbers) is
 | What decides whether a block runs | *condition* | | |
 | `true` or `false` | *boolean* | | The errors say it: the manual defines it (Conditions). |
 | `==`, `<`, `>`… | *comparison* | | |
-| `+`, `:`, `(`… | *sign* | *operator* | *A sign alone*. A *character* is any one of a line. |
+| `+`, `:`, `(`… | *sign* | *operator* | *A sign alone*. `and`, `or` and `not` are words of the language, never signs: a text that names both writes *a sign such as '+'* and *a word such as `if`*. A *character* is any one of a line; an *ordinary space*, the one of the space bar, against a character that only looks like one (a non-breaking space). |
 | A value between quotes | *text* | *string* | |
 | `0`, `42`, `-7` | *number* | | The only numbers of version 1 are whole: *whole number* where the difference matters. |
 | What a value is (number, text…) | *type* | *kind* | As `TypeError`. |
