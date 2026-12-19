@@ -742,7 +742,7 @@ success-stay = Stay on this level
 
 ## The banner of a browser that refuses to save.
 
-storage-refused = Your progress cannot be saved in this browser and will be lost when this tab closes.
+storage-refused = Your progress cannot be saved in this browser and will be lost when you close or reload this page.
 # The tip of the cross that hides the banner.
 storage-refused-hide = Hide until the next visit
 
@@ -751,7 +751,7 @@ storage-refused-hide = Hide until the next visit
 ## take no value.
 
 page-old-title = Stepwise needs a recent browser
-page-old-text = This browser cannot run it. Update it, or open Stepwise in a recent Firefox, Chrome, Edge or Safari.
+page-old-text = Stepwise cannot run in this browser. Update it, or open this page in a recent Firefox, Chrome, Edge or Safari.
 page-failed-title = Stepwise could not load
 page-failed-text = The connection seems to be lost. Check it, then try again.
 page-failed-retry = Try again
@@ -785,22 +785,22 @@ window-small-size = At least { $least } pixels. This one is { $size }.
 # The window can still grow on its screen.
 window-advice-grow =
     { $platform ->
-        [mac] Enlarge the window, or zoom out with Cmd and −.
-       *[other] Enlarge the window, or zoom out with Ctrl and −.
+        [mac] Enlarge the window, or zoom out with Cmd+−.
+       *[other] Enlarge the window, or zoom out with Ctrl+−.
     }
 # The window already fills its screen, on a computer whose keyboard has the key F11.
-window-advice-full-screen = Zoom out with Ctrl and −, or press F11 for the full screen.
+window-advice-full-screen = Zoom out with Ctrl+−, or press F11 for full screen.
 # The window already fills its screen, and no sentence can name the key of the full screen: on a
 # Mac or a Chromebook, or once the page is in full screen.
 window-advice-zoom =
     { $platform ->
-        [mac] Zoom out with Cmd and −.
-       *[other] Zoom out with Ctrl and −.
+        [mac] Zoom out with Cmd+−.
+       *[other] Zoom out with Ctrl+−.
     }
 # A size in pixels.
 # $width (String), $height (String): written as they are, without a separator of thousands.
 window-size = { $width } × { $height }
-window-phone-title = Stepwise needs a laptop
+window-phone-title = Stepwise needs a computer
 window-phone-text = It is made for a large window.
 
 ## The level screen and the sandbox.
@@ -883,12 +883,12 @@ manual-back-level = Back to { $level }
 # The same, when the sandbox opened it.
 manual-back-sandbox = Back to the sandbox
 # The same, to the home screen, named as the menu `Level › All levels`.
-manual-back-home = Back to all levels
+manual-back-home = Back to All levels
 # The button in the corner of an example, which plays it on its map, under the pointer and for a
 # screen reader.
 manual-example-play = Run the example
 # The same button while the example plays: it stops it and puts its map back at its start.
-manual-example-stop = Stop and go back to the start
+manual-example-stop = Stop and put the map back
 # The field of the search, at the top of the column of the sections: its text while it is empty,
 # and its name for a screen reader.
 manual-search = Search the manual

@@ -11,15 +11,15 @@
 // screen is told to grow; one that already fills it, as on a laptop of 1366 × 768, where the bars of
 // the browser and of the system leave about 1366 × 650 to the page, is told the zoom and the full
 // screen (decided at step 13d).
-const MESSAGE_FIX = "Enlarge the window, or zoom out with Ctrl and −.";
-const MESSAGE_FIX_FILLED = "Zoom out with Ctrl and −, or press F11 for the full screen.";
+const MESSAGE_FIX = "Enlarge the window, or zoom out with Ctrl+−.";
+const MESSAGE_FIX_FILLED = "Zoom out with Ctrl+−, or press F11 for full screen.";
 // `least` is the smallest window of the screen: the manual shows in a smaller one than the others.
 function appMessage(kind, [width, height], fix = MESSAGE_FIX, least = [1280, 720]) {
   const address = '<p class="message-address">stepwise.sylent.tools</p>';
   const texts = {
     small: ["Stepwise needs a larger window", `<p>At least ${least[0]} × ${least[1]} pixels. This one is <b class="message-size">${width} × ${height}</b>.</p><p>${fix}</p>`],
-    phone: ["Stepwise needs a laptop", "<p>It is made for a large window.</p>"],
-    old: ["Stepwise needs a recent browser", `<p>This browser cannot run it. Update it, or open Stepwise in a recent Firefox, Chrome, Edge or Safari.</p>${address}`],
+    phone: ["Stepwise needs a computer", "<p>It is made for a large window.</p>"],
+    old: ["Stepwise needs a recent browser", `<p>Stepwise cannot run in this browser. Update it, or open this page in a recent Firefox, Chrome, Edge or Safari.</p>${address}`],
     offline: ["Stepwise could not load", '<p>The connection seems to be lost. Check it, then try again.</p><button type="button" class="app-primary">Try again</button>'],
     script: ["Stepwise needs JavaScript", "<p>It is turned off in this browser.</p><p>Turn it on for this website, then reload the page.</p>"],
     missing: ["This page does not exist", '<p>Stepwise has no page at this address.</p><button type="button" class="app-primary">All levels</button>'],
