@@ -142,9 +142,9 @@ describe('t', () => {
 	});
 
 	it.each(['grow', 'zoom'] as const)('names the key that zooms on each computer, %s', (advice) => {
-		expect(t(adviceMessage(advice), { platform: 'mac' })).toContain('Cmd and −');
-		expect(t(adviceMessage(advice), { platform: 'other' })).toContain('Ctrl and −');
-		expect(t(adviceMessage(advice), { platform: 'chromeos' })).toContain('Ctrl and −');
+		expect(t(adviceMessage(advice), { platform: 'mac' })).toContain('Cmd+−');
+		expect(t(adviceMessage(advice), { platform: 'other' })).toContain('Ctrl+−');
+		expect(t(adviceMessage(advice), { platform: 'chromeos' })).toContain('Ctrl+−');
 	});
 
 	it('writes a size without a separator of thousands', () => {

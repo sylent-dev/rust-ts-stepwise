@@ -154,7 +154,7 @@ test('Read the manual opens the manual at the place of the level, in a tab of it
 	await expect(codeOf(page)).toBeFocused();
 	const read = bubble.getByRole('link', { name: 'Read the manual' });
 	// A screen reader hears that it opens another tab; the eye sees the name alone.
-	await expect(read).toHaveAccessibleName('Read the manual (opens in another tab)');
+	await expect(read).toHaveAccessibleName('Read the manual (opens in another browser tab)');
 	await expect(read.locator('.said')).toHaveCSS('clip-path', 'inset(50%)');
 	const [manual] = await Promise.all([context.waitForEvent('page'), read.click()]);
 	await expect(manual).toHaveURL(/\/manual\/loops#repeat$/);
@@ -186,8 +186,8 @@ test('The column New lists what the level brings, each word on its chip and each
 	await expect(column).toBeVisible();
 	// Each word says to a screen reader that it opens another tab.
 	await expect(column.getByRole('listitem')).toHaveText([
-		/^#\s*\(opens in another tab\)$/,
-		/^forward\(\)\s*\(opens in another tab\)$/,
+		/^#\s*\(opens in another browser tab\)$/,
+		/^forward\(\)\s*\(opens in another browser tab\)$/,
 		/^Run\s*Ctrl\s*\+\s*Enter$/
 	]);
 	await expect(column.locator('code')).toHaveText(['#', 'forward()']);
@@ -235,7 +235,7 @@ test('Each word of the column New opens its entry of the manual, in amber, in th
 		['and', leadsTo('conditions#and-or-not'), 'stepwise-manual']
 	]);
 	const not = links.filter({ hasText: /^not/ });
-	await expect(not).toHaveAccessibleName('not (opens in another tab)');
+	await expect(not).toHaveAccessibleName('not (opens in another browser tab)');
 	// In amber, as a link of the manual, and in the white of the side under the pointer.
 	await expect(not.locator('code')).toHaveCSS('color', 'rgb(255, 179, 0)');
 	await not.hover();

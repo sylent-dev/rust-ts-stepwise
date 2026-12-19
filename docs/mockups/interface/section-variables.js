@@ -8,7 +8,7 @@ const LONG_TEXT = `"Sides done:${Array.from({ length: 80 }, (_, index) => ` ${in
 const LONG_TEXT_VALUE = LONG_TEXT.length > LONG_TEXT_SHOWN ? LONG_TEXT.slice(0, LONG_TEXT_SHOWN) + "…" : LONG_TEXT;
 
 const variablesBoards = () => [
-  ["Nothing yet", '<span class="app-weak">Pause the program to see its variables.</span>'],
+  ["Nothing yet", '<span class="app-weak">Run your program to see its variables.</span>'],
   ["In the main program", appVariables("the main program", [["sides", "1"]], [["main program", 10]])],
   ["Inside a function", appVariables("paint_side", [["length", "3"]], [["main program", 10], ["paint_side", 5]])],
   ["A value changed by the last step", appVariables("the main program", [["sides", "2", true]], [["main program", 13]])],

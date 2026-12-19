@@ -26,6 +26,7 @@ How a text is written (its voice, its capitals, its punctuation, its numbers) is
 | What the level asks | *goal* | | The text of the task in its bubble, and each condition that the run checks (*The goal is not met*). |
 | The help earned by trying | *hint* | | |
 | The help of the language | *manual*, *section*, *entry*, *example* | | The drawer beside the editor is *the manual* too. |
+| Finding the word at the cursor in the manual (F1, Ctrl+click) | *look up* | | **Look up in the manual**: the verb of a dictionary, which never meets those of the sensors (*look*, *look at*, *look for*). |
 | The list of the words, opened with Ctrl+Space | **Commands** | | *No command found with “pizza”.* |
 | The panel after a level done | *success panel* | | In the documents alone. |
 
@@ -41,7 +42,7 @@ How a text is written (its voice, its capitals, its punctuation, its numbers) is
 | A cell that the robot can move into | *free cell* | *floor cell*, *clear* | What `front_is_clear()` tests: a floor cell, inside the map. Defined once in the manual, since *free* also reads *at no cost*. |
 | A line of cells across the map | *row* | | A *column* is the one of the editor (the 80th column). |
 | What the brush leaves on a cell | *paint* | | |
-| Its tint, and the value that names it (`red`) | *color* | | |
+| Its tint, and the value that names it (`red`) | *color* | | What a sensor of color is given is *the color given*: *`true` when the robot’s cell has the color given*. |
 | The joint drawn between two painted cells | *painted passage* | *stroke* | |
 | What the robot carries | *item* | | |
 | Where an item must lie | *slot* | | *Item slot* in the legend. |
@@ -94,7 +95,7 @@ How a text is written (its voice, its capitals, its punctuation, its numbers) is
 |---|---|---|---|
 | A stage of the game | *level* | | Never the depth of blocks in blocks: *nests 6 deep*. |
 | A group of levels | *chapter* | | |
-| The state of a level | *open*, *locked* | | **Unlock** with a level code. |
+| The state of a level | *open*, *locked* | | **Unlock** with a level code. A screen reader hears *to play* for an open stone of the path, where *open* alone would sound like an order. |
 | The two words that open a level (`GREEN-OWL`) | *level code* | | *code* alone in the field of a locked level, where nothing else is a code. |
 | What the browser keeps | *progress* | | |
 

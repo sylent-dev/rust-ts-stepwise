@@ -34,6 +34,6 @@ SECTIONS.push(["Command menu: Your names", () => `
     ["In the main program: a variable", namesMenu(NAMES_MAIN, "sides", { left: 0, top: 0 })],
     ["In the main program: a function", namesMenu(NAMES_MAIN, "paint_side", { left: 0, top: 0 })],
     ["In the body of paint_side: its parameter", namesMenu(NAMES_FUNCTION, "length", { left: 0, top: 0 })],
-    ["Nothing declared above the cursor", namesEmpty("Your variables and functions appear here once they are declared above the cursor.")],
+    ["Nothing declared above the cursor", namesEmpty("Your variables and functions appear here once you declare or define them above the cursor.")],
     ["A syntax error above the cursor", namesEmpty("Your variables and functions appear here once the error on line 3 is fixed.")],
   ].map(([title, panel]) => `<div><span class="controls-board-title">${title}</span><div class="app-window commands-board">${panel}</div></div>`).join("")}</div>`]);

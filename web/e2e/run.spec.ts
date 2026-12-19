@@ -89,7 +89,9 @@ test('An error of the console opens its entry of the manual, in amber, in the ta
 	await expect(stateOf(page)).toHaveText('Error at line 2');
 	const consolePanel = panelOf(page, 'Console');
 	const error = consolePanel.getByRole('button', { name: /^Ln 2 / });
-	const link = consolePanel.getByRole('link', { name: 'Read the manual (opens in another tab)' });
+	const link = consolePanel.getByRole('link', {
+		name: 'Read the manual (opens in another browser tab)'
+	});
 	await expect(link).toHaveAttribute('href', /\/manual\/errors#division-by-zero$/);
 	await expect(link).toHaveAttribute('target', 'stepwise-manual');
 

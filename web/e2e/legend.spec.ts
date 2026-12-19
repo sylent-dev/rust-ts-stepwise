@@ -81,7 +81,7 @@ async function marked(page: Page): Promise<string[]> {
 }
 
 /** The elements of the map of the first level, all new there. */
-const FIRST_ELEMENTS = ['Floor', 'Wall', 'Robot', 'Where to stand', 'Goal not met'];
+const FIRST_ELEMENTS = ['Floor', 'Wall', 'Robot', 'Square', 'Goal not met'];
 
 test('The first level marks every element new, and its button carries a dot until its legend has opened, a reload included', async ({
 	page
@@ -294,7 +294,7 @@ test('The map in the manual opens the section The map in a tab of its own, the l
 	await expect(legendOf(page)).toBeVisible();
 	await expect(
 		legendOf(page).getByRole('link', { name: 'The map in the manual' })
-	).toHaveAccessibleName('The map in the manual (opens in another tab)');
+	).toHaveAccessibleName('The map in the manual (opens in another browser tab)');
 });
 
 test('The sandbox has its legend, without a dot nor an element marked new', async ({ page }) => {

@@ -9,7 +9,7 @@ const largeWindow = ([width, height], hint) => pausedWindow({
   editor: {
     lines: LARGE_CODE,
     underlines: [{ line: 15, col: 81, length: LONG_COMMENT.length - 80, kind: "long" }],
-    hint: hint ? { line: 15, col: 40, title: "Lines are easier to read under 80 characters.", manual: "Short lines" } : undefined,
+    hint: hint ? { line: 15, col: 40, title: "Lines of 80 characters at most are easier to read.", manual: "Short lines" } : undefined,
   },
   panels: { side: { console: consolePrints("Sides done: 1"), variables: PAUSED_VARIABLES() } },
 });

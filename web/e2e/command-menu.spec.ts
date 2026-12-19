@@ -96,7 +96,7 @@ test('Read the manual opens the entry of the word chosen, in the tab of the manu
 	await page.keyboard.type('pai');
 	await page.keyboard.press('Control+Space');
 	await expect(chosenWord(page)).toHaveText('start_painting(color)');
-	const read = page.getByRole('link', { name: 'Read the manual (opens in another tab)' });
+	const read = page.getByRole('link', { name: 'Read the manual (opens in another browser tab)' });
 	await expect(read).toHaveAttribute('href', /\/manual\/commands#start_painting$/);
 	await expect(read).toHaveAttribute('target', 'stepwise-manual');
 	// The keys of the menu stay in the code: Tab never reaches it.
@@ -237,7 +237,9 @@ test('Your names says why it has no name: none declared above, or an error above
 	await page.keyboard.press('Control+Space');
 	await page.getByRole('button', { name: 'Your names' }).click();
 	await expect(
-		said('Your variables and functions appear here once they are declared above the cursor.')
+		said(
+			'Your variables and functions appear here once you declare or define them above the cursor.'
+		)
 	).toHaveCount(1);
 	await page.keyboard.press('Escape');
 

@@ -58,7 +58,7 @@ test('A pause shows the variables, and a call clicked stays shown while it is in
 
 	// Reset puts the map back: nothing to show until the program starts again.
 	await control(page, 'Reset').click();
-	await expect(panelOf(page, 'Variables')).toContainText('Pause the program to see its variables.');
+	await expect(panelOf(page, 'Variables')).toContainText('Run your program to see its variables.');
 });
 
 test('An error brings the console forward, with a dot on the tab of the variables', async ({

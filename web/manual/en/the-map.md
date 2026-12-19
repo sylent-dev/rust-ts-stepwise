@@ -62,7 +62,7 @@ Its eyes show where it faces: [`forward()`](commands#forward) moves it that way,
 
 The marks of a goal show what the level asks, before the program runs. A map is passed when every mark is met at the end of a run.
 
-### Where to stand {#where-to-stand}
+### Square {#where-to-stand}
 
 ```drawing
 goal-stand

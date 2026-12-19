@@ -128,7 +128,7 @@ const MANUAL_OUTLINE = [
     ["Paint", ["Paint", "Painted passages"]],
     ["Items", ["Item"]],
     ["The robot", ["Robot"]],
-    ["Goals", ["Where to stand", "Paint to do", "Item slot", "Goal not met"]],
+    ["Goals", ["Square", "Paint to do", "Item slot", "Goal not met"]],
   ]],
 ];
 

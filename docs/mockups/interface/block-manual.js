@@ -98,7 +98,7 @@ function manualExample(entry, step = 0) {
   const prints = entry.lines.some(line => line.trim().startsWith("print"));
   const refused = entry.error?.when === "checks";
   const kind = entry.error ? `has-error ${refused ? "is-refused" : ""}` : prints ? "has-console" : "";
-  const controls = refused ? "" : `<button type="button" class="manual-run" title="Run the example" aria-label="Run the example">${ICONS.play(14)}</button><button type="button" class="manual-stop" title="Stop and go back to the start" aria-label="Stop">${ICONS.stop(14)}</button>`;
+  const controls = refused ? "" : `<button type="button" class="manual-run" title="Run the example" aria-label="Run the example">${ICONS.play(14)}</button><button type="button" class="manual-stop" title="Stop and put the map back" aria-label="Stop">${ICONS.stop(14)}</button>`;
   const console = entry.error
     ? `<div class="manual-console is-wide"><b>Console</b><div class="manual-error-room">${refused ? "" : `<div class="manual-room">${manualError(entry.error)}</div>`}<div class="manual-out">${refused || frame.failed ? manualError(entry.error) : ""}</div></div></div>`
     : prints ? `<div class="manual-console"><b>Console</b><div class="manual-out">${frame.out.join("<br>")}</div></div>` : "";
@@ -192,7 +192,7 @@ function manualWindow({ size = [1280, 720], back = "18. Paint a square", query =
   const page = MANUAL_PAGES[open];
   return `<div class="app-window manual-window ${size[0] >= LARGE_FROM ? "is-large" : ""}" data-page="${open}" style="width:${size[0]}px;height:${size[1]}px">
     <div class="manual-body">
-      <aside class="manual-side">${back ? `<div class="manual-name">${appWordmark(21)}</div>` : `<a class="manual-name is-home" title="All levels">${appWordmark(21)}</a>`}${manualSearch(query)}<div class="manual-list">${manualList(query, page.anchors[0], result, open)}</div><button type="button" class="manual-back"><span>${back ? `Back to ${back}` : "Back to all levels"}</span></button></aside>
+      <aside class="manual-side">${back ? `<div class="manual-name">${appWordmark(21)}</div>` : `<a class="manual-name is-home" title="All levels">${appWordmark(21)}</a>`}${manualSearch(query)}<div class="manual-list">${manualList(query, page.anchors[0], result, open)}</div><button type="button" class="manual-back"><span>${back ? `Back to ${back}` : "Back to All levels"}</span></button></aside>
       <div class="manual-content"><article class="manual-text">${page.article()}</article></div>
       ${size[0] >= MANUAL_BUDDY_FROM ? manualBuddy() : ""}
     </div>

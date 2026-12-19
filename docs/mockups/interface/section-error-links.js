@@ -21,7 +21,7 @@ const errorLinksBoards = () => [
 
 const errorLinksNotes = () => [
   ["The bubble of an error", errorLinksNote({ family: "NameError", title: "No function is named foward.", help: "A call needs a function, built in or defined above it.", manual: "A misspelled name" })],
-  ["The advice of a long line: to Short lines, in Conventions", errorLinksNote({ title: "Lines are easier to read under 80 characters.", manual: "Short lines" })],
+  ["The advice of a long line: to Short lines, in Conventions", errorLinksNote({ title: "Lines of 80 characters at most are easier to read.", manual: "Short lines" })],
   ["The link of the bubble under the pointer", errorLinksNote({ family: "NameError", title: "No function is named foward.", help: "A call needs a function, built in or defined above it.", manual: "A misspelled name", hover: true })],
 ];
 

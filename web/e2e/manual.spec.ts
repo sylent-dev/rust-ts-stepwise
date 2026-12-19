@@ -132,7 +132,7 @@ test('Help › Manual opens the manual in a tab of its own, which goes back to t
 	await page.getByRole('menuitem', { name: 'Help', exact: true }).click();
 	const row = page.getByRole('menu').getByRole('menuitem', { name: /^Manual/ });
 	// A screen reader hears that it opens another tab.
-	await expect(row).toHaveAccessibleName('Manual (opens in another tab)');
+	await expect(row).toHaveAccessibleName('Manual (opens in another browser tab)');
 	const [manual] = await Promise.all([context.waitForEvent('page'), row.click()]);
 	await expect(manual.getByRole('heading', { level: 1 })).toHaveText('1. Your first program');
 	await expect(manual).toHaveTitle('1. Your first program · Manual · Stepwise');
@@ -230,7 +230,7 @@ test('The manual opened by its address leads back to the home screen, in the sam
 	page
 }) => {
 	await page.goto('manual/commands');
-	await expect(wayBack(page)).toHaveText('Back to all levels');
+	await expect(wayBack(page)).toHaveText('Back to All levels');
 	await expect(nameLink(page)).toHaveAttribute('href', /\/levels$/);
 	await wayBack(page).click();
 	await expect(page).toHaveURL(/\/levels$/);
@@ -587,7 +587,7 @@ test('The manual shows in a window from 800 × 480 pixels, where the other scree
 
 	// A pixel narrower: the window of a phone, as on every screen.
 	await page.setViewportSize({ width: 799, height: 600 });
-	await expect(page.getByRole('heading', { name: 'Stepwise needs a laptop' })).toBeVisible();
+	await expect(page.getByRole('heading', { name: 'Stepwise needs a computer' })).toBeVisible();
 
 	// The way back leads to the home screen in the same tab, which keeps the smallest window of
 	// the other screens.
@@ -706,7 +706,7 @@ test('Each element of The map is drawn above its name in the margin, the robot f
 		'Painted passages',
 		'Item',
 		'Robot',
-		'Where to stand',
+		'Square',
 		'Paint to do',
 		'Item slot',
 		'Goal not met'
@@ -905,7 +905,7 @@ function exampleOf(page: Page, entry: string) {
 /** The button in the corner of an example, by what it does now. */
 function exampleButton(example: Locator, does: 'play' | 'stop') {
 	return example.getByRole('button', {
-		name: does === 'play' ? 'Run the example' : 'Stop and go back to the start'
+		name: does === 'play' ? 'Run the example' : 'Stop and put the map back'
 	});
 }
 

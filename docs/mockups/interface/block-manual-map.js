@@ -27,7 +27,7 @@ const MAP_ELEMENTS = {
   robot: { name: "Robot", cell: { robot: "east" },
     scene: [{ robot: "north" }, { robot: "east" }, { robot: "west" }, { robot: "south" }], columns: 2,
     text: "Its eyes show where it faces: <code>forward()</code> moves it that way, <code>turn_left()</code> and <code>turn_right()</code> turn it on its cell." },
-  stand: { name: "Where to stand", cell: { goalStand: true },
+  stand: { name: "Square", cell: { goalStand: true },
     text: "The robot must end the program on this cell." },
   missed: { name: "Goal not met", cell: { missed: true },
     scene: [{ goalPaint: "red", goalAround: ["e", "w"], missed: true }],

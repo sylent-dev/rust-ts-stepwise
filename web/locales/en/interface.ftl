@@ -42,7 +42,7 @@ screen-sandbox = Sandbox
 screen-manual = Manual
 # Said to a screen reader after a link that opens its screen in another tab, as the manual from a
 # level, and never shown.
-screen-other-tab = (opens in another tab)
+screen-other-tab = (opens in another browser tab)
 
 ## The title screen: its one button, which leads to the home screen, **Play** until the learner
 ## has opened a level, then **Continue**.
@@ -231,8 +231,8 @@ commands-name-parameter = A parameter of `{ $function }()`, on line { NUMBER($li
 commands-name-function = A function of your program, defined on line { NUMBER($line, useGrouping: 0) }.
 # Under the details of a word, the link to its entry of the manual, as under the goal.
 commands-read-manual = { goal-read-manual }
-# Your names without a name: none is declared above the cursor.
-commands-names-none = Your variables and functions appear here once they are declared above the cursor.
+# Your names without a name: none is declared or defined above the cursor.
+commands-names-none = Your variables and functions appear here once you declare or define them above the cursor.
 # The same, when a syntax error above the cursor hides them.
 # $line (Number): the line of the error.
 commands-names-hidden = Your variables and functions appear here once the error on line { NUMBER($line, useGrouping: 0) } is fixed.
@@ -253,7 +253,7 @@ commands-given-values = value, …
 # The family of the words, `commands-word-<word>-<part>` (`wordMessage`), each space and each
 # underscore of the word written `-`: `text`, what the word does, in one sentence; `example`, a short program that uses
 # it, which the tests check with the core.
-commands-word-forward-text = Moves the robot one cell in front.
+commands-word-forward-text = Moves the robot one cell forward.
 commands-word-forward-example =
     repeat 3:
         forward()
@@ -266,7 +266,7 @@ commands-word-turn-right-text = Turns the robot a quarter turn to its right, on 
 commands-word-turn-right-example =
     turn_right()
     forward()
-commands-word-start-painting-text = Puts the brush down with a color: paints the cell of the robot, then every cell it moves into.
+commands-word-start-painting-text = Puts the brush down with a color: paints the robot’s cell, then every cell it moves into.
 commands-word-start-painting-example =
     start_painting(red)
     forward()
@@ -276,7 +276,7 @@ commands-word-stop-painting-example =
     forward()
     stop_painting()
     forward()
-commands-word-start-erasing-text = Puts the eraser down: takes the paint away from the cell of the robot, then from every cell it moves into.
+commands-word-start-erasing-text = Puts the eraser down: erases the paint on the robot’s cell, then on every cell it moves into.
 commands-word-start-erasing-example =
     start_erasing()
     forward()
@@ -286,7 +286,7 @@ commands-word-stop-erasing-example =
     forward()
     stop_erasing()
     forward()
-commands-word-pick-up-text = Picks up the item on the cell of the robot.
+commands-word-pick-up-text = Picks up the item on the robot’s cell.
 commands-word-pick-up-example =
     if item_here():
         pick_up()
@@ -295,35 +295,35 @@ commands-word-drop-example =
     pick_up()
     forward()
     drop()
-commands-word-front-is-clear-text = `true` when the cell in front is a floor cell.
+commands-word-front-is-clear-text = `true` when the cell in front is free.
 commands-word-front-is-clear-example =
     while front_is_clear():
         forward()
-commands-word-left-is-clear-text = `true` when the cell on the left is a floor cell.
+commands-word-left-is-clear-text = `true` when the cell on the robot’s left is free.
 commands-word-left-is-clear-example =
     if left_is_clear():
         turn_left()
-commands-word-right-is-clear-text = `true` when the cell on the right is a floor cell.
+commands-word-right-is-clear-text = `true` when the cell on the robot’s right is free.
 commands-word-right-is-clear-example =
     if right_is_clear():
         turn_right()
-commands-word-here-is-text = `true` when the cell of the robot has that paint.
+commands-word-here-is-text = `true` when the robot’s cell has the color given.
 commands-word-here-is-example =
     if here_is(red):
         turn_right()
-commands-word-front-is-text = `true` when the cell in front has that paint, `false` for a wall.
+commands-word-front-is-text = `true` when the cell in front has the color given, `false` for a wall.
 commands-word-front-is-example =
     if front_is(blue):
         forward()
-commands-word-left-is-text = `true` when the cell on the left has that paint, `false` for a wall.
+commands-word-left-is-text = `true` when the cell on the robot’s left has the color given, `false` for a wall.
 commands-word-left-is-example =
     if left_is(yellow):
         turn_left()
-commands-word-right-is-text = `true` when the cell on the right has that paint, `false` for a wall.
+commands-word-right-is-text = `true` when the cell on the robot’s right has the color given, `false` for a wall.
 commands-word-right-is-example =
     if right_is(yellow):
         turn_right()
-commands-word-item-here-text = `true` when an item lies on the cell of the robot.
+commands-word-item-here-text = `true` when an item lies on the robot’s cell.
 commands-word-item-here-example =
     if item_here():
         pick_up()
@@ -343,19 +343,19 @@ commands-word-is-erasing-text = `true` when the eraser is down.
 commands-word-is-erasing-example =
     if is_erasing():
         stop_erasing()
-commands-word-print-text = Writes its values to the console, on one line, separated by spaces.
+commands-word-print-text = Writes its values in the console, on one line, separated by spaces.
 commands-word-print-example =
     let sides = 4
     print("Sides:", sides)
-commands-word-red-text = The red paint, for the brush and the sensors.
+commands-word-red-text = The color red, for the brush and the sensors.
 commands-word-red-example =
     start_painting(red)
     forward()
-commands-word-yellow-text = The yellow paint, for the brush and the sensors.
+commands-word-yellow-text = The color yellow, for the brush and the sensors.
 commands-word-yellow-example =
     if here_is(yellow):
         turn_left()
-commands-word-blue-text = The blue paint, for the brush and the sensors.
+commands-word-blue-text = The color blue, for the brush and the sensors.
 commands-word-blue-example =
     if front_is(blue):
         turn_right()
@@ -379,7 +379,7 @@ commands-word-while-text = Runs its block again and again, as long as the condit
 commands-word-while-example =
     while front_is_clear():
         forward()
-commands-word-repeat-text = Runs its block a number of times.
+commands-word-repeat-text = Runs its block as many times as its count says.
 commands-word-repeat-example =
     repeat 4:
         forward()
@@ -390,7 +390,7 @@ commands-word-break-example =
         if item_here():
             break
         forward()
-commands-word-not-text = Turns a condition around: `true` when it is `false`.
+commands-word-not-text = `true` when the condition after `not` is `false`.
 commands-word-not-example =
     while not front_is_clear():
         turn_left()
@@ -404,14 +404,14 @@ commands-word-or-example =
     let done = item_here()
     if done or here_is(blue):
         turn_left()
-commands-word-true-text = The value of a condition that holds.
+commands-word-true-text = The value of a condition that is met.
 commands-word-true-example =
     let looking = true
     while looking:
         forward()
         if item_here():
             looking = false
-commands-word-false-text = The value of a condition that does not hold.
+commands-word-false-text = The value of a condition that is not met.
 commands-word-false-example =
     let found = false
     if item_here():
@@ -429,7 +429,7 @@ commands-word-function-example =
         turn_left()
         turn_left()
     turn_around()
-commands-word-return-text = Leaves the function, and gives back the value after it, if there is one.
+commands-word-return-text = Leaves the function, and gives back the value after `return`, if there is one.
 commands-word-return-example =
     function double(number):
         return number * 2
@@ -485,7 +485,7 @@ status-level-done = Ended · level done
 # The program ended, in the sandbox, which has no goal.
 status-ended = Ended
 # For a moment, in place of the state, when the learner types in the code while it is locked.
-status-locked = Reset the program to edit your code.
+status-locked = Reset to edit your code.
 # The errors that the checks underline in the code.
 # $errors (Number): how many there are, never 0.
 status-errors =
@@ -524,7 +524,7 @@ console-read-manual = { goal-read-manual }
 # The messages of the level, once a program has ended without error: one per goal not met, in the
 # order of the goals, after what the program printed. They count the cells, since the core knows
 # what a goal asks, never the shape that the goals draw together.
-console-goal-place = The goal is not met: the robot is not in the right place.
+console-goal-place = The goal is not met: the robot is not on the square.
 # One per paint.
 # $count (Number): how many cells don’t have it, never 0.
 # $color (String): the paint, `red`, `yellow` or `blue`.
@@ -541,7 +541,7 @@ console-goal-paint = The goal is not met: { $count ->
 console-goal-painted = The goal is not met: { $count ->
         [one] { $count } cell is
        *[other] { $count } cells are
-    } painted outside the goal.
+    } painted where the goal asks for no paint.
 # $count (Number): how many item slots hold no item, never 0.
 console-goal-item = The goal is not met: { $count ->
         [one] { $count } item slot is
@@ -576,7 +576,7 @@ console-fix = Fix { $errors ->
 # goal of the level that brings it.
 variables-name = Variables
 # Before any Run or Step, and once Reset has put the map back.
-variables-empty = Pause the program to see its variables.
+variables-empty = Run your program to see its variables.
 # The main program, as the panel names it, and the hints of the levels that send the learner there.
 -main-program = main program
 # Above the variables of the main program.
@@ -687,8 +687,8 @@ panel-cancel = Cancel
 # $level (String): the level, as `screen-level` writes it: `18. Paint a square`.
 restore-question-level = Restore the starting code of { $level }?
 restore-question-sandbox = Restore the starting code of the sandbox?
-restore-lost-level = Your code will be replaced for good by the starting code of the level, as the first time.
-restore-lost-sandbox = Your code will be replaced for good by the starting code of the sandbox, as the first time.
+restore-lost-level = The starting code of the level will replace your code, as on your first visit. This cannot be undone.
+restore-lost-sandbox = The starting code of the sandbox will replace your code, as on your first visit. This cannot be undone.
 restore-action = Restore starting code
 
 ## The success panel, in the middle of the screen once a program has made its level done (see
@@ -742,7 +742,7 @@ success-stay = Stay on this level
 
 ## The banner of a browser that refuses to save.
 
-storage-refused = Your progress cannot be saved in this browser and will be lost when this tab closes.
+storage-refused = Your progress cannot be saved in this browser and will be lost when you close or reload this page.
 # The tip of the cross that hides the banner.
 storage-refused-hide = Hide until the next visit
 
@@ -751,7 +751,7 @@ storage-refused-hide = Hide until the next visit
 ## take no value.
 
 page-old-title = Stepwise needs a recent browser
-page-old-text = This browser cannot run it. Update it, or open Stepwise in a recent Firefox, Chrome, Edge or Safari.
+page-old-text = Stepwise cannot run in this browser. Update it, or open this page in a recent Firefox, Chrome, Edge or Safari.
 page-failed-title = Stepwise could not load
 page-failed-text = The connection seems to be lost. Check it, then try again.
 page-failed-retry = Try again
@@ -785,22 +785,22 @@ window-small-size = At least { $least } pixels. This one is { $size }.
 # The window can still grow on its screen.
 window-advice-grow =
     { $platform ->
-        [mac] Enlarge the window, or zoom out with Cmd and −.
-       *[other] Enlarge the window, or zoom out with Ctrl and −.
+        [mac] Enlarge the window, or zoom out with Cmd+−.
+       *[other] Enlarge the window, or zoom out with Ctrl+−.
     }
 # The window already fills its screen, on a computer whose keyboard has the key F11.
-window-advice-full-screen = Zoom out with Ctrl and −, or press F11 for the full screen.
+window-advice-full-screen = Zoom out with Ctrl+−, or press F11 for full screen.
 # The window already fills its screen, and no sentence can name the key of the full screen: on a
 # Mac or a Chromebook, or once the page is in full screen.
 window-advice-zoom =
     { $platform ->
-        [mac] Zoom out with Cmd and −.
-       *[other] Zoom out with Ctrl and −.
+        [mac] Zoom out with Cmd+−.
+       *[other] Zoom out with Ctrl+−.
     }
 # A size in pixels.
 # $width (String), $height (String): written as they are, without a separator of thousands.
 window-size = { $width } × { $height }
-window-phone-title = Stepwise needs a laptop
+window-phone-title = Stepwise needs a computer
 window-phone-text = It is made for a large window.
 
 ## The level screen and the sandbox.
@@ -837,7 +837,7 @@ legend-element-floor-text = The robot can move on it.
 legend-element-wall-name = Wall
 legend-element-wall-text = The robot bumps into it.
 legend-element-paint-name = Paint
-legend-element-paint-text = Left by the brush of the robot.
+legend-element-paint-text = Made by the robot’s brush, or on the map from the start.
 legend-element-goal-paint-name = Paint to do
 legend-element-goal-paint-text = Paint this cell in this color.
 legend-element-item-name = Item
@@ -846,18 +846,21 @@ legend-element-goal-item-name = Item slot
 legend-element-goal-item-text = Drop an item here.
 legend-element-robot-name = Robot
 legend-element-robot-text = Its eyes show where it faces.
-legend-element-goal-stand-name = Where to stand
+legend-element-goal-stand-name = Square
 legend-element-goal-stand-text = End the program here.
 legend-element-goal-missed-name = Goal not met
 legend-element-goal-missed-text = Shown after a run that missed it.
+
+## The editor of the level screen and of the sandbox.
+
 # The name of the code in the editor, for a screen reader.
 editor-name = Your code
 # Read to a screen reader when the learner tries to change a locked line of the starting code,
 # which the editor refuses: its padlock lights up on the screen.
 editor-locked-line = Locked line: write your code above it.
-# Under the pointer, on a line too long, underlined with dots: an advice, not an error.
+# Under the pointer, on a line too long, underlined with dots: advice, not an error.
 # $length (Number): the longest line that reads well, in characters.
-editor-long-line = Lines are easier to read under { $length } characters.
+editor-long-line = Lines of { $length } characters at most are easier to read.
 # Under the pointer, under the two sentences of an error and under the advice of a long line: the link
 # to its place in the manual, as under the goal.
 editor-read-manual = { goal-read-manual }
@@ -880,12 +883,12 @@ manual-back-level = Back to { $level }
 # The same, when the sandbox opened it.
 manual-back-sandbox = Back to the sandbox
 # The same, to the home screen, named as the menu `Level › All levels`.
-manual-back-home = Back to all levels
+manual-back-home = Back to All levels
 # The button in the corner of an example, which plays it on its map, under the pointer and for a
 # screen reader.
 manual-example-play = Run the example
 # The same button while the example plays: it stops it and puts its map back at its start.
-manual-example-stop = Stop and go back to the start
+manual-example-stop = Stop and put the map back
 # The field of the search, at the top of the column of the sections: its text while it is empty,
 # and its name for a screen reader.
 manual-search = Search the manual

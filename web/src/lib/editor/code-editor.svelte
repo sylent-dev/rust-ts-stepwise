@@ -371,7 +371,7 @@
 
 		/* The underlines of the checks (checks.ts), drawn as in the mock-up: the wave under an
 		   error, a class of the styles (`error-wave`); grey dots under a line too long, from its
-		   81st character, an advice and not an error, placed as the wave, 4 pixels high, 2 pixels
+		   81st character, advice and not an error, placed as the wave, 4 pixels high, 2 pixels
 		   under the letters of its stretch. */
 		.cm-editor .underline-long {
 			position: relative;
