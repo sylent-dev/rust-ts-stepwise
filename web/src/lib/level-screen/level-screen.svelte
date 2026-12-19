@@ -747,7 +747,6 @@
 				{title}
 				{goal}
 				hint={goalHint}
-				shortcuts={shortcutKeys}
 				{brought}
 				manual={playground?.manual}
 				onshowhint={askHint}

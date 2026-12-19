@@ -11,16 +11,14 @@
 ### The family of the chapters, the same way: `chapter-<name>-<part>` (`chapterMessage`), named
 ### after the stable name of the chapter in `levels/chapters.toml`, its parts in `CHAPTER_PARTS`.
 ###
-### A text marks its code, its names and its shortcuts, never with HTML (see Code in a message in
+### A text marks its code and its names, never with HTML (see Code in a message in
 ### docs/design-system.md): the code between backticks, as it is written in the editor
-### (`forward()`, `repeat 3:`); a command, a tab or a control of the screen between double
+### (`forward()`, `repeat 3:`); and a command, a tab or a control of the screen between double
 ### asterisks, its name read from the message of the interface that names it, so that it is written
-### once (**{ command-run }**); and a shortcut between double brackets, by the name of its row in
-### the panel **Keyboard shortcuts**, a command (`[[move-line-up]]`) or keys of the editor
-### (`[[indent-lines]]`): the interface draws its keys, as this computer names them. A title is
-### drawn as it is written, without marks; the goal and the hint of a level have all three. Each
-### message holds on one line: Fluent can't go on with a message on a line that starts with an
-### asterisk.
+### once (**{ command-run }**). A text names no keys: the column **New** of the goal shows the keys of
+### each command that the level brings. A title is drawn as it is written, without marks; the goal
+### and the hint of a level have both. Each message holds on one line: Fluent can't go on with a
+### message on a line that starts with an asterisk.
 ###
 ### A text that names another level reads its title from its message, as a command is named
 ### (`{ level-sunny-square-title }`): a title is written once, and follows when it changes.

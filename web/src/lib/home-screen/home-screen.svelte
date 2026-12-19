@@ -12,10 +12,8 @@
 	import { resolve } from '$app/paths';
 	import { openingCode } from '#lib/code/current-code.ts';
 	import { t } from '#lib/i18n.ts';
-	import { levelShortcutKeys } from '#lib/level-screen/level-shortcuts.ts';
 	import { mapQuery } from '#lib/levels/level-maps.ts';
 	import { chapterMessage, inChapters, levelMessage } from '#lib/levels/levels.ts';
-	import { currentPlatform } from '#lib/platform.ts';
 	import {
 		currentProgress,
 		keepOpenedByCode,
@@ -59,9 +57,6 @@
 
 	/** The map that a tile has shown, with its level, until a stone is chosen. */
 	let pickedMap: PickedMap | undefined = $state();
-
-	/** The keys of the shortcuts that a goal names, as the level screen gives them. */
-	const shortcuts = levelShortcutKeys(currentPlatform());
 
 	/** A level as a sentence names it: `18. Paint a square`. */
 	function levelText({ number, name }: PathLevel): string {
@@ -179,7 +174,6 @@
 						level={panel.level}
 						content={panel.content}
 						maps={panel.maps}
-						{shortcuts}
 						onshow={(map: number) => {
 							pickedMap = { level: panel.number, map };
 						}}

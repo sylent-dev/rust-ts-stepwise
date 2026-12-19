@@ -44,8 +44,6 @@
 .goal-command { display: flex; flex-direction: column; align-items: flex-start; }
 .goal-command-name { font-weight: var(--weight-strong); }
 .goal-command .text-keys { margin-top: var(--space-2); }
-.goal-new .text-key { color: var(--on-goal-side); border-color: var(--goal-side-key-edge); }
-.goal-new .text-key-plus { color: var(--goal-side-weak); }
 .goal-command.is-after-words { margin-top: var(--space-4); padding-top: var(--space-8); border-top: 1px solid var(--goal-side-line); }
 /* Without the column, the cross lies on the bubble itself. */
 .app-window .is-plain .app-close { color: var(--text); }

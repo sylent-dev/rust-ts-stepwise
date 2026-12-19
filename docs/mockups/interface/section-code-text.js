@@ -1,8 +1,9 @@
-// Section: the code of a text in Manrope, on a chip, and a shortcut, each key on its cap (both decided on
-// 2026-12-01, see Code in a message in docs/design-system.md). They show in the bubble of the goal, on
-// the color of the panels, the code in the details of the command menu, on the color of the bars, and in
-// a paragraph of the manual, on its chip too, at 0.96 em rather than 0.92 (both decided on 2026-12-09):
-// both themes side by side, each with its own tokens.
+// Section: the code of a text in Manrope, on a chip, and the keys of a command, each on its cap, in the
+// column New of a goal (both decided on 2026-12-01, see Code in a message in docs/design-system.md; a text
+// names no keys since 2026-12-18). They show in the bubble of the goal, on the color of the panels, the
+// code in the details of the command menu, on the color of the bars, and in a paragraph of the manual, on
+// its chip too, at 0.96 em rather than 0.92 (both decided on 2026-12-09): both themes side by side, each
+// with its own tokens.
 
 // The tokens of a theme as declarations on an element: the blocks of web/src/lib/styles/colors.css, the
 // shared one first, whose tokens made of others (--chosen) are worked out again with the theme, then its
@@ -29,10 +30,10 @@ const CODE_TEXT_SQUARES = {
   title: "Small, medium, large",
   goal: appText("Write the function `square(side)`, so that each call paints a yellow square of that side."),
 };
-// The last goal that names a key, which goes at step 30b2 with the keys of the level texts.
-const CODE_TEXT_LINES = {
+// A goal without code, and the keys of the command that its level brings, on their caps in the column New.
+const CODE_TEXT_KEYS = {
   title: "Blue dots",
-  goal: appText("Walk to the wall and paint every third cell blue, the cell in front of the robot being the first. The hall has a different length on each map. A click in the margin, left of a line number, sets a breakpoint there, and [[F9]] on the line of the cursor: the program pauses each time it reaches that line."),
+  goal: appText("Paint every third cell of the hall blue, up to the wall: the hall has a different length on each map."),
   commands: [["Toggle breakpoint", "F9"]],
 };
 const CODE_TEXT_ELSE_IF = {
@@ -48,9 +49,9 @@ const codeTextTheme = theme => `<div class="code-text-theme is-${theme}" style="
   <div class="app-window code-text-manual"><article class="manual-text"><h2>One instruction per line</h2><p>${CODE_TEXT_MANUAL}</p></article></div>
   <div class="app-window goal-board">${appGoal(CODE_TEXT_FLAG)}</div>
   <div class="app-window goal-board">${appGoal(CODE_TEXT_SQUARES)}</div>
-  <div class="app-window goal-board">${appGoal(CODE_TEXT_LINES)}</div>
+  <div class="app-window goal-board">${appGoal(CODE_TEXT_KEYS)}</div>
   <div class="app-window commands-board">${appCommandMenu({ category: "Control", groups: [[null, ["if", "else if", "else", "while", "repeat", "break"]]], chosen: "else if", details: CODE_TEXT_ELSE_IF, left: 0, top: 0 })}</div>
 </div>`;
 
-SECTIONS.push(["Code and keys in a sentence", () => `
+SECTIONS.push(["Code in a sentence, keys on their caps", () => `
   <div class="code-text-themes">${codeTextTheme("night-desk")}${codeTextTheme("day-desk")}</div>`]);

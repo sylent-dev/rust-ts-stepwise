@@ -2,20 +2,12 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { loadTestCore } from '#lib/core/test-support.ts';
 import { editorSetup } from '#lib/editor/setup.ts';
 import { stateOf, takes } from '#lib/editor/test-support.ts';
-import { findMessage } from '#lib/i18n.ts';
-import {
-	LEVEL_FILE_NAMES,
-	LEVEL_PARTS,
-	levelMessage,
-	OPTIONAL_LEVEL_PARTS
-} from '#lib/levels/levels.ts';
 import type { Platform } from '#lib/platform.ts';
 import { keyParts } from '#lib/shell/commands.ts';
 import { rowKeys, type ShortcutRow } from '#lib/shell/shortcuts.ts';
-import { textMarks } from '#lib/shell/text-marks.ts';
 import { editorNotes } from './editor-notes.ts';
 import { LEVEL_COMMANDS, levelCommands } from './level-commands.ts';
-import { levelShortcutKeys, levelShortcuts } from './level-shortcuts.ts';
+import { levelShortcuts } from './level-shortcuts.ts';
 import { NEW_COMMAND_NAMES, newCommandRows } from './new-commands.ts';
 import { editorFor, programFor, screenWith } from './test-support.ts';
 
@@ -142,36 +134,6 @@ describe('rowKeys', () => {
 		expect(keys.get('unindent-lines')).toEqual({ key: 'Tab', shift: true });
 		expect(keys.get('run')).toEqual({ key: 'Enter', ctrl: true });
 		expect(keys.has('leave-editor')).toBe(false);
-	});
-
-	it('are the same away from the level screen, for the goal on the home screen', () => {
-		for (const platform of ['other', 'mac', 'chromeos'] as const satisfies readonly Platform[]) {
-			expect(levelShortcutKeys(platform)).toStrictEqual(
-				rowKeys(levelShortcuts(levelCommands(screenWith(), platform), platform))
-			);
-		}
-	});
-});
-
-describe('the shortcuts that the texts of the levels name', () => {
-	const keys = rowKeys(levelShortcuts(levelCommands(screenWith(), 'other'), 'other'));
-	/** Each shortcut that a text names, with the name of its message. */
-	const named = LEVEL_FILE_NAMES.flatMap((name) =>
-		[...LEVEL_PARTS, ...OPTIONAL_LEVEL_PARTS].flatMap((part) => {
-			const id = levelMessage(name, part);
-			return textMarks(findMessage(id) ?? '').flatMap((mark) =>
-				mark.kind === 'shortcut' ? [{ id, row: mark.id }] : []
-			);
-		})
-	);
-
-	// Without them, the test below would hold none, and pass.
-	it('are found in the texts', () => {
-		expect(named.length).toBeGreaterThan(0);
-	});
-
-	it.each(named)('$id names $row, a row of the panel with its keys', ({ row }) => {
-		expect(keys.get(row)).toBeDefined();
 	});
 });
 

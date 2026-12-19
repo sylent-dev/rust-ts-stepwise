@@ -3,17 +3,13 @@ import { wrongMarks } from './test-support.ts';
 import { textMarks } from './text-marks.ts';
 
 describe('textMarks', () => {
-	it('tells the code, the names and the shortcuts from the text around them', () => {
-		expect(
-			textMarks('Each line `forward()` moves it: press **Run**, and [[move-line-up]] moves a line.')
-		).toEqual([
+	it('tells the code and the names from the text around them', () => {
+		expect(textMarks('Each line `forward()` moves it: press **Run** to see it.')).toEqual([
 			{ kind: 'text', text: 'Each line ' },
 			{ kind: 'code', text: 'forward()' },
 			{ kind: 'text', text: ' moves it: press ' },
 			{ kind: 'name', text: 'Run' },
-			{ kind: 'text', text: ', and ' },
-			{ kind: 'shortcut', id: 'move-line-up' },
-			{ kind: 'text', text: ' moves a line.' }
+			{ kind: 'text', text: ' to see it.' }
 		]);
 	});
 
@@ -23,10 +19,9 @@ describe('textMarks', () => {
 	});
 
 	it('keeps marks that touch each other apart, at both ends of the text', () => {
-		expect(textMarks('`true`**Run**[[commands]]')).toEqual([
+		expect(textMarks('`true`**Run**')).toEqual([
 			{ kind: 'code', text: 'true' },
-			{ kind: 'name', text: 'Run' },
-			{ kind: 'shortcut', id: 'commands' }
+			{ kind: 'name', text: 'Run' }
 		]);
 	});
 
@@ -42,27 +37,24 @@ describe('textMarks', () => {
 		]);
 	});
 
+	// Double brackets marked a shortcut until the goals said their task alone (2026-12-18).
 	it.each([
 		['Each line `forward() moves it.'],
 		['Press **Run to start.'],
 		['Each line `` moves it.'],
-		['Press [[move-line-up to start.'],
-		['Press [[Move line up]] to start.'],
-		['Press [[]] to start.']
-	])('leaves a mark open, empty or of no row as it is written: %j', (text) => {
+		['Press [[move-line-up]] to start.']
+	])('leaves a mark open or empty, and double brackets, as it is written: %j', (text) => {
 		expect(textMarks(text)).toEqual([{ kind: 'text', text }]);
 	});
 });
 
 describe('wrongMarks', () => {
-	it('finds nothing wrong with code, names and shortcuts that are closed', () => {
+	it('finds nothing wrong with code and names that are closed', () => {
 		expect(
-			wrongMarks('Press **Run**: `forward()` moves it, `*` multiplies, `a > b` too.', 'keys')
+			wrongMarks('Press **Run**: `forward()` moves it, `*` multiplies, `a > b` too.', 'marks')
 		).toBe(undefined);
-		expect(wrongMarks('[[move-line-up]] moves the line, `a[[0]]` is code.', 'keys')).toBe(
-			undefined
-		);
-		expect(wrongMarks('Press **Run**: `a ****` is code, not a mark.', 'keys')).toBe(undefined);
+		expect(wrongMarks('`a[[0]]` is code.', 'marks')).toBe(undefined);
+		expect(wrongMarks('Press **Run**: `a ****` is code, not a mark.', 'marks')).toBe(undefined);
 	});
 
 	it.each([
@@ -71,21 +63,14 @@ describe('wrongMarks', () => {
 		['Press *Run* to start.', 'an asterisk alone, outside the code'],
 		['Each line `` moves it.', 'an empty mark'],
 		['Press **** to start.', 'an empty mark'],
-		['Press [[]] to start.', 'an empty mark'],
-		['Press [[move-line-up to start.', 'double brackets left open'],
-		['Press move-line-up]] to start.', 'double brackets left open'],
-		['Press [[Move line up]] to start.', 'a shortcut named otherwise than a row'],
+		['Press [[move-line-up]] to start.', 'double brackets, which mark nothing'],
+		['Press [[move-line-up to start.', 'double brackets, which mark nothing'],
+		['Press **[[run]]** now.', 'double brackets, which mark nothing'],
 		['Each line <code>forward()</code> moves it.', 'HTML'],
 		// A name in bold is drawn as it is written: a mark in it would show its signs.
-		['Press **Run `x`** now.', 'a mark in a name in bold'],
-		['Press **[[run]]** now.', 'a mark in a name in bold']
+		['Press **Run `x`** now.', 'a mark in a name in bold']
 	])('finds what is wrong in %j', (text, wrong) => {
-		expect(wrongMarks(text, 'keys')).toBe(wrong);
-	});
-
-	it('refuses a shortcut in a text drawn without keys', () => {
-		expect(wrongMarks('[[commands]] lists the words.', 'marks')).toBe('a shortcut without keys');
-		expect(wrongMarks('`true` when the cell is clear.', 'marks')).toBe(undefined);
+		expect(wrongMarks(text, 'marks')).toBe(wrong);
 	});
 
 	it('refuses any mark in a text drawn as it is written', () => {
