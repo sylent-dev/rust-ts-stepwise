@@ -232,7 +232,7 @@ commands-name-function = A function of your program, defined on line { NUMBER($l
 # Under the details of a word, the link to its entry of the manual, as under the goal.
 commands-read-manual = { goal-read-manual }
 # Your names without a name: none is declared above the cursor.
-commands-names-none = Your variables and functions appear here once they are declared above the cursor.
+commands-names-none = Your variables and functions appear here once you declare or define them above the cursor.
 # The same, when a syntax error above the cursor hides them.
 # $line (Number): the line of the error.
 commands-names-hidden = Your variables and functions appear here once the error on line { NUMBER($line, useGrouping: 0) } is fixed.
@@ -253,7 +253,7 @@ commands-given-values = value, …
 # The family of the words, `commands-word-<word>-<part>` (`wordMessage`), each space and each
 # underscore of the word written `-`: `text`, what the word does, in one sentence; `example`, a short program that uses
 # it, which the tests check with the core.
-commands-word-forward-text = Moves the robot one cell in front.
+commands-word-forward-text = Moves the robot one cell forward.
 commands-word-forward-example =
     repeat 3:
         forward()
@@ -266,7 +266,7 @@ commands-word-turn-right-text = Turns the robot a quarter turn to its right, on 
 commands-word-turn-right-example =
     turn_right()
     forward()
-commands-word-start-painting-text = Puts the brush down with a color: paints the cell of the robot, then every cell it moves into.
+commands-word-start-painting-text = Puts the brush down with a color: paints the robot’s cell, then every cell it moves into.
 commands-word-start-painting-example =
     start_painting(red)
     forward()
@@ -276,7 +276,7 @@ commands-word-stop-painting-example =
     forward()
     stop_painting()
     forward()
-commands-word-start-erasing-text = Puts the eraser down: takes the paint away from the cell of the robot, then from every cell it moves into.
+commands-word-start-erasing-text = Puts the eraser down: erases the paint of the robot’s cell, then of every cell it moves into.
 commands-word-start-erasing-example =
     start_erasing()
     forward()
@@ -286,7 +286,7 @@ commands-word-stop-erasing-example =
     forward()
     stop_erasing()
     forward()
-commands-word-pick-up-text = Picks up the item on the cell of the robot.
+commands-word-pick-up-text = Picks up the item on the robot’s cell.
 commands-word-pick-up-example =
     if item_here():
         pick_up()
@@ -295,35 +295,35 @@ commands-word-drop-example =
     pick_up()
     forward()
     drop()
-commands-word-front-is-clear-text = `true` when the cell in front is a floor cell.
+commands-word-front-is-clear-text = `true` when the cell in front is free.
 commands-word-front-is-clear-example =
     while front_is_clear():
         forward()
-commands-word-left-is-clear-text = `true` when the cell on the left is a floor cell.
+commands-word-left-is-clear-text = `true` when the cell on the robot’s left is free.
 commands-word-left-is-clear-example =
     if left_is_clear():
         turn_left()
-commands-word-right-is-clear-text = `true` when the cell on the right is a floor cell.
+commands-word-right-is-clear-text = `true` when the cell on the robot’s right is free.
 commands-word-right-is-clear-example =
     if right_is_clear():
         turn_right()
-commands-word-here-is-text = `true` when the cell of the robot has that paint.
+commands-word-here-is-text = `true` when the robot’s cell has the color given.
 commands-word-here-is-example =
     if here_is(red):
         turn_right()
-commands-word-front-is-text = `true` when the cell in front has that paint, `false` for a wall.
+commands-word-front-is-text = `true` when the cell in front has the color given, `false` for a wall.
 commands-word-front-is-example =
     if front_is(blue):
         forward()
-commands-word-left-is-text = `true` when the cell on the left has that paint, `false` for a wall.
+commands-word-left-is-text = `true` when the cell on the robot’s left has the color given, `false` for a wall.
 commands-word-left-is-example =
     if left_is(yellow):
         turn_left()
-commands-word-right-is-text = `true` when the cell on the right has that paint, `false` for a wall.
+commands-word-right-is-text = `true` when the cell on the robot’s right has the color given, `false` for a wall.
 commands-word-right-is-example =
     if right_is(yellow):
         turn_right()
-commands-word-item-here-text = `true` when an item lies on the cell of the robot.
+commands-word-item-here-text = `true` when an item lies on the robot’s cell.
 commands-word-item-here-example =
     if item_here():
         pick_up()
@@ -343,19 +343,19 @@ commands-word-is-erasing-text = `true` when the eraser is down.
 commands-word-is-erasing-example =
     if is_erasing():
         stop_erasing()
-commands-word-print-text = Writes its values to the console, on one line, separated by spaces.
+commands-word-print-text = Writes its values in the console, on one line, separated by spaces.
 commands-word-print-example =
     let sides = 4
     print("Sides:", sides)
-commands-word-red-text = The red paint, for the brush and the sensors.
+commands-word-red-text = The color red, for the brush and the sensors.
 commands-word-red-example =
     start_painting(red)
     forward()
-commands-word-yellow-text = The yellow paint, for the brush and the sensors.
+commands-word-yellow-text = The color yellow, for the brush and the sensors.
 commands-word-yellow-example =
     if here_is(yellow):
         turn_left()
-commands-word-blue-text = The blue paint, for the brush and the sensors.
+commands-word-blue-text = The color blue, for the brush and the sensors.
 commands-word-blue-example =
     if front_is(blue):
         turn_right()
@@ -379,7 +379,7 @@ commands-word-while-text = Runs its block again and again, as long as the condit
 commands-word-while-example =
     while front_is_clear():
         forward()
-commands-word-repeat-text = Runs its block a number of times.
+commands-word-repeat-text = Runs its block as many times as its count says.
 commands-word-repeat-example =
     repeat 4:
         forward()
@@ -390,7 +390,7 @@ commands-word-break-example =
         if item_here():
             break
         forward()
-commands-word-not-text = Turns a condition around: `true` when it is `false`.
+commands-word-not-text = `true` when the condition after `not` is `false`.
 commands-word-not-example =
     while not front_is_clear():
         turn_left()
@@ -404,14 +404,14 @@ commands-word-or-example =
     let done = item_here()
     if done or here_is(blue):
         turn_left()
-commands-word-true-text = The value of a condition that holds.
+commands-word-true-text = The value of a condition that is met.
 commands-word-true-example =
     let looking = true
     while looking:
         forward()
         if item_here():
             looking = false
-commands-word-false-text = The value of a condition that does not hold.
+commands-word-false-text = The value of a condition that is not met.
 commands-word-false-example =
     let found = false
     if item_here():
@@ -429,7 +429,7 @@ commands-word-function-example =
         turn_left()
         turn_left()
     turn_around()
-commands-word-return-text = Leaves the function, and gives back the value after it, if there is one.
+commands-word-return-text = Leaves the function, and gives back the value after `return`, if there is one.
 commands-word-return-example =
     function double(number):
         return number * 2

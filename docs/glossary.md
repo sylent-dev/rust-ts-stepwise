@@ -41,7 +41,7 @@ How a text is written (its voice, its capitals, its punctuation, its numbers) is
 | A cell that the robot can move into | *free cell* | *floor cell*, *clear* | What `front_is_clear()` tests: a floor cell, inside the map. Defined once in the manual, since *free* also reads *at no cost*. |
 | A line of cells across the map | *row* | | A *column* is the one of the editor (the 80th column). |
 | What the brush leaves on a cell | *paint* | | |
-| Its tint, and the value that names it (`red`) | *color* | | |
+| Its tint, and the value that names it (`red`) | *color* | | What a sensor of color is given is *the color given*: *`true` when the robot’s cell has the color given*. |
 | The joint drawn between two painted cells | *painted passage* | *stroke* | |
 | What the robot carries | *item* | | |
 | Where an item must lie | *slot* | | *Item slot* in the legend. |

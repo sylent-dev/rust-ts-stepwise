@@ -237,7 +237,9 @@ test('Your names says why it has no name: none declared above, or an error above
 	await page.keyboard.press('Control+Space');
 	await page.getByRole('button', { name: 'Your names' }).click();
 	await expect(
-		said('Your variables and functions appear here once they are declared above the cursor.')
+		said(
+			'Your variables and functions appear here once you declare or define them above the cursor.'
+		)
 	).toHaveCount(1);
 	await page.keyboard.press('Escape');
 
