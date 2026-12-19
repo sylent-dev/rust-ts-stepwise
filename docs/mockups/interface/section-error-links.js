@@ -11,18 +11,18 @@ const errorLinksNote = hint => `<div class="app-window error-links-note">${appHo
 
 const errorLinksBoards = () => [
   ["Several errors, before running: each to its entry", appPanels({ tab: "Console", content: [
-    appConsoleError("Ln 5", "No function is named foward.", "A call needs a function, built in or defined above it.", "NameError", "A misspelled name"),
+    appConsoleError("Ln 5", "No function is named foward.", "A call needs a function: a command, or one defined above it.", "NameError", "A misspelled name"),
     appConsoleError("Ln 10", "paint_side takes 1 value, not 2.", "A call gives one value for each parameter of the function.", "TypeError", "A wrong number of values"),
     consoleFix(2),
   ].join("") })],
   ["An error without an entry of its own: the part of its family", appPanels({ tab: "Console", dot: true, content: appConsoleError("Ln 7", "There is already an item here.", "A cell holds one item at a time.", "RobotError", "RobotError") })],
-  ["The link under the pointer: the error lit whole", appPanels({ tab: "Console", content: appConsoleError("Ln 5", "No function is named foward.", "A call needs a function, built in or defined above it.", "NameError", "A misspelled name", true) + consoleFix(1) })],
+  ["The link under the pointer: the error lit whole", appPanels({ tab: "Console", content: appConsoleError("Ln 5", "No function is named foward.", "A call needs a function: a command, or one defined above it.", "NameError", "A misspelled name", true) + consoleFix(1) })],
 ];
 
 const errorLinksNotes = () => [
-  ["The bubble of an error", errorLinksNote({ family: "NameError", title: "No function is named foward.", help: "A call needs a function, built in or defined above it.", manual: "A misspelled name" })],
+  ["The bubble of an error", errorLinksNote({ family: "NameError", title: "No function is named foward.", help: "A call needs a function: a command, or one defined above it.", manual: "A misspelled name" })],
   ["The advice of a long line: to Short lines, in Conventions", errorLinksNote({ title: "Lines of 80 characters at most are easier to read.", manual: "Short lines" })],
-  ["The link of the bubble under the pointer", errorLinksNote({ family: "NameError", title: "No function is named foward.", help: "A call needs a function, built in or defined above it.", manual: "A misspelled name", hover: true })],
+  ["The link of the bubble under the pointer", errorLinksNote({ family: "NameError", title: "No function is named foward.", help: "A call needs a function: a command, or one defined above it.", manual: "A misspelled name", hover: true })],
 ];
 
 SECTIONS.push(["The link of an error to the manual", () => `

@@ -178,9 +178,11 @@ describe('errorText', () => {
 			'walk is called on line 1 but defined on line 3.'
 		);
 		expect(textOf('print(sides)\nlet sides = 4\n')[0]).toBe(
-			'sides is used before its let, on line 2.'
+			'sides is used before its let, which is on line 2.'
 		);
-		expect(textOf('let sides = sides + 1\n')[0]).toBe('sides is used before its let, on line 1.');
+		expect(textOf('let sides = sides + 1\n')[0]).toBe(
+			'sides is used before its let, which is on line 1.'
+		);
 		expect(textOf('let sides = 4\n\nlet sides = 5\n')[0]).toBe(
 			'sides is already declared, on line 1.'
 		);
@@ -191,7 +193,7 @@ describe('errorText', () => {
 			(error) => errorText(error).title
 		);
 		expect(color).toBe('red is a color of Stepwise.');
-		expect(builtin).toBe('forward is a built-in function of Stepwise.');
+		expect(builtin).toBe('forward is a command of Stepwise.');
 	});
 
 	it('shows the way of Stepwise for a word of another language', () => {

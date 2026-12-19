@@ -33,7 +33,7 @@ const ERRORS_WALL = [".....", "....#", "....."];
 // wave (`col` from 1, `length`); its two sentences, as errors.ftl writes them.
 const ERRORS_EXAMPLES = [
   { id: "errors-typo", lines: ["forward()", "foward()"],
-    error: { family: "NameError", when: "checks", line: 1, col: 1, length: 6, title: "No function is named foward.", rule: "A call needs a function, built in or defined above it." } },
+    error: { family: "NameError", when: "checks", line: 1, col: 1, length: 6, title: "No function is named foward.", rule: "A call needs a function: a command, or one defined above it." } },
   { id: "errors-wall", lines: ["repeat 4:", "    forward()"],
     map: { rows: ERRORS_WALL, robot: [0, 1, "east"] },
     trace: [[0, null], [1, "forward"], [0, null], [1, "forward"], [0, null], [1, "forward"], [0, null], [1, "fail"]],
@@ -43,7 +43,7 @@ const ERRORS_EXAMPLES = [
   { id: "errors-indent", lines: ["repeat 2:", "   forward()"],
     error: { family: "IndentationError", when: "checks", line: 1, col: 1, length: 3, title: "This line is indented by 3 spaces, not 0 or 4.", rule: "A block is indented by exactly four more spaces than the line that opens it." } },
   { id: "errors-before-let", lines: ["print(steps)", "let steps = 3"],
-    error: { family: "NameError", when: "checks", line: 0, col: 7, length: 5, title: "steps is used before its let, on line 2.", rule: "A variable exists from its let to the end of its block." } },
+    error: { family: "NameError", when: "checks", line: 0, col: 7, length: 5, title: "steps is used before its let, which is on line 2.", rule: "A variable exists from its let to the end of its block." } },
   { id: "errors-join", lines: ["let steps = 3", 'print("Steps: " + steps)'],
     map: { rows: ERRORS_FLOOR, robot: [1, 1, "east"] },
     trace: [[0, null], [1, "fail"]],

@@ -168,7 +168,7 @@ error-return-outside-function-title = This return is in no function.
 error-return-outside-function-rule = return leaves a function, and is written inside one.
 
 error-nested-function-title = This function is defined inside a block.
-error-nested-function-rule = Functions are defined at the top level of the program, never in a block or in another function.
+error-nested-function-rule = Functions are defined in the main program, outside any block.
 
 # $name (String): the name, as it is written.
 error-not-snake-case-title = { $name } is not in snake_case.
@@ -177,9 +177,9 @@ error-not-snake-case-rule = Names use lowercase letters from a to z, digits and 
 # $word (String): the reserved word. $belongsTo (String): what it is, `function` or `color`.
 error-reserved-name-title = { $word } is { $belongsTo ->
         [color] a color
-       *[function] a built-in function
+       *[function] a command
     } of Stepwise.
-error-reserved-name-rule = The names of the built-in functions and of the colors are reserved: a variable, a function or a parameter cannot take them.
+error-reserved-name-rule = The names of the commands and of the colors are reserved: a variable, a function or a parameter cannot take them.
 
 # $name (String): the name of the parameter.
 error-duplicate-parameter-title = The function already has a parameter named { $name }.
@@ -194,7 +194,7 @@ error-undeclared-variable-changed-title = { $name } is changed, but no variable 
 error-undeclared-variable-changed-rule = A variable is declared with let, then '=' alone changes its value.
 
 # $name (String): the variable. $declared (Number): the line of its `let`.
-error-variable-before-let-title = { $name } is used before its let, on line { NUMBER($declared, useGrouping: 0) }.
+error-variable-before-let-title = { $name } is used before its let, which is on line { NUMBER($declared, useGrouping: 0) }.
 error-variable-before-let-rule = A variable exists from its let to the end of its block.
 
 # $name (String): the variable. $declared (Number): the line of its `let`.
@@ -215,7 +215,7 @@ error-duplicate-function-rule = A name is one thing in the whole program: two fu
 
 # $name (String): the function. $defined (Number): the line of its definition.
 error-name-of-function-title = { $name } is the name of a function, defined on line { NUMBER($defined, useGrouping: 0) }.
-error-name-of-function-rule = A variable or a parameter cannot take the name of a function of the program.
+error-name-of-function-rule = A variable or a parameter cannot take the name of a function defined in the program.
 
 # $name (String): the function. $line (Number): the line of the call. $defined (Number): the line
 # of its definition.
@@ -241,7 +241,7 @@ error-variable-called-rule = Only a function is called: a variable is written wi
 
 # $name (String): the name called.
 error-unknown-function-title = No function is named { $name }.
-error-unknown-function-rule = A call needs a function, built in or defined above it.
+error-unknown-function-rule = A call needs a function: a command, or one defined above it.
 
 error-expression-alone-title = This line holds a value alone, which does nothing.
 error-expression-alone-rule = Of the values, only a call can stand alone on its line.
