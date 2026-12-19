@@ -940,13 +940,13 @@ while front_is_clear():
         mistake: "starts the count again at each corner",
         refused_on: &[1, 2, 3],
         program: "\
-let step = 0
+let distance = 0
 repeat 4:
-    step = 0
+    distance = 0
     while front_is_clear():
         forward()
-        step = step + 1
-        if step % 3 == 0:
+        distance = distance + 1
+        if distance % 3 == 0:
             start_painting(blue)
             stop_painting()
     turn_right()
@@ -958,13 +958,13 @@ repeat 4:
         refused_on: &[1, 2, 3],
         program: "\
 start_painting(blue)
-let step = 0
+let distance = 0
 while front_is_clear():
     forward()
-    step = step + 1
-    if step % 3 == 2:
+    distance = distance + 1
+    if distance % 3 == 2:
         stop_painting()
-    if step % 3 == 0:
+    if distance % 3 == 0:
         start_painting(blue)
 ",
     },
@@ -976,14 +976,14 @@ while front_is_clear():
         refused_on: &[1, 2, 3],
         program: "\
 start_painting(blue)
-let step = 0
+let distance = 0
 while front_is_clear():
-    if step % 3 == 1:
+    if distance % 3 == 1:
         stop_painting()
-    if step % 3 == 2:
+    if distance % 3 == 2:
         start_painting(blue)
     forward()
-    step = step + 1
+    distance = distance + 1
 ",
     },
     WrongWay {

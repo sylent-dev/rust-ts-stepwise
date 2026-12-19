@@ -87,7 +87,7 @@ How a text is written (its voice, its capitals, its punctuation, its numbers) is
 | Putting the map back | **Reset** | | The code stays. |
 | The code a level starts with | *starting code* | | **Restore starting code…** |
 | Where a run pauses | *breakpoint* | | |
-| A goal reached, a map that passed, a level that every map passed | *met*, *passed*, *done* | *finished* | *Level 18 done!* |
+| A goal reached, a map that passed, a level that every map passed | *met*, *passed*, *done* | *finished* | *Level 18 done!* *Finish* is the verb of the screen (*Finish 3. The long way to unlock this level.*); the state is *done*. |
 
 ## Progress
 

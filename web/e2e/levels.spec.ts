@@ -34,7 +34,7 @@ const LAST_LEVEL = { number: 68, levelBefore: 'the-snail' };
 
 /**
  * Tell me how far, the first level whose goal reads the console: its number, and the stable name of
- * the level before it. Its first map is a hall of 6 steps to the wall.
+ * the level before it. Its first map is a hall of 6 cells to the wall.
  */
 const TELL_ME_HOW_FAR = { number: 32, levelBefore: 'as-high-as-far' };
 
@@ -54,9 +54,9 @@ const TWO_SUNNY_SQUARES = {
 		'function square():\n    start_painting(yellow)\n    repeat 4:\n        repeat 3:\n            forward()\n        turn_right()\n    stop_painting()\n\n'
 };
 
-/** The walk to the wall of Tell me how far, its steps counted, then `print` of what it says. */
+/** The walk to the wall of Tell me how far, its cells counted, then `print` of what it says. */
 const countedWalk = (printed: string) =>
-	`let steps = 0\nwhile front_is_clear():\n    forward()\n    steps = steps + 1\nprint(${printed})\n`;
+	`let distance = 0\nwhile front_is_clear():\n    forward()\n    distance = distance + 1\nprint(${printed})\n`;
 
 /** A program that takes the robot around the corners of level 2, Around the corner. */
 const AROUND_THE_CORNER =
@@ -184,7 +184,7 @@ test('A goal of the last line printed names the line in the console, and passes 
 }) => {
 	await openLevel(page, TELL_ME_HOW_FAR.number, [TELL_ME_HOW_FAR.levelBefore]);
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Tell me how far');
-	await writeCode(page, countedWalk('steps + 1'));
+	await writeCode(page, countedWalk('distance + 1'));
 	await control(page, 'Run').click();
 	await expect(stateOf(page)).toHaveText('Ended · goal not met');
 	const consolePanel = panelOf(page, 'Console');
@@ -194,7 +194,7 @@ test('A goal of the last line printed names the line in the console, and passes 
 		'The goal is not met: the console does not end with the line "6".'
 	]);
 
-	await writeCode(page, countedWalk('steps'));
+	await writeCode(page, countedWalk('distance'));
 	await control(page, 'Run').click();
 	await expect(stateOf(page)).toHaveText('Ended · map 1 passed');
 	await expect(consolePanel).toContainText('Map 1 passed. Try map 2.');

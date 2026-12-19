@@ -221,7 +221,30 @@ describe('the levels of the website', () => {
 			expect(linesTooLong(read.startingCode())).toEqual([]);
 		}
 	);
+
+	// The goal and the comment of the starting code are read on the same screen: one name each.
+	it.each(LEVEL_FILE_NAMES)(
+		'%s names in its goal each function that its starting code asks for, as it writes it',
+		async (name) => {
+			const level = (await loadLevels()).find((entry) => entry.name === name);
+			using read = new Level((await level?.file()) ?? '');
+			const goal = findMessage(levelMessage(name, 'goal')) ?? '';
+			const missing = functionsAskedFor(read.startingCode()).filter(
+				(call) => !goal.includes(`\`${call}\``)
+			);
+			expect(missing).toEqual([]);
+		}
+	);
 });
+
+/**
+ * The functions that a starting code asks for, as its comment writes them: `walk(distance)` in
+ * `# Write the function walk(distance) above these lines`.
+ */
+function functionsAskedFor(code: string): string[] {
+	const asked = /^# Write the functions? (.+) above these lines$/m.exec(code)?.[1];
+	return asked?.split(' and ') ?? [];
+}
 
 /** A text without its code, what is between backticks: the words of the text alone. */
 function proseOf(text: string): string {

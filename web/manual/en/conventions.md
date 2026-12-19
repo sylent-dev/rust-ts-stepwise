@@ -1,6 +1,6 @@
 # Conventions
 
-Conventions are the ways most programmers write their code, so that anyone can read it at a glance. Stepwise checks three of them: a name that is not in snake_case and an indentation that is not four spaces are errors, and a long line is underlined. The others are good practice, up to you.
+Conventions are the ways most programmers write their code, so that anyone can read it at a glance. Stepwise checks three of them: a name that is not in snake_case and a block that is not indented by four more spaces are errors, and a long line is underlined. The others are good practice, up to you.
 
 | Convention                                      | Checked by Stepwise | Otherwise                             |
 | :---------------------------------------------- | :------------------ | :------------------------------------ |

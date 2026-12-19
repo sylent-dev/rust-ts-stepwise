@@ -312,7 +312,7 @@ Found while running. A function that calls itself, again and again: Stepwise sto
 
 A function can call itself, to do a little of the work each time. A function `spin()` whose block holds `turn_left()`, then `spin()`, calls itself after each quarter turn, without end: each call waits for the next one to end, and none ever does.
 
-A function that calls itself needs a situation where it does not. Here, that situation can be `turns` at `0`: `spin()` takes a parameter `turns`, `if turns > 0:` goes around its two lines, and the call becomes `spin(turns - 1)`. Each call then has one turn less to do, and the last one does nothing.
+A function that calls itself needs a situation where it does not. Here, that situation can be `turns` at `0`: `spin()` takes a parameter `turns`, `if turns > 0:` goes around its two lines and the call becomes `spin(turns - 1)`. Each call then has one turn less to do, and the last one does nothing.
 
 ## `RobotError`
 
@@ -320,7 +320,7 @@ Found while running. A command that the map refuses: a wall in front of the robo
 
 ### A wall in the way {#wall-in-the-way}
 
-`forward()` needs a free cell in front of the robot. Here, the loop has already led the robot to the wall: at one more `forward()`, the robot bumps into it.
+`forward()` needs a free cell in front of the robot. Here, the loop has already led the robot to the wall: at the `forward()` after the loop, the robot bumps into it.
 
 ```stepwise error
 while front_is_clear():

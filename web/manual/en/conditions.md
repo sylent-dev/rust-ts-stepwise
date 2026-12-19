@@ -4,7 +4,7 @@ A condition is `true` or `false`. It decides whether a block runs: `if` runs it 
 
 ## `if`
 
-`if` runs its block when its condition is `true`, and skips it when it is `false`. Here, the cell in front of the robot is free, so the robot goes forward; once it has turned, a wall is in front of it, the condition is `false`, and the block is skipped.
+`if` runs its block when its condition is `true`, and skips it when it is `false`. Here, the cell in front of the robot is free, so the robot goes forward; once it has turned, a wall is in front of it, the condition is `false` and the block is skipped.
 
 ```stepwise
 if front_is_clear():
@@ -47,7 +47,7 @@ robot = { at = [0, 1], facing = "east" }
 
 ## `else if`
 
-`else if` gives another condition, tried only when the conditions above it are `false`. An `if` can have any number of them, then one `else` at most, which comes last. The block of the first condition that is `true` runs, and the others are skipped; when none is `true`, the block of `else` runs. Here, the robot looks to its left first, then to its right.
+`else if` gives another condition, tested only when the conditions above it are `false`. An `if` can have any number of them, then one `else` at most, which comes last. The block of the first condition that is `true` runs, and the others are skipped; when none is `true`, the block of `else` runs. Here, the robot looks to its left first, then to its right.
 
 ```stepwise
 repeat 4:

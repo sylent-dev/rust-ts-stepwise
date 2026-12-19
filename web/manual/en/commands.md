@@ -356,7 +356,7 @@ The three colors of the paint.
 
 ### `red` `yellow` `blue`
 
-A color is a value, written without quotes. Give it to `start_painting()`, `here_is()` and the other sensors of color.
+A color is a value, written without quotes. Give it to `start_painting()`, or to `here_is()` and the other sensors of color.
 
 ```stepwise
 start_painting(red)

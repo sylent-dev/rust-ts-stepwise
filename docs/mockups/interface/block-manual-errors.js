@@ -71,7 +71,7 @@ const ERRORS_PARTS = {
   indentation: { text: "The spaces at the start of a line, which place it in a block.",
     entries: [{ name: "An indentation of the wrong size", example: "errors-indent",
       text: "Each line of a block is indented by exactly four more spaces than the line that opens it. Here, three.",
-      fix: "Four spaces, which <b>Tab</b> writes: a pasted tab or another number of spaces is refused." }] },
+      fix: "Four spaces, which <b>Tab</b> writes: a pasted tab character or another number of spaces is refused." }] },
   name: { text: "A name that does not exist where it is used: a typo, a variable used before its <code>let</code> or after its block, a function called above its definition.",
     entries: [{ name: "A variable used before its <code>let</code>", example: "errors-before-let",
       text: "A variable exists from its <code>let</code> on. Here, <code>print()</code> reads <code>distance</code> one line too early.",
@@ -80,18 +80,18 @@ const ERRORS_PARTS = {
     entries: [{ name: "A text joined to a number", example: "errors-join",
       text: "<code>+</code> adds two numbers or joins two texts, never a text and a number.",
       fix: "<code>print()</code> takes several values, separated by <code>,</code>: <code>print(\"Distance:\", distance)</code>." }] },
-  value: { text: "A value of the right kind that can't be used there: a division by zero, a count below zero, a number past the largest one.",
+  value: { text: "A value of the right type that cannot be used there: a division by zero, a <code>repeat</code> whose count is below zero, a number past the largest one.",
     entries: [{ name: "Dividing by zero", example: "errors-zero",
       text: "No number can be divided by zero. Here, <code>rows</code> is <code>0</code> when <code>/</code> uses it.",
-      fix: "The number on the right of <code>/</code> or <code>%</code> is never <code>0</code>: an <code>if</code> can check it first." }] },
+      fix: "The number on the right of <code>/</code> or <code>%</code> is never <code>0</code>: an <code>if</code> can test it first." }] },
   recursion: { text: "A function that calls itself, again and again: Stepwise stops it at 200 calls in progress, one inside the other.",
     entries: [{ name: "A function that calls itself without end",
-      text: "A function may call itself, to do a little of the work each time. A function <code>spin()</code> whose block holds <code>turn_left()</code>, then <code>spin()</code>, calls itself after each quarter turn, without end: each call waits for the next one to end, and none ever does.",
+      text: "A function can call itself, to do a little of the work each time. A function <code>spin()</code> whose block holds <code>turn_left()</code>, then <code>spin()</code>, calls itself after each quarter turn, without end: each call waits for the next one to end, and none ever does.",
       fix: "A function that calls itself needs a situation where it does not. Here, that situation can be <code>turns</code> at <code>0</code>: <code>spin()</code> takes a parameter <code>turns</code>, <code>if turns &gt; 0:</code> goes around its two lines, and the call becomes <code>spin(turns - 1)</code>. Each call then has one turn less to do, and the last one does nothing." }] },
   robot: { text: "A command that the map refuses: a wall in front of the robot, no item to pick up, an item already carried.",
     entries: [{ name: "Nothing to pick up", example: "errors-pick",
-      text: "<code>pick_up()</code> takes the item of the cell of the robot. Here, the item is one cell further.",
-      fix: "The robot picks up on the cell of the item: <code>item_here()</code> tells whether it stands on one." }] },
+      text: "<code>pick_up()</code> needs an item on the robot’s cell. Here, the item is one cell further.",
+      fix: "The robot must stand on the cell of the item: <code>item_here()</code> tells whether the robot’s cell has one." }] },
 };
 
 // An error of 9. Errors: its name in the margin, as the commands of 2. Commands, what it is about and its
@@ -115,9 +115,9 @@ const errorsFamilyPart = family => `<h2 data-anchor="${errorFamily(family)}">${e
 // none of its own (the owner, 2026-12-10).
 const ERRORS_COMMON = {
   syntax: ["A missing <code>:</code>", "<code>=</code> where <code>==</code> compares", "<code>else</code> without its <code>if</code>", "A <code>(</code> not closed", "A word of another language"],
-  indentation: ["An indentation of the wrong size", "A tab", "A block left empty"],
-  name: ["A misspelled name", "A variable used before its <code>let</code>", "A variable used after its block", "A call above its function", "A name not in snake_case"],
-  type: ["A text joined to a number", "A condition that is not <code>true</code> or <code>false</code>", "A wrong number of values", "A function without its parentheses"],
+  indentation: ["An indentation of the wrong size", "A tab character", "A block left empty"],
+  name: ["A misspelled name", "A variable used before its <code>let</code>", "A variable used after its block", "A call above its definition", "A name not in snake_case"],
+  type: ["A text joined to a number", "A condition that is not a boolean", "A wrong number of values", "A function without its parentheses"],
   value: ["Dividing by zero"],
   recursion: ["A function that calls itself without end"],
   robot: ["A wall in the way", "Nothing to pick up", "An item already carried"],
@@ -144,7 +144,7 @@ MANUAL_PAGES[9] = {
     <p class="manual-lead">An error message says what went wrong in the program, and on which line. Stepwise finds some errors before the program runs, and the others while it runs.</p>
     <h2 data-anchor="Reading an error">Reading an error</h2>
     <p>An error starts with its family, as Python names its errors: <code>NameError</code>, a name that does not exist. Then two sentences: in bold, what happened in this program; under it, the rule of Stepwise, true of every program. <code>Ln 2</code> is the line of the error: on a level, a click on the error in the console puts the cursor there.</p>
-    <p>Before the program runs, the checks underline each error with a wave, and <b>Run</b> starts nothing while one is left. Here, <code>forward</code> lost a letter.</p>
+    <p>Before the program runs, the checks underline each error with a wavy line, and <b>Run</b> starts nothing while one remains. Here, <code>forward</code> lost a letter.</p>
     ${errorsExample("errors-typo")}
     <p>While the program runs, an error stops it: its line is marked in red, and the map stays as it was at that moment. Here, at the fourth <code>forward()</code>, the robot bumps into the wall.</p>
     ${errorsExample("errors-wall")}
