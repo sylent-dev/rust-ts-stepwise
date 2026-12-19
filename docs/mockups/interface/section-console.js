@@ -13,7 +13,7 @@ const consoleBoards = () => [
   ["Every kind of value, and a long line", { content: consolePrints("3 true red", "x: 12 y: 4", "A long line goes on to the next one without leaving the block, and nothing has to scroll sideways to read it.") }],
   ["A long output: the last lines in sight", { content: consoleLast(consolePrints(...CONSOLE_LONG)) }],
   ["A print that never ends: the last 1,000 lines (scroll up)", { content: consoleLast(consoleCut() + consolePrints(...CONSOLE_ENDLESS)) }],
-  ["A syntax error, before running", { content: appConsoleError("Ln 9", "Expected ':' at the end of the line.", "A line that opens a block, with if, else, while, repeat or function, ends with ':'.", "SyntaxError", "A missing :") + consoleFix(1) }],
+  ["A syntax error, before running", { content: appConsoleError("Ln 9", "A ':' is missing at the end of the line.", "A line that opens a block, with if, else, while, repeat or function, ends with ':'.", "SyntaxError", "A missing :") + consoleFix(1) }],
   ["Several errors, before running", { content: [
     appConsoleError("Ln 8", "The name sids does not exist.", "A variable is declared with let before it is used.", "NameError", "A misspelled name"),
     appConsoleError("Ln 10", "paint_side takes 1 value, not 2.", "A call gives one value for each parameter of the function.", "TypeError", "A wrong number of values"),

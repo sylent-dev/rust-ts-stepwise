@@ -83,6 +83,18 @@ function named({ name }: { name: string }): MessageArguments {
 	return { name };
 }
 
+/**
+ * How a character that the code refuses shows in the editor, which draws it as it is, so that its
+ * title never quotes a blank or nothing between its quotes: `blank`, a blank character other than
+ * the space, such as a non-breaking space pasted from a document; `hidden`, one that shows nothing,
+ * such as a zero-width space or the mark of the order of the bytes; `seen`, any other.
+ */
+function lookOf(character: string): 'blank' | 'hidden' | 'seen' {
+	if (/\p{White_Space}/u.test(character)) return 'blank';
+	if (/[\p{Cc}\p{Cf}]/u.test(character)) return 'hidden';
+	return 'seen';
+}
+
 /** The line of a place that the error keeps: the line of a `let` or of a definition. */
 function lineOf(span: Span): number {
 	return span.line;
@@ -108,7 +120,7 @@ const VALUES: { [C in ErrorCode]: (kind: KindOf[C]) => MessageArguments } = {
 	'number-too-large': ({ limit }) => ({ limit }),
 	'name-starts-with-digit': ({ word }) => ({ word }),
 	'symbol-for-keyword': ({ symbol, keyword }) => ({ symbol, keyword }),
-	'unexpected-character': ({ character }) => ({ character }),
+	'unexpected-character': ({ character }) => ({ character, look: lookOf(character) }),
 
 	// The order of its words: the parser.
 	'expected-value': none,

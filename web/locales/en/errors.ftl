@@ -21,8 +21,8 @@
 
 ## The characters of the code.
 
-error-tab-title = This line holds a tab.
-error-tab-rule = Outside a text or a comment, code uses spaces, never tabs.
+error-tab-title = This line holds a tab character.
+error-tab-rule = Outside a text or a comment, code uses spaces, never tab characters.
 
 # $found (Number): the spaces of the line. $below, $above (Number): the two closest levels that
 # it could take, the level of a line around it or four spaces more than the line above.
@@ -52,26 +52,33 @@ error-name-starts-with-digit-rule = A name starts with a letter.
 
 # $symbol (String): the sign, as it is written (`&&`). $keyword (String): the keyword of Stepwise
 # that has its meaning (`and`).
-error-symbol-for-keyword-title = { $symbol } is not a sign of Stepwise.
-error-symbol-for-keyword-rule = Stepwise writes { $keyword } instead of { $symbol }.
+error-symbol-for-keyword-title = '{ $symbol }' is not a sign of Stepwise.
+error-symbol-for-keyword-rule = Stepwise writes { $keyword } instead of '{ $symbol }'.
 
-# $character (String): the character, which may be a blank one, such as a non-breaking space.
-error-unexpected-character-title = The character '{ $character }' has no meaning here.
-error-unexpected-character-rule = Outside a text or a comment, code uses letters, digits, spaces and the signs of the language.
+# $character (String): the character. $look (String): how it shows in the editor, which the
+# interface tells (error-text.ts): `blank` for a blank character other than the space, such as a
+# non-breaking space; `hidden` for one that shows nothing, such as a zero-width space; `seen` for
+# any other, whose title quotes it.
+error-unexpected-character-title = { $look ->
+        [blank] This line holds a character that looks like a space, but is not one.
+        [hidden] This line holds a character that cannot be seen.
+       *[seen] The character '{ $character }' has no meaning here.
+    }
+error-unexpected-character-rule = Outside a text or a comment, code uses letters, digits, ordinary spaces and the signs of the language.
 
 ## The order of the words.
 
 error-expected-value-title = A value is missing here.
-error-expected-value-rule = A value is expected after an operator, a ',' or a '=', and after if, while and repeat.
+error-expected-value-rule = A value is expected after a sign such as '+', ',' or '=', and after a word such as if, while or repeat.
 
 error-trailing-comma-title = A ',' comes after the last value.
 error-trailing-comma-rule = A ',' separates two values, or two parameters, and never ends their list.
 
-error-not-after-operator-title = not comes right after an operator.
-error-not-after-operator-rule = not is written at the start of a value, after and or or, or inside parentheses.
+error-not-after-operator-title = not comes right after a sign.
+error-not-after-operator-rule = not is written at the start of a value, inside parentheses, after and or after or.
 
 error-unexpected-token-title = This does not fit after what comes before it.
-error-unexpected-token-rule = A line holds one statement, and a ',' separates two values.
+error-unexpected-token-rule = A line holds one instruction, and a ',' separates two values.
 
 error-unclosed-paren-title = This '(' is not closed.
 error-unclosed-paren-rule = Each '(' is closed by a ')' on the same line.
@@ -94,7 +101,7 @@ error-foreign-word-var-rule = Stepwise declares a variable with let.
 error-foreign-word-const-title = const is not a word of Stepwise.
 error-foreign-word-const-rule = Stepwise declares a variable with let.
 error-foreign-word-for-title = for is not a word of Stepwise.
-error-foreign-word-for-rule = Stepwise loops with repeat and while.
+error-foreign-word-for-rule = Stepwise writes its loops with repeat and while.
 error-foreign-word-continue-title = continue is not a word of Stepwise.
 error-foreign-word-continue-rule = A loop of Stepwise runs its whole block each time, or leaves it with break.
 error-foreign-word-pass-title = pass is not a word of Stepwise.
@@ -108,8 +115,8 @@ error-expected-name-title = A name is missing after let.
 error-expected-name-rule = let is followed by the name of the variable, then '=' and its first value.
 
 # $keyword (String): the keyword.
-error-keyword-as-name-title = { $keyword } is a keyword of Stepwise.
-error-keyword-as-name-rule = The keywords are reserved: a variable, a function or a parameter cannot take their names.
+error-keyword-as-name-title = { $keyword } is a word of Stepwise.
+error-keyword-as-name-rule = The words of Stepwise are reserved: a variable, a function or a parameter cannot take them.
 
 error-expected-equal-title = The '=' after the name is missing.
 error-expected-equal-rule = A variable is declared with its first value: let, its name, '=' and the value.
@@ -117,7 +124,7 @@ error-expected-equal-rule = A variable is declared with its first value: let, it
 error-unexpected-indent-title = This line is indented, but no block opens above it.
 error-unexpected-indent-rule = Only the lines under a line ending with ':' are indented further.
 
-error-expected-colon-title = Expected ':' at the end of the line.
+error-expected-colon-title = A ':' is missing at the end of the line.
 error-expected-colon-rule = A line that opens a block, with if, else, while, repeat or function, ends with ':'.
 
 error-after-colon-title = Something follows the ':' on its line.
@@ -132,7 +139,7 @@ error-comment-only-block-rule = A block holds at least one line of code: the com
 error-else-without-if-title = This else follows no if.
 error-else-without-if-rule = An else comes right after the block of an if or of an else if, at the indentation of its if.
 
-error-else-after-else-title = This if already has its else above.
+error-else-after-else-title = This else follows another else.
 error-else-after-else-rule = The else of an if comes last, once.
 
 error-expected-function-name-title = A name is missing after function.
@@ -145,8 +152,8 @@ error-invalid-parameter-title = This cannot be a parameter.
 error-invalid-parameter-rule = The parameters of a function are names separated by ','.
 
 # $limit (Number): the deepest level.
-error-expression-too-deep-title = This expression is nested too deep.
-error-expression-too-deep-rule = An expression nests up to { $limit } levels, the blocks around it included.
+error-expression-too-deep-title = This value is nested too deep.
+error-expression-too-deep-rule = A value nests up to { $limit } deep, the blocks around it included.
 
 # $limit (Number): the deepest level.
 error-blocks-too-deep-title = This block is nested too deep.

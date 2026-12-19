@@ -39,7 +39,7 @@ const ERRORS_EXAMPLES = [
     trace: [[0, null], [1, "forward"], [0, null], [1, "forward"], [0, null], [1, "forward"], [0, null], [1, "fail"]],
     error: { family: "RobotError", when: "run", line: 1, title: "The robot bumped into a wall.", rule: "forward() needs a free cell in front of the robot." } },
   { id: "errors-colon", lines: ["repeat 3", "    forward()"],
-    error: { family: "SyntaxError", when: "checks", line: 0, col: 9, length: 1, title: "Expected ':' at the end of the line.", rule: "A line that opens a block, with if, else, while, repeat or function, ends with ':'." } },
+    error: { family: "SyntaxError", when: "checks", line: 0, col: 9, length: 1, title: "A ':' is missing at the end of the line.", rule: "A line that opens a block, with if, else, while, repeat or function, ends with ':'." } },
   { id: "errors-indent", lines: ["repeat 2:", "   forward()"],
     error: { family: "IndentationError", when: "checks", line: 1, col: 1, length: 3, title: "This line is indented by 3 spaces, not 0 or 4.", rule: "A block is indented by exactly four more spaces than the line that opens it." } },
   { id: "errors-before-let", lines: ["print(steps)", "let steps = 3"],
