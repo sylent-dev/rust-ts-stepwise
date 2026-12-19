@@ -323,7 +323,7 @@ error-division-by-zero-title = The program divided by zero.
 error-division-by-zero-rule = '/' and '%' need a number other than 0 on their right.
 
 # $smallest, $largest (String): the smallest and the largest whole numbers, as their digits.
-error-overflow-title = This result is beyond what a number holds.
+error-overflow-title = This result does not fit in a number.
 error-overflow-rule = A number stays between { $smallest } and { $largest }.
 
 # $limit (Number): the most characters of a text.
@@ -337,7 +337,7 @@ error-no-value-rule = A call is used as a value only when its function returns o
 # $limit (Number): the most calls in progress, one inside the other. The function called isn't
 # named: it may not be the one that calls itself (`count` calls `show`, then itself).
 error-too-many-calls-title = { $limit } calls in progress: the limit is reached.
-error-too-many-calls-rule = A function that calls itself needs a case where it does not.
+error-too-many-calls-rule = A function that calls itself needs a situation where it does not.
 
 error-bump-title = The robot bumped into a wall.
 error-bump-rule = forward() needs a free cell in front of the robot.
@@ -346,7 +346,7 @@ error-already-carrying-title = The robot already carries an item.
 error-already-carrying-rule = The robot carries one item at a time.
 
 error-no-item-here-title = There is nothing to pick up here.
-error-no-item-here-rule = pick_up() needs an item on the cell of the robot.
+error-no-item-here-rule = pick_up() needs an item on the robot’s cell.
 
 error-not-carrying-title = The robot has nothing to drop.
 error-not-carrying-rule = drop() needs an item carried by the robot.
@@ -363,10 +363,10 @@ error-value-not-color-title = { $function } is given { $found ->
 error-value-not-color-rule = { $function } takes a color: red, yellow or blue.
 
 # $limit (Number): the most characters of a line.
-error-line-too-long-title = This line of print would be longer than { $limit } characters.
-error-line-too-long-rule = print writes { $limit } characters on a line at most, the spaces between its values counted.
+error-line-too-long-title = The line that print writes would be longer than { $limit } characters.
+error-line-too-long-rule = print writes { $limit } characters on a line at most, the spaces between its values included.
 
 # What the checks rule out, or a mistake of Stepwise: never for a program that the checks let
 # run.
 error-internal-title = Stepwise stopped the program by mistake.
-error-internal-rule = This is not an error of the program, but one of Stepwise.
+error-internal-rule = This is an error in Stepwise, not in the program.

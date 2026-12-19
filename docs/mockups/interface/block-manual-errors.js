@@ -55,7 +55,7 @@ const ERRORS_EXAMPLES = [
   { id: "errors-pick", lines: ["forward()", "pick_up()"],
     map: { rows: ERRORS_FLOOR, robot: [0, 1, "east"], items: ["2,1"] },
     trace: [[0, "forward"], [1, "fail"]],
-    error: { family: "RobotError", when: "run", line: 1, title: "There is nothing to pick up here.", rule: "pick_up() needs an item on the cell of the robot." } },
+    error: { family: "RobotError", when: "run", line: 1, title: "There is nothing to pick up here.", rule: "pick_up() needs an item on the robot’s cell." } },
 ];
 manualRegister(...ERRORS_EXAMPLES);
 const errorsExample = id => manualExample(MANUAL_ENTRIES[id]);
