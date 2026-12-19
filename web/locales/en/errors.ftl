@@ -364,7 +364,7 @@ error-value-not-color-rule = { $function } takes a color: red, yellow or blue.
 
 # $limit (Number): the most characters of a line.
 error-line-too-long-title = The line that print writes would be longer than { $limit } characters.
-error-line-too-long-rule = print writes { $limit } characters on a line at most, the spaces between its values included.
+error-line-too-long-rule = print() writes { $limit } characters on a line at most, the spaces between its values included.
 
 # What the checks rule out, or a mistake of Stepwise: never for a program that the checks let
 # run.

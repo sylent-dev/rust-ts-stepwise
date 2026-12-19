@@ -85,13 +85,17 @@ function named({ name }: { name: string }): MessageArguments {
 
 /**
  * How a character that the code refuses shows in the editor, which draws it as it is, so that its
- * title never quotes a blank or nothing between its quotes: `blank`, a blank character other than
- * the space, such as a non-breaking space pasted from a document; `hidden`, one that shows nothing,
- * such as a zero-width space or the mark of the order of the bytes; `seen`, any other.
+ * title never quotes a blank or nothing between its quotes: `hidden`, one that shows nothing, such
+ * as a zero-width space, the mark of the order of the bytes, a selector of an emoji (any that no
+ * software draws, `Default_Ignorable_Code_Point`) or a control character; `blank`, a blank
+ * character other than the space, such as a non-breaking space pasted from a document; `seen`, any
+ * other. The hidden ones first: a form feed and a line separator are blank too, but no space.
  */
 function lookOf(character: string): 'blank' | 'hidden' | 'seen' {
+	if (/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}\p{Default_Ignorable_Code_Point}]/u.test(character)) {
+		return 'hidden';
+	}
 	if (/\p{White_Space}/u.test(character)) return 'blank';
-	if (/[\p{Cc}\p{Cf}]/u.test(character)) return 'hidden';
 	return 'seen';
 }
 

@@ -12,8 +12,10 @@ function nested(count: number): string {
 }
 
 /**
- * A program for each error of the checks, each the first error of its program. A code added to
- * the core has no program here until one is written, and the test of the subjects says so.
+ * A program for each error of the checks, each the first error of its program, and one for each
+ * title that the interface chooses (a character that looks like a space, or that shows nothing),
+ * so that every sentence is read below. A code added to the core has no program here until one is
+ * written, and the test of the subjects says so.
  */
 const PROGRAMS: readonly string[] = [
 	'\tforward()\n',
@@ -169,8 +171,15 @@ describe('errorText', () => {
 		expect(textOf('let a =\u00a03\n')[0]).toBe(
 			'This line holds a character that looks like a space, but is not one.'
 		);
+		expect(textOf('if a\u202f!= b:\n    forward()\n')[0]).toBe(
+			'This line holds a character that looks like a space, but is not one.'
+		);
 		expect(textOf('let a = \u200b3\n')[0]).toBe('This line holds a character that cannot be seen.');
 		expect(textOf('\ufeffforward()\n')[0]).toBe('This line holds a character that cannot be seen.');
+		expect(textOf('repeat 3\ufe0f\u20e3:\n    forward()\n')[0]).toBe(
+			'This line holds a character that cannot be seen.'
+		);
+		expect(textOf('let a =\u000c3\n')[0]).toBe('This line holds a character that cannot be seen.');
 	});
 
 	it('gives the lines that an error names: its own, and the one of a let or a definition', () => {
