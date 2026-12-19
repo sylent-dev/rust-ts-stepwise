@@ -7,7 +7,7 @@
 // `returning` shows Continue in place of Play, `settings` marks the gear as open, `banner` goes at the
 // top of the screen and `overlay` over it. `scene` draws the screen as its scene starts, with the robot
 // and the layer of its paint; the scene plays it (block-title-scene.js).
-function titleWindow({ returning = false, size = [1280, 720], banner = "", overlay = "", settings = false, scene = false } = {}) {
+function titleWindow({ returning = false, size = [1280, 720], banner = "", overlay = "", settings = false, scene = false, language = false } = {}) {
   return `<div class="app-window title-window ${scene ? "is-scene" : ""}" style="width:${size[0]}px;height:${size[1]}px">
     ${banner}
     <div class="title-stage">
@@ -18,7 +18,24 @@ function titleWindow({ returning = false, size = [1280, 720], banner = "", overl
       </div>
       ${scene ? '<canvas class="title-paint" aria-hidden="true"></canvas><img class="title-robot" src="world-elements/daylight/robot.svg" alt=""><svg class="title-way" aria-hidden="true"><filter id="title-goo" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="7.55"/><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 24 -11"/></filter><path/></svg>' : ""}
       <button type="button" class="app-gear title-gear ${settings ? "is-open" : ""}" title="Settings">${ICONS.gear(20)}</button>
+      ${language ? titleLanguages() : ""}
     </div>
     ${overlay}
   </div>`;
 }
+
+// The choice of the language, open (step 31a): the code of each language, the one chosen in the color
+// of the text and in bold, the other in gray, a dot between them; each says its language in its own
+// language to a screen reader and in its tip, so that a learner who doesn't read the one shown finds
+// theirs. Where it stands on the screen is the tab "EN · FR on the title screen". A click chooses the
+// language: in the application, the page then reloads in it.
+const TITLE_LANGUAGES = { en: ["EN", "English"], fr: ["FR", "Français"] };
+function titleLanguages(current = "en") {
+  return `<div class="title-languages" role="group" aria-label="Language">${Object.entries(TITLE_LANGUAGES).map(([key, [code, name]], index) =>
+    `${index > 0 ? '<span aria-hidden="true">·</span>' : ""}<button type="button" lang="${key}" aria-label="${name}" title="${name}" aria-pressed="${key === current}">${code}</button>`).join("")}</div>`;
+}
+document.addEventListener("click", event => {
+  const button = event.target.closest?.(".title-languages button");
+  if (!button) return;
+  button.parentElement.querySelectorAll("button").forEach(other => other.setAttribute("aria-pressed", other === button));
+});

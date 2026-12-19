@@ -62,9 +62,10 @@ const SETTINGS_CLEAR = '<button type="button" class="settings-clear"><span class
 // `sounds` and `music` are the states of the settings Sounds and Music, both off by default. Music is a
 // setting of its own, so that a learner may keep the sounds of a run without the music while they
 // think, or the reverse (the owner, 2026-12-14, over Sounds alone and over Sounds in three choices).
-function appSettings({ sounds = false, music = false } = {}) {
+function appSettings({ sounds = false, music = false, language = false } = {}) {
   return `<div class="app-veil"><div class="app-popup app-settings">
     <div class="app-shortcuts-head"><b>Settings</b><button type="button" title="Close">${ICONS.close(16)}</button></div>
+    ${language ? `<div class="settings-row"><b>Language</b>${settingsSegments({ en: '<span lang="en">English</span>', fr: '<span lang="fr">Français</span>' }, "en", "data-settings-language")}</div>` : ""}
     <div class="settings-row"><div><b>Theme</b><p>Only the interface changes: the map keeps its look.</p></div>${settingsSegments(SETTINGS_THEMES, chosen.theme, "data-settings-theme")}</div>
     <div class="settings-row"><b>Sounds</b>${settingsSegments({ off: "Off", on: "On" }, sounds ? "on" : "off", "data-settings-sounds")}</div>
     <div class="settings-row"><b>Music</b>${settingsSegments({ off: "Off", on: "On" }, music ? "on" : "off", "data-settings-music")}</div>
