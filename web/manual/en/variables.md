@@ -4,7 +4,7 @@ A variable keeps a value under a name, to use it later: a number, a text, a colo
 
 ## `let`
 
-`let` declares a variable and gives it its first value; its name then stands for that value. A name is written with lowercase letters, digits and `_`, and starts with a letter: `steps`, `paint_color`, `count_2`. Reading a name that is no variable is [an error](errors#misspelled-name), which catches the typos: `stpes`.
+`let` declares a variable and gives it its first value; its name then stands for that value. A name is written with lowercase letters, digits and `_`, and starts with a letter: `distance`, `paint_color`, `count_2`. Reading a name that is no variable is [an error](errors#misspelled-name), which catches the typos: `distnace`.
 
 ```stepwise
 let length = 3

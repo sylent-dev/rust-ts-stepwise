@@ -138,7 +138,7 @@ How a text is written (its voice, its capitals, its punctuation, its numbers) is
 | Word | Why | Instead |
 |---|---|---|
 | *case* | A French learner reads *une case*, a cell. | *a situation*, *every pair of values*, *capitals or not* |
-| *step*, for the robot | The status bar counts the steps of the program. | *cells*, *moves* |
+| *step*, for the robot | The status bar counts the steps of the program. | *cells*, *moves*; `distance` for a count of cells in a program |
 | *turn*, for a loop | The robot turns. | *each time* |
 | *left*, for *remaining*, near a direction | Read as the side. | *remain*, *still to do* |
 | *flag*, as a verb | The red flag is a noun of the map. | *shows a red flag on* |

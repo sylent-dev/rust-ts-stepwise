@@ -942,20 +942,20 @@ test('An example plays on its map, its lines lit one after the other, and its co
 	// At its end, ▶ comes back, the map on its last step, no line lit.
 	await expect(exampleButton(example, 'play')).toBeVisible({ timeout: 15_000 });
 	expect(await lit()).toStrictEqual([
-		'let steps = 0',
+		'let distance = 0',
 		'repeat 3:',
 		'    forward()',
-		'    steps = steps + 1',
+		'    distance = distance + 1',
 		'repeat 3:',
 		'    forward()',
-		'    steps = steps + 1',
+		'    distance = distance + 1',
 		'repeat 3:',
 		'    forward()',
-		'    steps = steps + 1',
+		'    distance = distance + 1',
 		'repeat 3:',
-		'print("Steps:", steps)'
+		'print("Distance:", distance)'
 	]);
-	await expect(printed).toHaveText(['Steps: 3']);
+	await expect(printed).toHaveText(['Distance: 3']);
 	// Its console had the room of that line from the start: the example kept its size.
 	expect(await example.evaluate((block) => block.getBoundingClientRect().height)).toBe(height);
 	await expect(example.locator('.line.current')).toHaveCount(0);

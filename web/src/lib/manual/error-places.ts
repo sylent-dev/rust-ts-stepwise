@@ -121,7 +121,7 @@ export const ERROR_PLACES = {
 
 /**
  * The entry of `+` between a text and a number, the one value of `binary-operands` that has an
- * entry of its own: `"Steps: " + steps`.
+ * entry of its own: `"Distance: " + distance`.
  */
 export const TEXT_PLUS_NUMBER = 'errors#text-plus-number';
 

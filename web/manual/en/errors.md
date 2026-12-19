@@ -45,7 +45,7 @@ Each family has its part below, with its common errors.
 
 ## `SyntaxError`
 
-Found before running. The writing of the program: a sign missing or out of place, a word that is not of Stepwise, a comparison that follows another one (`1 < steps < 5`), a `break` outside a loop.
+Found before running. The writing of the program: a sign missing or out of place, a word that is not of Stepwise, a comparison that follows another one (`1 < distance < 5`), a `break` outside a loop.
 
 ### A missing `:` {#missing-colon}
 
@@ -151,23 +151,23 @@ Found before running. A name that does not exist where it is used: a typo, a var
 
 ### A misspelled name {#misspelled-name}
 
-A name is written the same way each time, letter for letter. Here, two letters of `steps` have changed places: no variable is named `stpes`.
+A name is written the same way each time, letter for letter. Here, two letters of `distance` have changed places: no variable is named `distnace`.
 
 ```stepwise error
-let steps = 3
-repeat stpes:
+let distance = 3
+repeat distnace:
     forward()
 ```
 
-The name is written as its `let` or its `function` writes it: `repeat steps:`.
+The name is written as its `let` or its `function` writes it: `repeat distance:`.
 
 ### A variable used before its `let` {#used-before-let}
 
-A variable exists from its `let` on. Here, `print()` reads `steps` one line too early.
+A variable exists from its `let` on. Here, `print()` reads `distance` one line too early.
 
 ```stepwise error
-print(steps)
-let steps = 3
+print(distance)
+let distance = 3
 ```
 
 The `let` comes above the lines that use the variable.
@@ -202,15 +202,15 @@ The definition goes above the first call, at the top of the program.
 
 ### A name not in snake_case {#not-snake-case}
 
-A name is written in lowercase letters from a to z, digits and `_`, its words joined by `_`: [snake_case](conventions#names-in-snake_case). Here, `stepsLeft` has a capital letter.
+A name is written in lowercase letters from a to z, digits and `_`, its words joined by `_`: [snake_case](conventions#names-in-snake_case). Here, `cellsToGo` has a capital letter.
 
 ```stepwise error
-let stepsLeft = 3
-repeat stepsLeft:
+let cellsToGo = 3
+repeat cellsToGo:
     forward()
 ```
 
-The words are joined by `_`, in lowercase: `steps_left`.
+The words are joined by `_`, in lowercase: `cells_to_go`.
 
 ## `TypeError`
 
@@ -218,11 +218,11 @@ Found before running when Stepwise sees it in the code, while running otherwise.
 
 ### A text joined to a number {#text-plus-number}
 
-`+` adds two numbers or joins two texts, never a text and a number. Here, `"Steps: "` is a text, and `steps` a number.
+`+` adds two numbers or joins two texts, never a text and a number. Here, `"Distance: "` is a text, and `distance` a number.
 
 ```stepwise error
-let steps = 3
-print("Steps: " + steps)
+let distance = 3
+print("Distance: " + distance)
 ```
 
 ```map
@@ -234,17 +234,17 @@ terrain = '''
 robot = { at = [1, 1], facing = "east" }
 ```
 
-[`print()`](commands#print) takes several values, separated by `,`: `print("Steps:", steps)`.
+[`print()`](commands#print) takes several values, separated by `,`: `print("Distance:", distance)`.
 
 ### A condition that is not `true` or `false` {#condition-not-boolean}
 
-The condition of an `if`, an `else if` or a `while` is `true` or `false`: a comparison, a sensor. Here, `steps` is a number.
+The condition of an `if`, an `else if` or a `while` is `true` or `false`: a comparison, a sensor. Here, `distance` is a number.
 
 ```stepwise error
-let steps = 3
-while steps:
+let distance = 3
+while distance:
     forward()
-    steps = steps - 1
+    distance = distance - 1
 ```
 
 ```map
@@ -256,7 +256,7 @@ terrain = '''
 robot = { at = [0, 1], facing = "east" }
 ```
 
-A [comparison](conditions#comparisons) gives the condition: `while steps > 0:`.
+A [comparison](conditions#comparisons) gives the condition: `while distance > 0:`.
 
 ### A wrong number of values {#wrong-number-of-values}
 

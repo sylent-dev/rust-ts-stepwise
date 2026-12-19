@@ -645,11 +645,11 @@ repeat 4:
         mistake: "walks to the wall rather than as many cells as the call says",
         refused_on: &[1],
         program: "\
-function walk(steps):
+function walk(distance):
     while front_is_clear():
         forward()
 
-# Write the function walk(steps) above these lines
+# Write the function walk(distance) above these lines
 walk(3)
 turn_left()
 walk(4)
@@ -830,8 +830,8 @@ function walk_to_wall():
         count = count + 1
     return count
 
-function walk(steps):
-    repeat steps:
+function walk(distance):
+    repeat distance:
         forward()
 
 let width = walk_to_wall()

@@ -334,11 +334,11 @@ robot = { at = [0, 1], facing = "east" }
 Writes its values in the console, separated by spaces, on one line.
 
 ```stepwise
-let steps = 0
+let distance = 0
 repeat 3:
     forward()
-    steps = steps + 1
-print("Steps:", steps)
+    distance = distance + 1
+print("Distance:", distance)
 ```
 
 ```map

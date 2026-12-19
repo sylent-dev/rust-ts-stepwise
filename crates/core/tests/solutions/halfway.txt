@@ -1,8 +1,8 @@
-let steps = 0
+let distance = 0
 while front_is_clear():
     forward()
-    steps = steps + 1
+    distance = distance + 1
 turn_left()
 turn_left()
-repeat steps / 2:
+repeat distance / 2:
     forward()

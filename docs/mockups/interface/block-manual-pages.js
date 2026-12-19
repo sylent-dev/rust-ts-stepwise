@@ -81,9 +81,9 @@ const MANUAL_COMMANDS = [
   ] },
   { category: "Write", entries: [
     { id: "print", names: ["print(value, …)"], text: "Writes its values in the console, separated by spaces, on one line.",
-      lines: ["let steps = 0", "repeat 3:", "    forward()", "    steps = steps + 1", 'print("Steps:", steps)'],
+      lines: ["let distance = 0", "repeat 3:", "    forward()", "    distance = distance + 1", 'print("Distance:", distance)'],
       map: { rows: MANUAL_FLOOR, robot: [0, 1, "east"] },
-      trace: [[0, null], ...MANUAL_REPEAT(3, [[1, null], [2, "forward"], [3, null]]), [4, "print:Steps: 3"]] },
+      trace: [[0, null], ...MANUAL_REPEAT(3, [[1, null], [2, "forward"], [3, null]]), [4, "print:Distance: 3"]] },
   ] },
   { category: "Colors", text: "The three paints of the world.", entries: [
     { id: "colors", names: ["red", "yellow", "blue"], keys: "paint color", text: "A color is a value, written without quotes. Give it to <code>start_painting()</code>, <code>here_is()</code> and the other sensors of color.",
@@ -151,7 +151,7 @@ const MANUAL_TALL_EXAMPLES = [
     map: { rows: [".....", ".....", "..#.."], robot: [1, 1, "east"] },
     trace: [[0, null], [1, "forward"], [2, "right"], [3, null]] },
   { id: "tall-comparisons", title: "Comparisons", text: "Six lines, a little taller than its map.",
-    lines: ["let steps = 0", "repeat 4:", "    forward()", "    steps = steps + 1", "    if steps > 2:", "        start_painting(red)"],
+    lines: ["let distance = 0", "repeat 4:", "    forward()", "    distance = distance + 1", "    if distance > 2:", "        start_painting(red)"],
     map: { rows: MANUAL_FLOOR, robot: [0, 1, "east"] },
     trace: [[0, null], [1, null], [2, "forward"], [3, null], [4, null], [1, null], [2, "forward"], [3, null], [4, null],
       [1, null], [2, "forward"], [3, null], [4, null], [5, "paint:r"], [1, null], [2, "forward"], [3, null], [4, null], [5, "paint:r"], [1, null]] },

@@ -4,7 +4,7 @@ A loop runs its block again and again: a number of times, or as long as a condit
 
 ## `repeat`
 
-`repeat` runs its block as many times as its number says. The number is counted once, before the first time: it can be a variable, `repeat steps:`, but never a negative number, and `repeat 0:` runs nothing. Its line is lit again before each time, to count. Here, at each of three cells, the robot looks to its left.
+`repeat` runs its block as many times as its number says. The number is counted once, before the first time: it can be a variable, `repeat distance:`, but never a negative number, and `repeat 0:` runs nothing. Its line is lit again before each time, to count. Here, at each of three cells, the robot looks to its left.
 
 ```stepwise
 repeat 3:

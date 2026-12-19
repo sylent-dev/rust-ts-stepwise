@@ -441,7 +441,7 @@ const manualTruthColumn = (tables = manualTruthTables()) => `<div class="app-win
   </ul>
   <p>Their truth tables give the result in every case:</p>
   ${tables}
-  <p>They are read from left to right, and stop as soon as the result is known. <code>not</code> comes after the comparisons: <code>not steps == 3</code> is <code>not (steps == 3)</code>. Parentheses group conditions as they group numbers: <code>(a or b) and c</code>.</p>
+  <p>They are read from left to right, and stop as soon as the result is known. <code>not</code> comes after the comparisons: <code>not distance == 3</code> is <code>not (distance == 3)</code>. Parentheses group conditions as they group numbers: <code>(a or b) and c</code>.</p>
   <p>Here, the robot goes forward as long as the cell in front of it is neither red nor blue.</p>
   ${manualExample(MANUAL_AND_EXAMPLE)}
 </article></div>`;

@@ -80,16 +80,16 @@ A comparison gives `true` or `false`:
 - `a == b` is `true` when `a` and `b` are equal, and `a != b` when they are not. They compare two values of the same type: two numbers, two texts, two colors.
 - `a < b`, `a <= b`, `a > b` and `a >= b` are `true` when `a` is smaller than `b`, smaller or equal, greater, greater or equal. They compare two whole numbers.
 
-`=` gives a value to a variable, and `==` compares two values: `if steps = 3:` is [an error](errors#single-equals). A comparison compares two values only: `1 < steps < 5` is [an error](errors#syntaxerror), and two comparisons are joined with `and`.
+`=` gives a value to a variable, and `==` compares two values: `if distance = 3:` is [an error](errors#single-equals). A comparison compares two values only: `1 < distance < 5` is [an error](errors#syntaxerror), and two comparisons are joined with `and`.
 
-Here, the robot counts its steps, and paints from the third one.
+Here, the robot counts the cells it moves into, and paints from the third one.
 
 ```stepwise
-let steps = 0
+let distance = 0
 repeat 4:
     forward()
-    steps = steps + 1
-    if steps > 2:
+    distance = distance + 1
+    if distance > 2:
         start_painting(red)
 ```
 
@@ -124,7 +124,7 @@ Their truth tables give the result in every case:
 | `true`  | `false`     |
 | `false` | `true`      |
 
-They are read from left to right, and stop as soon as the result is known. `not` comes after the comparisons: `not steps == 3` is `not (steps == 3)`. Parentheses group conditions as they group numbers: `(a or b) and c`.
+They are read from left to right, and stop as soon as the result is known. `not` comes after the comparisons: `not distance == 3` is `not (distance == 3)`. Parentheses group conditions as they group numbers: `(a or b) and c`.
 
 Here, the robot goes forward as long as the cell in front of it is neither red nor blue.
 

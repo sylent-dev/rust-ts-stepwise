@@ -9,8 +9,8 @@ function turn_around():
     turn_left()
     turn_left()
 
-function walk(steps):
-    repeat steps:
+function walk(distance):
+    repeat distance:
         forward()
 
 let left = walk_to_wall()

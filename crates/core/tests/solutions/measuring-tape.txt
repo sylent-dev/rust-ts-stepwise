@@ -5,7 +5,7 @@ function walk_to_wall():
         count = count + 1
     return count
 
-let steps = walk_to_wall()
+let distance = walk_to_wall()
 turn_left()
-repeat steps:
+repeat distance:
     forward()

@@ -7,7 +7,7 @@
 const CONVENTIONS_FLOOR = [".....", ".....", "....."];
 
 const CONVENTIONS_EXAMPLES = [
-  { id: "conventions-snake", lines: ["let steps_left = 3", "while steps_left > 0:", "    forward()", "    steps_left = steps_left - 1"],
+  { id: "conventions-snake", lines: ["let cells_to_go = 3", "while cells_to_go > 0:", "    forward()", "    cells_to_go = cells_to_go - 1"],
     map: { rows: CONVENTIONS_FLOOR, robot: [0, 1, "east"] },
     trace: [[0, null], ...MANUAL_REPEAT(3, [[1, null], [2, "forward"], [3, null]]), [1, null]] },
   { id: "conventions-clear", lines: ["function front_is_painted():", "    return front_is(red) or front_is(blue)", "", "while not front_is_painted():", "    forward()"],
@@ -33,10 +33,10 @@ const CONVENTIONS_PARTS = [
   { title: "Names in snake_case", anchor: "Names in snake_case",
     checked: "A name that is not in snake_case, <code>stepCount</code>, is an <a class=\"errors-link\">error</a>.",
     otherwise: "An error, before running",
-    text: "A name is written in lowercase letters, its words joined by <code>_</code>: <code>steps_left</code>, <code>paint_side</code>. This way of writing is called snake_case, as its words lie along the line, and Python names its variables and its functions so too.",
+    text: "A name is written in lowercase letters, its words joined by <code>_</code>: <code>cells_to_go</code>, <code>paint_side</code>. This way of writing is called snake_case, as its words lie along the line, and Python names its variables and its functions so too.",
     example: "conventions-snake" },
   { title: "Clear names", anchor: "Clear names", otherwise: "A program harder to read",
-    text: "A name says what its value or its function is for: <code>steps_left</code> rather than <code>n</code>. A function does something, and its name says what: <code>paint_side()</code>, <code>turn_around()</code>. A sensor of your own asks a question, as the sensors of the robot do: <code>front_is_painted()</code>.",
+    text: "A name says what its value or its function is for: <code>cells_to_go</code> rather than <code>n</code>. A function does something, and its name says what: <code>paint_side()</code>, <code>turn_around()</code>. A sensor of your own asks a question, as the sensors of the robot do: <code>front_is_painted()</code>.",
     example: "conventions-clear" },
   { title: "Four spaces", anchor: "Four spaces",
     checked: "A tab, or another number of spaces, is an <a class=\"errors-link\">error</a>.",

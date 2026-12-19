@@ -13,13 +13,13 @@ Conventions are the ways most programmers write their code, so that anyone reads
 
 ## Names in snake_case
 
-A name is written in lowercase letters from a to z, digits and `_`, and starts with a letter; its words are joined by `_`: `steps_left`, `paint_side`. This way of writing is called snake_case, as its words lie along the line like a snake, and Python names its variables and its functions so too. A name that is not in snake_case is [an error](errors#not-snake-case): `stepsLeft`, with a capital letter, or `café`, with an accent.
+A name is written in lowercase letters from a to z, digits and `_`, and starts with a letter; its words are joined by `_`: `cells_to_go`, `paint_side`. This way of writing is called snake_case, as its words lie along the line like a snake, and Python names its variables and its functions so too. A name that is not in snake_case is [an error](errors#not-snake-case): `cellsToGo`, with a capital letter, or `café`, with an accent.
 
 ```stepwise
-let steps_left = 3
-while steps_left > 0:
+let cells_to_go = 3
+while cells_to_go > 0:
     forward()
-    steps_left = steps_left - 1
+    cells_to_go = cells_to_go - 1
 ```
 
 ```map
@@ -70,8 +70,8 @@ A line holds 80 characters at most, so that it reads at a glance, without scroll
 A function does one thing, which its name says: `go_forward()` moves, `mark_cell()` paints. The program then reads as a list of steps, and each function serves again where it is needed: here, twice.
 
 ```stepwise
-function go_forward(steps):
-    repeat steps:
+function go_forward(distance):
+    repeat distance:
         forward()
 
 function mark_cell(color):
