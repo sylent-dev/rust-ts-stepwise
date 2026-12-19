@@ -2,20 +2,20 @@
 
 *If you are a learner and you are reading this, well done: you looked in the right place.*
 
-Stepwise opens its levels in order: a level done opens the next one. Each level also has a **level code**, two English words, as the passwords of the old console games: the code of a level opens it and every level before it, without marking them done.
+Stepwise opens its levels in order: a level done opens the next one. Each level also has a *level code*, two English words, like the passwords of old console games: the code of a level opens it and every level before it, without marking them done.
 
-The interface never shows the codes, so that a learner can't pass one on to a classmate who hasn't finished the levels before it. They are listed here alone, where anyone who looks can read them: the codes add friction, not security.
+The interface never shows the codes, so that a learner cannot give the code of a level to a classmate who has not finished the levels before it. They are listed only here, where anyone who looks can read them: the codes make skipping levels harder, not impossible.
 
 ## Where to type a code
 
-On the home screen (**All levels**), choose a locked level on the path: under its sentence, type the code in the field **Have a code?**, then **Unlock** or Enter. The case doesn't matter, nor the hyphen: `green owl` and `greenowl` work as `GREEN-OWL` does. The field turns teal as soon as the code is right, and names its level; any locked level will do, since the code opens its own level, and every level before it. The levels opened stay open in that browser, without being marked done.
+On the home screen (**All levels**), choose a locked level on the path. In its panel, on the right, find **Have a code?** under the sentence that names the level to finish first, and type the code in the field below it. Capitals do not matter, nor does the hyphen: `lucky frog` and `luckyfrog` work as well as `LUCKY-FROG`. As soon as the code is right, it turns teal, and the line under the field names its level: *Right code: it unlocks 4. A long way.* Then press **Unlock** or Enter: the panel shows the level of the code, with **Play**. Any locked level works, since the code opens its own level and every level before it. The levels opened stay open in that browser, without being marked done.
 
 ## When to give a code
 
 - To the whole class, to open the level of the day.
 - To yourself, to show the last level, or any other, in a demonstration.
-- To a learner who changes computer or browser: the progress lives in one browser, on one computer.
-- To a learner who played in a private window, which keeps nothing once it is closed, and where Stepwise can't warn them: the code of their level brings them back to it.
+- To a learner who uses another computer or another browser: their progress stays in one browser, on one computer.
+- To a learner who played in a private window, which keeps nothing once it is closed, and where Stepwise cannot warn them: the code of their level brings them back to it.
 
 <!-- The codes stay the last section of this guide: crates/core/tests/levels/codes.rs reads them from their heading to the end of the file, and says what they should read once a level is added. -->
 

@@ -114,7 +114,7 @@ How a text is written (its voice, its capitals, its punctuation, its numbers) is
 | Text that the robot skips | *comment* | | |
 | What the learner names | *name* | | **Your names** in the command menu. |
 | What a name holds, what a call gives | *value* | *argument*, *expression* | *A call gives one value for each parameter.* |
-| A name that a function receives, running a function, lines named to run them again | *parameter*, *call*, *function* | | |
+| A name that a function receives, running a function, lines named to run them again | *parameter*, *call*, *function* | *a call of* | *A call to `forward()`*: *of* is a trace of French. |
 | Writing a function, giving a variable its first value | *define*, *declare* | | A function is defined, a variable declared. |
 | What a function gives back | *return* | *tells*, for a number | *gives back* to explain it once, and for a number in a goal (*Measuring tape*); a sensor *tells whether* (*Is it even?*). *Tell* alone is to print (*Tell me how far*). |
 | What an operation or a function gives | *result* | | |
@@ -123,7 +123,7 @@ How a text is written (its voice, its capitals, its punctuation, its numbers) is
 | `==`, `<`, `>`… | *comparison* | | |
 | `+`, `:`, `(`… | *sign* | *operator* | *A sign alone*. `and`, `or` and `not` are words of the language, never signs: a text that names both writes *a sign such as '+'* and *a word such as `if`*. A *character* is any one of a line; an *ordinary space*, the one of the space bar, against a character that only looks like one (a non-breaking space). |
 | A value between quotes | *text* | *string* | |
-| `0`, `42`, `-7` | *number* | | The only numbers of version 1 are whole: *whole number* where the difference matters. |
+| `0`, `42`, `-7` | *number* | | The only numbers of version 1 are whole: *whole number* where the difference matters. `/` *rounds down*: `-7 / 2` is `-4`. |
 | What a value is (number, text…) | *type* | *kind* | As `TypeError`. |
 | A name that holds a value and may change | *variable* | | |
 | The lines outside any function | *main program* | *top level* | |

@@ -18,7 +18,7 @@ The robot moves on the floor, one cell at a time; a thicker line every five cell
 wall
 ```
 
-The robot can't go through a wall, nor past the edge of the map, which counts as one: [`forward()`](commands#forward) toward it is [an error](errors#wall-in-the-way).
+The robot cannot go through a wall, nor past the edge of the map, which counts as one: [`forward()`](commands#forward) toward it is [an error](errors#wall-in-the-way).
 
 ## Paint
 
@@ -28,7 +28,7 @@ The robot can't go through a wall, nor past the edge of the map, which counts as
 paint
 ```
 
-The [brush](commands#start_painting) of the robot leaves it on each cell it moves into, in red, yellow or blue; the [eraser](commands#start_erasing) takes it away.
+The robot’s [brush](commands#start_painting) leaves it on each cell it moves into, in red, yellow or blue; some maps also have paint from the start. The [eraser](commands#start_erasing) erases it.
 
 ### Painted passages {#painted-passages}
 
@@ -36,7 +36,7 @@ The [brush](commands#start_painting) of the robot leaves it on each cell it move
 painted-passages
 ```
 
-A stroke joins two cells only where the robot crossed from one to the other with its brush down, so that it follows its path; each cell draws its half in its own color.
+A painted passage joins two cells where the robot crossed from one to the other with its brush down, so that the paint shows the robot’s path; the paint that a map has from the start has its passages too. Each half of a passage takes the color of its cell.
 
 ## Items
 
@@ -60,7 +60,7 @@ Its eyes show where it faces: [`forward()`](commands#forward) moves it that way,
 
 ## Goals
 
-The marks of a goal show what the level asks, before the program runs. A map is passed when every mark is met at the end of a run.
+The marks of a goal show what the level asks, before the program runs. A map passes when every goal is met at the end of a run.
 
 ### Square {#where-to-stand}
 
@@ -92,4 +92,4 @@ An item must end on this cell.
 goal-missed
 ```
 
-After a run, a small red flag stands on each mark of a goal that the program missed.
+After a run, a small red flag stands on each mark of a goal that the program missed, and on each cell painted where the goal asks for no paint.
