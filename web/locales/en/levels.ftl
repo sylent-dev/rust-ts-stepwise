@@ -295,19 +295,19 @@ level-the-longer-side-title = The longer side
 level-the-longer-side-goal = Go to the end of the longer side of the hall; when both sides are as long, come back to the cell where the robot started and paint it red. The robot stands at a different place on each map.
 
 level-cinnamon-roll-title = Cinnamon roll
-level-cinnamon-roll-goal = Paint the yellow spiral, each length twice, one cell longer every second side, until the robot faces the wall. The spiral has a different size on each map.
+level-cinnamon-roll-goal = Paint the tight yellow spiral up to the wall: it has a different size on each map.
 
 level-keep-the-rhythm-title = Keep the rhythm
-level-keep-the-rhythm-goal = Walk around the room along its walls, back to the corner the robot started from, and paint every third cell blue, the cell in front of the robot being the first: the dots keep their rhythm past the corners. The room is never the same size.
+level-keep-the-rhythm-goal = Walk around the room along its walls, back to the corner where the robot starts, and paint every third cell blue: the room is never the same size.
 
 level-dashed-line-title = Dashed line
-level-dashed-line-goal = Paint a dashed blue line to the wall, two cells painted and one left bare, from the robot’s cell on. The hall has a different length on each map.
+level-dashed-line-goal = Paint a dashed blue line up to the wall: the hall has a different length on each map.
 
 level-new-record-title = New record!
 level-new-record-goal = Walk to the wall, then print the length of the longest red stripe of the hall: the stripes change on each map.
 
 level-the-snail-title = The snail
-level-the-snail-goal = Paint the whole room blue as a snail does, from its edge to its middle, the room never the same size: walk to the wall or to the paint, turn right, and again, until a turn faces a wall or the paint.
+level-the-snail-goal = Paint the whole room blue: the room is never the same size.
 
 level-escape-the-maze-title = Escape the maze
-level-escape-the-maze-goal = Find the red door of the maze, never the same maze, and stop in front of it. The robot keeps a hand on the wall on its right: it turns right whenever it can, goes forward otherwise, and turns left when neither is free.
+level-escape-the-maze-goal = Stop in front of the red door of the maze, never the same maze.
