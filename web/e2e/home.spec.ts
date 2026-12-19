@@ -1,7 +1,8 @@
 // The home screen (see Home screen in specs.md): the path of the levels, a stone for each, which the
 // arrows move along where they point, and on the right the level chosen, its goal and its one
 // button, and on a level locked the field of a level code. On the levels of the website, the first
-// ones most, in their order (`web/levels/chapters.toml`).
+// ones most, in their order (`web/levels/chapters.toml`), and on Two sunny squares, whose goal holds
+// code.
 import { readdirSync, readFileSync } from 'node:fs';
 import type { Locator, Page, Response } from '@playwright/test';
 import {
@@ -190,6 +191,15 @@ test('The wheel over the panel scrolls the path, the panel staying in place', as
 	await page.mouse.wheel(0, -5000);
 	await expect(stone(page, 1)).toBeInViewport();
 	expect(await panel(page).boundingBox()).toEqual(before);
+});
+
+test('The goal draws its marks, as in the bubble of the goal', async ({ page }) => {
+	await openHome(page, ['fizz-buzz']);
+	await stone(page, 48).click();
+	await expect(panel(page)).toHaveAccessibleName('48. Two sunny squares');
+	const goal = panel(page).getByText('Write the function');
+	await expect(goal.locator('code')).toHaveText(['square()']);
+	await expect(panel(page)).not.toContainText('`');
 });
 
 test('The scene shows the start of the level to play, and the drawing of a level done', async ({

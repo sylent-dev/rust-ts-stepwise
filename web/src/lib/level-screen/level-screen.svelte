@@ -643,7 +643,10 @@
 		platform
 	);
 
-	/** The keys of the shortcuts of the screen, by the name of their row, which a goal names. */
+	/**
+	 * The keys of the shortcuts of the screen, by the name of their row, which the column **New** of
+	 * the goal shows under each command that the level brings.
+	 */
 	const shortcutKeys = $derived(rowKeys(levelShortcuts(commands, platform)));
 
 	/**

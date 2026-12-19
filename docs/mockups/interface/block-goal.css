@@ -37,13 +37,19 @@
    the chip lighter under the pointer and over a line under the word). `.is-pointed` draws the pointer on it. */
 .goal-word { color: var(--goal-side-link); cursor: pointer; }
 .goal-word:is(:hover, .is-pointed) { color: var(--on-goal-side); }
-/* A command of the screen: its name in bold, then its keys under it, each on its cap, as a sentence of the
-   goal marks them, the caps in the colors of the column; a thin line between the words and the commands,
-   as between two groups of rows of a menu (chosen by the owner on 2026-12-05, over the name and its keys
-   as plain text, and over more space in place of the line). */
+/* A command of the screen: its name in bold, then its keys under it, each on its cap, in the colors of the
+   column; a thin line between the words and the commands, as between two groups of rows of a menu (chosen
+   by the owner on 2026-12-05, over the name and its keys as plain text, and over more space in place of
+   the line). */
 .goal-command { display: flex; flex-direction: column; align-items: flex-start; }
 .goal-command-name { font-weight: var(--weight-strong); }
-.goal-command .text-keys { margin-top: var(--space-2); }
+/* Each key on its cap, in the colors of the dark side: an edge lighter than its text and thicker under it,
+   as a key seen from the front, its name in the weight of the controls (chosen by the owner on 2026-12-01
+   over the keys in bold, as a command). 16 pixels high, the cap of an arrow too, a line high though its
+   drawing makes no line of text. */
+.app-window .goal-keys { display: inline-flex; align-items: center; gap: 2px; margin-top: var(--space-2); white-space: nowrap; vertical-align: 1px; }
+.app-window .goal-key { display: inline-flex; align-items: center; justify-content: center; min-width: 10px; padding: 0 var(--space-4); border: 1px solid var(--goal-side-key-edge); border-bottom-width: 2px; border-radius: var(--radius); color: var(--on-goal-side); font: var(--weight-control) var(--size-small)/16px var(--font-text); min-height: 1lh; }
+.app-window .goal-key-plus { color: var(--goal-side-weak); font-size: var(--size-small); }
 .goal-command.is-after-words { margin-top: var(--space-4); padding-top: var(--space-8); border-top: 1px solid var(--goal-side-line); }
 /* Without the column, the cross lies on the bubble itself. */
 .app-window .is-plain .app-close { color: var(--text); }

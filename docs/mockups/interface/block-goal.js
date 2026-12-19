@@ -10,8 +10,9 @@ const PAINT_A_SQUARE = {
   words: ["function", "parameters"],
 };
 
-// The keys of a command under its name, written as a level names them ("Ctrl+Enter"), each on its cap.
-const goalKeys = keys => keys ? appKeyCaps(keys) : "";
+// The keys of a command under its name, written as the mock-up writes them ("Ctrl+Enter"), each on its cap,
+// a + between two of them; the application draws them from the row of the command.
+const goalKeys = keys => keys ? `<span class="goal-keys">${keys.split("+").map(key => `<kbd class="goal-key">${appKeyLabel(key)}</kbd>`).join('<span class="goal-key-plus">+</span>')}</span>` : "";
 
 // `hint` is the hint of the level, `hintShown` whether the learner has asked for it: the hint takes the
 // place of its button, in a block of the tint of the bubble where the robot says the title (decided on

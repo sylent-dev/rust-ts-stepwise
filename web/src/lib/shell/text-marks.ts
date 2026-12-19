@@ -1,9 +1,9 @@
 // The marks of a text of the interface in Manrope (see Code in a message in
 // docs/design-system.md): its code between backticks, and a name of the screen between double
 // asterisks (a command, a tab, a control). A text writes them as `locales/en/levels.ftl` says;
-// `marked-text.svelte` draws them. A text names no keys: the column **New** of a goal shows the
-// keys of each command that the level brings (decided on 2026-12-18, the goals saying their
-// task alone).
+// `marked-text.svelte` draws them. A text of a level names no keys: the column **New** of its goal
+// shows the keys of each command that the level brings (decided on 2026-12-18, the goals saying
+// their task alone).
 
 /** A piece of a marked text. */
 export type TextMark =
