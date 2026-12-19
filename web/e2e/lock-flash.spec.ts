@@ -58,7 +58,7 @@ test('A locked code says why it refuses a change, until Reset', async ({ page, c
 			await expectNoFlash(page);
 
 			await attempt(page);
-			await expect(stateOf(page)).toHaveText('Reset the program to edit your code.');
+			await expect(stateOf(page)).toHaveText('Reset to edit your code.');
 			expect(await codeText(page)).toBe(code);
 
 			// The reason is held for a second: Reset puts Ready in its place at once.

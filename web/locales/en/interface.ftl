@@ -42,7 +42,7 @@ screen-sandbox = Sandbox
 screen-manual = Manual
 # Said to a screen reader after a link that opens its screen in another tab, as the manual from a
 # level, and never shown.
-screen-other-tab = (opens in another tab)
+screen-other-tab = (opens in another browser tab)
 
 ## The title screen: its one button, which leads to the home screen, **Play** until the learner
 ## has opened a level, then **Continue**.
@@ -485,7 +485,7 @@ status-level-done = Ended · level done
 # The program ended, in the sandbox, which has no goal.
 status-ended = Ended
 # For a moment, in place of the state, when the learner types in the code while it is locked.
-status-locked = Reset the program to edit your code.
+status-locked = Reset to edit your code.
 # The errors that the checks underline in the code.
 # $errors (Number): how many there are, never 0.
 status-errors =
@@ -524,7 +524,7 @@ console-read-manual = { goal-read-manual }
 # The messages of the level, once a program has ended without error: one per goal not met, in the
 # order of the goals, after what the program printed. They count the cells, since the core knows
 # what a goal asks, never the shape that the goals draw together.
-console-goal-place = The goal is not met: the robot is not in the right place.
+console-goal-place = The goal is not met: the robot is not on the square.
 # One per paint.
 # $count (Number): how many cells don’t have it, never 0.
 # $color (String): the paint, `red`, `yellow` or `blue`.
@@ -539,9 +539,9 @@ console-goal-paint = The goal is not met: { $count ->
 # The cells painted when the level asks for no other paint than its goals.
 # $count (Number): how many, never 0.
 console-goal-painted = The goal is not met: { $count ->
-        [one] { $count } cell is
-       *[other] { $count } cells are
-    } painted outside the goal.
+        [one] { $count } cell has
+       *[other] { $count } cells have
+    } paint that the goal does not ask for.
 # $count (Number): how many item slots hold no item, never 0.
 console-goal-item = The goal is not met: { $count ->
         [one] { $count } item slot is
@@ -576,7 +576,7 @@ console-fix = Fix { $errors ->
 # goal of the level that brings it.
 variables-name = Variables
 # Before any Run or Step, and once Reset has put the map back.
-variables-empty = Pause the program to see its variables.
+variables-empty = Run your program to see its variables.
 # The main program, as the panel names it, and the hints of the levels that send the learner there.
 -main-program = main program
 # Above the variables of the main program.
@@ -687,8 +687,8 @@ panel-cancel = Cancel
 # $level (String): the level, as `screen-level` writes it: `18. Paint a square`.
 restore-question-level = Restore the starting code of { $level }?
 restore-question-sandbox = Restore the starting code of the sandbox?
-restore-lost-level = Your code will be replaced for good by the starting code of the level, as the first time.
-restore-lost-sandbox = Your code will be replaced for good by the starting code of the sandbox, as the first time.
+restore-lost-level = The starting code of the level will replace your code, as on your first visit. This cannot be undone.
+restore-lost-sandbox = The starting code of the sandbox will replace your code, as on your first visit. This cannot be undone.
 restore-action = Restore starting code
 
 ## The success panel, in the middle of the screen once a program has made its level done (see
@@ -837,7 +837,7 @@ legend-element-floor-text = The robot can move on it.
 legend-element-wall-name = Wall
 legend-element-wall-text = The robot bumps into it.
 legend-element-paint-name = Paint
-legend-element-paint-text = Left by the brush of the robot.
+legend-element-paint-text = Made by the robot’s brush, or on the map from the start.
 legend-element-goal-paint-name = Paint to do
 legend-element-goal-paint-text = Paint this cell in this color.
 legend-element-item-name = Item
@@ -846,18 +846,21 @@ legend-element-goal-item-name = Item slot
 legend-element-goal-item-text = Drop an item here.
 legend-element-robot-name = Robot
 legend-element-robot-text = Its eyes show where it faces.
-legend-element-goal-stand-name = Where to stand
+legend-element-goal-stand-name = Square
 legend-element-goal-stand-text = End the program here.
 legend-element-goal-missed-name = Goal not met
 legend-element-goal-missed-text = Shown after a run that missed it.
+
+## The editor of the level screen and of the sandbox.
+
 # The name of the code in the editor, for a screen reader.
 editor-name = Your code
 # Read to a screen reader when the learner tries to change a locked line of the starting code,
 # which the editor refuses: its padlock lights up on the screen.
 editor-locked-line = Locked line: write your code above it.
-# Under the pointer, on a line too long, underlined with dots: an advice, not an error.
+# Under the pointer, on a line too long, underlined with dots: advice, not an error.
 # $length (Number): the longest line that reads well, in characters.
-editor-long-line = Lines are easier to read under { $length } characters.
+editor-long-line = Lines of { $length } characters at most are easier to read.
 # Under the pointer, under the two sentences of an error and under the advice of a long line: the link
 # to its place in the manual, as under the goal.
 editor-read-manual = { goal-read-manual }

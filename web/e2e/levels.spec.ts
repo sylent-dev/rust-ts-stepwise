@@ -192,7 +192,7 @@ test('A goal of the last line printed names the line in the console, and passes 
 	await expect(consolePanel).toContainText(
 		'The goal is not met: the console does not end with the line "6".'
 	);
-	await expect(consolePanel).not.toContainText('the robot is not in the right place');
+	await expect(consolePanel).not.toContainText('the robot is not on the square');
 
 	await writeCode(page, countedWalk('steps'));
 	await control(page, 'Run').click();

@@ -168,7 +168,7 @@ test('The console says each goal not met', async ({ page }) => {
 	await control(page, 'Run').click();
 	await expect(stateOf(page)).toHaveText('Ended · goal not met');
 	await expect(panelOf(page, 'Console')).toContainText(
-		'The goal is not met: the robot is not in the right place.'
+		'The goal is not met: the robot is not on the square.'
 	);
 	await expectPassed(page, []);
 });

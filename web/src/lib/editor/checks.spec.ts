@@ -58,7 +58,7 @@ describe('underlinesOf', () => {
 		// A comment of 80 characters, then of 82.
 		const comment = `# ${'a'.repeat(LINE_LENGTH - 2)}`;
 		expect(underlined(`${comment}\n${comment}xy`)).toEqual([
-			'long-line Lines are easier to read under 80 characters. “xy”'
+			'long-line Lines of 80 characters at most are easier to read. “xy”'
 		]);
 	});
 
@@ -84,7 +84,7 @@ describe('underlinesOf', () => {
 		const emojis = `print("${'🤖'.repeat(LINE_LENGTH - 9)}")`;
 		expect(underlined(emojis)).toEqual([]);
 		expect(underlined(`${emojis}  # ok`)).toEqual([
-			'long-line Lines are easier to read under 80 characters. “  # ok”'
+			'long-line Lines of 80 characters at most are easier to read. “  # ok”'
 		]);
 	});
 
@@ -171,7 +171,7 @@ describe('notesAt', () => {
 		const both = stateOf(`print(${name})`);
 		expect(saidAt(both, LINE_LENGTH + 2)).toEqual([
 			'unknown-name',
-			'Lines are easier to read under 80 characters.'
+			'Lines of 80 characters at most are easier to read.'
 		]);
 		expect(notesAt(both, LINE_LENGTH + 2, 1)).toMatchObject({ from: 6, to: 6 + name.length + 1 });
 	});

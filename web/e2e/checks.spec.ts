@@ -39,7 +39,7 @@ test('The bubble of an error opens its entry of the manual, which the pointer re
 	await expect(wave).toHaveText('forwrd');
 	await wave.hover();
 	const link = underlineTip(page).getByRole('link', {
-		name: 'Read the manual (opens in another tab)'
+		name: 'Read the manual (opens in another browser tab)'
 	});
 	await expect(link).toHaveAttribute('href', /\/manual\/errors#misspelled-name$/);
 	await expect(link).toHaveAttribute('target', 'stepwise-manual');
@@ -61,8 +61,8 @@ test('The advice of a long line opens Short lines, in Conventions', async ({ pag
 	await expect(dots).toHaveText('aaaaaa');
 	await dots.hover();
 	const tip = underlineTip(page);
-	await expect(tip).toContainText('Lines are easier to read under 80 characters.');
+	await expect(tip).toContainText('Lines of 80 characters at most are easier to read.');
 	await expect(
-		tip.getByRole('link', { name: 'Read the manual (opens in another tab)' })
+		tip.getByRole('link', { name: 'Read the manual (opens in another browser tab)' })
 	).toHaveAttribute('href', /\/manual\/conventions#short-lines$/);
 });

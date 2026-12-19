@@ -13,7 +13,7 @@ const at = (x: number, y: number) => ({ x, y });
 describe('goalNotes', () => {
 	it('says each kind of goal not met in its own words', () => {
 		expect(texts([{ type: 'robot-not-at', at: at(1, 1) }])).toEqual([
-			'goal: The goal is not met: the robot is not in the right place.'
+			'goal: The goal is not met: the robot is not on the square.'
 		]);
 		expect(texts([{ type: 'not-carrying' }])).toEqual([
 			'goal: The goal is not met: the robot carries no item.'
@@ -62,7 +62,7 @@ describe('goalNotes', () => {
 		}
 	});
 
-	it('counts the cells painted outside the goal and the item slots left empty', () => {
+	it('counts the cells painted where the goal asks for no paint and the item slots left empty', () => {
 		expect(
 			texts([
 				{ type: 'painted-elsewhere', at: at(0, 0) },
@@ -70,11 +70,11 @@ describe('goalNotes', () => {
 				{ type: 'item-missing', at: at(5, 5) }
 			])
 		).toEqual([
-			'goal: The goal is not met: 2 cells are painted outside the goal.',
+			'goal: The goal is not met: 2 cells have paint that the goal does not ask for.',
 			'goal: The goal is not met: 1 item slot is empty.'
 		]);
 		expect(texts([{ type: 'painted-elsewhere', at: at(0, 0) }])).toEqual([
-			'goal: The goal is not met: 1 cell is painted outside the goal.'
+			'goal: The goal is not met: 1 cell has paint that the goal does not ask for.'
 		]);
 		expect(
 			texts([
@@ -95,9 +95,9 @@ describe('goalNotes', () => {
 				{ type: 'last-line-missing', expected: '15' }
 			])
 		).toEqual([
-			'goal: The goal is not met: the robot is not in the right place.',
+			'goal: The goal is not met: the robot is not on the square.',
 			'goal: The goal is not met: 1 cell is not red.',
-			'goal: The goal is not met: 1 cell is painted outside the goal.',
+			'goal: The goal is not met: 1 cell has paint that the goal does not ask for.',
 			'goal: The goal is not met: 1 item slot is empty.',
 			'goal: The goal is not met: the robot carries an item.',
 			'goal: The goal is not met: the console does not end with the line "15".'

@@ -24,7 +24,7 @@ const consoleBoards = () => [
   ["A value that can't be used", { dot: true, content: appConsoleError("Ln 6", "The program divided by zero.", "/ needs a number other than 0 on its right.", "ValueError", "Dividing by zero") }],
   ["Too many calls", { dot: true, content: appConsoleError("Ln 3", "200 calls in progress: the limit is reached.", "A function that calls itself needs a case where it does not.", "RecursionError", "A function that calls itself without end") }],
   ["A goal not met", { content: consolePrints(...CONSOLE_PRINTS) + consoleGoal("The goal is not met: 7 cells are not red.") }],
-  ["Several goals not met", { content: [consoleGoal("The goal is not met: 7 cells are not red."), consoleGoal("The goal is not met: the robot is not in the right place.")].join("") }],
+  ["Several goals not met", { content: [consoleGoal("The goal is not met: 7 cells are not red."), consoleGoal("The goal is not met: the robot is not on the square.")].join("") }],
   ["A map passed, others remain", { content: consolePrints(...CONSOLE_PRINTS) + consolePassed("Map 1 passed. Try map 2.") }],
   ["The last map passed", { content: consolePassed("Map 3 passed. Level done!") }],
   ["A level of one map done: no tab to name", { content: consolePassed("Level done!") }],

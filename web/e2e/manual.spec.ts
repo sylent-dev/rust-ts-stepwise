@@ -132,7 +132,7 @@ test('Help › Manual opens the manual in a tab of its own, which goes back to t
 	await page.getByRole('menuitem', { name: 'Help', exact: true }).click();
 	const row = page.getByRole('menu').getByRole('menuitem', { name: /^Manual/ });
 	// A screen reader hears that it opens another tab.
-	await expect(row).toHaveAccessibleName('Manual (opens in another tab)');
+	await expect(row).toHaveAccessibleName('Manual (opens in another browser tab)');
 	const [manual] = await Promise.all([context.waitForEvent('page'), row.click()]);
 	await expect(manual.getByRole('heading', { level: 1 })).toHaveText('1. Your first program');
 	await expect(manual).toHaveTitle('1. Your first program · Manual · Stepwise');
@@ -706,7 +706,7 @@ test('Each element of The map is drawn above its name in the margin, the robot f
 		'Painted passages',
 		'Item',
 		'Robot',
-		'Where to stand',
+		'Square',
 		'Paint to do',
 		'Item slot',
 		'Goal not met'

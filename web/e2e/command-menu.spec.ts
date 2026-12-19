@@ -96,7 +96,7 @@ test('Read the manual opens the entry of the word chosen, in the tab of the manu
 	await page.keyboard.type('pai');
 	await page.keyboard.press('Control+Space');
 	await expect(chosenWord(page)).toHaveText('start_painting(color)');
-	const read = page.getByRole('link', { name: 'Read the manual (opens in another tab)' });
+	const read = page.getByRole('link', { name: 'Read the manual (opens in another browser tab)' });
 	await expect(read).toHaveAttribute('href', /\/manual\/commands#start_painting$/);
 	await expect(read).toHaveAttribute('target', 'stepwise-manual');
 	// The keys of the menu stay in the code: Tab never reaches it.

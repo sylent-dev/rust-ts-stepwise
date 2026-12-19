@@ -3,12 +3,12 @@
 const LEGEND_ELEMENTS = {
   floor: ["Floor", "The robot can move on it.", {}],
   wall: ["Wall", "The robot bumps into it.", { wall: true }],
-  paint: ["Paint", "Left by the brush of the robot.", { paint: "red", around: ["e", "w"] }],
+  paint: ["Paint", "Made by the robot’s brush, or on the map from the start.", { paint: "red", around: ["e", "w"] }],
   goalPaint: ["Paint to do", "Paint this cell in this color.", { goalPaint: "red", goalAround: ["e", "w"] }],
   item: ["Item", "The robot can pick it up and drop it.", { item: true }],
   slot: ["Item slot", "Drop an item here.", { goalItem: true }],
   robot: ["Robot", "Its eyes show where it faces.", { robot: "east" }],
-  stand: ["Where to stand", "End the program here.", { goalStand: true }],
+  stand: ["Square", "End the program here.", { goalStand: true }],
   missed: ["Goal not met", "Shown after a run that missed it.", { missed: true }],
 };
 

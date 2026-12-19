@@ -8,5 +8,5 @@ const runningWindow = editor => appWindow({
 
 SECTIONS.push(["Running", () => `<div class="page-row">
   <div class="page-slot"><span>1280 × 720, the next line highlighted, Pause first, Step greyed</span>${runningWindow({ state: "Running · Reset to edit" })}</div>
-  <div class="page-slot"><span>1280 × 720, the learner tries to type: the code doesn't change, the bar lights up for a moment</span>${runningWindow({ state: "Reset the program to edit your code.", tone: "flash" })}</div>
+  <div class="page-slot"><span>1280 × 720, the learner tries to type: the code doesn't change, the bar lights up for a moment</span>${runningWindow({ state: "Reset to edit your code.", tone: "flash" })}</div>
 </div>`]);
