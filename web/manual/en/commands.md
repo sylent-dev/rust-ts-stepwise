@@ -1,6 +1,6 @@
 # Commands
 
-The built-in functions move the robot, paint, carry an item, look around the robot and write in the console. A call always has its parentheses, even without a value: `forward()`.
+The commands are the functions that Stepwise gives: they move the robot, paint, carry an item, look around the robot and write in the console. A command is always written with its parentheses, even without a value: `forward()`.
 
 ## Move
 
@@ -26,7 +26,7 @@ robot = { at = [0, 2], facing = "east" }
 
 ### `turn_left()`
 
-Turns the robot a quarter turn to the left, on its cell.
+Turns the robot a quarter turn to its left, on its cell.
 
 ```stepwise
 turn_left()
@@ -46,7 +46,7 @@ robot = { at = [3, 2], facing = "east" }
 
 ### `turn_right()`
 
-Turns the robot a quarter turn to the right, on its cell.
+Turns the robot a quarter turn to its right, on its cell.
 
 ```stepwise
 repeat 4:
@@ -69,7 +69,7 @@ The robot holds a brush and an eraser. Once down, a tool works on every cell the
 
 ### `start_painting(color)`
 
-Puts the brush down with the color: paints the cell of the robot at once, then every cell it moves into, over any paint already there. Called while painting, it changes the color.
+Puts the brush down with the color: paints the robot’s cell at once, then every cell it moves into, over any paint already there. Called while painting, it changes the color.
 
 ```stepwise
 start_painting(blue)
@@ -111,7 +111,7 @@ robot = { at = [0, 1], facing = "east" }
 
 ### `start_erasing()`
 
-Puts the eraser down: removes the paint of the cell of the robot at once, then of every cell it moves into.
+Puts the eraser down: erases the paint on the robot’s cell at once, then on every cell it moves into.
 
 ```stepwise
 forward()
@@ -157,7 +157,7 @@ The robot carries one item at a time, in the bay at its back.
 
 ### `pick_up()`
 
-Picks up the item of the cell of the robot.
+Picks up the item on the robot’s cell.
 
 ```stepwise
 forward()
@@ -178,7 +178,7 @@ items = [[2, 1]]
 
 ### `drop()`
 
-Drops the item the robot carries on its cell.
+Drops the item that the robot carries, on its cell.
 
 ```stepwise
 pick_up()
@@ -205,7 +205,7 @@ The sensors look around the robot without moving it. Each one gives `true` or `f
 
 ### `front_is_clear()` `left_is_clear()` `right_is_clear()`
 
-`true` when the cell on that side of the robot is a floor cell; `false` for a wall or the edge of the map.
+`true` when the cell on that side of the robot is free: the robot can move into it. `false` for a wall or the edge of the map.
 
 ```stepwise
 while left_is_clear():
@@ -223,7 +223,7 @@ robot = { at = [0, 1], facing = "east" }
 
 ### `here_is(color)`
 
-`true` when the cell of the robot has that paint.
+`true` when the robot’s cell has the color given.
 
 ```stepwise
 while not here_is(red):
@@ -246,7 +246,7 @@ paints = [
 
 ### `front_is(color)` `left_is(color)` `right_is(color)`
 
-`true` when the cell on that side of the robot has that paint; `false` for a wall.
+`true` when the cell on that side of the robot has the color given; `false` for a wall or the edge of the map.
 
 ```stepwise
 while not front_is(blue):
@@ -266,7 +266,7 @@ paints = [{ color = "blue", path = [[4, 1]] }]
 
 ### `item_here()` `item_in_front()`
 
-`true` when the cell of the robot, or the cell in front of it, has an item.
+`true` when the robot’s cell, or the cell in front of it, has an item.
 
 ```stepwise
 while not item_in_front():
@@ -352,7 +352,7 @@ robot = { at = [0, 1], facing = "east" }
 
 ## Colors
 
-The three paints of the world.
+The three colors of the paint.
 
 ### `red` `yellow` `blue`
 

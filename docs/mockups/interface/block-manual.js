@@ -119,7 +119,7 @@ const manualEntry = entry => `<section class="manual-entry" data-entry="${entry.
 
 const manualCategory = ({ category, text, entries }) => `<h2 data-anchor="${category}">${category}</h2>${text ? `<p>${text}</p>` : ""}${entries.map(manualEntry).join("")}`;
 
-const MANUAL_LEAD = "The built-in functions move the robot, paint, carry an item, look around the robot and write in the console. A call always has its parentheses, even without a value: <code>forward()</code>.";
+const MANUAL_LEAD = "The commands are the functions that Stepwise gives: they move the robot, paint, carry an item, look around the robot and write in the console. A command is always written with its parentheses, even without a value: <code>forward()</code>.";
 
 // The search field: a flat field, as the one of the codes; × clears it.
 const manualSearch = query => `<label class="manual-search"><span class="manual-search-icon">${ICONS.search(15)}</span><input type="text" placeholder="Search the manual" value="${query}" spellcheck="false" autocomplete="off"><button type="button" class="manual-clear" title="Clear the search (Esc)" ${query ? "" : "hidden"}>${ICONS.close(13)}</button></label>`;

@@ -42,7 +42,7 @@ const CODE_TEXT_ELSE_IF = {
   example: ["else if left_is_clear():", "    turn_left()"],
 };
 
-const CODE_TEXT_MANUAL = "Each line holds one instruction. Here, <code>forward()</code> moves the robot one cell forward, and <code>turn_right()</code> turns it a quarter turn to the right, on its cell. The <a>commands</a> list them all.";
+const CODE_TEXT_MANUAL = "Each line holds one instruction. Here, <code>forward()</code> moves the robot one cell forward, and <code>turn_right()</code> turns it a quarter turn to its right, on its cell. Both are <a>commands</a>: the next section lists them all.";
 
 const codeTextTheme = theme => `<div class="code-text-theme is-${theme}" style="${themeTokens(theme)}">
   <span class="goal-board-title">${INTERFACE_STYLES[theme].title}</span>

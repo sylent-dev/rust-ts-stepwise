@@ -52,7 +52,7 @@ const TYPE_LINES = [
     "A title, a name that may take two lines, a row of the legend."],
   ["text", typeLines("text", "text", "text", "text", "Paint a red square of side 3, starting where the robot<br>stands. Write one side as a function, then call it."),
     "The text of the interface."],
-  ["reading", typeLines("reading", "text", "text", "lead", "The built-in functions move the robot, paint, carry an item,<br>look around the robot and write in the console."),
+  ["reading", typeLines("reading", "text", "text", "lead", "The commands are the functions that Stepwise gives: they move the robot,<br>paint, carry an item, look around the robot and write in the console."),
     "What is read at length: the manual, a message in place of the screen."],
   ["code", typeLines("code", "code", "code", "code", "repeat 3:<br>    forward()"),
     "The code of the editor, of the command menu and of the examples of the manual."],
