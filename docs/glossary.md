@@ -26,7 +26,7 @@ How a text is written (its voice, its capitals, its punctuation, its numbers) is
 | What the level asks | *goal* | | The text of the task in its bubble, and each condition that the run checks (*The goal is not met*). |
 | The help earned by trying | *hint* | | |
 | The help of the language | *manual*, *section*, *entry*, *example* | | The drawer beside the editor is *the manual* too. |
-| Finding the word at the cursor in the manual (F1, Ctrl+click) | *look up* | | **Look up in the manual**: the verb of a dictionary, which never meets those of the sensors (*look*, *look at*). |
+| Finding the word at the cursor in the manual (F1, Ctrl+click) | *look up* | | **Look up in the manual**: the verb of a dictionary, which never meets those of the sensors (*look*, *look at*, *look for*). |
 | The list of the words, opened with Ctrl+Space | **Commands** | | *No command found with “pizza”.* |
 | The panel after a level done | *success panel* | | In the documents alone. |
 

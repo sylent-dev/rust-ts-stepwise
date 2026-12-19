@@ -6,7 +6,7 @@ const COMMAND_LINES = extra => {
 };
 
 const COMMAND_FORWARD = { name: "forward()", text: "Moves the robot one cell forward.", example: ["repeat 3:", "    forward()", "turn_left()"] };
-const COMMAND_PAINT = { name: "start_painting(color)", text: "Puts the brush down with the color: paints every cell the robot moves into.", example: ["start_painting(red)", "forward()"] };
+const COMMAND_PAINT = { name: "start_painting(color)", text: "Puts the brush down with a color: paints the robot’s cell, then every cell it moves into.", example: ["start_painting(red)", "forward()"] };
 const COMMAND_IF = { name: "if", text: appText("Runs its block when the condition is `true`."), example: ["if front_is_clear():", "    forward()"] };
 const COMMAND_SIDES = { name: "sides", text: "A variable of your program.", example: ["sides = sides + 1"] };
 const COMMAND_NOT = { name: "not", text: appText("`true` when the condition after `not` is `false`."), example: ["while not front_is_clear():", "    turn_left()"] };

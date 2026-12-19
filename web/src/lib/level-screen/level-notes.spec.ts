@@ -70,11 +70,11 @@ describe('goalNotes', () => {
 				{ type: 'item-missing', at: at(5, 5) }
 			])
 		).toEqual([
-			'goal: The goal is not met: 2 cells have paint that the goal does not ask for.',
+			'goal: The goal is not met: 2 cells are painted where the goal asks for no paint.',
 			'goal: The goal is not met: 1 item slot is empty.'
 		]);
 		expect(texts([{ type: 'painted-elsewhere', at: at(0, 0) }])).toEqual([
-			'goal: The goal is not met: 1 cell has paint that the goal does not ask for.'
+			'goal: The goal is not met: 1 cell is painted where the goal asks for no paint.'
 		]);
 		expect(
 			texts([
@@ -97,7 +97,7 @@ describe('goalNotes', () => {
 		).toEqual([
 			'goal: The goal is not met: the robot is not on the square.',
 			'goal: The goal is not met: 1 cell is not red.',
-			'goal: The goal is not met: 1 cell has paint that the goal does not ask for.',
+			'goal: The goal is not met: 1 cell is painted where the goal asks for no paint.',
 			'goal: The goal is not met: 1 item slot is empty.',
 			'goal: The goal is not met: the robot carries an item.',
 			'goal: The goal is not met: the console does not end with the line "15".'

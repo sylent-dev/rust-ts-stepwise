@@ -189,10 +189,10 @@ test('A goal of the last line printed names the line in the console, and passes 
 	await expect(stateOf(page)).toHaveText('Ended · goal not met');
 	const consolePanel = panelOf(page, 'Console');
 	await expect(consolePanel).toContainText('7');
-	await expect(consolePanel).toContainText(
+	// The last line printed is the one goal not met: no other note, the robot on its square.
+	await expect(consolePanel.locator('.note')).toHaveText([
 		'The goal is not met: the console does not end with the line "6".'
-	);
-	await expect(consolePanel).not.toContainText('the robot is not on the square');
+	]);
 
 	await writeCode(page, countedWalk('steps'));
 	await control(page, 'Run').click();

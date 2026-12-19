@@ -231,7 +231,7 @@ commands-name-parameter = A parameter of `{ $function }()`, on line { NUMBER($li
 commands-name-function = A function of your program, defined on line { NUMBER($line, useGrouping: 0) }.
 # Under the details of a word, the link to its entry of the manual, as under the goal.
 commands-read-manual = { goal-read-manual }
-# Your names without a name: none is declared above the cursor.
+# Your names without a name: none is declared or defined above the cursor.
 commands-names-none = Your variables and functions appear here once you declare or define them above the cursor.
 # The same, when a syntax error above the cursor hides them.
 # $line (Number): the line of the error.
@@ -276,7 +276,7 @@ commands-word-stop-painting-example =
     forward()
     stop_painting()
     forward()
-commands-word-start-erasing-text = Puts the eraser down: erases the paint of the robot’s cell, then of every cell it moves into.
+commands-word-start-erasing-text = Puts the eraser down: erases the paint on the robot’s cell, then on every cell it moves into.
 commands-word-start-erasing-example =
     start_erasing()
     forward()
@@ -539,9 +539,9 @@ console-goal-paint = The goal is not met: { $count ->
 # The cells painted when the level asks for no other paint than its goals.
 # $count (Number): how many, never 0.
 console-goal-painted = The goal is not met: { $count ->
-        [one] { $count } cell has
-       *[other] { $count } cells have
-    } paint that the goal does not ask for.
+        [one] { $count } cell is
+       *[other] { $count } cells are
+    } painted where the goal asks for no paint.
 # $count (Number): how many item slots hold no item, never 0.
 console-goal-item = The goal is not met: { $count ->
         [one] { $count } item slot is
