@@ -76,7 +76,7 @@ const ERRORS_PARTS = {
     entries: [{ name: "A variable used before its <code>let</code>", example: "errors-before-let",
       text: "A variable exists from its <code>let</code> on. Here, <code>print()</code> reads <code>distance</code> one line too early.",
       fix: "The <code>let</code> comes above the lines that use the variable." }] },
-  type: { text: "A value of the wrong kind: a number where a condition needs <code>true</code> or <code>false</code>, a text joined to a number, a call with too many values.",
+  type: { text: "A value of the wrong type: a number where a condition needs a boolean, a text joined to a number, a call with a wrong number of values.",
     entries: [{ name: "A text joined to a number", example: "errors-join",
       text: "<code>+</code> adds two numbers or joins two texts, never a text and a number.",
       fix: "<code>print()</code> takes several values, separated by <code>,</code>: <code>print(\"Distance:\", distance)</code>." }] },
@@ -87,7 +87,7 @@ const ERRORS_PARTS = {
   recursion: { text: "A function that calls itself, again and again: Stepwise stops it at 200 calls in progress, one inside the other.",
     entries: [{ name: "A function that calls itself without end",
       text: "A function may call itself, to do a little of the work each time. A function <code>spin()</code> whose block holds <code>turn_left()</code>, then <code>spin()</code>, calls itself after each quarter turn, without end: each call waits for the next one to end, and none ever does.",
-      fix: "A function that calls itself has a case where it does not: here, a parameter <code>turns</code>, and <code>if turns &gt; 0:</code> around its two lines, the call becoming <code>spin(turns - 1)</code>: each call has one turn less to do, and the last one does nothing." }] },
+      fix: "A function that calls itself needs a situation where it does not. Here, that situation can be <code>turns</code> at <code>0</code>: <code>spin()</code> takes a parameter <code>turns</code>, <code>if turns &gt; 0:</code> goes around its two lines, and the call becomes <code>spin(turns - 1)</code>. Each call then has one turn less to do, and the last one does nothing." }] },
   robot: { text: "A command that the map refuses: a wall in front of the robot, no item to pick up, an item already carried.",
     entries: [{ name: "Nothing to pick up", example: "errors-pick",
       text: "<code>pick_up()</code> takes the item of the cell of the robot. Here, the item is one cell further.",
@@ -146,7 +146,7 @@ MANUAL_PAGES[9] = {
     <p>An error starts with its family, as Python names its errors: <code>NameError</code>, a name that does not exist. Then two sentences: in bold, what happened in this program; under it, the rule of Stepwise, true of every program. <code>Ln 2</code> is the line of the error: on a level, a click on the error in the console puts the cursor there.</p>
     <p>Before the program runs, the checks underline each error with a wave, and <b>Run</b> starts nothing while one is left. Here, <code>forward</code> lost a letter.</p>
     ${errorsExample("errors-typo")}
-    <p>While the program runs, an error stops it: its line is marked in red, and the map stays as it was at that moment. Here, the fourth <code>forward()</code> meets the wall.</p>
+    <p>While the program runs, an error stops it: its line is marked in red, and the map stays as it was at that moment. Here, at the fourth <code>forward()</code>, the robot bumps into the wall.</p>
     ${errorsExample("errors-wall")}
     ${errorsFamiliesTable()}
     ${Object.keys(ERROR_FAMILIES).map(errorsFamilyPart).join("")}`,
