@@ -71,7 +71,7 @@ robot = { at = [0, 1], facing = "east" }
 
 ## `true` and `false`
 
-A value that is `true` or `false` is a boolean. The [sensors](commands#sense) of the robot and the [comparisons](#comparisons) give a boolean, and a condition takes nothing else: `if 3:` is [an error](errors#condition-not-boolean). `true` and `false` can also be written as they are: `while true:` runs its block until a [`break`](loops#break) leaves it.
+A value that is `true` or `false` is a boolean. The robot’s [sensors](commands#sense) and the [comparisons](#comparisons) give a boolean, and a condition takes nothing else: `if 3:` is [an error](errors#condition-not-boolean). `true` and `false` can also be written as they are: `while true:` runs its block until a [`break`](loops#break) leaves it.
 
 ## Comparisons
 
