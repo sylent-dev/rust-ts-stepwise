@@ -12,7 +12,8 @@
      there. On the right, a dark column, **New**, lists what the level brings: the words of the
      language, each on its chip, a link in amber to its entry of the manual, in the tab of the
      manual, then, after a thin line, the commands of the screen, each name in bold with its keys
-     on their caps under it, as the goal marks them; a level that brings nothing has no column. -->
+     on their caps under it, as the goal marks its code and its names; a level that brings nothing
+     has no column. -->
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { logo } from '#lib/elements.ts';
@@ -20,7 +21,6 @@
 	import { MANUAL_TAB, manualPath, type ManualPlace } from '#lib/manual/manual-link.ts';
 	import { wordPlace } from '#lib/manual/word-places.ts';
 	import BarButton from '#lib/shell/bar-button.svelte';
-	import type { Shortcut } from '#lib/shell/commands.ts';
 	import IconButton from '#lib/shell/icon-button.svelte';
 	import MarkedText from '#lib/shell/marked-text.svelte';
 	import { screenInReach } from '#lib/shell/current-screen.svelte.ts';
@@ -34,8 +34,6 @@
 		title: string;
 		/** The goal of the level, a marked text (see Code in a message in docs/design-system.md). */
 		goal: string;
-		/** The keys of the shortcuts of the screen, by the name of their row, which the goal names. */
-		shortcuts: ReadonlyMap<string, Shortcut>;
 		/** What the level brings, which its column **New** lists; nothing until the core has read it. */
 		brought?: Brought | undefined;
 		/**
@@ -65,7 +63,6 @@
 		id,
 		title,
 		goal,
-		shortcuts,
 		brought,
 		manual,
 		hint,
@@ -176,7 +173,7 @@
 				<img class="robot" src={logo} alt="" />
 				<h2 id={titleId}>{title}</h2>
 			</div>
-			<p id={goalId}><MarkedText text={goal} {shortcuts} /></p>
+			<p id={goalId}><MarkedText text={goal} /></p>
 			{#if hint?.shown}
 				<!-- Its name says what it is, and its text describes it, as it describes the bubble: a
 			     name set on the block would take the place of its text in a description. -->
@@ -188,7 +185,7 @@
 					aria-describedby={hintId}
 					tabindex="-1"
 				>
-					<span id={hintId}><MarkedText text={hint.text} {shortcuts} /></span>
+					<span id={hintId}><MarkedText text={hint.text} /></span>
 				</p>
 			{/if}
 			<div class="links">
@@ -243,7 +240,7 @@
 						<li class="command">
 							<strong>{label}</strong>
 							{#if keys}
-								<ShortcutKeys shortcut={keys} spoken caps side />
+								<ShortcutKeys shortcut={keys} spoken caps />
 							{/if}
 						</li>
 					{/each}

@@ -5,7 +5,7 @@ level_code = "STORMY-WHALE"
 manual = "variables"
 
 starting_code = '''
-# Carry the item as far again, on every map
+# Carry the item as far as the robot walked to reach it, on every map
 '''
 
 [[maps]]

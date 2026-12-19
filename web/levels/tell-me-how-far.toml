@@ -7,7 +7,7 @@ new_words = ["print()"]
 manual = "commands#write"
 
 starting_code = '''
-# Print the length of the hall, on every map
+# Print how many cells the robot walks to the wall, on every map
 '''
 
 [[maps]]

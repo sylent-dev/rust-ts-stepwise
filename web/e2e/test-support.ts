@@ -362,9 +362,8 @@ export async function holdKey(page: Page, key: string): Promise<void> {
 }
 
 /**
- * The keys of each shortcut that a text draws on its caps, as a screen reader reads them, an arrow
- * by its character: `[['Alt', '↑'], ['Alt', '↓']]`. A shortcut that the screen doesn't give stays
- * the name of its row, with no cap.
+ * The keys of each command of the column **New**, each on its cap, as a screen reader reads them,
+ * an arrow by its character: `[['Alt', '↑'], ['Alt', '↓']]`.
  */
 export async function keyCaps(text: Locator): Promise<string[][]> {
 	return text

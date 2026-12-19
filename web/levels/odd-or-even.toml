@@ -6,7 +6,7 @@ new_words = ["here_is()"]
 manual = "variables#computing"
 
 starting_code = '''
-# Up when the red cells are even, down when odd, on every map
+# Go up when the number of red cells is even, down when odd, on every map
 '''
 
 [[maps]]

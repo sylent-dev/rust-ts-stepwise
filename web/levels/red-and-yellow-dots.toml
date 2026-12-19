@@ -5,7 +5,7 @@ level_code = "ROYAL-TIGER"
 manual = "variables#computing"
 
 starting_code = '''
-# Every third cell, red then yellow, on every map
+# Paint every third cell red, then yellow, on every map
 '''
 
 [[maps]]

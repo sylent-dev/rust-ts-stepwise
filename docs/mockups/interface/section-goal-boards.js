@@ -20,13 +20,13 @@ const CORNER_TO_CORNER = {
 };
 const AS_HIGH_AS_FAR = {
   title: "As high as far",
-  goal: appText("Walk to the wall, then climb as many cells as the robot walked, to the square. The wall is at a different distance on each map. `let steps = 0` declares a variable, a name that holds a value; `steps = steps + 1` changes it, `+` adding 1 to its value. Run the program with **Step**: the tab **Variables** opens and shows `steps` rising."),
+  goal: appText("Walk to the wall, then climb as many cells as the robot walked, to the square. The wall is at a different distance on each map."),
   words: ["let", "=", "+"],
   commands: [["Variables", ""]],
 };
 const SMALL_MEDIUM_LARGE = {
   title: "Small, medium, large",
-  goal: appText("The program is written, its lines locked: it calls `square(2)`, `square(3)` and `square(4)`. Write the function above it, so that each call paints a yellow square of that side. `function square(side):` gives the function a parameter, `side`, and `-` subtracts."),
+  goal: appText("Write the function `square(side)`, so that each call paints a yellow square of that side."),
   words: ["-"],
 };
 const BLUE_DOORS = {
@@ -50,13 +50,13 @@ const HINT_FIRST_STEPS = {
 };
 const HINT_GARLAND = {
   title: "Garland",
-  goal: appText("Paint the hall in stripes to the wall, from the cell in front of the robot: that cell yellow, the next blue, and so on. The hall has a different length on each map. `%` gives the remainder of a division, and `==` compares two values: `step % 2 == 0` is true when `step` is even."),
-  hint: appText("Press **Step** and watch `step` in **Variables** at each cell: which color goes with an odd number, and which with an even one?"),
+  goal: appText("Paint the yellow and blue dots up to the wall: the hall has a different length on each map."),
+  hint: appText("Press **Step** and watch your count in **Variables** at each cell: which color goes with an odd number, and which with an even one?"),
   hintShown: true,
 };
 const HINT_WHERE_AM_I = {
   title: "Where am I?",
-  goal: appText("Find the square in the center of the room, never the same size, then print its coordinates with `print(x, y)`: `x` counts the steps from the left edge, `y` from the top, so that the corner where the robot starts is `0 0`. No program is given this time: write the measure of a side once, as a function of your own that returns its count, and choose its name. A name says what the function does, in lowercase words joined by `_`."),
+  goal: appText("Stop in the center of the room, never the same size, then print the robot’s coordinates, `x y`, from `0 0` in its starting corner. Write a function of your own for it."),
   hint: appText("Look at the **Console** after the run: which two numbers did your program print, and where does the robot stand on the map?"),
   hintShown: true,
 };

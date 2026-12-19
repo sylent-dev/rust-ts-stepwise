@@ -39,9 +39,9 @@ export function commandRow(command: ScreenCommand, label = command.label): Short
 }
 
 /**
- * The keys of the rows of a panel by the name of their row, for a text that names a shortcut
- * (`[[indent-lines]]`, see text-marks.ts). The keys written as a sentence are left out: a cap
- * holds one key.
+ * The keys of the rows of a panel by the name of their row, for the column **New** of a goal,
+ * which shows the keys of each command that a level brings (`level-screen/new-commands.ts`). The
+ * keys written as a sentence are left out: a cap holds one key.
  */
 export function rowKeys(columns: ShortcutColumns): ReadonlyMap<string, Shortcut> {
 	return new Map(

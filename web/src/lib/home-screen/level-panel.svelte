@@ -7,7 +7,6 @@
 <script lang="ts">
 	import { tick } from 'svelte';
 	import { t } from '#lib/i18n.ts';
-	import type { Shortcut } from '#lib/shell/commands.ts';
 	import BarButton from '#lib/shell/bar-button.svelte';
 	import MarkedText from '#lib/shell/marked-text.svelte';
 	import { releasedEnter } from '#lib/shell/release-enter.ts';
@@ -31,8 +30,6 @@
 		level: string;
 		content: PanelContent;
 		maps: PanelMaps;
-		/** The keys of the shortcuts that its goal may name, as the bubble of the goal draws them. */
-		shortcuts: ReadonlyMap<string, Shortcut>;
 		/** Shows a map, by its number, when a tile is clicked. */
 		onshow: (map: number) => void;
 		onplay: () => void;
@@ -42,18 +39,8 @@
 		onunlock: (number: number) => void;
 	}
 
-	let {
-		chapter,
-		chapterSaid,
-		level,
-		content,
-		maps,
-		shortcuts,
-		onshow,
-		onplay,
-		findCode,
-		onunlock
-	}: Props = $props();
+	let { chapter, chapterSaid, level, content, maps, onshow, onplay, findCode, onunlock }: Props =
+		$props();
 
 	/** **Play**, which takes the keyboard once a code has opened the level. */
 	let play: HTMLButtonElement | undefined = $state();
@@ -93,7 +80,7 @@
 		<PanelScene map={maps.scene} id={scene} {tab} waiting={maps.waiting} />
 	{/if}
 	{#if content.kind === 'open'}
-		<p class="goal"><MarkedText text={content.goal} {shortcuts} /></p>
+		<p class="goal"><MarkedText text={content.goal} /></p>
 	{:else}
 		<p class="goal">{t('locked-text', { level: content.toPlay })}</p>
 		<!-- Empty again on each level locked chosen. -->

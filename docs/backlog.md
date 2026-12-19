@@ -71,6 +71,7 @@ The ideas, polish and edge cases found along the way that the current step doesn
 
 - The corners of the other panels in the middle of the screen (the settings, the keyboard shortcuts, a confirmation): square, where the success panel takes `--radius` (decided on 2026-12-05, step 21f2). To weigh with the polish, on the mock-up, whether they take it too.
 - A link to the source code in the interface, in **Help** or on the title screen (seen at step 26): the AGPL asks a modified copy put online to offer its source to its players (section 13), which the owner isn't bound to; a link already there leads a copy to keep it, with the address of its own code. With it, the credit that the CC BY asks (*"Stepwise" by Aunim HASSAN, code under AGPL-3.0-only, content under CC BY-NC-ND 4.0*), so that a copy that keeps the line carries both.
+- A breakpoint drawn faintly in the margin under the pointer, as VS Code does, so that the click that sets one is seen (step 30b2): the goal of *Blue dots* said it until then, and since the goals say their task alone, nothing does; the column **New** of the level shows **Toggle breakpoint** with its key, on the line of the cursor.
 
 ## Content
 

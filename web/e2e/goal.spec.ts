@@ -1,11 +1,11 @@
 // The bubble of the goal of a level (see Level screen in specs.md): it opens by itself the first
 // time a level opens, the code keeping the keyboard, and never again; the place of the level, its
 // number and **Level › Goal** open it; Escape, ×, a press elsewhere, **Let's go**, a program that
-// starts and the command menu close it; the keys of a goal stand on their caps; its column New
-// lists what the level brings, each word a link to its entry of the manual, and grows to its
-// longest word; **Read the manual** opens the manual at the place of the level, in a tab of its
-// own. On levels of the website, First steps, Around the corner, A long way, Bug hunt, Blue doors
-// and Blue dots, the last goal that names a key (`web/levels/chapters.toml`).
+// starts and the command menu close it; its goal draws its code on its chip; its column New lists
+// what the level brings, each word a link to its entry of the manual and each command with its
+// keys on their caps, and grows to its longest word; **Read the manual** opens the manual at the
+// place of the level, in a tab of its own. On levels of the website, First steps, Around the
+// corner, A long way, Bug hunt, Blue doors and Two sunny squares (`web/levels/chapters.toml`).
 import type { Page } from '@playwright/test';
 import {
 	codeOf,
@@ -169,16 +169,13 @@ test('Read the manual opens the manual at the place of the level, in a tab of it
 	await expect(codeOf(page)).toBeFocused();
 });
 
-test('The goal gives the keys of the screen to its text, each on its cap, never the name of its row', async ({
-	page
-}) => {
-	await openLevel(page, 43, { garland: { done: true, passed: {} } });
-	const bubble = bubbleOf(page, 'Blue dots');
+test('The goal draws its code on its chip, without its backticks', async ({ page }) => {
+	await openLevel(page, 48, { 'fizz-buzz': { done: true, passed: {} } });
+	const bubble = bubbleOf(page, 'Two sunny squares');
 	await expect(bubble).toBeVisible();
-
-	expect(await keyCaps(bubble.getByRole('paragraph'))).toEqual([['F9']]);
-	await expect(bubble).not.toContainText('toggle-breakpoint');
-	await expect(bubble).not.toContainText('[[');
+	const goal = bubble.getByText('Write the function');
+	await expect(goal.locator('code')).toHaveText(['square()']);
+	await expect(goal).not.toContainText('`');
 });
 
 test('The column New lists what the level brings, each word on its chip and each command with its keys on their caps; a level that brings nothing has none', async ({

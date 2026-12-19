@@ -6,9 +6,9 @@
 
 import { t } from '#lib/i18n.ts';
 import type { Platform } from '#lib/platform.ts';
-import { keyMessage, type Shortcut } from '#lib/shell/commands.ts';
-import { commandRow, rowKeys, type ShortcutColumns } from '#lib/shell/shortcuts.ts';
-import { type CommandTarget, levelCommands, type LevelCommands } from './level-commands.ts';
+import { keyMessage } from '#lib/shell/commands.ts';
+import { commandRow, type ShortcutColumns } from '#lib/shell/shortcuts.ts';
+import type { LevelCommands } from './level-commands.ts';
 
 /**
  * The groups of the panel, **Run** then **Manual** on the left, **Edit** on the right, as in the
@@ -74,31 +74,4 @@ export function levelShortcuts(commands: LevelCommands, platform: Platform): Sho
 			}
 		]
 	];
-}
-
-/** A screen that the commands act on, which has nothing: only their keys are read. */
-const NO_SCREEN: CommandTarget = {
-	hasGoal: () => false,
-	showGoal: () => undefined,
-	canGoTo: () => false,
-	goTo: () => undefined,
-	editing: () => undefined,
-	canRestore: () => false,
-	confirmRestore: () => undefined,
-	program: () => undefined,
-	hasLegend: () => false,
-	lookUp: () => undefined,
-	showLegend: () => undefined,
-	showShortcuts: () => undefined,
-	canOpenCommands: () => false,
-	toggleCommands: () => undefined
-};
-
-/**
- * The keys of the rows of the panel by the name of their row, as this computer names them, for a
- * goal shown away from the level screen: the panel of the home screen draws the shortcuts that it
- * names as the bubble of the goal does (`[[move-line-up]]`).
- */
-export function levelShortcutKeys(platform: Platform): ReadonlyMap<string, Shortcut> {
-	return rowKeys(levelShortcuts(levelCommands(NO_SCREEN, platform), platform));
 }

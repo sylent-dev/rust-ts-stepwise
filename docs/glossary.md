@@ -53,6 +53,11 @@ How a text is written (its voice, its capitals, its punctuation, its numbers) is
 | A long straight hall, a narrow way that turns, a room as wide as deep | *hall*, *corridor*, *room* | | |
 | A way that opens on a side of a hall | *street* | *turning* | *Street lights*: *turning* is British. |
 | A line of paint to follow | *the red line*, *a line in yellow and blue* | *path*, *the line* alone | Named with its color, since *line* alone is one of the code. The titles keep *path* (*Take the red path*). |
+| A straight band of paint of one color over several cells | *stripe* | | *The flag*, *New record!*. One cell alone is a *dot*. |
+| A cell painted alone, which the map draws round | *dot* | *stripe* | The word of the titles *Blue dots* and *Red and yellow dots*; *the yellow and blue dots* of *Garland*. |
+| Paint that turns around itself and grows | *spiral* | | *the tight spiral* of *Cinnamon roll*, against the one of *Bigger and bigger*. |
+| A cell of a hall with a wall on each side | *door* | | Defined by the goal of *Blue doors*. The robot stands *in* a door (*Stop in the third door*). A cell painted before the run is named with its color (*the red cell* of *Escape the maze*), never a door. |
+| A painted cell that turns or stops the robot | *sign* | | Set by the title *Follow the signs*. A *sign* is also `+` or `:` (see Programming): the two never meet in a level. |
 | A gap in a wall | *opening* | *passage* | |
 | The rising and falling ground of *Big waves* | *wave* | | The robot *crosses* the waves, never *rides* them. The underline of an error is a *wavy line*. |
 
@@ -69,7 +74,7 @@ How a text is written (its voice, its capitals, its punctuation, its numbers) is
 | Taking, leaving, holding an item | *pick up*, *drop*, *carry* | | |
 | Meeting a wall | *bump into* | *meet* | |
 | Taking paint away | *erase* | *remove*, *take away* | The verb of `start_erasing()`. |
-| What tells the robot what is around it | *sensor* | | Its verbs: *look*, *look at*, *look for* (*Look and decide*); never *read*, *ask* nor *see*. |
+| What tells the robot what is around it | *sensor* | | Its verbs: *look*, *look at*, *look for* (*Look and decide*); never *read*, *ask* nor *see*. A function of the learner that gives `true` or `false` is *a sensor of your own*. |
 
 ## Running
 
@@ -110,7 +115,7 @@ How a text is written (its voice, its capitals, its punctuation, its numbers) is
 | What a name holds, what a call gives | *value* | *argument*, *expression* | *A call gives one value for each parameter.* |
 | A name that a function receives, running a function, lines named to run them again | *parameter*, *call*, *function* | | |
 | Writing a function, giving a variable its first value | *define*, *declare* | | A function is defined, a variable declared. |
-| What a function gives back | *return* | | *gives back* to explain it once. |
+| What a function gives back | *return* | *tells*, for a number | *gives back* to explain it once, and for a number in a goal (*Measuring tape*); a sensor *tells whether* (*Is it even?*). *Tell* alone is to print (*Tell me how far*). |
 | What an operation or a function gives | *result* | | |
 | What decides whether a block runs | *condition* | | |
 | `true` or `false` | *boolean* | | The errors say it: the manual defines it (Conditions). |
@@ -122,7 +127,7 @@ How a text is written (its voice, its capitals, its punctuation, its numbers) is
 | A name that holds a value and may change | *variable* | | |
 | The lines outside any function | *main program* | *top level* | |
 | A block that runs again | *loop* | | One time through it: *each time*, or *round* for a noun; never *turn*, the robot's. |
-| How many times a `repeat` runs | *count* | *number* | |
+| How many times a `repeat` runs | *count* | *number* | The variable that counts, whose name the learner chooses, is *your count* in the hints: it becomes the count of a `repeat` (*As high as far*). |
 | What Stepwise says is wrong | *error* | | |
 | What is wrong in the code | *mistake* | | *This program has two mistakes.* A *typo* is a mistake of a letter. |
 | What Stepwise reads before running | *checks* | | |

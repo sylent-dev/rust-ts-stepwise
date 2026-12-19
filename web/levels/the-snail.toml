@@ -3,7 +3,7 @@ version = 1
 level_code = "TALL-CAKE"
 
 starting_code = '''
-# Paint the room as a snail, on every map
+# Paint the whole room blue, on every map
 '''
 
 [[maps]]

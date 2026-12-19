@@ -127,7 +127,6 @@ describe('the messages of the menu', () => {
 
 		expect(text).toMatch(/^\S.*\.$/);
 		expect(text).not.toContain('\n');
-		// Drawn without the keys of the screen: no shortcut.
 		expect(wrongMarks(text, 'marks')).toBe(undefined);
 	});
 
