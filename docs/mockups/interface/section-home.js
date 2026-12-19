@@ -9,7 +9,7 @@ const HOME_SCENE_SAMPLES = [
     goal: "Bring the robot onto the square, far ahead." },
   { number: 41, chapter: "IX · Do the math", title: "Square meters", maps: 3,
     rows: [".....", ".....", "....."], marks: { "0,0": { robot: "east" }, "4,2": { goalStand: true } },
-    goal: "Go to the far corner of the room, then print its area, the number of its cells: the room has a different size on each map." },
+    goal: "Go to the far corner of the room, then print its area, the number of its cells: the room is never the same size." },
   { number: 2, chapter: "I · Hello, robot", title: "Around the corner", maps: 1,
     rows: ["#######", "####..#", "####.##", "#....##", "#######"], marks: { "1,3": { robot: "east" }, "5,1": { goalStand: true } },
     goal: "Take the robot around both corners to the square." },
@@ -18,7 +18,7 @@ const HOME_SCENE_SAMPLES = [
     goal: "Walk to the wall, then climb twice as many cells as the robot walked, to the square. The wall is at a different distance on each map." },
   { number: 46, chapter: "IX · Do the math", title: "The vote", maps: 3,
     rows: ["###########.", "###########.", "..rb.r.b.r..", "###########.", "###########."], marks: { "0,2": { robot: "east" }, "11,0": { goalStand: true } },
-    goal: "At the end of the hall, go up when the hall has more red cells than blue ones, down when it has more blue ones, and stay there when it has as many of each: the colors change on each map." },
+    goal: "At the end of the hall, go up when the hall has more red cells than blue ones, down when it has more blue ones and stay there when it has as many of each: the cells change on each map." },
 ];
 
 // A panel of the level to play, its first map shown.

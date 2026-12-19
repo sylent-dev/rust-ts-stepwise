@@ -3,7 +3,7 @@ version = 1
 level_code = "BUSY-TAXI"
 
 starting_code = '''
-# Find the red door of the maze, on every map
+# Stop in front of the red cell of the maze, on every map
 '''
 
 [[maps]]

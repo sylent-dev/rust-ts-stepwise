@@ -3,7 +3,7 @@ version = 1
 level_code = "DIZZY-DOG"
 
 starting_code = '''
-# A dashed line to the wall, on every map
+# Paint a dashed blue line up to the wall, on every map
 '''
 
 [[maps]]

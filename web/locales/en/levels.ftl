@@ -165,7 +165,7 @@ level-everything-in-its-place-hint = On each cell, how can the robot know whethe
 
 level-as-high-as-far-title = As high as far
 level-as-high-as-far-goal = Walk to the wall, then climb as many cells as the robot walked, to the square. The wall is at a different distance on each map.
-level-as-high-as-far-hint = Until now, `repeat` took a number written by hand: which count does the robot hold when it reaches the wall?
+level-as-high-as-far-hint = Until now, you wrote the count of each `repeat` by hand: which count does the robot hold when it reaches the wall?
 
 level-tell-me-how-far-title = Tell me how far
 level-tell-me-how-far-goal = Walk to the wall, then print how many cells the robot walked: the wall is at a different distance on each map.
@@ -173,14 +173,14 @@ level-tell-me-how-far-hint = Which number does the **{ console-name }** show aft
 
 level-copy-and-paste-title = Copy and paste
 level-copy-and-paste-goal = Paint a blue line on the lower row, as long as the upper hall, from under the opening. The hall has a different length on each map.
-level-copy-and-paste-hint = Look at the cells with a red flag after the run: does your line start under the opening, and is it as long as the hall above?
+level-copy-and-paste-hint = Look at the cells with a red flag after the run: are they at the start of your blue line, or at its end?
 
 level-just-as-far-title = Just as far
-level-just-as-far-goal = An item lies in the hall, never at the same place: bring it to the slot, as many cells further as the robot walked to reach it.
+level-just-as-far-goal = An item lies in the hall, never in the same place: bring it to the slot, as many cells further as the robot walked to reach it.
 level-just-as-far-hint = Press **{ command-step }** and watch your count in **{ variables-name }** when the robot picks up the item: is it the number of cells it walked?
 
 level-door-number-three-title = Door number three
-level-door-number-three-goal = Stop on the third door, never at the same place.
+level-door-number-three-goal = Stop in the third door, never in the same place.
 level-door-number-three-hint = Press **{ command-step }** and watch your count in **{ variables-name }**: does it go up at each door, and only there?
 
 level-off-by-one-title = Off by one
@@ -188,7 +188,7 @@ level-off-by-one-goal = This program counts the doors of the hall, then goes dow
 level-off-by-one-hint = Press **{ command-step }** until `doors` shows in **{ variables-name }**: how many doors has the robot gone through by then?
 
 level-bigger-and-bigger-title = Bigger and bigger
-level-bigger-and-bigger-goal = Paint the yellow spiral up to the wall: it has a different size on each map.
+level-bigger-and-bigger-goal = Paint the yellow spiral up to the wall: the spiral has a different size on each map.
 level-bigger-and-bigger-hint = Which number changes from one side to the next, and where can the robot keep it?
 
 level-halfway-title = Halfway
@@ -197,18 +197,18 @@ level-halfway-hint = Watch the robot at the wall with **{ command-step }**: whic
 
 level-twice-as-high-title = Twice as high
 level-twice-as-high-goal = Walk to the wall, then climb twice as many cells as the robot walked, to the square. The wall is at a different distance on each map.
-level-twice-as-high-hint = Press **{ command-step }** to the foot of the climb and look at your count in **{ variables-name }**: how many cells does the robot still have to climb?
+level-twice-as-high-hint = Press **{ command-step }** up to the foot of the climb and look at your count in **{ variables-name }**: how many cells does the robot still have to climb?
 
 level-right-in-the-middle-title = Right in the middle
 level-right-in-the-middle-goal = Stop in the center of the room: the room is never the same size.
 level-right-in-the-middle-hint = At the far corner, which way does the robot face, and which two numbers does **{ variables-name }** show?
 
 level-square-meters-title = Square meters
-level-square-meters-goal = Go to the far corner of the room, then print its area, the number of its cells: the room has a different size on each map.
+level-square-meters-goal = Go to the far corner of the room, then print its area, the number of its cells: the room is never the same size.
 level-square-meters-hint = Count the cells of one side on the map, then the moves that the robot makes along it: are they the same number?
 
 level-garland-title = Garland
-level-garland-goal = Paint the hall in yellow and blue stripes up to the wall: the hall has a different length on each map.
+level-garland-goal = Paint the yellow and blue dots up to the wall: the hall has a different length on each map.
 level-garland-hint = Press **{ command-step }** and watch your count in **{ variables-name }** at each cell: which color goes with an odd number, and which with an even one?
 
 level-blue-dots-title = Blue dots
@@ -216,7 +216,7 @@ level-blue-dots-goal = Paint every third cell of the hall blue, up to the wall: 
 level-blue-dots-hint = Put a breakpoint on the line that paints, then press **{ command-run }**: is your count a multiple of 3 each time the program pauses there?
 
 level-red-and-yellow-dots-title = Red and yellow dots
-level-red-and-yellow-dots-goal = Paint every third cell of the hall up to the wall, red, then yellow, and so on: the hall has a different length on each map.
+level-red-and-yellow-dots-goal = Paint every third cell of the hall red, then yellow, and so on, up to the wall: the hall has a different length on each map.
 level-red-and-yellow-dots-hint = What can the robot count to know whether the next dot is red or yellow?
 
 level-odd-or-even-title = Odd or even
@@ -224,11 +224,11 @@ level-odd-or-even-goal = At the end of the hall, go up when the hall has an even
 level-odd-or-even-hint = Press **{ command-step }** and watch your count in **{ variables-name }**: does it go up on each red cell, and only there?
 
 level-the-vote-title = The vote
-level-the-vote-goal = At the end of the hall, go up when the hall has more red cells than blue ones, down when it has more blue ones, and stay there when it has as many of each: the colors change on each map.
-level-the-vote-hint = Run your program on the map where the colors tie: what does the robot do at the end of the hall, and should it turn?
+level-the-vote-goal = At the end of the hall, go up when the hall has more red cells than blue ones, down when it has more blue ones and stay there when it has as many of each: the cells change on each map.
+level-the-vote-hint = Run your program on map 3: what does the robot do at the end of the hall, and should it turn?
 
 level-fizz-buzz-title = Fizz buzz
-level-fizz-buzz-goal = Number the cells of the hall, the cell in front of the robot being 1, and paint a multiple of 3 yellow, a multiple of 5 blue, and a multiple of both red. The hall has a different length on each map.
+level-fizz-buzz-goal = Number the cells of the hall, the cell in front of the robot being 1, and paint a multiple of 3 yellow, a multiple of 5 blue and a multiple of both red. The hall has a different length on each map.
 level-fizz-buzz-hint = At the fifteenth cell of map 1, which of your conditions are true, and in which order does your program test them?
 
 level-two-sunny-squares-title = Two sunny squares
@@ -244,8 +244,8 @@ level-over-the-hill-goal = Write the functions `step_up()` and `step_down()`, so
 level-over-the-hill-hint = Which moves climb one stair, and which of them turn the other way to go down one?
 
 level-delivery-day-title = Delivery day
-level-delivery-day-goal = Write the function `deliver()`, so that each call brings the item of the robot’s cell up its side corridor to the slot. The items change on each map.
-level-delivery-day-hint = Put a breakpoint on `deliver()`, then press **{ command-step }** through it: where does the robot stand, and which way does it face, when it comes back to the hall?
+level-delivery-day-goal = Write the function `deliver()`, so that each call brings the item on the robot’s cell up its side corridor to the slot. The items change on each map.
+level-delivery-day-hint = Put a breakpoint on `deliver()`, press **{ command-run }**, then **{ command-step }** through it: where does the robot stand, and which way does it face, when it comes back to the hall?
 
 level-parameterized-upgrade-title = Parameterized upgrade
 level-parameterized-upgrade-goal = Write the function `walk(steps)`, so that `walk(3)` moves the robot three cells, `walk(4)` four, and so on.
@@ -261,14 +261,14 @@ level-the-flag-hint = Press **{ command-step }** through `stripe(red, 7)`: where
 
 level-is-it-a-door-title = Is it a door?
 level-is-it-a-door-goal = Write the sensor `is_door()`, which tells whether the robot stands in a door.
-level-is-it-a-door-hint = In { level-blue-doors-title }, how did your program know that the robot stood in a door?
+level-is-it-a-door-hint = How did your program of { level-blue-doors-title } know that the robot stood in a door?
 
 level-is-it-even-title = Is it even?
 level-is-it-even-goal = Write the function `is_even(number)`, which tells whether its number is even.
-level-is-it-even-hint = How did your program of { level-garland-title } tell an even number from an odd one?
+level-is-it-even-hint = How did your program of { level-garland-title } know whether its count was even?
 
 level-measuring-tape-title = Measuring tape
-level-measuring-tape-goal = Write the function `walk_to_wall()`, which takes the robot to the wall and tells how many cells it walked.
+level-measuring-tape-goal = Write the function `walk_to_wall()`, which takes the robot to the wall and gives back how many cells it walked.
 level-measuring-tape-hint = Press **{ command-step }** into `walk_to_wall()` and watch **{ variables-name }**: which count does the function keep, and does it give it back when it ends?
 
 level-the-lost-count-title = The lost count
@@ -280,20 +280,21 @@ level-your-own-flag-goal = Paint the flag of three stripes: they have different 
 level-your-own-flag-hint = What stays the same from one stripe to the next, and what changes?
 
 level-where-am-i-title = Where am I?
-level-where-am-i-goal = Stop in the center of the room, never the same size, then print its coordinates, `x y`, from `0 0` in the robot’s corner. Write a function of your own for it.
+level-where-am-i-goal = Stop in the center of the room, never the same size, then print the robot’s coordinates, `x y`, from `0 0` in its starting corner. Write a function of your own for it.
 level-where-am-i-hint = Look at the **{ console-name }** after the run: which two numbers did your program print, and where does the robot stand on the map?
 
 ## The levels of Challenges: their title and their goal, without a hint, the basics known, the
-## learner working alone there (see Levels and progression in specs.md).
+## learner working alone there, and a goal that gives no way either (see Levels and progression
+## in specs.md).
 
 level-follow-the-signs-title = Follow the signs
-level-follow-the-signs-goal = Signs are painted on the floor, different on each map. When the cell in front of the robot holds a sign, yellow turns it to its left, blue to its right, and red stops it. Follow them to the red one.
+level-follow-the-signs-goal = Signs are painted on the floor, different on each map. When the cell in front of the robot holds a sign, yellow turns it to its left, blue to its right and red stops it. Follow them to the red one.
 
 level-the-longer-side-title = The longer side
-level-the-longer-side-goal = Go to the end of the longer side of the hall; when both sides are as long, come back to the cell where the robot started and paint it red. The robot stands at a different place on each map.
+level-the-longer-side-goal = Go to the end of the longer side of the hall; when both sides are equal, come back to the cell where the robot started and paint it red. The robot stands in a different place on each map.
 
 level-cinnamon-roll-title = Cinnamon roll
-level-cinnamon-roll-goal = Paint the tight yellow spiral up to the wall: it has a different size on each map.
+level-cinnamon-roll-goal = Paint the tight yellow spiral up to the wall: the spiral has a different size on each map.
 
 level-keep-the-rhythm-title = Keep the rhythm
 level-keep-the-rhythm-goal = Walk around the room along its walls, back to the corner where the robot starts, and paint every third cell blue: the room is never the same size.
@@ -308,4 +309,4 @@ level-the-snail-title = The snail
 level-the-snail-goal = Paint the whole room blue: the room is never the same size.
 
 level-escape-the-maze-title = Escape the maze
-level-escape-the-maze-goal = Stop in front of the red door of the maze, never the same maze.
+level-escape-the-maze-goal = Stop in front of the red cell of the maze, never the same maze.

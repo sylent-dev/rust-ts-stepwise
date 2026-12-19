@@ -6,7 +6,7 @@ new_words = [">"]
 manual = "conditions#comparisons"
 
 starting_code = '''
-# Up when more red, down when more blue, in between when as many, on every map
+# Go up when more red, down when more blue, stay when as many, on every map
 '''
 
 [[maps]]

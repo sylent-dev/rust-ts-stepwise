@@ -50,13 +50,13 @@ const HINT_FIRST_STEPS = {
 };
 const HINT_GARLAND = {
   title: "Garland",
-  goal: appText("Paint the hall in yellow and blue stripes up to the wall: the hall has a different length on each map."),
+  goal: appText("Paint the yellow and blue dots up to the wall: the hall has a different length on each map."),
   hint: appText("Press **Step** and watch your count in **Variables** at each cell: which color goes with an odd number, and which with an even one?"),
   hintShown: true,
 };
 const HINT_WHERE_AM_I = {
   title: "Where am I?",
-  goal: appText("Stop in the center of the room, never the same size, then print its coordinates, `x y`, from `0 0` in the robot’s corner. Write a function of your own for it."),
+  goal: appText("Stop in the center of the room, never the same size, then print the robot’s coordinates, `x y`, from `0 0` in its starting corner. Write a function of your own for it."),
   hint: appText("Look at the **Console** after the run: which two numbers did your program print, and where does the robot stand on the map?"),
   hintShown: true,
 };

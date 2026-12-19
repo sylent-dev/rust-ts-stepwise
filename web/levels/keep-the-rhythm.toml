@@ -3,7 +3,7 @@ version = 1
 level_code = "BOLD-GLOVE"
 
 starting_code = '''
-# Every third cell around the room, on every map
+# Paint every third cell around the room blue, on every map
 '''
 
 [[maps]]
