@@ -1,11 +1,11 @@
 function is_even(number):
     return number % 2 == 0
 
-let step = 0
+let distance = 0
 while front_is_clear():
     forward()
-    step = step + 1
-    if is_even(step):
+    distance = distance + 1
+    if is_even(distance):
         start_painting(blue)
     else:
         start_painting(yellow)

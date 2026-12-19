@@ -119,7 +119,7 @@ const manualEntry = entry => `<section class="manual-entry" data-entry="${entry.
 
 const manualCategory = ({ category, text, entries }) => `<h2 data-anchor="${category}">${category}</h2>${text ? `<p>${text}</p>` : ""}${entries.map(manualEntry).join("")}`;
 
-const MANUAL_LEAD = "The built-in functions move the robot, paint, carry an item, look around the robot and write in the console. A call always has its parentheses, even without a value: <code>forward()</code>.";
+const MANUAL_LEAD = "The commands are the functions that Stepwise gives: they move the robot, paint, carry an item, look around the robot and write in the console. A command is always written with its parentheses, even without a value: <code>forward()</code>.";
 
 // The search field: a flat field, as the one of the codes; × clears it.
 const manualSearch = query => `<label class="manual-search"><span class="manual-search-icon">${ICONS.search(15)}</span><input type="text" placeholder="Search the manual" value="${query}" spellcheck="false" autocomplete="off"><button type="button" class="manual-clear" title="Clear the search (Esc)" ${query ? "" : "hidden"}>${ICONS.close(13)}</button></label>`;
@@ -433,15 +433,15 @@ const manualTallColumn = () => `<div class="app-window manual-column"><article c
 
 const manualTruthColumn = (tables = manualTruthTables()) => `<div class="app-window manual-column"><article class="manual-text">
   <h2><code>and</code>, <code>or</code>, <code>not</code></h2>
-  <p>They join conditions:</p>
+  <p>They build a condition from other conditions:</p>
   <ul>
     <li><code>a and b</code> is <code>true</code> when <code>a</code> and <code>b</code> are both <code>true</code>.</li>
     <li><code>a or b</code> is <code>true</code> when at least one of them is <code>true</code>.</li>
     <li><code>not a</code> is <code>true</code> when <code>a</code> is <code>false</code>.</li>
   </ul>
-  <p>Their truth tables give the result in every case:</p>
+  <p>Their truth tables give the result for every value of <code>a</code> and <code>b</code>:</p>
   ${tables}
-  <p>They are read from left to right, and stop as soon as the result is known. <code>not</code> comes after the comparisons: <code>not steps == 3</code> is <code>not (steps == 3)</code>. Parentheses group conditions as they group numbers: <code>(a or b) and c</code>.</p>
+  <p>They are read from left to right, and stop as soon as the result is known. The comparisons are computed first, then <code>not</code>: <code>not distance == 3</code> is <code>not (distance == 3)</code>. Parentheses group conditions as they group numbers: <code>(a or b) and c</code>.</p>
   <p>Here, the robot goes forward as long as the cell in front of it is neither red nor blue.</p>
   ${manualExample(MANUAL_AND_EXAMPLE)}
 </article></div>`;

@@ -11,12 +11,12 @@ const MAP_ELEMENTS = {
   floor: { name: "Floor", cell: {},
     text: "The robot moves on the floor, one cell at a time; a thicker line every five cells helps to count them." },
   wall: { name: "Wall", cell: { wall: true },
-    text: "The robot can't go through a wall, nor past the edge of the map, which counts as one: <code>forward()</code> toward it is an <a class=\"errors-link\">error</a>." },
+    text: "The robot cannot go through a wall, nor past the edge of the map, which counts as one: <code>forward()</code> toward it is an <a class=\"errors-link\">error</a>." },
   paint: { name: "Paint", cell: { paint: "red", around: ["e", "w"] },
     scene: [{ paint: "red", around: ["e", "w"] }, { paint: "yellow", around: ["e", "w"] }, { paint: "blue", around: ["e", "w"] }],
-    text: "The brush of the robot leaves it on each cell it moves into, in red, yellow or blue; the eraser takes it away." },
+    text: "The robot’s brush leaves it on each cell it moves into, in red, yellow or blue; some maps also have paint from the start. The eraser erases it." },
   passages: { name: "Painted passages", rows: ["rb"], links: ["0,0 1,0"],
-    text: "A stroke joins two cells only where the robot crossed from one to the other with its brush down, so that it follows its path; each cell draws its half in its own color." },
+    text: "A painted passage joins two cells where the robot crossed from one to the other with its brush down, so that the paint shows the robot’s path; the paint that a map has from the start has its passages too. Each half of a passage takes the color of its cell." },
   goalPaint: { name: "Paint to do", cell: { goalPaint: "red", goalAround: ["e", "w"] },
     text: "This cell must end painted in this color." },
   item: { name: "Item", cell: { item: true },
@@ -69,7 +69,7 @@ const MAP_PARTS = [
   { title: "Items", entries: ["item"] },
   { title: "The robot", entries: ["robot"] },
   { title: "Goals", entries: ["stand", "goalPaint", "slot", "missed"],
-    text: "The marks of a goal show what the level asks before the program runs: the map is passed when the robot meets every one at the end of a run." },
+    text: "The marks of a goal show what the level asks, before the program runs. A map passes when every goal is met at the end of a run." },
 ];
 
 // A part: its heading, what it says, its entries.

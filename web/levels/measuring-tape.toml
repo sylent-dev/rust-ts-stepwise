@@ -7,9 +7,9 @@ manual = "functions#return"
 starting_code = '''
 # Write the function walk_to_wall() above these lines
 
-let steps = walk_to_wall()
+let distance = walk_to_wall()
 turn_left()
-repeat steps:
+repeat distance:
     forward()
 '''
 locked_from_line = 3

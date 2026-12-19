@@ -5,8 +5,8 @@ function walk_to_wall():
         count = count + 1
     return count
 
-function walk(steps):
-    repeat steps:
+function walk(distance):
+    repeat distance:
         forward()
 
 let width = walk_to_wall()

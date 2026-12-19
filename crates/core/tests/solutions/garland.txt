@@ -1,8 +1,8 @@
-let step = 0
+let distance = 0
 while front_is_clear():
     forward()
-    step = step + 1
-    if step % 2 == 0:
+    distance = distance + 1
+    if distance % 2 == 0:
         start_painting(blue)
     else:
         start_painting(yellow)

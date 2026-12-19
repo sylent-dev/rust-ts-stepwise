@@ -87,7 +87,7 @@ How a text is written (its voice, its capitals, its punctuation, its numbers) is
 | Putting the map back | **Reset** | | The code stays. |
 | The code a level starts with | *starting code* | | **Restore starting code…** |
 | Where a run pauses | *breakpoint* | | |
-| A goal reached, a map that passed, a level that every map passed | *met*, *passed*, *done* | *finished* | *Level 18 done!* |
+| A goal reached, a map that passed, a level that every map passed | *met*, *passed*, *done* | *finished* | *Level 18 done!* *Finish* is the verb of the screen (*Finish 3. The long way to unlock this level.*); the state is *done*. |
 
 ## Progress
 
@@ -114,16 +114,16 @@ How a text is written (its voice, its capitals, its punctuation, its numbers) is
 | Text that the robot skips | *comment* | | |
 | What the learner names | *name* | | **Your names** in the command menu. |
 | What a name holds, what a call gives | *value* | *argument*, *expression* | *A call gives one value for each parameter.* |
-| A name that a function receives, running a function, lines named to run them again | *parameter*, *call*, *function* | | |
+| A name that a function receives, running a function, lines named to run them again | *parameter*, *call*, *function* | *a call of* | *A call to `forward()`*: *of* is a trace of French. |
 | Writing a function, giving a variable its first value | *define*, *declare* | | A function is defined, a variable declared. |
 | What a function gives back | *return* | *tells*, for a number | *gives back* to explain it once, and for a number in a goal (*Measuring tape*); a sensor *tells whether* (*Is it even?*). *Tell* alone is to print (*Tell me how far*). |
 | What an operation or a function gives | *result* | | |
-| What decides whether a block runs | *condition* | | |
+| What decides whether a block runs | *condition* | | A condition is *tested*: *checked* belongs to the checks before running. |
 | `true` or `false` | *boolean* | | The errors say it: the manual defines it (Conditions). |
 | `==`, `<`, `>`… | *comparison* | | |
 | `+`, `:`, `(`… | *sign* | *operator* | *A sign alone*. `and`, `or` and `not` are words of the language, never signs: a text that names both writes *a sign such as '+'* and *a word such as `if`*. A *character* is any one of a line; an *ordinary space*, the one of the space bar, against a character that only looks like one (a non-breaking space). |
 | A value between quotes | *text* | *string* | |
-| `0`, `42`, `-7` | *number* | | The only numbers of version 1 are whole: *whole number* where the difference matters. |
+| `0`, `42`, `-7` | *number* | | The only numbers of version 1 are whole: *whole number* where the difference matters. `/` *rounds down*: `-7 / 2` is `-4`. |
 | What a value is (number, text…) | *type* | *kind* | As `TypeError`. |
 | A name that holds a value and may change | *variable* | | |
 | The lines outside any function | *main program* | *top level* | |
@@ -138,7 +138,7 @@ How a text is written (its voice, its capitals, its punctuation, its numbers) is
 | Word | Why | Instead |
 |---|---|---|
 | *case* | A French learner reads *une case*, a cell. | *a situation*, *every pair of values*, *capitals or not* |
-| *step*, for the robot | The status bar counts the steps of the program. | *cells*, *moves* |
+| *step*, for the robot | The status bar counts the steps of the program. | *cells*, *moves*; `distance` for a count of cells in a program |
 | *turn*, for a loop | The robot turns. | *each time* |
 | *left*, for *remaining*, near a direction | Read as the side. | *remain*, *still to do* |
 | *flag*, as a verb | The red flag is a noun of the map. | *shows a red flag on* |

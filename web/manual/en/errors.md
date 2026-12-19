@@ -6,14 +6,14 @@ An error message says what went wrong in the program, and on which line. Stepwis
 
 An error starts with its family, as Python names its errors: `NameError`, a name that does not exist. Then two sentences: in bold, what happened in this program; under it, the rule of Stepwise, true of every program. `Ln 2` is the line of the error: on a level, a click on the error in the console puts the cursor there.
 
-Before the program runs, the checks underline each error with a wave, and **Run** starts nothing while one is left. Here, `forward` lost a letter.
+Before the program runs, the checks underline each error with a wavy line, and **Run** starts nothing while one remains. Here, `forward` lost a letter.
 
 ```stepwise error
 forward()
 foward()
 ```
 
-While the program runs, an error stops it: its line is marked in red, and the map stays as it was at that moment. Here, the fourth `forward()` meets the wall.
+While the program runs, an error stops it: its line is marked in red, and the map stays as it was at that moment. Here, at the fourth `forward()`, the robot bumps into the wall.
 
 ```stepwise error
 repeat 4:
@@ -33,19 +33,19 @@ robot = { at = [0, 1], facing = "east" }
 
 Each family has its part below, with its common errors.
 
-| Family                                  | Found                   | Its common errors                                                                                                                                                                                                                                         |
-| :-------------------------------------- | :---------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`SyntaxError`](#syntaxerror)           | Before running          | [A missing `:`](#missing-colon)<br>[`=` where `==` compares](#single-equals)<br>[`else` without its `if`](#else-without-if)<br>[A `(` not closed](#unclosed-parenthesis)<br>[A word of another language](#another-language)                               |
-| [`IndentationError`](#indentationerror) | Before running          | [An indentation of the wrong size](#wrong-indentation)<br>[A tab](#tab)<br>[A block left empty](#empty-block)                                                                                                                                             |
-| [`NameError`](#nameerror)               | Before running          | [A misspelled name](#misspelled-name)<br>[A variable used before its `let`](#used-before-let)<br>[A variable used after its block](#used-after-block)<br>[A call above its function](#call-above-function)<br>[A name not in snake_case](#not-snake-case) |
-| [`TypeError`](#typeerror)               | Before or while running | [A text joined to a number](#text-plus-number)<br>[A condition that is not `true` or `false`](#condition-not-boolean)<br>[A wrong number of values](#wrong-number-of-values)<br>[A function without its parentheses](#missing-parentheses)                |
-| [`ValueError`](#valueerror)             | Before or while running | [Dividing by zero](#division-by-zero)                                                                                                                                                                                                                     |
-| [`RecursionError`](#recursionerror)     | While running           | [A function that calls itself without end](#endless-recursion)                                                                                                                                                                                            |
-| [`RobotError`](#roboterror)             | While running           | [A wall in the way](#wall-in-the-way)<br>[Nothing to pick up](#nothing-to-pick-up)<br>[An item already carried](#already-carrying)                                                                                                                        |
+| Family                                  | Found                   | Its common errors                                                                                                                                                                                                                                           |
+| :-------------------------------------- | :---------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`SyntaxError`](#syntaxerror)           | Before running          | [A missing `:`](#missing-colon)<br>[`=` where `==` compares](#single-equals)<br>[`else` without its `if`](#else-without-if)<br>[A `(` not closed](#unclosed-parenthesis)<br>[A word of another language](#another-language)                                 |
+| [`IndentationError`](#indentationerror) | Before running          | [An indentation of the wrong size](#wrong-indentation)<br>[A tab character](#tab)<br>[A block left empty](#empty-block)                                                                                                                                     |
+| [`NameError`](#nameerror)               | Before running          | [A misspelled name](#misspelled-name)<br>[A variable used before its `let`](#used-before-let)<br>[A variable used after its block](#used-after-block)<br>[A call above its definition](#call-above-function)<br>[A name not in snake_case](#not-snake-case) |
+| [`TypeError`](#typeerror)               | Before or while running | [A text joined to a number](#text-plus-number)<br>[A condition that is not a boolean](#condition-not-boolean)<br>[A wrong number of values](#wrong-number-of-values)<br>[A function without its parentheses](#missing-parentheses)                          |
+| [`ValueError`](#valueerror)             | Before or while running | [Dividing by zero](#division-by-zero)                                                                                                                                                                                                                       |
+| [`RecursionError`](#recursionerror)     | While running           | [A function that calls itself without end](#endless-recursion)                                                                                                                                                                                              |
+| [`RobotError`](#roboterror)             | While running           | [A wall in the way](#wall-in-the-way)<br>[Nothing to pick up](#nothing-to-pick-up)<br>[An item already carried](#already-carrying)                                                                                                                          |
 
 ## `SyntaxError`
 
-Found before running. The writing of the program: a sign missing or out of place, a word that is not of Stepwise, a comparison that follows another one (`1 < steps < 5`), a `break` outside a loop.
+Found before running. How the program is written: a sign missing or out of place, a word that is not a word of Stepwise, a comparison that follows another one (`1 < distance < 5`), a `break` outside a loop.
 
 ### A missing `:` {#missing-colon}
 
@@ -72,7 +72,7 @@ A condition compares with `==`: `if turns == 3:`.
 
 ### `else` without its `if` {#else-without-if}
 
-An `else` comes right after the block of its `if`, at the same indentation. Here, `turn_left()` ends the block of the `if`, and the `else` under it follows no `if`.
+An `else` comes right after the block of its `if`, at the same indentation. Here, `turn_left()`, back at the indentation of the `if`, is outside its block: the `else` under it follows no `if`.
 
 ```stepwise error
 if front_is_clear():
@@ -86,7 +86,7 @@ Nothing stands between the block of the `if` and its `else`: `turn_left()` goes 
 
 ### A `(` not closed {#unclosed-parenthesis}
 
-Each `(` is closed by a `)` on the same line. Here, the call of `start_painting()` has lost its `)`.
+Each `(` is closed by a `)` on the same line. Here, the call to `start_painting()` has lost its `)`.
 
 ```stepwise error
 start_painting(red
@@ -97,7 +97,7 @@ The `)` closes the call, on its line: `start_painting(red)`.
 
 ### A word of another language {#another-language}
 
-Stepwise looks like Python, but a few words of Python and of other languages are not words of Stepwise: `elif`, `def`, `for`, `var`, `null` and others. The second sentence of the error says how Stepwise writes it. Here, `elif`.
+Stepwise looks like Python, but a few words and signs of Python and of other languages are not those of Stepwise: `elif`, `def`, `for`, `var`, `null`, `&&` and others. The second sentence of the error gives the Stepwise way. Here, `elif`.
 
 ```stepwise error
 if front_is_clear():
@@ -121,18 +121,18 @@ repeat 2:
    forward()
 ```
 
-The line takes four spaces, which **Tab** writes in the code.
+The line takes four spaces, which **Tab** writes in the editor.
 
-### A tab {#tab}
+### A tab character {#tab}
 
-Stepwise indents with spaces alone. A tab looks like a few spaces, but is another character, often pasted from another document. Here, the line of `forward()` starts with a tab.
+Stepwise indents with spaces alone. A tab character looks like a few spaces, but it is one character, and not a space; it is often pasted from another document. Here, the line of `forward()` starts with a tab character.
 
 ```stepwise error
 repeat 2:
 	forward()
 ```
 
-The tab gives way to four spaces, which **Tab** writes in the code.
+Four spaces take the place of the tab character: **Tab** writes them in the editor.
 
 ### A block left empty {#empty-block}
 
@@ -151,23 +151,23 @@ Found before running. A name that does not exist where it is used: a typo, a var
 
 ### A misspelled name {#misspelled-name}
 
-A name is written the same way each time, letter for letter. Here, two letters of `steps` have changed places: no variable is named `stpes`.
+A name is written the same way each time, letter for letter. Here, two letters of `distance` have changed places: no variable is named `distnace`.
 
 ```stepwise error
-let steps = 3
-repeat stpes:
+let distance = 3
+repeat distnace:
     forward()
 ```
 
-The name is written as its `let` or its `function` writes it: `repeat steps:`.
+The name is written as its `let` or its `function` writes it: `repeat distance:`.
 
 ### A variable used before its `let` {#used-before-let}
 
-A variable exists from its `let` on. Here, `print()` reads `steps` one line too early.
+A variable exists from its `let` on. Here, `print()` reads `distance` one line too early.
 
 ```stepwise error
-print(steps)
-let steps = 3
+print(distance)
+let distance = 3
 ```
 
 The `let` comes above the lines that use the variable.
@@ -184,9 +184,9 @@ repeat 4:
 print(turns)
 ```
 
-The `let` goes above the block, so that the variable still exists after it; in the block, `=` alone changes its value. The count then also starts at `0` once, not at each turn of the loop.
+The `let` goes above the block, so that the variable still exists after it; in the block, `=` alone changes its value. `turns` then also starts at `0` once, not again each time the loop runs.
 
-### A call above its function {#call-above-function}
+### A call above its definition {#call-above-function}
 
 A function is defined above the lines that call it, in the reading order of the program. Here, `paint_row()` is called on line 1, and defined on line 3.
 
@@ -202,27 +202,27 @@ The definition goes above the first call, at the top of the program.
 
 ### A name not in snake_case {#not-snake-case}
 
-A name is written in lowercase letters from a to z, digits and `_`, its words joined by `_`: [snake_case](conventions#names-in-snake_case). Here, `stepsLeft` has a capital letter.
+A name is written in lowercase letters from a to z, digits and `_`, its words joined by `_`: [snake_case](conventions#names-in-snake_case). Here, `cellsToGo` has a capital letter.
 
 ```stepwise error
-let stepsLeft = 3
-repeat stepsLeft:
+let cellsToGo = 3
+repeat cellsToGo:
     forward()
 ```
 
-The words are joined by `_`, in lowercase: `steps_left`.
+The words are joined by `_`, in lowercase: `cells_to_go`.
 
 ## `TypeError`
 
-Found before running when Stepwise sees it in the code, while running otherwise. A value of the wrong kind: a text joined to a number, a number where a condition needs `true` or `false`, a call with a value too many, the result of a function that gives back nothing.
+Found before running when Stepwise sees it in the code, while running otherwise. A value of the wrong type: a text joined to a number, a number where a condition needs a boolean, a call with a wrong number of values, the result of a function that returns nothing.
 
 ### A text joined to a number {#text-plus-number}
 
-`+` adds two numbers or joins two texts, never a text and a number. Here, `"Steps: "` is a text, and `steps` a number.
+`+` adds two numbers or joins two texts, never a text and a number. Here, `"Distance: "` is a text, and `distance` a number.
 
 ```stepwise error
-let steps = 3
-print("Steps: " + steps)
+let distance = 3
+print("Distance: " + distance)
 ```
 
 ```map
@@ -234,17 +234,17 @@ terrain = '''
 robot = { at = [1, 1], facing = "east" }
 ```
 
-[`print()`](commands#print) takes several values, separated by `,`: `print("Steps:", steps)`.
+[`print()`](commands#print) takes several values, separated by `,`: `print("Distance:", distance)`.
 
-### A condition that is not `true` or `false` {#condition-not-boolean}
+### A condition that is not a boolean {#condition-not-boolean}
 
-The condition of an `if`, an `else if` or a `while` is `true` or `false`: a comparison, a sensor. Here, `steps` is a number.
+The condition of an `if`, an `else if` or a `while` is a boolean, `true` or `false`: the value of a comparison or of a sensor. Here, `distance` is a number.
 
 ```stepwise error
-let steps = 3
-while steps:
+let distance = 3
+while distance:
     forward()
-    steps = steps - 1
+    distance = distance - 1
 ```
 
 ```map
@@ -256,7 +256,7 @@ terrain = '''
 robot = { at = [0, 1], facing = "east" }
 ```
 
-A [comparison](conditions#comparisons) gives the condition: `while steps > 0:`.
+A [comparison](conditions#comparisons) gives the condition: `while distance > 0:`.
 
 ### A wrong number of values {#wrong-number-of-values}
 
@@ -266,7 +266,7 @@ A call gives one value for each parameter of its function. `forward()` has none:
 forward(3)
 ```
 
-Three cells are three calls of `forward()`, or one in a `repeat 3:`.
+Three cells take three calls to `forward()`, or one call in a `repeat 3:`.
 
 ### A function without its parentheses {#missing-parentheses}
 
@@ -282,7 +282,7 @@ The parentheses call it: `turn_left()`.
 
 ## `ValueError`
 
-Found before running when Stepwise sees it in the code, while running otherwise. A value of the right kind that can't be used there: a division by zero, a count of `repeat` below zero, a number too large.
+Found before running when Stepwise sees it in the code, while running otherwise. A value of the right type that cannot be used there: a division by zero, a `repeat` whose count is below zero, a number too large.
 
 ### Dividing by zero {#division-by-zero}
 
@@ -302,7 +302,7 @@ terrain = '''
 robot = { at = [1, 1], facing = "east" }
 ```
 
-The number on the right of `/` or `%` is never `0`: an `if` can check it first, `if rows != 0:`.
+The number on the right of `/` or `%` is never `0`: an `if` can test it first, `if rows != 0:`.
 
 ## `RecursionError`
 
@@ -310,17 +310,17 @@ Found while running. A function that calls itself, again and again: Stepwise sto
 
 ### A function that calls itself without end {#endless-recursion}
 
-A function may call itself, to do a little of the work each time. A function `spin()` whose block holds `turn_left()`, then `spin()`, calls itself after each quarter turn, without end: each call waits for the next one to end, and none ever does.
+A function can call itself, to do a little of the work each time. A function `spin()` whose block holds `turn_left()`, then `spin()`, calls itself after each quarter turn, without end: each call waits for the next one to end, and none ever does.
 
-A function that calls itself has a case where it does not: here, a parameter `turns`, and `if turns > 0:` around its two lines, the call becoming `spin(turns - 1)`: each call has one turn less to do, and the last one does nothing.
+A function that calls itself needs a situation where it does not. Here, that situation can be `turns` at `0`: `spin()` takes a parameter `turns`, `if turns > 0:` goes around its two lines and the call becomes `spin(turns - 1)`. Each call then has one turn less to do, and the last one does nothing.
 
 ## `RobotError`
 
-Found while running. A command that the map refuses: a wall in front of the robot, no item to pick up, an item already carried, nothing to drop, or an item already on the cell.
+Found while running. A command that the map refuses: a wall in front of the robot, no item to pick up, an item already carried, nothing to drop or an item already on the cell.
 
 ### A wall in the way {#wall-in-the-way}
 
-`forward()` needs a free cell in front of the robot. Here, the loop has already led the robot to the wall, and one more `forward()` meets it.
+`forward()` needs a free cell in front of the robot. Here, the loop has already led the robot to the wall: at the `forward()` after the loop, the robot bumps into it.
 
 ```stepwise error
 while front_is_clear():
@@ -341,7 +341,7 @@ robot = { at = [0, 1], facing = "east" }
 
 ### Nothing to pick up {#nothing-to-pick-up}
 
-`pick_up()` takes the item of the cell of the robot. Here, the item is one cell further.
+`pick_up()` needs an item on the robot’s cell. Here, the item is one cell further.
 
 ```stepwise error
 forward()
@@ -358,11 +358,11 @@ robot = { at = [0, 1], facing = "east" }
 items = [[2, 1]]
 ```
 
-The robot picks up on the cell of the item: [`item_here()`](commands#item_here) tells whether it stands on one.
+The robot must stand on the cell of the item: [`item_here()`](commands#item_here) tells whether the robot’s cell has one.
 
 ### An item already carried {#already-carrying}
 
-The robot carries one item at a time. Here, it picks up the first item, then meets the second, its bay still full.
+The robot carries one item at a time. Here, it picks up the first item, then tries to pick up the second while its bay is still full.
 
 ```stepwise error
 pick_up()
@@ -380,4 +380,4 @@ robot = { at = [0, 1], facing = "east" }
 items = [[0, 1], [1, 1]]
 ```
 
-The robot drops the item it carries with [`drop()`](commands#drop) before it picks up another one.
+With [`drop()`](commands#drop), the robot drops the item that it carries before it picks up another one.

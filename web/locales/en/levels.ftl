@@ -55,7 +55,7 @@ level-mixed-up-lines-hint = The robot starts facing down: on which side of the s
 
 level-a-long-way-title = A long way
 level-a-long-way-goal = Bring the robot onto the square, far ahead.
-level-a-long-way-hint = Have you read the entry of `repeat`, in the column beside this hint? Does your `repeat` look exactly like its example, its colon and its indented line included?
+level-a-long-way-hint = Have you read the entry of `repeat`, in the column beside this hint? Does your `repeat` look exactly like its example, its colon and its indented lines included?
 
 level-step-by-step-title = Step by step
 level-step-by-step-goal = Climb the staircase to the square.
@@ -248,8 +248,8 @@ level-delivery-day-goal = Write the function `deliver()`, so that each call brin
 level-delivery-day-hint = Put a breakpoint on `deliver()`, press **{ command-run }**, then **{ command-step }** through it: where does the robot stand, and which way does it face, when it comes back to the hall?
 
 level-parameterized-upgrade-title = Parameterized upgrade
-level-parameterized-upgrade-goal = Write the function `walk(steps)`, so that `walk(3)` moves the robot three cells, `walk(4)` four, and so on.
-level-parameterized-upgrade-hint = In the function, `steps` holds the value of each call: which word that you know runs lines that many times?
+level-parameterized-upgrade-goal = Write the function `walk(distance)`, so that `walk(3)` moves the robot three cells, `walk(4)` four, and so on.
+level-parameterized-upgrade-hint = In the function, `distance` holds the value of each call: which word that you know runs lines that many times?
 
 level-small-medium-large-title = Small, medium, large
 level-small-medium-large-goal = Write the function `square(side)`, so that each call paints a yellow square of that side.

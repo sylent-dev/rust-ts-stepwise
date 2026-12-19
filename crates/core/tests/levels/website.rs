@@ -645,11 +645,11 @@ repeat 4:
         mistake: "walks to the wall rather than as many cells as the call says",
         refused_on: &[1],
         program: "\
-function walk(steps):
+function walk(distance):
     while front_is_clear():
         forward()
 
-# Write the function walk(steps) above these lines
+# Write the function walk(distance) above these lines
 walk(3)
 turn_left()
 walk(4)
@@ -830,8 +830,8 @@ function walk_to_wall():
         count = count + 1
     return count
 
-function walk(steps):
-    repeat steps:
+function walk(distance):
+    repeat distance:
         forward()
 
 let width = walk_to_wall()
@@ -940,13 +940,13 @@ while front_is_clear():
         mistake: "starts the count again at each corner",
         refused_on: &[1, 2, 3],
         program: "\
-let step = 0
+let distance = 0
 repeat 4:
-    step = 0
+    distance = 0
     while front_is_clear():
         forward()
-        step = step + 1
-        if step % 3 == 0:
+        distance = distance + 1
+        if distance % 3 == 0:
             start_painting(blue)
             stop_painting()
     turn_right()
@@ -958,13 +958,13 @@ repeat 4:
         refused_on: &[1, 2, 3],
         program: "\
 start_painting(blue)
-let step = 0
+let distance = 0
 while front_is_clear():
     forward()
-    step = step + 1
-    if step % 3 == 2:
+    distance = distance + 1
+    if distance % 3 == 2:
         stop_painting()
-    if step % 3 == 0:
+    if distance % 3 == 0:
         start_painting(blue)
 ",
     },
@@ -976,14 +976,14 @@ while front_is_clear():
         refused_on: &[1, 2, 3],
         program: "\
 start_painting(blue)
-let step = 0
+let distance = 0
 while front_is_clear():
-    if step % 3 == 1:
+    if distance % 3 == 1:
         stop_painting()
-    if step % 3 == 2:
+    if distance % 3 == 2:
         start_painting(blue)
     forward()
-    step = step + 1
+    distance = distance + 1
 ",
     },
     WrongWay {
