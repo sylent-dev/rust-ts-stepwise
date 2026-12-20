@@ -437,6 +437,35 @@ const translated = import.meta.glob<string>(['/locales/*/*.ftl', '!/locales/en/*
 /** The languages of Stepwise but English: their files translate those of English. */
 const translations = LANGUAGES.filter((language) => language !== 'en');
 
+/**
+ * The messages of English that a translation leaves out, since they hold no text to translate:
+ * the examples of code of the command menu, the shape of a level code, and the names of the
+ * languages, each written in its own language. English stands in for them.
+ */
+const WITHOUT_TEXT = new Set([
+	...MENU_WORDS.map((word) => wordMessage(word, 'example')),
+	'home-code-example',
+	...LANGUAGES.map(languageMessage)
+]);
+
+/**
+ * What a Fluent file holds, in its order: the titles of its sections (`##`), and the names of its
+ * messages and of its terms (`-name`) but those without a text.
+ */
+function outline(resource: Resource): string[] {
+	return resource.body.flatMap((entry) => {
+		if (entry.type === 'GroupComment') return [`## ${entry.content}`];
+		if (entry.type === 'Term') return [`-${entry.id.name}`];
+		if (entry.type === 'Message' && !WITHOUT_TEXT.has(entry.id.name)) return [entry.id.name];
+		return [];
+	});
+}
+
+/** The path of the English file that a file of a translation translates: `/locales/en/levels.ftl`. */
+function referenceOf(path: string): string {
+	return path.replace(/^\/locales\/[^/]+\//, '/locales/en/');
+}
+
 describe.each(translations)('the Fluent files in %s', (language) => {
 	const own = filesOf(language, translated);
 	const body = parse(own).flatMap(({ resource }) => resource.body);
@@ -453,6 +482,18 @@ describe.each(translations)('the Fluent files in %s', (language) => {
 		expect(names.filter((name) => !defined.includes(name))).toEqual([]);
 		expect(ownTerms.filter((name) => !terms.includes(name))).toEqual([]);
 	});
+
+	// A file of a translation, once there, is whole: a message added in English finds its place
+	// in it, under the same titles, so that both read side by side (In French, in Messages of
+	// docs/design-system.md). A file not there yet leaves its texts in English.
+	it.each(parse(own))(
+		'$path translates every message of its English file, in its order, under its titles',
+		({ path, resource }) => {
+			const reference = files.find((file) => file.path === referenceOf(path));
+			expect(reference, `${path} has no English file`).toBeDefined();
+			expect(outline(resource)).toEqual(reference ? outline(reference.resource) : []);
+		}
+	);
 
 	// A message is formatted by the bundle of its language alone: one that names a message or a
 	// term that this language doesn't translate yet would show `{command-run}`, rather than the
