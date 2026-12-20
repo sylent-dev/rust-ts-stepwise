@@ -5,12 +5,13 @@
      turned on fades in, from the layout of the page, which follows the setting. **Clear all
      progress** stands alone at its end. -->
 <script lang="ts">
-	import { LANGUAGE, LANGUAGES, languageMessage, t, type Language } from '#lib/i18n.ts';
+	import { LANGUAGES, languageMessage, t, type Language } from '#lib/i18n.ts';
 	import Panel from '#lib/shell/panel.svelte';
 	import { pageSounds } from '#lib/sounds/page-sounds.ts';
 	import ClearProgressButton from './clear-progress-button.svelte';
 	import {
 		chooseLanguage,
+		chosenLanguage,
 		chooseMusic,
 		chooseSounds,
 		chooseTheme,
@@ -82,7 +83,7 @@
 				labelledby="{id}-language"
 				describedby="{id}-language-note"
 				options={languages}
-				value={LANGUAGE}
+				value={chosenLanguage()}
 				onchoose={chooseLanguageValue}
 				focused={reopened}
 			/>

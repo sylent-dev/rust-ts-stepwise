@@ -162,18 +162,19 @@
 
 				// Keeps, of each text of a message written in every language, the one of the page,
 				// or the English one, written first, when the page speaks a language that doesn't
-				// translate it yet.
+				// translate it yet. Its elements alone: a space between them is no language.
 				function speak(message) {
 					var language = document.documentElement.getAttribute('lang');
 					var texts = message.querySelectorAll('.page-texts');
 					var index;
 					var each;
+					var spans;
 					var kept;
 					for (index = 0; index < texts.length; index += 1) {
-						kept =
-							texts[index].querySelector('[lang="' + language + '"]') || texts[index].firstChild;
-						for (each = texts[index].firstChild; each; each = each.nextSibling) {
-							if (each !== kept) each.setAttribute('hidden', '');
+						spans = texts[index].children;
+						kept = texts[index].querySelector('[lang="' + language + '"]') || spans[0];
+						for (each = 0; each < spans.length; each += 1) {
+							if (spans[each] !== kept) spans[each].setAttribute('hidden', '');
 						}
 					}
 				}
@@ -229,7 +230,13 @@
 					}
 				};
 
-				for (key in messages) speak(messages[key]);
+				// A message shown in every language is worth more than none: whatever goes wrong
+				// here leaves them all, and the script goes on.
+				try {
+					for (key in messages) speak(messages[key]);
+				} catch (error) {
+					// Every language shows.
+				}
 
 				// The address of Stepwise, as this page knows it: the folder of its files.
 				home.href = '%sveltekit.assets%/';

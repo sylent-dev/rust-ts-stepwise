@@ -19,28 +19,19 @@ function attributes() {
 	};
 }
 
-/** A text of a message in one language, as much of it as the script uses. */
-interface Span extends ReturnType<typeof attributes> {
-	language: string;
-	readonly nextSibling: Span | null;
-}
-
 /**
  * A text of a message, written in each of `languages`, English first, a span for each, as the
- * page is filled (lib/page/page-fill.ts).
+ * page is filled (lib/page/page-fill.ts); `unreadable`, a text that the script can't search,
+ * as an error of the browser would leave it.
  */
-function textIn(languages: readonly string[]) {
-	const spans: Span[] = languages.map((language, index) => ({
-		language,
-		...attributes(),
-		get nextSibling() {
-			return spans[index + 1] ?? null;
-		}
-	}));
+function textIn(languages: readonly string[], unreadable = false) {
+	const spans = languages.map((language) => ({ language, ...attributes() }));
 	return {
-		firstChild: spans[0] ?? null,
-		querySelector: (selector: string) =>
-			spans.find(({ language }) => selector === `[lang="${language}"]`) ?? null,
+		children: spans,
+		querySelector: (selector: string) => {
+			if (unreadable) throw new TypeError('The text can’t be searched.');
+			return spans.find(({ language }) => selector === `[lang="${language}"]`) ?? null;
+		},
 		/** The languages that show, the others hidden. */
 		get shown() {
 			return spans.filter((span) => !span.has('hidden')).map(({ language }) => language);
@@ -67,6 +58,8 @@ interface Options {
 	language?: string;
 	/** The languages that each text of the two messages is written in. */
 	written?: readonly string[];
+	/** Whether the texts of the messages can't be searched. */
+	unreadable?: boolean;
 }
 
 /** A failure as the browser hands it to the page. */
@@ -77,11 +70,13 @@ function openPage({
 	webAssembly = true,
 	home = { host: 'stepwise.example', pathname: '/' },
 	language = 'en',
-	written = ['en']
+	written = ['en'],
+	unreadable = false
 }: Options = {}) {
+	const text = () => textIn(written, unreadable);
 	const texts = {
-		old: [textIn(written), textIn(written)],
-		failed: [textIn(written), textIn(written), textIn(written)]
+		old: [text(), text()],
+		failed: [text(), text(), text()]
 	};
 	const elements: Record<string, ReturnType<typeof element>> = {
 		'page-old': element(texts.old),
@@ -319,5 +314,11 @@ describe('the script that watches the application start', () => {
 	it('keeps a text in English where the page speaks a language that doesn’t translate it yet', () => {
 		const opened = openPage({ language: 'fr', written: ['en'] });
 		expect(opened.languages.flat()).toEqual(Array.from({ length: 5 }, () => 'en'));
+	});
+
+	it('shows its messages in every language rather than none when their texts can’t be read', () => {
+		const opened = openPage({ webAssembly: false, written: ['en', 'fr'], unreadable: true });
+		expect(opened.shown).toBe('old');
+		expect(opened.languages).toEqual(Array.from({ length: 5 }, () => ['en', 'fr']));
 	});
 });

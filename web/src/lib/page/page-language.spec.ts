@@ -108,7 +108,7 @@ describe('the script that gives the page its language', () => {
 
 	it.each([
 		['damaged data', '{"language":"f'],
-		['another version', '{"language":"fr","version":2}'],
+		['another version', '{"language":"en","version":2}'],
 		['a language that Stepwise doesn’t speak', '{"language":"de","version":1}']
 	])('takes the language of the browser with %s', (_, value) => {
 		const storage = memoryBackend({ [SETTINGS_KEY]: value });

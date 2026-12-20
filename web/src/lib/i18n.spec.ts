@@ -1,7 +1,7 @@
 // The reading of the Fluent files and the formatting of a message. The files themselves and the
 // names that the code writes are checked by messages.spec.ts.
 
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { adviceMessage } from '#lib/shell/window-size.ts';
 import {
 	createBundle,
@@ -230,9 +230,46 @@ describe('t', () => {
 });
 
 describe('loadLanguage', () => {
+	afterEach(async () => {
+		await loadLanguage('en');
+	});
+
+	/** Files of every language but English, which load when they are asked for. */
+	const loaders = {
+		'/locales/fr/interface.ftl': () => Promise.resolve('settings-title = Paramètres\n'),
+		'/locales/xx/interface.ftl': () => Promise.reject(new Error('Not this language.'))
+	};
+
 	it('keeps the messages in English for English', async () => {
+		await loadLanguage('en', loaders);
+		expect(t('settings-title')).toBe('Settings');
+	});
+
+	it('gives the messages of a language, English standing in for the others', async () => {
+		await loadLanguage('fr', loaders);
+		expect(t('settings-title')).toBe('Paramètres');
+		expect(t('settings-theme')).toBe('Theme');
+	});
+
+	it('goes back to English', async () => {
+		await loadLanguage('fr', loaders);
 		await loadLanguage('en');
 		expect(t('settings-title')).toBe('Settings');
+	});
+
+	it('keeps English for a language whose files don’t load, and says so', async () => {
+		const failing = {
+			'/locales/fr/interface.ftl': () => Promise.reject(new Error('The network is down.'))
+		};
+		await expect(loadLanguage('fr', failing)).rejects.toThrow('The network is down.');
+		expect(t('settings-title')).toBe('Settings');
+	});
+
+	it('keeps English for a language without files, without a warning', async () => {
+		const warn = vi.spyOn(console, 'warn');
+		await loadLanguage('fr', {});
+		expect(t('settings-title')).toBe('Settings');
+		expect(warn).not.toHaveBeenCalled();
 	});
 });
 

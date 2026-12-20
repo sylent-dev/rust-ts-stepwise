@@ -22,6 +22,9 @@ const current: Settings = $state(loadSettings(store));
  */
 let languageChange = takeLanguageChange(tabStorage());
 
+/** The language that the page is reloading in, once chosen, until the page leaves. */
+let leavingFor: Language | undefined = $state();
+
 /** The settings in use. They change through the functions of this module, which save them. */
 export const settings: Readonly<Settings> = current;
 
@@ -31,6 +34,14 @@ export const settings: Readonly<Settings> = current;
  */
 export function reloadedFor(): LanguageChange | undefined {
 	return languageChange;
+}
+
+/**
+ * The language chosen: the one of the page, or the one that it is reloading in, which the choices
+ * of the language show at once, rather than once the page has left.
+ */
+export function chosenLanguage(): Language {
+	return leavingFor ?? LANGUAGE;
 }
 
 /** The learner moves to another screen: the change of language is no longer about it. */
@@ -43,6 +54,7 @@ export function forgetLanguageChange(): void {
  * that refused to save the language gets it in the address.
  */
 function reloadIn(language: Language, change: LanguageChange): void {
+	leavingFor = language;
 	markLanguageChange(tabStorage(), change);
 	const address = reloadAddress(location.href, saving.refused ? language : undefined);
 	if (address === location.href) location.reload();
@@ -51,11 +63,11 @@ function reloadIn(language: Language, change: LanguageChange): void {
 
 /**
  * Chooses the language of the interface: it is saved, then the page reloads in it, the screen as
- * it was left, `change` saying whether the settings were open over it. The language of the page
- * changes nothing.
+ * it was left, `change` saying whether the settings were open over it. The language chosen
+ * changes nothing; another one chosen before the page leaves takes the place of the first.
  */
 export function chooseLanguage(language: Language, change: LanguageChange): void {
-	if (language === LANGUAGE) return;
+	if (language === chosenLanguage()) return;
 	current.language = language;
 	saveSettings(store, current);
 	reloadIn(language, change);
@@ -100,7 +112,7 @@ export function chooseMusic(on: boolean): void {
  */
 export function followSavedSettings(): void {
 	Object.assign(current, loadSettings(store));
-	if (current.language !== undefined && current.language !== LANGUAGE) {
+	if (current.language !== undefined && current.language !== chosenLanguage()) {
 		reloadIn(current.language, 'screen');
 	}
 }

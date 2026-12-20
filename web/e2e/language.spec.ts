@@ -102,34 +102,47 @@ test.describe('A new language', () => {
 		await expect(french).toBeChecked();
 		await expect(french).toBeFocused();
 
-		// Closed, then opened again, the panel gives the keyboard to its cross, as usual.
+		// Closed, it gives the keyboard back to its button; opened again, to its cross, as usual.
 		await page.keyboard.press('Escape');
 		await expect(settingsPanel(page)).toBeHidden();
+		await expect(page.getByRole('button', { name: 'Settings' })).toBeFocused();
 		await page.getByRole('button', { name: 'Settings' }).click();
 		await expect(settingsPanel(page).getByRole('button', { name: 'Close' })).toBeFocused();
 	});
 
-	test('reloads every other tab of Stepwise in it', async ({ page, context }) => {
+	test('reloads every other tab of Stepwise in it, once', async ({ page, context }) => {
 		await page.goto('levels');
+		let loads = 0;
+		page.on('load', () => (loads += 1));
 		const other = await context.newPage();
 		await other.goto('');
 		await languageCodes(other).getByRole('button', { name: 'Français' }).click();
 		await expectLanguage(other, 'fr');
 		await expectLanguage(page, 'fr');
 		await expect(page).toHaveURL(/\/levels$/);
+		// Long enough for a second reload, which a page that heard its own reload would start.
+		await page.waitForTimeout(500);
+		expect(loads).toBe(1);
 	});
 
 	test('reloads the page in it in a browser that refuses to save, by its address', async ({
 		page
 	}) => {
+		// The storage of the website is full; the one of the tab, which the reload uses, isn't.
 		await page.addInitScript(() => {
-			Storage.prototype.setItem = () => {
-				throw new DOMException('The quota has been exceeded.', 'QuotaExceededError');
+			// eslint-disable-next-line @typescript-eslint/unbound-method -- called below on the storage it was called on, by `call`.
+			const setItem = Storage.prototype.setItem;
+			Storage.prototype.setItem = function (this: Storage, key: string, value: string) {
+				if (this === window.localStorage) {
+					throw new DOMException('The quota has been exceeded.', 'QuotaExceededError');
+				}
+				setItem.call(this, key, value);
 			};
 		});
 		await page.goto('');
 		await languageCodes(page).getByRole('button', { name: 'Français' }).click();
 		await expectLanguage(page, 'fr');
 		await expect(page).toHaveURL(/\?language=fr$/);
+		await expect(titleScreen(page)).toHaveAttribute('data-scene', 'played');
 	});
 });

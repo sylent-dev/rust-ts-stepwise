@@ -51,10 +51,10 @@ export type MessageFiles = Readonly<Record<string, string>>;
  * The files of `files` that belong to `language`, by their folder: `/locales/fr/levels.ftl`. For
  * Vite, a path that starts with `/` starts at the root of `web/`, wherever this module lives.
  */
-export function filesOf<File>(
+export function filesOf<Source>(
 	language: Language,
-	files: Readonly<Record<string, File>>
-): Record<string, File> {
+	files: Readonly<Record<string, Source>>
+): Record<string, Source> {
 	return Object.fromEntries(
 		Object.entries(files).filter(([path]) => path.startsWith(`/locales/${language}/`))
 	);
@@ -215,14 +215,20 @@ export const english: MessageFiles = import.meta.glob<string>('/locales/en/*.ftl
 	eager: true
 });
 
+/** Fluent files that load when they are asked for, each by its path. */
+export type MessageLoaders = Readonly<Record<string, () => Promise<string>>>;
+
 /**
  * The files of the other languages, each loaded only by a page in its language: a learner never
  * downloads the texts of a language that they don't read.
  */
-const translations = import.meta.glob<string>(['/locales/*/*.ftl', '!/locales/en/*.ftl'], {
-	query: '?raw',
-	import: 'default'
-});
+const translations: MessageLoaders = import.meta.glob<string>(
+	['/locales/*/*.ftl', '!/locales/en/*.ftl'],
+	{
+		query: '?raw',
+		import: 'default'
+	}
+);
 
 const englishBundle = createBundle('en', english);
 warnOf(englishBundle.errors);
@@ -231,14 +237,21 @@ warnOf(englishBundle.errors);
 let messages: Messages = [englishBundle.bundle];
 
 /**
- * Loads the files of a language, so that the messages of the page come in it, the English ones
- * standing in for those that it doesn't translate yet. Called once, as the application starts,
- * with the language of the page, before any screen shows (src/routes/+layout.ts); a language
- * without files keeps English.
+ * Loads the files of a language, among `files` (the files of every language but English, which
+ * comes with the code), so that the messages of the page come in it, the English ones standing in
+ * for those that it doesn't translate yet. Called once, as the application starts, with the
+ * language of the page, before any screen shows (src/routes/+layout.ts); a language without
+ * files keeps English, and one whose files don't load keeps what it had.
  */
-export async function loadLanguage(language: Language): Promise<void> {
-	if (language === 'en') return;
-	const loading = Object.entries(filesOf(language, translations)).map(
+export async function loadLanguage(
+	language: Language,
+	files: MessageLoaders = translations
+): Promise<void> {
+	if (language === 'en') {
+		messages = [englishBundle.bundle];
+		return;
+	}
+	const loading = Object.entries(filesOf(language, files)).map(
 		async ([path, load]) => [path, await load()] as const
 	);
 	const { bundle, errors } = createBundle(language, Object.fromEntries(await Promise.all(loading)));
@@ -250,7 +263,10 @@ export async function loadLanguage(language: Language): Promise<void> {
  * The text of a message of the interface, in the language of the page. Its name is written as it
  * is, between quotes, or built by the function of its family (`themeMessage`), and `t` is always
  * called, under its own name, never renamed nor given as a value: the test of the names reads the
- * calls as they are written (messages.spec.ts).
+ * calls as they are written (messages.spec.ts). It is called in a function or a component, never
+ * as a module loads: the modules load before the files of the language (`loadLanguage`), and a
+ * text read then would stay in English for the life of the page. The same goes for `tAround`,
+ * `tPieces` and `findMessage`.
  */
 export function t(id: string, args?: MessageArguments): string {
 	return formatMessage(messages, id, args);

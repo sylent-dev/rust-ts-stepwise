@@ -51,7 +51,15 @@ import {
 import { KEY_NAMES, keyMessage } from '#lib/shell/commands.ts';
 import { adviceMessage, WINDOW_ADVICES } from '#lib/shell/window-size.ts';
 import page from '../app.html?raw';
-import { createBundle, english, LANGUAGES, languageMessage } from './i18n.ts';
+import {
+	createBundle,
+	english,
+	filesOf,
+	formatMessage,
+	LANGUAGES,
+	languageMessage,
+	type MessageFiles
+} from './i18n.ts';
 
 // The core reads the list of the chapters, whose names name their messages.
 loadTestCore();
@@ -197,11 +205,16 @@ function readReferences(resource: Resource): References {
 	return references;
 }
 
-/** The Fluent files, read whole: the bundle of the interface skips what it can't read. */
-const files = Object.entries(english).map(([path, source]) => ({
-	path,
-	resource: new FluentParser().parse(source)
-}));
+/** Fluent files, read whole: the bundle of the interface skips what it can't read. */
+function parse(sources: MessageFiles) {
+	return Object.entries(sources).map(([path, source]) => ({
+		path,
+		resource: new FluentParser().parse(source)
+	}));
+}
+
+/** The Fluent files of English, the reference. */
+const files = parse(english);
 
 const entries = files.flatMap(({ resource }) => resource.body);
 
@@ -391,6 +404,55 @@ describe('the Fluent files', () => {
 
 	it('define no term that no message reads', () => {
 		expect(terms.filter((name) => !readTerms.includes(name))).toEqual([]);
+	});
+});
+
+/** The Fluent files of the other languages, each by its path. */
+const translated = import.meta.glob<string>(['/locales/*/*.ftl', '!/locales/en/*.ftl'], {
+	query: '?raw',
+	import: 'default',
+	eager: true
+});
+
+/** The languages of Stepwise but English: their files translate those of English. */
+const translations = LANGUAGES.filter((language) => language !== 'en');
+
+describe.each(translations)('the Fluent files in %s', (language) => {
+	const own = filesOf(language, translated);
+	const body = parse(own).flatMap(({ resource }) => resource.body);
+	const names = body.flatMap((entry) => (entry.type === 'Message' ? [entry.id.name] : []));
+	const ownTerms = body.flatMap((entry) => (entry.type === 'Term' ? [entry.id.name] : []));
+	const read = parse(own).map(({ resource }) => readReferences(resource));
+
+	it('have no syntax error, and define each message once', () => {
+		expect(body.filter((entry) => entry.type === 'Junk')).toEqual([]);
+		expect(createBundle(language, own).errors).toEqual([]);
+	});
+
+	it('translate only the messages and the terms of English', () => {
+		expect(names.filter((name) => !defined.includes(name))).toEqual([]);
+		expect(ownTerms.filter((name) => !terms.includes(name))).toEqual([]);
+	});
+
+	// A message is formatted by the bundle of its language alone: one that names a message or a
+	// term that this language doesn't translate yet would show `{command-run}`, rather than the
+	// English text, which stands in only for a whole message (see Interface translations in
+	// docs/technical-choices.md).
+	it('read, from a message, only messages and terms that they translate too', () => {
+		const readNames = read.flatMap((references) => references.messages);
+		const readOwnTerms = read.flatMap((references) => references.terms);
+		expect(readNames.filter((name) => !names.includes(name))).toEqual([]);
+		expect(readOwnTerms.filter((name) => !ownTerms.includes(name))).toEqual([]);
+	});
+
+	// A learner who doesn't read the language shown finds theirs by its name.
+	it('name each language as English does, in its own language', () => {
+		const { bundle } = createBundle(language, own);
+		const { bundle: reference } = createBundle('en', english);
+		const named = LANGUAGES.map(languageMessage).filter((name) => bundle.hasMessage(name));
+		expect(named.map((name) => formatMessage([bundle], name))).toEqual(
+			named.map((name) => formatMessage([reference], name))
+		);
 	});
 });
 

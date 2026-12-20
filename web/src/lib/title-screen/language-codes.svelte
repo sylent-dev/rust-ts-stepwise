@@ -1,12 +1,12 @@
 <!-- The choice of the language on the title screen (see Title screen in specs.md): the code of
-     each language, beside the gear, the one of the page in the color of the text and in bold,
-     the other in gray, a dot between them. Each says its language, in that language, in its tip
+     each language, beside the gear, the one chosen in the color of the text and in bold, the
+     other in gray, a dot between them. Each says its language, in that language, in its tip
      and to a screen reader, so that a learner who doesn't read the one shown finds theirs. A
-     click reloads the page in the language chosen, the screen at rest (see Interface language in
-     specs.md). -->
+     click marks the language at once, then reloads the page in it, the screen at rest (see
+     Interface language in specs.md). -->
 <script lang="ts">
-	import { LANGUAGE, LANGUAGES, languageMessage, t } from '#lib/i18n.ts';
-	import { chooseLanguage } from '#lib/settings/current-settings.svelte.ts';
+	import { LANGUAGES, languageMessage, t } from '#lib/i18n.ts';
+	import { chooseLanguage, chosenLanguage } from '#lib/settings/current-settings.svelte.ts';
 </script>
 
 <div class="languages" role="group" aria-label={t('settings-language')}>
@@ -18,11 +18,11 @@
 		     *Français*): a screen reader hears the name, which holds what is shown. -->
 		<button
 			type="button"
-			class="code"
+			class="band-item code"
 			lang={language}
 			title={t(languageMessage(language))}
 			aria-label={t(languageMessage(language))}
-			aria-pressed={language === LANGUAGE}
+			aria-pressed={language === chosenLanguage()}
 			onclick={() => {
 				chooseLanguage(language, 'screen');
 			}}
@@ -42,20 +42,15 @@
 		font-size: var(--size-small);
 	}
 
-	/* As high as the gear, filled under the pointer as it is. */
+	/* An item of a band, as high as the gear and filled under the pointer as it is (band.css),
+	   narrower and in gray. */
 	.code {
-		height: var(--band-item-height);
 		padding: 0 var(--space-6);
-		border: 0;
-		border-radius: var(--radius);
-		background: none;
 		color: var(--weak);
-		font-weight: var(--weight-control);
 		letter-spacing: var(--tracking-label);
 	}
 
 	.code:hover {
-		background: var(--band-hover);
 		color: var(--text);
 	}
 

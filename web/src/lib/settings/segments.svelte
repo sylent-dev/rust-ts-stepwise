@@ -13,7 +13,7 @@
 		describedby?: string;
 		/**
 		 * The values, from left to right, each with its text, and the language of that text when
-		 * it isn't the one of the page: a language named in its own language.
+		 * it is written in a language of its own, as a language named in its own language.
 		 */
 		options: readonly { value: Value; label: string; lang?: string }[];
 		/** The value chosen. */

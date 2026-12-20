@@ -625,11 +625,14 @@ settings-title = Settings
 # The language of the interface, its two segments each named in its own language (`language-*`);
 # on the title screen, the name of its codes, **EN · FR**, for a screen reader.
 settings-language = Language
-# What stays in English in every language: the words of the language, as `forward()`.
-settings-language-note = The words of Stepwise stay in English.
-# The family of the languages, each named in its own language, the same in every file, so that a
-# learner who doesn't read the one shown finds theirs: `language-<tag>` (`languageMessage`). The
-# title screen shows their tags in capitals, **EN · FR**, which their names start with.
+# What stays in English, whatever the language of the interface: the words of Stepwise in the
+# code, as `forward()`, `repeat` and `red` (*a word of Stepwise*, as the errors write it), never
+# the texts of the interface, which this row translates.
+settings-language-note = In your code, the words of Stepwise stay in English.
+# The family of the languages, each named in its own language and never translated: the same in
+# every file (*Français* in this one too), so that a learner who doesn't read the one shown finds
+# theirs: `language-<tag>` (`languageMessage`). The title screen shows their tags in capitals,
+# **EN · FR**, which their names start with.
 language-en = English
 language-fr = Français
 settings-theme = Theme
