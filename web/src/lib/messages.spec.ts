@@ -51,7 +51,7 @@ import {
 import { KEY_NAMES, keyMessage } from '#lib/shell/commands.ts';
 import { adviceMessage, WINDOW_ADVICES } from '#lib/shell/window-size.ts';
 import page from '../app.html?raw';
-import { createBundle, english } from './i18n.ts';
+import { createBundle, english, LANGUAGES, languageMessage } from './i18n.ts';
 
 // The core reads the list of the chapters, whose names name their messages.
 loadTestCore();
@@ -83,6 +83,7 @@ const FAMILIES: Readonly<Record<string, Family>> = {
 			CHAPTER_PARTS.map((part) => chapterMessage(name, part))
 		)
 	},
+	languageMessage: { prefix: 'language-', names: LANGUAGES.map(languageMessage) },
 	themeMessage: { prefix: 'theme-', names: THEMES.map(themeMessage) },
 	soundsMessage: { prefix: 'sounds-', names: SOUNDS.map(soundsMessage) },
 	musicMessage: { prefix: 'music-', names: MUSIC.map(musicMessage) },
@@ -222,7 +223,7 @@ const calls = Object.entries(sources).flatMap(([file, source]) =>
 /** The names that the code writes as they are, and the ones that the page itself asks for. */
 const written = new Set([
 	...calls.flatMap(({ name }) => name ?? []),
-	...[...page.matchAll(/%stepwise\.text\.([^%\s]*)%/g)].flatMap((match) => match[1] ?? [])
+	...[...page.matchAll(/%stepwise\.texts?\.([^%\s]*)%/g)].flatMap((match) => match[1] ?? [])
 ]);
 
 describe('readCalls', () => {

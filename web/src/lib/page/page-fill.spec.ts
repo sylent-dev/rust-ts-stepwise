@@ -19,8 +19,20 @@ function captured(text: string, pattern: RegExp): Set<string> {
 
 const texts: Record<string, string> = { greeting: 'Hello', order: 'a < b & b > c' };
 
+/** The messages that French translates. */
+const french: Record<string, string> = { greeting: 'Bonjour', order: 'a < b & b > c' };
+
 const parts: PageParts = {
 	text: (name) => texts[name],
+	texts: (name) => {
+		const english = texts[name];
+		if (english === undefined) return [];
+		const translated = french[name];
+		return [
+			{ language: 'en', text: english },
+			...(translated === undefined ? [] : [{ language: 'fr', text: translated }])
+		];
+	},
 	drawings: { head: '<svg viewBox="0 0 1 1"><path d="M0 0" /></svg>\n' },
 	styles: ['/* The tokens. */\n:root {\n\t--gap: 4px;\n}\n', 'p {\n\tmargin: 0; /* none */\n}\n']
 };
@@ -32,6 +44,18 @@ describe('fillPage', () => {
 
 	it('writes a text as HTML does', () => {
 		expect(fillPage('<p>%stepwise.text.order%</p>', parts)).toBe('<p>a &lt; b &amp; b &gt; c</p>');
+	});
+
+	it('writes the text of a message in every language that has it, each in a span of its own', () => {
+		expect(fillPage('<h1>%stepwise.texts.greeting%</h1>', parts)).toBe(
+			'<h1><span class="page-texts"><span lang="en">Hello</span><span lang="fr">Bonjour</span></span></h1>'
+		);
+	});
+
+	it('writes a text in its languages as HTML does', () => {
+		expect(fillPage('<p>%stepwise.texts.order%</p>', parts)).toBe(
+			'<p><span class="page-texts"><span lang="en">a &lt; b &amp; b &gt; c</span><span lang="fr">a &lt; b &amp; b &gt; c</span></span></p>'
+		);
 	});
 
 	it('writes a drawing as it is', () => {
@@ -60,6 +84,7 @@ describe('fillPage', () => {
 
 	it.each([
 		['a message that doesn’t exist', '%stepwise.text.farewell%'],
+		['a message that doesn’t exist in any language', '%stepwise.texts.farewell%'],
 		['a drawing that doesn’t exist', '%stepwise.drawing.tail%'],
 		['a kind it doesn’t know', '%stepwise.sound.bump%'],
 		['a kind without a name', '%stepwise.text%'],
@@ -80,7 +105,7 @@ describe('the page', () => {
 		const filled = fillPage(page, pageParts);
 		expect(filled).not.toContain('%stepwise.');
 		expect(filled).toContain(`<title>${t('app-name')}</title>`);
-		expect(filled).toContain(t('page-old-title'));
+		expect(filled).toContain(`<span lang="en">${t('page-old-title')}</span>`);
 		expect(filled).toContain('<svg');
 	});
 

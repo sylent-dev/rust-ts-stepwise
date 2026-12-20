@@ -1,14 +1,65 @@
 // The settings in use (see Settings in specs.md): read from the browser when the application
-// starts, then saved at each change, without a button to save.
+// starts, then saved at each change, without a button to save. A new language reloads the page,
+// which reads its texts as it opens.
 
-import { store } from '#lib/storage/browser-store.svelte.ts';
+import { LANGUAGE, type Language } from '#lib/i18n.ts';
+import { saving, store, tabStorage } from '#lib/storage/browser-store.svelte.ts';
+import {
+	markLanguageChange,
+	reloadAddress,
+	takeLanguageChange,
+	type LanguageChange
+} from './language-change.ts';
 import { loadSettings, saveSettings } from './saved-settings.ts';
 import type { Settings, Theme } from './settings.ts';
 
 const current: Settings = $state(loadSettings(store));
 
+/**
+ * What the page reloaded for, when it reloaded for a new language: read once, as the application
+ * starts, and forgotten at the first move to another screen, so that it speaks of the screen that
+ * the reload shows alone.
+ */
+let languageChange = takeLanguageChange(tabStorage());
+
 /** The settings in use. They change through the functions of this module, which save them. */
 export const settings: Readonly<Settings> = current;
+
+/**
+ * The change of language that the page has just reloaded for, if any: the screen shows as it was
+ * left, its settings open again when they were open (see Interface language in specs.md).
+ */
+export function reloadedFor(): LanguageChange | undefined {
+	return languageChange;
+}
+
+/** The learner moves to another screen: the change of language is no longer about it. */
+export function forgetLanguageChange(): void {
+	languageChange = undefined;
+}
+
+/**
+ * Reloads the page in `language`, the screen found as it was left, as `change` says. A browser
+ * that refused to save the language gets it in the address.
+ */
+function reloadIn(language: Language, change: LanguageChange): void {
+	markLanguageChange(tabStorage(), change);
+	const address = reloadAddress(location.href, saving.refused ? language : undefined);
+	if (address === location.href) location.reload();
+	else location.replace(address);
+}
+
+/**
+ * Chooses the language of the interface: it is saved, then the page reloads in it, the screen as
+ * it was left, `change` saying whether the settings were open over it. The language of the page
+ * changes nothing.
+ */
+export function chooseLanguage(language: Language, change: LanguageChange): void {
+	if (language === LANGUAGE) return;
+	current.language = language;
+	saveSettings(store, current);
+	reloadIn(language, change);
+}
 
 /** Chooses a theme: it applies at once and is saved. */
 export function chooseTheme(theme: Theme): void {
@@ -43,7 +94,13 @@ export function chooseMusic(on: boolean): void {
 	saveSettings(store, current);
 }
 
-/** Takes the settings as the browser holds them now: another tab has just saved them. */
+/**
+ * Takes the settings as the browser holds them now: another tab has just saved them. A language
+ * chosen there reloads this page in it too, as a setting applies in every tab.
+ */
 export function followSavedSettings(): void {
 	Object.assign(current, loadSettings(store));
+	if (current.language !== undefined && current.language !== LANGUAGE) {
+		reloadIn(current.language, 'screen');
+	}
 }

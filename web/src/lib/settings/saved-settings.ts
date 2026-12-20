@@ -1,11 +1,14 @@
 // The settings as a browser keeps them (see Local files in specs.md): under one name, their
 // fields beside the version of their shape:
-// `{"theme":"night-desk","speed":5,"sounds":true,"music":false,"version":1}`. A field that is
-// missing, or that can't be read, takes its default: a setting added later needs no new version.
-// A save keeps the fields that it doesn't know: a tab still open on the version before, which
-// goes on saving, drops no setting added since. The script of `src/app.html` reads the same value
-// before the first paint: a test keeps the two in step (lib/page/page-theme.spec.ts).
+// `{"language":"fr","theme":"night-desk","speed":5,"sounds":true,"music":false,"version":1}`. A
+// field that is missing, or that can't be read, takes its default: a setting added later needs no
+// new version. A save keeps the fields that it doesn't know: a tab still open on the version
+// before, which goes on saving, drops no setting added since. The language is saved once the
+// learner has chosen it, and stays then. The script of `src/app.html` reads the theme and the
+// language before the first paint: tests keep the two in step (lib/page/page-theme.spec.ts,
+// lib/page/page-language.spec.ts).
 
+import { isLanguage } from '#lib/i18n.ts';
 import { isInstant, nearestSpeed } from '#lib/run/pace.ts';
 import { keyOf, type Store } from '#lib/storage/store.ts';
 import { DEFAULT_SETTINGS, isTheme, type Settings } from './settings.ts';
@@ -36,6 +39,7 @@ function speedFrom(saved: unknown): number | undefined {
 export function loadSettings(store: Store): Settings {
 	const saved = store.read(NAME, VERSION);
 	return {
+		language: isLanguage(saved?.language) ? saved.language : DEFAULT_SETTINGS.language,
 		theme: isTheme(saved?.theme) ? saved.theme : DEFAULT_SETTINGS.theme,
 		speed: speedFrom(saved?.speed) ?? DEFAULT_SETTINGS.speed,
 		sounds: typeof saved?.sounds === 'boolean' ? saved.sounds : DEFAULT_SETTINGS.sounds,
@@ -45,9 +49,16 @@ export function loadSettings(store: Store): Settings {
 
 /**
  * Saves the settings in a store, over what it holds: a field that a later version of the
- * website saved beside them stays as it is.
+ * website saved beside them stays as it is, and so does a language that another tab has just
+ * chosen, while this one hasn't heard of it yet.
  */
 export function saveSettings(store: Store, settings: Settings): void {
+	const { language, ...others } = settings;
 	const speed = isInstant(settings.speed) ? INSTANT : settings.speed;
-	store.write(NAME, VERSION, { ...store.read(NAME, VERSION), ...settings, speed });
+	store.write(NAME, VERSION, {
+		...store.read(NAME, VERSION),
+		...others,
+		...(language === undefined ? {} : { language }),
+		speed
+	});
 }

@@ -1,7 +1,7 @@
 // The store of this browser, opened once when the application starts, and what the page knows
 // of it.
 
-import { openStore } from './store.ts';
+import { openStore, type Backend } from './store.ts';
 
 const state = $state({ refused: false });
 
@@ -19,3 +19,15 @@ export const store = openStore(
 		state.refused = true;
 	}
 );
+
+/**
+ * The storage of this tab alone (`sessionStorage`), which keeps a value for the time of a reload;
+ * nothing where the browser refuses to hand it.
+ */
+export function tabStorage(): Backend | undefined {
+	try {
+		return window.sessionStorage;
+	} catch {
+		return undefined;
+	}
+}

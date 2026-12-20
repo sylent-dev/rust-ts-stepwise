@@ -27,6 +27,53 @@
 				}
 			})();
 		</script>
+		<!-- The language of the page, given before anything shows (see Interface language in
+		     specs.md): the one of the address, which the application writes there when the browser
+		     refuses to save it, then the one chosen in the settings, then the first language of the
+		     browser that Stepwise speaks, and English. The application reads it as it starts
+		     (lib/i18n.ts), and so do the messages below. It reads what lib/settings/saved-settings.ts
+		     saves and lib/settings/language-change.ts writes in the address, and a test keeps them
+		     in step (lib/page/page-language.spec.ts). Written in the JavaScript of an old browser,
+		     as the script of the theme. -->
+		<script>
+			(function () {
+				var languages = ['en', 'fr'];
+
+				// The tag, when it names a language of Stepwise; nothing else.
+				function known(tag) {
+					var index;
+					for (index = 0; index < languages.length; index += 1) {
+						if (languages[index] === tag) return tag;
+					}
+					return '';
+				}
+
+				function chosen() {
+					var asked = /[?&]language=([^&#]*)/.exec(location.search);
+					var wanted;
+					var index;
+					var saved;
+					var tag;
+					if (asked && known(asked[1])) return asked[1];
+					try {
+						saved = JSON.parse(localStorage.getItem('stepwise.settings'));
+						if (saved.version === 1 && known(saved.language)) return saved.language;
+					} catch (error) {
+						// Nothing saved, nothing that can be read, or a storage that the browser
+						// blocks: the browser says.
+					}
+					wanted = navigator.languages || [navigator.language];
+					for (index = 0; index < wanted.length; index += 1) {
+						// A tag with its region, as fr-CA, speaks its language.
+						tag = known(String(wanted[index]).toLowerCase().split('-')[0]);
+						if (tag) return tag;
+					}
+					return 'en';
+				}
+
+				document.documentElement.setAttribute('lang', chosen());
+			})();
+		</script>
 		<!-- The icon of the tab: the head of the logo, drawn a second time for 16 pixels. -->
 		<link rel="icon" type="image/svg+xml" href="%sveltekit.assets%/favicon.svg" />
 		<!-- The fonts, asked for at once: the styles that name them (lib/styles/fonts.css) arrive
@@ -59,38 +106,42 @@
 	</head>
 	<body data-sveltekit-preload-data="hover">
 		<!-- The messages of a browser where the application can't start (see Error handling in
-		     specs.md), written in the page itself. Their texts come from the translation file and
-		     the head of the robot from its drawing, both filled when the website is built. -->
+		     specs.md), written in the page itself. Their texts come from the translation files, in
+		     every language that has them, and the head of the robot from its drawing, both filled
+		     when the website is built. Without JavaScript, nothing can tell the language: each
+		     text shows in every language, one under the other; with it, the script below keeps
+		     the language of the page. -->
 		<noscript>
 			<div class="screen-message is-page">
 				<div class="screen-message-mark" aria-hidden="true">
 					%stepwise.text.page-no-script-mark%
 				</div>
 				<div class="screen-message-head" aria-hidden="true">%stepwise.drawing.disappointed%</div>
-				<h1>%stepwise.text.page-no-script-title%</h1>
-				<p>%stepwise.text.page-no-script-off%</p>
-				<p>%stepwise.text.page-no-script-fix%</p>
+				<h1>%stepwise.texts.page-no-script-title%</h1>
+				<p>%stepwise.texts.page-no-script-off%</p>
+				<p>%stepwise.texts.page-no-script-fix%</p>
 			</div>
 		</noscript>
 		<div class="screen-message is-page" id="page-old" role="alert" hidden>
 			<div class="screen-message-head" aria-hidden="true">%stepwise.drawing.disappointed%</div>
-			<h1>%stepwise.text.page-old-title%</h1>
-			<p>%stepwise.text.page-old-text%</p>
+			<h1>%stepwise.texts.page-old-title%</h1>
+			<p>%stepwise.texts.page-old-text%</p>
 			<!-- The address of Stepwise, to type again in another browser: the script writes it. -->
 			<p class="screen-message-address" id="page-address"></p>
 		</div>
 		<div class="screen-message is-page" id="page-failed" role="alert" hidden>
 			<div class="screen-message-head" aria-hidden="true">%stepwise.drawing.disappointed%</div>
-			<h1>%stepwise.text.page-failed-title%</h1>
-			<p>%stepwise.text.page-failed-text%</p>
+			<h1>%stepwise.texts.page-failed-title%</h1>
+			<p>%stepwise.texts.page-failed-text%</p>
 			<button type="button" class="button is-main screen-message-action" id="page-retry">
-				%stepwise.text.page-failed-retry%
+				%stepwise.texts.page-failed-retry%
 			</button>
 		</div>
 		<!-- The page watches the application start, and shows one of the two messages above when
-		     it can't. The application tells it when it runs, and when a file couldn't load later
-		     (lib/page/startup.svelte.ts). Written in the JavaScript of an old browser, as the
-		     script of the theme, and tried by lib/page/page-startup.spec.ts. -->
+		     it can't, in the language of the page. The application tells it when it runs, and when
+		     a file couldn't load later (lib/page/startup.svelte.ts). Written in the JavaScript of
+		     an old browser, as the script of the theme, and tried by
+		     lib/page/page-startup.spec.ts. -->
 		<script>
 			(function () {
 				var messages = {
@@ -107,6 +158,25 @@
 				var shown = '';
 				var doubt = 0;
 				var home = document.createElement('a');
+				var key;
+
+				// Keeps, of each text of a message written in every language, the one of the page,
+				// or the English one, written first, when the page speaks a language that doesn't
+				// translate it yet.
+				function speak(message) {
+					var language = document.documentElement.getAttribute('lang');
+					var texts = message.querySelectorAll('.page-texts');
+					var index;
+					var each;
+					var kept;
+					for (index = 0; index < texts.length; index += 1) {
+						kept =
+							texts[index].querySelector('[lang="' + language + '"]') || texts[index].firstChild;
+						for (each = texts[index].firstChild; each; each = each.nextSibling) {
+							if (each !== kept) each.setAttribute('hidden', '');
+						}
+					}
+				}
 
 				// Shows the message of this name alone, or none. Under a message, the application
 				// is out of reach of the keys: it comes after this script in the page, so it is
@@ -158,6 +228,8 @@
 						if (able) show('failed');
 					}
 				};
+
+				for (key in messages) speak(messages[key]);
 
 				// The address of Stepwise, as this page knows it: the folder of its files.
 				home.href = '%sveltekit.assets%/';

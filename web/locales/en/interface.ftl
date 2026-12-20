@@ -622,6 +622,16 @@ key-escape = Esc
 ## The settings: the panel, which a header opens by its name or by a gear.
 
 settings-title = Settings
+# The language of the interface, its two segments each named in its own language (`language-*`);
+# on the title screen, the name of its codes, **EN · FR**, for a screen reader.
+settings-language = Language
+# What stays in English in every language: the words of the language, as `forward()`.
+settings-language-note = The words of Stepwise stay in English.
+# The family of the languages, each named in its own language, the same in every file, so that a
+# learner who doesn't read the one shown finds theirs: `language-<tag>` (`languageMessage`). The
+# title screen shows their tags in capitals, **EN · FR**, which their names start with.
+language-en = English
+language-fr = Français
 settings-theme = Theme
 settings-theme-note = Only the interface changes: the map keeps its look.
 # The family of the themes, each named after the name the page takes: `theme-<name>`

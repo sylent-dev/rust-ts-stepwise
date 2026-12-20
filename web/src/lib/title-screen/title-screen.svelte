@@ -1,10 +1,11 @@
 <!-- The title screen, the first one, as games open (see Title screen in specs.md): the name of
      Stepwise, large, and one button, **Play** until the learner has opened a level, then
      **Continue**, both leading to the home screen; the gear of the settings in the top right
-     corner, and nothing else, so that it stays as light as it can. Each time it opens, its scene
-     plays: the robot paints the name and becomes the head of the logo, then **Play** comes, the
-     grid of the ground fading in the whole time (title-scene.ts). A click or a key ends it at
-     once, and a learner who asked for less motion sees the screen at rest. -->
+     corner, **EN · FR** beside it, and nothing else, so that it stays as light as it can. Each
+     time it opens, its scene plays: the robot paints the name and becomes the head of the logo,
+     then **Play** comes, the grid of the ground fading in the whole time (title-scene.ts). A
+     click or a key ends it at once; a learner who asked for less motion sees the screen at rest,
+     and so does one who has just chosen a language, which reloads the page. -->
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { goto, preloadData } from '$app/navigation';
@@ -13,6 +14,7 @@
 	import { t } from '#lib/i18n.ts';
 	import { currentProgress } from '#lib/progress/current-progress.svelte.ts';
 	import { openedALevel } from '#lib/progress/progress.ts';
+	import { reloadedFor } from '#lib/settings/current-settings.svelte.ts';
 	import SettingsButton from '#lib/settings/settings-button.svelte';
 	import BarButton from '#lib/shell/bar-button.svelte';
 	import Wordmark from '#lib/shell/wordmark.svelte';
@@ -24,6 +26,7 @@
 		showAtRest,
 		type SceneParts
 	} from './title-scene.ts';
+	import LanguageCodes from './language-codes.svelte';
 
 	/**
 	 * Where the scene stands: waiting for the fonts, the head and the robot, so that the letters are
@@ -39,7 +42,9 @@
 		return !('matchMedia' in globalThis) || matchMedia('(prefers-reduced-motion: reduce)').matches;
 	}
 
-	let scene: Scene = $state(lessMotion() ? 'played' : 'waiting');
+	// A change of language reloads the page: the screen is found as it was left, at rest, rather
+	// than playing its scene again as at a new start (see Interface language in specs.md).
+	let scene: Scene = $state(lessMotion() || reloadedFor() !== undefined ? 'played' : 'waiting');
 
 	let screen: HTMLElement | undefined = $state();
 	let head: HTMLImageElement | undefined = $state();
@@ -148,7 +153,8 @@
 			</filter>
 		</svg>
 	{/if}
-	<div class="gear">
+	<div class="corner">
+		<LanguageCodes />
 		<SettingsButton gear />
 	</div>
 </main>
@@ -178,7 +184,8 @@
 	}
 
 	/* The scene, in the order of the screen, which is no layer of the page: the ink over the name,
-	   the robot over its ink, the gear over everything; none of them takes the pointer. */
+	   the robot over its ink, the gear and the choice of the language over everything; none of
+	   them takes the pointer. */
 	.ink {
 		position: absolute;
 		inset: 0;
@@ -212,12 +219,16 @@
 		height: 0;
 	}
 
-	/* The gear, where the header of a level puts it. */
-	.gear {
+	/* The gear, where the header of a level puts it, and the choice of the language beside it, so
+	   that the settings of the game stand in one corner. */
+	.corner {
 		position: absolute;
 		top: var(--space-12);
 		right: var(--space-12);
 		z-index: 3;
+		display: flex;
+		align-items: center;
+		gap: var(--space-8);
 	}
 
 	/* Until the head is there, the grid of the ground and Play wait hidden. The grid fades in over

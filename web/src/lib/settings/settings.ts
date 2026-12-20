@@ -2,6 +2,7 @@
 // not for a level. A setting arrives with the step that codes it. Nothing here knows how they are
 // saved (saved-settings.ts).
 
+import type { Language } from '#lib/i18n.ts';
 import { NORMAL_SPEED } from '#lib/run/pace.ts';
 
 /** The themes, each by the name the page takes (`data-theme`, see lib/styles/colors.css). */
@@ -22,6 +23,12 @@ export function themeMessage(theme: Theme): string {
 
 /** The settings of the application. */
 export interface Settings {
+	/**
+	 * The language of the interface, once the learner has chosen it: until then, nothing, and the
+	 * page speaks the one of the browser (see Interface language in specs.md). A change reloads
+	 * the page, which takes its language as it opens (`LANGUAGE` in i18n.ts).
+	 */
+	language: Language | undefined;
 	theme: Theme;
 	/**
 	 * The speed of a program, in steps per second, one of the list (`SPEEDS` in run/pace.ts):
@@ -36,10 +43,12 @@ export interface Settings {
 }
 
 /**
- * The settings of a first visit: Day Desk, so that a whole class sees the same screen, the normal
- * speed, and neither sound nor music, so that a classroom stays quiet.
+ * The settings of a first visit: the language of the browser, Day Desk, so that a whole class
+ * sees the same screen, the normal speed, and neither sound nor music, so that a classroom stays
+ * quiet.
  */
 export const DEFAULT_SETTINGS: Readonly<Settings> = {
+	language: undefined,
 	theme: 'day-desk',
 	speed: NORMAL_SPEED,
 	sounds: false,

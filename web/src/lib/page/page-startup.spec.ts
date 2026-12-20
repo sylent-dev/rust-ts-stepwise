@@ -9,13 +9,50 @@ import { pageScripts, runPageScript } from './test-support.ts';
 /** The scripts written in the page itself; this one hands `stepwisePage` to the application. */
 const script = pageScripts(page).find((text) => text.includes('stepwisePage')) ?? '';
 
-/** An element of the page, as much of it as the script uses. */
-function element() {
-	const attributes = new Set<string>();
+/** The attributes of an element, by their names alone, as much of them as the script uses. */
+function attributes() {
+	const names = new Set<string>();
 	return {
-		setAttribute: (name: string) => void attributes.add(name),
-		removeAttribute: (name: string) => void attributes.delete(name),
-		has: (name: string) => attributes.has(name),
+		setAttribute: (name: string) => void names.add(name),
+		removeAttribute: (name: string) => void names.delete(name),
+		has: (name: string) => names.has(name)
+	};
+}
+
+/** A text of a message in one language, as much of it as the script uses. */
+interface Span extends ReturnType<typeof attributes> {
+	language: string;
+	readonly nextSibling: Span | null;
+}
+
+/**
+ * A text of a message, written in each of `languages`, English first, a span for each, as the
+ * page is filled (lib/page/page-fill.ts).
+ */
+function textIn(languages: readonly string[]) {
+	const spans: Span[] = languages.map((language, index) => ({
+		language,
+		...attributes(),
+		get nextSibling() {
+			return spans[index + 1] ?? null;
+		}
+	}));
+	return {
+		firstChild: spans[0] ?? null,
+		querySelector: (selector: string) =>
+			spans.find(({ language }) => selector === `[lang="${language}"]`) ?? null,
+		/** The languages that show, the others hidden. */
+		get shown() {
+			return spans.filter((span) => !span.has('hidden')).map(({ language }) => language);
+		}
+	};
+}
+
+/** An element of the page, as much of it as the script uses, holding `texts`. */
+function element(texts: ReturnType<typeof textIn>[] = []) {
+	return {
+		...attributes(),
+		querySelectorAll: (selector: string) => (selector === '.page-texts' ? texts : []),
 		textContent: '',
 		onclick: () => {}
 	};
@@ -26,6 +63,10 @@ interface Options {
 	webAssembly?: boolean;
 	/** Where the files of the website are, as a link of the page resolves it. */
 	home?: { host: string; pathname: string };
+	/** The language of the page, which its script gave it. */
+	language?: string;
+	/** The languages that each text of the two messages is written in. */
+	written?: readonly string[];
 }
 
 /** A failure as the browser hands it to the page. */
@@ -34,11 +75,17 @@ type Reason = { name: string; message: string } | undefined;
 /** Opens the page in a browser made for the test, up to the end of its script. */
 function openPage({
 	webAssembly = true,
-	home = { host: 'stepwise.example', pathname: '/' }
+	home = { host: 'stepwise.example', pathname: '/' },
+	language = 'en',
+	written = ['en']
 }: Options = {}) {
+	const texts = {
+		old: [textIn(written), textIn(written)],
+		failed: [textIn(written), textIn(written), textIn(written)]
+	};
 	const elements: Record<string, ReturnType<typeof element>> = {
-		'page-old': element(),
-		'page-failed': element(),
+		'page-old': element(texts.old),
+		'page-failed': element(texts.failed),
 		'page-address': element(),
 		'page-retry': element()
 	};
@@ -61,6 +108,7 @@ function openPage({
 	const browser = {
 		window,
 		document: {
+			documentElement: { getAttribute: (name: string) => (name === 'lang' ? language : null) },
 			getElementById: (id: string) => elements[id] ?? null,
 			createElement: () => ({ href: '', ...home })
 		},
@@ -83,6 +131,10 @@ function openPage({
 		},
 		get address() {
 			return elements['page-address']?.textContent;
+		},
+		/** The languages that each text of the two messages shows in. */
+		get languages() {
+			return [...texts.old, ...texts.failed].map((text) => text.shown);
 		},
 		get reloads() {
 			return reloads;
@@ -254,5 +306,18 @@ describe('the script that watches the application start', () => {
 		const opened = openPage();
 		opened.retry();
 		expect(opened.reloads).toBe(1);
+	});
+
+	it.each(['en', 'fr'])(
+		'keeps the texts of its messages in the language of the page, %s',
+		(language) => {
+			const opened = openPage({ language, written: ['en', 'fr'] });
+			expect(opened.languages.flat()).toEqual(Array.from({ length: 5 }, () => language));
+		}
+	);
+
+	it('keeps a text in English where the page speaks a language that doesn’t translate it yet', () => {
+		const opened = openPage({ language: 'fr', written: ['en'] });
+		expect(opened.languages.flat()).toEqual(Array.from({ length: 5 }, () => 'en'));
 	});
 });

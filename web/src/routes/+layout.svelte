@@ -1,14 +1,20 @@
 <!-- What every page shares: its styles (lib/styles/app.css); the settings, which the page
-     follows, its sounds and its music included; the progress, which follows another tab, its
-     clearing too; and the message of a window too small, which takes the place of any screen. -->
+     follows, its sounds and its music included, and a language chosen in another tab, which
+     reloads it; the progress, which follows another tab, its clearing too; and the message of a
+     window too small, which takes the place of any screen. -->
 <script lang="ts">
 	import '#lib/styles/app.css';
 	import { onMount } from 'svelte';
+	import { beforeNavigate } from '$app/navigation';
 	import { page } from '$app/state';
 	import { applicationStarted } from '#lib/page/startup.svelte.ts';
 	import { followClearing, followSavedProgress } from '#lib/progress/current-progress.svelte.ts';
 	import { clearedBy, PROGRESS_KEY } from '#lib/progress/saved-progress.ts';
-	import { followSavedSettings, settings } from '#lib/settings/current-settings.svelte.ts';
+	import {
+		followSavedSettings,
+		forgetLanguageChange,
+		settings
+	} from '#lib/settings/current-settings.svelte.ts';
 	import { SETTINGS_KEY } from '#lib/settings/saved-settings.ts';
 	import { currentWindow } from '#lib/shell/current-window.svelte.ts';
 	import WindowMessage from '#lib/shell/window-message.svelte';
@@ -21,6 +27,12 @@
 
 	// The page watched the application start (src/app.html): it runs.
 	onMount(applicationStarted);
+
+	// A change of language reloaded the page on the screen that the learner left: the next screen
+	// opens as usual.
+	beforeNavigate(() => {
+		forgetLanguageChange();
+	});
 
 	const fits = $derived(currentWindow.fit === 'screen');
 

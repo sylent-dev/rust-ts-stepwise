@@ -1,14 +1,21 @@
 <!-- The panel of the settings (see Settings in specs.md): a row per setting, its name and its
-     sentence on the left, its control on the right. A change applies at once and is saved; the
-     sounds turned on play the sound of a success once, so that the learner hears at once that
-     they work, and how loud; the music turned on fades in, from the layout of the page, which
-     follows the setting. **Clear all progress** stands alone at its end. -->
+     sentence on the left, its control on the right. A change applies at once and is saved; a new
+     language reloads the page, the panel opening again; the sounds turned on play the sound of a
+     success once, so that the learner hears at once that they work, and how loud; the music
+     turned on fades in, from the layout of the page, which follows the setting. **Clear all
+     progress** stands alone at its end. -->
 <script lang="ts">
-	import { t } from '#lib/i18n.ts';
+	import { LANGUAGE, LANGUAGES, languageMessage, t, type Language } from '#lib/i18n.ts';
 	import Panel from '#lib/shell/panel.svelte';
 	import { pageSounds } from '#lib/sounds/page-sounds.ts';
 	import ClearProgressButton from './clear-progress-button.svelte';
-	import { chooseMusic, chooseSounds, chooseTheme, settings } from './current-settings.svelte.ts';
+	import {
+		chooseLanguage,
+		chooseMusic,
+		chooseSounds,
+		chooseTheme,
+		settings
+	} from './current-settings.svelte.ts';
 	import Segments from './segments.svelte';
 	import {
 		MUSIC,
@@ -21,9 +28,30 @@
 		type SoundsValue
 	} from './settings.ts';
 
-	let { open = $bindable() }: { open: boolean } = $props();
+	interface Props {
+		open: boolean;
+		/**
+		 * Whether the language chosen takes the keyboard as the panel opens: the page has just
+		 * reloaded in it, the panel opening again (see Interface language in specs.md).
+		 */
+		reopened?: boolean;
+	}
+
+	let { open = $bindable(), reopened = false }: Props = $props();
 
 	const id = $props.id();
+
+	/** Each language named in its own language, so that a learner who doesn't read one finds theirs. */
+	const languages = LANGUAGES.map((language) => ({
+		value: language,
+		label: t(languageMessage(language)),
+		lang: language
+	}));
+
+	/** Reloads the page in the language chosen, the panel opening again over the screen. */
+	function chooseLanguageValue(language: Language) {
+		chooseLanguage(language, 'settings');
+	}
 
 	const themes = THEMES.map((theme) => ({ value: theme, label: t(themeMessage(theme)) }));
 
@@ -45,6 +73,20 @@
 
 <Panel title={t('settings-title')} bind:open width={500}>
 	<div class="rows">
+		<div class="row">
+			<div>
+				<b id="{id}-language">{t('settings-language')}</b>
+				<p id="{id}-language-note">{t('settings-language-note')}</p>
+			</div>
+			<Segments
+				labelledby="{id}-language"
+				describedby="{id}-language-note"
+				options={languages}
+				value={LANGUAGE}
+				onchoose={chooseLanguageValue}
+				focused={reopened}
+			/>
+		</div>
 		<div class="row">
 			<div>
 				<b id="{id}-theme">{t('settings-theme')}</b>
