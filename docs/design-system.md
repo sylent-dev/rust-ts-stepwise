@@ -400,7 +400,7 @@ For a learner who asked their system for less motion (`prefers-reduced-motion`),
 
 ## Messages
 
-The texts of the interface are in English, in the translation files (see [Interface language](../specs.md#interface-language)). Their tone is a principle of [specs.md](../specs.md#design-principles): short, friendly, in the second person, never blaming, an error giving the rule and never the fix. These rules say how a text is written, so that a new one reads as the others; the words, one for each thing, are in the [glossary](glossary.md). They hold for every text that the learner reads, the manual and the starting codes of the levels included, and for the guide for the teachers.
+The texts of the interface are in English and in French, in the translation files (see [Interface language](../specs.md#interface-language)). Their tone is a principle of [specs.md](../specs.md#design-principles): short, friendly, in the second person, never blaming, an error giving the rule and never the fix. These rules say how a text is written, so that a new one reads as the others; the words, one for each thing, are in the [glossary](glossary.md). They hold for every text that the learner reads, the manual and the starting codes of the levels included, and for the guide for the teachers. A French text follows them too, but for what belongs to English, and what French adds is in [In French](#in-french).
 
 ### In place of the screen
 
@@ -460,3 +460,9 @@ A message that replaces the screen (see [Error handling](../specs.md#error-handl
 - A key is named as on the keyboard and on its cap, the keys held together joined by `+`: **Ctrl+Space**, **Shift+Tab**, **Esc** (never *Escape*), **Ctrl+−** (never *Ctrl and −*).
 - Under a command in the column **New**, each key stands on a cap of its own: an edge of `--goal-side-key-edge`, 2 pixels under it and 1 around it, as a key seen from the front, `--radius`, `--space-4` on each side, its name in `--on-goal-side` in the weight of the controls at `--size-small`, an arrow drawn as on the panel **Keyboard shortcuts**, and a `+` in `--goal-side-weak` between two caps; never cut at the end of a line. A key reads as a key, apart from a command in bold (**Run**) and from the code on its chip (chosen by the owner on 2026-12-01, on the mock-up of the interface, over the keys in bold, as a command). The interface draws the keys from the row of the command in the panel **Keyboard shortcuts**, so that they are written once and follow the computer.
 - A text of a level, its goal or its hint, names no keys: a goal says its task alone, and the column **New** shows the keys of each command that the level brings (decided on 2026-12-18). The goals named them until then, between double brackets (`[[toggle-breakpoint]]`), each key on its cap in the sentence.
+
+### In French
+
+The French texts translate the English ones, the reference, and follow the rules above, but for those that belong to English (the full negation, which French always writes, and the possessive `’s`). What French adds or changes:
+
+- **The register**: the learner is *tu*, as in a game where the robot speaks to them: *Ton code reste.*, *Exécute ton programme pour voir ce qu’il affiche.* What is clicked, a button, a menu, a command, a tab or a tip that only names its button, is in the infinitive, as French software writes it: **Exécuter**, **Restaurer le code de départ…**, *Afficher dans la console* (decided on 2026-12-20, over *vous*, the register of Pix and of many teachers of the *lycée*, more distant).
