@@ -4,7 +4,6 @@
 // is a list and `range` a slider, both setting the CSS `variable` at once, without redrawing the page.
 const VARIANTS = {
   theme: { label: "Style", options: Object.fromEntries(Object.entries(INTERFACE_STYLES).map(([key, style]) => [key, style.title])), fallback: Object.keys(INTERFACE_STYLES)[0] },
-  languageRow: { label: "Language in the settings", options: { "first-names": "1 · First, the names", "first-codes": "2 · First, the codes", "after-music": "3 · After Music", "first-sentence": "4 · First, with a sentence" }, fallback: "first-names" },
 };
 
 const params = new URLSearchParams(location.search);
