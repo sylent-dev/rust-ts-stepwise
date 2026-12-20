@@ -73,7 +73,7 @@ const SETTINGS_LANGUAGES = { en: '<span lang="en">English</span>', fr: '<span la
 function appSettings({ sounds = false, music = false } = {}) {
   return `<div class="app-veil"><div class="app-popup app-settings">
     <div class="app-shortcuts-head"><b>Settings</b><button type="button" title="Close">${ICONS.close(16)}</button></div>
-    <div class="settings-row"><div><b>Language</b><p>The words of Stepwise stay in English.</p></div>${settingsSegments(SETTINGS_LANGUAGES, "en", "data-settings-language")}</div>
+    <div class="settings-row"><div><b>Language</b><p>In your code, the words of Stepwise stay in English.</p></div>${settingsSegments(SETTINGS_LANGUAGES, "en", "data-settings-language")}</div>
     <div class="settings-row"><div><b>Theme</b><p>Only the interface changes: the map keeps its look.</p></div>${settingsSegments(SETTINGS_THEMES, chosen.theme, "data-settings-theme")}</div>
     <div class="settings-row"><b>Sounds</b>${settingsSegments({ off: "Off", on: "On" }, sounds ? "on" : "off", "data-settings-sounds")}</div>
     <div class="settings-row"><b>Music</b>${settingsSegments({ off: "Off", on: "On" }, music ? "on" : "off", "data-settings-music")}</div>
