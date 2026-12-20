@@ -24,11 +24,11 @@ function titleWindow({ returning = false, size = [1280, 720], banner = "", overl
   </div>`;
 }
 
-// The choice of the language, open (step 31a): the code of each language, the one chosen in the color
-// of the text and in bold, the other in gray, a dot between them; each says its language in its own
-// language to a screen reader and in its tip, so that a learner who doesn't read the one shown finds
-// theirs. Where it stands on the screen is the tab "EN · FR on the title screen". A click chooses the
-// language: in the application, the page then reloads in it.
+// The choice of the language (step 31a), beside the gear (decided on 2026-12-20): the code of each
+// language, the one chosen in the color of the text and in bold, the other in gray, a dot between
+// them; each says its language in its own language to a screen reader and in its tip, so that a
+// learner who doesn't read the one shown finds theirs. A click chooses the language: in the
+// application, the page then reloads in it.
 const TITLE_LANGUAGES = { en: ["EN", "English"], fr: ["FR", "Français"] };
 function titleLanguages(current = "en") {
   return `<div class="title-languages" role="group" aria-label="Language">${Object.entries(TITLE_LANGUAGES).map(([key, [code, name]], index) =>
