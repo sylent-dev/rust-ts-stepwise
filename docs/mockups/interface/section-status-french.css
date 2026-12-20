@@ -14,14 +14,8 @@
 /* 2. The state ends with … */
 .status-board[data-fit="ellipsis"] .app-status > b { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 
-/* 3. The cursor goes: what passes the bar goes to a second line, which the bar hides; the cursor,
-   last, goes first. */
-.status-board[data-fit="cursor"] .app-status { flex-wrap: wrap; align-content: flex-start; }
-.status-board[data-fit="cursor"] .app-status > * { height: 30px; line-height: 30px; }
-.status-board[data-fit="cursor"] .app-status > b { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-
-/* 4. Speed, then the cursor go: measured by the script of the section, the state whole until both
-   are gone. */
-.status-board[data-fit="speed"] .app-status > b { flex: none; }
-.status-board[data-fit="speed"] .app-status.is-cut > b { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.status-board [hidden] { display: none; }
+/* The tip of the browser, drawn under the pointer that rests on the state: its look varies with the
+   system; this one is the plain box of Chromium on Linux. */
+.status-pointed { position: relative; padding-bottom: 34px; }
+.status-tip { position: absolute; left: 118px; bottom: 0; padding: 3px 7px; background: #f8f9fa; color: #212529; border: 1px solid #adb5bd; border-radius: 2px; font: 12px/1.4 system-ui, sans-serif; white-space: nowrap; box-shadow: 0 2px 6px #0004; }
+.status-pointer { position: absolute; left: 112px; bottom: 31px; }

@@ -1,14 +1,13 @@
 // Section, open (step 31b2): the status bar in French, whose longest states don't hold in the half
-// of a window of 1280 pixels. Each tab hides something else once the bar is too short; the slider
-// sets the width of the bar, 640 pixels being the code of a window of 1280.
+// of a window of 1280 pixels. Each tab hides the end of the state otherwise once the bar is too
+// short, the whole state in the tip of the browser under the pointer; the slider sets the width of
+// the bar, 640 pixels being the code of a window of 1280.
 
 VARIANTS.statusFit = {
   label: "French status bar",
   options: {
-    reminder: "1. The reminder goes",
-    ellipsis: "2. The state ends with …",
-    cursor: "3. The cursor goes",
-    speed: "4. Speed, then the cursor go",
+    reminder: "1. The reminder goes, a tip on hover",
+    ellipsis: "2. The state ends with …, a tip on hover",
   },
   fallback: "reminder",
 };
@@ -40,18 +39,14 @@ const frenchStatus = ({ state, reminder, tone, errors, steps }, words = { speed:
     <span class="app-cursor">${words.cursor}</span>
   </div>`;
 
-// Tab 4 hides the name of the speed, then the cursor, while the bar is too short: measured, since
-// what is too short depends on the length of the state.
+// A state cut, its reminder gone or its end in …, shows whole in the tip of the browser, as the
+// squares of the speed name their speed: measured, since what is cut depends on the length of the
+// state and on the width of the bar.
 function fitFrenchStatus(bar) {
-  const hidden = [bar.querySelector(".status-speed-name"), bar.querySelector(".app-cursor")];
-  for (const element of hidden) element.hidden = false;
-  bar.classList.remove("is-cut");
-  if (document.documentElement.dataset.statusFit !== "speed") return;
-  for (const element of hidden) {
-    if (bar.scrollWidth <= bar.clientWidth) return;
-    element.hidden = true;
-  }
-  bar.classList.toggle("is-cut", bar.scrollWidth > bar.clientWidth);
+  const state = bar.querySelector("b");
+  const cut = state.scrollWidth > state.clientWidth || state.scrollHeight > state.clientHeight;
+  if (cut) state.title = state.textContent.trim();
+  else state.removeAttribute("title");
 }
 const statusObserver = new ResizeObserver(entries => {
   for (const entry of entries) fitFrenchStatus(entry.target);
@@ -62,10 +57,13 @@ SECTIONS.push(["Open: the status bar in French", () => {
     statusObserver.disconnect();
     for (const bar of document.querySelectorAll(".status-french")) statusObserver.observe(bar);
   });
-  return `<p class="status-intro">At 1280 pixels, the code and its bar are 640 pixels wide: the longest French state passes the edge by about 57 pixels, and today the bar cuts what passes it, the cursor first. The slider widens the bar, as a wider window does.</p>
+  return `<p class="status-intro">At 1280 pixels, the code and its bar are 640 pixels wide: the longest French state passes the edge by 41 to 84 pixels, as its line and its steps grow, and today the bar cuts what passes it, the cursor first. A state cut shows whole in the tip of the browser, under the pointer: drawn on the first French bar, and live on every bar cut. The slider widens the bar, as a wider window does.</p>
   <div class="status-board" data-fit="${chosen.statusFit}">
     <figure><figcaption>English, for comparison: paused on a breakpoint</figcaption>${frenchStatus(
       { state: "Paused at line 12 · breakpoint", reminder: "Reset to edit", tone: "paused", steps: "1,234 steps" }, { speed: "Speed", cursor: "Ln 12, Col 5" })}</figure>
+    <figure class="status-pointed"><figcaption>Paused on a breakpoint, the pointer resting on the state</figcaption>${frenchStatus(FRENCH_STATUS[3])}
+      <svg class="status-pointer" viewBox="0 0 12 18" width="12" height="18" aria-hidden="true"><path d="M1 1 L1 15 L4.5 11.5 L7 17 L9 16 L6.5 10.5 L11 10.5 Z" fill="#fff" stroke="#000" stroke-width="1" stroke-linejoin="round"/></svg>
+      <span class="status-tip">${FRENCH_STATUS[3].state} · ${FRENCH_STATUS[3].reminder}</span></figure>
     ${FRENCH_STATUS.map(status => `<figure><figcaption>${status.caption}</figcaption>${frenchStatus(status)}</figure>`).join("")}
   </div>`;
 }]);
