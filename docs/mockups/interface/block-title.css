@@ -31,3 +31,12 @@
 .title-window.is-scene:not([data-scene="played"]) :is(.title-name img, .title-play) { opacity: 0; }
 .title-window.is-scene:not([data-scene="played"]) .title-name span { clip-path: inset(0 100% 0 0); }
 .title-window.is-scene:not([data-scene="played"]) .title-grid { opacity: 0; }
+
+/* The choice of the language: two codes, the one chosen in the color of the text and in bold, the
+   other in gray, as high as the gear and beside it, so that the settings of the game stand in one
+   corner (decided on 2026-12-20, over the top left and the bottom right corners); under the veil of
+   the settings, where the gear stays over it. */
+.title-languages { position: absolute; z-index: 3; top: var(--space-12); right: calc(var(--space-12) + 30px + var(--space-8)); display: flex; align-items: center; gap: var(--space-2); color: var(--weak); font-size: var(--size-small); }
+.app-window .title-languages button { height: 30px; padding: 0 var(--space-6); background: none; border: 0; border-radius: var(--radius); color: var(--weak); font: inherit; font-weight: var(--weight-control); letter-spacing: var(--tracking-label); }
+.app-window .title-languages button:hover { background: var(--band-hover); color: var(--text); }
+.app-window .title-languages button[aria-pressed="true"] { color: var(--text); font-weight: var(--weight-strong); }

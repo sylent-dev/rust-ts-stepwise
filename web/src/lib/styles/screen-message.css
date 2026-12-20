@@ -113,3 +113,14 @@
 .screen-message.is-phone p {
 	font-size: var(--size-title);
 }
+
+/* A text of a message of the page itself, in every language that has it (lib/page/page-fill.ts):
+   one under the other without JavaScript, which nothing can tell the language without, and the
+   one of the page alone with it, the script of the page hiding the others. */
+.page-texts > span {
+	display: block;
+}
+
+.page-texts > [hidden] {
+	display: none;
+}

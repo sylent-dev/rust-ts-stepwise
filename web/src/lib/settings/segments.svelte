@@ -1,5 +1,5 @@
 <!-- A choice between a few values side by side, the one chosen filled with the color of the
-     text: the theme in the settings. They are the radio buttons of the browser, drawn as
+     text: the language and the theme in the settings. They are the radio buttons of the browser, drawn as
      segments: Tab stops once on the group, the arrows go from a value to the next and choose
      it, as the pointer does. When the value changes, the fill slides to its segment and the
      texts turn with it (see Motion in docs/design-system.md). -->
@@ -11,14 +11,19 @@
 		labelledby: string;
 		/** The `id` of the sentence that says more about the choice, when it has one. */
 		describedby?: string;
-		/** The values, from left to right, each with its text. */
-		options: readonly { value: Value; label: string }[];
+		/**
+		 * The values, from left to right, each with its text, and the language of that text when
+		 * it is written in a language of its own, as a language named in its own language.
+		 */
+		options: readonly { value: Value; label: string; lang?: string }[];
 		/** The value chosen. */
 		value: Value;
 		onchoose: (value: Value) => void;
+		/** Whether the value chosen takes the keyboard as its panel opens. */
+		focused?: boolean;
 	}
 
-	let { labelledby, describedby, options, value, onchoose }: Props = $props();
+	let { labelledby, describedby, options, value, onchoose, focused = false }: Props = $props();
 
 	/** What makes one group of the radio buttons. */
 	const group = $props.id();
@@ -49,11 +54,13 @@
 		></span>
 	{/if}
 	{#each options as option, index (option.value)}
-		<label bind:borderBoxSize={boxes[index]}>
+		<label bind:borderBoxSize={boxes[index]} lang={option.lang}>
+			<!-- svelte-ignore a11y_autofocus (the focus moves into a panel that opens again, as the learner left it, never into a page that loads) -->
 			<input
 				type="radio"
 				name={group}
 				checked={option.value === value}
+				autofocus={focused && option.value === value}
 				onchange={() => onchoose(option.value)}
 			/>
 			{option.label}

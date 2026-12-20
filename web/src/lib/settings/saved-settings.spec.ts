@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { LANGUAGES } from '#lib/i18n.ts';
 import { SPEEDS } from '#lib/run/pace.ts';
 import { storeWith } from '#lib/storage/test-support.ts';
 import { loadSettings, saveSettings, SETTINGS_KEY } from './saved-settings.ts';
@@ -11,6 +12,36 @@ describe('the settings saved', () => {
 
 	it('are the defaults at a first visit', () => {
 		expect(loadSettings(storeWith(SETTINGS_KEY).store)).toEqual(DEFAULT_SETTINGS);
+	});
+
+	it.each(LANGUAGES)('come back as they were saved, with the language %s', (language) => {
+		const { store } = storeWith(SETTINGS_KEY);
+		saveSettings(store, { ...DEFAULT_SETTINGS, language });
+		expect(loadSettings(store)).toEqual({ ...DEFAULT_SETTINGS, language });
+	});
+
+	it('have no language until the learner chooses one, which then stays', () => {
+		const { store, held } = storeWith(SETTINGS_KEY);
+		saveSettings(store, DEFAULT_SETTINGS);
+		expect(JSON.parse(held[SETTINGS_KEY] ?? '')).not.toHaveProperty('language');
+		expect(loadSettings(store).language).toBeUndefined();
+	});
+
+	it('keep a language that another tab chose, which this one hasn’t heard of yet', () => {
+		const { store, held } = storeWith(SETTINGS_KEY, '{"language":"fr","version":1}');
+		saveSettings(store, { ...DEFAULT_SETTINGS, theme: 'night-desk' });
+		expect(JSON.parse(held[SETTINGS_KEY] ?? '')).toMatchObject({
+			language: 'fr',
+			theme: 'night-desk'
+		});
+	});
+
+	it.each([
+		['a language that Stepwise doesn’t speak', '{"language":"de","version":1}'],
+		['a tag with its region', '{"language":"fr-FR","version":1}'],
+		['a language that isn’t a tag', '{"language":["fr"],"version":1}']
+	])('have no language with %s', (_, value) => {
+		expect(loadSettings(storeWith(SETTINGS_KEY, value).store).language).toBeUndefined();
 	});
 
 	it.each(THEMES)('come back as they were saved, with the theme %s', (theme) => {
@@ -39,8 +70,15 @@ describe('the settings saved', () => {
 
 	it('are saved with the version of their shape, the speed as its steps per second', () => {
 		const { store, held } = storeWith(SETTINGS_KEY);
-		saveSettings(store, { theme: 'night-desk', speed: 5, sounds: true, music: false });
+		saveSettings(store, {
+			language: 'fr',
+			theme: 'night-desk',
+			speed: 5,
+			sounds: true,
+			music: false
+		});
 		expect(JSON.parse(held[SETTINGS_KEY] ?? '')).toEqual({
+			language: 'fr',
 			theme: 'night-desk',
 			speed: 5,
 			sounds: true,
@@ -50,14 +88,11 @@ describe('the settings saved', () => {
 	});
 
 	it('keep beside them a field that a later version saved', () => {
-		const { store, held } = storeWith(
-			SETTINGS_KEY,
-			'{"theme":"day-desk","language":"fr","version":1}'
-		);
-		saveSettings(store, { theme: 'night-desk', speed: 5, sounds: false, music: true });
+		const { store, held } = storeWith(SETTINGS_KEY, '{"theme":"day-desk","volume":11,"version":1}');
+		saveSettings(store, { ...DEFAULT_SETTINGS, theme: 'night-desk', speed: 5, music: true });
 		expect(JSON.parse(held[SETTINGS_KEY] ?? '')).toEqual({
 			theme: 'night-desk',
-			language: 'fr',
+			volume: 11,
 			speed: 5,
 			sounds: false,
 			music: true,
@@ -66,12 +101,9 @@ describe('the settings saved', () => {
 	});
 
 	it('replace what they can’t read, and what an older version saved', () => {
-		for (const value of [
-			'{"theme":"night-de',
-			'{"theme":"day-desk","language":"fr","version":0}'
-		]) {
+		for (const value of ['{"theme":"night-de', '{"theme":"day-desk","volume":11,"version":0}']) {
 			const { store, held } = storeWith(SETTINGS_KEY, value);
-			saveSettings(store, { theme: 'night-desk', speed: 5, sounds: false, music: true });
+			saveSettings(store, { ...DEFAULT_SETTINGS, theme: 'night-desk', speed: 5, music: true });
 			expect(JSON.parse(held[SETTINGS_KEY] ?? '')).toEqual({
 				theme: 'night-desk',
 				speed: 5,
@@ -83,9 +115,9 @@ describe('the settings saved', () => {
 	});
 
 	it('leave what a newer version saved, which they can’t read', () => {
-		const newer = '{"theme":"day-desk","language":"fr","version":2}';
+		const newer = '{"theme":"day-desk","volume":11,"version":2}';
 		const { store, held } = storeWith(SETTINGS_KEY, newer);
-		saveSettings(store, { theme: 'night-desk', speed: 5, sounds: false, music: true });
+		saveSettings(store, { ...DEFAULT_SETTINGS, theme: 'night-desk', speed: 5, music: true });
 		expect(held[SETTINGS_KEY]).toBe(newer);
 	});
 

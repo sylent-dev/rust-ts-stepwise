@@ -59,12 +59,21 @@ new MutationObserver(() => {
 // progress is cleared (the owner, 2026-12-08).
 const SETTINGS_CLEAR = '<button type="button" class="settings-clear"><span class="settings-clear-names"><span>Clear all progress</span><span>Progress cleared</span></span><span class="settings-clear-fill" aria-hidden="true">Clear all progress</span></button>';
 
+// The languages of the interface, each named in its own language, so that a learner who doesn't read
+// the one shown finds theirs. Language is the first setting, the one that a learner who doesn't read
+// English looks for first, and its sentence says what stays in English, as the one of Theme says what
+// doesn't change: a learner who chooses French may wonder whether `forward()` becomes French (decided
+// on 2026-12-20, over the codes EN and FR, the row after Music, and no sentence). A click chooses the
+// language: in the application, the page then reloads in it.
+const SETTINGS_LANGUAGES = { en: '<span lang="en">English</span>', fr: '<span lang="fr">Français</span>' };
+
 // `sounds` and `music` are the states of the settings Sounds and Music, both off by default. Music is a
 // setting of its own, so that a learner may keep the sounds of a run without the music while they
 // think, or the reverse (the owner, 2026-12-14, over Sounds alone and over Sounds in three choices).
 function appSettings({ sounds = false, music = false } = {}) {
   return `<div class="app-veil"><div class="app-popup app-settings">
     <div class="app-shortcuts-head"><b>Settings</b><button type="button" title="Close">${ICONS.close(16)}</button></div>
+    <div class="settings-row"><div><b>Language</b><p>In your code, the words of Stepwise stay in English.</p></div>${settingsSegments(SETTINGS_LANGUAGES, "en", "data-settings-language")}</div>
     <div class="settings-row"><div><b>Theme</b><p>Only the interface changes: the map keeps its look.</p></div>${settingsSegments(SETTINGS_THEMES, chosen.theme, "data-settings-theme")}</div>
     <div class="settings-row"><b>Sounds</b>${settingsSegments({ off: "Off", on: "On" }, sounds ? "on" : "off", "data-settings-sounds")}</div>
     <div class="settings-row"><b>Music</b>${settingsSegments({ off: "Off", on: "On" }, music ? "on" : "off", "data-settings-music")}</div>
