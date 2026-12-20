@@ -1,19 +1,27 @@
 // The choice of the language (see Interface language in specs.md): **EN · FR** beside the gear
 // of the title screen and **Language** in the settings, the language of the browser until the
 // learner chooses; a change reloads the page in the language chosen, the screen found as it was
-// left, and every other tab with it. These tests check the wiring; the texts of each language are
-// checked by the tests of Vitest.
+// left, and every other tab with it. These tests check the wiring, and find the buttons of a page
+// in French by their French names; the texts of each language are checked by the tests of Vitest.
 import type { Page } from '@playwright/test';
-import { expect, test, titleScreen } from './test-support.ts';
+import {
+	cursorOf,
+	expect,
+	stateBoxOf,
+	stateOf,
+	statusBarBox,
+	test,
+	titleScreen
+} from './test-support.ts';
 
-/** The choice of the language on the title screen. */
-function languageCodes(page: Page) {
-	return page.getByRole('group', { name: 'Language' });
+/** The choice of the language on the title screen, named in the language of the page. */
+function languageCodes(page: Page, name = 'Language') {
+	return page.getByRole('group', { name });
 }
 
-/** The settings, open. */
-function settingsPanel(page: Page) {
-	return page.getByRole('dialog', { name: 'Settings' });
+/** The settings, open, named in the language of the page. */
+function settingsPanel(page: Page, name = 'Settings') {
+	return page.getByRole('dialog', { name });
 }
 
 /** The language of the page, as its script gave it. */
@@ -61,16 +69,42 @@ test.describe('A browser in French', () => {
 	test('opens Stepwise in French, which the settings don’t save', async ({ page }) => {
 		await page.goto('');
 		await expectLanguage(page, 'fr');
-		await expect(languageCodes(page).getByRole('button', { name: 'Français' })).toHaveAttribute(
-			'aria-pressed',
-			'true'
-		);
+		await expect(
+			languageCodes(page, 'Langue').getByRole('button', { name: 'Français' })
+		).toHaveAttribute('aria-pressed', 'true');
 		expect(await savedLanguage(page)).toBeUndefined();
+	});
+
+	// Its longest state passes the bar in the smallest window: it ends with …, and the rest of the
+	// bar keeps its place.
+	test('cuts a state too long for the status bar, whole in the tip of the browser', async ({
+		page
+	}) => {
+		await page.goto('sandbox');
+		// Comments run nothing: the program pauses at once, before its line 12.
+		const code = page.getByRole('textbox', { name: 'Ton code' });
+		await code.fill(`${'#\n'.repeat(11)}turn_left()`);
+		await code.press('Control+End');
+		await page.keyboard.press('F9');
+		await page.keyboard.press('Control+Enter');
+		const paused = 'En pause à la ligne 12 · point d’arrêt · Réinitialiser pour modifier';
+		await expect(stateOf(page)).toHaveText(paused);
+		await expect(stateBoxOf(page)).toHaveAttribute('title', paused);
+
+		const bar = await statusBarBox(page);
+		const cursor = await cursorOf(page).boundingBox();
+		if (!cursor) throw new Error('The place of the cursor isn’t drawn.');
+		expect(cursor.x + cursor.width).toBeLessThanOrEqual(bar.x + bar.width);
+
+		// Reset brings back a state that holds, without a tip.
+		await page.keyboard.press('Control+Shift+Enter');
+		await expect(stateOf(page)).toHaveText('Prêt');
+		await expect(stateBoxOf(page)).not.toHaveAttribute('title');
 	});
 
 	test('keeps English once the learner has chosen it', async ({ page }) => {
 		await page.goto('');
-		await languageCodes(page).getByRole('button', { name: 'English' }).click();
+		await languageCodes(page, 'Langue').getByRole('button', { name: 'English' }).click();
 		await expectLanguage(page, 'en');
 		expect(await savedLanguage(page)).toBe('en');
 		await page.goto('levels');
@@ -91,10 +125,10 @@ test.describe('A new language', () => {
 		await expectAtRestAtOnce(page);
 		expect(await savedLanguage(page)).toBe('fr');
 
-		// The next screen opens as usual, and so does the title screen after it.
-		await page.getByRole('button', { name: 'Play' }).click();
+		// The next screen opens as usual, in French, and so does the title screen after it.
+		await page.getByRole('button', { name: 'Jouer' }).click();
 		await expect(page).toHaveURL(/\/levels$/);
-		await page.getByTitle('Title screen').click();
+		await page.getByTitle('Écran titre').click();
 		await expect(titleScreen(page)).toHaveAttribute('data-scene', 'playing');
 	});
 
@@ -108,16 +142,17 @@ test.describe('A new language', () => {
 			await settingsPanel(page).getByText('Français').click();
 			await expectLanguage(page, 'fr');
 			await expect(page).toHaveURL(new RegExp(`/${screen}$`));
-			const french = settingsPanel(page).getByRole('radio', { name: 'Français' });
+			const settings = settingsPanel(page, 'Réglages');
+			const french = settings.getByRole('radio', { name: 'Français' });
 			await expect(french).toBeChecked();
 			await expect(french).toBeFocused();
 
 			// Closed, it gives the keyboard back to its button; opened again, to its cross, as usual.
 			await page.keyboard.press('Escape');
-			await expect(settingsPanel(page)).toBeHidden();
-			await expect(page.getByRole('button', { name: 'Settings' })).toBeFocused();
-			await page.getByRole('button', { name: 'Settings' }).click();
-			await expect(settingsPanel(page).getByRole('button', { name: 'Close' })).toBeFocused();
+			await expect(settings).toBeHidden();
+			await expect(page.getByRole('button', { name: 'Réglages' })).toBeFocused();
+			await page.getByRole('button', { name: 'Réglages' }).click();
+			await expect(settings.getByRole('button', { name: 'Fermer' })).toBeFocused();
 		});
 	}
 

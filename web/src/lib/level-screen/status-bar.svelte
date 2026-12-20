@@ -9,7 +9,10 @@
      status bar of a code editor takes no stop of Tab. Each names its speed in the tip of the
      browser, as the buttons of a band do, and a press on one leaves the keyboard where it was,
      the code most often. The number of errors is for the pointer too, which lists them in the
-     console: the keyboard has **Run**, which lists them as well. -->
+     console: the keyboard has **Run**, which lists them as well.
+
+     A state too long for the bar, in a language longer than English, ends with …, and shows whole
+     in the tip of the browser under the pointer; what stands on its right keeps its place. -->
 <script lang="ts">
 	import type { Cursor } from '#lib/editor/cursor.ts';
 	import { t } from '#lib/i18n.ts';
@@ -63,6 +66,25 @@
 		else if (event.animationName.endsWith('status-fade')) flash.end();
 	}
 
+	/** The state as the bar shows it: the reason of the flash while it holds. */
+	const stateText = $derived(holding ? t('status-locked') : status.text);
+
+	/** The box of the state, and its width, which the bar shrinks when it lacks room. */
+	let stateBox = $state<HTMLElement>();
+	let stateWidth = $state(0);
+
+	/** The whole state in the tip of the browser, while the bar cuts it; none otherwise. */
+	let stateTip = $state<string>();
+
+	// Measured once the page shows a new state or a new width of the bar, either of which may cut
+	// the state.
+	$effect(() => {
+		const text = stateText;
+		const cut =
+			stateBox !== undefined && stateWidth > 0 && stateBox.scrollWidth > stateBox.clientWidth;
+		stateTip = cut ? text : undefined;
+	});
+
 	/** The squares lit: those of the speeds up to the one in use. */
 	const lit = $derived(SPEEDS.indexOf(speed.current));
 
@@ -74,8 +96,11 @@
 
 <div class="status-bar {status.tone}" class:flashing class:holding {onanimationend} bind:this={bar}>
 	<!-- Read to a screen reader as it changes: the state alone, since the steps change too
-	     often. -->
-	<span class="state" role="status">{holding ? t('status-locked') : status.text}</span>
+	     often. The tip of a state cut is on the box around it, so that a screen reader never takes
+	     it for the name of the state. -->
+	<span class="state" title={stateTip} bind:this={stateBox} bind:clientWidth={stateWidth}
+		><span role="status">{stateText}</span></span
+	>
 	{#if errors > 0}
 		<button
 			type="button"
@@ -114,8 +139,7 @@
 
 <style>
 	/* Its numbers change in place while a program runs: figures of one width, so that the text
-	   doesn't shake. 30 pixels high, as in the mock-up. What a longer language wouldn't fit in a
-	   window of 1280 pixels is hidden rather than pushed past the edge (see the backlog). */
+	   doesn't shake. 30 pixels high, as in the mock-up. */
 	.status-bar {
 		/* The flash: the reason held on the amber for most of its time, then the amber fading
 		   under the state, in its own color; tuned by eye (decided on 2026-11-23: a reason that
@@ -138,9 +162,21 @@
 		white-space: nowrap;
 	}
 
+	/* The state shrinks when the bar lacks room, as the French of a pause on a breakpoint in a
+	   window of 1280 pixels: it ends with …, and the rest of the bar keeps its size. */
 	.state {
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
 		color: var(--accent-text);
 		font-weight: var(--weight-strong);
+	}
+
+	.errors,
+	.steps,
+	.speed,
+	.cursor {
+		flex: none;
 	}
 
 	/* The number of errors lists them in the console: a button that keeps the look of the text
