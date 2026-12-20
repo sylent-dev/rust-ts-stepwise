@@ -29,6 +29,7 @@ How a text is written (its voice, its capitals, its punctuation, its numbers) is
 | Finding the word at the cursor in the manual (F1, Ctrl+click) | *look up* | | **Look up in the manual**: the verb of a dictionary, which never meets those of the sensors (*look*, *look at*, *look for*). |
 | The list of the words, opened with Ctrl+Space | **Commands** | | *No command found with “pizza”.* |
 | The panel after a level done | *success panel* | | In the documents alone. |
+| The language of the interface (English, French) | *language* | | The row **Language** of the settings, each language named in its own language (**English**, **Français**). Never the language of the programs, which a text names *Stepwise*: *a word of Stepwise*. |
 
 ## The map
 
@@ -108,7 +109,7 @@ How a text is written (its voice, its capitals, its punctuation, its numbers) is
 | A line of the code or of the console | *line* | | A line of paint on the map is named with its color (*the red line*, see The map). |
 | What a line says to do | *instruction* | *statement* | *One instruction per line.* |
 | A function that Stepwise gives (`forward()`) | *command* | *built-in function* | Defined once in the manual: *a function that Stepwise gives*. |
-| A word that Stepwise knows (`while`, `forward`, `red`) | *word of the language* | *keyword* | *`elif` is not a word of Stepwise.* |
+| A word that Stepwise knows (`while`, `forward`, `red`) | *word of Stepwise* | *keyword* | *`elif` is not a word of Stepwise.* *In your code, the words of Stepwise stay in English.* *Word of the language* in the documents alone: in a text, *the language* reads as English or French, since the row **Language** of the settings. |
 | Lines indented under a line that ends with `:` | *block* | *body* | A block of code alone: never a part of the screen, nor a group of houses. |
 | The spaces at the start of a line | *indentation* | | *indented by four spaces*. |
 | Text that the robot skips | *comment* | | |
