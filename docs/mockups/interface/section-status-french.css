@@ -1,0 +1,27 @@
+/* Section, open (step 31b2): the status bar in French, at the width of the slider. */
+.status-intro { max-width: 880px; margin: 4px 0 12px; color: #dee2e6; }
+.status-board { display: grid; gap: var(--space-16); }
+.status-board figure { margin: 0; display: grid; gap: var(--space-6); }
+.status-board figcaption { color: #dee2e6; font-size: 13px; }
+.status-board .app-status { width: var(--status-width, 640px); overflow: hidden; font-family: var(--font-text); line-height: var(--line-text); }
+.status-board .app-status > :not(b) { flex: none; }
+
+/* 1. The reminder goes, whole: the state shrinks, and its reminder goes to a second line, which the
+   state hides. The state itself ends with … only past that. */
+.status-board[data-fit="reminder"] .app-status > b { display: flex; flex-wrap: wrap; min-width: 0; height: 30px; line-height: 30px; overflow: hidden; }
+.status-board[data-fit="reminder"] .status-main { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+
+/* 2. The state ends with … */
+.status-board[data-fit="ellipsis"] .app-status > b { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+
+/* 3. The cursor goes: what passes the bar goes to a second line, which the bar hides; the cursor,
+   last, goes first. */
+.status-board[data-fit="cursor"] .app-status { flex-wrap: wrap; align-content: flex-start; }
+.status-board[data-fit="cursor"] .app-status > * { height: 30px; line-height: 30px; }
+.status-board[data-fit="cursor"] .app-status > b { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+
+/* 4. Speed, then the cursor go: measured by the script of the section, the state whole until both
+   are gone. */
+.status-board[data-fit="speed"] .app-status > b { flex: none; }
+.status-board[data-fit="speed"] .app-status.is-cut > b { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.status-board [hidden] { display: none; }
