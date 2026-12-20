@@ -4,7 +4,7 @@
 // left, and every other tab with it. These tests check the wiring; the texts of each language are
 // checked by the tests of Vitest.
 import type { Page } from '@playwright/test';
-import { expect, test, titleScreen, sceneRobot } from './test-support.ts';
+import { expect, test, titleScreen } from './test-support.ts';
 
 /** The choice of the language on the title screen. */
 function languageCodes(page: Page) {
@@ -19,6 +19,15 @@ function settingsPanel(page: Page) {
 /** The language of the page, as its script gave it. */
 async function expectLanguage(page: Page, language: string): Promise<void> {
 	await expect(page.locator('html')).toHaveAttribute('lang', language);
+}
+
+/**
+ * The title screen, at rest from the moment it shows, its scene never played: read once, never
+ * waited for, since a scene that played would end within the wait of `expect`.
+ */
+async function expectAtRestAtOnce(page: Page): Promise<void> {
+	await expect(titleScreen(page)).toBeAttached();
+	expect(await titleScreen(page).getAttribute('data-scene')).toBe('played');
 }
 
 /** The language that the settings saved, if any. */
@@ -79,8 +88,7 @@ test.describe('A new language', () => {
 		await expect(titleScreen(page)).toHaveAttribute('data-scene', 'played', { timeout: 6000 });
 		await languageCodes(page).getByRole('button', { name: 'Français' }).click();
 		await expectLanguage(page, 'fr');
-		await expect(titleScreen(page)).toHaveAttribute('data-scene', 'played');
-		await expect(sceneRobot(page)).toHaveCount(0);
+		await expectAtRestAtOnce(page);
 		expect(await savedLanguage(page)).toBe('fr');
 
 		// The next screen opens as usual, and so does the title screen after it.
@@ -90,25 +98,28 @@ test.describe('A new language', () => {
 		await expect(titleScreen(page)).toHaveAttribute('data-scene', 'playing');
 	});
 
-	test('chosen in the settings reloads the screen with the settings open, the keyboard on it', async ({
-		page
-	}) => {
-		await page.goto('sandbox');
-		await page.getByRole('button', { name: 'Settings' }).click();
-		await settingsPanel(page).getByText('Français').click();
-		await expectLanguage(page, 'fr');
-		await expect(page).toHaveURL(/\/sandbox$/);
-		const french = settingsPanel(page).getByRole('radio', { name: 'Français' });
-		await expect(french).toBeChecked();
-		await expect(french).toBeFocused();
+	// The gear of a header, and the name of the settings on the home screen.
+	for (const screen of ['sandbox', 'levels']) {
+		test(`chosen in the settings reloads the screen with the settings open, the keyboard on it: ${screen}`, async ({
+			page
+		}) => {
+			await page.goto(screen);
+			await page.getByRole('button', { name: 'Settings' }).click();
+			await settingsPanel(page).getByText('Français').click();
+			await expectLanguage(page, 'fr');
+			await expect(page).toHaveURL(new RegExp(`/${screen}$`));
+			const french = settingsPanel(page).getByRole('radio', { name: 'Français' });
+			await expect(french).toBeChecked();
+			await expect(french).toBeFocused();
 
-		// Closed, it gives the keyboard back to its button; opened again, to its cross, as usual.
-		await page.keyboard.press('Escape');
-		await expect(settingsPanel(page)).toBeHidden();
-		await expect(page.getByRole('button', { name: 'Settings' })).toBeFocused();
-		await page.getByRole('button', { name: 'Settings' }).click();
-		await expect(settingsPanel(page).getByRole('button', { name: 'Close' })).toBeFocused();
-	});
+			// Closed, it gives the keyboard back to its button; opened again, to its cross, as usual.
+			await page.keyboard.press('Escape');
+			await expect(settingsPanel(page)).toBeHidden();
+			await expect(page.getByRole('button', { name: 'Settings' })).toBeFocused();
+			await page.getByRole('button', { name: 'Settings' }).click();
+			await expect(settingsPanel(page).getByRole('button', { name: 'Close' })).toBeFocused();
+		});
+	}
 
 	test('reloads every other tab of Stepwise in it, once', async ({ page, context }) => {
 		await page.goto('levels');
@@ -120,6 +131,7 @@ test.describe('A new language', () => {
 		await expectLanguage(other, 'fr');
 		await expectLanguage(page, 'fr');
 		await expect(page).toHaveURL(/\/levels$/);
+		await expect.poll(() => loads).toBe(1);
 		// Long enough for a second reload, which a page that heard its own reload would start.
 		await page.waitForTimeout(500);
 		expect(loads).toBe(1);
@@ -143,6 +155,6 @@ test.describe('A new language', () => {
 		await languageCodes(page).getByRole('button', { name: 'Français' }).click();
 		await expectLanguage(page, 'fr');
 		await expect(page).toHaveURL(/\?language=fr$/);
-		await expect(titleScreen(page)).toHaveAttribute('data-scene', 'played');
+		await expectAtRestAtOnce(page);
 	});
 });

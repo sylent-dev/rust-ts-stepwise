@@ -32,6 +32,8 @@
 		open = value;
 		if (value || !reopened) return;
 		reopened = false;
+		// Once the veil has closed its dialog, at the next flush: until then, the screen under it
+		// is inert and refuses the focus.
 		void tick().then(() => {
 			(opener?.querySelector('button') ?? opener)?.focus();
 		});

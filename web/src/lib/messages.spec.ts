@@ -12,7 +12,8 @@ import {
 	Visitor,
 	type MessageReference,
 	type Resource,
-	type TermReference
+	type TermReference,
+	type VariableReference
 } from '@fluent/syntax';
 import { describe, expect, it } from 'vitest';
 import {
@@ -196,6 +197,25 @@ class References extends Visitor {
 	override visitTermReference(node: TermReference): void {
 		this.terms.push(node.id.name);
 	}
+}
+
+/** The variables that a message reads: in its text, its variants and its selectors. */
+class Variables extends Visitor {
+	readonly names = new Set<string>();
+
+	override visitVariableReference(node: VariableReference): void {
+		this.names.add(node.id.name);
+	}
+}
+
+/** The variables of each message of a Fluent file, by the name of the message, in order. */
+function readVariables(resource: Resource): (readonly [string, string])[] {
+	return resource.body.flatMap((entry) => {
+		if (entry.type !== 'Message') return [];
+		const read = new Variables();
+		read.visit(entry);
+		return [[entry.id.name, [...read.names].sort().join(' ')] as const];
+	});
 }
 
 /** What the messages of a Fluent file read. Fluent only looks for them when a message shows. */
@@ -443,6 +463,16 @@ describe.each(translations)('the Fluent files in %s', (language) => {
 		const readOwnTerms = read.flatMap((references) => references.terms);
 		expect(readNames.filter((name) => !names.includes(name))).toEqual([]);
 		expect(readOwnTerms.filter((name) => !ownTerms.includes(name))).toEqual([]);
+	});
+
+	// A variable written another way shows as it is, `{$nombre}`, and one left out leaves
+	// `tAround` and `tPieces` without the value that they cut the text around.
+	it('read the variables of English, no more, no fewer', () => {
+		const reference = new Map(files.flatMap(({ resource }) => readVariables(resource)));
+		const differing = parse(own)
+			.flatMap(({ resource }) => readVariables(resource))
+			.filter(([name, read]) => read !== (reference.get(name) ?? ''));
+		expect(differing).toEqual([]);
 	});
 
 	// A learner who doesn't read the language shown finds theirs by its name.

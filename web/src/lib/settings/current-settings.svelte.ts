@@ -63,11 +63,12 @@ function reloadIn(language: Language, change: LanguageChange): void {
 
 /**
  * Chooses the language of the interface: it is saved, then the page reloads in it, the screen as
- * it was left, `change` saying whether the settings were open over it. The language chosen
- * changes nothing; another one chosen before the page leaves takes the place of the first.
+ * it was left, `change` saying whether the settings were open over it. The language of the page
+ * changes nothing while the page stays; once it leaves, the last language chosen wins, and the
+ * same one chosen again starts its reload again, which the learner may have stopped.
  */
 export function chooseLanguage(language: Language, change: LanguageChange): void {
-	if (language === chosenLanguage()) return;
+	if (leavingFor === undefined && language === LANGUAGE) return;
 	current.language = language;
 	saveSettings(store, current);
 	reloadIn(language, change);
