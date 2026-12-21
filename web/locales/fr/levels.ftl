@@ -35,7 +35,7 @@ level-first-steps-hint = Appuie sur **{ command-run }** : où le robot s’arr�
 
 level-around-the-corner-title = Au coin de la rue
 level-around-the-corner-goal = Emmène le robot jusqu’au carré, en tournant aux deux coins du couloir.
-level-around-the-corner-hint = Suis le couloir du doigt depuis le robot : compte les cases tout droit, puis dis de quel côté le robot tourne, vers sa propre gauche ou vers sa propre droite.
+level-around-the-corner-hint = Suis le couloir du doigt depuis le robot : compte les cases tout droit, puis dis de quel côté le robot tourne, à sa propre gauche ou à sa propre droite.
 
 level-mixed-up-lines-title = Lignes en vrac
 level-mixed-up-lines-goal = Remets ces lignes dans le bon ordre, pour que le robot atteigne le carré.
@@ -55,12 +55,10 @@ level-bug-hunt-hint = La ligne où le robot se cogne n’est pas toujours la lig
 
 level-big-waves-title = Grosses vagues
 level-big-waves-goal = Traverse les vagues, puis suis le couloir jusqu’au carré.
-level-big-waves-hint = Appuie sur **{ command-step }** tout au long de la première vague : quand le bloc se termine, le robot est-il au pied de la vague suivante, tourné vers la droite comme au départ ?
+level-big-waves-hint = Appuie sur **{ command-step }** jusqu’au bout de la première vague : quand le bloc se termine, le robot est-il au pied de la vague suivante, tourné vers la droite comme au départ ?
 
 level-small-waves-title = Petites vagues
 level-small-waves-goal = Des vagues plus petites cette fois : traverse-les jusqu’au carré.
-# « du niveau » devant le titre d’un autre niveau : sans lui, le titre se lirait comme des mots
-# de la phrase.
 level-small-waves-hint = Suis une vague du doigt, du robot jusqu’au pied de la suivante : en quoi est-elle différente d’une vague du niveau { level-big-waves-title } ? Puis compte les vagues sur la carte.
 
 level-red-carpet-title = Tapis rouge
@@ -73,7 +71,7 @@ level-sunny-square-hint = Le robot est déjà sur la première case d’un côt�
 
 level-oops-wrong-row-title = Oups, mauvaise rangée
 level-oops-wrong-row-goal = Efface la ligne rouge, puis peins-la en bleu sur la rangée du dessous.
-level-oops-wrong-row-hint = Appuie sur **{ command-step }** une fois le rouge effacé : où est le robot, et vers où est-il tourné, quand le pinceau se baisse ?
+level-oops-wrong-row-hint = Une fois le rouge effacé, appuie sur **{ command-step }** : où est le robot, et de quel côté est-il tourné, quand le pinceau se baisse ?
 
 level-where-is-the-wall-title = Où est le mur ?
 level-where-is-the-wall-goal = Va jusqu’au carré près du mur. Ce niveau a trois cartes, et le mur n’est jamais au même endroit : un seul programme doit toutes les réussir.
@@ -101,11 +99,11 @@ level-street-lights-hint = Observe les cases au drapeau rouge : de quel côté 
 
 level-two-colors-one-path-title = Deux couleurs, un chemin
 level-two-colors-one-path-goal = Une ligne jaune et bleue, différente sur chaque carte : suis-la jusqu’au carré, à son bout.
-level-two-colors-one-path-hint = Appuie sur **{ command-step }** jusqu’à l’endroit où le robot quitte la ligne : quelle couleur, de quel côté, tes conditions n’ont-elles pas cherchée ?
+level-two-colors-one-path-hint = Appuie sur **{ command-step }** jusqu’à l’endroit où le robot quitte la ligne jaune et bleue : quelle couleur, de quel côté, tes conditions n’ont-elles pas cherchée ?
 
 level-corner-to-corner-title = D’un coin à l’autre
 level-corner-to-corner-goal = Va jusqu’au coin opposé de la pièce : elle n’a jamais la même taille.
-level-corner-to-corner-hint = Où le robot s’arrête-t-il sur chaque carte, et de quel côté est le coin opposé, de là ?
+level-corner-to-corner-hint = Où le robot s’arrête-t-il sur chaque carte, et, de là, de quel côté est le coin opposé ?
 
 level-blue-frame-title = Le cadre bleu
 level-blue-frame-goal = Peins en bleu le bord de la pièce, et rien d’autre : la pièce n’a jamais la même taille.

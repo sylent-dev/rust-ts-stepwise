@@ -4,7 +4,8 @@
 # sans commentaire restant sans, pour qu’une ligne ait le même numéro dans chaque langue : le cœur
 # le vérifie, et `cargo test` pour chaque fichier. Les niveaux dans l’ordre du jeu, puis le bac à
 # sable. Les règles du français sont celles des textes (In French, sous Messages de
-# `docs/design-system.md`) ; un commentaire dit sa tâche comme un titre, sans point final.
+# `docs/design-system.md`) ; le commentaire d’un niveau dit sa tâche comme un titre, sans point
+# final, et ceux du bac à sable sont des phrases, comme en anglais.
 #
 # Les niveaux des chapitres 8 à 11 viennent à l’étape 31c2 de `roadmap.md` : leur code de départ
 # reste en anglais d’ici là.
@@ -90,7 +91,7 @@ starting_code = '''
 [[levels]]
 name = "oops-wrong-row"
 starting_code = '''
-# Efface la ligne rouge, puis peins-la en bleu dessous
+# Efface la ligne rouge, puis peins-la en bleu sur la rangée du dessous
 '''
 
 [[levels]]
@@ -192,7 +193,7 @@ starting_code = '''
 [[levels]]
 name = "take-the-red-path"
 starting_code = '''
-# Porte l’objet sur la ligne rouge jusqu’à l’emplacement, sur chaque carte
+# Suis la ligne rouge avec l’objet jusqu’à l’emplacement, sur chaque carte
 '''
 
 [[levels]]

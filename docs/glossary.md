@@ -47,21 +47,21 @@ How a text is written (its voice, its capitals, its punctuation, its numbers) is
 | The joint drawn between two painted cells | *painted passage* | | *stroke* | |
 | What the robot carries | *item* | *objet* | | |
 | Where an item must lie | *slot* | *emplacement* | | *Item slot* in the legend. French: **Emplacement d’objet** in the legend. |
-| A sign of a goal on the map | *mark* | | | Never a cell painted before the run: *the blue cell*. |
+| A sign of a goal on the map | *mark* | *case marquée* | | Never a cell painted before the run: *the blue cell*. French: the cell that has one, *les quatre cases marquées*. |
 | The mark where the robot must end | *the square* | *le carré* | *Where to stand*, *the right place* | The word that the goals use from the first level; **Square** in the legend (decided on 2026-12-18). A square painted on the map is named with its color and its side: *a yellow square of side four*. French: **Carré** in the legend, *un carré jaune de côté quatre*. |
 | A cell to paint | *paint to do* | *peinture à faire* | | |
 | A goal that a run missed | *red flag* | *drapeau rouge* | *the map flags* | A noun: *the cells with a red flag*. French: **Objectif non atteint** in the legend. |
-| A step of a staircase | *stair* | | *step* | *Step* is the one of the program. Its top is named by what stands there, *the square at the top*: *landing* is rare. |
-| A long straight hall, a narrow way that turns, a room as wide as deep | *hall*, *corridor*, *room* | | | |
-| A way that opens on a side of a hall | *street* | | *turning* | *Street lights*: *turning* is British. |
-| A line of paint to follow | *the red line*, *a line in yellow and blue* | | *path*, *the line* alone | Named with its color, since *line* alone is one of the code. The titles keep *path* (*Take the red path*). |
+| A step of a staircase | *stair* | *marche* | *step* | *Step* is the one of the program. Its top is named by what stands there, *the square at the top*: *landing* is rare. French: the staircase is *l’escalier*; near the stairs, *walk* is *aller* or *avancer*, never *marcher*. |
+| A long straight hall, a narrow way that turns, a room as wide as deep | *hall*, *corridor*, *room* | *couloir*, *couloir*, *pièce* | | French: *couloir* for both, which the map tells apart, and *couloir latéral* for a side corridor; a text that names both names the second by its place, never by a second *couloir* alone (decided on 2026-12-21). |
+| A way that opens on a side of a hall | *street* | *rue* | *turning* | *Street lights*: *turning* is British. French: *une rue s’ouvre à la gauche du robot*. |
+| A line of paint to follow | *the red line*, *a line in yellow and blue* | *la ligne rouge*, *une ligne jaune et bleue* | *path*, *the line* alone | Named with its color, since *line* alone is one of the code. The titles keep *path* (*Take the red path*). French: *au sol* for *on the floor*. |
 | A straight band of paint of one color over several cells | *stripe* | | | *The flag*, *New record!*. One cell alone is a *dot*. |
 | A cell painted alone, which the map draws round | *dot* | | *stripe* | The word of the titles *Blue dots* and *Red and yellow dots*; *the yellow and blue dots* of *Garland*. |
 | Paint that turns around itself and grows | *spiral* | | | *the tight spiral* of *Cinnamon roll*, against the one of *Bigger and bigger*. |
-| A cell of a hall with a wall on each side | *door* | | | Defined by the goal of *Blue doors*. The robot stands *in* a door (*Stop in the third door*). A cell painted before the run is named with its color (*the red cell* of *Escape the maze*), never a door. |
+| A cell of a hall with a wall on each side | *door* | *porte* | | Defined by the goal of *Blue doors*. The robot stands *in* a door (*Stop in the third door*). A cell painted before the run is named with its color (*the red cell* of *Escape the maze*), never a door. |
 | A painted cell that turns or stops the robot | *sign* | | | Set by the title *Follow the signs*. A *sign* is also `+` or `:` (see Programming): the two never meet in a level. |
 | A gap in a wall | *opening* | | *passage* | |
-| The rising and falling ground of *Big waves* | *wave* | | | The robot *crosses* the waves, never *rides* them. The underline of an error is a *wavy line*. |
+| The rising and falling ground of *Big waves* | *wave* | *vague* | | The robot *crosses* the waves, never *rides* them. The underline of an error is a *wavy line*. French: *traverser* les vagues, *le pied de la vague*. |
 
 ## The robot
 
@@ -71,7 +71,7 @@ How a text is written (its voice, its capitals, its punctuation, its numbers) is
 | Where it carries an item | *bay* | | | *the bay at its back*. |
 | What paints, what erases | *brush*, *eraser* | *pinceau*, *gomme* | | French: both *baissés* and *levés*, one verb for the gesture and its state: *Baisse le pinceau*, *le pinceau est baissé*. |
 | One move forward or one quarter turn | *move* | *mouvement* | *step* | The group **Move** of the commands. French: never *pas*, the one of the program. The title *Autant de pas* keeps it, as the English titles keep *path*. |
-| Its turns | *a quarter turn to its left*, *to its right* | *un quart de tour à sa gauche*, *à sa droite* | *to the left* | Its own left: the robot may face down. French: *tour* alone is never a loop. |
+| Its turns | *a quarter turn to its left*, *to its right* | *un quart de tour à sa gauche*, *à sa droite* | *to the left* | Its own left: the robot may face down. French: *tour* alone is never a loop; *the turns it knows* are *les quarts de tour qu’il connaît*, and it has no *demi-tour*. |
 | The sides of the screen | *up*, *down*, *left*, *right* | *haut*, *bas*, *gauche*, *droite* | *east*, *north* | The compass belongs to the level files alone. |
 | Taking, leaving, holding an item | *pick up*, *drop*, *carry* | *ramasser*, *poser*, *porter* | | French: *poser*, the plainest, over *déposer* and *lâcher*. |
 | Meeting a wall | *bump into* | *se cogner contre* | *meet* | French: *Le robot s’est cogné contre un mur.* |
@@ -131,7 +131,7 @@ How a text is written (its voice, its capitals, its punctuation, its numbers) is
 | A word that Stepwise knows (`while`, `forward`, `red`) | *word of Stepwise* | *mot de Stepwise* | *keyword* | *`elif` is not a word of Stepwise.* *In your code, the words of Stepwise stay in English.* *Word of the language* in the documents alone: in a text, *the language* reads as English or French, since the row **Language** of the settings. French: *Dans ton code, les mots de Stepwise restent en anglais.* *Mot du langage* in the documents alone. |
 | Lines indented under a line that ends with `:` | *block* | *bloc* | *body* | A block of code alone: never a part of the screen, nor a group of houses. |
 | The spaces at the start of a line | *indentation* | *indentation* | | *indented by four spaces*. French: *indentée de quatre espaces*, **Indenter les lignes**. |
-| Text that the robot skips | *comment* | *commentaire* | | |
+| Text that the robot skips | *comment* | *commentaire* | | French: *le robot l’ignore*; a part of the program that a condition skips is *sautée*. |
 | What the learner names | *name* | *nom* | | **Your names** in the command menu. French: **Tes noms**. |
 | What a name holds, what a call gives | *value* | *valeur* | *argument*, *expression* | *A call gives one value for each parameter.* |
 | A name that a function receives, running a function, lines named to run them again | *parameter*, *call*, *function* | *paramètre*, *appel*, *fonction* | *a call of* | *A call to `forward()`*: *of* is a trace of French. French: *un appel à `forward()`*. |
@@ -150,7 +150,7 @@ How a text is written (its voice, its capitals, its punctuation, its numbers) is
 | A block that runs again | *loop* | *boucle* | | One time through it: *each time*, or *round* for a noun; never *turn*, the robot's. French: *à chaque fois*, never *tour*, the robot’s quarter turn. |
 | How many times a `repeat` runs | *count* | *nombre de fois* | *number* | The variable that counts, whose name the learner chooses, is *your count* in the hints: it becomes the count of a `repeat` (*As high as far*). French: the variable that counts, *ton compteur*, at step 31c. |
 | What Stepwise says is wrong | *error* | *erreur* | | |
-| What is wrong in the code | *mistake* | | | *This program has two mistakes.* A *typo* is a mistake of a letter. |
+| What is wrong in the code | *mistake* | *erreur* | | *This program has two mistakes.* A *typo* is a mistake of a letter. French: *erreur* for the *error* that Stepwise says too, as everyday French has it (*faute* judges and sounds of school); a typo is a *faute de frappe*. |
 | What Stepwise reads before running | *checks* | *vérifications* | | |
 
 ## Words to avoid
@@ -172,7 +172,7 @@ How a text is written (its voice, its capitals, its punctuation, its numbers) is
 | *pas*, for the robot | The status bar counts the steps of the program. | *cases*, *mouvements* |
 | *ligne*, for the map | The lines are the ones of the code. | *rangée*; a line of paint named with its color |
 | *retourner*, for a function | Also read as the robot turning round. | *renvoyer* |
-| *chercher*, *regarder*, but for the sensors | The verbs of the sensors. | *voir dans le manuel* |
+| *chercher*, *regarder*, but for the sensors | The verbs of the sensors. | *voir dans le manuel*; in a hint, *observer* what the learner looks at, *repérer* a line or a cell among others |
 | *langage*, for the interface | The language of the programs. | *langue* |
 | *éditer*, *supporter*, *initier* | Anglicisms: to publish, to bear, to teach the first steps. | *modifier*, *accepter*, *lancer* |
 | *s’il te plaît*, *désolé*, *oups*, *invalide*, *illégal* | As in English (Voice in [`docs/design-system.md`](design-system.md)); *désolé* agrees with Stepwise too. | the rule itself |
