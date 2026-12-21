@@ -3,6 +3,7 @@
 
 use super::{
     GoalNotMet, GoalsError, Level, LevelError, LevelErrorKind, MapElement, Sandbox, StrokeError,
+    TranslationError,
 };
 use crate::color::Color;
 use crate::interpreter::MAX_TEXT_LENGTH;
@@ -448,6 +449,28 @@ mod locked_lines {
         assert_eq!(
             level.locked_code(),
             Some("square()\nrepeat 6:\n    forward()\nsquare()\n")
+        );
+        assert_eq!(level.starting_code(), CALLS);
+    }
+
+    #[test]
+    fn a_translation_changes_the_starting_code_and_keeps_the_locked_lines() {
+        let mut level = locked(CALLS, 2).unwrap();
+        let translated = CALLS.replace("Write the function", "Écris la fonction");
+        assert_eq!(level.translate(translated.clone()), Ok(()));
+        assert_eq!(level.starting_code(), translated);
+        assert_eq!(
+            level.locked_code(),
+            Some("square()\nrepeat 6:\n    forward()\nsquare()\n")
+        );
+    }
+
+    #[test]
+    fn a_translation_refused_leaves_the_starting_code_as_it_was() {
+        let mut level = locked(CALLS, 2).unwrap();
+        assert_eq!(
+            level.translate(CALLS.replace("repeat 6", "repeat 7")),
+            Err(TranslationError::Line(3))
         );
         assert_eq!(level.starting_code(), CALLS);
     }
@@ -1521,6 +1544,21 @@ paints = [{ color = "yellow", path = [[0, 1], [0, 0], [1, 0]] }]
         assert!(map.has_item(Point::new(2, 1)));
         assert!(map.passage(Point::new(0, 0), Direction::South));
         assert_eq!(sandbox.world().robot().direction(), Direction::South);
+    }
+
+    #[test]
+    fn the_sandbox_takes_its_starting_code_in_another_language() {
+        let mut sandbox = Sandbox::from_toml(SANDBOX).unwrap();
+        assert_eq!(sandbox.translate("# Essaie tout ici.\n".to_owned()), Ok(()));
+        assert_eq!(sandbox.starting_code(), "# Essaie tout ici.\n");
+        assert_eq!(
+            sandbox.translate("# Essaie tout ici.\nforward()\n".to_owned()),
+            Err(TranslationError::LineCount {
+                expected: 2,
+                found: 3
+            })
+        );
+        assert_eq!(sandbox.starting_code(), "# Essaie tout ici.\n");
     }
 
     #[test]

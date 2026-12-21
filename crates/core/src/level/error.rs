@@ -1,6 +1,7 @@
-//! The errors of a file of the levels (a level, the sandbox, the list of the chapters): what
-//! only a file can have wrong, and the errors of what it describes (a map, a stroke, goals, the
-//! chapters), which belong to the domain and are wrapped here. Unlike
+//! The errors of a file of the levels (a level, the sandbox, the list of the chapters, the
+//! starting codes of a language): what only a file can have wrong, and the errors of what it
+//! describes (a map, a stroke, goals, the chapters, the starting codes), which belong to the
+//! domain and are wrapped here; and the error of a starting code that a translation changes. Unlike
 //! those of the language, only the authors of the levels see them, in the tests: they are
 //! codes with their values, and also a sentence in English (`Display`), written here for them
 //! all, without a translation until a level editor exists.
@@ -15,6 +16,7 @@ use super::chapters::ChaptersError;
 use super::file::FORMAT_VERSION;
 use super::goals::GoalsError;
 use super::stroke::StrokeError;
+use super::translation::{StartingCodesError, TranslationError};
 use super::{MAX_MAPS, MapElement};
 
 /// Why a file of the levels can't be read.
@@ -94,6 +96,8 @@ pub enum LevelErrorKind {
     Goals(GoalsError),
     /// The list of the chapters can't be.
     Chapters(ChaptersError),
+    /// The starting codes of a language can't be.
+    StartingCodes(StartingCodesError),
 }
 
 impl From<BuildError> for LevelErrorKind {
@@ -117,6 +121,12 @@ impl From<GoalsError> for LevelErrorKind {
 impl From<ChaptersError> for LevelErrorKind {
     fn from(error: ChaptersError) -> Self {
         Self::Chapters(error)
+    }
+}
+
+impl From<StartingCodesError> for LevelErrorKind {
+    fn from(error: StartingCodesError) -> Self {
+        Self::StartingCodes(error)
     }
 }
 
@@ -202,6 +212,7 @@ impl fmt::Display for LevelErrorKind {
             Self::Stroke(error) => write_stroke_error(f, *error),
             Self::Goals(error) => write_goals_error(f, *error),
             Self::Chapters(error) => write_chapters_error(f, error),
+            Self::StartingCodes(error) => write_starting_codes_error(f, error),
         }
     }
 }
@@ -270,6 +281,47 @@ fn write_chapters_error(f: &mut fmt::Formatter<'_>, error: &ChaptersError) -> fm
             write!(f, "the chapter `{name}` is listed twice")
         }
         ChaptersError::DuplicateLevel(name) => write!(f, "the level `{name}` is listed twice"),
+    }
+}
+
+fn write_starting_codes_error(
+    f: &mut fmt::Formatter<'_>,
+    error: &StartingCodesError,
+) -> fmt::Result {
+    match error {
+        StartingCodesError::Name(name) => {
+            write!(
+                f,
+                "`{name}` is not in kebab-case, as the name of a level is"
+            )
+        }
+        StartingCodesError::DuplicateLevel(name) => write!(
+            f,
+            "the starting code of the level `{name}` is translated twice"
+        ),
+    }
+}
+
+impl std::error::Error for TranslationError {}
+
+impl fmt::Display for TranslationError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::LineCount { expected, found } => write!(
+                f,
+                "the translation has {found} lines, while the starting code has {expected}"
+            ),
+            Self::Line(line) => write!(
+                f,
+                "line {line} of the translation is not the line of the starting code up to its \
+                 comment"
+            ),
+            Self::LockedLine(line) => write!(
+                f,
+                "line {line} of the translation is locked, and not the line of the starting code \
+                 as it is"
+            ),
+        }
     }
 }
 

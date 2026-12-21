@@ -1,4 +1,5 @@
-//! The files of the levels as they are written (a level, the sandbox, the list of the chapters):
+//! The files of the levels as they are written (a level, the sandbox, the list of the chapters,
+//! the starting codes of a language):
 //! their schema, read with `serde`, and their version. What they describe is built by `build.rs`.
 
 use serde::de::{DeserializeOwned, Error as _};
@@ -95,6 +96,38 @@ impl Versioned for ChaptersFile {
 pub(super) struct ChapterFile {
     pub(super) name: String,
     pub(super) levels: Vec<String>,
+}
+
+/// The file of the starting codes of a language, `starting-codes.toml`: the levels that it
+/// translates, in the order of the game, and the sandbox.
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(super) struct StartingCodesFile {
+    version: u32,
+    #[serde(default)]
+    pub(super) levels: Vec<TranslatedLevelFile>,
+    pub(super) sandbox: Option<TranslatedSandboxFile>,
+}
+
+impl Versioned for StartingCodesFile {
+    fn version(&self) -> u32 {
+        self.version
+    }
+}
+
+/// The starting code of a level in a language: the stable name of the level, and its code.
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(super) struct TranslatedLevelFile {
+    pub(super) name: String,
+    pub(super) starting_code: String,
+}
+
+/// The starting code of the sandbox in a language.
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(super) struct TranslatedSandboxFile {
+    pub(super) starting_code: String,
 }
 
 /// A map: its terrain in rows of characters, the rest by coordinates `[x, y]`.

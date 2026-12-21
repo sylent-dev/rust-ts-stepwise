@@ -16,6 +16,8 @@ The content is the files and folders below, and only them:
   kept beside the tests so that the website never serves them
 - web/locales/*/levels.ftl: the texts of the levels and of their chapters
   (their titles, their goals, their hints)
+- web/locales/*/starting-codes.toml: the starting codes of the levels and of
+  the sandbox in the other languages, their comments translated
 - docs/mockups/world-elements/daylight/: the drawings of the world elements
   (the floor, the walls, the goals, the item, the robot) and of the logo
 - web/static/favicon.svg: the head of the robot, in the tab of the browser

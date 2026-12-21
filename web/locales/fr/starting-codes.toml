@@ -1,0 +1,214 @@
+# Les codes de départ des niveaux et du bac à sable en français (voir Interface language dans
+# specs.md) : les programmes de `web/levels/`, seuls leurs commentaires traduits. Chaque code a
+# autant de lignes que celui de son niveau, chacune la même jusqu’à son commentaire, une ligne
+# sans commentaire restant sans, pour qu’une ligne ait le même numéro dans chaque langue : le cœur
+# le vérifie, et `cargo test` pour chaque fichier. Les niveaux dans l’ordre du jeu, puis le bac à
+# sable. Les règles du français sont celles des textes (In French, sous Messages de
+# `docs/design-system.md`) ; un commentaire dit sa tâche comme un titre, sans point final.
+#
+# Les niveaux des chapitres 8 à 11 viennent à l’étape 31c2 de `roadmap.md` : leur code de départ
+# reste en anglais d’ici là.
+version = 1
+
+[[levels]]
+name = "first-steps"
+starting_code = '''
+# Amène le robot sur le carré
+# Une ligne qui commence par # est un commentaire : le robot l’ignore
+forward()
+'''
+
+[[levels]]
+name = "around-the-corner"
+starting_code = '''
+# Tourne aux coins jusqu’au carré
+'''
+
+[[levels]]
+name = "mixed-up-lines"
+starting_code = '''
+# Les bonnes lignes, dans le mauvais ordre
+turn_left()
+forward()
+forward()
+turn_right()
+forward()
+forward()
+forward()
+turn_left()
+forward()
+forward()
+forward()
+'''
+
+[[levels]]
+name = "a-long-way"
+starting_code = '''
+# Amène le robot sur le carré, loin devant
+'''
+
+[[levels]]
+name = "step-by-step"
+starting_code = '''
+# Monte l’escalier jusqu’au carré
+'''
+
+[[levels]]
+name = "bug-hunt"
+starting_code = '''
+# Corrige les deux erreurs de ce programme
+repeat 3:
+    foward()
+    forward()
+turn_right()
+'''
+
+[[levels]]
+name = "big-waves"
+starting_code = '''
+# Traverse les vagues, puis suis le couloir
+'''
+
+[[levels]]
+name = "small-waves"
+starting_code = '''
+# Traverse les petites vagues jusqu’au carré
+'''
+
+[[levels]]
+name = "red-carpet"
+starting_code = '''
+# Peins la ligne rouge, puis va jusqu’au carré
+'''
+
+[[levels]]
+name = "sunny-square"
+starting_code = '''
+# Peins un carré jaune de côté quatre
+'''
+
+[[levels]]
+name = "oops-wrong-row"
+starting_code = '''
+# Efface la ligne rouge, puis peins-la en bleu dessous
+'''
+
+[[levels]]
+name = "where-is-the-wall"
+starting_code = '''
+# Va jusqu’au carré près du mur, sur chaque carte
+'''
+
+[[levels]]
+name = "always-left"
+starting_code = '''
+# Suis le couloir jusqu’au carré, sur chaque carte
+'''
+
+[[levels]]
+name = "on-the-red-line"
+starting_code = '''
+# Suis la ligne rouge jusqu’au carré, sur chaque carte
+'''
+
+[[levels]]
+name = "no-red-left"
+starting_code = '''
+# Efface la ligne rouge jusqu’au carré, sur chaque carte
+'''
+
+[[levels]]
+name = "blue-doors"
+starting_code = '''
+# Peins chaque porte en bleu, sur chaque carte
+'''
+
+[[levels]]
+name = "street-lights"
+starting_code = '''
+# Peins en jaune chaque case où une rue s’ouvre, sur chaque carte
+'''
+
+[[levels]]
+name = "two-colors-one-path"
+starting_code = '''
+# Suis la ligne jaune et bleue jusqu’au carré, sur chaque carte
+'''
+
+[[levels]]
+name = "corner-to-corner"
+starting_code = '''
+# Va jusqu’au coin opposé de la pièce, sur chaque carte
+'''
+
+[[levels]]
+name = "blue-frame"
+starting_code = '''
+# Peins en bleu le bord de la pièce, sur chaque carte
+'''
+
+[[levels]]
+name = "wave-after-wave"
+starting_code = '''
+# Traverse les vagues, puis suis le couloir, sur chaque carte
+'''
+
+[[levels]]
+name = "stop-at-blue"
+starting_code = '''
+# Peins le couloir en jaune jusqu’à la case bleue, sur chaque carte
+'''
+
+[[levels]]
+name = "no-red-left-again"
+starting_code = '''
+# Efface la ligne rouge jusqu’à son bout, sur chaque carte
+'''
+
+[[levels]]
+name = "to-the-top"
+starting_code = '''
+# Monte l’escalier jusqu’au carré tout en haut, sur chaque carte
+'''
+
+[[levels]]
+name = "first-delivery"
+starting_code = '''
+# Apporte l’objet à l’emplacement près du mur, sur chaque carte
+'''
+
+[[levels]]
+name = "which-side"
+starting_code = '''
+# Apporte l’objet au bout du couloir latéral, sur chaque carte
+'''
+
+[[levels]]
+name = "fetch"
+starting_code = '''
+# Rapporte l’objet à l’emplacement, sur chaque carte
+'''
+
+[[levels]]
+name = "take-the-red-path"
+starting_code = '''
+# Porte l’objet sur la ligne rouge jusqu’à l’emplacement, sur chaque carte
+'''
+
+[[levels]]
+name = "empty-or-full"
+starting_code = '''
+# Pose un objet sur l’emplacement près du mur, sur chaque carte
+'''
+
+[[levels]]
+name = "everything-in-its-place"
+starting_code = '''
+# Décale chaque objet d’une case vers la droite, sur chaque carte
+'''
+
+[sandbox]
+starting_code = '''
+# Essaie ce que tu veux ici : il n’y a pas d’objectif.
+# Le manuel explique chaque commande : Aide › Manuel, ou F1.
+'''

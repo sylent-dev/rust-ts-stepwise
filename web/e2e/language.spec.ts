@@ -1,12 +1,14 @@
 // The choice of the language (see Interface language in specs.md): **EN · FR** beside the gear
 // of the title screen and **Language** in the settings, the language of the browser until the
 // learner chooses; a change reloads the page in the language chosen, the screen found as it was
-// left, and every other tab with it. These tests check the wiring, and find the buttons of a page
-// in French by their French names; the texts of each language are checked by the tests of Vitest.
+// left, and every other tab with it, the starting codes of the levels in that language too. These
+// tests check the wiring, and find the buttons of a page in French by their French names; the
+// texts of each language are checked by the tests of Vitest.
 import type { Page } from '@playwright/test';
 import {
 	cursorOf,
 	expect,
+	expectCode,
 	expectNoFlash,
 	stateBoxOf,
 	stateOf,
@@ -73,6 +75,22 @@ test.describe('A browser in French', () => {
 			languageCodes(page, 'Langue').getByRole('button', { name: 'Français' })
 		).toHaveAttribute('aria-pressed', 'true');
 		expect(await savedLanguage(page)).toBeUndefined();
+	});
+
+	// The starting codes come in the language of the page, their comments alone translated.
+	test('opens a level and the sandbox on their starting codes in French', async ({ page }) => {
+		await page.goto('levels/1');
+		await expect(page.getByRole('textbox', { name: 'Ton code' })).toBeVisible();
+		await expectCode(
+			page,
+			'# Amène le robot sur le carré\n# Une ligne qui commence par # est un commentaire\u00a0: le robot l’ignore\nforward()\n'
+		);
+		await page.goto('sandbox');
+		await expect(page.getByRole('textbox', { name: 'Ton code' })).toBeVisible();
+		await expectCode(
+			page,
+			'# Essaie ce que tu veux ici\u00a0: il n’y a pas d’objectif.\n# Le manuel explique chaque commande\u00a0: Aide › Manuel, ou F1.\n'
+		);
 	});
 
 	// Its longest state passes the bar in the smallest window: it ends with …, and the rest of the

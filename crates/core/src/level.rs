@@ -1,7 +1,8 @@
 //! The levels and the sandbox, read from their TOML files (see *Levels and progression* and
 //! *Sandbox* in `specs.md`, and Levels in `docs/technical-choices.md`): the starting code, and
 //! the maps, each a world with its goals, checked when the file is read so that a level never
-//! starts wrong; and the order of the levels, in their chapters.
+//! starts wrong; the order of the levels, in their chapters; and the starting codes of the other
+//! languages, which keep every line of those of the files.
 
 mod build;
 mod chapters;
@@ -10,6 +11,7 @@ mod error;
 mod file;
 mod goals;
 mod stroke;
+mod translation;
 
 #[cfg(test)]
 mod tests;
@@ -19,6 +21,7 @@ pub use element::MapElement;
 pub use error::{LevelError, LevelErrorKind};
 pub use goals::{GoalNotMet, Goals, GoalsError};
 pub use stroke::StrokeError;
+pub use translation::{StartingCodes, StartingCodesError, TranslationError};
 
 use crate::notion::Notion;
 use crate::world::World;
@@ -65,10 +68,29 @@ impl Level {
         &self.level_code
     }
 
-    /// The code the learner starts with.
+    /// The code the learner starts with: the one of the file, or its translation once given.
     #[must_use]
     pub fn starting_code(&self) -> &str {
         &self.starting_code
+    }
+
+    /// Gives the level its starting code in another language: `translated`, the starting code
+    /// of the file with its comments translated (see *Interface language* in `specs.md`), its
+    /// locked lines as they are.
+    ///
+    /// # Errors
+    ///
+    /// When `translated` doesn't keep every line of the starting code up to its comment, or a
+    /// locked line whole (see [`TranslationError`]): the level keeps the starting code that it
+    /// had.
+    pub fn translate(&mut self, translated: String) -> Result<(), TranslationError> {
+        translation::check(
+            &self.starting_code,
+            &translated,
+            self.locked_code.as_deref(),
+        )?;
+        self.starting_code = translated;
+        Ok(())
     }
 
     /// The locked lines of the starting code, from the first one to its end, as they are
@@ -161,6 +183,19 @@ impl Chapters {
     }
 }
 
+impl StartingCodes {
+    /// Reads and checks a file of the starting codes of a language,
+    /// `locales/<language>/starting-codes.toml`.
+    ///
+    /// # Errors
+    ///
+    /// When the file isn't valid TOML, has another version or the wrong fields, or names a
+    /// level wrongly (see [`StartingCodesError`]).
+    pub fn from_toml(source: &str) -> Result<Self, LevelError> {
+        build::starting_codes(file::parse(source)?)
+    }
+}
+
 /// The sandbox: an open map without goal, and the code it starts with.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Sandbox {
@@ -190,10 +225,21 @@ impl Sandbox {
         build::map_alone(&file::parse_map(source)?)
     }
 
-    /// The code the learner starts with.
+    /// The code the learner starts with: the one of the file, or its translation once given.
     #[must_use]
     pub fn starting_code(&self) -> &str {
         &self.starting_code
+    }
+
+    /// Gives the sandbox its starting code in another language, as [`Level::translate`].
+    ///
+    /// # Errors
+    ///
+    /// As [`Level::translate`].
+    pub fn translate(&mut self, translated: String) -> Result<(), TranslationError> {
+        translation::check(&self.starting_code, &translated, None)?;
+        self.starting_code = translated;
+        Ok(())
     }
 
     /// The world as it starts.

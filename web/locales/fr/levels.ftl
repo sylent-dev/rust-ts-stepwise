@@ -1,0 +1,232 @@
+### Les textes des niveaux en français, traduits de l’anglais, la langue de référence
+### (`../en/levels.ftl`) : les mêmes messages, dans le même ordre, sous les mêmes titres de
+### sections (`##`), copiés en anglais pour que les deux fichiers se lisent côte à côte. Le
+### fichier anglais dit comment les messages sont nommés et comment un texte marque son code et
+### les commandes de l’écran : un message n’a pas de commentaire ici, sauf pour dire pourquoi le
+### français a demandé un choix que l’anglais n’explique pas. Les règles du français sont dans In
+### French, sous Messages de `docs/design-system.md`, et ses mots dans la colonne *French* de
+### `docs/glossary.md`. Les commentaires des codes de départ sont dans `starting-codes.toml`.
+###
+### Les titres des chapitres et des niveaux ont été choisis le 2026-11-29 : seule une faute de
+### frappe les change. Les objectifs et les indices des chapitres 8 à 11 viennent à l’étape 31c2
+### de `roadmap.md` : l’anglais en tient lieu d’ici là.
+
+## The chapters, in the order of the list: their title, on the band of the chapter on the home
+## screen and in the header of its levels. No idea beside it: the learner meets the words of the
+## language in its levels, and the path doesn't tell ahead where each comes (the owner, 2026-12-06).
+
+chapter-first-steps-title = Salut, robot
+chapter-repeat-title = Encore et encore
+chapter-paint-title = De toutes les couleurs
+chapter-decide-title = Regarde et décide
+chapter-combine-title = Et, ou, non
+chapter-loop-until-title = Jusqu’au bout
+chapter-carry-title = Livraison spéciale
+chapter-remember-title = Compte et retiens
+chapter-calculate-title = Fais le calcul
+chapter-functions-title = Une fois pour toutes
+chapter-challenges-title = Relève le défi
+
+## The levels, in the order of the list: their title, their goal and their hint, if they have one.
+
+level-first-steps-title = Premiers pas
+level-first-steps-goal = Amène le robot sur le carré, trois cases devant lui.
+level-first-steps-hint = Appuie sur **{ command-run }** : où le robot s’arrête-t-il, et pourquoi là ?
+
+level-around-the-corner-title = Au coin de la rue
+level-around-the-corner-goal = Emmène le robot jusqu’au carré, en tournant aux deux coins du couloir.
+level-around-the-corner-hint = Suis le couloir du doigt depuis le robot : compte les cases tout droit, puis dis de quel côté le robot tourne, vers sa propre gauche ou vers sa propre droite.
+
+level-mixed-up-lines-title = Lignes en vrac
+level-mixed-up-lines-goal = Remets ces lignes dans le bon ordre, pour que le robot atteigne le carré.
+level-mixed-up-lines-hint = Au départ, le robot est tourné vers le bas : de quel côté de l’écran est sa gauche ? Exécute le programme et repère la ligne où il se cogne.
+
+level-a-long-way-title = Un long chemin
+level-a-long-way-goal = Amène le robot sur le carré, loin devant lui.
+level-a-long-way-hint = As-tu lu l’entrée de `repeat`, dans la colonne à côté de cet indice ? Ton `repeat` ressemble-t-il exactement à son exemple, avec son deux-points et ses lignes indentées ?
+
+level-step-by-step-title = Pas à pas
+level-step-by-step-goal = Monte l’escalier jusqu’au carré.
+level-step-by-step-hint = Suis une marche du doigt : quels mouvements amènent le robot sur la marche suivante, de nouveau tourné vers la droite comme au départ ? Puis observe ce qui reste après la dernière marche.
+
+level-bug-hunt-title = Chasse aux bugs
+level-bug-hunt-goal = Corrige les deux erreurs de ce programme.
+level-bug-hunt-hint = La ligne où le robot se cogne n’est pas toujours la ligne à corriger : observe ce que le robot a fait avant.
+
+level-big-waves-title = Grosses vagues
+level-big-waves-goal = Traverse les vagues, puis suis le couloir jusqu’au carré.
+level-big-waves-hint = Appuie sur **{ command-step }** tout au long de la première vague : quand le bloc se termine, le robot est-il au pied de la vague suivante, tourné vers la droite comme au départ ?
+
+level-small-waves-title = Petites vagues
+level-small-waves-goal = Des vagues plus petites cette fois : traverse-les jusqu’au carré.
+# « du niveau » devant le titre d’un autre niveau : sans lui, le titre se lirait comme des mots
+# de la phrase.
+level-small-waves-hint = Suis une vague du doigt, du robot jusqu’au pied de la suivante : en quoi est-elle différente d’une vague du niveau { level-big-waves-title } ? Puis compte les vagues sur la carte.
+
+level-red-carpet-title = Tapis rouge
+level-red-carpet-goal = Peins en rouge les quatre cases marquées, en commençant par celle du robot, puis va jusqu’au carré sans peindre aucune autre case.
+level-red-carpet-hint = Observe les cases au drapeau rouge après l’exécution, puis appuie sur **{ command-step }** : après quelle case le robot doit-il lever le pinceau ?
+
+level-sunny-square-title = Le carré d’or
+level-sunny-square-goal = Peins un carré jaune de côté quatre.
+level-sunny-square-hint = Le robot est déjà sur la première case d’un côté : combien de mouvements vers l’avant l’amènent à la quatrième ?
+
+level-oops-wrong-row-title = Oups, mauvaise rangée
+level-oops-wrong-row-goal = Efface la ligne rouge, puis peins-la en bleu sur la rangée du dessous.
+level-oops-wrong-row-hint = Appuie sur **{ command-step }** une fois le rouge effacé : où est le robot, et vers où est-il tourné, quand le pinceau se baisse ?
+
+level-where-is-the-wall-title = Où est le mur ?
+level-where-is-the-wall-goal = Va jusqu’au carré près du mur. Ce niveau a trois cartes, et le mur n’est jamais au même endroit : un seul programme doit toutes les réussir.
+level-where-is-the-wall-hint = Exécute ton programme sur chaque carte : où le robot se cogne-t-il ? Regarde-t-il devant lui avant d’avancer ?
+
+level-always-left-title = Toujours à gauche
+level-always-left-goal = Suis le couloir jusqu’au carré : il tourne à gauche, jamais au même endroit.
+level-always-left-hint = Appuie sur **{ command-step }** jusqu’au premier coin : que fait faire ton programme au robot quand la case devant lui n’est pas libre ?
+
+level-on-the-red-line-title = Le fil rouge
+level-on-the-red-line-goal = Une ligne rouge au sol, différente sur chaque carte, ne tourne qu’à gauche : suis-la jusqu’au carré, à son bout.
+level-on-the-red-line-hint = Ton programme du niveau { level-always-left-title } suivait les murs d’un couloir, et rien ne bloque le robot ici : que peut-il regarder devant lui à la place ?
+
+level-no-red-left-title = Décapage
+level-no-red-left-goal = Suis la ligne rouge jusqu’au carré, à son bout, en l’effaçant entièrement : elle tourne des deux côtés maintenant, différente sur chaque carte.
+level-no-red-left-hint = Appuie sur **{ command-step }** jusqu’à ce que le robot parte du mauvais côté : de quel côté la ligne rouge continue-t-elle, et quelle condition de ton programme regarde ce côté ?
+
+level-blue-doors-title = Les portes bleues
+level-blue-doors-goal = Peins en bleu chaque porte, et rien d’autre : une porte a un mur de chaque côté.
+level-blue-doors-hint = Observe les cases au drapeau rouge après l’exécution : qu’y a-t-il de chaque côté ?
+
+level-street-lights-title = Éclairage public
+level-street-lights-goal = Peins en jaune chaque case où une rue s’ouvre à la gauche du robot ou à sa droite, et rien d’autre.
+level-street-lights-hint = Observe les cases au drapeau rouge : de quel côté une rue s’ouvre-t-elle sur chacune, et ta condition y est-elle vraie ?
+
+level-two-colors-one-path-title = Deux couleurs, un chemin
+level-two-colors-one-path-goal = Une ligne jaune et bleue, différente sur chaque carte : suis-la jusqu’au carré, à son bout.
+level-two-colors-one-path-hint = Appuie sur **{ command-step }** jusqu’à l’endroit où le robot quitte la ligne : quelle couleur, de quel côté, tes conditions n’ont-elles pas cherchée ?
+
+level-corner-to-corner-title = D’un coin à l’autre
+level-corner-to-corner-goal = Va jusqu’au coin opposé de la pièce : elle n’a jamais la même taille.
+level-corner-to-corner-hint = Où le robot s’arrête-t-il sur chaque carte, et de quel côté est le coin opposé, de là ?
+
+level-blue-frame-title = Le cadre bleu
+level-blue-frame-goal = Peins en bleu le bord de la pièce, et rien d’autre : la pièce n’a jamais la même taille.
+level-blue-frame-hint = Ton carré d’or avait des côtés de quatre cases : qu’est-ce qui termine un côté ici ?
+
+level-wave-after-wave-title = Vague après vague
+level-wave-after-wave-goal = Traverse les vagues, puis suis le couloir jusqu’au carré : un nombre de vagues différent sur chaque carte.
+level-wave-after-wave-hint = Ton `repeat` du niveau { level-small-waves-title } comptait les vagues : combien y en a-t-il sur chaque carte, et que peut regarder le robot au lieu de compter ?
+
+level-stop-at-blue-title = Stop au bleu
+level-stop-at-blue-goal = Peins le couloir en jaune jusqu’à la case bleue, sans peindre dessus ; sur une carte sans case bleue, jusqu’au mur.
+level-stop-at-blue-hint = Observe le robot avec **{ command-step }** quand il approche de la case bleue : regarde-t-il la case devant lui avant d’y avancer, ou après ?
+
+level-no-red-left-again-title = Décapage, le retour
+level-no-red-left-again-goal = Efface encore la ligne rouge, en la suivant jusqu’au carré, à son bout : elle n’a jamais la même longueur.
+level-no-red-left-again-hint = Observe le robot au bout de la ligne rouge : que lui fait faire ton programme là ?
+
+level-to-the-top-title = Tout en haut
+level-to-the-top-goal = Monte l’escalier jusqu’au carré tout en haut : un nombre de marches différent sur chaque carte.
+level-to-the-top-hint = À chaque fois, le robot apprend-il que l’escalier est fini avant d’avancer, ou après ?
+
+level-first-delivery-title = Première livraison
+level-first-delivery-goal = Un objet est posé dans le couloir, jamais au même endroit : apporte-le à l’emplacement près du mur.
+level-first-delivery-hint = Que peut regarder le robot, sur chaque case, pour savoir s’il est sur l’objet ?
+
+level-which-side-title = De quel côté ?
+level-which-side-goal = L’objet est posé là où s’ouvre un couloir latéral, à gauche ou à droite, jamais au même endroit : apporte-le à l’emplacement au bout de ce couloir.
+level-which-side-hint = Observe les murs autour de l’objet sur chaque carte : qu’est-ce qui dit au robot de quel côté tourner ?
+
+level-fetch-title = Va chercher !
+level-fetch-goal = L’objet est posé devant, dans le couloir, jamais au même endroit : va le chercher et rapporte-le à l’emplacement près du mur, derrière le robot.
+level-fetch-hint = Le robot n’a pas de demi-tour : comment peut-il se tourner vers l’emplacement derrière lui, avec les quarts de tour qu’il connaît ?
+
+level-take-the-red-path-title = Suis le rouge
+level-take-the-red-path-goal = Porte l’objet le long de la ligne rouge jusqu’à l’emplacement, à son bout : la ligne est différente sur chaque carte.
+level-take-the-red-path-hint = Le robot suit déjà n’importe quelle ligne rouge avec ta boucle du niveau { level-no-red-left-again-title } : que doit-il faire avant cette boucle, et après ?
+
+level-empty-or-full-title = Vide ou plein ?
+level-empty-or-full-goal = Pose un objet sur l’emplacement près du mur : sur une carte, le robot en porte déjà un ; sur les autres, il va en chercher un dans le couloir.
+level-empty-or-full-hint = Sur la carte où le robot porte déjà un objet, quelle partie de ton programme du niveau { level-first-delivery-title } doit-il sauter ?
+
+level-everything-in-its-place-title = Chaque chose à sa place
+level-everything-in-its-place-goal = Décale chaque objet d’une case vers la droite, sur l’emplacement à côté, puis arrête-toi sur le carré au bout du couloir. Les objets sont à des endroits différents sur chaque carte.
+level-everything-in-its-place-hint = Sur chaque case, comment le robot peut-il savoir s’il doit ramasser ou poser ?
+
+level-as-high-as-far-title = Aussi haut que loin
+
+level-tell-me-how-far-title = C’est encore loin ?
+
+level-copy-and-paste-title = Copier-coller
+
+level-just-as-far-title = Autant de pas
+
+level-door-number-three-title = La troisième porte
+
+level-off-by-one-title = Un de trop
+
+level-bigger-and-bigger-title = De plus en plus grand
+
+level-halfway-title = À mi-chemin
+
+level-twice-as-high-title = Deux fois plus haut
+
+level-right-in-the-middle-title = En plein milieu
+
+level-square-meters-title = Mètres carrés
+
+level-garland-title = Guirlande
+
+level-blue-dots-title = Points bleus
+
+level-red-and-yellow-dots-title = Points rouges et jaunes
+
+level-odd-or-even-title = Pair ou impair
+
+level-the-vote-title = Le vote
+
+level-fizz-buzz-title = Fizz buzz
+
+level-two-sunny-squares-title = Deux carrés d’or
+
+level-the-four-corners-title = Aux quatre coins
+
+level-over-the-hill-title = Par-dessus la colline
+
+level-delivery-day-title = La tournée
+
+level-parameterized-upgrade-title = Amélioration paramétrée
+
+level-small-medium-large-title = Petit, moyen, grand
+
+level-the-flag-title = Le drapeau
+
+level-is-it-a-door-title = C’est une porte ?
+
+level-is-it-even-title = C’est pair ?
+
+level-measuring-tape-title = Le mètre ruban
+
+level-the-lost-count-title = Le compte perdu
+
+level-your-own-flag-title = Ton propre drapeau
+
+level-where-am-i-title = Où suis-je ?
+
+## The levels of Challenges: their title and their goal, without a hint, the basics known, the
+## learner working alone there, and a goal that gives no way either (see Levels and progression
+## in specs.md).
+
+level-follow-the-signs-title = Jeu de piste
+
+level-the-longer-side-title = Le côté le plus long
+
+level-cinnamon-roll-title = Pain aux raisins
+
+level-keep-the-rhythm-title = Garde le rythme
+
+level-dashed-line-title = Pointillés
+
+level-new-record-title = Nouveau record !
+
+level-the-snail-title = L’escargot
+
+level-escape-the-maze-title = Le labyrinthe

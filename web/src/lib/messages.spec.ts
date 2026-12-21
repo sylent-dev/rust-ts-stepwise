@@ -41,6 +41,7 @@ import {
 	levelMessage,
 	OPTIONAL_LEVEL_PARTS
 } from '#lib/levels/levels.ts';
+import { levelsStillInEnglish } from '#lib/levels/test-support.ts';
 import {
 	MUSIC,
 	musicMessage,
@@ -57,6 +58,7 @@ import {
 	english,
 	filesOf,
 	formatMessage,
+	type Language,
 	LANGUAGES,
 	languageMessage,
 	type MessageFiles
@@ -450,6 +452,19 @@ const MAY_BE_LEFT_OUT = new Set([
 ]);
 
 /**
+ * The messages that `language` doesn't translate yet, which English stands in for: the goals and
+ * the hints of the chapters that it leaves in English until a step of roadmap.md translates them
+ * (`levelsStillInEnglish`). One that it translates takes its place as any other.
+ */
+function notTranslatedYet(language: Language): string[] {
+	return levelsStillInEnglish(language).flatMap((name) =>
+		[...LEVEL_PARTS, ...OPTIONAL_LEVEL_PARTS]
+			.filter((part) => part !== 'title')
+			.map((part) => levelMessage(name, part))
+	);
+}
+
+/**
  * What a Fluent file holds, in its order: the titles of its sections (`##`), and the names of its
  * messages and of its terms (`-name`) but the messages `leftOut`.
  */
@@ -494,7 +509,9 @@ describe.each(translations)('the Fluent files in %s', (language) => {
 			if (!reference) throw new Error(`${path} has no English file.`);
 			const translatedHere = outline(resource);
 			const leftOut = new Set(
-				[...MAY_BE_LEFT_OUT].filter((name) => !translatedHere.includes(name))
+				[...MAY_BE_LEFT_OUT, ...notTranslatedYet(language)].filter(
+					(name) => !translatedHere.includes(name)
+				)
 			);
 			expect(translatedHere).toEqual(outline(reference.resource, leftOut));
 		}

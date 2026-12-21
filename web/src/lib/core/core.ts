@@ -104,6 +104,16 @@ export { usedWords } from '#lib/wasm/stepwise.js';
 export { chapters, type Chapter } from '#lib/wasm/stepwise.js';
 
 /**
+ * The starting codes of a language other than English (see crates/wasm/src/level.rs):
+ * `startingCodes(toml)` reads the text of `web/locales/<language>/starting-codes.toml` and gives
+ * each level that it translates, by its stable name, in the order of the file, and the sandbox;
+ * it throws an `Error` with the reason, in English, when the file isn't valid. Each code is given
+ * to its level by `translate`, which throws when it doesn't keep the lines of the starting code
+ * of the level. Plain objects, built again at each call.
+ */
+export { startingCodes, type StartingCodes, type TranslatedLevel } from '#lib/wasm/stepwise.js';
+
+/**
  * The levels and the sandbox (see crates/wasm/src/level.rs and world.rs), to create once
  * `loadCore` has resolved: `new Level(toml)` and `new Sandbox(toml)` read the text of a file of
  * `web/levels/`, and throw an `Error` with the reason, in English, when it isn't valid.
