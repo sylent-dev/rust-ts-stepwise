@@ -82,11 +82,11 @@ level-always-left-goal = Suis le couloir jusqu’au carré : il tourne à gauch
 level-always-left-hint = Appuie sur **{ command-step }** jusqu’au premier coin : que fait faire ton programme au robot quand la case devant lui n’est pas libre ?
 
 level-on-the-red-line-title = Le fil rouge
-level-on-the-red-line-goal = Une ligne rouge au sol, différente sur chaque carte, ne tourne qu’à gauche : suis-la jusqu’au carré, à son bout.
+level-on-the-red-line-goal = Une ligne rouge au sol, différente sur chaque carte, ne tourne qu’à gauche : suis-la jusqu’au carré tout au bout.
 level-on-the-red-line-hint = Ton programme du niveau { level-always-left-title } suivait les murs d’un couloir, et rien ne bloque le robot ici : que peut-il regarder devant lui à la place ?
 
 level-no-red-left-title = Décapage
-level-no-red-left-goal = Suis la ligne rouge jusqu’au carré, à son bout, en l’effaçant entièrement : elle tourne des deux côtés maintenant, différente sur chaque carte.
+level-no-red-left-goal = Suis la ligne rouge jusqu’au carré tout au bout, en l’effaçant entièrement : elle tourne maintenant des deux côtés, différente sur chaque carte.
 level-no-red-left-hint = Appuie sur **{ command-step }** jusqu’à ce que le robot parte du mauvais côté : de quel côté la ligne rouge continue-t-elle, et quelle condition de ton programme regarde ce côté ?
 
 level-blue-doors-title = Les portes bleues
@@ -98,7 +98,7 @@ level-street-lights-goal = Peins en jaune chaque case où une rue s’ouvre à l
 level-street-lights-hint = Observe les cases au drapeau rouge : de quel côté une rue s’ouvre-t-elle sur chacune, et ta condition y est-elle vraie ?
 
 level-two-colors-one-path-title = Deux couleurs, un chemin
-level-two-colors-one-path-goal = Une ligne jaune et bleue, différente sur chaque carte : suis-la jusqu’au carré, à son bout.
+level-two-colors-one-path-goal = Une ligne jaune et bleue, différente sur chaque carte : suis-la jusqu’au carré tout au bout.
 level-two-colors-one-path-hint = Appuie sur **{ command-step }** jusqu’à l’endroit où le robot quitte la ligne jaune et bleue : quelle couleur, de quel côté, tes conditions n’ont-elles pas cherchée ?
 
 level-corner-to-corner-title = D’un coin à l’autre
@@ -118,7 +118,7 @@ level-stop-at-blue-goal = Peins le couloir en jaune jusqu’à la case bleue, sa
 level-stop-at-blue-hint = Observe le robot avec **{ command-step }** quand il approche de la case bleue : regarde-t-il la case devant lui avant d’y avancer, ou après ?
 
 level-no-red-left-again-title = Décapage, le retour
-level-no-red-left-again-goal = Efface encore la ligne rouge, en la suivant jusqu’au carré, à son bout : elle n’a jamais la même longueur.
+level-no-red-left-again-goal = Efface encore la ligne rouge en la suivant jusqu’au carré tout au bout : elle n’a jamais la même longueur.
 level-no-red-left-again-hint = Observe le robot au bout de la ligne rouge : que lui fait faire ton programme là ?
 
 level-to-the-top-title = Tout en haut
@@ -138,7 +138,7 @@ level-fetch-goal = L’objet est posé devant, dans le couloir, jamais au même 
 level-fetch-hint = Le robot n’a pas de demi-tour : comment peut-il se tourner vers l’emplacement derrière lui, avec les quarts de tour qu’il connaît ?
 
 level-take-the-red-path-title = Suis le rouge
-level-take-the-red-path-goal = Porte l’objet le long de la ligne rouge jusqu’à l’emplacement, à son bout : la ligne est différente sur chaque carte.
+level-take-the-red-path-goal = Porte l’objet le long de la ligne rouge jusqu’à l’emplacement tout au bout : la ligne est différente sur chaque carte.
 level-take-the-red-path-hint = Le robot suit déjà n’importe quelle ligne rouge avec ta boucle du niveau { level-no-red-left-again-title } : que doit-il faire avant cette boucle, et après ?
 
 level-empty-or-full-title = Vide ou plein ?

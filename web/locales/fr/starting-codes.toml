@@ -163,7 +163,7 @@ starting_code = '''
 [[levels]]
 name = "no-red-left-again"
 starting_code = '''
-# Efface la ligne rouge jusqu’à son bout, sur chaque carte
+# Efface la ligne rouge jusqu’au bout, sur chaque carte
 '''
 
 [[levels]]
