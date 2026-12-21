@@ -218,30 +218,56 @@ level-fizz-buzz-goal = Numérote les cases du couloir, celle devant le robot por
 level-fizz-buzz-hint = Sur la quinzième case de la carte 1, lesquelles de tes conditions sont vraies, et dans quel ordre ton programme les teste-t-il ?
 
 level-two-sunny-squares-title = Deux carrés d’or
+level-two-sunny-squares-goal = Écris la fonction `square()`, pour que chaque appel peigne un carré jaune de côté quatre.
+level-two-sunny-squares-hint = Observe les cases au drapeau rouge après l’exécution : que fait le pinceau pendant que le robot va d’un carré à l’autre ?
 
 level-the-four-corners-title = Aux quatre coins
+level-the-four-corners-goal = Écris la fonction `corner()`, pour que chaque appel peigne un carré bleu de côté deux dans son coin de la pièce. La pièce n’a jamais la même taille.
+level-the-four-corners-hint = Appuie sur **{ command-step }** pendant tout le premier appel à `corner()` : le robot finit-il là où il a commencé, tourné du même côté ?
 
 level-over-the-hill-title = Par-dessus la colline
+level-over-the-hill-goal = Écris les fonctions `step_up()` et `step_down()`, pour que `step_up()` monte une marche de la colline, et que `step_down()` en descende une.
+level-over-the-hill-hint = Quels mouvements montent une marche, et lesquels tournent dans l’autre sens pour en descendre une ?
 
 level-delivery-day-title = La tournée
+level-delivery-day-goal = Écris la fonction `deliver()`, pour que chaque appel porte l’objet de la case du robot jusqu’à l’emplacement, en haut de son couloir latéral. Les objets changent sur chaque carte.
+level-delivery-day-hint = Place un point d’arrêt sur `deliver()`, appuie sur **{ command-run }**, puis sur **{ command-step }** pendant tout l’appel : où est le robot, et de quel côté est-il tourné, quand il revient dans le couloir ?
 
 level-parameterized-upgrade-title = Amélioration paramétrée
+level-parameterized-upgrade-goal = Écris la fonction `walk(distance)`, pour que `walk(3)` fasse avancer le robot de trois cases, `walk(4)` de quatre, et ainsi de suite.
+level-parameterized-upgrade-hint = Dans la fonction, `distance` contient la valeur de chaque appel : quel mot que tu connais déjà exécute des lignes autant de fois ?
 
 level-small-medium-large-title = Petit, moyen, grand
+level-small-medium-large-goal = Écris la fonction `square(side)`, pour que chaque appel peigne un carré jaune de côté `side`.
+level-small-medium-large-hint = Observe les cases au drapeau rouge après l’exécution : combien de mouvements le robot fait-il le long d’un côté de `side` cases, en partant de sa première case ?
 
 level-the-flag-title = Le drapeau
+level-the-flag-goal = Écris la fonction `stripe(color, length)`, pour que chaque appel peigne une bande de la couleur et de la longueur données.
+level-the-flag-hint = Appuie sur **{ command-step }** pendant tout l’appel à `stripe(red, 7)` : où est le robot quand l’appel se termine, et où `stripe(yellow, 5)` l’attend-il ?
 
 level-is-it-a-door-title = C’est une porte ?
+level-is-it-a-door-goal = Écris le capteur `is_door()`, qui dit si le robot est dans une porte.
+level-is-it-a-door-hint = Comment ton programme du niveau { level-blue-doors-title } savait-il que le robot était dans une porte ?
 
 level-is-it-even-title = C’est pair ?
+level-is-it-even-goal = Écris la fonction `is_even(number)`, qui dit si son nombre est pair.
+level-is-it-even-hint = Comment ton programme du niveau { level-garland-title } savait-il si son compteur était pair ?
 
 level-measuring-tape-title = Le mètre ruban
+level-measuring-tape-goal = Écris la fonction `walk_to_wall()`, qui emmène le robot jusqu’au mur et renvoie le nombre de cases parcourues.
+level-measuring-tape-hint = Appuie sur **{ command-step }** jusque dans `walk_to_wall()` et observe **{ variables-name }** : quel compteur la fonction garde-t-elle, et le renvoie-t-elle quand elle se termine ?
 
 level-the-lost-count-title = Le compte perdu
+level-the-lost-count-goal = Ce programme compte les portes du couloir avec une fonction, puis, au bout, descend d’autant de cases que de portes comptées, jusqu’au carré. Corrige ses deux erreurs, sur chaque carte.
+level-the-lost-count-hint = Place un point d’arrêt dans `count_doors()`, appuie sur **{ command-run }**, puis clique sur **{ -main-program }** sous **{ variables-calls }** dans **{ variables-name }** : quel `doors` augmente ?
 
 level-your-own-flag-title = Ton propre drapeau
+level-your-own-flag-goal = Peins le drapeau de trois bandes : elles ont des longueurs différentes sur chaque carte. Écris ta propre fonction pour cela.
+level-your-own-flag-hint = Qu’est-ce qui reste pareil d’une bande à la suivante, et qu’est-ce qui change ?
 
 level-where-am-i-title = Où suis-je ?
+level-where-am-i-goal = Arrête-toi au centre de la pièce, qui n’a jamais la même taille, puis affiche les coordonnées du robot, `x y`, à partir de `0 0` dans son coin de départ. Écris ta propre fonction pour cela.
+level-where-am-i-hint = Observe la **{ console-name }** après l’exécution : quels deux nombres ton programme a-t-il affichés, et où est le robot sur la carte ?
 
 ## The levels of Challenges: their title and their goal, without a hint, the basics known, the
 ## learner working alone there, and a goal that gives no way either (see Levels and progression

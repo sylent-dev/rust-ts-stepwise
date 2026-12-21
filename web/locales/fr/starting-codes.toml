@@ -318,6 +318,163 @@ starting_code = '''
 # Peins les multiples de 3, de 5 et des deux, sur chaque carte
 '''
 
+[[levels]]
+name = "two-sunny-squares"
+starting_code = '''
+# Écris la fonction square() au-dessus de ces lignes
+
+square()
+repeat 6:
+    forward()
+square()
+'''
+
+[[levels]]
+name = "the-four-corners"
+starting_code = '''
+# Écris la fonction corner() au-dessus de ces lignes
+
+repeat 4:
+    while front_is_clear():
+        forward()
+    corner()
+    turn_right()
+'''
+
+[[levels]]
+name = "over-the-hill"
+starting_code = '''
+# Écris les fonctions step_up() et step_down() au-dessus de ces lignes
+
+repeat 3:
+    step_up()
+forward()
+forward()
+repeat 3:
+    step_down()
+forward()
+'''
+
+[[levels]]
+name = "delivery-day"
+starting_code = '''
+# Écris la fonction deliver() au-dessus de ces lignes
+
+while front_is_clear():
+    forward()
+    if item_here():
+        deliver()
+'''
+
+[[levels]]
+name = "parameterized-upgrade"
+starting_code = '''
+# Écris la fonction walk(distance) au-dessus de ces lignes
+
+walk(3)
+turn_left()
+walk(4)
+turn_right()
+walk(5)
+turn_right()
+walk(2)
+'''
+
+[[levels]]
+name = "small-medium-large"
+starting_code = '''
+# Écris la fonction square(side) au-dessus de ces lignes
+
+square(2)
+repeat 3:
+    forward()
+square(3)
+repeat 4:
+    forward()
+square(4)
+'''
+
+[[levels]]
+name = "the-flag"
+starting_code = '''
+# Écris la fonction stripe(color, length) au-dessus de ces lignes
+
+stripe(red, 7)
+stripe(yellow, 5)
+stripe(blue, 3)
+'''
+
+[[levels]]
+name = "is-it-a-door"
+starting_code = '''
+# Écris la fonction is_door() au-dessus de ces lignes
+
+while front_is_clear():
+    forward()
+    if is_door():
+        start_painting(blue)
+        stop_painting()
+'''
+
+[[levels]]
+name = "is-it-even"
+starting_code = '''
+# Écris la fonction is_even(number) au-dessus de ces lignes
+
+let distance = 0
+while front_is_clear():
+    forward()
+    distance = distance + 1
+    if is_even(distance):
+        start_painting(blue)
+    else:
+        start_painting(yellow)
+    stop_painting()
+'''
+
+[[levels]]
+name = "measuring-tape"
+starting_code = '''
+# Écris la fonction walk_to_wall() au-dessus de ces lignes
+
+let distance = walk_to_wall()
+turn_left()
+repeat distance:
+    forward()
+'''
+
+[[levels]]
+name = "the-lost-count"
+starting_code = '''
+# Corrige les deux erreurs de ce programme, sur chaque carte
+function is_door():
+    return not left_is_clear() and not right_is_clear()
+
+function count_doors(doors):
+    while front_is_clear():
+        forward()
+        if is_door():
+            doors = doors + 1
+
+let doors = 0
+count_doors()
+turn_right()
+repeat doors:
+    forward()
+'''
+
+[[levels]]
+name = "your-own-flag"
+starting_code = '''
+# Peins le drapeau, sur chaque carte
+'''
+
+[[levels]]
+name = "where-am-i"
+starting_code = '''
+# Arrête-toi au centre, puis affiche où est le robot, sur chaque carte
+'''
+
 [sandbox]
 starting_code = '''
 # Essaie ce que tu veux ici : il n’y a pas d’objectif.
