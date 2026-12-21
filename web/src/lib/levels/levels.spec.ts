@@ -226,7 +226,7 @@ async function levelIn(language: Language, name: string): Promise<Level> {
 function functionsAskedFor(code: string): string[] {
 	return code
 		.split('\n')
-		.filter((line) => line.startsWith('#'))
+		.filter((line) => line.trimStart().startsWith('#'))
 		.flatMap((line) => [...line.matchAll(/[a-z_][a-z0-9_]*\([^)]*\)/g)].map(([call]) => call));
 }
 
@@ -317,6 +317,17 @@ describe.each(LANGUAGES)('the texts of the levels of the website in %s', (langua
 		}
 		expect(locked.length).toBeGreaterThan(0);
 		expect(silent).toEqual([]);
+	});
+
+	// The code of a level is the same in every language, its locked lines too, which call the
+	// functions to write: a translation asks for the functions that English asks for, each
+	// written as English writes it, none left out.
+	it.each(LEVEL_FILE_NAMES)('%s asks for the functions that English asks for', async (name) => {
+		using english = await levelIn('en', name);
+		using read = await levelIn(language, name);
+		expect(functionsAskedFor(read.startingCode())).toEqual(
+			functionsAskedFor(english.startingCode())
+		);
 	});
 
 	// The code between backticks keeps the straight one of the keyboard (`print("it's")`).
