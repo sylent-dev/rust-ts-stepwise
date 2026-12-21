@@ -258,6 +258,66 @@ starting_code = '''
 # Peins la spirale jusqu’au mur, sur chaque carte
 '''
 
+[[levels]]
+name = "halfway"
+starting_code = '''
+# Arrête-toi au milieu du couloir, sur chaque carte
+'''
+
+[[levels]]
+name = "twice-as-high"
+starting_code = '''
+# Monte deux fois plus haut que le mur est loin, sur chaque carte
+'''
+
+[[levels]]
+name = "right-in-the-middle"
+starting_code = '''
+# Arrête-toi au centre de la pièce, sur chaque carte
+'''
+
+[[levels]]
+name = "square-meters"
+starting_code = '''
+# Affiche le nombre de cases de la pièce, sur chaque carte
+'''
+
+[[levels]]
+name = "garland"
+starting_code = '''
+# Peins les points jaunes et bleus jusqu’au mur, sur chaque carte
+'''
+
+[[levels]]
+name = "blue-dots"
+starting_code = '''
+# Peins en bleu une case sur trois, sur chaque carte
+'''
+
+[[levels]]
+name = "red-and-yellow-dots"
+starting_code = '''
+# Peins une case sur trois en rouge, puis en jaune, sur chaque carte
+'''
+
+[[levels]]
+name = "odd-or-even"
+starting_code = '''
+# Monte si le nombre de cases rouges est pair, descends sinon, sur chaque carte
+'''
+
+[[levels]]
+name = "the-vote"
+starting_code = '''
+# Plus de rouge, monte ; plus de bleu, descends ; sinon reste, sur chaque carte
+'''
+
+[[levels]]
+name = "fizz-buzz"
+starting_code = '''
+# Peins les multiples de 3, de 5 et des deux, sur chaque carte
+'''
+
 [sandbox]
 starting_code = '''
 # Essaie ce que tu veux ici : il n’y a pas d’objectif.

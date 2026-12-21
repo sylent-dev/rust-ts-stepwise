@@ -178,24 +178,44 @@ level-bigger-and-bigger-goal = Peins la spirale jaune jusqu’au mur : elle a u
 level-bigger-and-bigger-hint = Quel nombre change d’un côté au suivant, et où le robot peut-il le garder ?
 
 level-halfway-title = À mi-chemin
+level-halfway-goal = Arrête-toi au milieu du couloir : il a une longueur différente sur chaque carte.
+level-halfway-hint = Observe le robot au mur avec **{ command-step }** : de quel côté est-il tourné avant de repartir, et combien de cases parcourt-il ensuite ?
 
 level-twice-as-high-title = Deux fois plus haut
+level-twice-as-high-goal = Va jusqu’au mur, puis monte de deux fois plus de cases que le robot en a parcouru, jusqu’au carré. Le mur est à une distance différente sur chaque carte.
+level-twice-as-high-hint = Appuie sur **{ command-step }** jusqu’au pied de la montée et observe ton compteur dans **{ variables-name }** : de combien de cases le robot doit-il encore monter ?
 
 level-right-in-the-middle-title = En plein milieu
+level-right-in-the-middle-goal = Arrête-toi au centre de la pièce : elle n’a jamais la même taille.
+level-right-in-the-middle-hint = Au coin opposé, de quel côté le robot est-il tourné, et quels sont les deux nombres dans **{ variables-name }** ?
 
 level-square-meters-title = Mètres carrés
+level-square-meters-goal = Va jusqu’au coin opposé de la pièce, puis affiche son aire, le nombre de ses cases : elle n’a jamais la même taille.
+level-square-meters-hint = Compte les cases d’un côté sur la carte, puis les mouvements du robot le long de ce côté : est-ce le même nombre ?
 
 level-garland-title = Guirlande
+level-garland-goal = Peins les points jaunes et bleus jusqu’au mur : le couloir a une longueur différente sur chaque carte.
+level-garland-hint = Appuie sur **{ command-step }** et observe ton compteur dans **{ variables-name }** à chaque case : quelle couleur va avec un nombre impair, et laquelle avec un nombre pair ?
 
 level-blue-dots-title = Points bleus
+level-blue-dots-goal = Peins en bleu une case sur trois du couloir, jusqu’au mur : le couloir a une longueur différente sur chaque carte.
+level-blue-dots-hint = Place un point d’arrêt sur la ligne qui peint, puis appuie sur **{ command-run }** : ton compteur est-il un multiple de 3 à chaque pause du programme sur cette ligne ?
 
 level-red-and-yellow-dots-title = Points rouges et jaunes
+level-red-and-yellow-dots-goal = Peins une case sur trois du couloir, en rouge, puis en jaune, et ainsi de suite, jusqu’au mur : le couloir a une longueur différente sur chaque carte.
+level-red-and-yellow-dots-hint = Que peut compter le robot pour savoir si le prochain point est rouge ou jaune ?
 
 level-odd-or-even-title = Pair ou impair
+level-odd-or-even-goal = Au bout du couloir, monte quand le couloir a un nombre pair de cases rouges, descends quand il en a un nombre impair : ce nombre change sur chaque carte.
+level-odd-or-even-hint = Appuie sur **{ command-step }** et observe ton compteur dans **{ variables-name }** : augmente-t-il sur chaque case rouge, et seulement là ?
 
 level-the-vote-title = Le vote
+level-the-vote-goal = Au bout du couloir, monte quand le couloir a plus de cases rouges que de bleues, descends quand il en a plus de bleues et reste là quand il en a autant des deux : les cases changent sur chaque carte.
+level-the-vote-hint = Exécute ton programme sur la carte 3 : que fait le robot au bout du couloir, et doit-il tourner ?
 
 level-fizz-buzz-title = Fizz buzz
+level-fizz-buzz-goal = Numérote les cases du couloir, celle devant le robot portant le numéro 1, et peins en jaune chaque multiple de 3, en bleu chaque multiple de 5 et en rouge chaque multiple des deux. Le couloir a une longueur différente sur chaque carte.
+level-fizz-buzz-hint = Sur la quinzième case de la carte 1, lesquelles de tes conditions sont vraies, et dans quel ordre ton programme les teste-t-il ?
 
 level-two-sunny-squares-title = Deux carrés d’or
 
