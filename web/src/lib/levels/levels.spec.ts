@@ -1,10 +1,7 @@
-import { Text } from '@codemirror/state';
 import { describe, expect, it } from 'vitest';
 import { chapters, Level, Sandbox } from '#lib/core/core.ts';
 import { levelFile, loadTestCore } from '#lib/core/test-support.ts';
-import { underlinesOf } from '#lib/editor/checks.ts';
-import { explainByCode } from '#lib/editor/test-support.ts';
-import { findMessage } from '#lib/i18n.ts';
+import { createBundle, filesOf, findMessage, formatMessage, LANGUAGES } from '#lib/i18n.ts';
 import { isNewCommand, NEW_COMMAND_NAMES } from '#lib/level-screen/new-commands.ts';
 import { type Drawing, wrongMarks } from '#lib/shell/test-support.ts';
 import {
@@ -28,6 +25,7 @@ import {
 	type LevelFiles
 } from './levels.ts';
 import { SANDBOX } from './sandbox.ts';
+import { linesTooLong, messagesStillInEnglish } from './test-support.ts';
 
 loadTestCore();
 
@@ -164,17 +162,6 @@ describe('sandboxIn', () => {
 	});
 });
 
-/**
- * The lines of a starting code that the editor underlines as too long: a level never asks the
- * learner for what the editor advises against.
- */
-function linesTooLong(code: string): string[] {
-	const document = Text.of(code.split('\n'));
-	return underlinesOf(document, explainByCode)
-		.filter(({ kind }) => kind === 'long-line')
-		.map(({ from }) => document.lineAt(from).text);
-}
-
 describe('the levels of the website', () => {
 	// A wrong path of the folder would list no file, without an error.
 	it('lists every level file once, in the order of the chapters', async () => {
@@ -262,13 +249,26 @@ const LEVEL_DRAWINGS = { title: 'plain', goal: 'marks', hint: 'marks' } satisfie
 >;
 const CHAPTER_DRAWINGS = { title: 'plain' } satisfies Record<ChapterPart, Drawing>;
 
-describe('the texts of the levels of the website', () => {
+/** The Fluent files of every language, each by its path. */
+const localeFiles = import.meta.glob<string>('/locales/*/*.ftl', {
+	query: '?raw',
+	import: 'default',
+	eager: true
+});
+
+// In each language: a translation draws its texts as English does.
+describe.each(LANGUAGES)('the texts of the levels of the website in %s', (language) => {
+	const { bundle } = createBundle(language, filesOf(language, localeFiles));
 	const chapterNames = chapters(levelFile(CHAPTERS)).map(({ name }) => name);
-	/** The messages that every level and every chapter has. */
+	/**
+	 * The messages that every level and every chapter has, but those that the language doesn't
+	 * translate yet.
+	 */
+	const stillInEnglish = messagesStillInEnglish(language);
 	const required = [
 		...LEVEL_FILE_NAMES.flatMap((name) => LEVEL_PARTS.map((part) => levelMessage(name, part))),
 		...chapterNames.flatMap((name) => CHAPTER_PARTS.map((part) => chapterMessage(name, part)))
-	];
+	].filter((id) => !stillInEnglish.has(id));
 	const parts = [
 		...LEVEL_FILE_NAMES.flatMap((name) =>
 			[...LEVEL_PARTS, ...OPTIONAL_LEVEL_PARTS].map((part) => ({
@@ -283,11 +283,11 @@ describe('the texts of the levels of the website', () => {
 			}))
 		)
 	];
-	// A part that a level leaves out has no message.
-	const texts = parts.flatMap(({ id, drawing }) => {
-		const text = findMessage(id);
-		return text === undefined ? [] : [{ id, text, drawing }];
-	});
+	// A part that a level leaves out has no message, nor one that the language doesn't translate
+	// yet.
+	const texts = parts.flatMap(({ id, drawing }) =>
+		bundle.hasMessage(id) ? [{ id, text: formatMessage([bundle], id), drawing }] : []
+	);
 
 	// Without these texts, the test below would hold none of them, and pass.
 	it('reads every part that a level or a chapter always has', () => {

@@ -6,6 +6,7 @@
 //!   (`solutions/<stable name>.txt`) on every map, its starting code passing none.
 //! - `codes`: the codes of the levels of the website, and the guide for the teachers that lists
 //!   them.
+//! - `translations`: the starting codes of the other languages, each held to its level.
 //! - `programs`: whole programs on the trial levels of `trial-levels/`, which are for these tests
 //!   only, and what the learner sees of them.
 //!
@@ -15,4 +16,5 @@
 mod codes;
 mod programs;
 mod support;
+mod translations;
 mod website;

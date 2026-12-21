@@ -5,8 +5,11 @@
 use std::ops::RangeInclusive;
 
 use super::chapters::{Chapter, Chapters, is_stable_name};
-use super::file::{ChaptersFile, GoalsFile, LevelFile, MapFile, SandboxFile, StrokeFile, point};
+use super::file::{
+    ChaptersFile, GoalsFile, LevelFile, MapFile, SandboxFile, StartingCodesFile, StrokeFile, point,
+};
 use super::stroke::{Stroke, StrokeError};
+use super::translation::StartingCodes;
 use super::{Goals, Level, LevelError, LevelErrorKind, LevelMap, MAX_MAPS, MapElement, Sandbox};
 use crate::notion::Notion;
 use crate::world::{Map, Point, Robot, World};
@@ -185,6 +188,17 @@ pub(super) fn chapters(file: ChaptersFile) -> Result<Chapters, LevelError> {
         .map(|chapter| Chapter::new(chapter.name, chapter.levels))
         .collect();
     Chapters::new(chapters).map_err(|error| LevelError::file(error.into()))
+}
+
+/// The starting codes of a language, in the order of the file.
+pub(super) fn starting_codes(file: StartingCodesFile) -> Result<StartingCodes, LevelError> {
+    let levels = file
+        .levels
+        .into_iter()
+        .map(|level| (level.name, level.starting_code))
+        .collect();
+    let sandbox = file.sandbox.map(|sandbox| sandbox.starting_code);
+    StartingCodes::new(levels, sandbox).map_err(|error| LevelError::file(error.into()))
 }
 
 fn level_map(map: MapFile) -> Result<LevelMap, LevelErrorKind> {

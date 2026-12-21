@@ -17,11 +17,22 @@ const MAP =
 describe('readPathLevels', () => {
 	it('gives each level its maps, its starting code and the text of its file', async () => {
 		const text = levelOf(MAP, MAP);
-		const [found] = await readPathLevels([entry(text)]);
+		const [found] = await readPathLevels([entry(text)], undefined);
 		expect(found).toMatchObject({ name: 'paint', mapCount: 2, startingCode: '', text });
 	});
 
+	// The squares under a stone compare the code of the level with its starting code, in the
+	// language that the level screen opens it in.
+	it('gives a level its starting code in the language of the page', async () => {
+		const text = levelOf(MAP).replace("starting_code = ''", "starting_code = '# Paint'");
+		const codes = { levels: [{ name: 'paint', startingCode: '# Peins' }] };
+		const [found] = await readPathLevels([entry(text)], codes);
+		expect(found?.startingCode).toBe('# Peins');
+		const [other] = await readPathLevels([entry(text)], { levels: [] });
+		expect(other?.startingCode).toBe('# Paint');
+	});
+
 	it('fails on a file that isn’t valid', async () => {
-		await expect(readPathLevels([entry('version = 1\n')])).rejects.toThrow();
+		await expect(readPathLevels([entry('version = 1\n')], undefined)).rejects.toThrow();
 	});
 });

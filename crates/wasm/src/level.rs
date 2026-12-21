@@ -1,8 +1,9 @@
 //! The levels and the sandbox, for the interface (see *Levels and progression* and *Sandbox*
 //! in `specs.md`): [`Level`] and [`Sandbox`] read a file and keep what the core checked in it,
 //! give as data the code it starts with, what it brings, the world of each map, the goals to
-//! mark and the elements of its legend, and start a program on one of their maps. [`chapters`]
-//! reads the order of the levels.
+//! mark and the elements of its legend, and start a program on one of their maps, once given
+//! their starting code in another language if the page speaks one. [`chapters`] reads the order
+//! of the levels, and [`starting_codes`] the starting codes of a language.
 
 use serde::Serialize;
 use stepwise_core::{level, run};
@@ -39,6 +40,21 @@ impl Level {
     #[must_use]
     pub fn starting_code(&self) -> String {
         self.0.starting_code().to_owned()
+    }
+
+    /// Gives the level its starting code in another language: the one of its file, its
+    /// comments translated, as `startingCodes` gives it.
+    ///
+    /// # Errors
+    ///
+    /// It throws when the translation doesn't keep every line of the starting code up to its
+    /// comment, or a locked line whole, with the sentence of the core, in English, for the
+    /// translator (`line 3 of the translation is not the line of the starting code up to its
+    /// comment`): the level keeps the starting code of its file.
+    pub fn translate(&mut self, starting_code: String) -> Result<(), JsError> {
+        self.0
+            .translate(starting_code)
+            .map_err(|error| JsError::new(&error.to_string()))
     }
 
     /// The code of the level, as its file writes it (`GREEN-OWL`): the home screen opens the
@@ -196,6 +212,17 @@ impl Sandbox {
         self.0.starting_code().to_owned()
     }
 
+    /// Gives the sandbox its starting code in another language, as `Level.translate`.
+    ///
+    /// # Errors
+    ///
+    /// As `Level.translate`.
+    pub fn translate(&mut self, starting_code: String) -> Result<(), JsError> {
+        self.0
+            .translate(starting_code)
+            .map_err(|error| JsError::new(&error.to_string()))
+    }
+
     /// The world of the sandbox as it starts. It is built again at each call.
     ///
     /// # Errors
@@ -283,6 +310,59 @@ pub fn chapters(toml: &str) -> Result<Vec<Ts<Chapter>>, JsError> {
 pub fn chapter_list(toml: &str) -> Result<Vec<Chapter>, level::LevelError> {
     let chapters = level::Chapters::from_toml(toml)?;
     Ok(chapters.chapters().iter().map(Chapter::from).collect())
+}
+
+/// The starting codes of a language other than English: each level that it translates, in the
+/// order of its file, and the sandbox, if it translates it.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Tsify)]
+pub struct StartingCodes {
+    /// The levels translated, in the order of the file.
+    pub levels: Vec<TranslatedLevel>,
+    /// The starting code of the sandbox.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub sandbox: Option<String>,
+}
+
+/// The starting code of a level in a language.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Tsify)]
+#[serde(rename_all = "camelCase")]
+pub struct TranslatedLevel {
+    /// The stable name of the level.
+    pub name: String,
+    /// Its starting code, its comments translated, for `Level.translate`.
+    pub starting_code: String,
+}
+
+/// Reads and checks a file of the starting codes of a language,
+/// `locales/<language>/starting-codes.toml`.
+///
+/// # Errors
+///
+/// It throws when the file isn't valid, with the sentence of the core that says why, as for the
+/// chapters.
+#[wasm_bindgen(js_name = startingCodes)]
+pub fn starting_codes(toml: &str) -> Result<Ts<StartingCodes>, JsError> {
+    let codes = starting_code_list(toml).map_err(|error| refused(&error))?;
+    Ok(Ts::from_rust(&codes)?)
+}
+
+/// The starting codes [`starting_codes`] gives, before they cross to JavaScript.
+///
+/// # Errors
+///
+/// As [`level::StartingCodes::from_toml`].
+pub fn starting_code_list(toml: &str) -> Result<StartingCodes, level::LevelError> {
+    let codes = level::StartingCodes::from_toml(toml)?;
+    Ok(StartingCodes {
+        levels: codes
+            .levels()
+            .map(|(name, starting_code)| TranslatedLevel {
+                name: name.to_owned(),
+                starting_code: starting_code.to_owned(),
+            })
+            .collect(),
+        sandbox: codes.sandbox().map(str::to_owned),
+    })
 }
 
 /// The error thrown for a file the core refuses: its sentence, as the tests of the core
@@ -404,7 +484,10 @@ mod tests {
     use super::MapElement::{
         self, Floor, GoalItem, GoalMissed, GoalPaint, GoalStand, Item, Paint, Robot, Wall,
     };
-    use super::{Chapter, Goals, Level, LevelMap, PaintGoal, Sandbox, chapter_list};
+    use super::{
+        Chapter, Goals, Level, LevelMap, PaintGoal, Sandbox, StartingCodes, TranslatedLevel,
+        chapter_list, starting_code_list,
+    };
     use crate::world::Direction::{self, East, North, South, West};
     use crate::world::{Color, Point};
 
@@ -494,6 +577,55 @@ robot = { at = [0, 0], facing = "north" }
     fn a_file_of_chapters_that_is_not_valid_says_why() {
         let error = chapter_list("version = 1\nchapters = []\n").expect_err("no chapter");
         assert_eq!(error.to_string(), "the list has no chapter");
+    }
+
+    #[test]
+    fn the_starting_codes_of_a_language_give_their_levels_in_their_order() {
+        let codes = starting_code_list(
+            "version = 1\n\n[[levels]]\nname = 'b'\nstarting_code = '# Va'\n\n\
+             [[levels]]\nname = 'a'\nstarting_code = '# Tourne'\n",
+        )
+        .expect("a valid file of starting codes");
+        assert_eq!(
+            codes,
+            StartingCodes {
+                levels: vec![
+                    TranslatedLevel {
+                        name: "b".to_owned(),
+                        starting_code: "# Va".to_owned()
+                    },
+                    TranslatedLevel {
+                        name: "a".to_owned(),
+                        starting_code: "# Tourne".to_owned()
+                    },
+                ],
+                sandbox: None
+            }
+        );
+    }
+
+    #[test]
+    fn a_file_of_starting_codes_that_is_not_valid_says_why() {
+        let error = starting_code_list("version = 1\n[[levels]]\nname = 'A'\nstarting_code = ''\n")
+            .expect_err("a name that is not a stable name");
+        assert_eq!(
+            error.to_string(),
+            "`A` is not in kebab-case, as the name of a level is"
+        );
+    }
+
+    #[test]
+    fn a_level_and_the_sandbox_take_their_starting_code_translated() {
+        let mut level = Level::new(LEVEL).expect("a valid level file");
+        level
+            .translate("# Peins un carré\n".to_owned())
+            .expect("the same lines");
+        assert_eq!(level.starting_code(), "# Peins un carré\n");
+        let mut sandbox = Sandbox::new(SANDBOX).expect("a valid file of the sandbox");
+        sandbox
+            .translate("# Essaie tout ici.\n".to_owned())
+            .expect("the same lines");
+        assert_eq!(sandbox.starting_code(), "# Essaie tout ici.\n");
     }
 
     #[test]

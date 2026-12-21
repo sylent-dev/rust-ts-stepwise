@@ -111,7 +111,7 @@ level-street-lights-hint = Look at the cells with a red flag: on which side does
 
 level-two-colors-one-path-title = Two colors, one path
 level-two-colors-one-path-goal = A line in yellow and blue, different on each map: follow it to the square at its end.
-level-two-colors-one-path-hint = Press **{ command-step }** up to where the robot leaves the line: which color, on which side, did your conditions not look for?
+level-two-colors-one-path-hint = Press **{ command-step }** up to where the robot leaves the yellow and blue line: which color, on which side, did your conditions not look for?
 
 level-corner-to-corner-title = Corner to corner
 level-corner-to-corner-goal = Go to the far corner of the room: the room is never the same size.

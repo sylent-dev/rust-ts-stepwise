@@ -18,6 +18,7 @@
 	import { mapAt, mapQuery } from '#lib/levels/level-maps.ts';
 	import { chapterMessage, levelMessage } from '#lib/levels/levels.ts';
 	import LockedLevel from '#lib/levels/locked-level.svelte';
+	import { translated } from '#lib/levels/starting-codes.ts';
 	import { currentProgress, onCleared } from '#lib/progress/current-progress.svelte.ts';
 	import { isOpen, levelsDone, levelToPlay } from '#lib/progress/progress.ts';
 	import type { PageProps } from './$types';
@@ -92,8 +93,11 @@
 		return isOpen(currentProgress(), names, number) ? number : undefined;
 	}
 
-	/** The level, from the text of its file, kept in the module while its screen is open. */
-	const level = fromCore(() => new Level(data.text));
+	/**
+	 * The level, from the text of its file and its starting code in the language of the page, kept
+	 * in the module while its screen is open.
+	 */
+	const level = fromCore(() => translated(new Level(data.text), data.level.name, data.translation));
 
 	/** The number of maps of the level; none until the core has read it. */
 	const count = $derived(level.current?.maps().length ?? 0);

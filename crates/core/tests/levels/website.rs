@@ -1115,6 +1115,14 @@ pub(crate) fn read_level(name: &str) -> Level {
     }
 }
 
+/// The sandbox of the website, which must be valid.
+#[track_caller]
+pub(crate) fn read_sandbox() -> Sandbox {
+    let file = levels_folder().join(format!("{SANDBOX}.toml"));
+    let source = fs::read_to_string(&file).expect("the file of the sandbox");
+    Sandbox::from_toml(&source).unwrap_or_else(|error| panic!("{SANDBOX}: {error}"))
+}
+
 /// An error told by its line and its kind alone: `line 3: UnknownFunction { … }`.
 fn at_line(line: u32, kind: &impl Debug) -> String {
     format!("line {line}: {kind:?}")
