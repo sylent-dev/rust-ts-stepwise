@@ -419,7 +419,7 @@ window-advice-grow =
         [mac] Agrandis la fenêtre, ou réduis le zoom avec Cmd+−.
        *[other] Agrandis la fenêtre, ou réduis le zoom avec Ctrl+−.
     }
-window-advice-full-screen = Réduis le zoom avec Ctrl+−, ou appuie sur F11 pour le plein écran.
+window-advice-full-screen = Réduis le zoom avec Ctrl+−, ou appuie sur F11 pour passer en plein écran.
 window-advice-zoom =
     { $platform ->
         [mac] Réduis le zoom avec Cmd+−.
@@ -468,7 +468,7 @@ legend-element-goal-missed-text = Affiché après une exécution qui l’a manqu
 
 editor-name = Ton code
 editor-locked-line = Ligne verrouillée : écris ton code au-dessus.
-editor-long-line = Les lignes de { $length } caractères au plus sont plus faciles à lire.
+editor-long-line = Les lignes de { $length } caractères ou moins sont plus faciles à lire.
 editor-read-manual = { goal-read-manual }
 
 ## The manual.
@@ -480,7 +480,7 @@ manual-back-level = Retour à { $level }
 manual-back-sandbox = Retour au bac à sable
 manual-back-home = Retour à Tous les niveaux
 manual-example-play = Exécuter l’exemple
-manual-example-stop = Arrêter et remettre la carte au départ
+manual-example-stop = Arrêter et remettre la carte comme au départ
 manual-search = Rechercher dans le manuel
 manual-search-clear = Effacer la recherche
 manual-drawer-close = Fermer
@@ -505,8 +505,8 @@ manual-search-empty-said = { manual-search-empty } { manual-search-try }
 
 manual-saying-explicit = L’explicite vaut mieux que l’implicite.
 manual-saying-impressive = Tu lis le manuel ? Impressionnant.
-# *Ni trois, ni cinq* plutôt que *Pas trois*, où *pas* se lirait comme celui du programme.
-manual-saying-four-spaces = Quatre espaces. Ni trois, ni cinq. Quatre.
+# *Jamais trois* plutôt que *Pas trois*, où *pas* se lirait comme celui du programme.
+manual-saying-four-spaces = Quatre espaces. Jamais trois. Quatre.
 manual-saying-readability = La lisibilité compte.
 manual-saying-try-again = Essaie. Puis essaie encore.
 manual-saying-errors-talk = Les erreurs parlent. Écoute-les.
@@ -515,5 +515,5 @@ manual-saying-simple = Le simple vaut mieux que le complexe.
 manual-saying-loops = Les boucles ? Je pourrais en parler à l’infini.
 manual-saying-good-name = Un bon nom dit tout.
 manual-saying-walls = Je ne me cogne jamais contre les murs. Presque.
-manual-saying-errors-silent = Les erreurs ne devraient jamais passer sous silence.
+manual-saying-errors-silent = Une erreur ne devrait jamais passer en silence.
 manual-saying-one-step = Un pas à la fois.
