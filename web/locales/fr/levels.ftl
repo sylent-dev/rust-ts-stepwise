@@ -150,18 +150,32 @@ level-everything-in-its-place-goal = Décale chaque objet d’une case vers la d
 level-everything-in-its-place-hint = Sur chaque case, comment le robot peut-il savoir s’il doit ramasser ou poser ?
 
 level-as-high-as-far-title = Aussi haut que loin
+level-as-high-as-far-goal = Va jusqu’au mur, puis monte d’autant de cases que le robot en a parcouru, jusqu’au carré. Le mur est à une distance différente sur chaque carte.
+level-as-high-as-far-hint = Jusqu’ici, tu écrivais toi-même le nombre de fois de chaque `repeat` : quel nombre le robot a-t-il retenu en arrivant au mur ?
 
 level-tell-me-how-far-title = C’est encore loin ?
+level-tell-me-how-far-goal = Va jusqu’au mur, puis affiche le nombre de cases parcourues par le robot : le mur est à une distance différente sur chaque carte.
+level-tell-me-how-far-hint = Quel nombre la **{ console-name }** affiche-t-elle après l’exécution, et combien de cases le robot a-t-il parcourues sur la carte ?
 
 level-copy-and-paste-title = Copier-coller
+level-copy-and-paste-goal = Peins une ligne bleue sur la rangée du dessous, aussi longue que le couloir du dessus, à partir de la case sous l’ouverture. Le couloir a une longueur différente sur chaque carte.
+level-copy-and-paste-hint = Observe les cases au drapeau rouge après l’exécution : sont-elles au début de ta ligne bleue, ou à sa fin ?
 
 level-just-as-far-title = Autant de pas
+level-just-as-far-goal = Un objet est posé dans le couloir, jamais au même endroit : apporte-le à l’emplacement, autant de cases plus loin que le robot en a parcouru pour l’atteindre.
+level-just-as-far-hint = Appuie sur **{ command-step }** et observe ton compteur dans **{ variables-name }** quand le robot ramasse l’objet : est-ce bien le nombre de cases parcourues ?
 
 level-door-number-three-title = La troisième porte
+level-door-number-three-goal = Arrête-toi dans la troisième porte : elle n’est jamais au même endroit.
+level-door-number-three-hint = Appuie sur **{ command-step }** et observe ton compteur dans **{ variables-name }** : augmente-t-il à chaque porte, et seulement là ?
 
 level-off-by-one-title = Un de trop
+level-off-by-one-goal = Ce programme compte les portes du couloir, puis, au bout, descend d’autant de cases que de portes comptées, jusqu’au carré. Corrige ses deux erreurs, sur chaque carte.
+level-off-by-one-hint = Appuie sur **{ command-step }** jusqu’à ce que `doors` apparaisse dans **{ variables-name }** : par combien de portes le robot est-il passé à ce moment-là ?
 
 level-bigger-and-bigger-title = De plus en plus grand
+level-bigger-and-bigger-goal = Peins la spirale jaune jusqu’au mur : elle a une taille différente sur chaque carte.
+level-bigger-and-bigger-hint = Quel nombre change d’un côté au suivant, et où le robot peut-il le garder ?
 
 level-halfway-title = À mi-chemin
 

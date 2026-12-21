@@ -208,6 +208,56 @@ starting_code = '''
 # Décale chaque objet d’une case vers la droite, sur chaque carte
 '''
 
+[[levels]]
+name = "as-high-as-far"
+starting_code = '''
+# Monte aussi haut que le mur est loin, sur chaque carte
+'''
+
+[[levels]]
+name = "tell-me-how-far"
+starting_code = '''
+# Affiche combien de cases le robot parcourt jusqu’au mur, sur chaque carte
+'''
+
+[[levels]]
+name = "copy-and-paste"
+starting_code = '''
+# Peins une ligne bleue aussi longue que le couloir du dessus, sur chaque carte
+'''
+
+[[levels]]
+name = "just-as-far"
+starting_code = '''
+# Porte l’objet aussi loin qu’il était du départ, sur chaque carte
+'''
+
+[[levels]]
+name = "door-number-three"
+starting_code = '''
+# Arrête-toi dans la troisième porte, sur chaque carte
+'''
+
+[[levels]]
+name = "off-by-one"
+starting_code = '''
+# Corrige les deux erreurs de ce programme, sur chaque carte
+let doors = 1
+while front_is_clear():
+    forward()
+    if not left_is_clear() and not right_is_clear():
+        doors = dors + 1
+turn_right()
+repeat doors:
+    forward()
+'''
+
+[[levels]]
+name = "bigger-and-bigger"
+starting_code = '''
+# Peins la spirale jusqu’au mur, sur chaque carte
+'''
+
 [sandbox]
 starting_code = '''
 # Essaie ce que tu veux ici : il n’y a pas d’objectif.
