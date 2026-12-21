@@ -1,0 +1,519 @@
+### Les textes de l’interface en français, traduits de l’anglais, la langue de référence
+### (`../en/interface.ftl`) : les mêmes messages, dans le même ordre, sous les mêmes titres de
+### sections (`##`), copiés en anglais pour que les deux fichiers se lisent côte à côte. Le fichier
+### anglais dit où chaque message s’affiche et quelles valeurs il prend : un message n’a pas de
+### commentaire ici, sauf pour dire pourquoi le français a demandé un choix que l’anglais
+### n’explique pas. Les règles du français sont dans In French, sous Messages de
+### `docs/design-system.md`, et ses mots dans la colonne *French* de `docs/glossary.md`.
+###
+### Les messages sans texte à traduire ne sont pas repris ici, l’anglais en tient lieu : les
+### exemples de code du menu des commandes (`commands-word-*-example`), la forme d’un code de
+### niveau (`home-code-example`) et les noms des langues (`language-*`), écrits chacun dans sa
+### propre langue.
+
+app-name = Stepwise
+tab-title = { $page } · { app-name }
+
+## The screens, as their links, their menus and their titles name them.
+
+screen-title = Écran titre
+screen-home = Tous les niveaux
+screen-level = { $number }. { $title }
+screen-sandbox = Bac à sable
+screen-manual = Manuel
+screen-other-tab = (s’ouvre dans un autre onglet du navigateur)
+
+## The title screen: its one button, which leads to the home screen, **Play** until the learner
+## has opened a level, then **Continue**.
+
+title-play = Jouer
+title-continue = Continuer
+
+## The home screen: the path of the levels, a stone for each, in the bands of their chapters, and
+## on the right the level chosen, with its one button.
+
+home-path-name = Niveaux
+home-stone = { $state ->
+        [done] { $level }, réussi
+        [locked] { $level }, verrouillé
+       *[open] { $level }, à jouer
+    }
+home-band-number = Chapitre { $number }
+home-chapter = Chapitre { $number } · { $title }
+home-play = Jouer
+home-locked = Verrouillé
+home-code-label = Tu as un code ?
+home-code-unlock = Déverrouiller
+home-code-about = Un code déverrouille son niveau et tous les niveaux avant lui.
+home-code-right = Bon code : il déverrouille { $level }.
+home-code-open = Bon code : { $level } est un niveau déjà ouvert.
+home-code-wrong = Aucun niveau n’a ce code. Vérifie ses deux mots.
+# Au féminin, comme la carte.
+home-map-passed = Réussie
+home-map-tile-passed = Carte { $map }, réussie
+
+## The bar of the progress, along the bottom of the header of a level and of the home screen.
+
+progress-name = Ta progression
+# Le nombre de niveaux réussis choisit la forme, en français, et non le nombre total.
+progress-done = { $done ->
+        [one] { $done } niveau réussi
+       *[other] { $done } niveaux réussis
+    } sur { $total }
+
+## The place of a level, in the middle of its header, and its number in its circle: both open the
+## bubble of its goal.
+
+place-goal = Afficher l’objectif
+place-goal-number = Niveau { $number } : afficher l’objectif
+
+## The bubble of the goal, under the place of a level: the robot says its title, then its goal.
+
+goal-close = Fermer
+# Pas un infinitif : le bouton répond au robot, qui vient de dire l’objectif.
+goal-start = C’est parti
+goal-show-hint = Afficher l’indice
+goal-hint = Indice
+goal-read-manual = Lire le manuel
+goal-new = Nouveautés
+
+## The offer of the hint: at the end of the third try that fails, the robot offers the hint of the
+## level once, under its place, and names the manual first. Its words are its links, without
+## buttons.
+
+# *Besoin d’aide ?* plutôt que *Bloqué ?*, qui s’accorderait avec l’élève (In French, dans
+# docs/design-system.md).
+hint-offer = Besoin d’aide ? Le { $manual } peut t’aider, ou je peux te donner un { $hint }.
+hint-offer-manual = manuel
+hint-offer-hint = indice
+hint-offer-refuse = Non, merci
+
+## The menus of the level screen and of the sandbox. A row that leads to a screen takes its name
+## above.
+
+menus-name = Menus
+menu-level = Niveau
+menu-edit = Modifier
+menu-run = Exécuter
+menu-help = Aide
+
+## The commands of the level screen and of the sandbox, as a row of a menu names them, and also
+## the tip of a button, the panel of the keyboard shortcuts and the column **New** of the goal of
+## the level that brings the command: `command-<name>` (`commandMessage`).
+
+command-goal = Objectif
+command-previous-level = Niveau précédent
+command-next-level = Niveau suivant
+command-restore-starting-code = Restaurer le code de départ…
+command-undo = Annuler
+command-redo = Rétablir
+command-comment-lines = Commenter les lignes
+command-move-line-up = Monter la ligne
+command-move-line-down = Descendre la ligne
+command-commands = Commandes
+command-toggle-breakpoint = Placer ou retirer un point d’arrêt
+command-remove-all-breakpoints = Retirer tous les points d’arrêt
+command-run = Exécuter
+command-pause = Mettre en pause
+command-resume = Reprendre
+command-step = Exécuter un pas
+command-reset = Réinitialiser
+command-look-up = Voir dans le manuel
+command-legend-of-the-map = Légende de la carte
+command-keyboard-shortcuts = Raccourcis clavier
+
+## The command menu, which Ctrl+Space opens at the cursor: its categories, the line of its keys,
+## what it says when nothing matches the letters typed or when Your names has no name, what it
+## says of a name of the program, then what it says of each word. Code is
+## written between backticks, and shown in the font of the code.
+
+# Des noms, comme les catégories de Scratch, que les élèves connaissent depuis le collège :
+# *Mouvement*, *Capteurs*, *Contrôle*.
+commands-category-move = Mouvement
+commands-category-paint = Peinture
+commands-category-carry = Objets
+commands-category-sense = Capteurs
+commands-category-write = Affichage
+commands-category-colors = Couleurs
+commands-category-control = Contrôle
+commands-category-logic = Logique
+commands-category-variables = Variables
+commands-category-functions = Fonctions
+commands-category-names = Tes noms
+commands-list-name = { command-commands }
+commands-empty = Aucune commande trouvée avec « { $letters } ».
+commands-name-variable = Une variable de ton programme, déclarée à la ligne { NUMBER($line, useGrouping: 0) }.
+commands-name-parameter = Un paramètre de `{ $function }()`, à la ligne { NUMBER($line, useGrouping: 0) }.
+commands-name-function = Une fonction de ton programme, définie à la ligne { NUMBER($line, useGrouping: 0) }.
+commands-read-manual = { goal-read-manual }
+commands-names-none = Tes variables et tes fonctions s’affichent ici dès que tu les déclares ou les définis au-dessus du curseur.
+commands-names-hidden = Tes variables et tes fonctions s’affichent ici dès que l’erreur de la ligne { NUMBER($line, useGrouping: 0) } est corrigée.
+# *parcourir* plutôt que *déplacer* : le mouvement est celui du robot (**Mouvement**).
+commands-keys-move = parcourir
+commands-keys-category = catégorie
+commands-keys-or = ou
+commands-keys-insert = insérer
+commands-keys-manual = manuel
+commands-keys-close = fermer
+commands-keys-search = taper pour filtrer
+commands-given-color = couleur
+commands-given-values = valeur, …
+commands-word-forward-text = Fait avancer le robot d’une case.
+commands-word-turn-left-text = Fait tourner le robot d’un quart de tour à sa gauche, sur sa case.
+commands-word-turn-right-text = Fait tourner le robot d’un quart de tour à sa droite, sur sa case.
+commands-word-start-painting-text = Baisse le pinceau avec une couleur : peint la case du robot, puis chaque case où il entre.
+commands-word-stop-painting-text = Lève le pinceau : le robot continue sans peindre.
+commands-word-start-erasing-text = Baisse la gomme : efface la peinture de la case du robot, puis de chaque case où il entre.
+commands-word-stop-erasing-text = Lève la gomme : le robot continue sans effacer.
+commands-word-pick-up-text = Ramasse l’objet posé sur la case du robot.
+commands-word-drop-text = Pose sur la case du robot l’objet qu’il porte.
+commands-word-front-is-clear-text = `true` quand la case devant le robot est libre.
+commands-word-left-is-clear-text = `true` quand la case à la gauche du robot est libre.
+commands-word-right-is-clear-text = `true` quand la case à la droite du robot est libre.
+commands-word-here-is-text = `true` quand la case du robot a la couleur donnée.
+commands-word-front-is-text = `true` quand la case devant le robot a la couleur donnée, `false` pour un mur.
+commands-word-left-is-text = `true` quand la case à la gauche du robot a la couleur donnée, `false` pour un mur.
+commands-word-right-is-text = `true` quand la case à la droite du robot a la couleur donnée, `false` pour un mur.
+commands-word-item-here-text = `true` quand un objet se trouve sur la case du robot.
+commands-word-item-in-front-text = `true` quand un objet se trouve sur la case devant le robot.
+commands-word-is-carrying-text = `true` quand le robot porte un objet.
+commands-word-is-painting-text = `true` quand le pinceau est baissé.
+commands-word-is-erasing-text = `true` quand la gomme est baissée.
+commands-word-print-text = Affiche ses valeurs dans la console, sur une ligne, séparées par des espaces.
+commands-word-red-text = La couleur rouge, pour le pinceau et les capteurs.
+commands-word-yellow-text = La couleur jaune, pour le pinceau et les capteurs.
+commands-word-blue-text = La couleur bleue, pour le pinceau et les capteurs.
+commands-word-if-text = Exécute son bloc quand la condition est `true`.
+commands-word-else-if-text = Après un `if` : exécute son bloc quand les conditions au-dessus sont `false` et la sienne `true`.
+commands-word-else-text = Après un `if` : exécute son bloc quand toutes les conditions au-dessus sont `false`.
+commands-word-while-text = Exécute son bloc encore et encore, tant que la condition est `true`.
+commands-word-repeat-text = Exécute son bloc le nombre de fois indiqué après `repeat`.
+commands-word-break-text = Quitte tout de suite la boucle où il se trouve.
+commands-word-not-text = `true` quand la condition après `not` est `false`.
+commands-word-and-text = `true` quand les conditions des deux côtés sont `true`.
+commands-word-or-text = `true` quand l’une des deux conditions est `true`, ou les deux.
+commands-word-true-text = La valeur d’une condition remplie.
+commands-word-false-text = La valeur d’une condition qui n’est pas remplie.
+commands-word-let-text = Déclare une variable et lui donne sa première valeur.
+commands-word-function-text = Définit une fonction : un bloc qui s’exécute à chaque fois qu’une ligne l’appelle par son nom.
+commands-word-return-text = Quitte la fonction, et renvoie la valeur après `return`, s’il y en a une.
+
+## The three controls of a program, in the corner of the editor: each names itself in its tip
+## by its command.
+
+control-reset-help = Remet la carte comme au départ. Ton code reste.
+
+## The speed of a program, which the menu **Run** chooses, and the status bar.
+
+speed-name = Vitesse
+# *pas* ne change pas au pluriel : une seule forme.
+speed-steps = { $steps } pas par seconde
+# Au féminin, comme la vitesse.
+speed-instant = Instantanée
+
+## The status bar, under the code, as in a code editor: the state of the program, the errors,
+## the steps, the speed and the place of the cursor.
+
+status-ready = Prêt
+status-running = En cours · Réinitialiser pour modifier
+status-paused = En pause à la ligne { NUMBER($line, useGrouping: 0) } · Réinitialiser pour modifier
+status-paused-breakpoint = En pause à la ligne { NUMBER($line, useGrouping: 0) } · point d’arrêt · Réinitialiser pour modifier
+status-failed = Erreur à la ligne { NUMBER($line, useGrouping: 0) }
+status-goal-not-met = Terminé · objectif non atteint
+status-map-passed = Terminé · carte { $map } réussie
+status-level-done = Terminé · niveau réussi
+status-ended = Terminé
+status-locked = Appuie sur Réinitialiser pour modifier ton code.
+status-errors =
+    { $errors ->
+        [one] { $errors } erreur
+       *[other] { $errors } erreurs
+    }
+status-steps = { $steps } pas
+# *Ln* et *Col*, comme les abrègent les éditeurs de code : la barre d’état n’a pas la place
+# de *Ligne* et *Colonne*.
+status-cursor = Ln { NUMBER($line, useGrouping: 0) }, Col { NUMBER($column, useGrouping: 0) }
+status-errors-show = Afficher dans la console
+
+## The console, under the map: the log of the last Run, what the program printed and the error
+## that stopped it, or the errors that kept it from starting.
+
+console-name = Console
+console-empty = Exécute ton programme pour voir ce qu’il affiche.
+console-cut = Les lignes précédentes ne sont pas affichées : la console garde les { $kept } dernières.
+console-line = Ln { NUMBER($line, useGrouping: 0) }
+console-read-manual = { goal-read-manual }
+console-goal-place = L’objectif n’est pas atteint : le robot n’est pas sur le carré.
+# La couleur s’accorde avec le nombre de cases.
+console-goal-paint = L’objectif n’est pas atteint : { $count ->
+        [one] { $count } case n’est pas { $color ->
+            [red] rouge
+            [yellow] jaune
+           *[blue] bleue
+        }
+       *[other] { $count } cases ne sont pas { $color ->
+            [red] rouges
+            [yellow] jaunes
+           *[blue] bleues
+        }
+    }.
+console-goal-painted = L’objectif n’est pas atteint : { $count ->
+        [one] { $count } case est peinte
+       *[other] { $count } cases sont peintes
+    } là où l’objectif ne demande pas de peinture.
+console-goal-item = L’objectif n’est pas atteint : { $count ->
+        [one] { $count } emplacement d’objet est vide
+       *[other] { $count } emplacements d’objet sont vides
+    }.
+console-goal-not-carrying = L’objectif n’est pas atteint : le robot ne porte pas d’objet.
+console-goal-carrying = L’objectif n’est pas atteint : le robot porte un objet.
+console-goal-last-line = L’objectif n’est pas atteint : la console ne finit pas par la ligne "{ $expected }".
+console-map-passed = Carte { $map } réussie. Essaie la carte { $next }.
+console-map-passed-done = Carte { $map } réussie. Niveau réussi !
+console-level-done = Niveau réussi !
+console-fix = Corrige { $errors ->
+        [one] cette erreur
+       *[other] ces { $errors } erreurs
+    } pour exécuter le programme.
+
+## The variables panel, under the map beside the console: the variables of the call shown, and
+## the calls in progress. In the font of the code, as the console.
+
+variables-name = Variables
+variables-empty = Exécute ton programme pour voir ses variables.
+-main-program = programme principal
+variables-in-main = dans le { -main-program }
+variables-in-function = dans { $function }
+variables-none = Aucune variable pour l’instant.
+variables-calls = Appels
+variables-call-main = { -main-program } · Ln { NUMBER($line, useGrouping: 0) }
+variables-call-function = { $function } · Ln { NUMBER($line, useGrouping: 0) }
+variables-dot = Contient l’état du programme au moment de l’erreur.
+
+## The two tabs of the console and the variables, under the map, below 1,600 pixels wide.
+
+panels-name = Console et variables
+
+## The keys that a shortcut names by a word, written beside its command: `key-<name>`
+## (`keyMessage`). A letter, a sign, an arrow and a function key (F10) are shown as they are.
+
+# Les touches comme les claviers et les logiciels en français les nomment : *Maj*, *Entrée*,
+# *Échap*.
+key-ctrl = Ctrl
+key-cmd = Cmd
+key-shift = Maj
+key-alt = Alt
+key-enter = Entrée
+key-tab = Tab
+key-space = Espace
+key-escape = Échap
+
+## The settings: the panel, which a header opens by its name or by a gear.
+
+# *Réglages* plutôt que *Paramètres* : un paramètre est celui d’une fonction (docs/glossary.md).
+settings-title = Réglages
+settings-language = Langue
+settings-language-note = Dans ton code, les mots de Stepwise restent en anglais.
+settings-theme = Thème
+settings-theme-note = Seule l’interface change : la carte reste la même.
+# *Jour* et *Nuit* plutôt qu’une traduction de *Day Desk* et *Night Desk* : des mots courts et
+# courants.
+theme-day-desk = Jour
+theme-night-desk = Nuit
+settings-sounds = Sons
+# Au masculin pluriel, comme les sons.
+sounds-off = Désactivés
+sounds-on = Activés
+settings-music = Musique
+# Au féminin, comme la musique.
+music-off = Désactivée
+music-on = Activée
+settings-clear = Effacer toute la progression
+settings-clear-done = Progression effacée
+settings-clear-note = Reste dessus 2 secondes, puis appuie.
+settings-clear-done-note = Chaque niveau est revenu à son état de départ.
+
+## The panel of the keyboard shortcuts: the titles of its groups, then the rows that the text of
+## a command doesn't name. Its title is the text of the command that opens it.
+
+shortcuts-group-run = Exécuter
+shortcuts-group-manual = { screen-manual }
+shortcuts-group-edit = Modifier
+shortcuts-run = { command-run }, { command-pause }, { command-resume }
+shortcuts-indent-lines = Indenter les lignes
+shortcuts-unindent-lines = Désindenter les lignes
+shortcuts-look-up-with-the-mouse = Voir dans le manuel avec la souris
+shortcuts-look-up-with-the-mouse-keys = { $held }+clic
+shortcuts-leave-editor = Quitter l’éditeur
+shortcuts-leave-editor-keys = { key-escape }, puis { key-tab }
+
+## What a panel over the screen shares.
+
+panel-close = Fermer
+panel-cancel = Annuler
+
+## The confirmation of **Restore starting code** (see Code editor in specs.md): the question,
+## what is lost for good, then the button that restores, the only one that acts. A level is named
+## by its number and its title, the sandbox by its name.
+
+restore-question-level = Restaurer le code de départ de { $level } ?
+restore-question-sandbox = Restaurer le code de départ du bac à sable ?
+restore-lost-level = Le code de départ du niveau remplacera ton code, comme à ta première visite. Impossible de revenir en arrière.
+restore-lost-sandbox = Le code de départ du bac à sable remplacera ton code, comme à ta première visite. Impossible de revenir en arrière.
+restore-action = Restaurer le code de départ
+
+## The success panel, in the middle of the screen once a program has made its level done (see
+## Level screen in specs.md): the level, its maps, the numbers of the code that passed it and the
+## words of the language that this code uses, then where to go. **All levels** is `screen-home`.
+## The interface draws the numbers of the code in bold: write them as they are (`{ $lines }`),
+## never through `NUMBER()`, which would write them without their bold.
+
+success-title = Niveau { $number } réussi !
+success-level = { $title } · { $passed }
+success-maps = { $maps ->
+        [one] { $maps } carte réussie
+       *[other] { $maps } cartes réussies
+    }
+success-numbers = { $lines ->
+        [one] { $lines } ligne
+       *[other] { $lines } lignes
+    } · { $steps } pas
+success-numbers-last-map = { $lines ->
+        [one] { $lines } ligne
+       *[other] { $lines } lignes
+    } · { $steps } pas sur la dernière carte
+success-used = # Tu as utilisé
+success-next = Niveau suivant : { $level }
+success-stay = Rester sur ce niveau
+
+## The banner of a browser that refuses to save.
+
+storage-refused = Ce navigateur ne peut pas enregistrer ta progression : elle sera perdue quand tu fermeras ou rechargeras cette page.
+storage-refused-hide = Masquer jusqu’à la prochaine visite
+
+## The messages in place of the screen (see Error handling in specs.md). The page writes the
+## first three itself (`src/app.html`), for a browser where the application can't start: they
+## take no value.
+
+page-old-title = Stepwise a besoin d’un navigateur récent
+page-old-text = Stepwise ne peut pas fonctionner dans ce navigateur. Mets-le à jour, ou ouvre cette page dans un Firefox, Chrome, Edge ou Safari récent.
+page-failed-title = Stepwise n’a pas pu se charger
+page-failed-text = La connexion semble perdue. Vérifie-la, puis réessaie.
+page-failed-retry = Réessayer
+page-no-script-title = Stepwise a besoin de JavaScript
+page-no-script-off = Il est désactivé dans ce navigateur.
+page-no-script-fix = Active-le pour ce site, puis recharge la page.
+page-no-script-mark = JS
+
+missing-title = Cette page n’existe pas
+missing-text = Stepwise n’a pas de page à cette adresse.
+missing-mark = 404
+
+locked-title = Ce niveau est verrouillé
+locked-text = Réussis { $level } pour déverrouiller ce niveau.
+
+window-small-title = Stepwise a besoin d’une fenêtre plus grande
+window-small-size = Au moins { $least } pixels. Celle-ci fait { $size }.
+window-advice-grow =
+    { $platform ->
+        [mac] Agrandis la fenêtre, ou réduis le zoom avec Cmd+−.
+       *[other] Agrandis la fenêtre, ou réduis le zoom avec Ctrl+−.
+    }
+window-advice-full-screen = Réduis le zoom avec Ctrl+−, ou appuie sur F11 pour passer en plein écran.
+window-advice-zoom =
+    { $platform ->
+        [mac] Réduis le zoom avec Cmd+−.
+       *[other] Réduis le zoom avec Ctrl+−.
+    }
+window-size = { $width } × { $height }
+window-phone-title = Stepwise a besoin d’un ordinateur
+window-phone-text = Il est conçu pour une grande fenêtre.
+
+## The level screen and the sandbox.
+
+map-name = La carte
+map-tabs-name = Les cartes
+map-tab = Carte { $map }
+map-tab-passed = Réussie avec ce code
+
+## The legend of the map, in a bubble under its button, against the right end of the row above
+## the map: each element of the map shown, its drawing, its name and one sentence.
+
+legend-button = Légende
+legend-button-new = Nouveaux éléments
+legend-title = { command-legend-of-the-map }
+legend-close = Fermer
+legend-new = Nouveau
+legend-manual = La carte dans le manuel
+legend-element-floor-name = Sol
+legend-element-floor-text = Le robot peut s’y déplacer.
+legend-element-wall-name = Mur
+legend-element-wall-text = Le robot s’y cogne.
+legend-element-paint-name = Peinture
+legend-element-paint-text = Faite par le pinceau du robot, ou sur la carte dès le départ.
+legend-element-goal-paint-name = Peinture à faire
+legend-element-goal-paint-text = Peins cette case de cette couleur.
+legend-element-item-name = Objet
+legend-element-item-text = Le robot peut le ramasser et le poser.
+legend-element-goal-item-name = Emplacement d’objet
+legend-element-goal-item-text = Pose un objet ici.
+legend-element-robot-name = Robot
+legend-element-robot-text = Ses yeux montrent de quel côté il est tourné.
+legend-element-goal-stand-name = Carré
+legend-element-goal-stand-text = Termine le programme ici.
+legend-element-goal-missed-name = Objectif non atteint
+legend-element-goal-missed-text = Affiché après une exécution qui l’a manqué.
+
+## The editor of the level screen and of the sandbox.
+
+editor-name = Ton code
+editor-locked-line = Ligne verrouillée : écris ton code au-dessus.
+editor-long-line = Les lignes de { $length } caractères ou moins sont plus faciles à lire.
+editor-read-manual = { goal-read-manual }
+
+## The manual.
+
+manual-sections = Sections du manuel
+manual-section-title = { $number }. { $title }
+manual-tab-title = { $section } · { screen-manual }
+manual-back-level = Retour à { $level }
+manual-back-sandbox = Retour au bac à sable
+manual-back-home = Retour à Tous les niveaux
+manual-example-play = Exécuter l’exemple
+manual-example-stop = Arrêter et remettre la carte comme au départ
+manual-search = Rechercher dans le manuel
+manual-search-clear = Effacer la recherche
+manual-drawer-close = Fermer
+manual-search-results = Résultats de la recherche
+manual-search-count =
+    { $count ->
+        [one] { $count } résultat
+       *[other] { $count } résultats
+    }
+manual-search-place-manual = { screen-manual }
+manual-search-empty = Rien dans le manuel pour « { $letters } ».
+manual-search-try = Essaie le nom d’une commande, comme { $command }, ou un mot comme { $word }.
+# En anglais tant que le manuel n’est pas traduit (étape 31e de roadmap.md) : la recherche ne
+# trouve que ses mots.
+manual-search-try-word = loop
+manual-search-empty-said = { manual-search-empty } { manual-search-try }
+
+## The robot of the large screen, on the right of the text of the manual: one sentence per visit,
+## drawn at random, and the next one at each click on its head. Kind winks that a whole class can
+## read, without a signature. Each holds on one line: the robot only shows where the longest one
+## fits, so a longer translation only shows it in a wider window.
+
+manual-saying-explicit = L’explicite vaut mieux que l’implicite.
+manual-saying-impressive = Tu lis le manuel ? Impressionnant.
+# *Jamais trois* plutôt que *Pas trois*, où *pas* se lirait comme celui du programme.
+manual-saying-four-spaces = Quatre espaces. Jamais trois. Quatre.
+manual-saying-readability = La lisibilité compte.
+manual-saying-try-again = Essaie. Puis essaie encore.
+manual-saying-errors-talk = Les erreurs parlent. Écoute-les.
+manual-saying-step = Aucune honte à appuyer sur { command-step }.
+manual-saying-simple = Le simple vaut mieux que le complexe.
+manual-saying-loops = Les boucles ? Je pourrais en parler à l’infini.
+manual-saying-good-name = Un bon nom dit tout.
+manual-saying-walls = Je ne me cogne jamais contre les murs. Presque.
+manual-saying-errors-silent = Une erreur ne devrait jamais passer en silence.
+manual-saying-one-step = Un pas à la fois.

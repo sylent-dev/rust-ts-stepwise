@@ -69,7 +69,7 @@ How a text is written (its voice, its capitals, its punctuation, its numbers) is
 |---|---|---|---|---|
 | The character of the game | *the robot* | *le robot* | | It, never he nor she. French: *il*, as the grammar of *le robot* wants. |
 | Where it carries an item | *bay* | | | *the bay at its back*. |
-| What paints, what erases | *brush*, *eraser* | *pinceau*, *gomme* | | |
+| What paints, what erases | *brush*, *eraser* | *pinceau*, *gomme* | | French: both *baissés* and *levés*, one verb for the gesture and its state: *Baisse le pinceau*, *le pinceau est baissé*. |
 | One move forward or one quarter turn | *move* | *mouvement* | *step* | The group **Move** of the commands. French: never *pas*, the one of the program. The title *Autant de pas* keeps it, as the English titles keep *path*. |
 | Its turns | *a quarter turn to its left*, *to its right* | *un quart de tour à sa gauche*, *à sa droite* | *to the left* | Its own left: the robot may face down. French: *tour* alone is never a loop. |
 | The sides of the screen | *up*, *down*, *left*, *right* | *haut*, *bas*, *gauche*, *droite* | *east*, *north* | The compass belongs to the level files alone. |
@@ -87,7 +87,7 @@ How a text is written (its voice, its capitals, its punctuation, its numbers) is
 | One instruction run | *step* | *pas* | | **Step**, *58 steps*, *steps per second*. Never the robot's way (*cells*) nor a stair. French: **Exécuter un pas**, *58 pas*, *pas par seconde*. |
 | Putting the map back | **Reset** | **Réinitialiser** | | The code stays. French: *Réinitialiser pour modifier* in the status bar. |
 | The code a level starts with | *starting code* | *code de départ* | | **Restore starting code…** French: **Restaurer le code de départ…** |
-| Where a run pauses | *breakpoint* | *point d’arrêt* | | |
+| Where a run pauses | *breakpoint* | *point d’arrêt* | | **Toggle breakpoint**, **Remove all breakpoints**. French: **Placer ou retirer un point d’arrêt**, **Retirer tous les points d’arrêt**. |
 | A goal reached, a map that passed, a level that every map passed | *met*, *passed*, *done* | *atteint*, *réussie*, *réussi* | *finished* | *Level 18 done!* *Finish* is the verb of the screen (*Finish 3. The long way to unlock this level.*); the state is *done*. French: a goal *atteint*, a condition *remplie*, a map *réussie*, a level *réussi* (*Niveau 18 réussi !*); a program that ends is *terminé*: *Terminé · niveau réussi*. |
 
 ## Progress
@@ -99,6 +99,25 @@ How a text is written (its voice, its capitals, its punctuation, its numbers) is
 | The state of a level | *open*, *locked* | *ouvert*, *verrouillé* | | **Unlock** with a level code. A screen reader hears *to play* for an open stone of the path, where *open* alone would sound like an order. French: **Déverrouiller** with a level code, *verrouillé* as a line of the editor; a screen reader hears *à jouer*. |
 | The two words that open a level (`GREEN-OWL`) | *level code* | *code de niveau* | | *code* alone in the field of a locked level, where nothing else is a code. French: *code* alone in the field. |
 | What the browser keeps | *progress* | *progression* | | |
+
+## Menus, keys and settings
+
+| Thing | Word | French | Not | Note |
+|---|---|---|---|---|
+| Starting the game from the title screen | **Play**, **Continue** | **Jouer**, **Continuer** | | **Play** until the learner has opened a level. |
+| Answering the robot, which has said the goal | **Let’s go** | **C’est parti** | | French: no infinitive, since the button answers the robot. |
+| The menus of a level and of the sandbox | **Level**, **Edit**, **Run**, **Help** | **Niveau**, **Modifier**, **Exécuter**, **Aide** | | The groups of the panel of the shortcuts take the same names. French: a menu in the infinitive (In French, in `docs/design-system.md`), never *Édition* nor *Exécution*. |
+| Taking an edit back, making it again, giving up a panel | **Undo**, **Redo**, **Cancel** | **Annuler**, **Rétablir**, **Annuler** | | French: *Annuler* for both, as French software writes them; they never show together, and the confirmation says *Impossible de revenir en arrière*, never *annuler*. |
+| Moving lines to the left | **Unindent lines** | **Désindenter les lignes** | | French: the word of the programming courses, beside **Indenter les lignes**. |
+| The groups of the command menu | **Move**, **Paint**, **Carry**, **Sense**, **Write**, **Colors**, **Control**, **Logic**, **Variables**, **Functions**, **Your names** | **Mouvement**, **Peinture**, **Objets**, **Capteurs**, **Affichage**, **Couleurs**, **Contrôle**, **Logique**, **Variables**, **Fonctions**, **Tes noms** | | French: nouns, as the categories of Scratch, which the learners know from middle school; *Contrôle* kept as Scratch names it, though *contrôler* is a false friend. |
+| Going through the command menu with the arrows | *move* | *parcourir* | | In the line of its keys. French: never *déplacer*, the move being the robot’s. |
+| Typing in the command menu | *type to search* | *taper pour filtrer* | | French: *filtrer*, shorter than *rechercher*, keeps the line of the keys within the menu in a window of 1,280 pixels. |
+| The keys named by a word | **Shift**, **Enter**, **Esc**, **Space** | **Maj**, **Entrée**, **Échap**, **Espace** | | **Ctrl**, **Cmd**, **Alt** and **Tab** are the same in both. French: as French keyboards and software name them. |
+| The panel of the settings | **Settings** | **Réglages** | | French: never *Paramètres*, the parameters of a function. |
+| The two themes | **Day Desk**, **Night Desk** | **Jour**, **Nuit** | | French: two short and common words rather than a translation. |
+| A sound setting turned off or on | **Off**, **On** | **Désactivés**, **Activés**; **Désactivée**, **Activée** | | French: agreed with *les sons* and *la musique*. |
+| Taking away all the progress, the letters of a search | *clear* | *effacer* | | **Clear all progress**, **Clear the search**. French: the verb of the eraser too; they never meet. |
+| What a level brings | **New** | **Nouveautés**; **Nouveau** | | The column of the goal of a level; the mark of an element of the legend. French: two words for two uses, the title of a column and a mark, *Nouveau* written as French software writes its mark, whatever it marks. |
 
 ## Programming
 
