@@ -178,7 +178,7 @@ level-bigger-and-bigger-hint = Quel nombre change d’un côté au suivant, et o
 
 level-halfway-title = À mi-chemin
 level-halfway-goal = Arrête-toi au milieu du couloir : il a une longueur différente sur chaque carte.
-level-halfway-hint = Observe le robot au mur avec **{ command-step }** : de quel côté est-il tourné avant de repartir, et combien de cases parcourt-il ensuite ?
+level-halfway-hint = Observe le robot au mur avec **{ command-step }** : de quel côté est-il tourné avant de revenir, et combien de cases parcourt-il ensuite ?
 
 level-twice-as-high-title = Deux fois plus haut
 level-twice-as-high-goal = Va jusqu’au mur, puis monte de deux fois plus de cases que le robot en a parcouru, jusqu’au carré. Le mur est à une distance différente sur chaque carte.
@@ -189,7 +189,7 @@ level-right-in-the-middle-goal = Arrête-toi au centre de la pièce : elle n’
 level-right-in-the-middle-hint = Au coin opposé, de quel côté le robot est-il tourné, et quels sont les deux nombres dans **{ variables-name }** ?
 
 level-square-meters-title = Mètres carrés
-level-square-meters-goal = Va jusqu’au coin opposé de la pièce, puis affiche son aire, le nombre de ses cases : elle n’a jamais la même taille.
+level-square-meters-goal = Va jusqu’au coin opposé de la pièce, puis affiche son aire, le nombre de ses cases : la pièce n’a jamais la même taille.
 level-square-meters-hint = Compte les cases d’un côté sur la carte, puis les mouvements du robot le long de ce côté : est-ce le même nombre ?
 
 level-garland-title = Guirlande
@@ -213,7 +213,7 @@ level-the-vote-goal = Au bout du couloir, monte quand le couloir a plus de cases
 level-the-vote-hint = Exécute ton programme sur la carte 3 : que fait le robot au bout du couloir, et doit-il tourner ?
 
 level-fizz-buzz-title = Fizz buzz
-level-fizz-buzz-goal = Numérote les cases du couloir, celle devant le robot portant le numéro 1, et peins en jaune chaque multiple de 3, en bleu chaque multiple de 5 et en rouge chaque multiple des deux. Le couloir a une longueur différente sur chaque carte.
+level-fizz-buzz-goal = Numérote les cases du couloir, la case 1 étant celle devant le robot, et peins en jaune chaque multiple de 3, en bleu chaque multiple de 5 et en rouge chaque multiple des deux. Le couloir a une longueur différente sur chaque carte.
 level-fizz-buzz-hint = Sur la quinzième case de la carte 1, lesquelles de tes conditions sont vraies, et dans quel ordre ton programme les teste-t-il ?
 
 level-two-sunny-squares-title = Deux carrés d’or
@@ -222,15 +222,15 @@ level-two-sunny-squares-hint = Observe les cases au drapeau rouge après l’ex�
 
 level-the-four-corners-title = Aux quatre coins
 level-the-four-corners-goal = Écris la fonction `corner()`, pour que chaque appel peigne un carré bleu de côté deux dans son coin de la pièce. La pièce n’a jamais la même taille.
-level-the-four-corners-hint = Appuie sur **{ command-step }** pendant tout le premier appel à `corner()` : le robot finit-il là où il a commencé, tourné du même côté ?
+level-the-four-corners-hint = Appuie sur **{ command-step }** jusqu’au bout du premier appel à `corner()` : le robot finit-il là où il a commencé, tourné du même côté ?
 
 level-over-the-hill-title = Par-dessus la colline
 level-over-the-hill-goal = Écris les fonctions `step_up()` et `step_down()`, pour que `step_up()` monte une marche de la colline, et que `step_down()` en descende une.
 level-over-the-hill-hint = Quels mouvements montent une marche, et lesquels tournent dans l’autre sens pour en descendre une ?
 
 level-delivery-day-title = La tournée
-level-delivery-day-goal = Écris la fonction `deliver()`, pour que chaque appel porte l’objet de la case du robot jusqu’à l’emplacement, en haut de son couloir latéral. Les objets changent sur chaque carte.
-level-delivery-day-hint = Place un point d’arrêt sur `deliver()`, appuie sur **{ command-run }**, puis sur **{ command-step }** pendant tout l’appel : où est le robot, et de quel côté est-il tourné, quand il revient dans le couloir ?
+level-delivery-day-goal = Écris la fonction `deliver()`, pour que chaque appel apporte l’objet de la case du robot à l’emplacement, en haut de son couloir latéral. Les objets changent sur chaque carte.
+level-delivery-day-hint = Place un point d’arrêt sur `deliver()`, appuie sur **{ command-run }**, puis sur **{ command-step }** jusqu’au bout de l’appel : où est le robot, et de quel côté est-il tourné, quand il revient dans le couloir ?
 
 level-parameterized-upgrade-title = Amélioration paramétrée
 level-parameterized-upgrade-goal = Écris la fonction `walk(distance)`, pour que `walk(3)` fasse avancer le robot de trois cases, `walk(4)` de quatre, et ainsi de suite.
@@ -242,7 +242,7 @@ level-small-medium-large-hint = Observe les cases au drapeau rouge après l’ex
 
 level-the-flag-title = Le drapeau
 level-the-flag-goal = Écris la fonction `stripe(color, length)`, pour que chaque appel peigne une bande de la couleur et de la longueur données.
-level-the-flag-hint = Appuie sur **{ command-step }** pendant tout l’appel à `stripe(red, 7)` : où est le robot quand l’appel se termine, et où `stripe(yellow, 5)` l’attend-il ?
+level-the-flag-hint = Appuie sur **{ command-step }** jusqu’au bout de l’appel à `stripe(red, 7)` : où est le robot à ce moment-là, et où `stripe(yellow, 5)` l’attend-il ?
 
 level-is-it-a-door-title = C’est une porte ?
 level-is-it-a-door-goal = Écris le capteur `is_door()`, qui dit si le robot est dans une porte.
@@ -273,7 +273,7 @@ level-where-am-i-hint = Observe la **{ console-name }** après l’exécution :
 ## in specs.md).
 
 level-follow-the-signs-title = Jeu de piste
-level-follow-the-signs-goal = Des panneaux sont peints au sol, différents sur chaque carte. Quand la case devant le robot porte un panneau, le jaune le fait tourner à sa gauche, le bleu à sa droite et le rouge l’arrête. Suis-les jusqu’au rouge.
+level-follow-the-signs-goal = Des panneaux sont peints au sol, différents sur chaque carte. Quand la case devant le robot a un panneau, le jaune le fait tourner à sa gauche, le bleu à sa droite et le rouge l’arrête. Suis-les jusqu’au rouge.
 
 level-the-longer-side-title = Le côté le plus long
 level-the-longer-side-goal = Va au bout du côté le plus long du couloir ; quand les deux côtés sont égaux, reviens sur la case de départ du robot et peins-la en rouge. Le robot est à un endroit différent sur chaque carte.

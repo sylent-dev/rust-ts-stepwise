@@ -306,7 +306,7 @@ starting_code = '''
 [[levels]]
 name = "the-vote"
 starting_code = '''
-# Plus de rouge, monte ; plus de bleu, descends ; sinon reste, sur chaque carte
+# Le rouge gagne, monte ; le bleu, descends ; égalité, reste, sur chaque carte
 '''
 
 [[levels]]
