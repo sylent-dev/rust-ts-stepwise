@@ -27,7 +27,8 @@ pub enum StartingCodesError {
 }
 
 /// Why a starting code can't be the translation of another: a line of code changed, added or
-/// taken away. The authors of the levels alone see it, in the tests.
+/// taken away. The authors of the levels see it in the tests, and the console of the browser if
+/// such a translation reached the website, whose level then keeps its English starting code.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum TranslationError {
     /// Not as many lines as the starting code, the last one, after the last line break, included.
@@ -106,13 +107,15 @@ pub(super) fn check(
     }
     let first_locked =
         expected.saturating_sub(locked.map_or(0, |locked| locked.split('\n').count()));
-    let lines = (1..).zip(original.split('\n').zip(translated.split('\n')));
-    for (index, (line, (original, translated))) in lines.enumerate() {
-        if code_of(original) != code_of(translated) {
-            return Err(TranslationError::Line(line));
+    let pairs = original.split('\n').zip(translated.split('\n'));
+    // Two counters of the same lines: `index` against the counts, which are `usize`, and
+    // `number` for the error, a `u32` from 1, without a conversion that could fail.
+    for (index, (number, (from, to))) in (1..).zip(pairs).enumerate() {
+        if code_of(from) != code_of(to) {
+            return Err(TranslationError::Line(number));
         }
-        if index >= first_locked && original != translated {
-            return Err(TranslationError::LockedLine(line));
+        if index >= first_locked && from != to {
+            return Err(TranslationError::LockedLine(number));
         }
     }
     Ok(())

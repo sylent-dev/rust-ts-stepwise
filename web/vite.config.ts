@@ -29,9 +29,10 @@ export default defineConfig({
 	// the texts and the starting codes of a language other than English, which load with a page in
 	// that language (see src/lib/i18n.ts and src/lib/levels/starting-codes.ts), the drawings of the
 	// world elements, which live with their sheet (see src/lib/elements.ts), and the tracks of the
-	// music, which live with their workshop (see src/lib/music/tracks.ts). Without it, the address of a level file, under `/levels/`, would be
-	// answered by the page of the level screen, and the one of a file of the manual or of the texts
-	// would give its text as it is, which the page can't import.
+	// music, which live with their workshop (see src/lib/music/tracks.ts). Without it, the address
+	// of a level file, under `/levels/`, would be answered by the page of the level screen, and the
+	// one of a file of the manual or of the texts would give its text as it is, which the page can't
+	// import.
 	server: {
 		fs: {
 			allow: [

@@ -25,7 +25,7 @@ import {
 	type LevelFiles
 } from './levels.ts';
 import { SANDBOX } from './sandbox.ts';
-import { linesTooLong, levelsStillInEnglish } from './test-support.ts';
+import { linesTooLong, messagesStillInEnglish } from './test-support.ts';
 
 loadTestCore();
 
@@ -261,18 +261,14 @@ describe.each(LANGUAGES)('the texts of the levels of the website in %s', (langua
 	const { bundle } = createBundle(language, filesOf(language, localeFiles));
 	const chapterNames = chapters(levelFile(CHAPTERS)).map(({ name }) => name);
 	/**
-	 * The messages that every level and every chapter has, but the goals of the chapters that the
-	 * language doesn't translate yet.
+	 * The messages that every level and every chapter has, but those that the language doesn't
+	 * translate yet.
 	 */
-	const stillInEnglish = levelsStillInEnglish(language);
+	const stillInEnglish = messagesStillInEnglish(language);
 	const required = [
-		...LEVEL_FILE_NAMES.flatMap((name) =>
-			LEVEL_PARTS.filter((part) => part === 'title' || !stillInEnglish.includes(name)).map((part) =>
-				levelMessage(name, part)
-			)
-		),
+		...LEVEL_FILE_NAMES.flatMap((name) => LEVEL_PARTS.map((part) => levelMessage(name, part))),
 		...chapterNames.flatMap((name) => CHAPTER_PARTS.map((part) => chapterMessage(name, part)))
-	];
+	].filter((id) => !stillInEnglish.has(id));
 	const parts = [
 		...LEVEL_FILE_NAMES.flatMap((name) =>
 			[...LEVEL_PARTS, ...OPTIONAL_LEVEL_PARTS].map((part) => ({

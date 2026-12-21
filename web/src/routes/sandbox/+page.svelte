@@ -6,6 +6,7 @@
 	import { t } from '#lib/i18n.ts';
 	import LevelScreen from '#lib/level-screen/level-screen.svelte';
 	import { sandboxPlayground } from '#lib/level-screen/playground.ts';
+	import { SANDBOX } from '#lib/levels/sandbox.ts';
 	import { translated } from '#lib/levels/starting-codes.ts';
 	import type { PageProps } from './$types';
 
@@ -15,7 +16,7 @@
 	 * The sandbox, from the text of its file and its starting code in the language of the page, kept
 	 * in the module while its screen is open.
 	 */
-	const sandbox = fromCore(() => translated(new Sandbox(data.text), data.translation));
+	const sandbox = fromCore(() => translated(new Sandbox(data.text), SANDBOX, data.translation));
 
 	const playground = $derived(sandbox.current && sandboxPlayground(sandbox.current));
 </script>

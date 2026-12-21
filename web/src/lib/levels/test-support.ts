@@ -8,7 +8,7 @@ import { levelFile } from '#lib/core/test-support.ts';
 import { underlinesOf } from '#lib/editor/checks.ts';
 import { explainByCode } from '#lib/editor/test-support.ts';
 import type { Language } from '#lib/i18n.ts';
-import { CHAPTERS } from './levels.ts';
+import { CHAPTERS, LEVEL_PARTS, levelMessage, OPTIONAL_LEVEL_PARTS } from './levels.ts';
 
 /**
  * The lines of a starting code that the editor underlines as too long: a level never asks the
@@ -40,4 +40,16 @@ export function levelsStillInEnglish(language: Language): string[] {
 	return chapters(levelFile(CHAPTERS))
 		.filter(({ name }) => still.includes(name))
 		.flatMap(({ levels }) => levels);
+}
+
+/**
+ * The messages that `language` doesn't translate yet, which English stands in for: the goals and
+ * the hints of the levels of the chapters that it leaves in English (`levelsStillInEnglish`), the
+ * titles being translated.
+ */
+export function messagesStillInEnglish(language: Language): ReadonlySet<string> {
+	const parts = [...LEVEL_PARTS, ...OPTIONAL_LEVEL_PARTS].filter((part) => part !== 'title');
+	return new Set(
+		levelsStillInEnglish(language).flatMap((name) => parts.map((part) => levelMessage(name, part)))
+	);
 }

@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
-import { Level, Sandbox, chapters } from '#lib/core/core.ts';
+import { Level, chapters } from '#lib/core/core.ts';
 import { corridor, levelFile, levelOf, loadTestCore } from '#lib/core/test-support.ts';
 import { LANGUAGES } from '#lib/i18n.ts';
-import { CHAPTERS, LEVEL_FILE_NAMES, sandboxFile } from './levels.ts';
+import { CHAPTERS } from './levels.ts';
 import {
 	levelTranslation,
 	readStartingCodes,
@@ -72,12 +72,12 @@ describe('translated', () => {
 	const ENGLISH = '# Walk to the square\nforward()\n';
 
 	it('gives a level its starting code in the language', () => {
-		using level = translated(new Level(levelStarting(ENGLISH)), '# Avance\nforward()\n');
+		using level = translated(new Level(levelStarting(ENGLISH)), 'walk', '# Avance\nforward()\n');
 		expect(level.startingCode()).toBe('# Avance\nforward()\n');
 	});
 
 	it('leaves the starting code of the file without a translation', () => {
-		using level = translated(new Level(levelStarting(ENGLISH)), undefined);
+		using level = translated(new Level(levelStarting(ENGLISH)), 'walk', undefined);
 		expect(level.startingCode()).toBe(ENGLISH);
 	});
 
@@ -85,10 +85,14 @@ describe('translated', () => {
 	// program that the level can start with.
 	it('keeps the starting code of the file when the core refuses the translation', () => {
 		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-		using level = translated(new Level(levelStarting(ENGLISH)), '# Avance\nforward()\nforward()\n');
+		using level = translated(
+			new Level(levelStarting(ENGLISH)),
+			'walk',
+			'# Avance\nforward()\nforward()\n'
+		);
 		expect(level.startingCode()).toBe(ENGLISH);
 		expect(warn).toHaveBeenCalledOnce();
-		warn.mockRestore();
+		expect(warn.mock.calls[0]?.[0]).toContain('walk');
 	});
 });
 
@@ -97,31 +101,27 @@ describe('translated', () => {
 describe.each(LANGUAGES.filter((language) => language !== 'en'))(
 	'the starting codes of the website in %s',
 	(language) => {
-		const order = chapters(levelFile(CHAPTERS)).flatMap(({ levels }) => levels);
-
 		it('translate every level but those of the chapters still in English, and the sandbox', async () => {
 			const codes = await websiteStartingCodes(language);
 			const stillInEnglish = levelsStillInEnglish(language);
+			const order = chapters(levelFile(CHAPTERS)).flatMap(({ levels }) => levels);
 			expect(codes?.levels.map(({ name }) => name)).toEqual(
 				order.filter((name) => !stillInEnglish.includes(name))
 			);
 			expect(codes?.sandbox).not.toBe(undefined);
 		});
 
-		it.each(LEVEL_FILE_NAMES)(
-			'%s starts with no line that the editor finds too long',
-			async (name) => {
-				const translation = levelTranslation(await websiteStartingCodes(language), name);
-				expect(linesTooLong(translation ?? '')).toEqual([]);
-			}
-		);
-
-		it('start the sandbox with no line that the editor finds too long', async () => {
-			using sandbox = translated(
-				new Sandbox(await sandboxFile()),
-				(await websiteStartingCodes(language))?.sandbox
+		it('start with no line that the editor finds too long', async () => {
+			const codes = await websiteStartingCodes(language);
+			const translations = [
+				...(codes?.levels ?? []),
+				{ name: 'the sandbox', startingCode: codes?.sandbox ?? '' }
+			];
+			const tooLong = translations.filter(
+				({ startingCode }) => linesTooLong(startingCode).length > 0
 			);
-			expect(linesTooLong(sandbox.startingCode())).toEqual([]);
+			expect(translations.length).toBeGreaterThan(1);
+			expect(tooLong.map(({ name }) => name)).toEqual([]);
 		});
 	}
 );

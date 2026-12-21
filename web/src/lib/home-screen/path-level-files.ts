@@ -22,17 +22,17 @@ export interface PathLevel extends LevelEntry {
 
 /**
  * Reads the file of each level, once the core has loaded, its starting code translated by `codes`,
- * the starting codes of the language of the page: a file that can't load or isn't valid fails it,
- * and the page says so.
+ * the starting codes of the language of the page, none in English: a file that can't load or isn't
+ * valid fails it, and the page says so.
  */
 export function readPathLevels(
 	levels: readonly LevelEntry[],
-	codes?: StartingCodes
+	codes: StartingCodes | undefined
 ): Promise<PathLevel[]> {
 	return Promise.all(
 		levels.map(async (entry) => {
 			const text = await entry.file();
-			using level = translated(new Level(text), levelTranslation(codes, entry.name));
+			using level = translated(new Level(text), entry.name, levelTranslation(codes, entry.name));
 			return {
 				...entry,
 				mapCount: level.mapCount(),

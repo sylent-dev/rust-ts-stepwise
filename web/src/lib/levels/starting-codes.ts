@@ -55,20 +55,21 @@ export function levelTranslation(
 }
 
 /**
- * Gives `level`, a level or the sandbox, its starting code `translation`, if there is one. One that
- * the core refuses, which changes a line of the code, is a mistake of the translation, which the
- * tests of the core find first: the level keeps the starting code of its file, in English, and the
- * console says why, for the developer.
+ * Gives `level`, a level or the sandbox named `name`, its starting code `translation`, if there is
+ * one. One that the core refuses, which changes a line of the code, is a mistake of the
+ * translation, which the tests of the core find first: the level keeps the starting code of its
+ * file, in English, and the console says which and why, for the developer.
  */
 export function translated<Translatable extends { translate(code: string): void }>(
 	level: Translatable,
+	name: string,
 	translation: string | undefined
 ): Translatable {
 	if (translation === undefined) return level;
 	try {
 		level.translate(translation);
 	} catch (error) {
-		console.warn('levels: a starting code could not be translated', error);
+		console.warn(`levels: the starting code of ${name} could not be translated`, error);
 	}
 	return level;
 }

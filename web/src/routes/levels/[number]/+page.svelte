@@ -97,7 +97,7 @@
 	 * The level, from the text of its file and its starting code in the language of the page, kept
 	 * in the module while its screen is open.
 	 */
-	const level = fromCore(() => translated(new Level(data.text), data.translation));
+	const level = fromCore(() => translated(new Level(data.text), data.level.name, data.translation));
 
 	/** The number of maps of the level; none until the core has read it. */
 	const count = $derived(level.current?.maps().length ?? 0);
