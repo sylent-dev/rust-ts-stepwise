@@ -55,12 +55,12 @@ How a text is written (its voice, its capitals, its punctuation, its numbers) is
 | A long straight hall, a narrow way that turns, a room as wide as deep | *hall*, *corridor*, *room* | *couloir*, *couloir*, *pièce* | | French: *couloir* for both, which the map tells apart, and *couloir latéral* for a side corridor; a text that names both names the second by its place, never by a second *couloir* alone (decided on 2026-12-21). |
 | A way that opens on a side of a hall | *street* | *rue* | *turning* | *Street lights*: *turning* is British. French: *une rue s’ouvre à la gauche du robot*. |
 | A line of paint to follow | *the red line*, *a line in yellow and blue* | *la ligne rouge*, *une ligne jaune et bleue* | *path*, *the line* alone | Named with its color, since *line* alone is one of the code. The titles keep *path* (*Take the red path*). French: *au sol* for *on the floor*. |
-| A straight band of paint of one color over several cells | *stripe* | | | *The flag*, *New record!*. One cell alone is a *dot*. |
-| A cell painted alone, which the map draws round | *dot* | | *stripe* | The word of the titles *Blue dots* and *Red and yellow dots*; *the yellow and blue dots* of *Garland*. |
-| Paint that turns around itself and grows | *spiral* | | | *the tight spiral* of *Cinnamon roll*, against the one of *Bigger and bigger*. |
-| A cell of a hall with a wall on each side | *door* | *porte* | | Defined by the goal of *Blue doors*. The robot stands *in* a door (*Stop in the third door*). A cell painted before the run is named with its color (*the red cell* of *Escape the maze*), never a door. |
-| A painted cell that turns or stops the robot | *sign* | | | Set by the title *Follow the signs*. A *sign* is also `+` or `:` (see Programming): the two never meet in a level. |
-| A gap in a wall | *opening* | | *passage* | |
+| A straight band of paint of one color over several cells | *stripe* | *bande* | | *The flag*, *New record!*. One cell alone is a *dot*. French: *une bande de la couleur et de la longueur données*. |
+| A cell painted alone, which the map draws round | *dot* | *point* | *stripe* | The word of the titles *Blue dots* and *Red and yellow dots*; *the yellow and blue dots* of *Garland*. French: *Points bleus*, *les points jaunes et bleus*; *every third cell* is *une case sur trois*, and a *dashed line* a line *en pointillés*. |
+| Paint that turns around itself and grows | *spiral* | *spirale* | | *the tight spiral* of *Cinnamon roll*, against the one of *Bigger and bigger*. French: *la spirale serrée*. |
+| A cell of a hall with a wall on each side | *door* | *porte* | | Defined by the goal of *Blue doors*. The robot stands *in* a door (*Stop in the third door*). A cell painted before the run is named with its color (*the red cell* of *Escape the maze*), never a door. French: the robot is *dans* une porte, as in English (*Arrête-toi dans la troisième porte*). |
+| A painted cell that turns or stops the robot | *sign* | *panneau* | | Set by the title *Follow the signs*. A *sign* is also `+` or `:` (see Programming): the two never meet in a level. French: *des panneaux peints au sol*; never *signe*, the one of the code. |
+| A gap in a wall | *opening* | *ouverture* | *passage* | |
 | The rising and falling ground of *Big waves* | *wave* | *vague* | | The robot *crosses* the waves, never *rides* them. The underline of an error is a *wavy line*. French: *traverser* les vagues, *le pied de la vague*. |
 
 ## The robot
@@ -136,7 +136,7 @@ How a text is written (its voice, its capitals, its punctuation, its numbers) is
 | What a name holds, what a call gives | *value* | *valeur* | *argument*, *expression* | *A call gives one value for each parameter.* |
 | A name that a function receives, running a function, lines named to run them again | *parameter*, *call*, *function* | *paramètre*, *appel*, *fonction* | *a call of* | *A call to `forward()`*: *of* is a trace of French. French: *un appel à `forward()`*. |
 | Writing a function, giving a variable its first value | *define*, *declare* | *définir*, *déclarer* | | A function is defined, a variable declared. |
-| What a function gives back | *return* | *renvoyer* | *tells*, for a number | *gives back* to explain it once, and for a number in a goal (*Measuring tape*); a sensor *tells whether* (*Is it even?*). *Tell* alone is to print (*Tell me how far*). French: never *retourner*, which also reads as the robot turning round (*se retourner*). |
+| What a function gives back | *return* | *renvoyer* | *tells*, for a number | *gives back* to explain it once, and for a number in a goal (*Measuring tape*); a sensor *tells whether* (*Is it even?*). *Tell* alone is to print (*Tell me how far*). French: never *retourner*, which also reads as the robot turning round (*se retourner*); a sensor *dit si* (*qui dit si son nombre est pair*). |
 | What an operation or a function gives | *result* | *résultat* | | |
 | What decides whether a block runs | *condition* | *condition* | | A condition is *tested*: *checked* belongs to the checks before running. |
 | `true` or `false` | *boolean* | *booléen* | | The errors say it: the manual defines it (Conditions). |
@@ -148,7 +148,7 @@ How a text is written (its voice, its capitals, its punctuation, its numbers) is
 | A name that holds a value and may change | *variable* | *variable* | | |
 | The lines outside any function | *main program* | *programme principal* | *top level* | |
 | A block that runs again | *loop* | *boucle* | | One time through it: *each time*, or *round* for a noun; never *turn*, the robot's. French: *à chaque fois*, never *tour*, the robot’s quarter turn. |
-| How many times a `repeat` runs | *count* | *nombre de fois* | *number* | The variable that counts, whose name the learner chooses, is *your count* in the hints: it becomes the count of a `repeat` (*As high as far*). French: the variable that counts, *ton compteur*, at step 31c. |
+| How many times a `repeat` runs | *count* | *nombre de fois* | *number* | The variable that counts, whose name the learner chooses, is *your count* in the hints: it becomes the count of a `repeat` (*As high as far*). French: the variable that counts, *ton compteur*. |
 | What Stepwise says is wrong | *error* | *erreur* | | |
 | What is wrong in the code | *mistake* | *erreur* | | *This program has two mistakes.* A *typo* is a mistake of a letter. French: *erreur* for the *error* that Stepwise says too, as everyday French has it (*faute* judges and sounds of school); a typo is a *faute de frappe*. |
 | What Stepwise reads before running | *checks* | *vérifications* | | |
