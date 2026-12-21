@@ -15,7 +15,7 @@ const FRENCH_STATUS = [
   { caption: "Goal not met", state: "Terminé · objectif non atteint", steps: "58 pas" },
   { caption: "A map passed", state: "Terminé · carte 2 réussie", tone: "passed", steps: "58 pas" },
   { caption: "The level done", state: "Terminé · niveau réussi", tone: "passed", steps: "58 pas" },
-  { caption: "The flash: the learner typed while the program runs", state: "Réinitialiser pour modifier ton code.", tone: "flash", steps: "58 pas" },
+  { caption: "The flash: the learner typed while the program runs", state: "Appuie sur Réinitialiser pour modifier ton code.", tone: "flash", steps: "58 pas" },
 ];
 
 const frenchStatus = ({ state, reminder, tone, errors, steps }, words = { speed: "Vitesse", cursor: "Ln 12, Col 5" }) =>
