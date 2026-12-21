@@ -223,13 +223,15 @@ status-goal-not-met = Terminé · objectif non atteint
 status-map-passed = Terminé · carte { $map } réussie
 status-level-done = Terminé · niveau réussi
 status-ended = Terminé
-status-locked = Réinitialiser pour modifier ton code.
+status-locked = Appuie sur Réinitialiser pour modifier ton code.
 status-errors =
     { $errors ->
         [one] { $errors } erreur
        *[other] { $errors } erreurs
     }
 status-steps = { $steps } pas
+# *Ln* et *Col*, comme les abrègent les éditeurs de code : la barre d’état n’a pas la place
+# de *Ligne* et *Colonne*.
 status-cursor = Ln { NUMBER($line, useGrouping: 0) }, Col { NUMBER($column, useGrouping: 0) }
 status-errors-show = Afficher dans la console
 
@@ -314,6 +316,8 @@ settings-language = Langue
 settings-language-note = Dans ton code, les mots de Stepwise restent en anglais.
 settings-theme = Thème
 settings-theme-note = Seule l’interface change : la carte reste la même.
+# *Jour* et *Nuit* plutôt qu’une traduction de *Day Desk* et *Night Desk* : des mots courts et
+# courants.
 theme-day-desk = Jour
 theme-night-desk = Nuit
 settings-sounds = Sons
@@ -327,7 +331,7 @@ music-on = Activée
 settings-clear = Effacer toute la progression
 settings-clear-done = Progression effacée
 settings-clear-note = Reste dessus 2 secondes, puis appuie.
-settings-clear-done-note = Chaque niveau est revenu à son départ.
+settings-clear-done-note = Chaque niveau est revenu à son état de départ.
 
 ## The panel of the keyboard shortcuts: the titles of its groups, then the rows that the text of
 ## a command doesn't name. Its title is the text of the command that opens it.
