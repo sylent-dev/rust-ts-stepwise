@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { chapters, Level, Sandbox } from '#lib/core/core.ts';
 import { levelFile, loadTestCore } from '#lib/core/test-support.ts';
-import { createBundle, filesOf, findMessage, formatMessage, LANGUAGES } from '#lib/i18n.ts';
+import { createBundle, filesOf, formatMessage, type Language, LANGUAGES } from '#lib/i18n.ts';
 import { isNewCommand, NEW_COMMAND_NAMES } from '#lib/level-screen/new-commands.ts';
 import { type Drawing, wrongMarks } from '#lib/shell/test-support.ts';
 import {
@@ -25,6 +25,7 @@ import {
 	type LevelFiles
 } from './levels.ts';
 import { SANDBOX } from './sandbox.ts';
+import { levelTranslation, translated, websiteStartingCodes } from './starting-codes.ts';
 import { linesTooLong, messagesStillInEnglish } from './test-support.ts';
 
 loadTestCore();
@@ -208,29 +209,25 @@ describe('the levels of the website', () => {
 			expect(linesTooLong(read.startingCode())).toEqual([]);
 		}
 	);
-
-	// The goal and the comment of the starting code are read on the same screen: one name each.
-	it.each(LEVEL_FILE_NAMES)(
-		'%s names in its goal each function that its starting code asks for, as it writes it',
-		async (name) => {
-			const level = (await loadLevels()).find((entry) => entry.name === name);
-			using read = new Level((await level?.file()) ?? '');
-			const goal = findMessage(levelMessage(name, 'goal')) ?? '';
-			const missing = functionsAskedFor(read.startingCode()).filter(
-				(call) => !goal.includes(`\`${call}\``)
-			);
-			expect(missing).toEqual([]);
-		}
-	);
 });
 
+/** The level `name` of the website, its starting code in `language`, as its screen opens it. */
+async function levelIn(language: Language, name: string): Promise<Level> {
+	const level = (await loadLevels()).find((entry) => entry.name === name);
+	const translation = levelTranslation(await websiteStartingCodes(language), name);
+	return translated(new Level((await level?.file()) ?? ''), name, translation);
+}
+
 /**
- * The functions that a starting code asks for, as its comment writes them: `walk(distance)` in
- * `# Write the function walk(distance) above these lines`.
+ * The functions that a starting code asks for, as its comments write them, in any language: the
+ * calls that a comment writes, `walk(distance)` in `# Write the function walk(distance) above
+ * these lines`.
  */
 function functionsAskedFor(code: string): string[] {
-	const asked = /^# Write the functions? (.+) above these lines$/m.exec(code)?.[1];
-	return asked?.split(' and ') ?? [];
+	return code
+		.split('\n')
+		.filter((line) => line.startsWith('#'))
+		.flatMap((line) => [...line.matchAll(/[a-z_][a-z0-9_]*\([^)]*\)/g)].map(([call]) => call));
 }
 
 /** A text without its code, what is between backticks: the words of the text alone. */
@@ -297,6 +294,34 @@ describe.each(LANGUAGES)('the texts of the levels of the website in %s', (langua
 
 	it.each(texts)('$id closes each of its marks and holds no HTML', ({ text, drawing }) => {
 		expect(wrongMarks(text, drawing)).toBe(undefined);
+	});
+
+	// The goal and the comment of the starting code are read on the same screen: one name each.
+	it.each(LEVEL_FILE_NAMES)(
+		'%s names in its goal each function that its starting code asks for, as it writes it',
+		async (name) => {
+			using read = await levelIn(language, name);
+			const goal = texts.find(({ id }) => id === levelMessage(name, 'goal'))?.text ?? '';
+			const missing = functionsAskedFor(read.startingCode()).filter(
+				(call) => !goal.includes(`\`${call}\``)
+			);
+			expect(missing).toEqual([]);
+		}
+	);
+
+	// Without a function asked for, the test above would hold nothing, and pass: a level with
+	// locked lines locks the calls of the functions to write, which its comment names.
+	it('asks for a function in the comment of each level with locked lines', async () => {
+		const locked: string[] = [];
+		const silent: string[] = [];
+		for (const name of LEVEL_FILE_NAMES) {
+			using read = await levelIn(language, name);
+			if (read.lockedCode() === undefined) continue;
+			locked.push(name);
+			if (functionsAskedFor(read.startingCode()).length === 0) silent.push(name);
+		}
+		expect(locked.length).toBeGreaterThan(0);
+		expect(silent).toEqual([]);
 	});
 
 	// The code between backticks keeps the straight one of the keyboard (`print("it's")`).
