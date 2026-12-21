@@ -46,7 +46,7 @@ home-code-label = Tu as un code ?
 home-code-unlock = Déverrouiller
 home-code-about = Un code déverrouille son niveau et tous les niveaux avant lui.
 home-code-right = Bon code : il déverrouille { $level }.
-home-code-open = Bon code : { $level } est déjà ouvert.
+home-code-open = Bon code : { $level } est un niveau déjà ouvert.
 home-code-wrong = Aucun niveau n’a ce code. Vérifie ses deux mots.
 # Au féminin, comme la carte.
 home-map-passed = Réussie
@@ -70,6 +70,7 @@ place-goal-number = Niveau { $number } : afficher l’objectif
 ## The bubble of the goal, under the place of a level: the robot says its title, then its goal.
 
 goal-close = Fermer
+# Pas un infinitif : le bouton répond au robot, qui vient de dire l’objectif.
 goal-start = C’est parti
 goal-show-hint = Afficher l’indice
 goal-hint = Indice
@@ -92,8 +93,8 @@ hint-offer-refuse = Non, merci
 
 menus-name = Menus
 menu-level = Niveau
-menu-edit = Édition
-menu-run = Exécution
+menu-edit = Modifier
+menu-run = Exécuter
 menu-help = Aide
 
 ## The commands of the level screen and of the sandbox, as a row of a menu names them, and also
@@ -330,9 +331,9 @@ settings-clear-done-note = Chaque niveau est revenu à son départ.
 ## The panel of the keyboard shortcuts: the titles of its groups, then the rows that the text of
 ## a command doesn't name. Its title is the text of the command that opens it.
 
-shortcuts-group-run = Exécution
+shortcuts-group-run = Exécuter
 shortcuts-group-manual = { screen-manual }
-shortcuts-group-edit = Édition
+shortcuts-group-edit = Modifier
 shortcuts-run = { command-run }, { command-pause }, { command-resume }
 shortcuts-indent-lines = Indenter les lignes
 shortcuts-unindent-lines = Désindenter les lignes
