@@ -160,13 +160,6 @@ export function stateBoxOf(page: Page): Locator {
 	return statusBar(page).locator('.state');
 }
 
-/** Where the status bar stands on the page. */
-export async function statusBarBox(page: Page): Promise<{ x: number; width: number }> {
-	const box = await statusBar(page).boundingBox();
-	if (!box) throw new Error('The status bar isn’t drawn.');
-	return box;
-}
-
 /** The line where the program is paused, as the status bar says it. */
 export async function pausedLine(page: Page): Promise<number> {
 	const text = (await stateOf(page).textContent()) ?? '';

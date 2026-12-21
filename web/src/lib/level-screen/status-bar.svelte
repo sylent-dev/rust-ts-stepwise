@@ -76,8 +76,10 @@
 	/** The whole state in the tip of the browser, while the bar cuts it; none otherwise. */
 	let stateTip = $state<string>();
 
-	// Measured once the page shows a new state or a new width of the bar, either of which may cut
-	// the state.
+	// Measured once the page has drawn a new state, or once the box of the state has a new width
+	// (the window, the number of errors, a digit more in the steps). An `$effect` runs again when a
+	// value that it reads changes, never when the page does: both are read for that, the width
+	// through `stateWidth > 0`, which guards nothing.
 	$effect(() => {
 		const text = stateText;
 		const cut =

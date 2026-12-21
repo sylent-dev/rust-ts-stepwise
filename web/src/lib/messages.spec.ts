@@ -438,11 +438,12 @@ const translated = import.meta.glob<string>(['/locales/*/*.ftl', '!/locales/en/*
 const translations = LANGUAGES.filter((language) => language !== 'en');
 
 /**
- * The messages of English that a translation leaves out, since they hold no text to translate:
+ * The messages of English that a translation may leave out, since they hold no text to translate:
  * the examples of code of the command menu, the shape of a level code, and the names of the
- * languages, each written in its own language. English stands in for them.
+ * languages, each written in its own language. English stands in for those it leaves out; one that
+ * it translates takes its place as any other.
  */
-const WITHOUT_TEXT = new Set([
+const MAY_BE_LEFT_OUT = new Set([
 	...MENU_WORDS.map((word) => wordMessage(word, 'example')),
 	'home-code-example',
 	...LANGUAGES.map(languageMessage)
@@ -450,13 +451,13 @@ const WITHOUT_TEXT = new Set([
 
 /**
  * What a Fluent file holds, in its order: the titles of its sections (`##`), and the names of its
- * messages and of its terms (`-name`) but those without a text.
+ * messages and of its terms (`-name`) but the messages `leftOut`.
  */
-function outline(resource: Resource): string[] {
+function outline(resource: Resource, leftOut: ReadonlySet<string> = new Set()): string[] {
 	return resource.body.flatMap((entry) => {
 		if (entry.type === 'GroupComment') return [`## ${entry.content}`];
 		if (entry.type === 'Term') return [`-${entry.id.name}`];
-		if (entry.type === 'Message' && !WITHOUT_TEXT.has(entry.id.name)) return [entry.id.name];
+		if (entry.type === 'Message' && !leftOut.has(entry.id.name)) return [entry.id.name];
 		return [];
 	});
 }
@@ -490,8 +491,12 @@ describe.each(translations)('the Fluent files in %s', (language) => {
 		'$path translates every message of its English file, in its order, under its titles',
 		({ path, resource }) => {
 			const reference = files.find((file) => file.path === referenceOf(path));
-			expect(reference, `${path} has no English file`).toBeDefined();
-			expect(outline(resource)).toEqual(reference ? outline(reference.resource) : []);
+			if (!reference) throw new Error(`${path} has no English file.`);
+			const translatedHere = outline(resource);
+			const leftOut = new Set(
+				[...MAY_BE_LEFT_OUT].filter((name) => !translatedHere.includes(name))
+			);
+			expect(translatedHere).toEqual(outline(reference.resource, leftOut));
 		}
 	);
 

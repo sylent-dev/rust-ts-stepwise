@@ -7,9 +7,9 @@ import type { Page } from '@playwright/test';
 import {
 	cursorOf,
 	expect,
+	expectNoFlash,
 	stateBoxOf,
 	stateOf,
-	statusBarBox,
 	test,
 	titleScreen
 } from './test-support.ts';
@@ -76,25 +76,40 @@ test.describe('A browser in French', () => {
 	});
 
 	// Its longest state passes the bar in the smallest window: it ends with …, and the rest of the
-	// bar keeps its place.
+	// bar keeps its place and its size.
 	test('cuts a state too long for the status bar, whole in the tip of the browser', async ({
 		page
 	}) => {
+		const smallest = page.viewportSize();
+		if (!smallest) throw new Error('The window of the tests has no size.');
 		await page.goto('sandbox');
 		// Comments run nothing: the program pauses at once, before its line 12.
 		const code = page.getByRole('textbox', { name: 'Ton code' });
 		await code.fill(`${'#\n'.repeat(11)}turn_left()`);
 		await code.press('Control+End');
+		const atRest = await cursorOf(page).boundingBox();
 		await page.keyboard.press('F9');
 		await page.keyboard.press('Control+Enter');
 		const paused = 'En pause à la ligne 12 · point d’arrêt · Réinitialiser pour modifier';
 		await expect(stateOf(page)).toHaveText(paused);
 		await expect(stateBoxOf(page)).toHaveAttribute('title', paused);
+		// The place of the cursor, on the right, has neither moved nor shrunk.
+		expect(await cursorOf(page).boundingBox()).toEqual(atRest);
 
-		const bar = await statusBarBox(page);
-		const cursor = await cursorOf(page).boundingBox();
-		if (!cursor) throw new Error('The place of the cursor isn’t drawn.');
-		expect(cursor.x + cursor.width).toBeLessThanOrEqual(bar.x + bar.width);
+		// A key refused shows its reason, which holds, then the state comes back cut.
+		await page.keyboard.type('x');
+		await expect(stateOf(page)).toHaveText('Appuie sur Réinitialiser pour modifier ton code.');
+		await expect(stateBoxOf(page)).not.toHaveAttribute('title');
+		await expectNoFlash(page);
+		await expect(stateOf(page)).toHaveText(paused);
+		await expect(stateBoxOf(page)).toHaveAttribute('title', paused);
+
+		// A wider window gives the code 768 pixels, where the state holds; back to the smallest
+		// one, it is cut again.
+		await page.setViewportSize({ width: 1536, height: 864 });
+		await expect(stateBoxOf(page)).not.toHaveAttribute('title');
+		await page.setViewportSize(smallest);
+		await expect(stateBoxOf(page)).toHaveAttribute('title', paused);
 
 		// Reset brings back a state that holds, without a tip.
 		await page.keyboard.press('Control+Shift+Enter');
