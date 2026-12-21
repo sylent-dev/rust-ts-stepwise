@@ -26,7 +26,7 @@ import {
 } from './levels.ts';
 import { SANDBOX } from './sandbox.ts';
 import { levelTranslation, translated, websiteStartingCodes } from './starting-codes.ts';
-import { linesTooLong, messagesStillInEnglish } from './test-support.ts';
+import { linesTooLong } from './test-support.ts';
 
 loadTestCore();
 
@@ -257,15 +257,11 @@ const localeFiles = import.meta.glob<string>('/locales/*/*.ftl', {
 describe.each(LANGUAGES)('the texts of the levels of the website in %s', (language) => {
 	const { bundle } = createBundle(language, filesOf(language, localeFiles));
 	const chapterNames = chapters(levelFile(CHAPTERS)).map(({ name }) => name);
-	/**
-	 * The messages that every level and every chapter has, but those that the language doesn't
-	 * translate yet.
-	 */
-	const stillInEnglish = messagesStillInEnglish(language);
+	/** The messages that every level and every chapter has. */
 	const required = [
 		...LEVEL_FILE_NAMES.flatMap((name) => LEVEL_PARTS.map((part) => levelMessage(name, part))),
 		...chapterNames.flatMap((name) => CHAPTER_PARTS.map((part) => chapterMessage(name, part)))
-	].filter((id) => !stillInEnglish.has(id));
+	];
 	const parts = [
 		...LEVEL_FILE_NAMES.flatMap((name) =>
 			[...LEVEL_PARTS, ...OPTIONAL_LEVEL_PARTS].map((part) => ({
@@ -280,8 +276,7 @@ describe.each(LANGUAGES)('the texts of the levels of the website in %s', (langua
 			}))
 		)
 	];
-	// A part that a level leaves out has no message, nor one that the language doesn't translate
-	// yet.
+	// A part that a level leaves out has no message.
 	const texts = parts.flatMap(({ id, drawing }) =>
 		bundle.hasMessage(id) ? [{ id, text: formatMessage([bundle], id), drawing }] : []
 	);

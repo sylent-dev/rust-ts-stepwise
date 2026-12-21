@@ -6,9 +6,6 @@
 # sable. Les règles du français sont celles des textes (In French, sous Messages de
 # `docs/design-system.md`) ; le commentaire d’un niveau dit sa tâche comme un titre, sans point
 # final, et ceux du bac à sable sont des phrases, comme en anglais.
-#
-# Les niveaux des chapitres 8 à 11 viennent à l’étape 31c2 de `roadmap.md` : leur code de départ
-# reste en anglais d’ici là.
 version = 1
 
 [[levels]]

@@ -8,8 +8,7 @@
 ### `docs/glossary.md`. Les commentaires des codes de départ sont dans `starting-codes.toml`.
 ###
 ### Les titres des chapitres et des niveaux ont été choisis le 2026-11-29 : seule une faute de
-### frappe les change. Les objectifs et les indices des chapitres 8 à 11 viennent à l’étape 31c2
-### de `roadmap.md` : l’anglais en tient lieu d’ici là.
+### frappe les change.
 
 ## The chapters, in the order of the list: their title, on the band of the chapter on the home
 ## screen and in the header of its levels. No idea beside it: the learner meets the words of the

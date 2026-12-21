@@ -10,7 +10,7 @@ import {
 	websiteStartingCodes,
 	type StartingCodeFiles
 } from './starting-codes.ts';
-import { levelsStillInEnglish, linesTooLong } from './test-support.ts';
+import { linesTooLong } from './test-support.ts';
 
 loadTestCore();
 
@@ -101,13 +101,10 @@ describe('translated', () => {
 describe.each(LANGUAGES.filter((language) => language !== 'en'))(
 	'the starting codes of the website in %s',
 	(language) => {
-		it('translate every level but those of the chapters still in English, and the sandbox', async () => {
+		it('translate every level and the sandbox', async () => {
 			const codes = await websiteStartingCodes(language);
-			const stillInEnglish = levelsStillInEnglish(language);
 			const order = chapters(levelFile(CHAPTERS)).flatMap(({ levels }) => levels);
-			expect(codes?.levels.map(({ name }) => name)).toEqual(
-				order.filter((name) => !stillInEnglish.includes(name))
-			);
+			expect(codes?.levels.map(({ name }) => name)).toEqual(order);
 			expect(codes?.sandbox).not.toBe(undefined);
 		});
 
