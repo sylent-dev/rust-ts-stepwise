@@ -28,7 +28,7 @@ export function linesTooLong(code: string): string[] {
  * levels, and their own, are translated.
  */
 const CHAPTERS_STILL_IN_ENGLISH: Readonly<Partial<Record<Language, readonly string[]>>> = {
-	fr: ['challenges']
+	fr: []
 };
 
 /**

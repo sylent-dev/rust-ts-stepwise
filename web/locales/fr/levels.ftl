@@ -274,17 +274,25 @@ level-where-am-i-hint = Observe la **{ console-name }** après l’exécution :
 ## in specs.md).
 
 level-follow-the-signs-title = Jeu de piste
+level-follow-the-signs-goal = Des panneaux sont peints au sol, différents sur chaque carte. Quand la case devant le robot porte un panneau, le jaune le fait tourner à sa gauche, le bleu à sa droite et le rouge l’arrête. Suis-les jusqu’au rouge.
 
 level-the-longer-side-title = Le côté le plus long
+level-the-longer-side-goal = Va au bout du côté le plus long du couloir ; quand les deux côtés sont égaux, reviens sur la case de départ du robot et peins-la en rouge. Le robot est à un endroit différent sur chaque carte.
 
 level-cinnamon-roll-title = Pain aux raisins
+level-cinnamon-roll-goal = Peins la spirale jaune serrée jusqu’au mur : elle a une taille différente sur chaque carte.
 
 level-keep-the-rhythm-title = Garde le rythme
+level-keep-the-rhythm-goal = Longe les murs de la pièce jusqu’à revenir au coin de départ du robot, et peins en bleu une case sur trois : la pièce n’a jamais la même taille.
 
 level-dashed-line-title = Pointillés
+level-dashed-line-goal = Peins une ligne bleue en pointillés jusqu’au mur : le couloir a une longueur différente sur chaque carte.
 
 level-new-record-title = Nouveau record !
+level-new-record-goal = Va jusqu’au mur, puis affiche la longueur de la plus longue bande rouge du couloir : les bandes changent sur chaque carte.
 
 level-the-snail-title = L’escargot
+level-the-snail-goal = Peins toute la pièce en bleu : elle n’a jamais la même taille.
 
 level-escape-the-maze-title = Le labyrinthe
+level-escape-the-maze-goal = Arrête-toi devant la case rouge du labyrinthe : il n’est jamais le même.

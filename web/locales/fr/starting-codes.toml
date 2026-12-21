@@ -475,6 +475,54 @@ starting_code = '''
 # Arrête-toi au centre, puis affiche où est le robot, sur chaque carte
 '''
 
+[[levels]]
+name = "follow-the-signs"
+starting_code = '''
+# Suis les panneaux jusqu’au rouge, sur chaque carte
+'''
+
+[[levels]]
+name = "the-longer-side"
+starting_code = '''
+# Au bout du plus long côté, ou le départ en rouge à égalité, sur chaque carte
+'''
+
+[[levels]]
+name = "cinnamon-roll"
+starting_code = '''
+# Peins la spirale serrée jusqu’au mur, sur chaque carte
+'''
+
+[[levels]]
+name = "keep-the-rhythm"
+starting_code = '''
+# Peins en bleu une case sur trois autour de la pièce, sur chaque carte
+'''
+
+[[levels]]
+name = "dashed-line"
+starting_code = '''
+# Peins une ligne bleue en pointillés jusqu’au mur, sur chaque carte
+'''
+
+[[levels]]
+name = "new-record"
+starting_code = '''
+# Affiche la longueur de la plus longue bande rouge, sur chaque carte
+'''
+
+[[levels]]
+name = "the-snail"
+starting_code = '''
+# Peins toute la pièce en bleu, sur chaque carte
+'''
+
+[[levels]]
+name = "escape-the-maze"
+starting_code = '''
+# Arrête-toi devant la case rouge du labyrinthe, sur chaque carte
+'''
+
 [sandbox]
 starting_code = '''
 # Essaie ce que tu veux ici : il n’y a pas d’objectif.
