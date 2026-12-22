@@ -219,61 +219,105 @@ function readVariables(resource: Resource): (readonly [string, string])[] {
 	});
 }
 
-/** The keys of the variants of a message (`[text]`, `[one]`), by the variable that chooses them. */
-class VariantKeys extends Visitor {
-	readonly byVariable = new Map<string, Set<string>>();
+/** A key of a variant: a word or a form of the numbers (`[text]`, `[one]`), or a number (`[0]`). */
+interface VariantKey {
+	readonly name: string;
+	readonly isNumber: boolean;
+}
+
+/** A choice by a variable (`{ $found -> … }`): the keys of its variants. */
+type Choice = readonly VariantKey[];
+
+/**
+ * The choices of a message by each variable, those nested in a variant included. A selector that
+ * calls a function (`NUMBER($count)`) or reads a term is not read.
+ */
+class Choices extends Visitor {
+	readonly byVariable = new Map<string, Choice[]>();
 
 	override visitSelectExpression(node: SelectExpression): void {
 		if (node.selector.type === 'VariableReference') {
-			const keys = this.byVariable.get(node.selector.id.name) ?? new Set<string>();
-			for (const { key } of node.variants) {
-				keys.add(key.type === 'Identifier' ? key.name : key.value);
-			}
-			this.byVariable.set(node.selector.id.name, keys);
+			const { name } = node.selector.id;
+			const keys = node.variants.map(({ key }) =>
+				key.type === 'Identifier'
+					? { name: key.name, isNumber: false }
+					: { name: key.value, isNumber: true }
+			);
+			this.byVariable.set(name, [...(this.byVariable.get(name) ?? []), keys]);
 		}
 		this.genericVisit(node);
 	}
 }
 
-/** The keys of the variants of each message of a Fluent file, by the name of the message. */
-function readVariantKeys(
-	resource: Resource
-): (readonly [string, ReadonlyMap<string, ReadonlySet<string>>])[] {
+/** The choices of each message of a Fluent file, by the name of the message. */
+function readChoices(resource: Resource): (readonly [string, ReadonlyMap<string, Choice[]>])[] {
 	return resource.body.flatMap((entry) => {
 		if (entry.type !== 'Message') return [];
-		const read = new VariantKeys();
+		const read = new Choices();
 		read.visit(entry);
 		return [[entry.id.name, read.byVariable] as const];
 	});
 }
 
+/** Whether a key chooses by a word in `language`: neither a number nor a form of its numbers. */
+function isWordIn(language: string): (key: VariantKey) => boolean {
+	const forms = new Set<string>(new Intl.PluralRules(language).resolvedOptions().pluralCategories);
+	return (key) => !key.isNumber && !forms.has(key.name);
+}
+
+/** The keys of a choice, in the order of their names, so that two choices compare as texts. */
+function keysOf(choice: Choice): string {
+	return choice
+		.map(({ name }) => name)
+		.sort()
+		.join(', ');
+}
+
 /**
- * The selectors of `translation`, in `language`, that a value may not reach, each named by its
- * message and its variable or its key: where English chooses by words (`[text]`, `[blank]`), the
- * translation chooses by the same words; any other key is a number (`[0]`) or a form that the
- * numbers of `language` take (`[one]`, `[many]`), which a translation may choose by another variable
- * than English. Fluent falls back to the default variant without an error, so that a word
- * misspelled (`[texte]`) or a form that the language doesn't have (`[un]`) would show the text of
- * another value.
+ * The choices of `translation`, in `language`, that would show a value the text of another, each
+ * named by its message, its variable and its keys. Where English chooses a variable by words
+ * (`[text]`, `[blank]`), the translation chooses it too, each of its choices by the words of one of
+ * the choices of English; any other choice is by numbers (`[0]`) or by the forms that the numbers
+ * of `language` take (`[one]`, `[many]`), and may read another variable than English. Each file is
+ * read with the forms of its own language: `[one]` is a form of English and of French, but a word
+ * in Japanese, whose numbers have one form. Fluent gives a value that no key takes the default
+ * variant, without an error: a word misspelled (`[texte]`) or left out, a form that the language
+ * doesn't have (`[un]`), or a variable written as it is (`{ $found }`, which shows the English
+ * word `text`) would show a wrong text. A translation that merges two choices of English into one
+ * is refused too: it follows the shape of English. Only a selector that is a variable is read: one
+ * that calls a function or reads a term is left to the review of the translation.
  */
 function wrongVariants(
 	language: string,
 	translation: Resource,
 	reference: readonly Resource[]
 ): string[] {
-	const forms = new Set<string>(new Intl.PluralRules(language).resolvedOptions().pluralCategories);
-	const isForm = (key: string) => forms.has(key) || /^\d+$/.test(key);
-	const english = new Map(reference.flatMap((resource) => readVariantKeys(resource)));
-	return readVariantKeys(translation).flatMap(([message, byVariable]) =>
-		[...byVariable].flatMap(([variable, keys]) => {
-			const words = english.get(message)?.get(variable);
-			if (words !== undefined && [...words].some((key) => !isForm(key))) {
-				const same = words.size === keys.size && [...words].every((key) => keys.has(key));
-				return same ? [] : [`${message} $${variable}`];
+	const isWord = isWordIn(language);
+	const isEnglishWord = isWordIn('en');
+	const englishChoices = new Map(reference.flatMap((resource) => readChoices(resource)));
+	return readChoices(translation).flatMap(([message, byVariable]) => {
+		const englishOfMessage = englishChoices.get(message);
+		const wordsOf = (variable: string) =>
+			(englishOfMessage?.get(variable) ?? [])
+				.filter((choice) => choice.some(isEnglishWord))
+				.map(keysOf);
+		const unchosen = [...(englishOfMessage?.keys() ?? [])]
+			.filter((variable) => wordsOf(variable).length > 0 && !byVariable.has(variable))
+			.map((variable) => `${message} $${variable} not chosen`);
+		const wrong = [...byVariable].flatMap(([variable, choices]) => {
+			const words = wordsOf(variable);
+			if (words.length > 0) {
+				return choices
+					.map(keysOf)
+					.filter((keys) => !words.includes(keys))
+					.map((keys) => `${message} $${variable} [${keys}]`);
 			}
-			return [...keys].filter((key) => !isForm(key)).map((key) => `${message} [${key}]`);
-		})
-	);
+			return choices.flatMap((choice) =>
+				choice.filter(isWord).map(({ name }) => `${message} [${name}]`)
+			);
+		});
+		return [...unchosen, ...wrong];
+	});
 }
 
 /** What the messages of a Fluent file read. Fluent only looks for them when a message shows. */
@@ -454,7 +498,7 @@ describe('readReferences', () => {
 
 describe('wrongVariants', () => {
 	const read = (...lines: string[]) => new FluentParser().parse(lines.join('\n'));
-	const english = read(
+	const reference = read(
 		'found = { $found ->',
 		'        [text] a text',
 		'       *[color] a color',
@@ -462,23 +506,56 @@ describe('wrongVariants', () => {
 		'spaces = { $count ->',
 		'        [one] 1 space',
 		'       *[other] { $count } spaces',
-		'    }'
+		'    }',
+		'keys = { $platform ->',
+		'        [mac] Cmd',
+		'       *[other] Ctrl',
+		'    }',
+		'paint = { $count } cells are not { $color ->',
+		'        [red] red',
+		'        [yellow] yellow',
+		'       *[blue] blue',
+		'    }.'
 	);
+	const nestedPaint = (plural: string[]) =>
+		read(
+			'paint = { $count ->',
+			'        [one] { $count } case n’est pas { $color ->',
+			'            [red] rouge',
+			'            [yellow] jaune',
+			'           *[blue] bleue',
+			'        }',
+			'       *[other] { $count } cases ne sont pas { $color ->',
+			...plural,
+			'        }',
+			'    }.'
+		);
 
-	it('accepts the words of English, and the forms of the numbers of the language', () => {
+	it('accepts the words of English, and the numbers and the forms of the language', () => {
 		const french = read(
 			'found = { $found ->',
 			'        [text] un texte',
 			'       *[color] une couleur',
 			'    }',
 			'spaces = { $count ->',
+			'        [-1] moins une espace',
 			'        [0] aucune espace',
 			'        [one] { $count } espace',
 			'        [many] { $count } d’espaces',
 			'       *[other] { $count } espaces',
+			'    }',
+			'keys = { $platform ->',
+			'        [mac] Cmd',
+			'       *[other] Ctrl',
 			'    }'
 		);
-		expect(wrongVariants('fr', french, [english])).toEqual([]);
+		const paint = nestedPaint([
+			'            [red] rouges',
+			'            [yellow] jaunes',
+			'           *[blue] bleues'
+		]);
+		expect(wrongVariants('fr', french, [reference])).toEqual([]);
+		expect(wrongVariants('fr', paint, [reference])).toEqual([]);
 	});
 
 	it('refuses a word misspelled or left out, and a form that the language does not have', () => {
@@ -493,8 +570,21 @@ describe('wrongVariants', () => {
 			'    }'
 		);
 		const short = read('found = { $found ->', '       *[color] une couleur', '    }');
-		expect(wrongVariants('fr', french, [english])).toEqual(['found $found', 'spaces [un]']);
-		expect(wrongVariants('fr', short, [english])).toEqual(['found $found']);
+		expect(wrongVariants('fr', french, [reference])).toEqual([
+			'found $found [color, texte]',
+			'spaces [un]'
+		]);
+		expect(wrongVariants('fr', short, [reference])).toEqual(['found $found [color]']);
+	});
+
+	it('refuses a word left out of one of the choices by the same variable', () => {
+		const paint = nestedPaint(['            [red] rouges', '           *[blue] bleues']);
+		expect(wrongVariants('fr', paint, [reference])).toEqual(['paint $color [blue, red]']);
+	});
+
+	it('refuses a variable that English chooses by words, written as it is', () => {
+		const found = read('found = On a trouvé { $found }.');
+		expect(wrongVariants('fr', found, [reference])).toEqual(['found $found not chosen']);
 	});
 
 	it('takes a variable that English does not choose by as a number', () => {
@@ -505,7 +595,19 @@ describe('wrongVariants', () => {
 			'       *[other] { $count } espaces',
 			'    }'
 		);
-		expect(wrongVariants('fr', french, [english])).toEqual(['spaces [few]']);
+		expect(wrongVariants('fr', french, [reference])).toEqual(['spaces [few]']);
+	});
+
+	it('reads the forms of English as English, and those of the translation as its language', () => {
+		const japanese = read('spaces = { $count ->', '       *[other] { $count } スペース', '    }');
+		const kept = read(
+			'spaces = { $count ->',
+			'        [one] 1',
+			'       *[other] { $count }',
+			'    }'
+		);
+		expect(wrongVariants('ja', japanese, [reference])).toEqual([]);
+		expect(wrongVariants('ja', kept, [reference])).toEqual(['spaces [one]']);
 	});
 });
 
@@ -636,7 +738,7 @@ describe.each(translations)('the Fluent files in %s', (language) => {
 		expect(differing).toEqual([]);
 	});
 
-	// A key that no value takes falls back to the default variant without an error.
+	// A value that no key takes gets the default variant without an error.
 	it('choose their variants by the words of English, or by the forms of their numbers', () => {
 		const reference = files.map(({ resource }) => resource);
 		const wrong = parse(own).flatMap(({ resource }) =>
