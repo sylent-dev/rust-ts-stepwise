@@ -8,8 +8,8 @@
 
 ## The characters of the code.
 
-error-tab-title = Cette ligne contient un caractère de tabulation.
-error-tab-rule = En dehors d’un texte ou d’un commentaire, le code utilise des espaces, jamais de caractères de tabulation.
+error-tab-title = Cette ligne contient une tabulation.
+error-tab-rule = En dehors d’un texte ou d’un commentaire, le code utilise des espaces, jamais de tabulations.
 
 # La forme *one* du français vaut pour 0 et 1 : elle écrit le nombre, et non *1 espace*.
 error-wrong-indent-title = Cette ligne est indentée de { $found ->

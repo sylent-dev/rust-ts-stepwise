@@ -19,7 +19,7 @@ How a text is written (its voice, its capitals, its punctuation, its numbers) is
 | The numbers of the lines, the padlocks, the breakpoints | *margin* | *marge* | | |
 | The bar under the editor | *status bar* | *barre d’état* | | |
 | The bar at the top | *header* | *en-tête* | | |
-| A tab of the screen | *tab* | *onglet* | | The maps, **Console**, **Variables**. The character is the *tab character*, the key **Tab**, the tab of the browser the *browser tab*. French: the *caractère de tabulation*, the key **Tab**, the *onglet du navigateur*. |
+| A tab of the screen | *tab* | *onglet* | | The maps, **Console**, **Variables**. The character is the *tab character*, the key **Tab**, the tab of the browser the *browser tab*. French: the *tabulation*, without *caractère*, since *onglet* names the tab of the screen (decided on 2026-12-22, at step 31d), the key **Tab**, the *onglet du navigateur*. |
 | What the elements of the map mean | *legend* | *légende* | | **Legend of the map**, **New elements**. French: **Légende de la carte**, **Nouveaux éléments**. |
 | Where the program writes | *console* | *console* | | A program *writes in the console*. French: a program *affiche* in the console, the verb of `print()` in French. |
 | The names of the program and their values | **Variables** | **Variables** | | The name of its tab. |
