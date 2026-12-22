@@ -188,7 +188,7 @@ error-called-before-definition-rule = Une fonction se définit au-dessus des lig
 
 error-wrong-value-count-title = { $name } { $expected ->
         [0] ne prend aucune valeur
-        [one] prend 1 valeur
+        [one] prend { $expected } valeur
        *[other] prend { $expected } valeurs
     }, pas { $given }.
 error-wrong-value-count-rule = Un appel donne une valeur pour chaque paramètre de la fonction.
