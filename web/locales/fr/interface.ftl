@@ -7,9 +7,11 @@
 ### `docs/design-system.md`, et ses mots dans la colonne *French* de `docs/glossary.md`.
 ###
 ### Les messages sans texte à traduire ne sont pas repris ici, l’anglais en tient lieu : les
-### exemples de code du menu des commandes (`commands-word-*-example`), la forme d’un code de
-### niveau (`home-code-example`) et les noms des langues (`language-*`), écrits chacun dans sa
-### propre langue.
+### exemples de code du menu des commandes sans nom ni texte (`commands-word-*-example`), la forme
+### d’un code de niveau (`home-code-example`) et les noms des langues (`language-*`), écrits chacun
+### dans sa propre langue. Un exemple qui a un nom ou un texte est traduit : ses noms en français
+### sans accent, ses textes et ses commentaires, les mots de Stepwise restant en anglais, comme
+### dans le manuel (voir Interface language dans specs.md).
 
 app-name = Stepwise
 tab-title = { $page } · { app-name }
@@ -180,6 +182,9 @@ commands-word-is-carrying-text = `true` quand le robot porte un objet.
 commands-word-is-painting-text = `true` quand le pinceau est baissé.
 commands-word-is-erasing-text = `true` quand la gomme est baissée.
 commands-word-print-text = Affiche ses valeurs dans la console, sur une ligne, séparées par des espaces.
+commands-word-print-example =
+    let cotes = 4
+    print("Côtés :", cotes)
 commands-word-red-text = La couleur rouge, pour le pinceau et les capteurs.
 commands-word-yellow-text = La couleur jaune, pour le pinceau et les capteurs.
 commands-word-blue-text = La couleur bleue, pour le pinceau et les capteurs.
@@ -191,12 +196,45 @@ commands-word-repeat-text = Exécute son bloc le nombre de fois indiqué après 
 commands-word-break-text = Quitte tout de suite la boucle où il se trouve.
 commands-word-not-text = `true` quand la condition après `not` est `false`.
 commands-word-and-text = `true` quand les conditions des deux côtés sont `true`.
+commands-word-and-example =
+    let plein = is_carrying()
+    if plein and item_here():
+        forward()
 commands-word-or-text = `true` quand l’une des deux conditions est `true`, ou les deux.
+commands-word-or-example =
+    let fini = item_here()
+    if fini or here_is(blue):
+        turn_left()
 commands-word-true-text = La valeur d’une condition remplie.
+commands-word-true-example =
+    let encore = true
+    while encore:
+        forward()
+        if item_here():
+            encore = false
 commands-word-false-text = La valeur d’une condition qui n’est pas remplie.
+commands-word-false-example =
+    let trouve = false
+    if item_here():
+        trouve = true
+    print(trouve)
 commands-word-let-text = Déclare une variable et lui donne sa première valeur.
+commands-word-let-example =
+    let cotes = 0
+    while cotes < 4:
+        forward()
+        cotes = cotes + 1
 commands-word-function-text = Définit une fonction : un bloc qui s’exécute à chaque fois qu’une ligne l’appelle par son nom.
+commands-word-function-example =
+    function faire_demi_tour():
+        turn_left()
+        turn_left()
+    faire_demi_tour()
 commands-word-return-text = Quitte la fonction, et renvoie la valeur après `return`, s’il y en a une.
+commands-word-return-example =
+    function double(nombre):
+        return nombre * 2
+    print(double(3))
 
 ## The three controls of a program, in the corner of the editor: each names itself in its tip
 ## by its command.
@@ -493,9 +531,7 @@ manual-search-count =
 manual-search-place-manual = { screen-manual }
 manual-search-empty = Rien dans le manuel pour « { $letters } ».
 manual-search-try = Essaie le nom d’une commande, comme { $command }, ou un mot comme { $word }.
-# En anglais tant que le manuel n’est pas traduit (étape 31e de roadmap.md) : la recherche ne
-# trouve que ses mots.
-manual-search-try-word = loop
+manual-search-try-word = boucle
 manual-search-empty-said = { manual-search-empty } { manual-search-try }
 
 ## The robot of the large screen, on the right of the text of the manual: one sentence per visit,

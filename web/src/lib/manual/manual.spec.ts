@@ -10,6 +10,7 @@ import {
 	formatMessage,
 	type Language,
 	LANGUAGES,
+	loadLanguage,
 	type Messages
 } from '#lib/i18n.ts';
 import { elementMessage, MAP_ELEMENTS } from '#lib/legend/legend.ts';
@@ -119,6 +120,19 @@ function blocksOf(section: {
 			...part.entries.flatMap((entry) => entry.blocks)
 		])
 	];
+}
+
+/**
+ * What `read` gives in the language `language`, the messages of the interface in it, which a
+ * function of the interface reads with `t`; English again after it.
+ */
+async function inLanguage<Read>(language: Language, read: () => Read): Promise<Read> {
+	await loadLanguage(language);
+	try {
+		return read();
+	} finally {
+		await loadLanguage('en');
+	}
 }
 
 /** The section named `name` of `manual`. */
@@ -409,15 +423,15 @@ describe.each(LANGUAGES)('the manual of the website in %s', (language) => {
 		}
 	});
 
-	it('names in Commands each built-in function and color as the command menu writes it, in its categories and order', () => {
+	it('names in Commands each built-in function and color as the command menu writes it, in its categories and order', async () => {
 		const commands = sectionIn(manual, 'commands');
+		const menu = await inLanguage(commands.language, () => menuEntries(vocabulary()));
 		const written = commands.text.parts.map((part) => [
 			part.anchor,
 			plainText(part.title),
 			part.entries.flatMap((entry) => (entry.heading.kind === 'names' ? entry.heading.names : []))
 		]);
 
-		const menu = menuEntries(vocabulary());
 		const categories = ['move', 'paint', 'carry', 'sense', 'write', 'colors'] as const;
 		expect(written).toStrictEqual(
 			categories.map((category) => [
