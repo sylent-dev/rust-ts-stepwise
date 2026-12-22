@@ -41,7 +41,6 @@ import {
 	levelMessage,
 	OPTIONAL_LEVEL_PARTS
 } from '#lib/levels/levels.ts';
-import { messagesStillInEnglish } from '#lib/levels/test-support.ts';
 import {
 	MUSIC,
 	musicMessage,
@@ -495,9 +494,7 @@ describe.each(translations)('the Fluent files in %s', (language) => {
 			if (!reference) throw new Error(`${path} has no English file.`);
 			const translatedHere = outline(resource);
 			const leftOut = new Set(
-				[...MAY_BE_LEFT_OUT, ...messagesStillInEnglish(language)].filter(
-					(name) => !translatedHere.includes(name)
-				)
+				[...MAY_BE_LEFT_OUT].filter((name) => !translatedHere.includes(name))
 			);
 			expect(translatedHere).toEqual(outline(reference.resource, leftOut));
 		}

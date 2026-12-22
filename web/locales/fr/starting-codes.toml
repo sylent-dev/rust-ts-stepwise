@@ -6,9 +6,6 @@
 # sable. Les règles du français sont celles des textes (In French, sous Messages de
 # `docs/design-system.md`) ; le commentaire d’un niveau dit sa tâche comme un titre, sans point
 # final, et ceux du bac à sable sont des phrases, comme en anglais.
-#
-# Les niveaux des chapitres 8 à 11 viennent à l’étape 31c2 de `roadmap.md` : leur code de départ
-# reste en anglais d’ici là.
 version = 1
 
 [[levels]]
@@ -206,6 +203,321 @@ starting_code = '''
 name = "everything-in-its-place"
 starting_code = '''
 # Décale chaque objet d’une case vers la droite, sur chaque carte
+'''
+
+[[levels]]
+name = "as-high-as-far"
+starting_code = '''
+# Monte aussi haut que le mur est loin, sur chaque carte
+'''
+
+[[levels]]
+name = "tell-me-how-far"
+starting_code = '''
+# Affiche combien de cases le robot parcourt jusqu’au mur, sur chaque carte
+'''
+
+[[levels]]
+name = "copy-and-paste"
+starting_code = '''
+# Peins une ligne bleue aussi longue que le couloir du dessus, sur chaque carte
+'''
+
+[[levels]]
+name = "just-as-far"
+starting_code = '''
+# Porte l’objet aussi loin qu’il était du départ, sur chaque carte
+'''
+
+[[levels]]
+name = "door-number-three"
+starting_code = '''
+# Arrête-toi sur la troisième porte, sur chaque carte
+'''
+
+[[levels]]
+name = "off-by-one"
+starting_code = '''
+# Corrige les deux erreurs de ce programme, sur chaque carte
+let doors = 1
+while front_is_clear():
+    forward()
+    if not left_is_clear() and not right_is_clear():
+        doors = dors + 1
+turn_right()
+repeat doors:
+    forward()
+'''
+
+[[levels]]
+name = "bigger-and-bigger"
+starting_code = '''
+# Peins la spirale jusqu’au mur, sur chaque carte
+'''
+
+[[levels]]
+name = "halfway"
+starting_code = '''
+# Arrête-toi au milieu du couloir, sur chaque carte
+'''
+
+[[levels]]
+name = "twice-as-high"
+starting_code = '''
+# Monte deux fois plus haut que le mur est loin, sur chaque carte
+'''
+
+[[levels]]
+name = "right-in-the-middle"
+starting_code = '''
+# Arrête-toi au centre de la pièce, sur chaque carte
+'''
+
+[[levels]]
+name = "square-meters"
+starting_code = '''
+# Affiche le nombre de cases de la pièce, sur chaque carte
+'''
+
+[[levels]]
+name = "garland"
+starting_code = '''
+# Peins les points jaunes et bleus jusqu’au mur, sur chaque carte
+'''
+
+[[levels]]
+name = "blue-dots"
+starting_code = '''
+# Peins en bleu une case sur trois, sur chaque carte
+'''
+
+[[levels]]
+name = "red-and-yellow-dots"
+starting_code = '''
+# Peins une case sur trois en rouge, puis en jaune, sur chaque carte
+'''
+
+[[levels]]
+name = "odd-or-even"
+starting_code = '''
+# Monte si le nombre de cases rouges est pair, descends sinon, sur chaque carte
+'''
+
+[[levels]]
+name = "the-vote"
+starting_code = '''
+# Si le rouge gagne, monte ; si le bleu gagne, descends ; sinon, reste sur place
+'''
+
+[[levels]]
+name = "fizz-buzz"
+starting_code = '''
+# Peins les multiples de 3, de 5 et des deux, sur chaque carte
+'''
+
+[[levels]]
+name = "two-sunny-squares"
+starting_code = '''
+# Écris la fonction square() au-dessus de ces lignes
+
+square()
+repeat 6:
+    forward()
+square()
+'''
+
+[[levels]]
+name = "the-four-corners"
+starting_code = '''
+# Écris la fonction corner() au-dessus de ces lignes
+
+repeat 4:
+    while front_is_clear():
+        forward()
+    corner()
+    turn_right()
+'''
+
+[[levels]]
+name = "over-the-hill"
+starting_code = '''
+# Écris les fonctions step_up() et step_down() au-dessus de ces lignes
+
+repeat 3:
+    step_up()
+forward()
+forward()
+repeat 3:
+    step_down()
+forward()
+'''
+
+[[levels]]
+name = "delivery-day"
+starting_code = '''
+# Écris la fonction deliver() au-dessus de ces lignes
+
+while front_is_clear():
+    forward()
+    if item_here():
+        deliver()
+'''
+
+[[levels]]
+name = "parameterized-upgrade"
+starting_code = '''
+# Écris la fonction walk(distance) au-dessus de ces lignes
+
+walk(3)
+turn_left()
+walk(4)
+turn_right()
+walk(5)
+turn_right()
+walk(2)
+'''
+
+[[levels]]
+name = "small-medium-large"
+starting_code = '''
+# Écris la fonction square(side) au-dessus de ces lignes
+
+square(2)
+repeat 3:
+    forward()
+square(3)
+repeat 4:
+    forward()
+square(4)
+'''
+
+[[levels]]
+name = "the-flag"
+starting_code = '''
+# Écris la fonction stripe(color, length) au-dessus de ces lignes
+
+stripe(red, 7)
+stripe(yellow, 5)
+stripe(blue, 3)
+'''
+
+[[levels]]
+name = "is-it-a-door"
+starting_code = '''
+# Écris la fonction is_door() au-dessus de ces lignes
+
+while front_is_clear():
+    forward()
+    if is_door():
+        start_painting(blue)
+        stop_painting()
+'''
+
+[[levels]]
+name = "is-it-even"
+starting_code = '''
+# Écris la fonction is_even(number) au-dessus de ces lignes
+
+let distance = 0
+while front_is_clear():
+    forward()
+    distance = distance + 1
+    if is_even(distance):
+        start_painting(blue)
+    else:
+        start_painting(yellow)
+    stop_painting()
+'''
+
+[[levels]]
+name = "measuring-tape"
+starting_code = '''
+# Écris la fonction walk_to_wall() au-dessus de ces lignes
+
+let distance = walk_to_wall()
+turn_left()
+repeat distance:
+    forward()
+'''
+
+[[levels]]
+name = "the-lost-count"
+starting_code = '''
+# Corrige les deux erreurs de ce programme, sur chaque carte
+function is_door():
+    return not left_is_clear() and not right_is_clear()
+
+function count_doors(doors):
+    while front_is_clear():
+        forward()
+        if is_door():
+            doors = doors + 1
+
+let doors = 0
+count_doors()
+turn_right()
+repeat doors:
+    forward()
+'''
+
+[[levels]]
+name = "your-own-flag"
+starting_code = '''
+# Peins le drapeau, sur chaque carte
+'''
+
+[[levels]]
+name = "where-am-i"
+starting_code = '''
+# Arrête-toi au centre, puis affiche où est le robot, sur chaque carte
+'''
+
+[[levels]]
+name = "follow-the-signs"
+starting_code = '''
+# Suis les panneaux jusqu’au rouge, sur chaque carte
+'''
+
+[[levels]]
+name = "the-longer-side"
+starting_code = '''
+# Va au bout du couloir, du côté le plus long, ou peins le départ en rouge
+'''
+
+[[levels]]
+name = "cinnamon-roll"
+starting_code = '''
+# Peins la spirale serrée jusqu’au mur, sur chaque carte
+'''
+
+[[levels]]
+name = "keep-the-rhythm"
+starting_code = '''
+# Peins en bleu une case sur trois autour de la pièce, sur chaque carte
+'''
+
+[[levels]]
+name = "dashed-line"
+starting_code = '''
+# Peins une ligne bleue en pointillés jusqu’au mur, sur chaque carte
+'''
+
+[[levels]]
+name = "new-record"
+starting_code = '''
+# Affiche la longueur de la plus longue bande rouge, sur chaque carte
+'''
+
+[[levels]]
+name = "the-snail"
+starting_code = '''
+# Peins toute la pièce en bleu, sur chaque carte
+'''
+
+[[levels]]
+name = "escape-the-maze"
+starting_code = '''
+# Arrête-toi devant la case rouge du labyrinthe, sur chaque carte
 '''
 
 [sandbox]

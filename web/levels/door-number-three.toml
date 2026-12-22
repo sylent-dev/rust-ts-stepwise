@@ -6,7 +6,7 @@ new_words = ["<"]
 manual = "conditions#comparisons"
 
 starting_code = '''
-# Stop on the third door, on every map
+# Stop in the third door, on every map
 '''
 
 [[maps]]

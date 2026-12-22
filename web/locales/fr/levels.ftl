@@ -8,8 +8,7 @@
 ### `docs/glossary.md`. Les commentaires des codes de départ sont dans `starting-codes.toml`.
 ###
 ### Les titres des chapitres et des niveaux ont été choisis le 2026-11-29 : seule une faute de
-### frappe les change. Les objectifs et les indices des chapitres 8 à 11 viennent à l’étape 31c2
-### de `roadmap.md` : l’anglais en tient lieu d’ici là.
+### frappe les change.
 
 ## The chapters, in the order of the list: their title, on the band of the chapter on the home
 ## screen and in the header of its levels. No idea beside it: the learner meets the words of the
@@ -114,7 +113,7 @@ level-wave-after-wave-goal = Traverse les vagues, puis suis le couloir jusqu’a
 level-wave-after-wave-hint = Ton `repeat` du niveau { level-small-waves-title } comptait les vagues : combien y en a-t-il sur chaque carte, et que peut regarder le robot au lieu de compter ?
 
 level-stop-at-blue-title = Stop au bleu
-level-stop-at-blue-goal = Peins le couloir en jaune jusqu’à la case bleue, sans peindre dessus ; sur une carte sans case bleue, jusqu’au mur.
+level-stop-at-blue-goal = Peins le couloir en jaune jusqu’à la case bleue, sans peindre dessus. Sur une carte sans case bleue, peins-le jusqu’au mur.
 level-stop-at-blue-hint = Observe le robot avec **{ command-step }** quand il approche de la case bleue : regarde-t-il la case devant lui avant d’y avancer, ou après ?
 
 level-no-red-left-again-title = Décapage, le retour
@@ -142,7 +141,7 @@ level-take-the-red-path-goal = Porte l’objet le long de la ligne rouge jusqu�
 level-take-the-red-path-hint = Le robot suit déjà n’importe quelle ligne rouge avec ta boucle du niveau { level-no-red-left-again-title } : que doit-il faire avant cette boucle, et après ?
 
 level-empty-or-full-title = Vide ou plein ?
-level-empty-or-full-goal = Pose un objet sur l’emplacement près du mur : sur une carte, le robot en porte déjà un ; sur les autres, il va en chercher un dans le couloir.
+level-empty-or-full-goal = Pose un objet sur l’emplacement près du mur : sur une carte, le robot en porte déjà un, et sur les autres, il va en chercher un dans le couloir.
 level-empty-or-full-hint = Sur la carte où le robot porte déjà un objet, quelle partie de ton programme du niveau { level-first-delivery-title } doit-il sauter ?
 
 level-everything-in-its-place-title = Chaque chose à sa place
@@ -150,81 +149,149 @@ level-everything-in-its-place-goal = Décale chaque objet d’une case vers la d
 level-everything-in-its-place-hint = Sur chaque case, comment le robot peut-il savoir s’il doit ramasser ou poser ?
 
 level-as-high-as-far-title = Aussi haut que loin
+level-as-high-as-far-goal = Va jusqu’au mur, puis monte d’autant de cases que le robot en a parcouru, jusqu’au carré. Le mur est à une distance différente sur chaque carte.
+level-as-high-as-far-hint = Jusqu’ici, tu écrivais toi-même le nombre de fois de chaque `repeat` : quel nombre le robot a-t-il retenu en arrivant au mur ?
 
 level-tell-me-how-far-title = C’est encore loin ?
+level-tell-me-how-far-goal = Va jusqu’au mur, puis affiche le nombre de cases parcourues par le robot : le mur est à une distance différente sur chaque carte.
+level-tell-me-how-far-hint = Quel nombre la **{ console-name }** affiche-t-elle après l’exécution, et combien de cases le robot a-t-il parcourues sur la carte ?
 
 level-copy-and-paste-title = Copier-coller
+level-copy-and-paste-goal = Peins une ligne bleue sur la rangée du dessous, aussi longue que le couloir du dessus, à partir de la case sous l’ouverture. Le couloir a une longueur différente sur chaque carte.
+level-copy-and-paste-hint = Observe les cases au drapeau rouge après l’exécution : sont-elles au début de ta ligne bleue, ou à sa fin ?
 
 level-just-as-far-title = Autant de pas
+level-just-as-far-goal = Un objet est posé dans le couloir, jamais au même endroit : apporte-le à l’emplacement, autant de cases plus loin que le robot en a parcouru pour l’atteindre.
+level-just-as-far-hint = Appuie sur **{ command-step }** et observe ton compteur dans **{ variables-name }** quand le robot ramasse l’objet : est-ce bien le nombre de cases parcourues ?
 
 level-door-number-three-title = La troisième porte
+level-door-number-three-goal = Arrête-toi sur la troisième porte : elle n’est jamais au même endroit.
+level-door-number-three-hint = Appuie sur **{ command-step }** et observe ton compteur dans **{ variables-name }** : augmente-t-il à chaque porte, et seulement là ?
 
 level-off-by-one-title = Un de trop
+level-off-by-one-goal = Ce programme compte les portes du couloir, puis, au bout, descend d’autant de cases que de portes comptées, jusqu’au carré. Corrige ses deux erreurs, sur chaque carte.
+level-off-by-one-hint = Appuie sur **{ command-step }** jusqu’à ce que `doors` apparaisse dans **{ variables-name }** : par combien de portes le robot est-il passé à ce moment-là ?
 
 level-bigger-and-bigger-title = De plus en plus grand
+level-bigger-and-bigger-goal = Peins la spirale jaune jusqu’au mur : elle a une taille différente sur chaque carte.
+level-bigger-and-bigger-hint = Quel nombre change d’un côté au suivant, et où le robot peut-il le garder ?
 
 level-halfway-title = À mi-chemin
+level-halfway-goal = Arrête-toi au milieu du couloir : il a une longueur différente sur chaque carte.
+level-halfway-hint = Observe le robot au mur avec **{ command-step }** : de quel côté est-il tourné avant de revenir, et combien de cases parcourt-il ensuite ?
 
 level-twice-as-high-title = Deux fois plus haut
+level-twice-as-high-goal = Va jusqu’au mur, puis monte de deux fois plus de cases que le robot en a parcouru, jusqu’au carré. Le mur est à une distance différente sur chaque carte.
+level-twice-as-high-hint = Appuie sur **{ command-step }** jusqu’au pied de la montée et observe ton compteur dans **{ variables-name }** : de combien de cases le robot doit-il encore monter ?
 
 level-right-in-the-middle-title = En plein milieu
+level-right-in-the-middle-goal = Arrête-toi au centre de la pièce : elle n’a jamais la même taille.
+level-right-in-the-middle-hint = Au coin opposé, de quel côté le robot est-il tourné, et quels sont les deux nombres dans **{ variables-name }** ?
 
 level-square-meters-title = Mètres carrés
+level-square-meters-goal = Va jusqu’au coin opposé de la pièce, puis affiche son aire, le nombre de ses cases : la pièce n’a jamais la même taille.
+level-square-meters-hint = Compte les cases d’un côté sur la carte, puis les mouvements du robot le long de ce côté : est-ce le même nombre ?
 
 level-garland-title = Guirlande
+level-garland-goal = Peins les points jaunes et bleus jusqu’au mur : le couloir a une longueur différente sur chaque carte.
+level-garland-hint = Appuie sur **{ command-step }** et observe ton compteur dans **{ variables-name }** à chaque case : quelle couleur va avec un nombre impair, et laquelle avec un nombre pair ?
 
 level-blue-dots-title = Points bleus
+level-blue-dots-goal = Peins en bleu une case sur trois du couloir, jusqu’au mur : le couloir a une longueur différente sur chaque carte.
+level-blue-dots-hint = Place un point d’arrêt sur la ligne qui peint, puis appuie sur **{ command-run }** : ton compteur est-il un multiple de 3 à chaque pause du programme sur cette ligne ?
 
 level-red-and-yellow-dots-title = Points rouges et jaunes
+level-red-and-yellow-dots-goal = Peins une case sur trois du couloir, en rouge, puis en jaune, et ainsi de suite, jusqu’au mur : le couloir a une longueur différente sur chaque carte.
+level-red-and-yellow-dots-hint = Que peut compter le robot pour savoir si le prochain point est rouge ou jaune ?
 
 level-odd-or-even-title = Pair ou impair
+level-odd-or-even-goal = Au bout du couloir, monte quand le couloir a un nombre pair de cases rouges, descends quand il en a un nombre impair : ce nombre change sur chaque carte.
+level-odd-or-even-hint = Appuie sur **{ command-step }** et observe ton compteur dans **{ variables-name }** : augmente-t-il sur chaque case rouge, et seulement là ?
 
 level-the-vote-title = Le vote
+level-the-vote-goal = Au bout du couloir, monte quand le couloir a plus de cases rouges que de bleues, descends quand il en a plus de bleues et reste là quand il en a autant des deux : les cases changent sur chaque carte.
+level-the-vote-hint = Exécute ton programme sur la carte 3 : que fait le robot au bout du couloir, et doit-il tourner ?
 
 level-fizz-buzz-title = Fizz buzz
+level-fizz-buzz-goal = Numérote les cases du couloir, la case 1 étant celle devant le robot, et peins en jaune chaque multiple de 3, en bleu chaque multiple de 5 et en rouge chaque multiple des deux. Le couloir a une longueur différente sur chaque carte.
+level-fizz-buzz-hint = Sur la quinzième case de la carte 1, lesquelles de tes conditions sont vraies, et dans quel ordre ton programme les teste-t-il ?
 
 level-two-sunny-squares-title = Deux carrés d’or
+level-two-sunny-squares-goal = Écris la fonction `square()`, pour que chaque appel peigne un carré jaune de côté quatre.
+level-two-sunny-squares-hint = Observe les cases au drapeau rouge après l’exécution : que fait le pinceau pendant que le robot va d’un carré à l’autre ?
 
 level-the-four-corners-title = Aux quatre coins
+level-the-four-corners-goal = Écris la fonction `corner()`, pour que chaque appel peigne un carré bleu de côté deux dans son coin de la pièce. La pièce n’a jamais la même taille.
+level-the-four-corners-hint = Appuie sur **{ command-step }** jusqu’au bout du premier appel à `corner()` : le robot finit-il là où il a commencé, tourné du même côté ?
 
 level-over-the-hill-title = Par-dessus la colline
+level-over-the-hill-goal = Écris les fonctions `step_up()` et `step_down()`, pour que `step_up()` monte une marche de la colline, et que `step_down()` en descende une.
+level-over-the-hill-hint = Quels mouvements montent une marche, et lesquels tournent dans l’autre sens pour en descendre une ?
 
 level-delivery-day-title = La tournée
+level-delivery-day-goal = Écris la fonction `deliver()`, pour que chaque appel apporte l’objet de la case du robot à l’emplacement, en haut de son couloir latéral. Les objets changent sur chaque carte.
+level-delivery-day-hint = Place un point d’arrêt sur `deliver()`, appuie sur **{ command-run }**, puis sur **{ command-step }** jusqu’au bout de l’appel : où est le robot, et de quel côté est-il tourné, quand il revient dans le couloir ?
 
 level-parameterized-upgrade-title = Amélioration paramétrée
+level-parameterized-upgrade-goal = Écris la fonction `walk(distance)`, pour que `walk(3)` fasse avancer le robot de trois cases, `walk(4)` de quatre, et ainsi de suite.
+level-parameterized-upgrade-hint = Dans la fonction, `distance` contient la valeur de chaque appel : quel mot que tu connais déjà exécute des lignes autant de fois ?
 
 level-small-medium-large-title = Petit, moyen, grand
+level-small-medium-large-goal = Écris la fonction `square(side)`, pour que chaque appel peigne un carré jaune de côté `side`.
+level-small-medium-large-hint = Observe les cases au drapeau rouge après l’exécution : combien de mouvements le robot fait-il le long d’un côté de `side` cases, en partant de sa première case ?
 
 level-the-flag-title = Le drapeau
+level-the-flag-goal = Écris la fonction `stripe(color, length)`, pour que chaque appel peigne une bande de la couleur et de la longueur données.
+level-the-flag-hint = Appuie sur **{ command-step }** jusqu’au bout de l’appel à `stripe(red, 7)` : où est le robot à ce moment-là, et où `stripe(yellow, 5)` l’attend-il ?
 
 level-is-it-a-door-title = C’est une porte ?
+level-is-it-a-door-goal = Écris le capteur `is_door()`, qui dit si le robot est sur une porte.
+level-is-it-a-door-hint = Comment ton programme du niveau { level-blue-doors-title } savait-il que le robot était sur une porte ?
 
 level-is-it-even-title = C’est pair ?
+level-is-it-even-goal = Écris la fonction `is_even(number)`, qui dit si son nombre est pair.
+level-is-it-even-hint = Comment ton programme du niveau { level-garland-title } savait-il si son compteur était pair ?
 
 level-measuring-tape-title = Le mètre ruban
+level-measuring-tape-goal = Écris la fonction `walk_to_wall()`, qui emmène le robot jusqu’au mur et renvoie le nombre de cases parcourues.
+level-measuring-tape-hint = Appuie sur **{ command-step }** jusque dans `walk_to_wall()` et observe **{ variables-name }** : quel compteur la fonction garde-t-elle, et le renvoie-t-elle quand elle se termine ?
 
 level-the-lost-count-title = Le compte perdu
+level-the-lost-count-goal = Ce programme compte les portes du couloir avec une fonction, puis, au bout, descend d’autant de cases que de portes comptées, jusqu’au carré. Corrige ses deux erreurs, sur chaque carte.
+level-the-lost-count-hint = Place un point d’arrêt dans `count_doors()`, appuie sur **{ command-run }**, puis clique sur **{ -main-program }** sous **{ variables-calls }** dans **{ variables-name }** : quel `doors` augmente ?
 
 level-your-own-flag-title = Ton propre drapeau
+level-your-own-flag-goal = Peins le drapeau de trois bandes : elles ont des longueurs différentes sur chaque carte. Écris ta propre fonction pour cela.
+level-your-own-flag-hint = Qu’est-ce qui reste pareil d’une bande à la suivante, et qu’est-ce qui change ?
 
 level-where-am-i-title = Où suis-je ?
+level-where-am-i-goal = Arrête-toi au centre de la pièce, qui n’a jamais la même taille, puis affiche les coordonnées du robot, `x y`, à partir de `0 0` dans son coin de départ. Écris ta propre fonction pour cela.
+level-where-am-i-hint = Observe la **{ console-name }** après l’exécution : quels deux nombres ton programme a-t-il affichés, et où est le robot sur la carte ?
 
 ## The levels of Challenges: their title and their goal, without a hint, the basics known, the
 ## learner working alone there, and a goal that gives no way either (see Levels and progression
 ## in specs.md).
 
 level-follow-the-signs-title = Jeu de piste
+level-follow-the-signs-goal = Des panneaux sont peints au sol, différents sur chaque carte. Quand la case devant le robot a un panneau, le jaune le fait tourner à sa gauche, le bleu à sa droite et le rouge l’arrête. Suis-les jusqu’au rouge.
 
 level-the-longer-side-title = Le côté le plus long
+level-the-longer-side-goal = Va au bout du couloir, du côté où il est le plus long. S’il est aussi long des deux côtés, reviens sur la case de départ du robot et peins-la en rouge. Le robot est à un endroit différent sur chaque carte.
 
 level-cinnamon-roll-title = Pain aux raisins
+level-cinnamon-roll-goal = Peins la spirale jaune serrée jusqu’au mur : elle a une taille différente sur chaque carte.
 
 level-keep-the-rhythm-title = Garde le rythme
+level-keep-the-rhythm-goal = Longe les murs de la pièce jusqu’à revenir au coin de départ du robot, et peins en bleu une case sur trois : la pièce n’a jamais la même taille.
 
 level-dashed-line-title = Pointillés
+level-dashed-line-goal = Peins une ligne bleue en pointillés jusqu’au mur : le couloir a une longueur différente sur chaque carte.
 
 level-new-record-title = Nouveau record !
+level-new-record-goal = Va jusqu’au mur, puis affiche la longueur de la plus longue bande rouge du couloir : les bandes changent sur chaque carte.
 
 level-the-snail-title = L’escargot
+level-the-snail-goal = Peins toute la pièce en bleu : elle n’a jamais la même taille.
 
 level-escape-the-maze-title = Le labyrinthe
+level-escape-the-maze-goal = Arrête-toi devant la case rouge du labyrinthe : il n’est jamais le même.
