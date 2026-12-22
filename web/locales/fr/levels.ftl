@@ -141,12 +141,12 @@ level-take-the-red-path-goal = Porte l’objet le long de la ligne rouge jusqu�
 level-take-the-red-path-hint = Le robot suit déjà n’importe quelle ligne rouge avec ta boucle du niveau { level-no-red-left-again-title } : que doit-il faire avant cette boucle, et après ?
 
 level-empty-or-full-title = Vide ou plein ?
-level-empty-or-full-goal = Pose un objet sur l’emplacement près du mur : sur une carte, le robot en porte déjà un, et sur les autres, il va en chercher un dans le couloir.
+level-empty-or-full-goal = Dépose un objet sur l’emplacement près du mur : sur une carte, le robot en porte déjà un, et sur les autres, il va en chercher un dans le couloir.
 level-empty-or-full-hint = Sur la carte où le robot porte déjà un objet, quelle partie de ton programme du niveau { level-first-delivery-title } doit-il sauter ?
 
 level-everything-in-its-place-title = Chaque chose à sa place
 level-everything-in-its-place-goal = Décale chaque objet d’une case vers la droite, sur l’emplacement à côté, puis arrête-toi sur le carré au bout du couloir. Les objets sont à des endroits différents sur chaque carte.
-level-everything-in-its-place-hint = Sur chaque case, comment le robot peut-il savoir s’il doit ramasser ou poser ?
+level-everything-in-its-place-hint = Sur chaque case, comment le robot peut-il savoir s’il doit ramasser ou déposer ?
 
 level-as-high-as-far-title = Aussi haut que loin
 level-as-high-as-far-goal = Va jusqu’au mur, puis monte d’autant de cases que le robot en a parcouru, jusqu’au carré. Le mur est à une distance différente sur chaque carte.

@@ -64,7 +64,7 @@ error-unexpected-character-title = { $look ->
         [hidden] This line holds a character that cannot be seen.
        *[seen] The character '{ $character }' has no meaning here.
     }
-error-unexpected-character-rule = Outside a text or a comment, code uses letters, digits, ordinary spaces and the signs of the language.
+error-unexpected-character-rule = Outside a text or a comment, code uses letters, digits, ordinary spaces and the signs of Stepwise.
 
 ## The order of the words.
 
@@ -162,7 +162,7 @@ error-blocks-too-deep-rule = Blocks nest up to { $limit } deep.
 ## The names and the structure.
 
 error-break-outside-loop-title = This break is in no loop.
-error-break-outside-loop-rule = break leaves the while or the repeat around it, in the same function.
+error-break-outside-loop-rule = break leaves the while or the repeat that it is written in.
 
 error-return-outside-function-title = This return is in no function.
 error-return-outside-function-rule = return leaves a function, and is written inside one.

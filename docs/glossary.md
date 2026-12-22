@@ -19,7 +19,7 @@ How a text is written (its voice, its capitals, its punctuation, its numbers) is
 | The numbers of the lines, the padlocks, the breakpoints | *margin* | *marge* | | |
 | The bar under the editor | *status bar* | *barre d’état* | | |
 | The bar at the top | *header* | *en-tête* | | |
-| A tab of the screen | *tab* | *onglet* | | The maps, **Console**, **Variables**. The character is the *tab character*, the key **Tab**, the tab of the browser the *browser tab*. French: the *caractère de tabulation*, the key **Tab**, the *onglet du navigateur*. |
+| A tab of the screen | *tab* | *onglet* | | The maps, **Console**, **Variables**. The character is the *tab character*, the key **Tab**, the tab of the browser the *browser tab*. French: the *tabulation*, without *caractère*, since *onglet* names the tab of the screen (decided on 2026-12-22, at step 31d), the key **Tab**, the *onglet du navigateur*. |
 | What the elements of the map mean | *legend* | *légende* | | **Legend of the map**, **New elements**. French: **Légende de la carte**, **Nouveaux éléments**. |
 | Where the program writes | *console* | *console* | | A program *writes in the console*. French: a program *affiche* in the console, the verb of `print()` in French. |
 | The names of the program and their values | **Variables** | **Variables** | | The name of its tab. |
@@ -74,7 +74,7 @@ How a text is written (its voice, its capitals, its punctuation, its numbers) is
 | Going over cells | *walk* | *aller*, *parcourir* | | French: *Va jusqu’au mur* for *Walk to the wall*; *parcourir* for the cells walked (*le nombre de cases parcourues par le robot*); never *marcher* (see *stair*). |
 | Its turns | *a quarter turn to its left*, *to its right* | *un quart de tour à sa gauche*, *à sa droite* | *to the left* | Its own left: the robot may face down. French: *tour* alone is never a loop; *the turns it knows* are *les quarts de tour qu’il connaît*, and it has no *demi-tour*. |
 | The sides of the screen | *up*, *down*, *left*, *right* | *haut*, *bas*, *gauche*, *droite* | *east*, *north* | The compass belongs to the level files alone. |
-| Taking, leaving, holding an item | *pick up*, *drop*, *carry* | *ramasser*, *poser*, *porter* | | French: *poser*, the plainest, over *déposer* and *lâcher*. *Porter* is for an item alone, never for a cell, which *a* a sign or a number (*la case devant le robot a un panneau*); *bring* is *apporter*, *bring back* *rapporter*. |
+| Taking, leaving, holding an item | *pick up*, *drop*, *carry* | *ramasser*, *déposer*, *porter* | | French: *déposer*, to leave what the robot carried, as a parcel is delivered (decided on 2026-12-22, at step 31d, over *poser*, the plainest, and *lâcher*); an item that lies on a cell is *posé*. *Porter* is for an item alone, never for a cell, which *a* a sign or a number (*la case devant le robot a un panneau*); *bring* is *apporter*, *bring back* *rapporter*. |
 | Meeting a wall | *bump into* | *se cogner contre* | *meet* | French: *Le robot s’est cogné contre un mur.* |
 | Taking paint away | *erase* | *effacer* | *remove*, *take away* | The verb of `start_erasing()`. |
 | What tells the robot what is around it | *sensor* | *capteur* | | Its verbs: *look*, *look at*, *look for* (*Look and decide*); never *read*, *ask* nor *see*. A function of the learner that gives `true` or `false` is *a sensor of your own*. French: its verbs *regarder* and *chercher*, as the titles *Regarde et décide* and *Va chercher !* |
@@ -95,7 +95,7 @@ How a text is written (its voice, its capitals, its punctuation, its numbers) is
 
 | Thing | Word | French | Not | Note |
 |---|---|---|---|---|
-| A stage of the game | *level* | *niveau* | | Never the depth of blocks in blocks: *nests 6 deep*. |
+| A stage of the game | *level* | *niveau* | | Never the depth of blocks in blocks: *nests 6 deep*. French: *une profondeur de 50*, never *niveau* (*Les blocs s’imbriquent jusqu’à une profondeur de 50.*). |
 | A group of levels | *chapter* | *chapitre* | | |
 | The state of a level | *open*, *locked* | *ouvert*, *verrouillé* | | **Unlock** with a level code. A screen reader hears *to play* for an open stone of the path, where *open* alone would sound like an order. French: **Déverrouiller** with a level code, *verrouillé* as a line of the editor; a screen reader hears *à jouer*. |
 | The two words that open a level (`GREEN-OWL`) | *level code* | *code de niveau* | | *code* alone in the field of a locked level, where nothing else is a code. French: *code* alone in the field. |
@@ -126,14 +126,14 @@ How a text is written (its voice, its capitals, its punctuation, its numbers) is
 |---|---|---|---|---|
 | What runs | *program* | *programme* | | |
 | What the learner writes | *code* | *code* | | *your code*. |
-| A line of the code or of the console | *line* | *ligne* | | A line of paint on the map is named with its color (*the red line*, see The map). |
+| A line of the code or of the console | *line* | *ligne* | | A line of paint on the map is named with its color (*the red line*, see The map). French: a line, a block or a text *contient* what it holds; a cell *a* its item (*Une case a un seul objet à la fois.*). |
 | What a line says to do | *instruction* | *instruction* | *statement* | *One instruction per line.* |
 | A function that Stepwise gives (`forward()`) | *command* | *commande* | *built-in function* | Defined once in the manual: *a function that Stepwise gives*. French: *une fonction que Stepwise fournit*. |
 | A word that Stepwise knows (`while`, `forward`, `red`) | *word of Stepwise* | *mot de Stepwise* | *keyword* | *`elif` is not a word of Stepwise.* *In your code, the words of Stepwise stay in English.* *Word of the language* in the documents alone: in a text, *the language* reads as English or French, since the row **Language** of the settings. French: *Dans ton code, les mots de Stepwise restent en anglais.* *Mot du langage* in the documents alone. |
-| Lines indented under a line that ends with `:` | *block* | *bloc* | *body* | A block of code alone: never a part of the screen, nor a group of houses. |
+| Lines indented under a line that ends with `:` | *block* | *bloc* | *body* | A block of code alone: never a part of the screen, nor a group of houses. French: blocks *s’imbriquent*, and one too deep is *trop imbriqué*. |
 | The spaces at the start of a line | *indentation* | *indentation* | | *indented by four spaces*. French: *indentée de quatre espaces*, **Indenter les lignes**. |
 | Text that the robot skips | *comment* | *commentaire* | | French: *le robot l’ignore*; a part of the program that a condition skips is *sautée*. |
-| What the learner names | *name* | *nom* | | **Your names** in the command menu. French: **Tes noms**. |
+| What the learner names | *name* | *nom* | | **Your names** in the command menu. French: **Tes noms**; *des lettres minuscules de a à z sans accent*, since a French learner reads *é* as a letter between them; `_` is a *tiret bas*, never *underscore* nor *tiret du 8*, the key of a French keyboard alone. |
 | What a name holds, what a call gives | *value* | *valeur* | *argument*, *expression* | *A call gives one value for each parameter.* |
 | A name that a function receives, running a function, lines named to run them again | *parameter*, *call*, *function* | *paramètre*, *appel*, *fonction* | *a call of* | *A call to `forward()`*: *of* is a trace of French. French: *un appel à `forward()`*. |
 | Writing a function, giving a variable its first value | *define*, *declare* | *définir*, *déclarer* | | A function is defined, a variable declared. |
@@ -142,13 +142,13 @@ How a text is written (its voice, its capitals, its punctuation, its numbers) is
 | What decides whether a block runs | *condition* | *condition* | | A condition is *tested*: *checked* belongs to the checks before running. |
 | `true` or `false` | *boolean* | *booléen* | | The errors say it: the manual defines it (Conditions). |
 | `==`, `<`, `>`… | *comparison* | *comparaison* | | |
-| `+`, `:`, `(`… | *sign* | *signe* | *operator* | *A sign alone*. `and`, `or` and `not` are words of the language, never signs: a text that names both writes *a sign such as '+'* and *a word such as `if`*. A *character* is any one of a line; an *ordinary space*, the one of the space bar, against a character that only looks like one (a non-breaking space). French: *signe* never meets *panneau*, the sign of the map; *une espace ordinaire*, *une espace insécable*. |
-| A value between quotes | *text* | *texte* | *string* | French: never *chaîne*. |
+| `+`, `:`, `(`… | *sign* | *signe* | *operator* | *A sign alone*. `and`, `or` and `not` are words of the language, never signs: a text that names both writes *a sign such as '+'* and *a word such as `if`*. A *character* is any one of a line; an *ordinary space*, the one of the space bar, against a character that only looks like one (a non-breaking space). French: *signe* never meets *panneau*, the sign of the map; *une espace ordinaire*, *une espace insécable*; a sign quoted alone takes the gender of its French name (*une ','*, *cette '('*, *un ':'*); `and` and `or` *relient* two booleans, where `+` *met bout à bout* two texts, English *joins* both; `\` is a *barre oblique inversée*, never *antislash*. |
+| A value between quotes | *text* | *texte* | *string* | French: never *chaîne*; `"` is a *guillemet*, the straight one of the code, never « », those of the interface; *guillemets doubles* against `'`, the *apostrophe*, the name of its key; `\n` writes a *retour à la ligne*. |
 | `0`, `42`, `-7` | *number* | *nombre* | | The only numbers of version 1 are whole: *whole number* where the difference matters. `/` *rounds down*: `-7 / 2` is `-4`. French: *nombre entier*. |
 | What a value is (number, text…) | *type* | *type* | *kind* | As `TypeError`. |
 | A name that holds a value and may change | *variable* | *variable* | | |
 | The lines outside any function | *main program* | *programme principal* | *top level* | |
-| A block that runs again | *loop* | *boucle* | | One time through it: *each time*, or *round* for a noun; never *turn*, the robot's. French: *à chaque fois*, never *tour*, the robot’s quarter turn. |
+| A block that runs again | *loop* | *boucle* | | One time through it: *each time*, or *round* for a noun; never *turn*, the robot's. French: *à chaque fois*, never *tour*, the robot’s quarter turn; `break` *quitte* the loop, as `return` the function. |
 | How many times a `repeat` runs | *count* | *nombre de fois* | *number* | The variable that counts, whose name the learner chooses, is *your count* in the hints: it becomes the count of a `repeat` (*As high as far*). French: the variable that counts, *ton compteur*. |
 | What Stepwise says is wrong | *error* | *erreur* | | |
 | What is wrong in the code | *mistake* | *erreur* | | *This program has two mistakes.* A *typo* is a mistake of a letter. French: *erreur* for the *error* that Stepwise says too, as everyday French has it (*faute* judges and sounds of school); a typo is a *faute de frappe*. |
@@ -174,6 +174,7 @@ How a text is written (its voice, its capitals, its punctuation, its numbers) is
 | *ligne*, for the map | The lines are the ones of the code. | *rangée*; a line of paint named with its color |
 | *retourner*, for a function | Also read as the robot turning round. | *renvoyer* |
 | *chercher*, *regarder*, but for the sensors | The verbs of the sensors. | *voir dans le manuel*; in a hint, *observer* what the learner looks at, *repérer* a line or a cell among others |
+| *niveau*, for a depth | The level is the one of the game. | *une profondeur de 50*, *trop imbriqué* |
 | *langage*, for the interface | The language of the programs. | *langue* |
 | *éditer*, *supporter*, *initier* | Anglicisms: to publish, to bear, to teach the first steps. | *modifier*, *accepter*, *lancer* |
 | *s’il te plaît*, *désolé*, *oups*, *invalide*, *illégal* | As in English (Voice in [`docs/design-system.md`](design-system.md)); *désolé* agrees with Stepwise too. | the rule itself |
