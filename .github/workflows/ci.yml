@@ -40,8 +40,14 @@ jobs:
               - 'Cargo.lock'
               - 'clippy.toml'
               - 'rust-toolchain.toml'
-              # The level files, read and checked by `cargo test`.
+              # The files outside crates/ that `cargo test` reads: the level files, the texts of
+              # the interface (the English titles of the levels, the starting codes of the other
+              # languages) and the guides for the teachers, the English one listing the level
+              # codes, the French one linking to them.
               - 'web/levels/**'
+              - 'web/locales/**'
+              - 'docs/teachers-guide.md'
+              - 'docs/fr/teachers-guide.md'
               - '.github/workflows/**'
               - '.github/actions/**'
             # The interface loads the core: a change of the Rust code checks it too.
