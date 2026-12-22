@@ -137,7 +137,7 @@ error-blocks-too-deep-rule = Les blocs s’imbriquent jusqu’à une profondeur 
 ## The names and the structure.
 
 error-break-outside-loop-title = Ce break n’est dans aucune boucle.
-error-break-outside-loop-rule = break quitte le while ou le repeat qui l’entoure, dans la même fonction.
+error-break-outside-loop-rule = break quitte le while ou le repeat où il est écrit.
 
 error-return-outside-function-title = Ce return n’est dans aucune fonction.
 error-return-outside-function-rule = return quitte une fonction, et s’écrit à l’intérieur d’une fonction.
