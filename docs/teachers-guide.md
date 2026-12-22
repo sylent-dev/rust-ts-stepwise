@@ -10,7 +10,7 @@ The interface never shows the codes, so that a learner cannot give the code of a
 
 ## Where to type a code
 
-On the home screen (**All levels**), choose a locked level on the path. In its panel, on the right, find **Have a code?** under the sentence that names the level to finish first, and type the code in the field below it. Capitals do not matter, nor does the hyphen: `lucky frog` and `luckyfrog` work as well as `LUCKY-FROG`. As soon as the code is right, it turns teal, and the line under the field names its level: *Right code: it unlocks 4. A long way.* Then press **Unlock** or Enter: the panel shows the level of the code, with **Play**. Any locked level works, since the code opens its own level and every level before it. The levels opened stay open in that browser, without being marked done.
+On the home screen (**All levels**), choose a locked level on the path. In its panel, on the right, find **Have a code?** under the sentence that names the level to finish first, and type the code in the field below it. Capitals do not matter, nor does the hyphen: `lucky frog` and `luckyfrog` work as well as `LUCKY-FROG`. As soon as the code is right, it turns teal, and the line under the field names its level: *Right code: it unlocks 4. A long way.* Then press **Unlock** or **Enter**: the panel shows the level of the code, with **Play**. Any locked level works, since the code opens its own level and every level before it. The levels opened stay open in that browser, without being marked done.
 
 ## When to give a code
 

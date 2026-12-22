@@ -33,16 +33,16 @@ robot = { at = [0, 1], facing = "east" }
 
 ## Noms clairs {#clear-names}
 
-Un nom dit à quoi sert sa valeur ou sa fonction : `cases_peintes` plutôt que `n`. Une fonction fait quelque chose, et son nom dit quoi : `peindre_cote()`, `faire_demi_tour()`. Le nom de ton propre capteur dit ce qu’il regarde, comme celui des [capteurs](commands#sense) du robot : `case_peinte()`.
+Un nom dit à quoi sert sa valeur ou sa fonction : `cases_peintes` plutôt que `n`. Une fonction fait quelque chose, et son nom dit quoi : `peindre_cote()`, `faire_demi_tour()`. Le nom de ton propre capteur dit ce qu’il regarde, comme celui des [capteurs](commands#sense) du robot : `case_est_peinte()`.
 
 ```stepwise
-function case_peinte():
+function case_est_peinte():
     return here_is(red) or here_is(yellow) or here_is(blue)
 
 let cases_peintes = 0
 repeat 4:
     forward()
-    if case_peinte():
+    if case_est_peinte():
         cases_peintes = cases_peintes + 1
 print("Cases peintes :", cases_peintes)
 ```
@@ -63,7 +63,7 @@ Chaque ligne d’un bloc est indentée de quatre espaces de plus que la ligne qu
 
 ## Lignes courtes {#short-lines}
 
-Une ligne contient 80 caractères au plus, pour se lire d’un coup d’œil, sans faire défiler le code sur le côté : dans l’éditeur, un fin trait vertical marque cette limite. Une ligne plus longue n’est pas une erreur, et le programme s’exécute ; sa fin est soulignée de pointillés, comme un conseil. Une longue condition se raccourcit dans sa propre fonction, dont le nom dit ce qu’elle teste : `case_peinte()`, dans [Noms clairs](#clear-names).
+Une ligne contient 80 caractères au plus, pour se lire d’un coup d’œil, sans faire défiler le code sur le côté : dans l’éditeur, un fin trait vertical marque cette limite. Une ligne plus longue n’est pas une erreur, et le programme s’exécute ; sa fin est soulignée de pointillés, comme un conseil. Une longue condition se raccourcit dans sa propre fonction, dont le nom dit ce qu’elle teste : `case_est_peinte()`, dans [Noms clairs](#clear-names).
 
 ## Une idée par fonction {#one-idea-per-function}
 
@@ -95,7 +95,7 @@ robot = { at = [0, 1], facing = "east" }
 
 ## Commentaires {#comments}
 
-Un [commentaire](your-first-program#comments) dit ce que le code ne peut pas dire tout seul : à quoi servent quelques lignes, ou pourquoi elles s’écrivent ainsi. Le robot l’ignore, mais la prochaine personne qui lit le programme le lit en premier : quelqu’un de ta classe, ton enseignant ou ton enseignante, ou toi une semaine plus tard.
+Un [commentaire](your-first-program#comments) dit ce que le code ne peut pas dire tout seul : à quoi servent quelques lignes, ou pourquoi elles s’écrivent ainsi. Le robot l’ignore, mais la prochaine personne qui lit le programme commence par ses commentaires : quelqu’un de ta classe, ton enseignant ou ton enseignante, ou toi une semaine plus tard.
 
 ```stepwise
 # Contourne le mur, par le haut

@@ -97,7 +97,7 @@ La `)` ferme l’appel, sur sa ligne : `start_painting(red)`.
 
 ### Un mot d’un autre langage {#another-language}
 
-Stepwise ressemble à Python, mais quelques mots et signes de Python et d’autres langages ne sont pas ceux de Stepwise : `elif`, `def`, `for`, `var`, `null`, `&&` et d’autres. La deuxième phrase de l’erreur donne la façon de Stepwise. Ici, `elif`.
+Stepwise ressemble à Python, mais quelques mots et signes de Python et d’autres langages ne sont pas ceux de Stepwise : `elif`, `def`, `for`, `var`, `null`, `&&` et d’autres. La deuxième phrase de l’erreur donne la façon de faire de Stepwise. Ici, `elif`.
 
 ```stepwise error
 if front_is_clear():
@@ -312,7 +312,7 @@ Trouvée pendant l’exécution. Une fonction qui s’appelle elle-même, encore
 
 Une fonction peut s’appeler elle-même, pour faire un peu du travail à chaque fois. Une fonction `tourner()` dont le bloc contient `turn_left()`, puis `tourner()`, s’appelle elle-même après chaque quart de tour, sans fin : chaque appel attend que le suivant se termine, et aucun ne se termine jamais.
 
-Une fonction qui s’appelle elle-même a besoin d’une situation où elle ne s’appelle pas. Ici, cette situation peut être `quarts` à `0` : `tourner()` prend un paramètre `quarts`, `if quarts > 0:` entoure ses deux lignes et l’appel devient `tourner(quarts - 1)`. Chaque appel a alors un quart de tour de moins à faire, et le dernier ne fait rien.
+Une fonction qui s’appelle elle-même a besoin d’une situation où elle ne s’appelle pas. Ici, cette situation peut être `quarts` à `0` : `tourner()` prend un paramètre `quarts`, ses deux lignes passent dans le bloc d’un `if quarts > 0:` et l’appel devient `tourner(quarts - 1)`. Chaque appel a alors un quart de tour de moins à faire, et le dernier ne fait rien.
 
 ## `RobotError`
 
