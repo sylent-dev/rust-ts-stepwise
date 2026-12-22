@@ -655,10 +655,11 @@ const translated = import.meta.glob<string>(['/locales/*/*.ftl', '!/locales/en/*
 const translations = LANGUAGES.filter((language) => language !== 'en');
 
 /**
- * The messages of English that a translation may leave out, since they hold no text to translate:
- * the examples of code of the command menu, the shape of a level code, and the names of the
- * languages, each written in its own language. English stands in for those it leaves out; one that
- * it translates takes its place as any other.
+ * The messages of English that a translation may leave out, since they may hold no text to
+ * translate: the examples of code of the command menu, which a translation writes when they hold a
+ * name or a text (see Interface language in specs.md), the shape of a level code, and the names of
+ * the languages, each written in its own language. English stands in for those it leaves out; one
+ * that it translates takes its place as any other.
  */
 const MAY_BE_LEFT_OUT = new Set([
 	...MENU_WORDS.map((word) => wordMessage(word, 'example')),

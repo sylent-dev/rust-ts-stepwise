@@ -902,9 +902,11 @@ manual-back-home = Back to All levels
 manual-example-play = Run the example
 # The same button while the example plays: it stops it and puts its map back at its start.
 manual-example-stop = Stop and put the map back
-# The field of the search, at the top of the column of the sections: its text while it is empty,
-# and its name for a screen reader.
+# The field of the search, at the top of the column of the sections: its name for a screen reader.
 manual-search = Search the manual
+# Its text while it is empty, in the width of the column: the name of the field, or its first word
+# alone in a language longer than English.
+manual-search-placeholder = Search the manual
 # The cross at the end of the field, which empties it, as Escape does.
 manual-search-clear = Clear the search
 # The cross of the drawer of the manual on the level screen, which closes it, as Escape does.

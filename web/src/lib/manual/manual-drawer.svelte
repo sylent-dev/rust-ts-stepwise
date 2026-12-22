@@ -13,7 +13,7 @@
 <script lang="ts">
 	import { tick, untrack } from 'svelte';
 	import { resolve } from '$app/paths';
-	import { t } from '#lib/i18n.ts';
+	import { t, type Language } from '#lib/i18n.ts';
 	import { screenInReach } from '#lib/shell/current-screen.svelte.ts';
 	import IconButton from '#lib/shell/icon-button.svelte';
 	import type { DrawerView } from './drawer-view.ts';
@@ -57,14 +57,34 @@
 	const shown = $derived(section && shownFrom(section.text, view.place.anchor));
 
 	/**
+	 * A step of the place in the manual: its name, as a text of the manual writes it, and the
+	 * language of its section, which writes it; the manual itself has none, a word of the interface.
+	 */
+	interface PlaceStep {
+		readonly name: readonly Inline[];
+		readonly language?: Language;
+	}
+
+	/** A name of plain words, as a text of the manual writes it. */
+	function plain(text: string): readonly Inline[] {
+		return [{ kind: 'text', text }];
+	}
+
+	/**
 	 * The place in the manual, at the top of the text: the manual, the section, then the part that
 	 * the text starts in, for a text that starts at an entry; a text that starts at its part names
 	 * it in its first heading, right under the place.
 	 */
-	const steps = $derived.by((): readonly (string | readonly Inline[])[] => {
+	const steps = $derived.by((): readonly PlaceStep[] => {
 		if (!section || !shown) return [];
-		const start = [t('manual-search-place-manual'), sectionTitle(section)];
-		return shown.start.kind === 'entry' ? [...start, shown.start.part.title] : start;
+		const { language } = section;
+		const start: PlaceStep[] = [
+			{ name: plain(t('manual-search-place-manual')) },
+			{ name: plain(sectionTitle(section)), language }
+		];
+		return shown.start.kind === 'entry'
+			? [...start, { name: shown.start.part.title, language }]
+			: start;
 	});
 
 	/** The letters typed in the search. */
@@ -155,8 +175,8 @@
 						<!-- The place in the manual: Manual › 2. Commands › Move. -->
 						<p class="place" id={placeId}>
 							<PlacePath {steps}>
-								{#snippet step(name: string | readonly Inline[])}
-									{#if typeof name === 'string'}{name}{:else}<InlineText inlines={name} />{/if}
+								{#snippet step({ name, language }: PlaceStep)}
+									<span lang={language}><InlineText inlines={name} /></span>
 								{/snippet}
 							</PlacePath>
 						</p>

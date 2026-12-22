@@ -25,7 +25,7 @@
 	import { kept } from '#lib/core/core-ready.svelte.ts';
 	import { errorText } from '#lib/errors/error-text.ts';
 	import { runtimeErrorText } from '#lib/errors/runtime-error-text.ts';
-	import { t } from '#lib/i18n.ts';
+	import { LANGUAGE, t } from '#lib/i18n.ts';
 	import MapView from '#lib/map/map-view.svelte';
 	import { loadFailed } from '#lib/page/startup.svelte.ts';
 	import IconButton from '#lib/shell/icon-button.svelte';
@@ -70,6 +70,9 @@
 	}
 </script>
 
+<!-- The code of an example and the lines it prints are in the language of its section, as its text.
+     Its button, its map and the name and the errors of its console are the interface, in the
+     language of the page, in a section shown in English too. -->
 {#if example.end === 'refused'}
 	<div class="example refused">
 		<ExampleCode
@@ -96,7 +99,7 @@
 			failed={run.current.failure?.span.line}
 		>
 			<!-- One button, whose icon and name change, so that the keyboard stays on it. -->
-			<span class="control" class:back={state === 'ended'}>
+			<span class="control" class:back={state === 'ended'} lang={LANGUAGE}>
 				<IconButton
 					zone="example"
 					main={state !== 'playing'}
@@ -109,7 +112,7 @@
 				/>
 			</span>
 		</ExampleCode>
-		<div class="map">
+		<div class="map" lang={LANGUAGE}>
 			<MapView scene={played} side={EXAMPLE_CELL} flat />
 		</div>
 		{#if run.current.prints || fails}

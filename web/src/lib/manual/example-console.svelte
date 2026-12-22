@@ -3,11 +3,13 @@
      program; the lines that the example prints as they come, then the error it stops on, as the
      console of a level lists it, its line beside its family and its two sentences. It holds,
      unseen, what the example gives once played to its end, so that it has their room from the
-     start and the example keeps its size as it plays. -->
+     start and the example keeps its size as it plays. The lines printed are in the language of
+     the section, its name and its error in the language of the page, as the rest of the
+     interface. -->
 <script lang="ts">
 	import ErrorSentences from '#lib/errors/error-sentences.svelte';
 	import type { ErrorText } from '#lib/errors/error-text.ts';
-	import { t } from '#lib/i18n.ts';
+	import { LANGUAGE, t } from '#lib/i18n.ts';
 
 	/** An error, as the console lists it. */
 	interface ConsoleError {
@@ -37,7 +39,7 @@
 		<p>{line}</p>
 	{/each}
 	{#if error}
-		<p class="error">
+		<p class="error" lang={LANGUAGE}>
 			<span class="place">{t('console-line', { line: error.line })}</span>
 			<ErrorSentences text={error.text} />
 		</p>
@@ -45,7 +47,7 @@
 {/snippet}
 
 <div class="console">
-	<strong class="name">{t('console-name')}</strong>
+	<strong class="name" lang={LANGUAGE}>{t('console-name')}</strong>
 	<div class="lines">
 		<div class="room" aria-hidden="true">{@render listed(room)}</div>
 		<div>{@render listed(shown)}</div>

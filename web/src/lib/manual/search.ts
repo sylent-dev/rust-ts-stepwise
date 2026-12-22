@@ -2,6 +2,7 @@
 // sections, their parts and their entries, by their names, each under its place, and where the
 // letters found lie in each name. Pure, so it is tested without a page.
 
+import type { Language } from '#lib/i18n.ts';
 import type { Section, SectionName } from './manual.ts';
 import type { ManualPlace } from './manual-link.ts';
 import { entryAnchors, type Entry, type Inline } from './manual-section.ts';
@@ -35,6 +36,8 @@ export interface Findable extends ManualPlace {
 	 * at its top.
 	 */
 	readonly section: SectionName;
+	/** The language of its section, its place and its name written in it. */
+	readonly language: Language;
 }
 
 /** A name cut around the letters found, the first place where they lie: one span to mark. */
@@ -53,6 +56,11 @@ export interface Result {
 /** The results of one place, under it. */
 export interface Group {
 	readonly place: readonly (readonly NamePiece[])[];
+	/**
+	 * The language its place is written in, the one of its section: nothing for the sections,
+	 * which lie in the manual, a word of the interface.
+	 */
+	readonly language: Language | undefined;
 	readonly results: readonly Result[];
 }
 
@@ -100,17 +108,25 @@ export function searchIndex(
 ): Findable[] {
 	return manual.flatMap((section) => {
 		const sectionName: NamePiece[] = [{ text: titleOf(section), code: false }];
+		const { language } = section;
 		return [
-			{ name: sectionName, place: [], section: section.name },
+			{ name: sectionName, place: [], section: section.name, language },
 			...section.text.parts.flatMap((part) => {
 				const partName = piecesOf(part.title);
 				return [
-					{ name: partName, place: [sectionName], section: section.name, anchor: part.anchor },
+					{
+						name: partName,
+						place: [sectionName],
+						section: section.name,
+						language,
+						anchor: part.anchor
+					},
 					...part.entries.flatMap((entry) =>
 						entryNames(entry).map(({ name, anchor }) => ({
 							name,
 							place: [sectionName, partName],
 							section: section.name,
+							language,
 							anchor
 						}))
 					)
@@ -183,12 +199,16 @@ function placeKey(place: readonly (readonly NamePiece[])[]): string {
 export function search(index: readonly Findable[], query: string): Group[] {
 	const letters = foldQuery(query);
 	if (letters === '') return [];
-	const groups = new Map<string, { place: Findable['place']; results: Result[] }>();
+	const groups = new Map<string, Group & { results: Result[] }>();
 	for (const findable of index) {
 		const at = fold(textOf(findable.name)).indexOf(letters);
 		if (at < 0) continue;
 		const key = placeKey(findable.place);
-		const group = groups.get(key) ?? { place: findable.place, results: [] };
+		const group = groups.get(key) ?? {
+			place: findable.place,
+			language: findable.place.length === 0 ? undefined : findable.language,
+			results: []
+		};
 		group.results.push({ findable, name: cut(findable.name, at, at + letters.length) });
 		groups.set(key, group);
 	}

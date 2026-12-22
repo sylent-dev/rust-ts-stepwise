@@ -3,7 +3,9 @@
      its lead and what it says before its first part; or a part, its heading, what it says and its
      entries; or an entry and those after it in its part; then the parts after that place. The
      column narrow enough to read; `--text-padding`, the room around it, 40 pixels by default.
-     Its heading of a part and its first entry stand at its top when it starts with them. -->
+     Its heading of a part and its first entry stand at its top when it starts with them. It
+     speaks the language of its section, English in a page whose language doesn't translate it
+     yet, so that a screen reader reads it in English. -->
 <script lang="ts">
 	import InlineText from './inline-text.svelte';
 	import ManualEntry from './manual-entry.svelte';
@@ -30,7 +32,7 @@
 	{/each}
 {/snippet}
 
-<article>
+<article lang={section.language}>
 	{#if shown.start.kind === 'section'}
 		<h1>{sectionTitle(section)}</h1>
 		{#if section.text.lead.length > 0}

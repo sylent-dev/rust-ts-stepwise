@@ -1,9 +1,9 @@
-import { describe, expect, it } from 'vitest';
-import { menuEntries } from '#lib/command-menu/words.ts';
+import { beforeAll, describe, expect, it } from 'vitest';
+import { categoryMessage, menuEntries } from '#lib/command-menu/words.ts';
 import { check, Level, Sandbox, usedWords, vocabulary, type Outcome } from '#lib/core/core.ts';
 import { levelMessage, loadLevels } from '#lib/levels/levels.ts';
-import { loadTestCore } from '#lib/core/test-support.ts';
-import { findMessage, t } from '#lib/i18n.ts';
+import { loadTestCore, shapeOf } from '#lib/core/test-support.ts';
+import { findMessage, isLanguage, type Language, LANGUAGES, loadLanguage, t } from '#lib/i18n.ts';
 import { elementMessage, MAP_ELEMENTS } from '#lib/legend/legend.ts';
 import { ERROR_FAMILIES, type ErrorFamily } from '#lib/errors/error-family.ts';
 import {
@@ -31,7 +31,9 @@ import {
 	loadManual,
 	readManual,
 	SECTION_NAMES,
-	type ManualFiles
+	type ManualFiles,
+	type Section,
+	websiteManual
 } from './manual.ts';
 import {
 	anchorsOf,
@@ -54,11 +56,11 @@ const MAX_STEPS = 200;
 /** The most steps an example runs on the map of a level, larger than its own. */
 const MAX_STEPS_ON_A_LEVEL = 2_000;
 
-/** A folder of the manual whose files are `texts`, by the names of their sections. */
-function folder(texts: Record<string, string>): ManualFiles {
+/** A folder of the manual in `language` whose files are `texts`, by the names of their sections. */
+function folder(texts: Record<string, string>, language: Language = 'en'): ManualFiles {
 	return Object.fromEntries(
 		Object.entries(texts).map(([name, text]) => [
-			`/manual/en/${name}.md`,
+			`/manual/${language}/${name}.md`,
 			() => Promise.resolve(text)
 		])
 	);
@@ -91,11 +93,24 @@ function blocksOf(section: {
 	];
 }
 
-/** The section of the manual named `name`. */
-async function sectionNamed(name: string): Promise<ManualSection> {
-	const found = (await loadManual()).find((section) => section.name === name);
+/**
+ * What `read` gives in the language `language`, the messages of the interface in it, which a
+ * function of the interface reads with `t`; English again after it.
+ */
+async function inLanguage<Read>(language: Language, read: () => Read): Promise<Read> {
+	await loadLanguage(language);
+	try {
+		return read();
+	} finally {
+		await loadLanguage('en');
+	}
+}
+
+/** The section named `name` of `manual`. */
+function sectionIn(manual: readonly Section[], name: string): Section {
+	const found = manual.find((section) => section.name === name);
 	if (!found) throw new Error(`no section ${name}`);
-	return found.text;
+	return found;
 }
 
 /** The examples of a part, before its entries and in them. */
@@ -182,13 +197,54 @@ function firstSentence(text: string): string {
 	return end === -1 ? text : text.slice(0, end + 1);
 }
 
-/** The examples of the manual, each with the name of its section. */
-async function manualExamples(): Promise<[string, Example][]> {
-	const sections = await loadManual();
-	return sections.flatMap(({ name, text }) =>
-		blocksOf(text).flatMap((block): [string, Example][] =>
-			block.kind === 'example' ? [[name, block.example]] : []
-		)
+/** The examples of a section, wherever they stand, in their order. */
+function examplesIn(section: ManualSection): Example[] {
+	return blocksOf(section).flatMap((block) => (block.kind === 'example' ? [block.example] : []));
+}
+
+/** The examples of `manual`, each with the name of its section. */
+function manualExamples(manual: readonly Section[]): [string, Example][] {
+	return manual.flatMap(({ name, text }) =>
+		examplesIn(text).map((example): [string, Example] => [name, example])
+	);
+}
+
+/**
+ * What an example does on its map, which a translation of it does the same: the lines it runs in
+ * their order and how it stops, its error by its code and its line, the world it leaves and the
+ * lines it prints, by their number; for one that the checks refuse, its errors by their codes and
+ * their lines.
+ */
+function doneBy(example: Example): unknown {
+	if (example.end === 'refused') {
+		return check(example.code).map(({ kind, span }) => [kind.code, span.line]);
+	}
+	using sandbox = Sandbox.fromMap(example.map);
+	using run = sandbox.start(example.code);
+	const lines: number[] = [];
+	let printed = 0;
+	while (run.line !== undefined && run.steps < MAX_STEPS) {
+		lines.push(run.line);
+		run.step();
+		printed += run.printed()?.split('\n').length ?? 0;
+	}
+	const outcome = run.outcome();
+	return {
+		lines,
+		outcome:
+			outcome?.type === 'failed' ? [outcome.error.kind.code, outcome.error.span.line] : outcome,
+		world: run.world(),
+		printed
+	};
+}
+
+/**
+ * The drawings of a section, in their order: the element of *The map* that each entry draws
+ * above its title.
+ */
+function drawingsIn(section: ManualSection): (DrawingName | undefined)[] {
+	return section.parts.flatMap(({ entries }) =>
+		entries.map(({ heading }) => (heading.kind === 'title' ? heading.drawing : undefined))
 	);
 }
 
@@ -230,9 +286,9 @@ function sentencesOf(block: Block): (readonly Inline[])[] {
 	}
 }
 
-/** The anchors of each section of the manual, by its name. */
-async function manualAnchors(): Promise<Map<string, Set<string>>> {
-	return new Map((await loadManual()).map(({ name, text }) => [name, new Set(anchorsOf(text))]));
+/** The anchors of each section of `manual`, by its name. */
+function anchorsIn(manual: readonly Section[]): Map<string, Set<string>> {
+	return new Map(manual.map(({ name, text }) => [name, new Set(anchorsOf(text))]));
 }
 
 /** Why `place` leads nowhere among `anchors`; nothing when it leads to a place that exists. */
@@ -249,16 +305,34 @@ function missingPlace(
 describe('the sections of the manual', () => {
 	it('are read from their files, in their order, numbered from 1', async () => {
 		const texts = Object.fromEntries(SECTION_NAMES.map((name) => [name, `# The ${name}`]));
-		const sections = await readManual(folder(texts));
-		expect(sections.map(({ name, number, text }) => [name, number, text.title])).toStrictEqual(
-			SECTION_NAMES.map((name, index) => [name, index + 1, `The ${name}`])
+		const sections = await readManual(folder(texts), 'en');
+		expect(
+			sections.map(({ name, number, language, text }) => [name, number, language, text.title])
+		).toStrictEqual(SECTION_NAMES.map((name, index) => [name, index + 1, 'en', `The ${name}`]));
+	});
+
+	it('are read in the language asked for, and in English where it has no file', async () => {
+		const english = Object.fromEntries(SECTION_NAMES.map((name) => [name, `# The ${name}`]));
+		const files = { ...folder(english), ...folder({ loops: '# Les boucles' }, 'fr') };
+		const sections = await readManual(files, 'fr');
+		expect(sections.map(({ name, language, text }) => [name, language, text.title])).toStrictEqual(
+			SECTION_NAMES.map((name) =>
+				name === 'loops' ? [name, 'fr', 'Les boucles'] : [name, 'en', `The ${name}`]
+			)
 		);
 	});
 
 	it('fail for a file that is missing, or that the manual cannot read', async () => {
-		await expect(readManual(folder({}))).rejects.toThrow('manual: no file your-first-program.md');
+		await expect(readManual(folder({}), 'en')).rejects.toThrow(
+			'manual: no file your-first-program.md'
+		);
+		await expect(readManual(folder({}), 'fr')).rejects.toThrow(
+			'manual: no file your-first-program.md'
+		);
 		const texts = Object.fromEntries(SECTION_NAMES.map((name) => [name, '## No title']));
-		await expect(readManual(folder(texts))).rejects.toThrow('a section starts with its title');
+		await expect(readManual(folder(texts), 'en')).rejects.toThrow(
+			'a section starts with its title'
+		);
 	});
 
 	it('are known by their names, as an address holds them', () => {
@@ -269,50 +343,110 @@ describe('the sections of the manual', () => {
 });
 
 describe('the manual of the website', () => {
-	it('has a file for each section, and none that is not one', () => {
-		const files = Object.keys(import.meta.glob('/manual/en/*.md'));
-		const names = files.map((path) => path.replace(/^\/manual\/en\/|\.md$/g, ''));
-		expect(names.toSorted()).toStrictEqual([...SECTION_NAMES].toSorted());
+	// English has every section; a translation, those it has translated so far.
+	it('has a file for each section in English, and in a translation none that is not one', () => {
+		const files = Object.keys(import.meta.glob('/manual/*/*.md')).map((path) => {
+			const [, language = '', name = ''] = /^\/manual\/([^/]+)\/(.+)\.md$/.exec(path) ?? [];
+			return { language, name };
+		});
+		expect(files.filter(({ language }) => !isLanguage(language))).toEqual([]);
+		const named = (language: string) =>
+			files.filter((file) => file.language === language).map(({ name }) => name);
+		expect(named('en').toSorted()).toStrictEqual([...SECTION_NAMES].toSorted());
+		for (const language of LANGUAGES) {
+			expect(named(language).filter((name) => !isSectionName(name))).toEqual([]);
+		}
 	});
 
+	it('reads the sections of the language of the page, English in a test', async () => {
+		const sections = await loadManual();
+		expect(sections.map(({ language }) => language)).toStrictEqual(SECTION_NAMES.map(() => 'en'));
+	});
+});
+
+// In each language: its sections, and those that it doesn't translate yet, in English.
+describe.each(LANGUAGES)('the manual of the website in %s', (language) => {
+	let manual: readonly Section[] = [];
+	let english: readonly Section[] = [];
+	beforeAll(async () => {
+		[manual, english] = await Promise.all([websiteManual(language), websiteManual('en')]);
+	});
+
+	// A section of a translation is the English one in its language: an address is the same in
+	// every language, and the text names the lines of its examples.
+	it.skipIf(language === 'en')(
+		'translates each section with the anchors of English, in their order, its examples doing what they do in English',
+		() => {
+			for (const section of manual) {
+				const reference = sectionIn(english, section.name);
+				expect(anchorsOf(section.text), section.name).toStrictEqual(anchorsOf(reference.text));
+				expect(drawingsIn(section.text), section.name).toStrictEqual(drawingsIn(reference.text));
+				const examples = examplesIn(section.text);
+				const references = examplesIn(reference.text);
+				expect(examples.length, `${section.name}: its examples`).toBe(references.length);
+				for (const [index, example] of examples.entries()) {
+					const original = references[index];
+					const where = `${section.name}: the example ${JSON.stringify(original?.code.split('\n')[0])}`;
+					expect(example.end, where).toBe(original?.end);
+					if (example.end !== 'refused' && original?.end !== 'refused') {
+						expect(example.map, `${where}, its map`).toBe(original?.map);
+					}
+					expect(shapeOf(example.code), where).toStrictEqual(shapeOf(original?.code ?? ''));
+					expect(doneBy(example), where).toStrictEqual(original && doneBy(original));
+				}
+			}
+		}
+	);
+
 	it('names in Commands each built-in function and color as the command menu writes it, in its categories and order', async () => {
-		const commands = (await loadManual()).find(({ name }) => name === 'commands');
-		const written = commands?.text.parts.map((part) => [
+		const commands = sectionIn(manual, 'commands');
+		const categories = ['move', 'paint', 'carry', 'sense', 'write', 'colors'] as const;
+		// The command menu and its groups in the language of the section.
+		const { menu, titles } = await inLanguage(commands.language, () => ({
+			menu: menuEntries(vocabulary()),
+			titles: categories.map((category) => t(categoryMessage(category)))
+		}));
+		const written = commands.text.parts.map((part) => [
 			part.anchor,
+			plainText(part.title),
 			part.entries.flatMap((entry) => (entry.heading.kind === 'names' ? entry.heading.names : []))
 		]);
 
-		const menu = menuEntries(vocabulary());
-		const categories = ['move', 'paint', 'carry', 'sense', 'write', 'colors'] as const;
 		expect(written).toStrictEqual(
-			categories.map((category) => [
+			categories.map((category, index) => [
 				category,
+				titles[index],
 				menu.filter((entry) => entry.category === category).map((entry) => entry.label)
 			])
 		);
 	});
 
-	it('draws in The map each element of the legend of a map, and the painted passages, once each, every entry with its drawing', async () => {
-		const map = (await loadManual()).find(({ name }) => name === 'the-map');
-		const drawn = drawnEntries(map?.text).map(({ drawing }) => drawing);
+	it('draws in The map each element of the legend of a map, and the painted passages, once each, every entry with its drawing', () => {
+		const map = sectionIn(manual, 'the-map');
+		const drawn = drawnEntries(map.text).map(({ drawing }) => drawing);
 		expect(drawn.toSorted()).toStrictEqual([...MAP_ELEMENTS, 'painted-passages'].toSorted());
-		const entries = map?.text.parts.flatMap((part) => part.entries);
-		expect(drawn).toHaveLength(entries?.length ?? 0);
+		const entries = map.text.parts.flatMap((part) => part.entries);
+		expect(drawn).toHaveLength(entries.length);
 	});
 
 	it('names each element of the map in The map as its legend does, so that the learner finds it there', async () => {
-		const map = (await loadManual()).find(({ name }) => name === 'the-map');
-		const named = drawnEntries(map?.text).flatMap(({ drawing, title }) =>
-			drawing === 'painted-passages' ? [] : [{ title, legend: t(elementMessage(drawing, 'name')) }]
+		const map = sectionIn(manual, 'the-map');
+		// The legend in the language of the section.
+		const named = await inLanguage(map.language, () =>
+			drawnEntries(map.text).flatMap(({ drawing, title }) =>
+				drawing === 'painted-passages'
+					? []
+					: [{ title, legend: t(elementMessage(drawing, 'name')) }]
+			)
 		);
 		expect(named).toHaveLength(MAP_ELEMENTS.length);
 		for (const { title, legend } of named) expect(title).toBe(legend);
 	});
 
-	it('links only to sections and anchors that exist', async () => {
-		const anchors = await manualAnchors();
+	it('links only to sections and anchors that exist', () => {
+		const anchors = anchorsIn(manual);
 		const wrong: string[] = [];
-		for (const { name, text } of await loadManual()) {
+		for (const { name, text } of manual) {
 			const sentences = [
 				text.lead,
 				...text.parts.map((part) => part.title),
@@ -327,8 +461,8 @@ describe('the manual of the website', () => {
 		expect(wrong).toStrictEqual([]);
 	});
 
-	it('has examples that the checks accept, on a map that the core reads, run to their end without error, but those that never end or have an error on purpose', async () => {
-		const examples = await manualExamples();
+	it('has examples that the checks accept, on a map that the core reads, run to their end without error, but those that never end or have an error on purpose', () => {
+		const examples = manualExamples(manual);
 		expect(examples.length).toBeGreaterThan(0);
 		for (const [name, example] of examples) {
 			const { code } = example;
@@ -364,17 +498,21 @@ describe('the manual of the website', () => {
 		}
 	});
 
-	it('has in Errors how to read an error, the table of the families, then a part per family, in their order', async () => {
-		const errors = await sectionNamed('errors');
-		expect(errors.parts.map(({ anchor, title }) => [anchor, title])).toStrictEqual([
-			['reading-an-error', [{ kind: 'text', text: 'Reading an error' }]],
-			['the-families', [{ kind: 'text', text: 'The families' }]],
-			...ERROR_FAMILIES.map((family) => [family.toLowerCase(), [{ kind: 'code', text: family }]])
+	it('has in Errors how to read an error, the table of the families, then a part per family, in their order', () => {
+		const { text } = sectionIn(manual, 'errors');
+		expect(text.parts.map(({ anchor }) => anchor)).toStrictEqual([
+			'reading-an-error',
+			'the-families',
+			...ERROR_FAMILIES.map((family) => family.toLowerCase())
 		]);
+		// A family is a name of the language, the same in every language.
+		expect(text.parts.slice(2).map(({ title }) => title)).toStrictEqual(
+			ERROR_FAMILIES.map((family) => [{ kind: 'code', text: family }])
+		);
 	});
 
-	it('has in each part of a family of Errors examples whose error is of that family, an example per entry but one', async () => {
-		const [, , ...families] = (await sectionNamed('errors')).parts;
+	it('has in each part of a family of Errors examples whose error is of that family, an example per entry but one', () => {
+		const [, , ...families] = sectionIn(manual, 'errors').text.parts;
 		for (const [index, part] of families.entries()) {
 			const family = ERROR_FAMILIES[index];
 			for (const example of examplesOf(part)) {
@@ -389,8 +527,8 @@ describe('the manual of the website', () => {
 		}
 	});
 
-	it('links from the table of the families of Errors to each family and to each of its entries, in their order', async () => {
-		const [, table, ...families] = (await sectionNamed('errors')).parts;
+	it('links from the table of the families of Errors to each family and to each of its entries, in their order', () => {
+		const [, table, ...families] = sectionIn(manual, 'errors').text.parts;
 		const lookup = table?.blocks.find((block) => block.kind === 'lookup');
 		const rows = lookup?.kind === 'lookup' ? lookup.table.rows : [];
 		const address = (anchor: string) => `errors#${anchor}`;
@@ -406,66 +544,11 @@ describe('the manual of the website', () => {
 		);
 	});
 
-	it('says in Errors when the errors of each family are found, as the checks and a run find them', async () => {
-		const [, table, ...families] = (await sectionNamed('errors')).parts;
-		const lookup = table?.blocks.find((block) => block.kind === 'lookup');
-		const rows = lookup?.kind === 'lookup' ? lookup.table.rows : [];
-		// The column Found of its row, and the first sentence of its part.
-		const written = ERROR_FAMILIES.map((family, index) => {
-			const [, found = []] = rows[index] ?? [];
-			const lead = families[index]?.blocks[0];
-			const sentence = lead?.kind === 'paragraph' ? firstSentence(plainText(lead.inlines)) : '';
-			return [family, plainText(found), sentence];
-		});
-		expect(written).toStrictEqual(ERROR_FAMILIES.map((family) => [family, ...whenFound(family)]));
-	});
-
-	it('opens each level at a place that exists, and a level without a hint at its start, so that the manual gives no hint either', async () => {
-		const anchors = await manualAnchors();
-		const wrong: string[] = [];
-		for (const entry of await loadLevels()) {
-			using level = new Level(await entry.file());
-			const written = level.manual();
-			const hinted = findMessage(levelMessage(entry.name, 'hint')) !== undefined;
-			if (written === undefined) {
-				if (hinted) wrong.push(`${entry.name}: a hint, and no place of the manual`);
-				continue;
-			}
-			if (!hinted) wrong.push(`${entry.name}: a place of the manual, and no hint`);
-			const missing = missingPlace(anchors, placeOf(written));
-			if (missing !== undefined) wrong.push(`${entry.name}: ${missing}`);
-		}
-		// Every level that leads nowhere, named at once.
-		expect(wrong).toStrictEqual([]);
-	});
-
-	it('places each word of the language at a place that exists', async () => {
-		const anchors = await manualAnchors();
-		const wrong: string[] = [];
-		for (const [word, written] of Object.entries(WORD_PLACES)) {
-			const missing = missingPlace(anchors, placeOf(written));
-			if (missing !== undefined) wrong.push(`${word}: ${missing}`);
-		}
-		// Every word that leads nowhere, named at once.
-		expect(wrong).toStrictEqual([]);
-	});
-
-	it('places each word that a level of the website brings, as the core gives it', async () => {
-		const unplaced: string[] = [];
-		for (const entry of await loadLevels()) {
-			using level = new Level(await entry.file());
-			for (const word of level.newWords()) {
-				if (!Object.hasOwn(WORD_PLACES, word)) unplaced.push(`${entry.name}: ${word}`);
-			}
-		}
-		expect(unplaced).toStrictEqual([]);
-	});
-
-	it('places each word that a part or an entry is named by at that part or entry', async () => {
+	it('places each word that a part or an entry is named by at that part or entry', () => {
 		/** The word that a heading names, as the column New writes it: `start_painting()`. */
 		const wordOf = (name: string) => name.replace(/\(.*\)$/, '()');
 		const named: [string, string][] = [];
-		for (const { name: section, text } of await loadManual()) {
+		for (const { name: section, text } of manual) {
 			for (const part of text.parts) {
 				const [only, ...more] = part.title;
 				if (only?.kind === 'code' && more.length === 0) {
@@ -486,8 +569,119 @@ describe('the manual of the website', () => {
 		for (const [word, place] of words) expect([word, placed.get(word)]).toEqual([word, place]);
 	});
 
-	it('places each error, and the advice of a long line, at a place that exists', async () => {
-		const anchors = await manualAnchors();
+	it('leads the error of the example of each entry of Errors to that entry', () => {
+		const [, , ...families] = sectionIn(manual, 'errors').text.parts;
+		const led = families.flatMap((part) =>
+			part.entries.flatMap(({ anchor, blocks }) =>
+				blocks.flatMap((block): [string, string | undefined][] =>
+					block.kind === 'example' ? [[anchor, errorPlaceOf(block.example)]] : []
+				)
+			)
+		);
+		const entries = families.flatMap((part) => part.entries.map(({ anchor }) => anchor));
+		expect(led.map(([anchor]) => anchor)).toStrictEqual(
+			entries.filter((anchor) => anchor !== WITHOUT_EXAMPLE)
+		);
+		expect(led).toStrictEqual(led.map(([anchor]) => [anchor, `errors#${anchor}`]));
+	});
+
+	it('has no example that passes every map of a level, so that the manual gives away no solution', async () => {
+		const examples = manualExamples(manual);
+		// The first level is passed by a few moves forward, which the first examples are.
+		const [, ...levels] = await loadLevels();
+		const solutions: string[] = [];
+		for (const entry of levels) {
+			using level = new Level(await entry.file());
+			const maps = Array.from({ length: level.mapCount() }, (_, map) => map);
+			for (const [name, { code, end }] of examples) {
+				// A code that the checks refuse never runs.
+				if (end === 'refused') continue;
+				if (maps.every((map) => passes(level, map, code))) {
+					const first = JSON.stringify(code.split('\n')[0]);
+					solutions.push(`${name}: the example ${first} passes the level ${entry.name}`);
+				}
+			}
+		}
+		// Every example that gives a solution away, named at once.
+		expect(solutions).toStrictEqual([]);
+	});
+});
+
+// What the English manual writes in its own words, which a translation writes in its own: when
+// the errors of each family are found, in the sentences of English (`whenFound`). Step 31e2 of
+// roadmap.md writes them in each language, once Errors is translated.
+describe('the English manual', () => {
+	let manual: readonly Section[] = [];
+	beforeAll(async () => {
+		manual = await loadManual();
+	});
+
+	it('says in Errors when the errors of each family are found, as the checks and a run find them', () => {
+		const [, table, ...families] = sectionIn(manual, 'errors').text.parts;
+		const lookup = table?.blocks.find((block) => block.kind === 'lookup');
+		const rows = lookup?.kind === 'lookup' ? lookup.table.rows : [];
+		// The column Found of its row, and the first sentence of its part.
+		const written = ERROR_FAMILIES.map((family, index) => {
+			const [, found = []] = rows[index] ?? [];
+			const lead = families[index]?.blocks[0];
+			const sentence = lead?.kind === 'paragraph' ? firstSentence(plainText(lead.inlines)) : '';
+			return [family, plainText(found), sentence];
+		});
+		expect(written).toStrictEqual(ERROR_FAMILIES.map((family) => [family, ...whenFound(family)]));
+	});
+});
+
+// The places that the interface gives, the same in every language, which the anchors of a
+// translation are.
+describe('the places of the manual', () => {
+	let manual: readonly Section[] = [];
+	beforeAll(async () => {
+		manual = await loadManual();
+	});
+
+	it('opens each level at a place that exists, and a level without a hint at its start, so that the manual gives no hint either', async () => {
+		const anchors = anchorsIn(manual);
+		const wrong: string[] = [];
+		for (const entry of await loadLevels()) {
+			using level = new Level(await entry.file());
+			const written = level.manual();
+			const hinted = findMessage(levelMessage(entry.name, 'hint')) !== undefined;
+			if (written === undefined) {
+				if (hinted) wrong.push(`${entry.name}: a hint, and no place of the manual`);
+				continue;
+			}
+			if (!hinted) wrong.push(`${entry.name}: a place of the manual, and no hint`);
+			const missing = missingPlace(anchors, placeOf(written));
+			if (missing !== undefined) wrong.push(`${entry.name}: ${missing}`);
+		}
+		// Every level that leads nowhere, named at once.
+		expect(wrong).toStrictEqual([]);
+	});
+
+	it('places each word of the language at a place that exists', () => {
+		const anchors = anchorsIn(manual);
+		const wrong: string[] = [];
+		for (const [word, written] of Object.entries(WORD_PLACES)) {
+			const missing = missingPlace(anchors, placeOf(written));
+			if (missing !== undefined) wrong.push(`${word}: ${missing}`);
+		}
+		// Every word that leads nowhere, named at once.
+		expect(wrong).toStrictEqual([]);
+	});
+
+	it('places each word that a level of the website brings, as the core gives it', async () => {
+		const unplaced: string[] = [];
+		for (const entry of await loadLevels()) {
+			using level = new Level(await entry.file());
+			for (const word of level.newWords()) {
+				if (!Object.hasOwn(WORD_PLACES, word)) unplaced.push(`${entry.name}: ${word}`);
+			}
+		}
+		expect(unplaced).toStrictEqual([]);
+	});
+
+	it('places each error, and the advice of a long line, at a place that exists', () => {
+		const anchors = anchorsIn(manual);
 		const places: [string, string | undefined][] = [
 			...Object.entries(ERROR_PLACES),
 			['binary-operands of + between a text and a number', TEXT_PLUS_NUMBER],
@@ -506,24 +700,8 @@ describe('the manual of the website', () => {
 		]);
 	});
 
-	it('leads the error of the example of each entry of Errors to that entry', async () => {
-		const [, , ...families] = (await sectionNamed('errors')).parts;
-		const led = families.flatMap((part) =>
-			part.entries.flatMap(({ anchor, blocks }) =>
-				blocks.flatMap((block): [string, string | undefined][] =>
-					block.kind === 'example' ? [[anchor, errorPlaceOf(block.example)]] : []
-				)
-			)
-		);
-		const entries = families.flatMap((part) => part.entries.map(({ anchor }) => anchor));
-		expect(led.map(([anchor]) => anchor)).toStrictEqual(
-			entries.filter((anchor) => anchor !== WITHOUT_EXAMPLE)
-		);
-		expect(led).toStrictEqual(led.map(([anchor]) => [anchor, `errors#${anchor}`]));
-	});
-
-	it('places each error in the part of its family, or at one of its entries', async () => {
-		const [, , ...families] = (await sectionNamed('errors')).parts;
+	it('places each error in the part of its family, or at one of its entries', () => {
+		const [, , ...families] = sectionIn(manual, 'errors').text.parts;
 		// The family of each place of Errors: its part, and each entry of its part.
 		const familyAt = new Map(
 			families.flatMap((part, index) =>
@@ -550,33 +728,12 @@ describe('the manual of the website', () => {
 		expect(familyAt.get(TEXT_PLUS_NUMBER)).toBe(familyOf.get('binary-operands'));
 	});
 
-	it('leads an error to each entry of Errors, so that each is reached from the console', async () => {
-		const [, , ...families] = (await sectionNamed('errors')).parts;
+	it('leads an error to each entry of Errors, so that each is reached from the console', () => {
+		const [, , ...families] = sectionIn(manual, 'errors').text.parts;
 		const reached = new Set<string | undefined>([...Object.values(ERROR_PLACES), TEXT_PLUS_NUMBER]);
 		const entries = families.flatMap((part) =>
 			part.entries.map(({ anchor }) => `errors#${anchor}`)
 		);
 		expect(entries.filter((entry) => !reached.has(entry))).toStrictEqual([]);
-	});
-
-	it('has no example that passes every map of a level, so that the manual gives away no solution', async () => {
-		const examples = await manualExamples();
-		// The first level is passed by a few moves forward, which the first examples are.
-		const [, ...levels] = await loadLevels();
-		const solutions: string[] = [];
-		for (const entry of levels) {
-			using level = new Level(await entry.file());
-			const maps = Array.from({ length: level.mapCount() }, (_, map) => map);
-			for (const [name, { code, end }] of examples) {
-				// A code that the checks refuse never runs.
-				if (end === 'refused') continue;
-				if (maps.every((map) => passes(level, map, code))) {
-					const first = JSON.stringify(code.split('\n')[0]);
-					solutions.push(`${name}: the example ${first} passes the level ${entry.name}`);
-				}
-			}
-		}
-		// Every example that gives a solution away, named at once.
-		expect(solutions).toStrictEqual([]);
 	});
 });
