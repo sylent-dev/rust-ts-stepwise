@@ -95,8 +95,10 @@ test.describe('A browser in French', () => {
 
 	// The manual comes in the language of the page, section by section, each marked with the
 	// language it is written in, for a screen reader, its examples too, whose button is the
-	// interface. French translates every section: one not translated yet would show in English,
-	// marked so, from the files that the tests of the manual read (`manual.spec.ts`).
+	// interface. French translates every section, so that this test can't tell the language of a
+	// section from the one of the page: the tests of the manual hold that a section not translated
+	// yet is read in English (`manual.spec.ts`), and the backlog keeps testing its mark here again
+	// once a language misses a section.
 	test('opens the manual in French, each section and its examples marked in French', async ({
 		page
 	}) => {

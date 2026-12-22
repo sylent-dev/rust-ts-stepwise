@@ -157,6 +157,9 @@ const WITHOUT_EXAMPLE = 'endless-recursion';
 /** When the errors of a family are found: before running, while running, or either. */
 type FoundWhen = 'before' | 'running' | 'either';
 
+/** The text of the column *Found* of a family, then the first sentence of its part. */
+type FoundSentences = readonly [found: string, lead: string];
+
 /**
  * How *Errors* says, in each language, when the errors of a family are found: the column *Found*
  * of the table of the families, then the first sentence of the part of the family.
@@ -178,13 +181,13 @@ const FOUND_WHEN = {
 			'Trouvée avant l’exécution quand Stepwise la voit dans le code, pendant l’exécution sinon.'
 		]
 	}
-} satisfies Record<Language, Record<FoundWhen, readonly [string, string]>>;
+} satisfies Record<Language, Record<FoundWhen, FoundSentences>>;
 
 /**
  * When the errors of a family are found, as *Errors* says it in `language` (`FOUND_WHEN`), from
  * the families that the checks and a run give.
  */
-function whenFound(family: ErrorFamily, language: Language): readonly [string, string] {
+function whenFound(family: ErrorFamily, language: Language): FoundSentences {
 	const before = FAMILIES_BEFORE_RUNNING.has(family);
 	const running = FAMILIES_WHILE_RUNNING.has(family);
 	const sentences = FOUND_WHEN[language];
