@@ -165,7 +165,7 @@ level-just-as-far-goal = Un objet est posé dans le couloir, jamais au même end
 level-just-as-far-hint = Appuie sur **{ command-step }** et observe ton compteur dans **{ variables-name }** quand le robot ramasse l’objet : est-ce bien le nombre de cases parcourues ?
 
 level-door-number-three-title = La troisième porte
-level-door-number-three-goal = Arrête-toi dans la troisième porte : elle n’est jamais au même endroit.
+level-door-number-three-goal = Arrête-toi sur la troisième porte : elle n’est jamais au même endroit.
 level-door-number-three-hint = Appuie sur **{ command-step }** et observe ton compteur dans **{ variables-name }** : augmente-t-il à chaque porte, et seulement là ?
 
 level-off-by-one-title = Un de trop
@@ -245,8 +245,8 @@ level-the-flag-goal = Écris la fonction `stripe(color, length)`, pour que chaqu
 level-the-flag-hint = Appuie sur **{ command-step }** jusqu’au bout de l’appel à `stripe(red, 7)` : où est le robot à ce moment-là, et où `stripe(yellow, 5)` l’attend-il ?
 
 level-is-it-a-door-title = C’est une porte ?
-level-is-it-a-door-goal = Écris le capteur `is_door()`, qui dit si le robot est dans une porte.
-level-is-it-a-door-hint = Comment ton programme du niveau { level-blue-doors-title } savait-il que le robot était dans une porte ?
+level-is-it-a-door-goal = Écris le capteur `is_door()`, qui dit si le robot est sur une porte.
+level-is-it-a-door-hint = Comment ton programme du niveau { level-blue-doors-title } savait-il que le robot était sur une porte ?
 
 level-is-it-even-title = C’est pair ?
 level-is-it-even-goal = Écris la fonction `is_even(number)`, qui dit si son nombre est pair.

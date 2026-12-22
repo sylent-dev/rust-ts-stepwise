@@ -232,7 +232,7 @@ starting_code = '''
 [[levels]]
 name = "door-number-three"
 starting_code = '''
-# Arrête-toi dans la troisième porte, sur chaque carte
+# Arrête-toi sur la troisième porte, sur chaque carte
 '''
 
 [[levels]]
