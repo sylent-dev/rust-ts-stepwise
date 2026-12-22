@@ -165,7 +165,7 @@
 			aria-controls={listId}
 			aria-autocomplete="list"
 			aria-activedescendant={searching && results.length > 0 ? resultId(chosen) : undefined}
-			placeholder={t('manual-search')}
+			placeholder={t('manual-search-placeholder')}
 			spellcheck="false"
 			autocomplete="off"
 			oninput={() => {

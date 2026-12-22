@@ -520,6 +520,9 @@ manual-back-home = Retour à Tous les niveaux
 manual-example-play = Exécuter l’exemple
 manual-example-stop = Arrêter et remettre la carte comme au départ
 manual-search = Rechercher dans le manuel
+# « Rechercher dans le manuel » ne tient pas dans la colonne des sections : le verbe seul, sans
+# points de suspension, qui ne servent qu’à une commande qui pose une question ou à des valeurs.
+manual-search-placeholder = Rechercher
 manual-search-clear = Effacer la recherche
 manual-drawer-close = Fermer
 manual-search-results = Résultats de la recherche
