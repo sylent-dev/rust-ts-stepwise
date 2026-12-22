@@ -1,5 +1,5 @@
 // The Markdown of a section of the manual, read into what the page draws (manual-section.ts). A
-// file of `web/manual/en/` is written so (see Manual in docs/technical-choices.md):
+// file of `web/manual/<language>/` is written so (see Manual in docs/technical-choices.md):
 //
 // - its title first, `# Commands`, then its lead, a paragraph, if it has one;
 // - a part under each heading `##`, its anchor from its words (`## Move` gives `#move`), or

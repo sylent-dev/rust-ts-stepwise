@@ -213,7 +213,8 @@
 		{#each placed as { group, first }, number (number)}
 			{@const placeId = `${id}-place-${number.toString()}`}
 			<div role="group" aria-labelledby={placeId}>
-				<div class="place" id={placeId} role="presentation">
+				<!-- The place and the results in the language of their section, as its text. -->
+				<div class="place" id={placeId} role="presentation" lang={group.language}>
 					{#if group.place.length === 0}
 						{t('manual-search-place-manual')}
 					{:else}
@@ -229,6 +230,7 @@
 						class:chosen={place === chosen}
 						id={resultId(place)}
 						href={resolve(manualPath(result.findable))}
+						lang={result.findable.language}
 						role="option"
 						tabindex="-1"
 						aria-selected={place === chosen}

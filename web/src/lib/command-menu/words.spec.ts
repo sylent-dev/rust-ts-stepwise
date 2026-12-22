@@ -1,7 +1,7 @@
-import { beforeAll, describe, expect, it } from 'vitest';
-import { check, classifyLine, vocabulary } from '#lib/core/core.ts';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { check, classifyLine, usedWords, vocabulary } from '#lib/core/core.ts';
 import { loadTestCore } from '#lib/core/test-support.ts';
-import { t } from '#lib/i18n.ts';
+import { LANGUAGES, loadLanguage, t } from '#lib/i18n.ts';
 import { WORD_PLACES } from '#lib/manual/word-places.ts';
 import { wrongMarks } from '#lib/shell/test-support.ts';
 import {
@@ -129,6 +129,20 @@ describe('the messages of the menu', () => {
 		expect(text).not.toContain('\n');
 		expect(wrongMarks(text, 'marks')).toBe(undefined);
 	});
+});
+
+// In each language: a translation writes in it the examples that hold a name or a text, the same
+// program as English, and English stands in for the others (see Interface language in specs.md).
+describe.each(LANGUAGES)('the examples of the menu in %s', (language) => {
+	/** The examples of English, by their words. */
+	const english = new Map<MenuWord, string>();
+	beforeAll(async () => {
+		for (const word of MENU_WORDS) english.set(word, t(wordMessage(word, 'example')));
+		await loadLanguage(language);
+	});
+	afterAll(async () => {
+		await loadLanguage('en');
+	});
 
 	// The details of the menu hold 30 characters of an example on a line, at the size of its code
 	// (command-panel.svelte): a longer line is cut at their edge.
@@ -143,5 +157,13 @@ describe('the messages of the menu', () => {
 
 		expect(check(example)).toEqual([]);
 		expect(writes(example, word)).toBe(true);
+	});
+
+	it.each(MENU_WORDS)('give %s an example with the words and the lines of English', (word) => {
+		const example = t(wordMessage(word, 'example'));
+		const reference = english.get(word) ?? '';
+
+		expect(usedWords(example)).toEqual(usedWords(reference));
+		expect(example.split('\n')).toHaveLength(reference.split('\n').length);
 	});
 });

@@ -238,15 +238,17 @@
 			<div class="sections" bind:this={sections} bind:clientHeight={sectionsHeight}>
 				{#each manual as one (one.name)}
 					{@const open = one.name === section.name}
+					<!-- Each in the language of its section, as its text. -->
 					<a
 						class="section"
 						class:is-open={open}
 						href={resolve(manualPath({ section: one.name }))}
+						lang={one.language}
 						aria-current={open ? 'page' : undefined}>{sectionTitle(one)}</a
 					>
 					{#if open}
 						<!-- A list, so that a screen reader says how many parts the open section has. -->
-						<ul class="parts">
+						<ul class="parts" lang={one.language}>
 							{#each one.text.parts as part (part.anchor)}
 								<li>
 									<a

@@ -25,7 +25,7 @@
 	import { kept } from '#lib/core/core-ready.svelte.ts';
 	import { errorText } from '#lib/errors/error-text.ts';
 	import { runtimeErrorText } from '#lib/errors/runtime-error-text.ts';
-	import { t } from '#lib/i18n.ts';
+	import { LANGUAGE, t } from '#lib/i18n.ts';
 	import MapView from '#lib/map/map-view.svelte';
 	import { loadFailed } from '#lib/page/startup.svelte.ts';
 	import IconButton from '#lib/shell/icon-button.svelte';
@@ -70,8 +70,10 @@
 	}
 </script>
 
+<!-- An example speaks the language of the page, as the rest of the interface: its button, its map
+     and its console read their texts from its files, in a section shown in English too. -->
 {#if example.end === 'refused'}
-	<div class="example refused">
+	<div class="example refused" lang={LANGUAGE}>
 		<ExampleCode
 			code={example.code}
 			end={example.end}
@@ -88,7 +90,13 @@
 {:else if run.current}
 	{@const played = run.current.played}
 	{@const fails = example.end === 'fails'}
-	<div class="example" class:prints={run.current.prints && !fails} class:fails class:long>
+	<div
+		class="example"
+		class:prints={run.current.prints && !fails}
+		class:fails
+		class:long
+		lang={LANGUAGE}
+	>
 		<ExampleCode
 			code={example.code}
 			end={example.end}
