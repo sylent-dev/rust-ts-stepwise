@@ -481,7 +481,7 @@ starting_code = '''
 [[levels]]
 name = "the-longer-side"
 starting_code = '''
-# Au bout du plus long côté, ou le départ en rouge à égalité, sur chaque carte
+# Va au bout du couloir, du côté le plus long, ou peins le départ en rouge
 '''
 
 [[levels]]

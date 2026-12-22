@@ -113,7 +113,7 @@ level-wave-after-wave-goal = Traverse les vagues, puis suis le couloir jusqu’a
 level-wave-after-wave-hint = Ton `repeat` du niveau { level-small-waves-title } comptait les vagues : combien y en a-t-il sur chaque carte, et que peut regarder le robot au lieu de compter ?
 
 level-stop-at-blue-title = Stop au bleu
-level-stop-at-blue-goal = Peins le couloir en jaune jusqu’à la case bleue, sans peindre dessus ; sur une carte sans case bleue, jusqu’au mur.
+level-stop-at-blue-goal = Peins le couloir en jaune jusqu’à la case bleue, sans peindre dessus. Sur une carte sans case bleue, peins-le jusqu’au mur.
 level-stop-at-blue-hint = Observe le robot avec **{ command-step }** quand il approche de la case bleue : regarde-t-il la case devant lui avant d’y avancer, ou après ?
 
 level-no-red-left-again-title = Décapage, le retour
@@ -141,7 +141,7 @@ level-take-the-red-path-goal = Porte l’objet le long de la ligne rouge jusqu�
 level-take-the-red-path-hint = Le robot suit déjà n’importe quelle ligne rouge avec ta boucle du niveau { level-no-red-left-again-title } : que doit-il faire avant cette boucle, et après ?
 
 level-empty-or-full-title = Vide ou plein ?
-level-empty-or-full-goal = Pose un objet sur l’emplacement près du mur : sur une carte, le robot en porte déjà un ; sur les autres, il va en chercher un dans le couloir.
+level-empty-or-full-goal = Pose un objet sur l’emplacement près du mur : sur une carte, le robot en porte déjà un, et sur les autres, il va en chercher un dans le couloir.
 level-empty-or-full-hint = Sur la carte où le robot porte déjà un objet, quelle partie de ton programme du niveau { level-first-delivery-title } doit-il sauter ?
 
 level-everything-in-its-place-title = Chaque chose à sa place
@@ -276,7 +276,7 @@ level-follow-the-signs-title = Jeu de piste
 level-follow-the-signs-goal = Des panneaux sont peints au sol, différents sur chaque carte. Quand la case devant le robot a un panneau, le jaune le fait tourner à sa gauche, le bleu à sa droite et le rouge l’arrête. Suis-les jusqu’au rouge.
 
 level-the-longer-side-title = Le côté le plus long
-level-the-longer-side-goal = Va au bout du côté le plus long du couloir ; quand les deux côtés sont égaux, reviens sur la case de départ du robot et peins-la en rouge. Le robot est à un endroit différent sur chaque carte.
+level-the-longer-side-goal = Va au bout du couloir, du côté où il est le plus long. S’il est aussi long des deux côtés, reviens sur la case de départ du robot et peins-la en rouge. Le robot est à un endroit différent sur chaque carte.
 
 level-cinnamon-roll-title = Pain aux raisins
 level-cinnamon-roll-goal = Peins la spirale jaune serrée jusqu’au mur : elle a une taille différente sur chaque carte.
