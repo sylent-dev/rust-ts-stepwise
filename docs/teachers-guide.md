@@ -2,6 +2,8 @@
 
 *If you are a learner and you are reading this, well done: you looked in the right place.*
 
+*Ce guide en français : [Guide pour enseigner avec Stepwise](fr/teachers-guide.md).*
+
 Stepwise opens its levels in order: a level done opens the next one. Each level also has a *level code*, two English words, like the passwords of old console games: the code of a level opens it and every level before it, without marking them done.
 
 The interface never shows the codes, so that a learner cannot give the code of a level to a classmate who has not finished the levels before it. They are listed only here, where anyone who looks can read them: the codes make skipping levels harder, not impossible.

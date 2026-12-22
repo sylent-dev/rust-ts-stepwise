@@ -24,7 +24,7 @@ The content is the files and folders below, and only them:
 - docs/mockups/levels.html and docs/mockups/levels/: the mock-up where the
   levels were designed, its scripts and styles included
 - docs/teachers-guide.md: the guide for the teachers, with the codes of the
-  levels
+  levels, and docs/fr/teachers-guide.md, its French translation
 - web/manual/: the manual of the language, its texts and its examples
 - docs/mockups/music.html and docs/mockups/music/: the workshop where the
   music is composed, with the scores of its tracks, and the tracks exported
