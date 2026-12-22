@@ -77,7 +77,7 @@ A value that is `true` or `false` is a boolean. The robot’s [sensors](commands
 
 A comparison gives `true` or `false`:
 
-- `a == b` is `true` when `a` and `b` are equal, and `a != b` when they are not. They compare two values of the same type: two numbers, two texts, two colors or two booleans.
+- `a == b` is `true` when `a` and `b` are equal, and `a != b` when they are not. `==` and `!=` compare two values of the same type: two numbers, two texts, two colors or two booleans.
 - `a < b`, `a <= b`, `a > b` and `a >= b` are `true` when `a` is smaller than `b`, smaller than or equal to `b`, greater than `b`, greater than or equal to `b`. They compare two whole numbers.
 
 `=` gives a value to a variable, and `==` compares two values: `if distance = 3:` is [an error](errors#single-equals). A comparison compares two values only: `1 < distance < 5` is [an error](errors#syntaxerror), and two comparisons are joined with `and`.

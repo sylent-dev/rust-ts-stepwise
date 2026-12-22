@@ -71,7 +71,7 @@ terrain = '''
 robot = { at = [2, 1], facing = "east" }
 ```
 
-Un texte s’écrit entre guillemets doubles, sur une ligne : `"Bonjour"`. `+` met deux textes bout à bout, mais un texte et un nombre de part et d’autre de `+` sont [une erreur](errors#text-plus-number) : [`print()`](commands#print) accepte plutôt plusieurs valeurs, `print("Quarts :", quarts)`.
+Un texte s’écrit entre guillemets doubles, sur une ligne : `"Bonjour"`. `+` met deux textes bout à bout, mais pas un texte et un nombre : c’est [une erreur](errors#text-plus-number). [`print()`](commands#print) accepte plutôt plusieurs valeurs : `print("Quarts :", quarts)`.
 
 ```stepwise
 let nom = "robot"

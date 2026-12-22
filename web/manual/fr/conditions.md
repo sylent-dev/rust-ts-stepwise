@@ -77,7 +77,7 @@ Une valeur `true` ou `false` est un booléen. Les [capteurs](commands#sense) du 
 
 Une comparaison donne `true` ou `false` :
 
-- `a == b` est `true` quand `a` et `b` sont égaux, et `a != b` quand ils ne le sont pas. Ils comparent deux valeurs du même type : deux nombres, deux textes, deux couleurs ou deux booléens.
+- `a == b` est `true` quand `a` et `b` sont égaux, et `a != b` quand ils ne le sont pas. `==` et `!=` comparent deux valeurs du même type : deux nombres, deux textes, deux couleurs ou deux booléens.
 - `a < b`, `a <= b`, `a > b` et `a >= b` sont `true` quand `a` est inférieur à `b`, inférieur ou égal à `b`, supérieur à `b`, supérieur ou égal à `b`. Ils comparent deux nombres entiers.
 
 `=` donne une valeur à une variable, et `==` compare deux valeurs : `if distance = 3:` est [une erreur](errors#single-equals). Une comparaison ne compare que deux valeurs : `1 < distance < 5` est [une erreur](errors#syntaxerror), et deux comparaisons se relient par `and`.

@@ -1,10 +1,10 @@
 # Fonctions
 
-Une fonction donne un nom à quelques lignes : un appel à la fonction les exécute, comme une commande à toi.
+Une fonction donne un nom à quelques lignes : un appel à la fonction les exécute, comme ta propre commande.
 
 ## `function`
 
-`function` définit une fonction : son nom, ses parenthèses, `:`, puis son bloc. Un appel, le nom avec ses parenthèses, exécute le bloc, puis le programme continue après l’appel. Une fonction se définit dans le programme principal, hors de tout bloc. Sa ligne n’est pas un pas : le bloc ne s’exécute que quand un appel l’exécute.
+`function` définit une fonction : son nom, ses parenthèses, `:`, puis son bloc. Un appel, le nom avec ses parenthèses, exécute le bloc, puis le programme continue après l’appel. Une fonction se définit dans le programme principal, hors de tout bloc. Sa ligne ne compte jamais comme un pas : le bloc ne s’exécute que quand un appel l’exécute.
 
 ```stepwise
 function faire_demi_tour():
@@ -50,11 +50,11 @@ terrain = '''
 robot = { at = [1, 1], facing = "east" }
 ```
 
-Une fonction ne voit que ses paramètres et ses [propres variables](variables#where-a-variable-exists), jamais celles du programme principal : ce dont elle a besoin lui est donné comme valeur.
+Une fonction ne voit que ses paramètres et ses [propres variables](variables#where-a-variable-exists), jamais celles du programme principal : elle reçoit comme valeur ce dont elle a besoin.
 
 ## `return`
 
-`return` quitte tout de suite la fonction. `return` avec une valeur renvoie cette valeur à l’appel, qui s’en sert comme de n’importe quelle valeur : dans une condition, dans une variable, dans `print()`. Ici, `case_peinte()` est un capteur à toi. Quand une fonction ne renvoie aucune valeur, se servir de son résultat est [une erreur](errors#typeerror).
+`return` quitte tout de suite la fonction. `return` avec une valeur renvoie cette valeur à l’appel, qui s’en sert comme de n’importe quelle valeur : dans une condition, dans une variable, dans `print()`. Ici, `case_peinte()` est ton propre capteur. Quand une fonction ne renvoie aucune valeur, se servir de son résultat est [une erreur](errors#typeerror).
 
 ```stepwise
 function case_peinte():

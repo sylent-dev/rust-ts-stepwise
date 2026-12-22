@@ -39,7 +39,7 @@ How a text is written (its voice, its capitals, its punctuation, its numbers) is
 | The squares of the map | *grid* | *grille* | | |
 | One square of the grid | *cell* | *case* | *tile*, *square*, *case*, *box* | French: the false friend of English is the French word; never *cellule*, nor *carré*, the mark. |
 | Where the robot can go | *floor* | *sol* | | |
-| Where it cannot go | *wall* | *mur* | | The *edge of the map* counts as a wall. |
+| Where it cannot go | *wall* | *mur* | | The *edge of the map* counts as a wall. French: *le bord de la carte*. |
 | A cell that the robot can move into | *free cell* | *case libre* | *floor cell*, *clear* | What `front_is_clear()` tests: a floor cell, inside the map. Defined once in the manual, since *free* also reads *at no cost*. |
 | A line of cells across the map | *row* | *rangée* | | A *column* is the one of the editor (the 80th column). French: never *ligne*, the one of the code (*Oups, mauvaise rangée*). |
 | What the brush leaves on a cell | *paint* | *peinture* | | |
@@ -68,16 +68,16 @@ How a text is written (its voice, its capitals, its punctuation, its numbers) is
 | Thing | Word | French | Not | Note |
 |---|---|---|---|---|
 | The character of the game | *the robot* | *le robot* | | It, never he nor she. French: *il*, as the grammar of *le robot* wants. |
-| Where it carries an item | *bay* | | | *the bay at its back*. |
-| What paints, what erases | *brush*, *eraser* | *pinceau*, *gomme* | | French: both *baissés* and *levés*, one verb for the gesture and its state: *Baisse le pinceau*, *le pinceau est baissé*. |
+| Where it carries an item | *bay* | *compartiment* | | *the bay at its back*. French: *le compartiment de son dos*; *son compartiment est encore plein*. |
+| What paints, what erases | *brush*, *eraser* | *pinceau*, *gomme* | | Each a *tool*, French *outil*. French: both *baissés* and *levés*, one verb for the gesture and its state: *Baisse le pinceau*, *le pinceau est baissé*. |
 | One move forward or one quarter turn | *move* | *mouvement* | *step* | The group **Move** of the commands. French: never *pas*, the one of the program. The title *Autant de pas* keeps it, as the English titles keep *path*. |
 | Going over cells | *walk* | *aller*, *parcourir* | | French: *Va jusqu’au mur* for *Walk to the wall*; *parcourir* for the cells walked (*le nombre de cases parcourues par le robot*); never *marcher* (see *stair*). |
-| Its turns | *a quarter turn to its left*, *to its right* | *un quart de tour à sa gauche*, *à sa droite* | *to the left* | Its own left: the robot may face down. French: *tour* alone is never a loop; *the turns it knows* are *les quarts de tour qu’il connaît*, and it has no *demi-tour*. |
+| Its turns | *a quarter turn to its left*, *to its right* | *un quart de tour à sa gauche*, *à sa droite* | *to the left* | Its own left: the robot may face down. French: *tour* alone is never a loop; *the turns it knows* are *les quarts de tour qu’il connaît*, and it has no *demi-tour*; *a whole turn* of the robot is *un tour complet*. |
 | The sides of the screen | *up*, *down*, *left*, *right* | *haut*, *bas*, *gauche*, *droite* | *east*, *north* | The compass belongs to the level files alone. |
-| Taking, leaving, holding an item | *pick up*, *drop*, *carry* | *ramasser*, *déposer*, *porter* | | French: *déposer*, to leave what the robot carried, as a parcel is delivered (decided on 2026-12-22, at step 31d, over *poser*, the plainest, and *lâcher*); an item that lies on a cell is *posé*. *Porter* is for an item alone, never for a cell, which *a* a sign or a number (*la case devant le robot a un panneau*); *bring* is *apporter*, *bring back* *rapporter*. |
+| Taking, leaving, holding an item | *pick up*, *drop*, *carry* | *ramasser*, *déposer*, *porter* | | French: *déposer*, to leave what the robot carried, as a parcel is delivered (decided on 2026-12-22, at step 31d, over *poser*, the plainest, and *lâcher*); an item that lies on a cell is *posé*, and a sensor tells whether one *se trouve* on a cell (*un objet se trouve sur la case du robot*). *Porter* is for an item alone, never for a cell, which *a* a sign or a number (*la case devant le robot a un panneau*); *bring* is *apporter*, *bring back* *rapporter*. |
 | Meeting a wall | *bump into* | *se cogner contre* | *meet* | French: *Le robot s’est cogné contre un mur.* |
 | Taking paint away | *erase* | *effacer* | *remove*, *take away* | The verb of `start_erasing()`. |
-| What tells the robot what is around it | *sensor* | *capteur* | | Its verbs: *look*, *look at*, *look for* (*Look and decide*); never *read*, *ask* nor *see*. A function of the learner that gives `true` or `false` is *a sensor of your own*. French: its verbs *regarder* and *chercher*, as the titles *Regarde et décide* and *Va chercher !* |
+| What tells the robot what is around it | *sensor* | *capteur* | | Its verbs: *look*, *look at*, *look for* (*Look and decide*); never *read*, *ask* nor *see*. A function of the learner that gives `true` or `false` is *a sensor of your own*. French: *ton propre capteur*, as *ta propre commande* and *ta propre fonction* (decided on 2026-12-22, at step 31e1, over *un capteur à toi*); its verbs *regarder* and *chercher*, as the titles *Regarde et décide* and *Va chercher !* |
 
 ## Running
 
@@ -86,6 +86,7 @@ How a text is written (its voice, its capitals, its punctuation, its numbers) is
 | Running the program from the start | **Run**; *a run* | **Exécuter**; *une exécution* | | The command in bold, the noun plain. French: the name of a command in a sentence keeps its infinitive, as on its button: *Appuie sur **Exécuter**.* |
 | Stopping, going on | **Pause**, **Resume** | **Mettre en pause**, **Reprendre** | | *Resume* is a French false friend (*résumer*): see its translation. |
 | One instruction run | *step* | *pas* | | **Step**, *58 steps*, *steps per second*. Never the robot's way (*cells*) nor a stair. French: **Exécuter un pas**, *58 pas*, *pas par seconde*. |
+| The line of the step that runs, marked in the editor | *lit* | *s’allumer* | | *Its line is lit again before each time.* French: *Sa ligne s’allume de nouveau à chaque fois.* |
 | Putting the map back | **Reset** | **Réinitialiser** | | The code stays. French: *Réinitialiser pour modifier* in the status bar. |
 | The code a level starts with | *starting code* | *code de départ* | | **Restore starting code…** French: **Restaurer le code de départ…** |
 | Where a run pauses | *breakpoint* | *point d’arrêt* | | **Toggle breakpoint**, **Remove all breakpoints**. French: **Placer ou retirer un point d’arrêt**, **Retirer tous les points d’arrêt**. |
@@ -130,10 +131,10 @@ How a text is written (its voice, its capitals, its punctuation, its numbers) is
 | What a line says to do | *instruction* | *instruction* | *statement* | *One instruction per line.* |
 | A function that Stepwise gives (`forward()`) | *command* | *commande* | *built-in function* | Defined once in the manual: *a function that Stepwise gives*. French: *une fonction que Stepwise fournit*. |
 | A word that Stepwise knows (`while`, `forward`, `red`) | *word of Stepwise* | *mot de Stepwise* | *keyword* | *`elif` is not a word of Stepwise.* *In your code, the words of Stepwise stay in English.* *Word of the language* in the documents alone: in a text, *the language* reads as English or French, since the row **Language** of the settings. French: *Dans ton code, les mots de Stepwise restent en anglais.* *Mot du langage* in the documents alone. |
-| Lines indented under a line that ends with `:` | *block* | *bloc* | *body* | A block of code alone: never a part of the screen, nor a group of houses. French: blocks *s’imbriquent*, and one too deep is *trop imbriqué*. |
+| Lines indented under a line that ends with `:` | *block* | *bloc* | *body* | A block of code alone: never a part of the screen, nor a group of houses. A block in a block is the *inner* one, in the *outer* one, a loop too. French: blocks *s’imbriquent*, and one too deep is *trop imbriqué*; *intérieur*, *extérieur*. |
 | The spaces at the start of a line | *indentation* | *indentation* | | *indented by four spaces*. French: *indentée de quatre espaces*, **Indenter les lignes**. |
 | Text that the robot skips | *comment* | *commentaire* | | French: *le robot l’ignore*; a part of the program that a condition skips is *sautée*. |
-| What the learner names | *name* | *nom* | | **Your names** in the command menu. French: **Tes noms**; *des lettres minuscules de a à z sans accent*, since a French learner reads *é* as a letter between them; `_` is a *tiret bas*, never *underscore* nor *tiret du 8*, the key of a French keyboard alone. |
+| What the learner names | *name* | *nom* | | **Your names** in the command menu. French: **Tes noms**; *des lettres minuscules de a à z sans accent, des chiffres et `_`*, since a French learner reads *é* as a letter between them; `_` is a *tiret bas*, never *underscore* nor *tiret du 8*, the key of a French keyboard alone. |
 | What a name holds, what a call gives | *value* | *valeur* | *argument*, *expression* | *A call gives one value for each parameter.* |
 | A name that a function receives, running a function, lines named to run them again | *parameter*, *call*, *function* | *paramètre*, *appel*, *fonction* | *a call of* | *A call to `forward()`*: *of* is a trace of French. French: *un appel à `forward()`*. |
 | Writing a function, giving a variable its first value | *define*, *declare* | *définir*, *déclarer* | | A function is defined, a variable declared. |
@@ -141,10 +142,11 @@ How a text is written (its voice, its capitals, its punctuation, its numbers) is
 | What an operation or a function gives | *result* | *résultat* | | |
 | What decides whether a block runs | *condition* | *condition* | | A condition is *tested*: *checked* belongs to the checks before running. |
 | `true` or `false` | *boolean* | *booléen* | | The errors say it: the manual defines it (Conditions). |
-| `==`, `<`, `>`… | *comparison* | *comparaison* | | |
-| `+`, `:`, `(`… | *sign* | *signe* | *operator* | *A sign alone*. `and`, `or` and `not` are words of the language, never signs: a text that names both writes *a sign such as '+'* and *a word such as `if`*. A *character* is any one of a line; an *ordinary space*, the one of the space bar, against a character that only looks like one (a non-breaking space). French: *signe* never meets *panneau*, the sign of the map; *une espace ordinaire*, *une espace insécable*; a sign quoted alone takes the gender of its French name (*une ','*, *cette '('*, *un ':'*); `and` and `or` *relient* two booleans, where `+` *met bout à bout* two texts, English *joins* both; `\` is a *barre oblique inversée*, never *antislash*. |
+| The result of `and`, `or` or `not` for every value | *truth table* | *table de vérité* | | In Conditions. |
+| `==`, `<`, `>`… | *comparison* | *comparaison* | | `<` is *smaller than*, `>` *greater than*. French: *inférieur à*, *supérieur à*, *ou égal à*, the words of the lessons of mathematics. |
+| `+`, `:`, `(`… | *sign* | *signe* | *operator* | *A sign alone*. `and`, `or` and `not` are words of the language, never signs: a text that names both writes *a sign such as '+'* and *a word such as `if`*. A *character* is any one of a line; an *ordinary space*, the one of the space bar, against a character that only looks like one (a non-breaking space). French: *signe* never meets *panneau*, the sign of the map; *une espace ordinaire*, *une espace insécable*; a sign quoted alone takes the gender of its French name (*une ','*, *cette '('*, *un ':'*); `:` named in words is *le deux-points*, masculine and invariable; `and` and `or` *relient* two booleans, where `+` *met bout à bout* two texts, English *joins* both; `\` is a *barre oblique inversée*, never *antislash*. |
 | A value between quotes | *text* | *texte* | *string* | French: never *chaîne*; `"` is a *guillemet*, the straight one of the code, never « », those of the interface; *guillemets doubles* against `'`, the *apostrophe*, the name of its key; `\n` writes a *retour à la ligne*. |
-| `0`, `42`, `-7` | *number* | *nombre* | | The only numbers of version 1 are whole: *whole number* where the difference matters. `/` *rounds down*: `-7 / 2` is `-4`. French: *nombre entier*. |
+| `0`, `42`, `-7` | *number* | *nombre* | | The only numbers of version 1 are whole: *whole number* where the difference matters. `/` *rounds down*: `-7 / 2` is `-4`. French: *nombre entier*, *sans virgule*; `/` *arrondit vers le bas*, `%` gives the *reste*. |
 | What a value is (number, text…) | *type* | *type* | *kind* | As `TypeError`. |
 | A name that holds a value and may change | *variable* | *variable* | | |
 | The lines outside any function | *main program* | *programme principal* | *top level* | |

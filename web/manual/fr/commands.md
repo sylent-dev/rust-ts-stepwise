@@ -1,6 +1,6 @@
 # Commandes
 
-Les commandes sont les fonctions que Stepwise fournit : avec elles, le robot se déplace, peint, porte un objet et regarde autour de lui, et le programme affiche dans la console. Une commande s’écrit toujours avec ses parenthèses, même sans valeur : `forward()`.
+Les commandes sont les fonctions que Stepwise fournit. Avec elles, le robot se déplace, peint, porte un objet et regarde autour de lui, et le programme affiche dans la console. Une commande s’écrit toujours avec ses parenthèses, même sans valeur : `forward()`.
 
 ## Mouvement {#move}
 
@@ -65,7 +65,7 @@ robot = { at = [1, 0], facing = "east" }
 
 ## Peinture {#paint}
 
-Le robot tient un pinceau et une gomme. Une fois baissé, un outil agit sur chaque case où le robot entre, jusqu’à ce qu’il soit levé ; baisser l’un lève l’autre.
+Le robot tient un pinceau et une gomme. Une fois baissé, un outil agit sur chaque case où le robot entre, jusqu’à ce qu’il le lève ; baisser l’un lève l’autre.
 
 ### `start_painting(couleur)`
 
@@ -266,7 +266,7 @@ paints = [{ color = "blue", path = [[4, 1]] }]
 
 ### `item_here()` `item_in_front()`
 
-`true` quand un objet se trouve sur la case du robot, ou sur la case devant lui.
+`true` quand un objet se trouve sur la case du robot, ou sur la case devant lui pour `item_in_front()`.
 
 ```stepwise
 while not item_in_front():

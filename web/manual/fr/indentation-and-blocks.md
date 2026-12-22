@@ -2,7 +2,7 @@
 
 Une ligne qui se termine par `:` ouvre un bloc : les lignes en dessous, indentées de quatre espaces de plus, font partie du bloc.
 
-## Les deux-points {#the-colon}
+## Le deux-points {#the-colon}
 
 [`repeat`](loops#repeat), [`while`](loops#while), [`if`](conditions#if), [`else`](conditions#else) et [`function`](functions#function) ouvrent un bloc : leur ligne se termine par `:`, et les lignes en dessous, indentées de quatre espaces de plus, forment leur bloc. Ici, `forward()` est dans le bloc du `repeat`, qui l’exécute deux fois ; `turn_left()` n’y est pas, et s’exécute une fois, après le bloc.
 
@@ -48,7 +48,7 @@ robot = { at = [0, 2], facing = "east" }
 
 ## Des blocs dans des blocs {#blocks-in-blocks}
 
-Un bloc peut contenir un autre bloc : ses lignes sont indentées de quatre espaces de plus encore. Ici, le `repeat` intérieur fait faire au robot un tour complet, et le `repeat` extérieur l’exécute deux fois, à chaque fois après deux cases.
+Un bloc peut contenir un autre bloc : ses lignes sont indentées de quatre espaces de plus encore. Ici, le `repeat` intérieur fait tourner le robot d’un tour complet, et le `repeat` extérieur l’exécute deux fois, à chaque fois après deux cases.
 
 ```stepwise
 repeat 2:
