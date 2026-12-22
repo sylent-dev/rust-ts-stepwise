@@ -293,7 +293,7 @@ error-already-carrying-rule = Le robot porte un seul objet à la fois.
 error-no-item-here-title = Il n’y a rien à ramasser ici.
 error-no-item-here-rule = pick_up() a besoin d’un objet sur la case du robot.
 
-error-not-carrying-title = Le robot n’a rien à poser.
+error-not-carrying-title = Le robot n’a rien à déposer.
 error-not-carrying-rule = drop() a besoin d’un objet porté par le robot.
 
 error-item-already-here-title = Il y a déjà un objet ici.

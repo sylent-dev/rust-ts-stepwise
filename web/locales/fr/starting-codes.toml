@@ -196,7 +196,7 @@ starting_code = '''
 [[levels]]
 name = "empty-or-full"
 starting_code = '''
-# Pose un objet sur l’emplacement près du mur, sur chaque carte
+# Dépose un objet sur l’emplacement près du mur, sur chaque carte
 '''
 
 [[levels]]
