@@ -4,7 +4,7 @@
 // left, and every other tab with it, the starting codes of the levels in that language too. These
 // tests check the wiring, and find the buttons of a page in French by their French names; the
 // texts of each language are checked by the tests of Vitest.
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import {
 	cursorOf,
 	expect,
@@ -94,21 +94,23 @@ test.describe('A browser in French', () => {
 	});
 
 	// The manual comes in the language of the page, section by section: a section not translated
-	// yet shows in English, marked so, for a screen reader (The map, until step 31e2 of
-	// roadmap.md). An example speaks the language of the page, as the rest of the interface.
+	// yet shows in English, marked so, for a screen reader (Conventions and The map, until step
+	// 31e2 of roadmap.md), its examples too, whose button is the interface, in French.
 	test('opens the manual in French, a section not translated yet in English', async ({ page }) => {
 		await page.goto('manual/loops');
 		const sections = page.getByRole('navigation', { name: 'Sections du manuel' });
 		await expect(page.getByRole('heading', { level: 1 })).toHaveText('5. Boucles');
 		await expect(page.locator('article')).toHaveAttribute('lang', 'fr');
 		await expect(sections.getByRole('link', { name: '5. Boucles' })).toHaveAttribute('lang', 'fr');
-		await expect(sections.getByRole('link', { name: '10. The map' })).toHaveAttribute('lang', 'en');
-		const play = page.getByRole('button', { name: 'Exécuter l’exemple' }).first();
-		await expect(play.locator('xpath=ancestor::*[@lang][1]')).toHaveAttribute('lang', 'fr');
+		const english = sections.getByRole('link', { name: '8. Conventions' });
+		await expect(english).toHaveAttribute('lang', 'en');
 
-		await sections.getByRole('link', { name: '10. The map' }).click();
-		await expect(page.getByRole('heading', { level: 1 })).toHaveText('10. The map');
+		await english.click();
 		await expect(page.locator('article')).toHaveAttribute('lang', 'en');
+		const languageOf = (element: Locator) => element.locator('xpath=ancestor-or-self::*[@lang][1]');
+		const play = page.getByRole('button', { name: 'Exécuter l’exemple' }).first();
+		await expect(languageOf(play)).toHaveAttribute('lang', 'fr');
+		await expect(languageOf(page.locator('article pre').first())).toHaveAttribute('lang', 'en');
 	});
 
 	// Its longest state passes the bar in the smallest window: it ends with …, and the rest of the

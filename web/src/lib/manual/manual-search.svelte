@@ -212,9 +212,11 @@
 	<div id={listId} role="listbox" aria-label={t('manual-search-results')} bind:this={list}>
 		{#each placed as { group, first }, number (number)}
 			{@const placeId = `${id}-place-${number.toString()}`}
-			<div role="group" aria-labelledby={placeId}>
-				<!-- The place and the results in the language of their section, as its text. -->
-				<div class="place" id={placeId} role="presentation" lang={group.language}>
+			<!-- The group in the language of its section, as its text, so that a screen reader says its
+			     name, which loses the language of the place it is read from, with the right voice;
+			     each result in the language of its own, in the group of the sections. -->
+			<div role="group" aria-labelledby={placeId} lang={group.language}>
+				<div class="place" id={placeId} role="presentation">
 					{#if group.place.length === 0}
 						{t('manual-search-place-manual')}
 					{:else}

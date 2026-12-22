@@ -4,7 +4,7 @@
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { initSync } from '#lib/wasm/stepwise.js';
+import { classifyLine, initSync, type StretchKind, vocabulary } from '#lib/wasm/stepwise.js';
 
 /**
  * The path of a file, from the folder of this module. Joined by hand: in a test compiled as for
@@ -49,4 +49,30 @@ export function sandboxOf(map: string): string {
  */
 export function corridor(terrain: string, more = ''): string {
 	return `terrain = '${terrain}'\nrobot = { at = [0, 0], facing = "east" }\n${more}`;
+}
+
+/** The kinds of stretches that a translation of a program keeps as they are written. */
+const KEPT: ReadonlySet<StretchKind> = new Set(['keyword', 'boolean', 'number', 'color', 'symbol']);
+
+/**
+ * The shape of a program, which a translation keeps (see Interface language in specs.md): each
+ * line by its indentation and its stretches, as the core reads them, a word of Stepwise and a
+ * built-in function as they are written, a name, a text and a comment by their kind alone.
+ */
+export function shapeOf(code: string): string[][] {
+	const builtins = new Set<string>(vocabulary().builtins.map(({ name }) => name));
+	return code.split('\n').map((line) => [
+		/^ */u.exec(line)?.[0] ?? '',
+		...classifyLine(line).map(({ kind, from, to }) => {
+			const text = line.slice(from, to);
+			return KEPT.has(kind) || builtins.has(text) ? text : kind;
+		})
+	]);
+}
+
+/** Whether a program holds what a translation writes in its language: a name, a text, a comment. */
+export function holdsWords(code: string): boolean {
+	return shapeOf(code)
+		.flat()
+		.some((piece) => ['name', 'text', 'comment', 'function'].includes(piece));
 }

@@ -70,10 +70,11 @@
 	}
 </script>
 
-<!-- An example speaks the language of the page, as the rest of the interface: its button, its map
-     and its console read their texts from its files, in a section shown in English too. -->
+<!-- The code of an example and the lines it prints are in the language of its section, as its text.
+     Its button, its map and the name and the errors of its console are the interface, in the
+     language of the page, in a section shown in English too. -->
 {#if example.end === 'refused'}
-	<div class="example refused" lang={LANGUAGE}>
+	<div class="example refused">
 		<ExampleCode
 			code={example.code}
 			end={example.end}
@@ -90,13 +91,7 @@
 {:else if run.current}
 	{@const played = run.current.played}
 	{@const fails = example.end === 'fails'}
-	<div
-		class="example"
-		class:prints={run.current.prints && !fails}
-		class:fails
-		class:long
-		lang={LANGUAGE}
-	>
+	<div class="example" class:prints={run.current.prints && !fails} class:fails class:long>
 		<ExampleCode
 			code={example.code}
 			end={example.end}
@@ -104,7 +99,7 @@
 			failed={run.current.failure?.span.line}
 		>
 			<!-- One button, whose icon and name change, so that the keyboard stays on it. -->
-			<span class="control" class:back={state === 'ended'}>
+			<span class="control" class:back={state === 'ended'} lang={LANGUAGE}>
 				<IconButton
 					zone="example"
 					main={state !== 'playing'}
@@ -117,7 +112,7 @@
 				/>
 			</span>
 		</ExampleCode>
-		<div class="map">
+		<div class="map" lang={LANGUAGE}>
 			<MapView scene={played} side={EXAMPLE_CELL} flat />
 		</div>
 		{#if run.current.prints || fails}

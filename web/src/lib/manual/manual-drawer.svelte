@@ -57,12 +57,17 @@
 	const shown = $derived(section && shownFrom(section.text, view.place.anchor));
 
 	/**
-	 * A step of the place in the manual: its name, and the language of its section, which writes
-	 * it; the manual itself has none, a word of the interface.
+	 * A step of the place in the manual: its name, as a text of the manual writes it, and the
+	 * language of its section, which writes it; the manual itself has none, a word of the interface.
 	 */
 	interface PlaceStep {
-		readonly name: string | readonly Inline[];
+		readonly name: readonly Inline[];
 		readonly language?: Language;
+	}
+
+	/** A name of plain words, as a text of the manual writes it. */
+	function plain(text: string): readonly Inline[] {
+		return [{ kind: 'text', text }];
 	}
 
 	/**
@@ -74,8 +79,8 @@
 		if (!section || !shown) return [];
 		const { language } = section;
 		const start: PlaceStep[] = [
-			{ name: t('manual-search-place-manual') },
-			{ name: sectionTitle(section), language }
+			{ name: plain(t('manual-search-place-manual')) },
+			{ name: plain(sectionTitle(section)), language }
 		];
 		return shown.start.kind === 'entry'
 			? [...start, { name: shown.start.part.title, language }]
@@ -171,11 +176,7 @@
 						<p class="place" id={placeId}>
 							<PlacePath {steps}>
 								{#snippet step({ name, language }: PlaceStep)}
-									<span lang={language}
-										>{#if typeof name === 'string'}{name}{:else}<InlineText
-												inlines={name}
-											/>{/if}</span
-									>
+									<span lang={language}><InlineText inlines={name} /></span>
 								{/snippet}
 							</PlacePath>
 						</p>

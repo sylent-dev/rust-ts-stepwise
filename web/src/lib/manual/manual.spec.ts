@@ -2,17 +2,8 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { categoryMessage, menuEntries } from '#lib/command-menu/words.ts';
 import { check, Level, Sandbox, usedWords, vocabulary, type Outcome } from '#lib/core/core.ts';
 import { levelMessage, loadLevels } from '#lib/levels/levels.ts';
-import { loadTestCore } from '#lib/core/test-support.ts';
-import {
-	createBundle,
-	filesOf,
-	findMessage,
-	formatMessage,
-	type Language,
-	LANGUAGES,
-	loadLanguage,
-	type Messages
-} from '#lib/i18n.ts';
+import { loadTestCore, shapeOf } from '#lib/core/test-support.ts';
+import { findMessage, isLanguage, type Language, LANGUAGES, loadLanguage, t } from '#lib/i18n.ts';
 import { elementMessage, MAP_ELEMENTS } from '#lib/legend/legend.ts';
 import { ERROR_FAMILIES, type ErrorFamily } from '#lib/errors/error-family.ts';
 import {
@@ -73,26 +64,6 @@ function folder(texts: Record<string, string>, language: Language = 'en'): Manua
 			() => Promise.resolve(text)
 		])
 	);
-}
-
-/** The Fluent files of every language, each by its path. */
-const localeFiles = import.meta.glob<string>('/locales/*/*.ftl', {
-	query: '?raw',
-	import: 'default',
-	eager: true
-});
-
-/**
- * The text of the message `id` in `language`, English standing in for a message that it doesn't
- * translate, as a page in that language writes it.
- */
-function textIn(language: Language, id: string): string {
-	const english = createBundle('en', filesOf('en', localeFiles)).bundle;
-	const messages: Messages =
-		language === 'en'
-			? [english]
-			: [createBundle(language, filesOf(language, localeFiles)).bundle, english];
-	return formatMessage(messages, id);
 }
 
 /** The entries of a section drawn above their titles, with their drawings and their titles. */
@@ -378,7 +349,7 @@ describe('the manual of the website', () => {
 			const [, language = '', name = ''] = /^\/manual\/([^/]+)\/(.+)\.md$/.exec(path) ?? [];
 			return { language, name };
 		});
-		expect(files.filter(({ language }) => !LANGUAGES.some((one) => one === language))).toEqual([]);
+		expect(files.filter(({ language }) => !isLanguage(language))).toEqual([]);
 		const named = (language: string) =>
 			files.filter((file) => file.language === language).map(({ name }) => name);
 		expect(named('en').toSorted()).toStrictEqual([...SECTION_NAMES].toSorted());
@@ -403,40 +374,48 @@ describe.each(LANGUAGES)('the manual of the website in %s', (language) => {
 
 	// A section of a translation is the English one in its language: an address is the same in
 	// every language, and the text names the lines of its examples.
-	it('translates each section with the anchors of English, in their order, its examples doing what they do in English', () => {
-		for (const section of manual) {
-			const reference = sectionIn(english, section.name);
-			expect(anchorsOf(section.text), section.name).toStrictEqual(anchorsOf(reference.text));
-			expect(drawingsIn(section.text), section.name).toStrictEqual(drawingsIn(reference.text));
-			const examples = examplesIn(section.text);
-			const references = examplesIn(reference.text);
-			expect(examples.length, `${section.name}: its examples`).toBe(references.length);
-			for (const [index, example] of examples.entries()) {
-				const original = references[index];
-				const where = `${section.name}: the example ${JSON.stringify(original?.code.split('\n')[0])}`;
-				expect(example.end, where).toBe(original?.end);
-				if (example.end !== 'refused' && original?.end !== 'refused') {
-					expect(example.map, `${where}, its map`).toBe(original?.map);
+	it.skipIf(language === 'en')(
+		'translates each section with the anchors of English, in their order, its examples doing what they do in English',
+		() => {
+			for (const section of manual) {
+				const reference = sectionIn(english, section.name);
+				expect(anchorsOf(section.text), section.name).toStrictEqual(anchorsOf(reference.text));
+				expect(drawingsIn(section.text), section.name).toStrictEqual(drawingsIn(reference.text));
+				const examples = examplesIn(section.text);
+				const references = examplesIn(reference.text);
+				expect(examples.length, `${section.name}: its examples`).toBe(references.length);
+				for (const [index, example] of examples.entries()) {
+					const original = references[index];
+					const where = `${section.name}: the example ${JSON.stringify(original?.code.split('\n')[0])}`;
+					expect(example.end, where).toBe(original?.end);
+					if (example.end !== 'refused' && original?.end !== 'refused') {
+						expect(example.map, `${where}, its map`).toBe(original?.map);
+					}
+					expect(shapeOf(example.code), where).toStrictEqual(shapeOf(original?.code ?? ''));
+					expect(doneBy(example), where).toStrictEqual(original && doneBy(original));
 				}
-				expect(doneBy(example), where).toStrictEqual(original && doneBy(original));
 			}
 		}
-	});
+	);
 
 	it('names in Commands each built-in function and color as the command menu writes it, in its categories and order', async () => {
 		const commands = sectionIn(manual, 'commands');
-		const menu = await inLanguage(commands.language, () => menuEntries(vocabulary()));
+		const categories = ['move', 'paint', 'carry', 'sense', 'write', 'colors'] as const;
+		// The command menu and its groups in the language of the section.
+		const { menu, titles } = await inLanguage(commands.language, () => ({
+			menu: menuEntries(vocabulary()),
+			titles: categories.map((category) => t(categoryMessage(category)))
+		}));
 		const written = commands.text.parts.map((part) => [
 			part.anchor,
 			plainText(part.title),
 			part.entries.flatMap((entry) => (entry.heading.kind === 'names' ? entry.heading.names : []))
 		]);
 
-		const categories = ['move', 'paint', 'carry', 'sense', 'write', 'colors'] as const;
 		expect(written).toStrictEqual(
-			categories.map((category) => [
+			categories.map((category, index) => [
 				category,
-				textIn(commands.language, categoryMessage(category)),
+				titles[index],
 				menu.filter((entry) => entry.category === category).map((entry) => entry.label)
 			])
 		);
@@ -450,12 +429,15 @@ describe.each(LANGUAGES)('the manual of the website in %s', (language) => {
 		expect(drawn).toHaveLength(entries.length);
 	});
 
-	it('names each element of the map in The map as its legend does, so that the learner finds it there', () => {
+	it('names each element of the map in The map as its legend does, so that the learner finds it there', async () => {
 		const map = sectionIn(manual, 'the-map');
-		const named = drawnEntries(map.text).flatMap(({ drawing, title }) =>
-			drawing === 'painted-passages'
-				? []
-				: [{ title, legend: textIn(map.language, elementMessage(drawing, 'name')) }]
+		// The legend in the language of the section.
+		const named = await inLanguage(map.language, () =>
+			drawnEntries(map.text).flatMap(({ drawing, title }) =>
+				drawing === 'painted-passages'
+					? []
+					: [{ title, legend: t(elementMessage(drawing, 'name')) }]
+			)
 		);
 		expect(named).toHaveLength(MAP_ELEMENTS.length);
 		for (const { title, legend } of named) expect(title).toBe(legend);
@@ -625,9 +607,10 @@ describe.each(LANGUAGES)('the manual of the website in %s', (language) => {
 	});
 });
 
-// The places that the interface gives, the same in every language, which the anchors of a
-// translation are.
-describe('the places of the manual', () => {
+// What the English manual writes in its own words, which a translation writes in its own: when
+// the errors of each family are found, in the sentences of English (`whenFound`). Step 31e2 of
+// roadmap.md writes them in each language, once Errors is translated.
+describe('the English manual', () => {
 	let manual: readonly Section[] = [];
 	beforeAll(async () => {
 		manual = await loadManual();
@@ -645,6 +628,15 @@ describe('the places of the manual', () => {
 			return [family, plainText(found), sentence];
 		});
 		expect(written).toStrictEqual(ERROR_FAMILIES.map((family) => [family, ...whenFound(family)]));
+	});
+});
+
+// The places that the interface gives, the same in every language, which the anchors of a
+// translation are.
+describe('the places of the manual', () => {
+	let manual: readonly Section[] = [];
+	beforeAll(async () => {
+		manual = await loadManual();
 	});
 
 	it('opens each level at a place that exists, and a level without a hint at its start, so that the manual gives no hint either', async () => {

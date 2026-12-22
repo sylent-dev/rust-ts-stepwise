@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { check, classifyLine, usedWords, vocabulary } from '#lib/core/core.ts';
-import { loadTestCore } from '#lib/core/test-support.ts';
+import { check, classifyLine, vocabulary } from '#lib/core/core.ts';
+import { holdsWords, loadTestCore, shapeOf } from '#lib/core/test-support.ts';
 import { LANGUAGES, loadLanguage, t } from '#lib/i18n.ts';
 import { WORD_PLACES } from '#lib/manual/word-places.ts';
 import { wrongMarks } from '#lib/shell/test-support.ts';
@@ -159,11 +159,13 @@ describe.each(LANGUAGES)('the examples of the menu in %s', (language) => {
 		expect(writes(example, word)).toBe(true);
 	});
 
-	it.each(MENU_WORDS)('give %s an example with the words and the lines of English', (word) => {
+	// The same program as English, its names, its texts and its comments translated, which a
+	// translation writes once it has an example that holds them.
+	it.each(MENU_WORDS)('give %s the example of English, its names and texts translated', (word) => {
 		const example = t(wordMessage(word, 'example'));
 		const reference = english.get(word) ?? '';
 
-		expect(usedWords(example)).toEqual(usedWords(reference));
-		expect(example.split('\n')).toHaveLength(reference.split('\n').length);
+		expect(shapeOf(example)).toEqual(shapeOf(reference));
+		if (language !== 'en' && holdsWords(reference)) expect(example).not.toBe(reference);
 	});
 });
