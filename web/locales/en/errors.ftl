@@ -64,7 +64,7 @@ error-unexpected-character-title = { $look ->
         [hidden] This line holds a character that cannot be seen.
        *[seen] The character '{ $character }' has no meaning here.
     }
-error-unexpected-character-rule = Outside a text or a comment, code uses letters, digits, ordinary spaces and the signs of the language.
+error-unexpected-character-rule = Outside a text or a comment, code uses letters, digits, ordinary spaces and the signs of Stepwise.
 
 ## The order of the words.
 

@@ -37,7 +37,7 @@ error-symbol-for-keyword-title = '{ $symbol }' n’est pas un signe de Stepwise.
 error-symbol-for-keyword-rule = Stepwise écrit { $keyword } à la place de '{ $symbol }'.
 
 error-unexpected-character-title = { $look ->
-        [blank] Cette ligne contient un caractère qui ressemble à une espace, mais qui n’en est pas une.
+        [blank] Cette ligne contient un caractère qui ressemble à une espace, sans en être une.
         [hidden] Cette ligne contient un caractère qui ne se voit pas.
        *[seen] Le caractère '{ $character }' n’a pas de sens ici.
     }
@@ -92,13 +92,13 @@ error-expected-name-title = Il manque un nom après let.
 error-expected-name-rule = let est suivi du nom de la variable, puis de '=' et de sa première valeur.
 
 error-keyword-as-name-title = { $keyword } est un mot de Stepwise.
-error-keyword-as-name-rule = Les mots de Stepwise sont réservés : ils ne peuvent pas servir de nom à une variable, une fonction ou un paramètre.
+error-keyword-as-name-rule = Les mots de Stepwise sont réservés : ils ne peuvent pas servir de nom à une variable, à une fonction ou à un paramètre.
 
 error-expected-equal-title = Il manque le '=' après le nom.
 error-expected-equal-rule = Une variable se déclare avec sa première valeur : let, son nom, '=' et la valeur.
 
-error-unexpected-indent-title = Cette ligne est indentée, mais aucun bloc ne s’ouvre au-dessus d’elle.
-error-unexpected-indent-rule = Seules les lignes sous une ligne qui finit par ':' sont plus indentées.
+error-unexpected-indent-title = Cette ligne est indentée, mais aucun bloc ne s’ouvre au-dessus.
+error-unexpected-indent-rule = Seules les lignes sous une ligne qui finit par ':' sont indentées davantage.
 
 error-expected-colon-title = Il manque un ':' à la fin de la ligne.
 error-expected-colon-rule = Une ligne qui ouvre un bloc, avec if, else, while, repeat ou function, finit par ':'.
@@ -128,10 +128,10 @@ error-invalid-parameter-title = Ceci ne peut pas être un paramètre.
 error-invalid-parameter-rule = Les paramètres d’une fonction sont des noms séparés par ','.
 
 # *une profondeur de*, et non *niveaux* : le niveau est celui du jeu.
-error-expression-too-deep-title = Cette valeur est imbriquée trop profondément.
+error-expression-too-deep-title = Cette valeur est trop imbriquée.
 error-expression-too-deep-rule = Une valeur s’imbrique jusqu’à une profondeur de { $limit }, en comptant les blocs autour d’elle.
 
-error-blocks-too-deep-title = Ce bloc est imbriqué trop profondément.
+error-blocks-too-deep-title = Ce bloc est trop imbriqué.
 error-blocks-too-deep-rule = Les blocs s’imbriquent jusqu’à une profondeur de { $limit }.
 
 ## The names and the structure.
@@ -140,7 +140,7 @@ error-break-outside-loop-title = Ce break n’est dans aucune boucle.
 error-break-outside-loop-rule = break quitte le while ou le repeat qui l’entoure, dans la même fonction.
 
 error-return-outside-function-title = Ce return n’est dans aucune fonction.
-error-return-outside-function-rule = return quitte une fonction, et s’écrit à l’intérieur de l’une d’elles.
+error-return-outside-function-rule = return quitte une fonction, et s’écrit à l’intérieur d’une fonction.
 
 error-nested-function-title = Cette fonction est définie à l’intérieur d’un bloc.
 error-nested-function-rule = Les fonctions se définissent dans le programme principal, en dehors de tout bloc.
@@ -148,13 +148,13 @@ error-nested-function-rule = Les fonctions se définissent dans le programme pri
 # *sans accent* : un élève francophone tape `côtés`, dont le é est, pour lui, une lettre entre a
 # et z.
 error-not-snake-case-title = { $name } n’est pas en snake_case.
-error-not-snake-case-rule = Un nom s’écrit en lettres minuscules de a à z, sans accent, avec des chiffres et des tirets bas, et commence par une lettre.
+error-not-snake-case-rule = Un nom utilise des lettres minuscules de a à z sans accent, des chiffres et des tirets bas, et commence par une lettre.
 
 error-reserved-name-title = { $word } est { $belongsTo ->
         [color] une couleur
        *[function] une commande
     } de Stepwise.
-error-reserved-name-rule = Les noms des commandes et des couleurs sont réservés : ils ne peuvent pas servir de nom à une variable, une fonction ou un paramètre.
+error-reserved-name-rule = Les noms des commandes et des couleurs sont réservés : ils ne peuvent pas servir de nom à une variable, à une fonction ou à un paramètre.
 
 error-duplicate-parameter-title = La fonction a déjà un paramètre nommé { $name }.
 error-duplicate-parameter-rule = Deux paramètres d’une fonction ne peuvent pas avoir le même nom.
@@ -163,7 +163,7 @@ error-unknown-name-title = Le nom { $name } n’existe pas.
 error-unknown-name-rule = Une variable se déclare avec let avant d’être utilisée.
 
 error-undeclared-variable-changed-title = { $name } est modifié, mais aucune variable n’a ce nom.
-error-undeclared-variable-changed-rule = Une variable se déclare avec let, puis '=' seul change sa valeur.
+error-undeclared-variable-changed-rule = Une variable se déclare avec let, puis '=' seul modifie sa valeur.
 
 error-variable-before-let-title = { $name } est utilisé avant son let, qui est à la ligne { NUMBER($declared, useGrouping: 0) }.
 error-variable-before-let-rule = Une variable existe de son let jusqu’à la fin de son bloc.
@@ -175,7 +175,7 @@ error-main-variable-in-function-title = { $name } est une variable du programme 
 error-main-variable-in-function-rule = Une fonction ne voit que ses paramètres et ses propres variables.
 
 error-already-declared-title = { $name } est déjà déclaré, à la ligne { NUMBER($first, useGrouping: 0) }.
-error-already-declared-rule = let déclare une variable une seule fois, puis '=' seul change sa valeur.
+error-already-declared-rule = let déclare une variable une seule fois, puis '=' seul modifie sa valeur.
 
 error-duplicate-function-title = Une fonction nommée { $name } est déjà définie, à la ligne { NUMBER($first, useGrouping: 0) }.
 error-duplicate-function-rule = Un nom désigne une seule chose dans tout le programme : deux fonctions ne peuvent pas le partager.
@@ -201,7 +201,7 @@ error-variable-called-rule = Seule une fonction peut être appelée : une varia
 
 # *nommée*, et non *ne s’appelle* : l’appel est celui d’une fonction.
 error-unknown-function-title = Aucune fonction n’est nommée { $name }.
-error-unknown-function-rule = Un appel demande une fonction : une commande, ou une fonction définie au-dessus de lui.
+error-unknown-function-rule = Un appel a besoin d’une fonction : une commande, ou une fonction définie au-dessus de lui.
 
 error-expression-alone-title = Cette ligne contient une valeur seule, qui ne fait rien.
 error-expression-alone-rule = Parmi les valeurs, seul un appel peut occuper une ligne à lui seul.
@@ -297,7 +297,7 @@ error-not-carrying-title = Le robot n’a rien à poser.
 error-not-carrying-rule = drop() a besoin d’un objet porté par le robot.
 
 error-item-already-here-title = Il y a déjà un objet ici.
-error-item-already-here-rule = Une case contient un seul objet à la fois.
+error-item-already-here-rule = Une case a un seul objet à la fois.
 
 error-value-not-color-title = { $function } reçoit { $found ->
         [number] un nombre
@@ -310,4 +310,4 @@ error-line-too-long-title = La ligne que print affiche ferait plus de { $limit }
 error-line-too-long-rule = print() affiche { $limit } caractères au plus sur une ligne, en comptant les espaces entre ses valeurs.
 
 error-internal-title = Stepwise a arrêté le programme par erreur.
-error-internal-rule = C’est une erreur de Stepwise, pas du programme.
+error-internal-rule = L’erreur vient de Stepwise, pas du programme.
