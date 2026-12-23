@@ -331,6 +331,59 @@ test('An entry near the end of the text, opened by its address, marks its part',
 	await expectHere(page, 'Write');
 });
 
+/**
+ * Holds the fonts of the interface back until the function given back is called, its texts laid out
+ * meanwhile in a smaller font, the same on every computer: the text of the manual grows once they
+ * arrive.
+ */
+async function holdFonts(page: Page) {
+	const { promise: released, resolve: release } = Promise.withResolvers<undefined>();
+	// The font that stands in is one of them, under another address.
+	await page.route(/\.woff2$/, async (route) => {
+		await released;
+		await route.continue();
+	});
+	await page.addInitScript(() => {
+		// The page has no element yet: a style sheet of its own.
+		const sheet = new CSSStyleSheet();
+		sheet.replaceSync(`
+			@font-face {
+				font-family: 'Stand-in';
+				src: url('/fonts/manrope/manrope-latin.woff2?stand-in');
+				size-adjust: 80%;
+			}
+			:root {
+				--font-text: 'Manrope', 'Stand-in' !important;
+				--font-code: 'Source Code Pro', 'Stand-in' !important;
+			}`);
+		document.adoptedStyleSheets.push(sheet);
+	});
+	return async () => {
+		await page.evaluate(() => document.fonts.load("1em 'Stand-in'"));
+		release(undefined);
+		await page.evaluate(() => document.fonts.ready);
+	};
+}
+
+test('The place that the address names stays at the top of the text as the fonts arrive and as the window narrows, and the text scrolls from it at the first click', async ({
+	page
+}) => {
+	const releaseFonts = await holdFonts(page);
+	// The page is loaded once its fonts are: its text shows before.
+	await page.goto('manual/loops#break', { waitUntil: 'domcontentloaded' });
+	await expect(page.locator('#break')).toBeAttached();
+	await releaseFonts();
+	await expectScrolledTo(page, 'break');
+
+	// Safari dropped this scroll, once it had kept the place itself.
+	await scrollTo(page, sections(page).getByRole('link', { name: 'while' }));
+
+	await page.setViewportSize({ width: 1000, height: 700 });
+	await expectScrolledTo(page, 'while');
+	await sections(page).getByRole('link', { name: '5. Loops' }).click();
+	await expectScrolledTo(page, '');
+});
+
 /** The field of the search, at the top of the column of the sections. */
 function searchField(page: Page) {
 	return page.getByRole('combobox', { name: 'Search the manual' });
