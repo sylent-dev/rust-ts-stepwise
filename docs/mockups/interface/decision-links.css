@@ -1,0 +1,6 @@
+/* To decide (step 32c): the links of the goal, which had the slate of the walls until the walls turned
+   graphite. 1 is the application today. Goes once decided, the values chosen going to
+   web/src/lib/styles/colors.css. */
+
+/* The graphite of the walls, lighter under the pointer. */
+:root[data-links="2"], :root[data-links="3"][data-theme="day-desk"] { --goal-link: #444c5a; --goal-link-hover: #525b6a; }
