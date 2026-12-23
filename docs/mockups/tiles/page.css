@@ -53,6 +53,3 @@ button[aria-pressed="true"] { background: #e9ecef; color: #1b1d20; border-color:
 .page-table td:nth-child(2) { color: #ffb3a8; font-weight: 600; }
 .page-table td.is-clear { color: #8ee0c8; }
 .page-table i { display: inline-block; width: 14px; height: 14px; margin-right: 8px; border-radius: 3px; vertical-align: -2px; }
-
-.gallery-card.is-wide { width: auto; }
-.gallery-card.is-wide .page-desk { display: flex; flex-wrap: wrap; gap: 24px; align-items: center; padding: 20px; }

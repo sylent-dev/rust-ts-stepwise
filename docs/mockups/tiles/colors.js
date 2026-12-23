@@ -5,9 +5,6 @@ const PAINTS = { red: "#dc2f34", yellow: "#ffb300", blue: "#2459d6" };
 // The outline of a cell to paint: the paint, darker, so that the yellow stands out too.
 const PAINT_OUTLINES = { red: "#b81f27", yellow: "#a86a00", blue: "#1a46ad" };
 
-// The warm tint of the dark cells of a checkerboard.
-const CHECKER_TINT = "#b5812f";
-
 // A floor: its base, and the line between two cells.
 const FLOORS = {
   gray: { title: "Gray (today)", base: "#e1e5ea", line: "#cad1da" },

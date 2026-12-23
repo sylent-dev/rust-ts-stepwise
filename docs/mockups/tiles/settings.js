@@ -7,16 +7,6 @@ const toggle = label => ({ label, toggle: true });
 const titles = table => Object.fromEntries(Object.entries(table).map(([key, { title }]) => [key, title]));
 
 const GROUPS = [
-  { title: "Light on the floor", open: true, settings: {
-    softShade: slider("Soft shade past the shadows", 0, 30, " %", 0.5),
-    softReach: slider("How far it goes", 10, 128),
-    softness: slider("Its softness", 2, 30),
-    footShade: slider("Shade at the foot of the walls", 0, 30, " %", 0.5),
-    sunlight: slider("Sun on the rest of the floor", 0, 100, " %"),
-    sunWarmth: slider("Warmth of the sun", 0, 100, " %"),
-    sunBeside: toggle("Sun only beside the walls"),
-    sweep: slider("Shade away from the sun", 0, 20, " %", 0.5),
-  } },
   { title: "Walls", open: true, settings: {
     wallColor: list("Color", titles(WALLS)),
     shape: list("Shape", { mass: "One mass", blocks: "One block per cell", hedge: "Bumpy, a hedge" }),
@@ -48,7 +38,6 @@ const GROUPS = [
     slabGap: slider("Joint between the slabs", 0, 8, "", 0.5),
     slabRadius: slider("Rounding of the slabs", 0, 20),
     checker: slider("Checkerboard", 0, 16, " %"),
-    checkerTint: slider("Yellow-brown of its dark cells", 0, 30, " %", 0.5),
     floorVariation: slider("Shades from a cell to the next", 0, 12, " %"),
     five: slider("Line every five cells", 0, 40, " %"),
     fineGrid: slider("Fine grid, 16 squares a cell", 0, 60, " %"),
@@ -66,10 +55,8 @@ const GROUPS = [
     shadow: slider("Length of the shadows", 0, 32),
     shadowStrength: slider("Strength of the shadows", 0, 45, " %"),
     robotShadow: slider("Shadow of the robot and items", 0, 10, "", 0.5),
-    border: slider("Low border around the map", 0, 16),
-    boardRadius: slider("Rounding of the corners of floor", 0, 32),
+    boardRadius: slider("Rounding of the map", 0, 32),
     thickness: slider("Thickness of the board", 0, 24),
-    boardDark: slider("Darkness of its side", 0, 100, " %"),
   } },
 ];
 

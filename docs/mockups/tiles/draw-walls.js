@@ -81,17 +81,14 @@ function drawFronts(ground, style, front) {
 
 // The shadow of the walls: their outline moved away from the sun, at the top right, drawn in a few
 // steps so that it touches them. One group, so that two shadows never make a darker overlap.
-function drawShadows(ground, style, shape) {
-  if (style.shadow === 0 || style.shadowStrength === 0) return "";
-  if (ground.wallCells.length === 0 && style.border === 0) return "";
+function drawShadows(ground, style) {
+  if (ground.wallCells.length === 0 || style.shadow === 0 || style.shadowStrength === 0) return "";
   // The gaps between two blocks are too thin to let the light through.
   const path = wallPath(ground, style.shape === "blocks" ? { ...style, shape: "mass" } : style);
   const offset = style.shadow * Math.SQRT1_2;
   // Today's shadow is the wall itself, moved once.
   const steps = style.convex === 0 && style.shadow <= 10 ? 1 : 6;
-  const fromBorder = offset * borderReach(style);
-  const border = style.border > 0 ? `<path d="${aroundPath(ground, shape)}" fill-rule="evenodd" transform="translate(${-fromBorder} ${fromBorder})"/>` : "";
-  return `<g fill="${INK}" opacity="${style.shadowStrength / 100}">${border}${Array.from({ length: steps }, (_, step) => {
+  return `<g fill="${INK}" opacity="${style.shadowStrength / 100}">${Array.from({ length: steps }, (_, step) => {
     const moved = offset * (step + 1) / steps;
     return `<path d="${path}" transform="translate(${-moved} ${moved})"/>`;
   }).join("")}</g>`;

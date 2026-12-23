@@ -50,17 +50,13 @@ const toward = ([fromX, fromY], [toX, toY], length) => {
 };
 const point = values => values.map(value => +value.toFixed(2)).join(" ");
 
-// The loops as a path, its corners rounded: `convex` those that stick out, one radius for all or a
-// function of the cell in the corner, `concave` the others.
+// The loops as a path, its corners rounded: `convex` those that stick out, `concave` the others.
 const roundedPath = (loops, convex, concave) => loops.map(points => points.map((corner, index) => {
   const before = points.at(index - 1);
   const after = points[(index + 1) % points.length];
   const sticksOut = (corner[0] - before[0]) * (after[1] - corner[1]) - (corner[1] - before[1]) * (after[0] - corner[0]) > 0;
   const length = other => Math.hypot(other[0] - corner[0], other[1] - corner[1]);
-  // The cell in the corner lies on the side of the two points around it.
-  const cellOf = axis => corner[axis] / CELL + (before[axis] + after[axis] > 2 * corner[axis] ? 0 : -1);
-  const outside = typeof convex === "function" ? convex(cellOf(0), cellOf(1)) : convex;
-  const radius = Math.min(sticksOut ? outside : concave, length(before) / 2, length(after) / 2);
+  const radius = Math.min(sticksOut ? convex : concave, length(before) / 2, length(after) / 2);
   const start = `${index === 0 ? "M" : "L"}${point(toward(corner, before, radius))}`;
   return radius === 0 ? start : `${start}A${radius} ${radius} 0 0 ${sticksOut ? 1 : 0} ${point(toward(corner, after, radius))}`;
 }).join("") + "Z").join("");
