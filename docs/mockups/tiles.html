@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tiles workshop</title>
+<link rel="icon" type="image/svg+xml" href="../../web/static/favicon.svg">
+<!--
+  Workshop of the tiles of the map (roadmap step 32): directions to start from, then every value
+  tuned by a list or a slider, on maps of the game. The address keeps the choices.
+  The robot, the item and the marks of today are the files of world-elements/daylight/.
+
+  Serve the repository root, then open http://127.0.0.1:<port>/docs/mockups/tiles.html:
+    python3 docs/mockups/serve.py 8765
+-->
+<link rel="stylesheet" href="tiles/page.css">
+<link rel="stylesheet" href="tiles/map.css">
+</head>
+<body>
+<p class="page-warning" id="file-warning" hidden>Opened as a file: serve the repository root (see the comment at the top of this page).</p>
+<header class="page-bar" id="bar"></header>
+<div class="page-layout">
+  <aside class="page-controls" id="controls" aria-label="Settings of the tiles"></aside>
+  <main id="sheet"></main>
+</div>
+<!-- Filters of the color blindness simulation (Machado et al., 2009, full severity). -->
+<svg class="page-filters" aria-hidden="true">
+  <filter id="vision-protanopia"><feColorMatrix type="matrix" values="0.152 1.053 -0.205 0 0  0.115 0.786 0.099 0 0  -0.004 -0.048 1.052 0 0  0 0 0 1 0"/></filter>
+  <filter id="vision-deuteranopia"><feColorMatrix type="matrix" values="0.367 0.861 -0.228 0 0  0.280 0.673 0.047 0 0  -0.012 0.043 0.969 0 0  0 0 0 1 0"/></filter>
+  <filter id="vision-tritanopia"><feColorMatrix type="matrix" values="1.256 -0.077 -0.179 0 0  -0.078 0.931 0.148 0 0  0.005 0.691 0.304 0 0  0 0 0 1 0"/></filter>
+</svg>
+<!-- Plain scripts that share their constants: the colors, the settings and the directions, the
+     drawing (the walls, their tops, the floor, the marks, the map), the maps, then the page. -->
+<script src="tiles/colors.js"></script>
+<script src="tiles/settings.js"></script>
+<script src="tiles/directions.js"></script>
+<script src="tiles/outline.js"></script>
+<script src="tiles/draw-floor.js"></script>
+<script src="tiles/draw-walls.js"></script>
+<script src="tiles/draw-decor.js"></script>
+<script src="tiles/draw-marks.js"></script>
+<script src="tiles/draw-map.js"></script>
+<script src="tiles/maps.js"></script>
+<script src="tiles/drive.js"></script>
+<script src="tiles/page.js"></script>
+</body>
+</html>

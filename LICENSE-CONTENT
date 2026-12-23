@@ -20,6 +20,8 @@ The content is the files and folders below, and only them:
   the sandbox in the other languages, their comments translated
 - docs/mockups/world-elements/daylight/: the drawings of the world elements
   (the floor, the walls, the goals, the item, the robot) and of the logo
+- docs/mockups/tiles.html and docs/mockups/tiles/: the workshop where the tiles
+  of the map are drawn and tuned
 - web/static/favicon.svg: the head of the robot, in the tab of the browser
 - docs/mockups/levels.html and docs/mockups/levels/: the mock-up where the
   levels were designed, its scripts and styles included
