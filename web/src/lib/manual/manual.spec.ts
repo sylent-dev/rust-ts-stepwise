@@ -154,21 +154,46 @@ function familyOf(example: Example): ErrorFamily | undefined {
  */
 const WITHOUT_EXAMPLE = 'endless-recursion';
 
+/** When the errors of a family are found: before running, while running, or either. */
+type FoundWhen = 'before' | 'running' | 'either';
+
+/** The text of the column *Found* of a family, then the first sentence of its part. */
+type FoundSentences = readonly [found: string, lead: string];
+
 /**
- * When the errors of a family are found, as the column *Found* of the table of the families says
- * it, then the first sentence of its part, from the families that the checks and a run give.
+ * How *Errors* says, in each language, when the errors of a family are found: the column *Found*
+ * of the table of the families, then the first sentence of the part of the family.
  */
-function whenFound(family: ErrorFamily): [string, string] {
-	const before = FAMILIES_BEFORE_RUNNING.has(family);
-	const running = FAMILIES_WHILE_RUNNING.has(family);
-	if (before && running) {
-		return [
+const FOUND_WHEN = {
+	en: {
+		before: ['Before running', 'Found before running.'],
+		running: ['While running', 'Found while running.'],
+		either: [
 			'Before or while running',
 			'Found before running when Stepwise sees it in the code, while running otherwise.'
-		];
+		]
+	},
+	fr: {
+		before: ['Avant l’exécution', 'Trouvée avant l’exécution.'],
+		running: ['Pendant l’exécution', 'Trouvée pendant l’exécution.'],
+		either: [
+			'Avant ou pendant l’exécution',
+			'Trouvée avant l’exécution quand Stepwise la voit dans le code, pendant l’exécution sinon.'
+		]
 	}
-	if (before) return ['Before running', 'Found before running.'];
-	if (running) return ['While running', 'Found while running.'];
+} satisfies Record<Language, Record<FoundWhen, FoundSentences>>;
+
+/**
+ * When the errors of a family are found, as *Errors* says it in `language` (`FOUND_WHEN`), from
+ * the families that the checks and a run give.
+ */
+function whenFound(family: ErrorFamily, language: Language): FoundSentences {
+	const before = FAMILIES_BEFORE_RUNNING.has(family);
+	const running = FAMILIES_WHILE_RUNNING.has(family);
+	const sentences = FOUND_WHEN[language];
+	if (before && running) return sentences.either;
+	if (before) return sentences.before;
+	if (running) return sentences.running;
 	throw new Error(`${family}: neither the checks nor a run give an error of this family`);
 }
 
@@ -511,6 +536,24 @@ describe.each(LANGUAGES)('the manual of the website in %s', (language) => {
 		);
 	});
 
+	it('says in Errors when the errors of each family are found, as the checks and a run find them', () => {
+		const errors = sectionIn(manual, 'errors');
+		const [, table, ...families] = errors.text.parts;
+		const lookup = table?.blocks.find((block) => block.kind === 'lookup');
+		const rows = lookup?.kind === 'lookup' ? lookup.table.rows : [];
+		// The column Found of its row, and the first sentence of its part, in the language of the
+		// section.
+		const written = ERROR_FAMILIES.map((family, index) => {
+			const [, found = []] = rows[index] ?? [];
+			const lead = families[index]?.blocks[0];
+			const sentence = lead?.kind === 'paragraph' ? firstSentence(plainText(lead.inlines)) : '';
+			return [family, plainText(found), sentence];
+		});
+		expect(written).toStrictEqual(
+			ERROR_FAMILIES.map((family) => [family, ...whenFound(family, errors.language)])
+		);
+	});
+
 	it('has in each part of a family of Errors examples whose error is of that family, an example per entry but one', () => {
 		const [, , ...families] = sectionIn(manual, 'errors').text.parts;
 		for (const [index, part] of families.entries()) {
@@ -604,30 +647,6 @@ describe.each(LANGUAGES)('the manual of the website in %s', (language) => {
 		}
 		// Every example that gives a solution away, named at once.
 		expect(solutions).toStrictEqual([]);
-	});
-});
-
-// What the English manual writes in its own words, which a translation writes in its own: when
-// the errors of each family are found, in the sentences of English (`whenFound`). Step 31e2 of
-// roadmap.md writes them in each language, once Errors is translated.
-describe('the English manual', () => {
-	let manual: readonly Section[] = [];
-	beforeAll(async () => {
-		manual = await loadManual();
-	});
-
-	it('says in Errors when the errors of each family are found, as the checks and a run find them', () => {
-		const [, table, ...families] = sectionIn(manual, 'errors').text.parts;
-		const lookup = table?.blocks.find((block) => block.kind === 'lookup');
-		const rows = lookup?.kind === 'lookup' ? lookup.table.rows : [];
-		// The column Found of its row, and the first sentence of its part.
-		const written = ERROR_FAMILIES.map((family, index) => {
-			const [, found = []] = rows[index] ?? [];
-			const lead = families[index]?.blocks[0];
-			const sentence = lead?.kind === 'paragraph' ? firstSentence(plainText(lead.inlines)) : '';
-			return [family, plainText(found), sentence];
-		});
-		expect(written).toStrictEqual(ERROR_FAMILIES.map((family) => [family, ...whenFound(family)]));
 	});
 });
 

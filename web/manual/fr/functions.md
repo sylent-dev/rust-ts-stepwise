@@ -54,13 +54,13 @@ Une fonction ne voit que ses paramètres et ses [propres variables](variables#wh
 
 ## `return`
 
-`return` quitte tout de suite la fonction. `return` avec une valeur renvoie cette valeur à l’appel, qui s’en sert comme de n’importe quelle valeur : dans une condition, dans une variable, dans `print()`. Ici, `case_peinte()` est ton propre capteur. Quand une fonction ne renvoie aucune valeur, se servir de son résultat est [une erreur](errors#typeerror).
+`return` quitte tout de suite la fonction. `return` avec une valeur renvoie cette valeur à l’appel, qui s’en sert comme de n’importe quelle valeur : dans une condition, dans une variable, dans `print()`. Ici, `case_est_peinte()` est ton propre capteur. Quand une fonction ne renvoie aucune valeur, se servir de son résultat est [une erreur](errors#typeerror).
 
 ```stepwise
-function case_peinte():
+function case_est_peinte():
     return here_is(red) or here_is(yellow) or here_is(blue)
 
-while not case_peinte():
+while not case_est_peinte():
     forward()
 ```
 

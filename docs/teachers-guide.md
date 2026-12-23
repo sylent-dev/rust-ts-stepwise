@@ -2,13 +2,15 @@
 
 *If you are a learner and you are reading this, well done: you looked in the right place.*
 
+*Ce guide en français : [Guide pour enseigner avec Stepwise](fr/teachers-guide.md).*
+
 Stepwise opens its levels in order: a level done opens the next one. Each level also has a *level code*, two English words, like the passwords of old console games: the code of a level opens it and every level before it, without marking them done.
 
 The interface never shows the codes, so that a learner cannot give the code of a level to a classmate who has not finished the levels before it. They are listed only here, where anyone who looks can read them: the codes make skipping levels harder, not impossible.
 
 ## Where to type a code
 
-On the home screen (**All levels**), choose a locked level on the path. In its panel, on the right, find **Have a code?** under the sentence that names the level to finish first, and type the code in the field below it. Capitals do not matter, nor does the hyphen: `lucky frog` and `luckyfrog` work as well as `LUCKY-FROG`. As soon as the code is right, it turns teal, and the line under the field names its level: *Right code: it unlocks 4. A long way.* Then press **Unlock** or Enter: the panel shows the level of the code, with **Play**. Any locked level works, since the code opens its own level and every level before it. The levels opened stay open in that browser, without being marked done.
+On the home screen (**All levels**), choose a locked level on the path. In its panel, on the right, find **Have a code?** under the sentence that names the level to finish first, and type the code in the field below it. Capitals do not matter, nor does the hyphen: `lucky frog` and `luckyfrog` work as well as `LUCKY-FROG`. As soon as the code is right, it turns teal, and the line under the field names its level: *Right code: it unlocks 4. A long way.* Then press **Unlock** or **Enter**: the panel shows the level of the code, with **Play**. Any locked level works, since the code opens its own level and every level before it. The levels opened stay open in that browser, without being marked done.
 
 ## When to give a code
 

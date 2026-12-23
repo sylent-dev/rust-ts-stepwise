@@ -5,7 +5,7 @@
 //! guessed from it, nor a word of the language, a word of the name of a built-in function
 //! included. The guide for the teachers lists them, chapter by chapter, with the number and the
 //! title of each level, as the interface writes them: it follows the levels when one is added,
-//! or a test says what it should read.
+//! or a test says what it should read. Its French translation links to that list.
 
 use std::collections::{HashMap, HashSet};
 use std::fs;
@@ -118,6 +118,31 @@ fn the_guide_lists_the_code_of_every_level() {
         listed == expected,
         "the codes of {} aren't those of the levels: from {CODES_HEADING:?} to its end, it should \
          read:\n{expected}",
+        file.display()
+    );
+}
+
+/// The French guide for the teachers, `docs/fr/teachers-guide.md`, which links to the codes of the
+/// English one rather than listing them again, so that they are kept in one place.
+fn french_guide_file() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/fr/teachers-guide.md")
+}
+
+#[test]
+fn the_french_guide_links_to_the_codes_of_the_english_one() {
+    let file = french_guide_file();
+    let guide =
+        fs::read_to_string(&file).unwrap_or_else(|error| panic!("{}: {error}", file.display()));
+    // The anchor that GitHub gives the heading of the codes: `the-codes`.
+    let anchor = CODES_HEADING
+        .trim_start_matches('#')
+        .trim()
+        .to_lowercase()
+        .replace(' ', "-");
+    let link = format!("](../teachers-guide.md#{anchor})");
+    assert!(
+        guide.contains(&link),
+        "{} should link to the codes of the English guide: {link}",
         file.display()
     );
 }

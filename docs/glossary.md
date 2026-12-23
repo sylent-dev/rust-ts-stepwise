@@ -44,7 +44,7 @@ How a text is written (its voice, its capitals, its punctuation, its numbers) is
 | A line of cells across the map | *row* | *rangée* | | A *column* is the one of the editor (the 80th column). French: never *ligne*, the one of the code (*Oups, mauvaise rangée*). |
 | What the brush leaves on a cell | *paint* | *peinture* | | |
 | Its tint, and the value that names it (`red`) | *color* | *couleur* | | What a sensor of color is given is *the color given*: *`true` when the robot’s cell has the color given*. French: *la couleur donnée*. |
-| The joint drawn between two painted cells | *painted passage* | | *stroke* | |
+| The joint drawn between two painted cells | *painted passage* | *passage peint* | *stroke* | French: the robot crosses *le pinceau baissé*, and its way is its *trajet*, never *chemin*, the path of the home screen. |
 | What the robot carries | *item* | *objet* | | |
 | Where an item must lie | *slot* | *emplacement* | | *Item slot* in the legend. French: **Emplacement d’objet** in the legend. |
 | A sign of a goal on the map | *mark* | *case marquée* | | Never a cell painted before the run: *the blue cell*. French: the cell that has one, *les quatre cases marquées*. |
@@ -61,7 +61,7 @@ How a text is written (its voice, its capitals, its punctuation, its numbers) is
 | A cell of a hall with a wall on each side | *door* | *porte* | | Defined by the goal of *Blue doors*. The robot stands *in* a door (*Stop in the third door*). A cell painted before the run is named with its color (*the red cell* of *Escape the maze*), never a door. French: the robot is *sur* une porte, as *sur une case*, where English says *in* (*Arrête-toi sur la troisième porte*; decided with the owner on 2026-12-22). |
 | A painted cell that turns or stops the robot | *sign* | *panneau* | | Set by the title *Follow the signs*. A *sign* is also `+` or `:` (see Programming): the two never meet in a level. French: *des panneaux peints au sol*; never *signe*, the one of the code. |
 | A gap in a wall | *opening* | *ouverture* | *passage* | |
-| The rising and falling ground of *Big waves* | *wave* | *vague* | | The robot *crosses* the waves, never *rides* them. The underline of an error is a *wavy line*. French: *traverser* les vagues, *le pied de la vague*. |
+| The rising and falling ground of *Big waves* | *wave* | *vague* | | The robot *crosses* the waves, never *rides* them. The underline of an error is a *wavy line*. French: *traverser* les vagues, *le pied de la vague*; the underline of an error is a *trait ondulé*, and every line drawn on the screen or on the map a *trait* (*un fin trait vertical* after the 80th column, *un trait plus épais* every five cells), never a *ligne*, the one of the code. |
 
 ## The robot
 
@@ -101,6 +101,7 @@ How a text is written (its voice, its capitals, its punctuation, its numbers) is
 | The state of a level | *open*, *locked* | *ouvert*, *verrouillé* | | **Unlock** with a level code. A screen reader hears *to play* for an open stone of the path, where *open* alone would sound like an order. French: **Déverrouiller** with a level code, *verrouillé* as a line of the editor; a screen reader hears *à jouer*. |
 | The two words that open a level (`GREEN-OWL`) | *level code* | *code de niveau* | | *code* alone in the field of a locked level, where nothing else is a code. French: *code* alone in the field. |
 | What the browser keeps | *progress* | *progression* | | |
+| Who plays, who teaches | *learner*, *teacher* | *élève*, *enseignant ou enseignante* | | A *classmate* is another learner. French: *les élèves*, which has no gender, and *Si tu es élève*, without an article; a *classmate* is *quelqu’un de ta classe* (*de leur classe* in the guide for the teachers), never *un camarade*, which has a gender; a text that names the teacher names both (*ton enseignant ou ton enseignante*), and the guide for the teachers says *vous* to them. |
 
 ## Menus, keys and settings
 

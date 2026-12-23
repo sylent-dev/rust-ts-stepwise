@@ -105,7 +105,7 @@ Follow [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.
 - Run it once per pull request, on the whole branch, to save tokens; a step too large for one review is split into sub-steps in `roadmap.md`.
 - It writes its recommendations, in French, to `outputs/<YYYY-MM-DD>-<branch>-code-review.md`. These notes are ignored by Git.
 - When the pull request touches the animations (the map, the robot, a transition of the interface), also run the `animation-reviewer` subagent (`.claude/agents/animation-reviewer.md`), once, beside `code-reviewer`: it checks what can be measured (an action visible long enough at every speed, the state at rest in both themes, the stacking order, less motion), the taste staying with the owner. It writes to `outputs/<YYYY-MM-DD>-<branch>-animation-review.md`.
-- When the pull request changes texts that the learners or the teachers read (`web/locales/`, `web/manual/`, the starting codes of `web/levels/`, `docs/teachers-guide.md`), also run the shared `i18n-reviewer` agent, once, beside `code-reviewer` when the code changes too: it reads the facts of Stepwise in `docs/agents.md` and the glossary, `docs/glossary.md`, and writes, in French, to `outputs/<YYYY-MM-DD>-<branch>-i18n-review.md`.
+- When the pull request changes texts that the learners or the teachers read (`web/locales/`, `web/manual/`, the starting codes of `web/levels/`, `docs/teachers-guide.md` and its translation in `docs/fr/`), also run the shared `i18n-reviewer` agent, once, beside `code-reviewer` when the code changes too: it reads the facts of Stepwise in `docs/agents.md` and the glossary, `docs/glossary.md`, and writes, in French, to `outputs/<YYYY-MM-DD>-<branch>-i18n-review.md`.
 - Summarize the recommendations to the user and apply only the ones they approve, then open the pull request.
 
 ## Development
@@ -122,7 +122,7 @@ Follow [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.
   - `cargo clippy --workspace --all-features --target wasm32-unknown-unknown -- -D warnings`
   - `cargo test --workspace --all-features`
   - in `web/`, when it or the Rust code changed: `npm run lint`, `npm run check`, `npm test`, `npm run build` and `npm run test:e2e` (the tests in a real browser, which build the website again; their browser installed with `npx playwright install --only-shell chromium`, again when Playwright is updated, and the whole Chromium to watch a test, `--headed` or `--debug`: `npx playwright install chromium`)
-- The same checks run in CI (`.github/workflows/ci.yml`) on every pull request; a pull request that changes only documentation skips them.
+- The same checks run in CI (`.github/workflows/ci.yml`) on every pull request; a pull request that changes only documentation skips them, but for the guides for the teachers, which `cargo test` reads.
 - `unsafe` code is forbidden and Clippy pedantic lints are enabled (see `[workspace.lints]` in `Cargo.toml`); an exception to a lint is an `#[expect(..., reason = "...")]`, never an `#[allow]`.
 - The core never panics: the lints at the top of `crates/core/src/lib.rs` and the methods forbidden by `clippy.toml` rule out `unwrap`, `expect`, indexing, `panic!`, unchecked arithmetic and the like outside the tests, in `crates/core` and `crates/wasm`. A panic would abort the WebAssembly module and the page; return an error instead.
 - `rust-version` in `Cargo.toml` is the minimum Rust version: CI also builds with it. Raise it when a dependency or a language feature needs a newer Rust.
