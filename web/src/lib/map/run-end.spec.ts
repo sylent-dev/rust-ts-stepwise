@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Outcome } from '#lib/core/core.ts';
 import type { Motion } from './motion.ts';
-import { eyesOf, flagSize, hopShadow, missedCells } from './run-end.ts';
+import { eyesOf, flagSize, missedCells } from './run-end.ts';
 import { worldOf } from './test-support.ts';
 
 describe('eyesOf', () => {
@@ -107,18 +107,5 @@ describe('flagSize', () => {
 		expect(flagSize(undefined, 0, 2, 3)).toBe(1);
 		expect(flagSize({ ...notMet, action: 'passed' }, 0, 2, 3)).toBe(1);
 		expect(flagSize({ ...notMet, lessMotion: true }, 0, 2, 3)).toBe(1);
-	});
-});
-
-describe('hopShadow', () => {
-	it('moves the shadow away toward the bottom left as the robot rises, lighter', () => {
-		expect(hopShadow({ x: 0, y: 0, angle: 0, lift: 1 })).toEqual({ reach: 7, opacity: 0.22 * 0.7 });
-		const low = hopShadow({ x: 0, y: 0, angle: 0, lift: 0.5 });
-		expect(low?.reach).toBe(3.5);
-	});
-
-	it('draws no shadow on the floor, where the robot covers it', () => {
-		expect(hopShadow({ x: 0, y: 0, angle: 0 })).toBeUndefined();
-		expect(hopShadow({ x: 0, y: 0, angle: 0, lift: 0 })).toBeUndefined();
 	});
 });

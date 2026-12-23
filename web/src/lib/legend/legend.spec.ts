@@ -41,15 +41,15 @@ describe('the elements of the legend', () => {
 		return layer?.kind === 'element' ? layer.name : layer?.kind;
 	}
 
-	it('each draw on a floor, but the wall', () => {
-		const grounds = MAP_ELEMENTS.map((element) => drawnBy(layersOf(element)[0]));
-		expect(grounds).toEqual(['floor', 'wall', ...Array<string>(7).fill('floor')]);
+	it('each draw on a floor', () => {
+		const grounds = new Set(MAP_ELEMENTS.map((element) => drawnBy(layersOf(element)[0])));
+		expect([...grounds]).toEqual(['floor']);
 	});
 
 	it('each draw what they name, over their ground', () => {
 		expect(MAP_ELEMENTS.map((element) => drawnBy(layersOf(element).at(-1)))).toEqual([
 			'floor',
-			'wallEdge',
+			'wall',
 			'paint',
 			'goal-paint',
 			'item',

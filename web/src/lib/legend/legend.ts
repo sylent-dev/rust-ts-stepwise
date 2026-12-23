@@ -6,20 +6,15 @@ import type { MapElement } from '#lib/core/core.ts';
 import { ACROSS, onFloor, robot, type DrawnCell } from '#lib/map/drawn-cell.ts';
 
 /**
- * What each element draws, as the mock-up draws it: on its floor, but the wall, with its rim and
- * its edge, as between two floors. The paint is red, whatever the colors of the map, and the robot
+ * What each element draws, as the mock-up draws it: on its floor. The paint is red, whatever the colors of the map, and the robot
  * faces east, its eyes on the side where it goes.
  */
 const LAYERS = {
 	floor: onFloor(),
-	wall: [
-		{ kind: 'element', name: 'wall' },
-		{ kind: 'element', name: 'wallRim' },
-		{ kind: 'element', name: 'wallEdge' }
-	],
+	wall: onFloor({ kind: 'wall' }),
 	paint: onFloor({ kind: 'paint', color: 'red', passages: ACROSS }),
 	'goal-paint': onFloor({ kind: 'goal-paint', color: 'red', passages: ACROSS }),
-	item: onFloor({ kind: 'element', name: 'item' }),
+	item: onFloor({ kind: 'item' }),
 	'goal-item': onFloor({ kind: 'element', name: 'goalItem' }),
 	robot: onFloor(robot('east')),
 	'goal-stand': onFloor({ kind: 'element', name: 'goalStand' }),

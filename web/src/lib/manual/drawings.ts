@@ -42,11 +42,7 @@ function row(...cells: DrawnCell[]): Drawing {
  */
 const DRAWINGS = {
 	floor: row(onFloor()),
-	wall: row([
-		{ kind: 'element', name: 'wall' },
-		{ kind: 'element', name: 'wallRim' },
-		{ kind: 'element', name: 'wallEdge' }
-	]),
+	wall: row(onFloor({ kind: 'wall' })),
 	paint: row(onFloor(paint('red')), onFloor(paint('yellow')), onFloor(paint('blue'))),
 	'painted-passages': {
 		...row(
@@ -56,7 +52,7 @@ const DRAWINGS = {
 		joined: true
 	},
 	'goal-paint': row(onFloor({ kind: 'goal-paint', color: 'red', passages: ACROSS })),
-	item: row(onFloor({ kind: 'element', name: 'item' }), onFloor(robot('east', true))),
+	item: row(onFloor({ kind: 'item' }), onFloor(robot('east', true))),
 	'goal-item': row(onFloor({ kind: 'element', name: 'goalItem' })),
 	robot: {
 		columns: 2,

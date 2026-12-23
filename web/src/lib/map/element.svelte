@@ -10,23 +10,9 @@
 		name: WorldElement;
 		x?: number;
 		y?: number;
-		/**
-		 * A part of the mass of the walls, which reaches one unit past its cell on each side: two
-		 * walls side by side then meet without a seam, even where the edge between them falls
-		 * between two pixels of the screen (a zoom of 125 or 150 %).
-		 */
-		joined?: boolean;
 	}
 
-	let { name, x = 0, y = 0, joined = false }: Props = $props();
-
-	const reach = $derived(joined ? 1 : 0);
+	let { name, x = 0, y = 0 }: Props = $props();
 </script>
 
-<image
-	href={worldElements[name]}
-	x={x * CELL - reach}
-	y={y * CELL - reach}
-	width={CELL + 2 * reach}
-	height={CELL + 2 * reach}
-/>
+<image href={worldElements[name]} x={x * CELL} y={y * CELL} width={CELL} height={CELL} />

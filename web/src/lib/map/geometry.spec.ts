@@ -1,31 +1,19 @@
 import { describe, expect, it } from 'vitest';
-import { cellAt, isFloor, paintAt, placedCells, placedFloors } from './geometry.ts';
+import { cellAt, paintAt, placedFloors } from './geometry.ts';
 import { worldOf } from './test-support.ts';
 
-describe('placedCells', () => {
-	it('places the cells row by row from the top left', () => {
-		const places = placedCells(worldOf(['.#', 'o.', '..'])).map(({ x, y, cell }) => [
+describe('placedFloors', () => {
+	it('keeps the floor cells alone, with their places, row by row from the top left', () => {
+		const places = placedFloors(worldOf(['.#', '#o', '..'])).map(({ x, y, cell }) => [
 			x,
 			y,
-			cell.type
+			cell.item
 		]);
-		expect(places).toEqual([
-			[0, 0, 'floor'],
-			[1, 0, 'wall'],
-			[0, 1, 'floor'],
-			[1, 1, 'floor'],
-			[0, 2, 'floor'],
-			[1, 2, 'floor']
-		]);
-	});
-});
-
-describe('placedFloors', () => {
-	it('keeps the floor cells alone, with their places', () => {
-		const places = placedFloors(worldOf(['.#', '#o'])).map(({ x, y, cell }) => [x, y, cell.item]);
 		expect(places).toEqual([
 			[0, 0, false],
-			[1, 1, true]
+			[1, 1, true],
+			[0, 2, false],
+			[1, 2, false]
 		]);
 	});
 });
@@ -47,15 +35,6 @@ describe('cellAt', () => {
 		]) {
 			expect(cellAt(world, at)).toBeUndefined();
 		}
-	});
-});
-
-describe('isFloor', () => {
-	it('tells a floor from a wall, outside the map counting as a wall', () => {
-		const world = worldOf(['.#']);
-		expect(isFloor(world, { x: 0, y: 0 })).toBe(true);
-		expect(isFloor(world, { x: 1, y: 0 })).toBe(false);
-		expect(isFloor(world, { x: 2, y: 0 })).toBe(false);
 	});
 });
 

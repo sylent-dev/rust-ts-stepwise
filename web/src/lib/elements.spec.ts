@@ -1,14 +1,18 @@
 // The drawings of the robot that becomes the head of the logo end as the logo, which a learner who
 // asked for less motion sees at once: each holds the shapes of logo.svg as they are, and hides the
-// parts of the robot that go (see World elements in docs/technical-choices.md).
+// parts of the robot that go (see World elements in docs/technical-choices.md). The shadows of the
+// robot and of the item have the shape of what casts them.
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { robotToLogoDrawing, robotToLogoLitDrawing } from './elements.ts';
 
-const logoDrawing = readFileSync(
-	new URL('../../../docs/mockups/world-elements/daylight/logo.svg', import.meta.url),
-	'utf8'
-);
+/** The text of a drawing, by the name of its file. */
+function readDrawing(name: string): string {
+	const file = `../../../docs/mockups/world-elements/daylight/${name}.svg`;
+	return readFileSync(new URL(file, import.meta.url), 'utf8');
+}
+
+const logoDrawing = readDrawing('logo');
 
 /** A shape of a drawing: its tag and its attributes. */
 interface Shape {
@@ -91,5 +95,19 @@ describe.each([
 				(body !== undefined && index < (places[0] ?? -1) && inside(shape, body));
 			expect(hidden, drawn(shape)).toBe(true);
 		}
+	});
+});
+
+describe.each([
+	['robot', 3],
+	['item', 1]
+])('the shadow of the %s', (name, count) => {
+	const ink = '#222935';
+
+	it('is the shapes of its outline, in the ink of the world', () => {
+		const outline = shapesOf(readDrawing(name)).slice(0, count);
+		expect(outline).toHaveLength(count);
+		for (const { attributes } of outline) attributes.set('fill', ink);
+		expect(shapesOf(readDrawing(`${name}-shadow`)).map(drawn)).toEqual(outline.map(drawn));
 	});
 });

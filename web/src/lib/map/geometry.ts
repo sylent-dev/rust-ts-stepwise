@@ -24,24 +24,15 @@ export const STEPS: Readonly<Record<Direction, Point>> = {
 /** A floor cell, which may hold a paint and an item. */
 export type Floor = Extract<Cell, { type: 'floor' }>;
 
-/** A cell with its place. */
-export interface PlacedCell<Kind extends Cell = Cell> extends Point {
-	cell: Kind;
-}
-
-/** The cells of a world with their places, row by row from the top left. */
-export function placedCells(world: World): PlacedCell[] {
-	return world.cells.map((cell, index) => ({
-		x: index % world.width,
-		y: Math.floor(index / world.width),
-		cell
-	}));
+/** A floor cell with its place. */
+export interface PlacedFloor extends Point {
+	cell: Floor;
 }
 
 /** The floor cells of a world with their places, row by row from the top left. */
-export function placedFloors(world: World): PlacedCell<Floor>[] {
-	return placedCells(world).flatMap(({ x, y, cell }) =>
-		cell.type === 'floor' ? [{ x, y, cell }] : []
+export function placedFloors({ width, cells }: World): PlacedFloor[] {
+	return cells.flatMap((cell, index) =>
+		cell.type === 'floor' ? [{ x: index % width, y: Math.floor(index / width), cell }] : []
 	);
 }
 
@@ -49,11 +40,6 @@ export function placedFloors(world: World): PlacedCell<Floor>[] {
 export function cellAt(world: World, { x, y }: Point): Cell | undefined {
 	const inside = x >= 0 && y >= 0 && x < world.width && y < world.height;
 	return inside ? world.cells[y * world.width + x] : undefined;
-}
-
-/** Whether the cell at a place is a floor: a wall, and outside the map, are not. */
-export function isFloor(world: World, at: Point): boolean {
-	return cellAt(world, at)?.type === 'floor';
 }
 
 /** The color of the paint of the cell at a place, if it has some. */

@@ -13,11 +13,15 @@ interface Stroke {
 
 /** A layer of a cell. */
 export type CellLayer =
-	/** A drawing of the sheet of the world elements. */
+	/** A drawing of the sheet of the world elements, as it is. */
 	| { readonly kind: 'element'; readonly name: WorldElement }
 	/** A paint laid, or one to do. */
 	| (Stroke & { readonly kind: 'paint' })
 	| (Stroke & { readonly kind: 'goal-paint' })
+	/** A wall of one cell, smaller than its cell so that the floor shows around it. */
+	| { readonly kind: 'wall' }
+	/** An item on the floor, with its shadow. */
+	| { readonly kind: 'item' }
 	/** The robot, at rest, with the item of its bay when it carries one. */
 	| { readonly kind: 'robot'; readonly facing: Direction; readonly carrying: boolean };
 

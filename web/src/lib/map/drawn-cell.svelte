@@ -5,11 +5,14 @@
 	import { restingCarry } from './carry-motion.ts';
 	import type { CellLayer, DrawnCell } from './drawn-cell.ts';
 	import Element from './element.svelte';
-	import { CELL } from './geometry.ts';
+	import { CELL, MIDDLE } from './geometry.ts';
 	import GoalStroke from './goal-stroke.svelte';
+	import Item from './item.svelte';
 	import { restingPose, type Pose } from './motion.ts';
 	import PaintStroke from './paint-stroke.svelte';
 	import Robot from './robot.svelte';
+	import { ONE_WALL } from './walls.ts';
+	import Walls from './walls.svelte';
 
 	interface Props {
 		layers: DrawnCell;
@@ -18,6 +21,12 @@
 	}
 
 	let { layers, side }: Props = $props();
+
+	/**
+	 * A wall alone, from the middle of its cell: its front, as dark as the panels of Night Desk,
+	 * and its shadow show on the floor around it.
+	 */
+	const SMALLER = `translate(${MIDDLE} ${MIDDLE}) scale(0.7) translate(${-MIDDLE} ${-MIDDLE})`;
 
 	/** The robot at rest on its cell, facing its way. */
 	function poseOf({ facing, carrying }: Extract<CellLayer, { kind: 'robot' }>): Pose {
@@ -33,6 +42,10 @@
 			<PaintStroke x={0} y={0} color={layer.color} passages={layer.passages} />
 		{:else if layer.kind === 'goal-paint'}
 			<GoalStroke x={0} y={0} color={layer.color} passages={layer.passages} />
+		{:else if layer.kind === 'wall'}
+			<g transform={SMALLER}><Walls walls={ONE_WALL} /></g>
+		{:else if layer.kind === 'item'}
+			<Item x={0} y={0} />
 		{:else}
 			<Robot pose={poseOf(layer)} carry={restingCarry(layer.carrying, false)} />
 		{/if}
