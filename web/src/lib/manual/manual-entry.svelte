@@ -33,11 +33,13 @@
 </section>
 
 <style>
-	/* An entry: its heading in the margin, what it says beside it, a thin line between two. */
+	/* An entry: its heading in the margin, as wide as the longest name, the 23 characters of
+	   `start_painting(couleur)`, what it says beside it, a thin line between two. Both are counted in
+	   example-width.ts. */
 	.entry {
 		display: grid;
-		grid-template-columns: 190px minmax(0, 1fr);
-		gap: 0 var(--space-16);
+		grid-template-columns: 194px minmax(0, 1fr);
+		gap: 0 var(--space-8);
 		margin-top: var(--space-24);
 		padding-top: var(--space-16);
 		border-top: 1px solid var(--hover);

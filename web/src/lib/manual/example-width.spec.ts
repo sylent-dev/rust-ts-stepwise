@@ -1,27 +1,31 @@
 import { describe, expect, it } from 'vitest';
-import { BESIDE_MAP_CHARACTERS, exampleWidth } from './example-width.ts';
+import { isLong } from './example-width.ts';
 
-describe('exampleWidth', () => {
-	it('is the length of the longest line', () => {
-		expect(exampleWidth('forward()\nturn_left()\n', 'ends')).toBe('turn_left()'.length);
+/** A code of one line of `length` characters. */
+const line = (length: number) => 'x'.repeat(length);
+
+describe('isLong', () => {
+	it('holds a longest line of 35 characters beside the map', () => {
+		expect(isLong(`forward()\n${line(35)}\n`, 'ends')).toBe(false);
+		expect(isLong(`forward()\n${line(36)}\n`, 'ends')).toBe(true);
 	});
 
 	it('counts a tab as four spaces', () => {
-		expect(exampleWidth('repeat 2:\n\tforward()', 'refused')).toBe(4 + 'forward()'.length + 4);
+		expect(isLong(`repeat 2:\n\t${line(31)}`, 'ends')).toBe(false);
+		expect(isLong(`repeat 2:\n\t${line(32)}`, 'ends')).toBe(true);
 	});
 
 	it('counts the numbers of an example with an error, and the cross of one that stops on it', () => {
-		const code = 'repeat 4:\n    forward()';
-		expect(exampleWidth(code, 'refused')).toBe(exampleWidth(code, 'ends') + 4);
-		expect(exampleWidth(code, 'fails')).toBe(exampleWidth(code, 'ends') + 6);
+		expect(isLong(line(31), 'refused')).toBe(false);
+		expect(isLong(line(32), 'refused')).toBe(true);
+		expect(isLong(line(30), 'fails')).toBe(false);
+		expect(isLong(line(31), 'fails')).toBe(true);
 	});
 
 	it('holds a line of a few calls beside the map, not the long condition of return', () => {
-		expect(exampleWidth('    print(cells + 2, cells - 2)', 'ends')).toBeLessThanOrEqual(
-			BESIDE_MAP_CHARACTERS
+		expect(isLong('    print(cells + 2, cells - 2)', 'ends')).toBe(false);
+		expect(isLong('    return here_is(red) or here_is(yellow) or here_is(blue)', 'ends')).toBe(
+			true
 		);
-		expect(
-			exampleWidth('    return here_is(red) or here_is(yellow) or here_is(blue)', 'ends')
-		).toBeGreaterThan(BESIDE_MAP_CHARACTERS);
 	});
 });

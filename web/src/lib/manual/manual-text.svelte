@@ -70,6 +70,14 @@
 		}
 	}
 
+	/* A text under 568 pixels, in a window under about 820, the smallest of the manual being 800: 12
+	   pixels on its sides, so that the long condition of `return`, 59 characters, is never cut. */
+	@container manual-text (width < 568px) {
+		article {
+			padding-inline: var(--space-12);
+		}
+	}
+
 	h1 {
 		margin: 0 0 var(--space-8);
 		font: var(--weight-strong) var(--size-display) / var(--line-title) var(--font-text);

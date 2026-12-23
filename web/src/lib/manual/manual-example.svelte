@@ -33,7 +33,7 @@
 	import { EXAMPLE_CELL } from './example-cell.ts';
 	import ExampleConsole from './example-console.svelte';
 	import { wavePlace } from './example-lines.ts';
-	import { BESIDE_MAP_CHARACTERS, exampleWidth } from './example-width.ts';
+	import { isLong } from './example-width.ts';
 	import { ExampleRun } from './example-run.svelte.ts';
 	import type { Example } from './manual-section.ts';
 
@@ -61,8 +61,8 @@
 
 	const state = $derived(run.current?.state ?? 'ready');
 
-	/** Whether its code is too wide to stand beside its map in the narrowest text that keeps them so. */
-	const long = $derived(exampleWidth(example.code, example.end) > BESIDE_MAP_CHARACTERS);
+	/** Whether its map goes under its code as soon as the text narrows. */
+	const long = $derived(isLong(example.code, example.end));
 
 	/** An error while running, as the console lists it. */
 	function listed(error: RuntimeError | undefined) {
@@ -198,8 +198,8 @@
 	/* A text too narrow for the code and its map side by side: the map goes under the code,
 	   centered on its grey, the console under the map (decided on 2026-12-10, on the mock-up). A
 	   code refused keeps its console under it, without a map. Under 640 pixels of text, in a window
-	   under about 890, every example, whose code holds BESIDE_MAP_CHARACTERS there; under 840, in a
-	   window under about 1090, an example whose code is wider, as the long condition of `return`. */
+	   under about 890, every example; under 840, in a window under about 1090, an example whose code
+	   is too wide to stand beside it there (`isLong`), as the long condition of `return`. */
 	@container manual-text (width < 840px) {
 		.example.long:not(.refused) {
 			grid-template-rows: none;
