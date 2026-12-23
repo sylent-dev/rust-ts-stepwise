@@ -5,23 +5,45 @@
 // knows the classes and the markup that the tests read.
 import { test as base, expect, type Locator, type Page, type Request } from '@playwright/test';
 
+/** Something for each browser of the tests (playwright.config.ts). */
+type PerBrowser<Value> = Record<'chromium' | 'firefox' | 'webkit', Value>;
+
 /**
  * What a browser writes by itself about a page that has nothing wrong. Firefox, when a page places
  * something as a block scrolls, as the editor does; WebKit, and Firefox on a slow computer, for a
  * font asked for by the page itself (app.html) when the text that shows it comes late, though it
- * uses that very file.
+ * uses that very file. Chromium says so of a font asked for twice, which is a fault.
  */
-const HARMLESS = [/a scroll-linked positioning effect/, /preloaded (?:using|with) link preload/];
+const HARMLESS = {
+	chromium: [],
+	firefox: [/a scroll-linked positioning effect/, /preloaded with link preload/],
+	webkit: [/preloaded using link preload/]
+} satisfies PerBrowser<RegExp[]>;
+
+/**
+ * What a page writes of a file that the browser gives up as the page is left, an error that no
+ * learner sees: a script, a style, the core, a drawing of the title screen. Firefox gives an error
+ * written by the page no text of its own.
+ */
+const GIVEN_UP = {
+	chromium: [],
+	firefox: [/Loading failed for the module/, /JSHandle@object$/],
+	webkit: [
+		/Load failed$/,
+		/Importing a module script failed/,
+		/Unable to preload CSS/,
+		/EncodingError: Loading error/
+	]
+} satisfies PerBrowser<RegExp[]>;
 
 /**
  * The test of Playwright, which fails when the page throws, or writes an error or a warning: a
- * message missing from the Fluent files, an effect that throws, the core that can't load. A page
- * left while it still loads isn't heard from there on: Firefox and WebKit give up its files, and
- * each one is an error that no learner sees.
+ * message missing from the Fluent files, an effect that throws, the core that can't load. While a
+ * page is left for another one, the files given up are left out, and nothing else.
  */
 export const test = base.extend<{ quietPage: undefined }>({
 	quietPage: [
-		async ({ page }, use) => {
+		async ({ page, browserName }, use) => {
 			const heard: string[] = [];
 			let leaving = false;
 			let answered = false;
@@ -32,7 +54,7 @@ export const test = base.extend<{ quietPage: undefined }>({
 			};
 			// Firefox gives the files up before it says that it leaves the page: the test that asks
 			// for another one says it first, and a page that leaves by itself, when it does. An
-			// address that only changes its `#` asks for no page: the test hears again once there.
+			// address that only changes its `#` asks for no page: it is there at once.
 			const leaveBy = async <Answer>(ask: () => Promise<Answer>): Promise<Answer> => {
 				leave();
 				try {
@@ -58,13 +80,19 @@ export const test = base.extend<{ quietPage: undefined }>({
 			page.on('framenavigated', (frame) => {
 				if (frame === page.mainFrame() && answered) leaving = false;
 			});
+			page.on('load', () => {
+				leaving = false;
+			});
 			page.on('pageerror', (error) => {
-				if (!leaving) heard.push(error.message);
+				heard.push(error.message);
 			});
 			page.on('console', (message) => {
-				if (leaving) return;
 				if (message.type() !== 'error' && message.type() !== 'warning') return;
-				if (HARMLESS.some((notice) => notice.test(message.text()))) return;
+				const expected: readonly RegExp[] = [
+					...HARMLESS[browserName],
+					...(leaving ? GIVEN_UP[browserName] : [])
+				];
+				if (expected.some((notice) => notice.test(message.text()))) return;
 				// A file that doesn't come is named apart from its message.
 				const { url } = message.location();
 				heard.push(url ? `${message.text()} (${url})` : message.text());
@@ -164,18 +192,32 @@ export function codeOf(page: Page): Locator {
 }
 
 /**
- * Replaces the whole code, as a text pasted: the editor indents nothing by itself. The code, the
- * one of the page in English unless `code` gives it, is selected with the keys, as a learner does:
- * `fill` selects it and writes at once, before Firefox has told the editor what is selected, and
- * the code before stays at times.
+ * Writes over the whole code, as a text pasted, whether the editor takes it or not: it indents
+ * nothing by itself. The code, the one of the page in English unless `code` gives it, is selected
+ * with the keys, as a learner does: `fill` selects it and writes at once, before Firefox has told
+ * the editor what is selected, and the code before stays at times.
  */
-export async function writeCode(page: Page, text: string, code = codeOf(page)): Promise<void> {
+export async function writeOver(page: Page, text: string, code = codeOf(page)): Promise<void> {
 	await code.focus();
 	// The keys of the computer that the page believes it is on: a test may say one of Apple.
 	const apple = await page.evaluate(() => navigator.platform.startsWith('Mac'));
 	await page.keyboard.press(apple ? 'Meta+A' : 'Control+A');
 	if (text === '') await page.keyboard.press('Delete');
 	else await page.keyboard.insertText(text);
+}
+
+/**
+ * Replaces the whole code, as `writeOver`, and waits until the lines that the editor draws are
+ * those of the text, up to its last one, where the cursor is.
+ */
+export async function writeCode(page: Page, text: string, code = codeOf(page)): Promise<void> {
+	await writeOver(page, text, code);
+	await expect
+		.poll(async () => {
+			const drawn = await codeText(page);
+			return text.endsWith(drawn) ? text : drawn;
+		})
+		.toBe(text);
 }
 
 /** A line of the code, from 1, among the lines that the editor draws, as `codeText` reads them. */

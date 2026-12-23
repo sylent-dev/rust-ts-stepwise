@@ -6,6 +6,7 @@ import {
 	codeOf,
 	codeText,
 	expect,
+	expectCode,
 	expectNoFlash,
 	openSandbox,
 	stateOf,
@@ -50,6 +51,9 @@ test('A locked code says why it refuses a change, until Reset', async ({ page })
 	await writeCode(page, 'pasted');
 	await page.keyboard.press('ControlOrMeta+A');
 	await page.keyboard.press('ControlOrMeta+C');
+	await page.keyboard.press('ArrowRight');
+	await page.keyboard.press('ControlOrMeta+V');
+	await expectCode(page, 'pastedpasted');
 	await writeCode(page, 'while true:\n    turn_right()\n');
 	const code = await codeText(page);
 
