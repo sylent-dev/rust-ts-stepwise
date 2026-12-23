@@ -3,7 +3,7 @@
 // names that a screen reader reads. Where the screen gives none (the lines of the editor and its
 // underlines, the status bar, among three places of the page that are `status`), this file alone
 // knows the classes and the markup that the tests read.
-import { test as base, expect, type Locator, type Page, type Request } from '@playwright/test';
+import { test as base, expect, type Locator, type Page } from '@playwright/test';
 
 /** Something for each browser of the tests (playwright.config.ts). */
 type PerBrowser<Value> = Record<'chromium' | 'firefox' | 'webkit', Value>;
@@ -51,31 +51,22 @@ const JUST_BEFORE = 500;
 /**
  * The test of Playwright, which fails when the page throws, or writes an error or a warning: a
  * message missing from the Fluent files, an effect that throws, the core that can't load. While a
- * page is left for another one, and just before, the files given up are left out, and nothing else.
+ * page is left, from just before until the next one has loaded, the files given up are left out, and
+ * nothing else.
  */
 export const test = base.extend<{ quietPage: undefined }>({
 	quietPage: [
 		async ({ page, browserName }, use) => {
 			let heard: { text: string; givenUp: boolean; time: number }[] = [];
 			let leaving = false;
-			let answered = false;
-			const asksForPage = (request: Request): boolean =>
-				request.isNavigationRequest() && request.frame() === page.mainFrame();
 			page.on('request', (request) => {
-				if (!asksForPage(request)) return;
+				if (!request.isNavigationRequest() || request.frame() !== page.mainFrame()) return;
 				leaving = true;
-				answered = false;
 				const since = Date.now() - JUST_BEFORE;
 				heard = heard.filter(({ givenUp, time }) => !givenUp || time < since);
 			});
-			page.on('response', (response) => {
-				if (asksForPage(response.request())) answered = true;
-			});
-			// The page left may still write its own address, as SvelteKit does once it has loaded:
-			// that is no other page, which comes after its answer.
-			page.on('framenavigated', (frame) => {
-				if (frame === page.mainFrame() && answered) leaving = false;
-			});
+			// The next page is there for sure once it has loaded. Its new address says so too early:
+			// the page left may still write its own, as SvelteKit does.
 			page.on('load', () => {
 				leaving = false;
 			});

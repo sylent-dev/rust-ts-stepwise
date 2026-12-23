@@ -59,36 +59,30 @@ async function clickToClose(page: Page, button: Locator) {
 }
 
 /**
- * Runs `act`, which scrolls the text smoothly, and waits until the text has stopped: its
- * `scrollend`, listened to before `act`, so that the end is never read before the start, and once
- * the text is at rest, so that it is never the end of the scroll that opened the page at its
- * place, which Firefox says a frame later.
+ * Runs `act`, which scrolls the text smoothly to another place, and waits until the text has
+ * stopped there: at a `scrollend` that finds it moved, and still two frames later. A browser may
+ * say one too early: that of the scroll that opened the page at its place, a frame later in
+ * Firefox, much later in WebKit on a slow computer.
  */
 async function scrolling(page: Page, act: () => Promise<void>) {
-	const main = page.getByRole('main');
-	await main.evaluate(
+	const arrived = page.getByRole('main').evaluate(
 		(text) =>
 			new Promise<void>((done) => {
-				let top = Number.NaN;
+				const start = text.scrollTop;
 				const look = () => {
-					if (text.scrollTop === top) {
+					const top = text.scrollTop;
+					const settle = () => {
+						if (top === start || text.scrollTop !== top) return;
+						text.removeEventListener('scrollend', look);
 						done();
-						return;
-					}
-					top = text.scrollTop;
-					requestAnimationFrame(() => requestAnimationFrame(look));
+					};
+					requestAnimationFrame(() => requestAnimationFrame(settle));
 				};
-				look();
-			})
-	);
-	const ended = main.evaluate(
-		(text) =>
-			new Promise<void>((done) => {
-				text.addEventListener('scrollend', () => done(), { once: true });
+				text.addEventListener('scrollend', look);
 			})
 	);
 	await act();
-	await ended;
+	await arrived;
 }
 
 /**
