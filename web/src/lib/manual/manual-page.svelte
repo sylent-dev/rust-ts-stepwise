@@ -235,7 +235,9 @@
 		{/if}
 		<!-- The search, and under it the sections, or its results while letters are typed. -->
 		<ManualSearch {manual}>
-			<div class="sections" bind:this={sections} bind:clientHeight={sectionsHeight}>
+			<!-- Never a stop of Tab, which Firefox makes of a block that scrolls: its links are
+			     reached by the keyboard, and scroll it. -->
+			<div class="sections" tabindex="-1" bind:this={sections} bind:clientHeight={sectionsHeight}>
 				{#each manual as one (one.name)}
 					{@const open = one.name === section.name}
 					<!-- Each in the language of its section, as its text. -->
