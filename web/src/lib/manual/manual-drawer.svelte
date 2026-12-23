@@ -8,8 +8,8 @@
      wherever the keyboard is on the screen, one thing at a time: the search, the command menu or
      the places of a statement inserted in the code first; a key held down closes nothing more than
      its first press did. It shows its band at once, the first time too, while the manual is still
-     being read: Escape closes it then as well. Its text is a container named `manual-text`, as the
-     one of the page, so that its entries and their examples take the layout of a narrow text. -->
+     being read: Escape closes it then as well. Its entries and their examples take the layout of a
+     narrow text (manual-text.svelte). -->
 <script lang="ts">
 	import { tick, untrack } from 'svelte';
 	import { resolve } from '$app/paths';
@@ -222,7 +222,6 @@
 
 		flex: 1;
 		min-height: 0;
-		container: manual-text / inline-size;
 		overflow: hidden auto;
 		background: var(--surface);
 	}

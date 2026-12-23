@@ -222,8 +222,9 @@ a.manual-name:hover { background: var(--band-hover); }
    code is too wide to stand beside it there, as the long condition of return, goes under its code
    under 840 already (chosen by the owner on 2026-12-10); no example of this page is so wide. Under
    568 pixels of text (a window under about 820), the text keeps 12 pixels on its sides, so that
-   this condition isn't cut, a character being 8.4 pixels wide in most browsers (2026-12-23). */
-.manual-content { container: manual-text / inline-size; }
+   this condition isn't cut, a character being 8.4 pixels wide in most browsers (2026-12-23). The
+   width is measured inside the block that scrolls: Safari counts its scroll bar in its own. */
+.manual-laid-out { container: manual-text / inline-size; }
 @container manual-text (width < 840px) {
   .manual-entry { grid-template-columns: minmax(0, 1fr); }
   .app-window .manual-text .manual-sign { flex-direction: row; flex-wrap: wrap; gap: var(--space-4) var(--space-16); margin-bottom: var(--space-6); }

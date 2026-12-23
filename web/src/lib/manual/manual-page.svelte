@@ -375,12 +375,9 @@
 	}
 
 	/* The block of the text, which scrolls, up to the top and the right edge of the window, where its
-	   scroll bar stands; the text in it is the column narrow enough to read. Its width, never the
-	   window's, lays out its entries and their examples, so that the drawer, as narrow, lays them
-	   out the same (see Narrow window in specs.md). */
+	   scroll bar stands; the text in it is the column narrow enough to read. */
 	.text {
 		grid-area: 1 / 2;
-		container: manual-text / inline-size;
 		overflow: hidden auto;
 	}
 

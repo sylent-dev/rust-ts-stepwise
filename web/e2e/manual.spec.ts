@@ -100,27 +100,20 @@ const NAMES_ABOVE_UNDER = 840;
 /** The width of the text under which every code puts its map under it, as `NAMES_ABOVE_UNDER`. */
 const MAPS_UNDER_UNDER = 640;
 
+/** The width of the text under which its margins are the narrowest, as `NAMES_ABOVE_UNDER`. */
+const NARROWEST_MARGINS_UNDER = 568;
+
 /** The widths of the text where its layout changes. */
-const TEXT_EDGES = [NAMES_ABOVE_UNDER, MAPS_UNDER_UNDER];
+const TEXT_EDGES = [NAMES_ABOVE_UNDER, MAPS_UNDER_UNDER, NARROWEST_MARGINS_UNDER];
+
+/** The width of the text, beside its scroll bar. */
+async function textWidth(page: Page) {
+	return page.getByRole('main').evaluate((block) => block.clientWidth);
+}
 
 /** The room that the column of the sections and a scroll bar leave around the text. */
 async function roomAroundText(page: Page) {
-	const width = page.viewportSize()?.width ?? 0;
-	return width - (await page.getByRole('main').evaluate((block) => block.clientWidth));
-}
-
-/**
- * The width of the text that lays it out, as the container queries read it: WebKit alone counts
- * the scroll bar in it, so that a layout changes there 6 pixels later (styles/base.css).
- */
-async function layoutWidth(page: Page) {
-	const withBar = page.context().browser()?.browserType().name() === 'webkit';
-	return page
-		.getByRole('main')
-		.evaluate(
-			(block, bar) => (bar ? block.getBoundingClientRect().width : block.clientWidth),
-			withBar
-		);
+	return (page.viewportSize()?.width ?? 0) - (await textWidth(page));
 }
 
 /** Where the name of each entry of the page stands: in the margin, or above what it says. */
@@ -553,12 +546,12 @@ test('The layout of the manual holds at the edges of its text that the tests mea
 	const drawn = examples(page).locator('.map').first();
 	await page.goto('manual/commands');
 	await expect(drawn).toBeVisible();
-	const around = (page.viewportSize()?.width ?? 0) - (await layoutWidth(page));
+	const around = await roomAroundText(page);
 
 	/** Shows the text `width` pixels wide, and checks that it is. */
 	async function textOf(width: number) {
 		await page.setViewportSize({ width: width + around, height: 720 });
-		expect(await layoutWidth(page)).toBe(width);
+		expect(await textWidth(page)).toBe(width);
 	}
 
 	// The names in the margin, and the long condition of `return` beside its map.
@@ -582,6 +575,13 @@ test('The layout of the manual holds at the edges of its text that the tests mea
 	expect(new Set(await mapPlaces(examples(page)))).toStrictEqual(new Set(['beside']));
 	await textOf(MAPS_UNDER_UNDER - 1);
 	expect(new Set(await mapPlaces(examples(page)))).toStrictEqual(new Set(['under']));
+
+	// The margins of the text, 24 pixels, then 12.
+	const text = page.getByRole('main').locator('article');
+	await textOf(NARROWEST_MARGINS_UNDER);
+	await expect(text).toHaveCSS('padding-left', '24px');
+	await textOf(NARROWEST_MARGINS_UNDER - 1);
+	await expect(text).toHaveCSS('padding-left', '12px');
 });
 
 test('In a narrow window, the name of an entry goes above it, and the map of an example under its code', async ({

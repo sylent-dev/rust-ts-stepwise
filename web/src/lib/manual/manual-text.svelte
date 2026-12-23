@@ -5,7 +5,9 @@
      column narrow enough to read; `--text-padding`, the room around it, 40 pixels by default.
      Its heading of a part and its first entry stand at its top when it starts with them. It
      speaks the language of its section, English in a page whose language doesn't translate it
-     yet, so that a screen reader reads it in English. -->
+     yet, so that a screen reader reads it in English. Its width, never the window's, lays out its
+     entries and their examples: the container `manual-text`, the same in the page and in the
+     drawer (see Narrow window in specs.md). -->
 <script lang="ts">
 	import InlineText from './inline-text.svelte';
 	import ManualEntry from './manual-entry.svelte';
@@ -32,26 +34,34 @@
 	{/each}
 {/snippet}
 
-<article lang={section.language}>
-	{#if shown.start.kind === 'section'}
-		<h1>{sectionTitle(section)}</h1>
-		{#if section.text.lead.length > 0}
-			<p class="lead"><InlineText inlines={section.text.lead} sentence /></p>
+<div class="laid-out">
+	<article lang={section.language}>
+		{#if shown.start.kind === 'section'}
+			<h1>{sectionTitle(section)}</h1>
+			{#if section.text.lead.length > 0}
+				<p class="lead"><InlineText inlines={section.text.lead} sentence /></p>
+			{/if}
+			<TextBlocks blocks={section.text.blocks} />
+		{:else if shown.start.kind === 'part'}
+			{@render part(shown.start.part)}
+		{:else}
+			{#each shown.start.entries as entry (entry.anchor)}
+				<ManualEntry {entry} />
+			{/each}
 		{/if}
-		<TextBlocks blocks={section.text.blocks} />
-	{:else if shown.start.kind === 'part'}
-		{@render part(shown.start.part)}
-	{:else}
-		{#each shown.start.entries as entry (entry.anchor)}
-			<ManualEntry {entry} />
+		{#each shown.after as one (one.anchor)}
+			{@render part(one)}
 		{/each}
-	{/if}
-	{#each shown.after as one (one.anchor)}
-		{@render part(one)}
-	{/each}
-</article>
+	</article>
+</div>
 
 <style>
+	/* Inside the block that scrolls, never the block itself: Safari counts its scroll bar in its
+	   width, and the layouts would change 6 pixels too late. */
+	.laid-out {
+		container: manual-text / inline-size;
+	}
+
 	/* The column narrow enough to read, 840 pixels at most, as example-width.ts counts it: the page
 	   leaves the room on its right to the robot (manual-page.svelte). */
 	article {

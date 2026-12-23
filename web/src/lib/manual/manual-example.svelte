@@ -7,8 +7,8 @@
      full: one that stops on it plays until it; one that the checks refuse has neither map nor ▶,
      since nothing moves, and shows its error at once. The core has loaded: the page of the manual
      opens once it has, so that each map has its size when the page scrolls to the anchor of its
-     address. Its map goes under its code in a narrow text: it stands in a container named
-     `manual-text`, the text of the page or of the drawer, without which it keeps the wide layout. -->
+     address. Its map goes under its code in a narrow text: it stands in the container
+     `manual-text` of manual-text.svelte, without which it keeps the wide layout. -->
 <script lang="ts" module>
 	import { soundsWhileOn } from '#lib/settings/sounds-while-on.ts';
 
