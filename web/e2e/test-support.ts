@@ -22,55 +22,51 @@ const HARMLESS = {
 
 /**
  * What a page writes of a file that the browser gives up as the page is left, an error that no
- * learner sees: a script, a style, the core, a drawing of the title screen. Firefox gives an error
- * written by the page no text of its own.
+ * learner sees: a script, a style, the core, a drawing of the title screen. Firefox gives no text
+ * to an error that the page writes: alone, as SvelteKit writes one, nothing says which it is; after
+ * the words of the application, only those of the core and of the title screen are left out.
  */
 const GIVEN_UP = {
 	chromium: [],
-	firefox: [/Loading failed for the module/, /JSHandle@object$/],
+	firefox: [
+		/Loading failed for the module/,
+		/^(?:JSHandle@object|Error)$/,
+		/^core: the WebAssembly module could not load (?:JSHandle@object|Error)$/,
+		/^title: the scene could not play (?:JSHandle@object|Error)$/
+	],
 	webkit: [
 		/Load failed$/,
-		/Importing a module script failed/,
+		/Importing a module script (?:failed|is canceled)/,
 		/Unable to preload CSS/,
-		/EncodingError: Loading error/
+		/EncodingError: Loading (?:error|was canceled)/
 	]
 } satisfies PerBrowser<RegExp[]>;
 
 /**
+ * How long before a page says that it is left its files may be given up, in milliseconds: Firefox
+ * does so a few milliseconds before, more on a slow computer.
+ */
+const JUST_BEFORE = 500;
+
+/**
  * The test of Playwright, which fails when the page throws, or writes an error or a warning: a
  * message missing from the Fluent files, an effect that throws, the core that can't load. While a
- * page is left for another one, the files given up are left out, and nothing else.
+ * page is left for another one, and just before, the files given up are left out, and nothing else.
  */
 export const test = base.extend<{ quietPage: undefined }>({
 	quietPage: [
 		async ({ page, browserName }, use) => {
-			const heard: string[] = [];
+			let heard: { text: string; givenUp: boolean; time: number }[] = [];
 			let leaving = false;
 			let answered = false;
-			/** Leaves the page, whose next one is asked for, until that one comes. */
-			const leave = (): void => {
-				leaving = true;
-				answered = false;
-			};
-			// Firefox gives the files up before it says that it leaves the page: the test that asks
-			// for another one says it first, and a page that leaves by itself, when it does. An
-			// address that only changes its `#` asks for no page: it is there at once.
-			const leaveBy = async <Answer>(ask: () => Promise<Answer>): Promise<Answer> => {
-				leave();
-				try {
-					return await ask();
-				} finally {
-					leaving = false;
-				}
-			};
-			const goto = page.goto.bind(page);
-			page.goto = (address, options) => leaveBy(() => goto(address, options));
-			const reload = page.reload.bind(page);
-			page.reload = (options) => leaveBy(() => reload(options));
 			const asksForPage = (request: Request): boolean =>
 				request.isNavigationRequest() && request.frame() === page.mainFrame();
 			page.on('request', (request) => {
-				if (asksForPage(request)) leave();
+				if (!asksForPage(request)) return;
+				leaving = true;
+				answered = false;
+				const since = Date.now() - JUST_BEFORE;
+				heard = heard.filter(({ givenUp, time }) => !givenUp || time < since);
 			});
 			page.on('response', (response) => {
 				if (asksForPage(response.request())) answered = true;
@@ -83,22 +79,25 @@ export const test = base.extend<{ quietPage: undefined }>({
 			page.on('load', () => {
 				leaving = false;
 			});
+			/** Hears what a page threw or wrote, and the file `url` that it names apart, if any. */
+			const hear = (said: string, url = ''): void => {
+				const isOne = (notice: RegExp): boolean => notice.test(said);
+				const givenUp = GIVEN_UP[browserName].some(isOne);
+				if (HARMLESS[browserName].some(isOne) || (givenUp && leaving)) return;
+				heard.push({ text: url ? `${said} (${url})` : said, givenUp, time: Date.now() });
+			};
 			page.on('pageerror', (error) => {
-				heard.push(error.message);
+				hear(error.message);
 			});
 			page.on('console', (message) => {
 				if (message.type() !== 'error' && message.type() !== 'warning') return;
-				const expected: readonly RegExp[] = [
-					...HARMLESS[browserName],
-					...(leaving ? GIVEN_UP[browserName] : [])
-				];
-				if (expected.some((notice) => notice.test(message.text()))) return;
-				// A file that doesn't come is named apart from its message.
-				const { url } = message.location();
-				heard.push(url ? `${message.text()} (${url})` : message.text());
+				hear(message.text(), message.location().url);
 			});
 			await use(undefined);
-			expect(heard, 'What the page threw, or wrote as an error or a warning').toEqual([]);
+			expect(
+				heard.map(({ text }) => text),
+				'What the page threw, or wrote as an error or a warning'
+			).toEqual([]);
 		},
 		{ auto: true }
 	]
@@ -212,10 +211,13 @@ export async function writeOver(page: Page, text: string, code = codeOf(page)): 
  */
 export async function writeCode(page: Page, text: string, code = codeOf(page)): Promise<void> {
 	await writeOver(page, text, code);
+	const lines = text.split('\n').length;
+	await expect(page.locator('.cm-lineNumbers .cm-gutterElement').last()).toHaveText(String(lines));
 	await expect
 		.poll(async () => {
 			const drawn = await codeText(page);
-			return text.endsWith(drawn) ? text : drawn;
+			// An editor still empty is the end of any text.
+			return drawn !== '' && text.endsWith(drawn) ? text : drawn;
 		})
 		.toBe(text);
 }
