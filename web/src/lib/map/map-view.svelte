@@ -1,18 +1,19 @@
 <!-- The map: a world drawn from the core, with the goals of its level marked on it, each cell
      `side` pixels wide (see Map and Look of the world in specs.md). The drawings of the world
-     elements are stacked in their cells; the map draws the rest from the cells: the lines every
-     five cells, the paint strokes and the shadows of the walls. While a step runs, the map draws
-     the world as the step found it, its robot moving, its paint changing and its items carried;
-     once the run has ended, the eyes of the robot and the flags of the goals not met say how
-     (see Animations). -->
+     elements are stacked in their cells; the map draws the rest from the cells: the shades of the
+     floor, the lines every five cells, the paint strokes, the walls and their shadow. While a step
+     runs, the map draws the world as the step found it, its robot moving, its paint changing and
+     its items carried; once the run has ended, the eyes of the robot and the flags of the goals not
+     met say how (see Animations). -->
 <script lang="ts">
 	import type { Goals } from '#lib/core/core.ts';
 	import { t } from '#lib/i18n.ts';
 	import { carryAt } from './carry-motion.ts';
 	import Element from './element.svelte';
-	import { CELL, paintAt, placedCells, placedFloors } from './geometry.ts';
+	import { CELL, paintAt, placedFloors, scaleAround } from './geometry.ts';
 	import GoalStroke from './goal-stroke.svelte';
-	import { fiveLines, wallFaces, wallShadow } from './ground.ts';
+	import { groundOf, terrainOf } from './ground.ts';
+	import Item from './item.svelte';
 	import { poseAt, restingPose } from './motion.ts';
 	import MovingPaint from './moving-paint.svelte';
 	import { fadeOut, paintMotion, paintParts } from './paint-motion.ts';
@@ -20,6 +21,7 @@
 	import Robot from './robot.svelte';
 	import { eyesOf, FLAG_FOOT, flagSize, missedCells } from './run-end.ts';
 	import type { Scene } from './scene.ts';
+	import Walls from './walls.svelte';
 
 	interface Props {
 		/** The world, and the program played on it, if any. */
@@ -51,23 +53,22 @@
 	const carry = $derived(carryAt(world, motion, progress));
 	const eyes = $derived(eyesOf(outcome));
 	const flags = $derived(missedCells(outcome));
-	/** Whether the item of a cell shows: the one of the cell of the robot comes and goes with it. */
-	const itemShows = (x: number, y: number, item: boolean): boolean =>
-		x === world.robot.position.x && y === world.robot.position.y ? carry.floor : item;
-
-	const floors = $derived(placedFloors(world));
-	const walls = $derived(
-		placedCells(world)
-			.filter(({ cell }) => cell.type === 'wall')
-			.map(({ x, y }) => ({ x, y, ...wallFaces(world, { x, y }) }))
+	/** The cells whose item shows: the one of the cell of the robot comes and goes with it. */
+	const itemCells = $derived(
+		placedFloors(world).filter(({ x, y, cell }) =>
+			x === world.robot.position.x && y === world.robot.position.y ? carry.floor : cell.item
+		)
 	);
 
-	/**
-	 * The shadows are kept on the floor, and the walls on the map, by clips of their own on each map
-	 * of a page.
-	 */
+	/** The same text at each step, so that the ground is made once per map (ground.ts). */
+	const terrain = $derived(terrainOf(world));
+	const ground = $derived(groundOf(terrain));
+
+	/** How far from the border of the map the floor under its cells stops, in units. */
+	const FLOOR_INSET = 1;
+
+	/** The names of the clips, those of each map of a page being its own. */
 	const id = $props.id();
-	const floorClip = `${id}-floor`;
 	const mapClip = `${id}-map`;
 	const aheadClip = `${id}-ahead`;
 </script>
@@ -81,35 +82,31 @@
 	aria-label={t('map-name')}
 >
 	<defs>
-		<clipPath id={floorClip}>
-			{#each floors as { x, y } (`${x},${y}`)}
-				<rect x={x * CELL} y={y * CELL} width={CELL} height={CELL} />
-			{/each}
-		</clipPath>
 		<clipPath id={mapClip}>
 			<rect width={world.width * CELL} height={world.height * CELL} />
 		</clipPath>
 	</defs>
 
-	{#each floors as { x, y } (`${x},${y}`)}
+	<!-- The floor under the whole map, which shows at the rounded corners of the walls. It stops a
+	     little before the border, or it would show there as a light line along the walls, where the
+	     border falls between two pixels of the screen (a zoom of 125 or 150 %). -->
+	<rect
+		class="floor"
+		x={FLOOR_INSET}
+		y={FLOOR_INSET}
+		width={world.width * CELL - 2 * FLOOR_INSET}
+		height={world.height * CELL - 2 * FLOOR_INSET}
+	/>
+	{#each ground.floors as { x, y } (`${x},${y}`)}
 		<Element name="floor" {x} {y} />
 	{/each}
-	<!-- The walls over the floor, which they overlap by a unit, then their faces: each layer as
-	     one mass, cut at the border of the map. -->
-	<g clip-path="url(#{mapClip})">
-		{#each walls as { x, y } (`${x},${y}`)}
-			<Element name="wall" {x} {y} joined />
-		{/each}
-		{#each walls.filter(({ rim }) => rim) as { x, y } (`${x},${y}`)}
-			<Element name="wallRim" {x} {y} joined />
-		{/each}
-		{#each walls.filter(({ edge }) => edge) as { x, y } (`${x},${y}`)}
-			<Element name="wallEdge" {x} {y} joined />
+	<g class="darker-floors">
+		{#each ground.darkerFloors as cell, index (index)}
+			<rect {...cell} />
 		{/each}
 	</g>
-
-	<g class="ink">
-		{#each fiveLines(world) as line, index (index)}
+	<g class="five-lines">
+		{#each ground.fiveLines as line, index (index)}
 			<rect {...line} />
 		{/each}
 	</g>
@@ -145,17 +142,16 @@
 		{/if}
 	{/if}
 
-	<!-- Over the paint and the goal marks, under the items and the robot. -->
-	<g class="ink" clip-path="url(#{floorClip})">
-		{#each walls as { x, y } (`${x},${y}`)}
-			<rect {...wallShadow({ x, y })} />
-		{/each}
-	</g>
+	<!-- Over the paint and the goal marks, under the items and the robot. The walls go on past the
+	     border of the map, which cuts them. -->
+	{#if ground.walls}
+		<g clip-path="url(#{mapClip})">
+			<Walls walls={ground.walls} />
+		</g>
+	{/if}
 
-	{#each floors as { x, y, cell } (`${x},${y}`)}
-		{#if itemShows(x, y, cell.item)}
-			<Element name="item" {x} {y} />
-		{/if}
+	{#each itemCells as { x, y } (`${x},${y}`)}
+		<Item {x} {y} />
 	{/each}
 
 	<Robot {pose} {carry} {eyes} {waiting} />
@@ -164,10 +160,7 @@
 	{#each flags as { x, y }, index (`${x},${y}`)}
 		{@const size = flagSize(motion, progress, index, flags.length)}
 		{#if size > 0}
-			<g
-				transform="translate({x * CELL + FLAG_FOOT.x} {y * CELL +
-					FLAG_FOOT.y}) scale({size}) translate({-FLAG_FOOT.x} {-FLAG_FOOT.y})"
-			>
+			<g transform="translate({x * CELL} {y * CELL}) {scaleAround(FLAG_FOOT, size)}">
 				<Element name="goalMissed" />
 			</g>
 		{/if}
@@ -188,10 +181,19 @@
 		box-shadow: none;
 	}
 
-	/* The lines every five cells and the shadows of the walls: the ink of the world at 10 %, the
-	   ink of the robot. Each group is drawn as one, so that two shapes never make a darker
+	.floor {
+		fill: var(--floor);
+	}
+
+	/* One cell in two, as a checkerboard: the ink of the world at 3 %. */
+	.darker-floors {
+		fill: var(--robot-ink);
+		opacity: 0.03;
+	}
+
+	/* The ink of the world at 10 %, drawn as one group, so that two lines never make a darker
 	   overlap. */
-	.ink {
+	.five-lines {
 		fill: var(--robot-ink);
 		opacity: 0.1;
 	}

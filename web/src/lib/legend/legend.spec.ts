@@ -3,6 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { Level } from '#lib/core/core.ts';
 import { loadTestCore } from '#lib/core/test-support.ts';
+import type { CellLayer } from '#lib/map/cell-layers.ts';
 import { elementMessage, layersOf, MAP_ELEMENTS } from './legend.ts';
 
 loadTestCore();
@@ -35,15 +36,20 @@ describe('the elements of the legend', () => {
 		expect(level.maps()[0]?.elements).toStrictEqual(MAP_ELEMENTS);
 	});
 
-	it('each draw on a floor, but the wall', () => {
-		const grounds = MAP_ELEMENTS.map((element) => layersOf(element)[0]);
-		expect(grounds).toEqual(['floor', 'wall', ...Array<string>(7).fill('floor')]);
+	/** What a layer draws: a drawing by its name, anything else by its kind. */
+	function drawnBy(layer: CellLayer | undefined): string | undefined {
+		return layer?.kind === 'element' ? layer.name : layer?.kind;
+	}
+
+	it('each draw on a floor', () => {
+		const grounds = new Set(MAP_ELEMENTS.map((element) => drawnBy(layersOf(element)[0])));
+		expect([...grounds]).toEqual(['floor']);
 	});
 
 	it('each draw what they name, over their ground', () => {
-		expect(MAP_ELEMENTS.map((element) => layersOf(element).at(-1))).toEqual([
+		expect(MAP_ELEMENTS.map((element) => drawnBy(layersOf(element).at(-1)))).toEqual([
 			'floor',
-			'wallEdge',
+			'wall',
 			'paint',
 			'goal-paint',
 			'item',

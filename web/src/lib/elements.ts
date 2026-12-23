@@ -10,11 +10,10 @@ import goalItem from '../../../docs/mockups/world-elements/daylight/goal-item.sv
 import goalMissed from '../../../docs/mockups/world-elements/daylight/goal-missed.svg';
 import goalStand from '../../../docs/mockups/world-elements/daylight/goal-stand.svg';
 import item from '../../../docs/mockups/world-elements/daylight/item.svg';
+import itemShadow from '../../../docs/mockups/world-elements/daylight/item-shadow.svg';
 import pincer from '../../../docs/mockups/world-elements/daylight/pincer.svg';
 import robot from '../../../docs/mockups/world-elements/daylight/robot.svg';
-import wallEdge from '../../../docs/mockups/world-elements/daylight/wall-edge.svg';
-import wallRim from '../../../docs/mockups/world-elements/daylight/wall-rim.svg';
-import wall from '../../../docs/mockups/world-elements/daylight/wall.svg';
+import robotShadow from '../../../docs/mockups/world-elements/daylight/robot-shadow.svg';
 
 export { default as logo } from '../../../docs/mockups/world-elements/daylight/logo.svg';
 export { default as logoDisappointed } from '../../../docs/mockups/world-elements/daylight/logo-disappointed.svg';
@@ -37,19 +36,19 @@ export { default as robotToLogoLitDrawing } from '../../../docs/mockups/world-el
 
 /**
  * The drawings that the map stacks in a cell, each a square of 64 units drawn for one cell (see
- * Look of the world in specs.md). The robot looks north; its eyes at the end of a run, its pincer
- * and the item it carries are drawn over it.
+ * Look of the world in specs.md); the map draws the walls itself, from its cells (map/walls.ts). The
+ * robot looks north; its eyes at the end of a run, its pincer and the item it carries are drawn over
+ * it. A shadow is the shape of what casts it, which the map moves away from the sun.
  */
 export const worldElements = {
 	floor,
-	wall,
-	wallRim,
-	wallEdge,
 	goalItem,
 	goalStand,
 	goalMissed,
 	item,
+	itemShadow,
 	robot,
+	robotShadow,
 	pincer,
 	eyesLit,
 	eyesDim

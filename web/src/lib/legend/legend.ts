@@ -3,32 +3,26 @@
 // its cell, and the names of its messages.
 
 import type { MapElement } from '#lib/core/core.ts';
-import type { WorldElement } from '#lib/elements.ts';
+import { ACROSS, onFloor, restingRobot, type CellLayers } from '#lib/map/cell-layers.ts';
 
 /**
- * What a cell of the legend stacks, from the ground up: a drawing of the sheet of the world
- * elements, or a stroke of paint that the map draws itself, laid or to do.
- */
-export type LegendLayer = WorldElement | 'paint' | 'goal-paint';
-
-/**
- * What each element draws, as the mock-up draws it: on its floor, but the wall, with its rim and
- * its edge, as between two floors. The paint crosses its cell from side to side, as along a path.
+ * What each element draws, as the mock-up draws it: on its floor. The paint is red, whatever the
+ * colors of the map, and the robot faces east, its eyes on the side where it goes.
  */
 const LAYERS = {
-	floor: ['floor'],
-	wall: ['wall', 'wallRim', 'wallEdge'],
-	paint: ['floor', 'paint'],
-	'goal-paint': ['floor', 'goal-paint'],
-	item: ['floor', 'item'],
-	'goal-item': ['floor', 'goalItem'],
-	robot: ['floor', 'robot'],
-	'goal-stand': ['floor', 'goalStand'],
-	'goal-missed': ['floor', 'goalMissed']
-} as const satisfies Record<MapElement, readonly LegendLayer[]>;
+	floor: onFloor(),
+	wall: onFloor({ kind: 'wall' }),
+	paint: onFloor({ kind: 'paint', color: 'red', passages: ACROSS }),
+	'goal-paint': onFloor({ kind: 'goal-paint', color: 'red', passages: ACROSS }),
+	item: onFloor({ kind: 'item' }),
+	'goal-item': onFloor({ kind: 'element', name: 'goalItem' }),
+	robot: onFloor(restingRobot('east')),
+	'goal-stand': onFloor({ kind: 'element', name: 'goalStand' }),
+	'goal-missed': onFloor({ kind: 'element', name: 'goalMissed' })
+} as const satisfies Record<MapElement, CellLayers>;
 
 /** What the cell of an element stacks, from the ground up. */
-export function layersOf(element: MapElement): readonly LegendLayer[] {
+export function layersOf(element: MapElement): CellLayers {
 	return LAYERS[element];
 }
 

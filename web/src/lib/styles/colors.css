@@ -4,7 +4,8 @@
 /* What the two themes share. */
 :root {
 	/* The shades of the robot (specs.md, Look of the world), where the interface draws its face;
-	   its eyes dimmed, also the ring of the eraser put down. */
+	   its ink and its white, also what the map lays over its floor and its walls; its eyes dimmed,
+	   also the ring of the eraser put down. */
 	--robot-body: #ffffff;
 	--robot-ink: #222935;
 	--robot-eyes: #3fc3ff;
@@ -14,6 +15,12 @@
 	--paint-red: #dc2f34;
 	--paint-yellow: #ffb300;
 	--paint-blue: #2459d6;
+	/* The ground of the map: the floor, as its drawing, floor.svg, then the walls, which the map
+	   draws from its cells: their top, its light rim and their front. */
+	--floor: #f4f6f8;
+	--wall: #444c5a;
+	--wall-rim: #717782;
+	--wall-front: #2b313c;
 
 	/* The three colors that carry a meaning: the amber says what to do, the cyan of the eyes of
 	   the robot what is new, the teal of the item what has passed. */

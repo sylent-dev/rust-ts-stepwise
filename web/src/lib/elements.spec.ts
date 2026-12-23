@@ -1,14 +1,19 @@
 // The drawings of the robot that becomes the head of the logo end as the logo, which a learner who
 // asked for less motion sees at once: each holds the shapes of logo.svg as they are, and hides the
-// parts of the robot that go (see World elements in docs/technical-choices.md).
+// parts of the robot that go (see World elements in docs/technical-choices.md). The shadows of the
+// robot and of the item have the shape of what casts them, and the floor the color that the map
+// draws under the corners of the walls.
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { robotToLogoDrawing, robotToLogoLitDrawing } from './elements.ts';
 
-const logoDrawing = readFileSync(
-	new URL('../../../docs/mockups/world-elements/daylight/logo.svg', import.meta.url),
-	'utf8'
-);
+/** The text of a drawing, by the name of its file. */
+function readDrawing(name: string): string {
+	const file = `../../../docs/mockups/world-elements/daylight/${name}.svg`;
+	return readFileSync(new URL(file, import.meta.url), 'utf8');
+}
+
+const logoDrawing = readDrawing('logo');
 
 /** A shape of a drawing: its tag and its attributes. */
 interface Shape {
@@ -91,5 +96,31 @@ describe.each([
 				(body !== undefined && index < (places[0] ?? -1) && inside(shape, body));
 			expect(hidden, drawn(shape)).toBe(true);
 		}
+	});
+});
+
+/** The color of a token that both themes share. */
+function sharedColor(token: string): string | undefined {
+	const styles = readFileSync(new URL('./styles/colors.css', import.meta.url), 'utf8');
+	return new RegExp(`${token}: (#[0-9a-f]{6});`, 'u').exec(styles)?.[1];
+}
+
+describe.each([
+	['robot', 3],
+	['item', 1]
+])('the shadow of the %s', (name, count) => {
+	it('is the shapes of its outline, in the ink of the world', () => {
+		const ink = sharedColor('--robot-ink');
+		const outline = shapesOf(readDrawing(name)).slice(0, count);
+		expect(outline).toHaveLength(count);
+		for (const { attributes } of outline) attributes.set('fill', ink ?? '');
+		expect(shapesOf(readDrawing(`${name}-shadow`)).map(drawn)).toEqual(outline.map(drawn));
+	});
+});
+
+describe('the floor', () => {
+	it('has the color that the map draws under the corners of the walls', () => {
+		const [ground] = shapesOf(readDrawing('floor'));
+		expect(ground?.attributes.get('fill')).toBe(sharedColor('--floor'));
 	});
 });

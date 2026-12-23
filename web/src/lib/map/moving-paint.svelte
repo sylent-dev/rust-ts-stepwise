@@ -1,8 +1,8 @@
 <!-- The paint that moves while a step runs (see Animations in specs.md): the paint taken away,
      which goes under the robot and fades beside it, the new color of a cell painted over, which
      shows as the old one fades, the stroke that the brush lays behind the robot, and the ring of
-     a tool put down. Over the paint that stays, under the goal marks, the
-     shadows of the walls, the items and the robot. -->
+     a tool put down. Over the paint that stays, under the goal marks, the walls and their shadow,
+     the items and the robot. -->
 <svelte:options namespace="svg" />
 
 <script lang="ts">

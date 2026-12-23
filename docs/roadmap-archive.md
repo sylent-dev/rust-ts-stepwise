@@ -603,3 +603,11 @@ The goals, the hints and the starting codes of the 38 levels of chapters 8 to 11
 ### 31e2. Manual: sections 8 to 10 and the guide (#164)
 
 *Conventions*, *Errors* and *The map* in French (about 2,500 words), as 31e1, the test of when the errors of each family are found writing its sentences in each language (`whenFound` in `manual.spec.ts`), and the guide for the teachers in French (recommended, its first teachers being French-speaking), kept whole (decided on 2026-12-22). The guide in `docs/fr/teachers-guide.md`, a language in its folder as in `web/manual/fr/`, the English one staying in `docs/`; *vous* for the teacher, its first sentence keeping *tu* for the learner who finds it; the codes listed once, in the English guide, which the French one links to, the levels keeping their numbers in both languages (the owner, 2026-12-22, over the list again under the French titles, held by the test of the English one), a test holding its link to them. The level codes stay two English words (`HAPPY-PANDA`). The sensor of *Clear names* is `case_est_peinte()`, in *Functions* too, and the job of Rust of the CI also runs when `web/locales/` or a guide changes, which `cargo test` reads.
+
+## 32. Graphical polish
+
+Asked by the owner on 2026-12-10, before the first release. Split once the look of the tiles was chosen (decided on 2026-12-23): the decision first (32a), then the map of the application (32b), then what follows its colors, the mock-ups and the ground of the home screen (32c).
+
+### 32a. Look of the tiles (#165)
+
+The workshop where the owner tuned the floor, the walls and the shadows with sliders, on a map to drive and on eight levels at their real size, [`docs/mockups/tiles.html`](mockups/tiles.html) (`KEPT` in `tiles/looks.js` holds the values), and their look in `specs.md` (Look of the world), documentation alone: graphite walls whose cells show faintly, their corners barely rounded, on a nearly white floor with a faint checkerboard and a fine grid, a small flat shadow under the robot and the items. The goal marks and the paints keep their look. The light on the floor, the border and the thickness of the board, and an outline around the goals were tried and refused: the map stays calm, since the learner is thinking.

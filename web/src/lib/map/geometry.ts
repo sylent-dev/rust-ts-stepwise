@@ -24,24 +24,15 @@ export const STEPS: Readonly<Record<Direction, Point>> = {
 /** A floor cell, which may hold a paint and an item. */
 export type Floor = Extract<Cell, { type: 'floor' }>;
 
-/** A cell with its place. */
-export interface PlacedCell<Kind extends Cell = Cell> extends Point {
-	cell: Kind;
-}
-
-/** The cells of a world with their places, row by row from the top left. */
-export function placedCells(world: World): PlacedCell[] {
-	return world.cells.map((cell, index) => ({
-		x: index % world.width,
-		y: Math.floor(index / world.width),
-		cell
-	}));
+/** A floor cell with its place. */
+export interface PlacedFloor extends Point {
+	cell: Floor;
 }
 
 /** The floor cells of a world with their places, row by row from the top left. */
-export function placedFloors(world: World): PlacedCell<Floor>[] {
-	return placedCells(world).flatMap(({ x, y, cell }) =>
-		cell.type === 'floor' ? [{ x, y, cell }] : []
+export function placedFloors({ width, cells }: World): PlacedFloor[] {
+	return cells.flatMap((cell, index) =>
+		cell.type === 'floor' ? [{ x: index % width, y: Math.floor(index / width), cell }] : []
 	);
 }
 
@@ -51,13 +42,43 @@ export function cellAt(world: World, { x, y }: Point): Cell | undefined {
 	return inside ? world.cells[y * world.width + x] : undefined;
 }
 
-/** Whether the cell at a place is a floor: a wall, and outside the map, are not. */
-export function isFloor(world: World, at: Point): boolean {
-	return cellAt(world, at)?.type === 'floor';
-}
-
 /** The color of the paint of the cell at a place, if it has some. */
 export function paintAt(world: World, at: Point): Color | undefined {
 	const cell = cellAt(world, at);
 	return cell?.type === 'floor' ? cell.paint?.color : undefined;
+}
+
+/** Some cells of a grid, from one to another, both included. */
+export interface CellRange {
+	from: Point;
+	to: Point;
+}
+
+/** Whether a cell, given by its place, is one of those looked for. */
+export type CellTest = (cell: Point) => boolean;
+
+/** The cells of a range that pass a test, row by row from the top left. */
+export function cellsIn({ from, to }: CellRange, test: CellTest): Point[] {
+	const cells: Point[] = [];
+	for (let y = from.y; y <= to.y; y += 1) {
+		for (let x = from.x; x <= to.x; x += 1) {
+			if (test({ x, y })) cells.push({ x, y });
+		}
+	}
+	return cells;
+}
+
+/** Whether a cell is in a range. */
+export function isInRange({ from, to }: CellRange, { x, y }: Point): boolean {
+	return x >= from.x && y >= from.y && x <= to.x && y <= to.y;
+}
+
+/** The transform of an SVG that gives a drawing `size` times its size around a point, which stays. */
+export function scaleAround({ x, y }: Point, size: number): string {
+	return `translate(${x} ${y}) scale(${size}) translate(${-x} ${-y})`;
+}
+
+/** The transform of an SVG that gives a drawing `size` times its size, in the middle of its cell. */
+export function scaleInCell(size: number): string {
+	return scaleAround({ x: MIDDLE, y: MIDDLE }, size);
 }

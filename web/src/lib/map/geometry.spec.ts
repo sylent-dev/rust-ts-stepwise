@@ -1,31 +1,27 @@
 import { describe, expect, it } from 'vitest';
-import { cellAt, isFloor, paintAt, placedCells, placedFloors } from './geometry.ts';
+import {
+	cellAt,
+	cellsIn,
+	isInRange,
+	paintAt,
+	placedFloors,
+	scaleAround,
+	scaleInCell
+} from './geometry.ts';
 import { worldOf } from './test-support.ts';
 
-describe('placedCells', () => {
-	it('places the cells row by row from the top left', () => {
-		const places = placedCells(worldOf(['.#', 'o.', '..'])).map(({ x, y, cell }) => [
+describe('placedFloors', () => {
+	it('keeps the floor cells alone, with their places, row by row from the top left', () => {
+		const places = placedFloors(worldOf(['.#', '#o', '..'])).map(({ x, y, cell }) => [
 			x,
 			y,
-			cell.type
+			cell.item
 		]);
-		expect(places).toEqual([
-			[0, 0, 'floor'],
-			[1, 0, 'wall'],
-			[0, 1, 'floor'],
-			[1, 1, 'floor'],
-			[0, 2, 'floor'],
-			[1, 2, 'floor']
-		]);
-	});
-});
-
-describe('placedFloors', () => {
-	it('keeps the floor cells alone, with their places', () => {
-		const places = placedFloors(worldOf(['.#', '#o'])).map(({ x, y, cell }) => [x, y, cell.item]);
 		expect(places).toEqual([
 			[0, 0, false],
-			[1, 1, true]
+			[1, 1, true],
+			[0, 2, false],
+			[1, 2, false]
 		]);
 	});
 });
@@ -50,15 +46,6 @@ describe('cellAt', () => {
 	});
 });
 
-describe('isFloor', () => {
-	it('tells a floor from a wall, outside the map counting as a wall', () => {
-		const world = worldOf(['.#']);
-		expect(isFloor(world, { x: 0, y: 0 })).toBe(true);
-		expect(isFloor(world, { x: 1, y: 0 })).toBe(false);
-		expect(isFloor(world, { x: 2, y: 0 })).toBe(false);
-	});
-});
-
 describe('paintAt', () => {
 	it('gives the color of a painted cell, and nothing for another cell', () => {
 		const world = worldOf(['..#']);
@@ -67,5 +54,35 @@ describe('paintAt', () => {
 		expect(paintAt(world, { x: 1, y: 0 })).toBeUndefined();
 		expect(paintAt(world, { x: 2, y: 0 })).toBeUndefined();
 		expect(paintAt(world, { x: 9, y: 0 })).toBeUndefined();
+	});
+});
+
+describe('a range of cells', () => {
+	const range = { from: { x: -1, y: 0 }, to: { x: 1, y: 1 } };
+
+	it('gives its cells that pass a test, both ends included, row by row', () => {
+		expect(cellsIn(range, ({ x, y }) => x !== y)).toEqual([
+			{ x: -1, y: 0 },
+			{ x: 1, y: 0 },
+			{ x: -1, y: 1 },
+			{ x: 0, y: 1 }
+		]);
+	});
+
+	it('holds the cells from one end to the other', () => {
+		expect(isInRange(range, { x: -1, y: 0 })).toBe(true);
+		expect(isInRange(range, { x: 1, y: 1 })).toBe(true);
+		expect(isInRange(range, { x: 2, y: 1 })).toBe(false);
+		expect(isInRange(range, { x: 0, y: -1 })).toBe(false);
+	});
+});
+
+describe('a drawing at another size', () => {
+	it('grows around a point, which stays, with scaleAround', () => {
+		expect(scaleAround({ x: 47, y: 27 }, 2)).toBe('translate(47 27) scale(2) translate(-47 -27)');
+	});
+
+	it('grows around the middle of its cell with scaleInCell', () => {
+		expect(scaleInCell(0.5)).toBe('translate(32 32) scale(0.5) translate(-32 -32)');
 	});
 });
