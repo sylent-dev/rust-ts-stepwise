@@ -33,11 +33,12 @@ function drawFloor(ground, style) {
   const inset = style.floorPattern === "slabs" ? style.slabGap / 2 : 0;
   const radius = style.floorPattern === "slabs" ? style.slabRadius : 0;
   for (const { x, y } of ground.floors) {
-    const shade = (x + y) % 2 === 0 ? style.checker / 100 : 0;
-    const own = chance(x, y, 1) * style.floorVariation / 100;
-    if (shade + own > 0) {
-      parts.push(`<path fill="${mark}" opacity="${(shade + own).toFixed(3)}" d="${roundedRect(x * CELL + inset, y * CELL + inset, CELL - 2 * inset, CELL - 2 * inset, radius)}"/>`);
-    }
+    const isDark = (x + y) % 2 === 0;
+    const cover = (color, strength) => {
+      if (strength > 0) parts.push(`<path fill="${color}" opacity="${strength.toFixed(3)}" d="${roundedRect(x * CELL + inset, y * CELL + inset, CELL - 2 * inset, CELL - 2 * inset, radius)}"/>`);
+    };
+    cover(mark, (isDark ? style.checker / 100 : 0) + chance(x, y, 1) * style.floorVariation / 100);
+    cover(CHECKER_TINT, isDark ? style.checkerTint / 100 : 0);
   }
 
   parts.push(drawFineGrid(ground.floors, mark, style.fineGrid, style.floorPattern === "crosses" || style.floorPattern === "dots"));

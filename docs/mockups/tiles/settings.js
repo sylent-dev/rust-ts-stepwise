@@ -38,6 +38,7 @@ const GROUPS = [
     slabGap: slider("Joint between the slabs", 0, 8, "", 0.5),
     slabRadius: slider("Rounding of the slabs", 0, 20),
     checker: slider("Checkerboard", 0, 16, " %"),
+    checkerTint: slider("Yellow-brown of its dark cells", 0, 30, " %", 0.5),
     floorVariation: slider("Shades from a cell to the next", 0, 12, " %"),
     five: slider("Line every five cells", 0, 40, " %"),
     fineGrid: slider("Fine grid, 16 squares a cell", 0, 60, " %"),
