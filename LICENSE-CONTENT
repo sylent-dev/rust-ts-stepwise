@@ -22,7 +22,7 @@ The content is the files and folders below, and only them:
   (the floor, the walls, the goals, the item, the robot) and of the logo
 - docs/mockups/tiles.html and docs/mockups/tiles/: the workshop where the tiles
   of the map are drawn and tuned
-- web/static/favicon.svg: the head of the robot, in the tab of the browser
+- web/static/favicon.svg: the robot seen from above, in the tab of the browser
 - docs/mockups/levels.html and docs/mockups/levels/: the mock-up where the
   levels were designed, its scripts and styles included
 - docs/teachers-guide.md: the guide for the teachers, with the codes of the

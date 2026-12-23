@@ -1,4 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
-<rect x="2" y="2" width="28" height="28" rx="8" fill="#fff" stroke="#222935" stroke-width="4"/>
-<rect x="6" y="8.3" width="20" height="10" rx="5" fill="#222935"/><path d="M9.4 14.9 Q11.4 11.1 13.4 14.9" fill="none" stroke="#3fc3ff" stroke-width="2.4" stroke-linecap="round"/><path d="M18.6 14.9 Q20.6 11.1 22.6 14.9" fill="none" stroke="#3fc3ff" stroke-width="2.4" stroke-linecap="round"/><path d="M12 21.8 Q16 26 20 21.8" fill="none" stroke="#222935" stroke-width="2.4" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16">
+  <rect x="0" y="2" width="4" height="12" rx="1.2" fill="#222935"/>
+  <rect x="12" y="2" width="4" height="12" rx="1.2" fill="#222935"/>
+  <rect x="2.5" y="1.5" width="11" height="13" rx="3" fill="#ffffff" stroke="#222935" stroke-width="1"/>
+  <rect x="4" y="3" width="8" height="4" rx="2" fill="#222935"/>
+  <circle cx="6" cy="5" r="1.1" fill="#3fc3ff"/>
+  <circle cx="10" cy="5" r="1.1" fill="#3fc3ff"/>
+  <rect x="4" y="8" width="8" height="5" rx="1.3" fill="#d5dbe3"/>
 </svg>
