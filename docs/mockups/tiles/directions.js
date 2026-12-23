@@ -1,19 +1,20 @@
 // The directions to start from: each gives every setting its value, the one kept first.
 
 const TODAY = {
+  sun: "none", sunStrength: 24, sunShade: 9, sunWarmth: 55, sunSize: 100, sunSoftness: 4, sunOnPaint: false, sunMoves: false,
   wallColor: "slate", shape: "mass", convex: 0, concave: 0, gap: 3, height: 9, front: "plain", rim: 3, side: 0,
   pattern: "plain", patternStrength: 15, variation: 0, decor: "none", decorDensity: 30,
   far: "same", ring: 1, fade: 50, centered: true,
   floorColor: "gray", floorPattern: "lines", line: 100, slabGap: 3, slabRadius: 6, checker: 0, checkerTint: 0, floorVariation: 0, five: 10, fineGrid: 0, fineGridWalls: false, scuffs: 0,
   square: "today", markInk: 70, toPaint: "today", toPaintFill: 35, breathe: false,
-  shadow: 10, shadowStrength: 10, robotShadow: 0, boardRadius: 0, thickness: 0,
+  shadow: 10, shadowStrength: 10, robotShadow: 0, boardRadius: 0, thickness: 0, boardDark: 35,
 };
 
 const DIRECTIONS = {
   // The values the owner keeps (2026-12-23), the start of what is still to decide.
-  kept: { title: "Kept", text: "The owner's settings so far: graphite walls cut in cells, a white checkered floor with a fine grid, a thick board.", values: {
+  kept: { title: "Kept", text: "The owner's settings so far: graphite walls cut in cells, a white checkered floor with a fine grid, a thin board.", values: {
     ...TODAY, wallColor: "graphite", convex: 2, concave: 2, height: 10, rim: 5, pattern: "grid", variation: 2,
-    floorColor: "white", checker: 3, checkerTint: 10, fineGrid: 5, markInk: 10, robotShadow: 2.5, thickness: 10,
+    floorColor: "white", checker: 3, fineGrid: 5, markInk: 10, robotShadow: 2.5, thickness: 5,
   } },
   today: { title: "Today", text: "The map as the application draws it.", values: TODAY },
   touchup: { title: "Touch-up", text: "The same tiles: clear goals, soft corners, a relief on every side.", values: {

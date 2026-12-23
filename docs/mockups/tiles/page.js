@@ -32,7 +32,16 @@ function keepInAddress() {
 }
 
 // A setting that changes nothing with the others as they are is dimmed.
+const lit = values => values.sun !== "none";
 const USED = {
+  sunStrength: lit,
+  sunShade: lit,
+  sunWarmth: lit,
+  sunSize: lit,
+  sunSoftness: values => lit(values) && values.sun !== "glow",
+  sunOnPaint: lit,
+  sunMoves: lit,
+  boardDark: values => values.thickness > 0,
   convex: values => values.shape !== "hedge",
   concave: values => values.shape === "mass",
   gap: values => values.shape === "blocks",
@@ -102,14 +111,15 @@ const slot = (title, content, attributes = "") => `<div class="page-slot"><span>
 function renderSheet() {
   document.getElementById("sheet").innerHTML = `
     <header class="page-header"><h1>Tiles workshop</h1><p>The settings kept so far, and nine directions for the floor, the walls and the goal marks of the map. Pick one, then tune it at the left: the address keeps everything.</p></header>
-    <section class="page-section" id="section-1"><h2>1. The directions side by side</h2><div class="page-row" id="gallery"></div></section>
-    <section class="page-section" id="section-2"><h2>2. The playground</h2>
+    <section class="page-section" id="section-1"><h2>1. To decide: the sunlight</h2><p>The tiles chosen, under each light: click one to keep it on every map below, then tune it in <b>Sunlight</b>, at the left.</p><div class="page-row" id="lights"></div></section>
+    <section class="page-section" id="section-2"><h2>2. The directions side by side</h2><div class="page-row" id="gallery"></div></section>
+    <section class="page-section" id="section-3"><h2>3. The playground</h2>
       <p class="page-keys"><kbd>←</kbd> <kbd>↑</kbd> <kbd>→</kbd> <kbd>↓</kbd> drive · <kbd>1</kbd> red · <kbd>2</kbd> yellow · <kbd>3</kbd> blue · <kbd>0</kbd> brush up · <kbd>Space</kbd> pick up or drop · <kbd>R</kbd> start again · <b id="brush"></b></p>
       <div class="page-desk" id="playground" tabindex="0" aria-label="Playground: drive the robot with the keys"></div></section>
-    <section class="page-section" id="section-3"><h2>3. Levels, at the size of a window of 1600 × 900</h2><div class="page-row" id="levels"></div></section>
-    <section class="page-section" id="section-4"><h2>4. The same, as small as on the home screen</h2><div class="page-row" id="home"></div></section>
-    <section class="page-section" id="section-5"><h2>5. An idea for the player: the colors change along the chapters</h2><p>The shapes chosen above, in a pair of colors per part of the game: the learner sees how far they have come. The two colors of the settings aren't used here.</p><div class="page-row" id="journey"></div></section>
-    <section class="page-section" id="section-6"><h2>6. What stands out on the floor</h2><p>The contrast with the floor, today's beside it. Past 3 a shape is easy to find for everyone.</p><div id="contrasts"></div></section>`;
+    <section class="page-section" id="section-4"><h2>4. Levels, at the size of a window of 1600 × 900</h2><div class="page-row" id="levels"></div></section>
+    <section class="page-section" id="section-5"><h2>5. The same, as small as on the home screen</h2><div class="page-row" id="home"></div></section>
+    <section class="page-section" id="section-6"><h2>6. An idea for the player: the colors change along the chapters</h2><p>The shapes chosen above, in a pair of colors per part of the game: the learner sees how far they have come. The two colors of the settings aren't used here.</p><div class="page-row" id="journey"></div></section>
+    <section class="page-section" id="section-7"><h2>7. What stands out on the floor</h2><p>The contrast with the floor, today's beside it. Past 3 a shape is easy to find for everyone.</p><div id="contrasts"></div></section>`;
   renderGallery();
   renderMaps();
 }
@@ -125,7 +135,15 @@ function renderPlayground() {
   document.getElementById("brush").textContent = playground.brush ? `Brush: ${playground.brush}` : "Brush up";
 }
 
+// Each light on a map of walls and on an open one.
+function renderLights() {
+  document.getElementById("lights").innerHTML = Object.entries(SETTINGS.sun.options).filter(([sun]) => sun !== "none").map(([sun, title]) => `
+    <button type="button" class="gallery-card is-wide" data-sun="${sun}" aria-pressed="${sun === style().sun}">
+      <span class="page-desk">${[2, 5].map(level => drawMap(mapOf(LEVELS[level]), { ...style(), ...(sun === style().sun ? {} : LIGHT_VALUES[sun]), sun }, level === 2 ? 44 : 30)).join("")}</span><b>${title}</b></button>`).join("");
+}
+
 function renderMaps() {
+  renderLights();
   renderPlayground();
   document.getElementById("levels").innerHTML = LEVELS.map(level => slot(level.title, drawMap(mapOf(level), style(), level.size))).join("");
   document.getElementById("home").innerHTML = LEVELS.map(level => slot(`${level.title} · ${homeSize(level)} px`, drawMap(mapOf(level), style(), homeSize(level)))).join("");
@@ -215,6 +233,12 @@ document.addEventListener("click", event => {
   const button = event.target.closest("button");
   if (!button) return;
   if (button.dataset.direction) pickDirection(button.dataset.direction);
+  if (button.dataset.sun) {
+    // A second click takes the light away.
+    const sun = button.dataset.sun === tuned().sun ? "none" : button.dataset.sun;
+    for (const [name, value] of Object.entries({ sun, ...LIGHT_VALUES[sun] })) tune(name, value);
+    renderControls();
+  }
   if (button.dataset.desk) {
     state.desk = button.dataset.desk;
     applyAround();

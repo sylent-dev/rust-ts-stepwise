@@ -7,6 +7,16 @@ const toggle = label => ({ label, toggle: true });
 const titles = table => Object.fromEntries(Object.entries(table).map(([key, { title }]) => [key, title]));
 
 const GROUPS = [
+  { title: "Sunlight", open: true, settings: {
+    sun: list("Light", { none: "None", glow: "One large glow", rays: "Slanted rays", windows: "Through windows", leaves: "Through leaves" }),
+    sunStrength: slider("Strength of the light", 0, 60, " %"),
+    sunShade: slider("Shade around it", 0, 30, " %"),
+    sunWarmth: slider("Warmth", 0, 100, " %"),
+    sunSize: slider("Size of the patches", 40, 200, " %", 5),
+    sunSoftness: slider("Softness of the edges", 0, 20, "", 0.5),
+    sunOnPaint: toggle("It lights the paint too"),
+    sunMoves: toggle("It moves slowly"),
+  } },
   { title: "Walls", open: true, settings: {
     wallColor: list("Color", titles(WALLS)),
     shape: list("Shape", { mass: "One mass", blocks: "One block per cell", hedge: "Bumpy, a hedge" }),
@@ -56,8 +66,9 @@ const GROUPS = [
     shadow: slider("Length of the shadows", 0, 32),
     shadowStrength: slider("Strength of the shadows", 0, 45, " %"),
     robotShadow: slider("Shadow of the robot and items", 0, 10, "", 0.5),
-    boardRadius: slider("Rounding of the map", 0, 32),
+    boardRadius: slider("Rounding of the corners of floor", 0, 32),
     thickness: slider("Thickness of the board", 0, 24),
+    boardDark: slider("Darkness of its side", 0, 100, " %"),
   } },
 ];
 

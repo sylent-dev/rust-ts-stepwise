@@ -17,3 +17,9 @@
 :root[data-vision="protanopia"] .tile-map { filter: url(#vision-protanopia); }
 :root[data-vision="deuteranopia"] .tile-map { filter: url(#vision-deuteranopia); }
 :root[data-vision="tritanopia"] .tile-map { filter: url(#vision-tritanopia); }
+
+/* The light moves as the leaves or the clouds do, slowly, never far. */
+.is-swaying { animation: sway 9s ease-in-out infinite alternate; }
+.is-swaying .is-other { animation: sway 6s ease-in-out infinite alternate-reverse; }
+@keyframes sway { from { transform: translate(-7px, 5px); } to { transform: translate(9px, -8px); } }
+@media (prefers-reduced-motion: reduce) { .is-swaying, .is-swaying .is-other { animation: none; } }
