@@ -128,7 +128,7 @@
 	}
 
 	.eyelids {
-		fill: var(--robot-ink);
+		fill: var(--world-ink);
 		opacity: 0;
 		animation: blink 7s linear infinite;
 	}

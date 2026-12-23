@@ -62,7 +62,7 @@
 <style>
 	/* The shades of the walls, then the ink and the white of the world (styles/colors.css). */
 	.shadow {
-		fill: var(--robot-ink);
+		fill: var(--world-ink);
 		/* Shadow of a wall, in Look of the world (specs.md). */
 		opacity: 0.1;
 	}
@@ -80,7 +80,7 @@
 	}
 
 	.shaded-cell {
-		fill: var(--robot-ink);
+		fill: var(--world-ink);
 	}
 
 	.shaded-cell.lighter {
@@ -88,7 +88,7 @@
 	}
 
 	.cell-lines {
-		fill: var(--robot-ink);
+		fill: var(--world-ink);
 		/* The lines of a wall, in Look of the world (specs.md). */
 		opacity: 0.15;
 	}

@@ -129,7 +129,7 @@
 	.open {
 		border: 3.5px solid var(--accent);
 		background: var(--robot-body);
-		color: var(--robot-ink);
+		color: var(--world-ink);
 	}
 
 	.locked {
@@ -170,7 +170,7 @@
 
 	.open .disc::before {
 		border-radius: 8px;
-		background: var(--robot-ink);
+		background: var(--world-ink);
 	}
 
 	.open .disc::after {
