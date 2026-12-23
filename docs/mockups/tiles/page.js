@@ -7,7 +7,7 @@ const VISIONS = { normal: "Normal vision", protanopia: "Protanopia", deuteranopi
 const address = new URLSearchParams(location.search);
 const choice = (name, options, fallback) => Object.hasOwn(options, address.get(name) ?? "") ? address.get(name) : fallback;
 const state = {
-  direction: choice("direction", DIRECTIONS, "raised"),
+  direction: choice("direction", DIRECTIONS, "kept"),
   desk: choice("desk", DESKS, "day"),
   vision: choice("vision", VISIONS, "normal"),
   // What was changed of each direction, kept when another one is looked at.
@@ -101,7 +101,7 @@ const slot = (title, content, attributes = "") => `<div class="page-slot"><span>
 
 function renderSheet() {
   document.getElementById("sheet").innerHTML = `
-    <header class="page-header"><h1>Tiles workshop</h1><p>Nine directions for the floor, the walls and the goal marks of the map. Pick one, then tune it at the left: the address keeps everything.</p></header>
+    <header class="page-header"><h1>Tiles workshop</h1><p>The settings kept so far, and nine directions for the floor, the walls and the goal marks of the map. Pick one, then tune it at the left: the address keeps everything.</p></header>
     <section class="page-section" id="section-1"><h2>1. The directions side by side</h2><div class="page-row" id="gallery"></div></section>
     <section class="page-section" id="section-2"><h2>2. The playground</h2>
       <p class="page-keys"><kbd>←</kbd> <kbd>↑</kbd> <kbd>→</kbd> <kbd>↓</kbd> drive · <kbd>1</kbd> red · <kbd>2</kbd> yellow · <kbd>3</kbd> blue · <kbd>0</kbd> brush up · <kbd>Space</kbd> pick up or drop · <kbd>R</kbd> start again · <b id="brush"></b></p>

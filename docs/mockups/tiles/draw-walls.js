@@ -26,8 +26,8 @@ const PATTERNS = {
 
 // The shades of a wall: its top, its front and its rim, for the walls near the floor.
 function wallShades(style) {
-  const { top, front } = WALLS[style.wallColor];
-  return { top, front, rim: mix(top, "#ffffff", 0.24), side: mix(top, front, 0.75) };
+  const { top, front, rim = mix(top, "#ffffff", 0.24) } = WALLS[style.wallColor];
+  return { top, front, rim, side: mix(top, front, 0.75) };
 }
 
 function drawWalls(ground, style, id) {
@@ -47,7 +47,7 @@ function drawWalls(ground, style, id) {
     <defs>
       <clipPath id="${id}-wall"><path d="${path}"/></clipPath>
       <clipPath id="${id}-top" clip-path="url(#${id}-wall)"><path d="${path}" transform="translate(${relief} ${-height})"/></clipPath>
-      <clipPath id="${id}-flat" clip-path="url(#${id}-top)"><path d="${path}" transform="translate(${-relief} ${rimWidth - height})"/></clipPath>
+      <clipPath id="${id}-flat" clip-path="url(#${id}-top)"><path d="${path}" transform="translate(${-relief} ${rimWidth})"/></clipPath>
       ${pattern ? `<pattern id="${id}-pattern" width="${CELL}" height="${CELL}" y="${-height}" patternUnits="userSpaceOnUse">${pattern}</pattern>` : ""}
     </defs>
     ${style.shape === "blocks" ? `<path d="${roundedPath(outlineLoops(ground.isNearWall, ground.width, ground.height), style.convex, style.concave)}" fill="${mix(front, INK, 0.45)}"/>` : ""}

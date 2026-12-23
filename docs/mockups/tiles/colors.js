@@ -18,9 +18,10 @@ const FLOORS = {
   night: { title: "Night", base: "#323b4b", line: "#434e61" },
 };
 
-// A wall: its top, seen from above, and its front, the side that faces the bottom of the map.
+// A wall: its top, seen from above, and its front, the side that faces the bottom of the map; its
+// rim is its top, lighter, unless it is given.
 const WALLS = {
-  slate: { title: "Slate (today)", top: "#5d687a", front: "#3f4857" },
+  slate: { title: "Slate (today)", top: "#5d687a", front: "#3f4857", rim: "#7d899c" },
   graphite: { title: "Graphite", top: "#444c5a", front: "#2b313c" },
   steel: { title: "Steel", top: "#8593a8", front: "#5d6a7f" },
   white: { title: "White", top: "#fcfdfe", front: "#aeb8c6" },

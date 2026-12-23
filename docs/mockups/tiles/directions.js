@@ -1,4 +1,4 @@
-// The directions to start from: each gives every setting its value, today's map first.
+// The directions to start from: each gives every setting its value, the one kept first.
 
 const TODAY = {
   wallColor: "slate", shape: "mass", convex: 0, concave: 0, gap: 3, height: 9, front: "plain", rim: 3, side: 0,
@@ -10,6 +10,11 @@ const TODAY = {
 };
 
 const DIRECTIONS = {
+  // The values the owner keeps (2026-12-23), the start of what is still to decide.
+  kept: { title: "Kept", text: "The owner's settings so far: graphite walls cut in cells, a white floor with a fine grid, a thick board.", values: {
+    ...TODAY, wallColor: "graphite", convex: 2, concave: 2, height: 10, rim: 5, pattern: "grid", variation: 2,
+    floorColor: "white", fineGrid: 5, markInk: 10, robotShadow: 2.5, thickness: 10,
+  } },
   today: { title: "Today", text: "The map as the application draws it.", values: TODAY },
   touchup: { title: "Touch-up", text: "The same tiles: clear goals, soft corners, a relief on every side.", values: {
     ...TODAY, convex: 10, concave: 8, side: 3, square: "outlined", toPaint: "outlined", toPaintFill: 30, shadow: 12, shadowStrength: 15, robotShadow: 2, boardRadius: 6,
