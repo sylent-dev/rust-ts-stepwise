@@ -2,6 +2,18 @@
 
 const cellRect = ({ x, y }, attributes) => `<rect x="${x * CELL}" y="${y * CELL}" width="${CELL}" height="${CELL}" ${attributes}/>`;
 
+// Very thin lines that cut each cell into 16 squares, four by four. `borders` draws the edges of
+// the cells too, where nothing else does.
+const FINE_LINES = [16, 32, 48];
+function drawFineGrid(cells, color, strength, borders) {
+  if (strength === 0) return "";
+  const lines = borders ? [0, ...FINE_LINES] : FINE_LINES;
+  // Half a unit further, so that a line fills one pixel at the full size of a cell.
+  const path = cells.map(({ x, y }) => lines.map(line =>
+    `M${x * CELL + line + 0.5} ${y * CELL}v${CELL}M${x * CELL} ${y * CELL + line + 0.5}h${CELL}`).join("")).join("");
+  return `<path d="${path}" fill="none" stroke="${color}" stroke-width="1" opacity="${strength / 100}"/>`;
+}
+
 function drawFloor(ground, style) {
   const { base, line } = FLOORS[style.floorColor];
   const mark = markColor(base);
@@ -27,6 +39,8 @@ function drawFloor(ground, style) {
       parts.push(`<path fill="${mark}" opacity="${(shade + own).toFixed(3)}" d="${roundedRect(x * CELL + inset, y * CELL + inset, CELL - 2 * inset, CELL - 2 * inset, radius)}"/>`);
     }
   }
+
+  parts.push(drawFineGrid(ground.floors, mark, style.fineGrid, style.floorPattern === "crosses" || style.floorPattern === "dots"));
 
   if (style.floorPattern === "lines") {
     parts.push(`<g fill="none" stroke="${lineColor}">${ground.floors.map(({ x, y }) =>

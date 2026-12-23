@@ -4,7 +4,7 @@ const TODAY = {
   wallColor: "slate", shape: "mass", convex: 0, concave: 0, gap: 3, height: 9, front: "plain", rim: 3, side: 0,
   pattern: "plain", patternStrength: 15, variation: 0, decor: "none", decorDensity: 30,
   far: "same", ring: 1, fade: 50, centered: true,
-  floorColor: "gray", floorPattern: "lines", line: 100, slabGap: 3, slabRadius: 6, checker: 0, floorVariation: 0, five: 10, scuffs: 0,
+  floorColor: "gray", floorPattern: "lines", line: 100, slabGap: 3, slabRadius: 6, checker: 0, floorVariation: 0, five: 10, fineGrid: 0, fineGridWalls: false, scuffs: 0,
   square: "today", markInk: 70, toPaint: "today", toPaintFill: 35, breathe: false,
   shadow: 10, shadowStrength: 10, robotShadow: 0, boardRadius: 0, thickness: 0,
 };

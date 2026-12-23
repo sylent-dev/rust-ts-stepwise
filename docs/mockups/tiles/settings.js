@@ -40,6 +40,8 @@ const GROUPS = [
     checker: slider("Checkerboard", 0, 16, " %"),
     floorVariation: slider("Shades from a cell to the next", 0, 12, " %"),
     five: slider("Line every five cells", 0, 40, " %"),
+    fineGrid: slider("Fine grid, 16 squares a cell", 0, 60, " %"),
+    fineGridWalls: toggle("Fine grid on the walls too"),
     scuffs: slider("Wear", 0, 100, " %"),
   } },
   { title: "Goals", open: true, settings: {

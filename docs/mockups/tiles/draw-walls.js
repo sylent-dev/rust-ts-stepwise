@@ -58,6 +58,7 @@ function drawWalls(ground, style, id) {
       <rect ${area} fill="${top}"/>
       ${shades}
       ${pattern ? `<rect ${area} fill="url(#${id}-pattern)" opacity="${style.patternStrength / 100}"/>` : ""}
+      ${style.fineGridWalls ? `<g transform="translate(0 ${-height})">${drawFineGrid(ground.wallCells, markColor(top), style.fineGrid, true)}</g>` : ""}
       ${style.decor === "none" ? "" : drawDecor(ground, style, top)}
     </g>`;
 }

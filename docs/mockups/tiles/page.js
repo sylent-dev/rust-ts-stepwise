@@ -42,6 +42,7 @@ const USED = {
   ring: values => values.far !== "same",
   fade: values => values.far === "paler",
   centered: values => values.far === "gone",
+  fineGridWalls: values => values.fineGrid > 0,
   slabGap: values => values.floorPattern === "slabs",
   slabRadius: values => values.floorPattern === "slabs",
   markInk: values => values.square !== "today",
