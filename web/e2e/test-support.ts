@@ -3,19 +3,68 @@
 // names that a screen reader reads. Where the screen gives none (the lines of the editor and its
 // underlines, the status bar, among three places of the page that are `status`), this file alone
 // knows the classes and the markup that the tests read.
-import { test as base, expect, type Locator, type Page } from '@playwright/test';
+import { test as base, expect, type Locator, type Page, type Request } from '@playwright/test';
+
+/**
+ * What a browser writes by itself about a page that has nothing wrong. Firefox, when a page places
+ * something as a block scrolls, as the editor does; WebKit, and Firefox on a slow computer, for a
+ * font asked for by the page itself (app.html) when the text that shows it comes late, though it
+ * uses that very file.
+ */
+const HARMLESS = [/a scroll-linked positioning effect/, /preloaded (?:using|with) link preload/];
 
 /**
  * The test of Playwright, which fails when the page throws, or writes an error or a warning: a
- * message missing from the Fluent files, an effect that throws, the core that can't load.
+ * message missing from the Fluent files, an effect that throws, the core that can't load. A page
+ * left while it still loads isn't heard from there on: Firefox and WebKit give up its files, and
+ * each one is an error that no learner sees.
  */
 export const test = base.extend<{ quietPage: undefined }>({
 	quietPage: [
 		async ({ page }, use) => {
 			const heard: string[] = [];
-			page.on('pageerror', (error) => heard.push(error.message));
+			let leaving = false;
+			let answered = false;
+			/** Leaves the page, whose next one is asked for, until that one comes. */
+			const leave = (): void => {
+				leaving = true;
+				answered = false;
+			};
+			// Firefox gives the files up before it says that it leaves the page: the test that asks
+			// for another one says it first, and a page that leaves by itself, when it does. An
+			// address that only changes its `#` asks for no page: the test hears again once there.
+			const leaveBy = async <Answer>(ask: () => Promise<Answer>): Promise<Answer> => {
+				leave();
+				try {
+					return await ask();
+				} finally {
+					leaving = false;
+				}
+			};
+			const goto = page.goto.bind(page);
+			page.goto = (address, options) => leaveBy(() => goto(address, options));
+			const reload = page.reload.bind(page);
+			page.reload = (options) => leaveBy(() => reload(options));
+			const asksForPage = (request: Request): boolean =>
+				request.isNavigationRequest() && request.frame() === page.mainFrame();
+			page.on('request', (request) => {
+				if (asksForPage(request)) leave();
+			});
+			page.on('response', (response) => {
+				if (asksForPage(response.request())) answered = true;
+			});
+			// The page left may still write its own address, as SvelteKit does once it has loaded:
+			// that is no other page, which comes after its answer.
+			page.on('framenavigated', (frame) => {
+				if (frame === page.mainFrame() && answered) leaving = false;
+			});
+			page.on('pageerror', (error) => {
+				if (!leaving) heard.push(error.message);
+			});
 			page.on('console', (message) => {
+				if (leaving) return;
 				if (message.type() !== 'error' && message.type() !== 'warning') return;
+				if (HARMLESS.some((notice) => notice.test(message.text()))) return;
 				// A file that doesn't come is named apart from its message.
 				const { url } = message.location();
 				heard.push(url ? `${message.text()} (${url})` : message.text());
@@ -114,9 +163,19 @@ export function codeOf(page: Page): Locator {
 	return page.getByRole('textbox', { name: 'Your code' });
 }
 
-/** Replaces the whole code, as a text pasted: the editor indents nothing by itself. */
-export async function writeCode(page: Page, text: string): Promise<void> {
-	await codeOf(page).fill(text);
+/**
+ * Replaces the whole code, as a text pasted: the editor indents nothing by itself. The code, the
+ * one of the page in English unless `code` gives it, is selected with the keys, as a learner does:
+ * `fill` selects it and writes at once, before Firefox has told the editor what is selected, and
+ * the code before stays at times.
+ */
+export async function writeCode(page: Page, text: string, code = codeOf(page)): Promise<void> {
+	await code.focus();
+	// The keys of the computer that the page believes it is on: a test may say one of Apple.
+	const apple = await page.evaluate(() => navigator.platform.startsWith('Mac'));
+	await page.keyboard.press(apple ? 'Meta+A' : 'Control+A');
+	if (text === '') await page.keyboard.press('Delete');
+	else await page.keyboard.insertText(text);
 }
 
 /** A line of the code, from 1, among the lines that the editor draws, as `codeText` reads them. */
@@ -271,6 +330,16 @@ export async function followLitLines(page: Page): Promise<() => Promise<string[]
 		return lit;
 	});
 	return () => record.jsonValue();
+}
+
+/**
+ * Stops the clock of the page, open already, so that what it plays moves only by
+ * `page.clock.runFor`, each frame in its turn: a slow computer, which gives a frame late, may
+ * show a line of the program for no frame at all.
+ */
+export async function holdClock(page: Page): Promise<void> {
+	await page.clock.install();
+	await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
 }
 
 /**

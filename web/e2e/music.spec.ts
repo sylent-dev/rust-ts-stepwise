@@ -110,10 +110,13 @@ async function turnMusic(page: Page, value: 'On' | 'Off'): Promise<void> {
 	await page.keyboard.press('Escape');
 }
 
-/** Saves the music on, as the browser keeps the settings, then opens `address` again. */
+/**
+ * Opens `address` in a browser that has kept the music on: written before the application starts,
+ * in place of nothing, so that what the page saves later stays.
+ */
 async function openWithMusic(page: Page, address: string): Promise<void> {
-	await page.goto(address);
-	await page.evaluate(() => {
+	await page.addInitScript(() => {
+		if (localStorage.getItem('stepwise.settings') !== null) return;
 		localStorage.setItem('stepwise.settings', JSON.stringify({ music: true, version: 1 }));
 	});
 	await page.goto(address);
@@ -126,8 +129,8 @@ function homePanel(page: Page): Locator {
 
 /**
  * Makes each page say that the learner hasn't pressed anything on it yet, until a click or a key:
- * the Chromium of Playwright says that a page has been pressed as soon as it opens, where a
- * browser lets a page play only after a press.
+ * the browsers of Playwright say that a page has been pressed as soon as it opens, and its Firefox
+ * that a page may always play, where a browser lets a page play only after a press.
  */
 async function unpressed(page: Page): Promise<void> {
 	await page.addInitScript(() => {
@@ -140,6 +143,12 @@ async function unpressed(page: Page): Promise<void> {
 		Object.defineProperty(navigator, 'userActivation', {
 			get: () => ({ hasBeenActive: pressed, isActive: pressed })
 		});
+		// Firefox alone says it.
+		if ('getAutoplayPolicy' in navigator) {
+			Object.defineProperty(navigator, 'getAutoplayPolicy', {
+				value: () => (pressed ? 'allowed' : 'disallowed')
+			});
+		}
 	});
 }
 

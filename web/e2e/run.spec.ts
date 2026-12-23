@@ -6,6 +6,7 @@ import {
 	cursorOf,
 	expect,
 	followLitLines,
+	holdClock,
 	lineOf,
 	litLine,
 	openSandbox,
@@ -24,9 +25,11 @@ test.beforeEach(async ({ page }) => {
 test('Run lights each line as it runs, then the program ends', async ({ page }) => {
 	await writeCode(page, 'forward()\nturn_right()\nforward()\n');
 	const lit = await followLitLines(page);
+	await holdClock(page);
 
 	await control(page, 'Run').click();
 	await expect(stateOf(page)).toHaveText('Running · Reset to edit');
+	await page.clock.runFor(5000);
 	await expect(stateOf(page)).toHaveText('Ended');
 
 	expect(await lit()).toEqual(['1 forward()', '2 turn_right()', '3 forward()']);

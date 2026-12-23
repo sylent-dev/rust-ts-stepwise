@@ -9,6 +9,7 @@ import {
 	codeOf,
 	control,
 	expect,
+	holdClock,
 	leanOn,
 	menuName,
 	openLevelWith,
@@ -70,10 +71,9 @@ async function passAroundTheCorner(page: Page): Promise<void> {
  * panel moves only by `page.clock.runFor`: a test that acts during it never races it.
  */
 async function holdAroundTheCorner(page: Page): Promise<void> {
-	await page.clock.install();
 	await openLevel(page, 2, { before: 'first-steps', level: 'around-the-corner' });
 	await writeCode(page, AROUND_THE_CORNER);
-	await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
+	await holdClock(page);
 }
 
 /** Runs the code of a page whose clock is stopped, to its end: the level is done. */

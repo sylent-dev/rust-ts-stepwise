@@ -1,6 +1,6 @@
 // The keyboard on the level screen (see Code editor and Level screen in specs.md): the way out of
-// the code that the panel of the shortcuts gives, a key held down on a row of a menu, and a press
-// on the numbers of the lines.
+// the code that the panel of the shortcuts gives, the arrows once out of it, a key held down on a
+// row of a menu, and a press on the numbers of the lines.
 import {
 	codeOf,
 	codeText,
@@ -40,6 +40,27 @@ test('Escape, then Tab, leaves the code, as the panel of the shortcuts says', as
 	await page.keyboard.press('Tab');
 	await expect(control(page, 'Run')).toBeFocused();
 	expect(await codeText(page)).toBe(indented);
+});
+
+test('Out of the code, an arrow never takes the keyboard back there, and Shift+Tab finds the cursor again', async ({
+	page
+}) => {
+	await writeCode(page, 'forward()\nturn_left()\n');
+	await lineOf(page, 2).click();
+	await page.keyboard.press('Home');
+
+	await page.keyboard.press('Escape');
+	await page.keyboard.press('Tab');
+	await expect(control(page, 'Run')).toBeFocused();
+	await page.keyboard.press('ArrowDown');
+	await page.keyboard.press('x');
+	await expect(control(page, 'Run')).toBeFocused();
+	expect(await codeText(page)).toBe('forward()\nturn_left()\n');
+
+	await page.keyboard.press('Shift+Tab');
+	await expect(codeOf(page)).toBeFocused();
+	await page.keyboard.press('x');
+	expect(await codeText(page)).toBe('forward()\nxturn_left()\n');
 });
 
 test('A speed taken with Enter held down types nothing in the code', async ({ page }) => {

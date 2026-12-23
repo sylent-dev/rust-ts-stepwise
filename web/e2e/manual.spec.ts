@@ -12,7 +12,15 @@
 // message, the name of an entry above it and the map of an example under its code in a narrow one.
 import { readdirSync } from 'node:fs';
 import type { Locator, Page } from '@playwright/test';
-import { codeOf, expect, levelsDone, openLevelWith, robotCellIn, test } from './test-support.ts';
+import {
+	codeOf,
+	expect,
+	holdClock,
+	levelsDone,
+	openLevelWith,
+	robotCellIn,
+	test
+} from './test-support.ts';
 
 /**
  * The sections of the manual, by the names of their files, read from the disk, as `manual.ts`
@@ -52,10 +60,28 @@ async function clickToClose(page: Page, button: Locator) {
 
 /**
  * Runs `act`, which scrolls the text smoothly, and waits until the text has stopped: its
- * `scrollend`, listened to before `act`, so that the end is never read before the start.
+ * `scrollend`, listened to before `act`, so that the end is never read before the start, and once
+ * the text is at rest, so that it is never the end of the scroll that opened the page at its
+ * place, which Firefox says a frame later.
  */
 async function scrolling(page: Page, act: () => Promise<void>) {
-	const ended = page.getByRole('main').evaluate(
+	const main = page.getByRole('main');
+	await main.evaluate(
+		(text) =>
+			new Promise<void>((done) => {
+				let top = Number.NaN;
+				const look = () => {
+					if (text.scrollTop === top) {
+						done();
+						return;
+					}
+					top = text.scrollTop;
+					requestAnimationFrame(() => requestAnimationFrame(look));
+				};
+				look();
+			})
+	);
+	const ended = main.evaluate(
 		(text) =>
 			new Promise<void>((done) => {
 				text.addEventListener('scrollend', () => done(), { once: true });
@@ -81,6 +107,20 @@ const TEXT_EDGES = [NAMES_ABOVE_UNDER, MAPS_UNDER_UNDER];
 async function roomAroundText(page: Page) {
 	const width = page.viewportSize()?.width ?? 0;
 	return width - (await page.getByRole('main').evaluate((block) => block.clientWidth));
+}
+
+/**
+ * The width of the text that lays it out, as the container queries read it: WebKit alone counts
+ * the scroll bar in it, so that a layout changes there 6 pixels later (styles/base.css).
+ */
+async function layoutWidth(page: Page) {
+	const withBar = page.context().browser()?.browserType().name() === 'webkit';
+	return page
+		.getByRole('main')
+		.evaluate(
+			(block, bar) => (bar ? block.getBoundingClientRect().width : block.clientWidth),
+			withBar
+		);
 }
 
 /** Where the name of each entry of the page stands: in the margin, or above what it says. */
@@ -462,56 +502,63 @@ test('The search that finds nothing says so, and × clears it', async ({ page })
 	await expect(sections(page).getByRole('link', { name: '10. The map' })).toBeVisible();
 });
 
-test('No line of an example is cut, nor eats the margin that keeps it from its map', async ({
-	page
-}) => {
-	expect(SECTIONS).toContain('commands');
-	// The windows at the edge of each layout, the narrowest that keeps it, from the room that the
-	// column of the sections and a scroll bar leave to the text; then the smallest window of the
-	// manual.
-	await page.goto('manual/commands');
-	const around = await roomAroundText(page);
-	const windows = [
-		{ width: 1280, height: 720 },
-		...TEXT_EDGES.map((edge) => ({ width: edge + around, height: 600 })),
-		{ width: 800, height: 480 }
-	];
-	for (const shown of windows) {
-		await page.setViewportSize(shown);
-		const size = `${String(shown.width)} × ${String(shown.height)}`;
+for (const [language, named] of [
+	['en', 'English'],
+	['fr', 'French']
+] as const) {
+	test(`No line of an example is cut, nor eats the margin that keeps it from its map, in ${named}`, async ({
+		page
+	}) => {
+		await page.addInitScript((chosen) => {
+			localStorage.setItem('stepwise.settings', JSON.stringify({ language: chosen, version: 1 }));
+		}, language);
+		expect(SECTIONS).toContain('commands');
+		// The windows at the edge of each layout, the narrowest that keeps it, from the room that the
+		// column of the sections and a scroll bar leave to the text; then the smallest window of the
+		// manual.
+		await page.goto('manual/commands');
+		const around = await roomAroundText(page);
+		const windows = [
+			{ width: 1280, height: 720 },
+			...TEXT_EDGES.map((edge) => ({ width: edge + around, height: 600 })),
+			{ width: 800, height: 480 }
+		];
 		for (const section of SECTIONS) {
 			await page.goto(`manual/${section}`);
 			await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-			// The words of a line end before the margin on its right: a line that goes past the
-			// code draws over the map, or is cut by the edge of the example, which no scroll of the
-			// code would show.
-			const cut = await page.locator('.example .line').evaluateAll((lines) =>
-				lines.flatMap((line) => {
-					const text = document.createRange();
-					text.selectNodeContents(line);
-					const end =
-						line.getBoundingClientRect().right - parseFloat(getComputedStyle(line).paddingRight);
-					return text.getBoundingClientRect().right > end ? [line.textContent] : [];
-				})
-			);
-			expect(cut, `${section}, at ${size}`).toStrictEqual([]);
+			for (const shown of windows) {
+				await page.setViewportSize(shown);
+				// The words of a line end before the margin on its right: a line that goes past the
+				// code draws over the map, or is cut by the edge of the example, which no scroll of
+				// the code would show.
+				const cut = await page.locator('.example .line').evaluateAll((lines) =>
+					lines.flatMap((line) => {
+						const text = document.createRange();
+						text.selectNodeContents(line);
+						const end =
+							line.getBoundingClientRect().right - parseFloat(getComputedStyle(line).paddingRight);
+						return text.getBoundingClientRect().right > end ? [line.textContent] : [];
+					})
+				);
+				const size = `${String(shown.width)} × ${String(shown.height)}`;
+				expect(cut, `${section}, at ${size}`).toStrictEqual([]);
+			}
 		}
-	}
-});
+	});
+}
 
 test('The layout of the manual holds at the edges of its text that the tests measure, and changes a pixel narrower', async ({
 	page
 }) => {
-	const text = page.getByRole('main');
 	const drawn = examples(page).locator('.map').first();
 	await page.goto('manual/commands');
 	await expect(drawn).toBeVisible();
-	const around = await roomAroundText(page);
+	const around = (page.viewportSize()?.width ?? 0) - (await layoutWidth(page));
 
 	/** Shows the text `width` pixels wide, and checks that it is. */
 	async function textOf(width: number) {
 		await page.setViewportSize({ width: width + around, height: 720 });
-		expect(await text.evaluate((block) => block.clientWidth)).toBe(width);
+		expect(await layoutWidth(page)).toBe(width);
 	}
 
 	// The names in the margin, and the long condition of `return` beside its map.
@@ -871,6 +918,29 @@ test('The robot shows only where its longest sentence fits beside the column of 
 	}
 });
 
+test('The lists of the column of the sections are no stop of Tab, even where they scroll', async ({
+	page
+}) => {
+	await page.setViewportSize({ width: 800, height: 480 });
+	await page.goto('manual/commands');
+	const list = page.locator('.sections');
+	await expect(list).toBeVisible();
+	expect(await list.evaluate((block) => block.scrollHeight > block.clientHeight)).toBe(true);
+	await searchField(page).focus();
+	await page.keyboard.press('Tab');
+	await expect(sections(page).getByRole('link', { name: '1. Your first program' })).toBeFocused();
+
+	// The results, whose choice moves with the arrows of the field, then the way back.
+	await searchField(page).fill('a');
+	const results = page.locator('.results');
+	await expect(results).toBeVisible();
+	expect(await results.evaluate((block) => block.scrollHeight > block.clientHeight)).toBe(true);
+	await page.keyboard.press('Tab');
+	await expect(page.getByRole('button', { name: 'Clear the search' })).toBeFocused();
+	await page.keyboard.press('Tab');
+	await expect(wayBack(page)).toBeFocused();
+});
+
 test('The column of the sections shows every section and every part of the open one, in the smallest window', async ({
 	page
 }) => {
@@ -937,10 +1007,12 @@ test('An example plays on its map, its lines lit one after the other, and its co
 	const start = await robotCellIn(example);
 	const height = await example.evaluate((block) => block.getBoundingClientRect().height);
 	const lit = await followExampleLines(example);
+	await holdClock(page);
 	await exampleButton(example, 'play').click();
 	await expect(exampleButton(example, 'stop')).toBeFocused();
 	// At its end, ▶ comes back, the map on its last step, no line lit.
-	await expect(exampleButton(example, 'play')).toBeVisible({ timeout: 15_000 });
+	await page.clock.runFor(10_000);
+	await expect(exampleButton(example, 'play')).toBeVisible();
 	expect(await lit()).toStrictEqual([
 		'let distance = 0',
 		'repeat 3:',
