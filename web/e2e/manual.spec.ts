@@ -59,30 +59,23 @@ async function clickToClose(page: Page, button: Locator) {
 }
 
 /**
- * Runs `act`, which scrolls the text smoothly to another place, and waits until the text has
- * stopped there: at a `scrollend` that finds it moved, and still two frames later. A browser may
- * say one too early: that of the scroll that opened the page at its place, a frame later in
- * Firefox, much later in WebKit on a slow computer.
+ * Waits until the text has scrolled, smoothly, to the place of `anchor`, or to its top without one:
+ * the place under the top of the text, or the text as low as it goes. Neither its `scrollend` nor a
+ * rest says so: on a slow computer, WebKit sends that event on the way, and starts late.
  */
-async function scrolling(page: Page, act: () => Promise<void>) {
-	const arrived = page.getByRole('main').evaluate(
-		(text) =>
-			new Promise<void>((done) => {
-				const start = text.scrollTop;
-				const look = () => {
-					const top = text.scrollTop;
-					const settle = () => {
-						if (top === start || text.scrollTop !== top) return;
-						text.removeEventListener('scrollend', look);
-						done();
-					};
-					requestAnimationFrame(() => requestAnimationFrame(settle));
-				};
-				text.addEventListener('scrollend', look);
-			})
-	);
-	await act();
-	await arrived;
+async function expectScrolledTo(page: Page, anchor: string) {
+	const left = () =>
+		page.getByRole('main').evaluate((text, id) => {
+			if (id === '') return text.scrollTop;
+			const place = document.getElementById(id);
+			if (!place) throw new Error(`The text has no place named "${id}".`);
+			const margin = parseFloat(getComputedStyle(place).scrollMarginTop);
+			const top = place.getBoundingClientRect().top - text.getBoundingClientRect().top - margin;
+			const most = text.scrollHeight - text.clientHeight - text.scrollTop;
+			return Math.abs(Math.min(top, most));
+		}, anchor);
+	// A pixel, since a scroll goes by whole ones.
+	await expect.poll(left).toBeLessThanOrEqual(1);
 }
 
 /**
@@ -143,7 +136,9 @@ function mapPlaces(examples: Locator) {
 
 /** Clicks `link`, a part of the section, and waits until the text has scrolled to it. */
 async function scrollTo(page: Page, link: Locator) {
-	await scrolling(page, () => link.click());
+	const address = (await link.getAttribute('href')) ?? '';
+	await link.click();
+	await expectScrolledTo(page, address.split('#')[1] ?? '');
 }
 
 /** The part marked in view, under its section in the column on the left: its title. */
@@ -316,10 +311,9 @@ test('A part that the text cannot bring up to its top is marked all the same, un
 	await expectHere(page, 'One instruction per line');
 
 	// A key held for a shortcut while the text scrolls moves nothing: the part stays marked.
-	await scrolling(page, async () => {
-		await sections(page).getByRole('link', { name: 'Comments' }).click();
-		await page.keyboard.press('Shift');
-	});
+	await sections(page).getByRole('link', { name: 'Comments' }).click();
+	await page.keyboard.press('Shift');
+	await expectScrolledTo(page, 'comments');
 	const text = page.getByRole('main');
 	expect(await text.evaluate((block) => block.scrollTop)).toBeGreaterThan(0);
 	await expectHere(page, 'Comments');
@@ -389,7 +383,8 @@ test('The search lists the sections, the parts and the entries found, each under
 
 	// Enter opens it in the section shown: the text scrolls to it, the keyboard stays in the field
 	// and the results stay, so that the next one opens as well.
-	await scrolling(page, () => field.press('Enter'));
+	await field.press('Enter');
+	await expectScrolledTo(page, 'stop_painting');
 	await expect(page).toHaveURL(/\/manual\/commands#stop_painting$/);
 	await expect(page.locator('#stop_painting')).toBeInViewport();
 	await expect(field).toBeFocused();
@@ -424,8 +419,8 @@ test('The search reads an underscore as a space, finds a section, and opens it a
 	expect(await readResults(page)).toEqual([['Manual', ['5. Loops']]]);
 	const text = page.getByRole('main');
 	expect(await text.evaluate((block) => block.scrollTop)).toBeGreaterThan(0);
-	await scrolling(page, () => field.press('Enter'));
-	expect(await text.evaluate((block) => block.scrollTop)).toBe(0);
+	await field.press('Enter');
+	await expectScrolledTo(page, '');
 	await expect(page).toHaveURL(/\/manual\/loops$/);
 
 	// A click opens a result too, and the keyboard stays in the field.
@@ -447,7 +442,8 @@ test('A result of the section shown, opened by Enter, marks its part, as a click
 		{ query: 'print', part: 'Write' }
 	]) {
 		await field.fill(query);
-		await scrolling(page, () => field.press('Enter'));
+		await field.press('Enter');
+		await expectScrolledTo(page, query);
 		await field.press('Escape');
 		await expectHere(page, part);
 	}
@@ -459,12 +455,10 @@ test('The section open, clicked in the column, scrolls its text to its top, its 
 	await page.goto('manual/commands#print');
 	await expectHere(page, 'Write');
 	const marked = sections(page).locator('[aria-current="location"]');
-	await scrolling(page, async () => {
-		await sections(page).getByRole('link', { name: '2. Commands' }).click();
-		// Read as the text starts to scroll: the parts passed on the way are never marked.
-		expect(await marked.textContent()).toBe('Move');
-	});
-	expect(await page.getByRole('main').evaluate((block) => block.scrollTop)).toBe(0);
+	await sections(page).getByRole('link', { name: '2. Commands' }).click();
+	// Read as the text starts to scroll: the parts passed on the way are never marked.
+	expect(await marked.textContent()).toBe('Move');
+	await expectScrolledTo(page, '');
 	await expectHere(page, 'Move');
 	await expect(page).toHaveURL(/\/manual\/commands$/);
 });
