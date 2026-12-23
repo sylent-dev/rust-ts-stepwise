@@ -36,6 +36,7 @@ const USED = {
   softReach: values => values.softShade > 0 || values.sunlight > 0,
   softness: values => values.softShade > 0 || values.sunlight > 0,
   sunWarmth: values => values.sunlight > 0,
+  sunBeside: values => values.sunlight > 0,
   boardDark: values => values.thickness > 0,
   convex: values => values.shape !== "hedge",
   concave: values => values.shape === "mass",
@@ -106,15 +107,16 @@ const slot = (title, content, attributes = "") => `<div class="page-slot"><span>
 function renderSheet() {
   document.getElementById("sheet").innerHTML = `
     <header class="page-header"><h1>Tiles workshop</h1><p>The settings kept so far, and nine directions for the floor, the walls and the goal marks of the map. Pick one, then tune it at the left: the address keeps everything.</p></header>
-    <section class="page-section" id="section-1"><h2>1. To decide: the light on the floor</h2><p>The floor reacts to the light: darker at the foot of the walls and past their shadows, lighter where the sun arrives. Click a dose to keep it on every map below, then tune it in <b>Light on the floor</b>, at the left.</p><div class="page-row" id="lights"></div></section>
-    <section class="page-section" id="section-2"><h2>2. The directions side by side</h2><div class="page-row" id="gallery"></div></section>
-    <section class="page-section" id="section-3"><h2>3. The playground</h2>
+    <section class="page-section" id="section-1"><h2>1. To decide: the light on the maps without walls</h2><p>Nothing gives shade there, so the sun covered the whole floor. Three ways out, on two open maps and on one with walls. Click one to keep it on every map below.</p><div class="page-row" id="open-maps"></div></section>
+    <section class="page-section" id="section-2"><h2>2. To decide: the light on the floor</h2><p>The floor reacts to the light: darker at the foot of the walls and past their shadows, lighter where the sun arrives. Click a dose to keep it on every map below, then tune it in <b>Light on the floor</b>, at the left.</p><div class="page-row" id="lights"></div></section>
+    <section class="page-section" id="section-3"><h2>3. The directions side by side</h2><div class="page-row" id="gallery"></div></section>
+    <section class="page-section" id="section-4"><h2>4. The playground</h2>
       <p class="page-keys"><kbd>←</kbd> <kbd>↑</kbd> <kbd>→</kbd> <kbd>↓</kbd> drive · <kbd>1</kbd> red · <kbd>2</kbd> yellow · <kbd>3</kbd> blue · <kbd>0</kbd> brush up · <kbd>Space</kbd> pick up or drop · <kbd>R</kbd> start again · <b id="brush"></b></p>
       <div class="page-desk" id="playground" tabindex="0" aria-label="Playground: drive the robot with the keys"></div></section>
-    <section class="page-section" id="section-4"><h2>4. Levels, at the size of a window of 1600 × 900</h2><div class="page-row" id="levels"></div></section>
-    <section class="page-section" id="section-5"><h2>5. The same, as small as on the home screen</h2><div class="page-row" id="home"></div></section>
-    <section class="page-section" id="section-6"><h2>6. An idea for the player: the colors change along the chapters</h2><p>The shapes chosen above, in a pair of colors per part of the game: the learner sees how far they have come. The two colors of the settings aren't used here.</p><div class="page-row" id="journey"></div></section>
-    <section class="page-section" id="section-7"><h2>7. What stands out on the floor</h2><p>The contrast with the floor, today's beside it. Past 3 a shape is easy to find for everyone.</p><div id="contrasts"></div></section>`;
+    <section class="page-section" id="section-5"><h2>5. Levels, at the size of a window of 1600 × 900</h2><div class="page-row" id="levels"></div></section>
+    <section class="page-section" id="section-6"><h2>6. The same, as small as on the home screen</h2><div class="page-row" id="home"></div></section>
+    <section class="page-section" id="section-7"><h2>7. An idea for the player: the colors change along the chapters</h2><p>The shapes chosen above, in a pair of colors per part of the game: the learner sees how far they have come. The two colors of the settings aren't used here.</p><div class="page-row" id="journey"></div></section>
+    <section class="page-section" id="section-8"><h2>8. What stands out on the floor</h2><p>The contrast with the floor, today's beside it. Past 3 a shape is easy to find for everyone.</p><div id="contrasts"></div></section>`;
   renderGallery();
   renderMaps();
 }
@@ -140,7 +142,24 @@ function renderLights() {
   document.getElementById("lights").innerHTML = card("none", "Without", none) + Object.entries(DOSES).map(([key, { title, values }]) => card(key, title, values)).join("");
 }
 
+// The ways to light a map that has nothing to give shade. The dose is the one chosen, or the middle
+// one until then.
+const OPEN_MAPS = {
+  warm: { title: "Before: a warm sun, everywhere", values: { sunWarmth: 8, sunBeside: false, border: 0 } },
+  white: { title: "A white sun, everywhere", values: { sunWarmth: 0, sunBeside: false, border: 0 } },
+  beside: { title: "Sun only beside the walls: an open floor keeps its color", values: { sunWarmth: 0, sunBeside: true, border: 0 } },
+  border: { title: "A low border around every map, which gives shade too", values: { sunWarmth: 0, sunBeside: true, border: 7 } },
+};
+const withDose = values => isLit(values) ? values : { ...values, ...DOSES.faint.values };
+function renderOpenMaps() {
+  const now = style();
+  document.getElementById("open-maps").innerHTML = Object.entries(OPEN_MAPS).map(([key, { title, values }]) => `
+    <button type="button" class="gallery-card is-wide" data-open="${key}" aria-pressed="${isLit(now) && Object.entries(values).every(([name, value]) => now[name] === value)}">
+      <span class="page-desk">${[[5, 40], [6, 40], [2, 36]].map(([level, size]) => drawMap(mapOf(LEVELS[level]), { ...withDose(now), ...values }, size)).join("")}</span><b>${title}</b></button>`).join("");
+}
+
 function renderMaps() {
+  renderOpenMaps();
   renderLights();
   renderPlayground();
   document.getElementById("levels").innerHTML = LEVELS.map(level => slot(level.title, drawMap(mapOf(level), style(), level.size))).join("");
@@ -231,6 +250,11 @@ document.addEventListener("click", event => {
   const button = event.target.closest("button");
   if (!button) return;
   if (button.dataset.direction) pickDirection(button.dataset.direction);
+  if (button.dataset.open) {
+    const dose = isLit(tuned()) ? {} : DOSES.faint.values;
+    for (const [name, value] of Object.entries({ ...dose, ...OPEN_MAPS[button.dataset.open].values })) tune(name, value);
+    renderControls();
+  }
   if (button.dataset.dose) {
     const values = DOSES[button.dataset.dose]?.values ?? { softShade: 0, footShade: 0, sunlight: 0, sweep: 0 };
     for (const [name, value] of Object.entries(values)) tune(name, value);

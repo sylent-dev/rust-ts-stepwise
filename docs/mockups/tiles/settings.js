@@ -14,6 +14,7 @@ const GROUPS = [
     footShade: slider("Shade at the foot of the walls", 0, 30, " %", 0.5),
     sunlight: slider("Sun on the rest of the floor", 0, 100, " %"),
     sunWarmth: slider("Warmth of the sun", 0, 100, " %"),
+    sunBeside: toggle("Sun only beside the walls"),
     sweep: slider("Shade away from the sun", 0, 20, " %", 0.5),
   } },
   { title: "Walls", open: true, settings: {
@@ -65,6 +66,7 @@ const GROUPS = [
     shadow: slider("Length of the shadows", 0, 32),
     shadowStrength: slider("Strength of the shadows", 0, 45, " %"),
     robotShadow: slider("Shadow of the robot and items", 0, 10, "", 0.5),
+    border: slider("Low border around the map", 0, 16),
     boardRadius: slider("Rounding of the corners of floor", 0, 32),
     thickness: slider("Thickness of the board", 0, 24),
     boardDark: slider("Darkness of its side", 0, 100, " %"),

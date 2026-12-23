@@ -31,6 +31,15 @@ function groundOf(rows, style) {
   return { width, height, isWall, isInside, isNearWall, isDrawn, floors, wallCells, shown: { left, top, columns: right - left, rows: bottom - top } };
 }
 
+// A low border held around the map, in the color of the walls: its top, and the light on the side
+// of its edges that faces the top of the map. The cells keep their whole size.
+function drawBorder(ground, style, shape) {
+  if (style.border === 0) return "";
+  const { top, rim } = wallShades(style);
+  const line = Math.min(style.rim / 2, style.border / 3);
+  return `<g fill="none" stroke-linejoin="round"><path d="${shape}" stroke="${rim}" stroke-width="${2 * style.border}"/><path d="${shape}" stroke="${top}" stroke-width="${2 * (style.border - line)}" transform="translate(0 ${line})"/></g>`;
+}
+
 const ANGLES = { north: 0, east: 90, south: 180, west: 270 };
 const robotPlace = ({ x, y, angle }) => `translate(${x * CELL}px, ${y * CELL}px) rotate(${angle}deg)`;
 
@@ -60,9 +69,10 @@ function drawMap(map, style, size) {
   const cast = style.robotShadow > 0 ? `filter:drop-shadow(${-style.robotShadow}px ${style.robotShadow}px 0 ${INK}38)` : "";
   const area = `width="${width * CELL}" height="${height * CELL}"`;
   return `<svg class="tile-map" width="${shown.columns * size}" height="${shown.rows * size}" viewBox="${[shown.left, shown.top, shown.columns, shown.rows].map(value => value * CELL).join(" ")}" style="margin-bottom:${Math.round(style.thickness * size / CELL)}px">
-    <defs><clipPath id="${id}-shape"><path d="${shape}"/></clipPath>${lightDefs(ground, style, id)}</defs>
+    <defs><clipPath id="${id}-shape"><path d="${shape}"/></clipPath>${lightDefs(ground, style, id, shape)}</defs>
     <g class="tile-ground">
-      <g fill="${boardSide}">${levels.map(level => `<path d="${shape}" transform="translate(0 ${level})"/>`).join("")}</g>
+      <g fill="${boardSide}" stroke="${boardSide}" stroke-width="${2 * style.border}">${levels.map(level => `<path d="${shape}" transform="translate(0 ${level})"/>`).join("")}</g>
+      ${drawBorder(ground, style, shape)}
       <path d="${shape}" fill="${ground.wallCells.length > 0 ? wallShades(style).front : base}"/>
       <g clip-path="url(#${id}-shape)" fill="${base}">${ground.floors.map(({ x, y }) =>
         // The floor goes on under the walls around it, for their rounded corners to show it.
@@ -73,8 +83,8 @@ function drawMap(map, style, size) {
         <g data-part="paint">${drawPaint(map.paint)}</g>
         <g data-part="to-paint">${drawAllToPaint(map.goals, map.paint, style, id)}</g>
         ${drawPlaces(map.goals, style)}
-        ${drawSoftShade(ground, style, id)}
-        ${drawShadows(ground, style)}
+        ${drawSoftShade(ground, style, id, shape)}
+        ${drawShadows(ground, style, shape)}
         ${drawWalls(ground, style, id)}
       </g>
     </g>
