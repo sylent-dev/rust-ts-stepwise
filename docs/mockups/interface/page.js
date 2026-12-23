@@ -4,6 +4,8 @@
 // is a list and `range` a slider, both setting the CSS `variable` at once, without redrawing the page.
 const VARIANTS = {
   theme: { label: "Style", options: Object.fromEntries(Object.entries(INTERFACE_STYLES).map(([key, style]) => [key, style.title])), fallback: Object.keys(INTERFACE_STYLES)[0] },
+  // To decide (step 32c): see decision-ground.css.
+  ground: { label: "Ground of Day Desk", options: { 1: "1 · Gray, as today", 2: "2 · Floor of the map, white bands", 3: "3 · Floor of the map, gray bands", 4: "4 · Halfway" }, fallback: "1" },
 };
 
 const params = new URLSearchParams(location.search);
