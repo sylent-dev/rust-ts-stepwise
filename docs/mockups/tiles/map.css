@@ -1,0 +1,12 @@
+/* A map: its robot moves as it is driven. */
+.tile-map { display: block; overflow: visible; }
+.tile-ground { filter: drop-shadow(0 8px 14px var(--map-shadow)); }
+.tile-robot { transform-box: view-box; transform-origin: 32px 32px; }
+#playground .tile-robot { transition: transform 210ms cubic-bezier(.45, .05, .4, 1); }
+
+@media (prefers-reduced-motion: reduce) { #playground .tile-robot { transition: none; } }
+
+/* The color blindness simulation applies to the maps only. */
+:root[data-vision="protanopia"] .tile-map { filter: url(#vision-protanopia); }
+:root[data-vision="deuteranopia"] .tile-map { filter: url(#vision-deuteranopia); }
+:root[data-vision="tritanopia"] .tile-map { filter: url(#vision-tritanopia); }
