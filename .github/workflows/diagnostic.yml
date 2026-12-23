@@ -1,0 +1,17 @@
+# Temporary, removed before the merge: why the scroll of the manual stops in WebKit here alone.
+name: Diagnostic
+on:
+  push:
+    branches: [test/three-browsers]
+jobs:
+  webkit:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-web
+      - run: npx playwright install --with-deps --only-shell webkit
+      - run: npm run test:e2e -- --project=webkit zz-trace --repeat-each 6
+      - run: npm run test:e2e -- --project=webkit zz-trace --repeat-each 4 --trace off
