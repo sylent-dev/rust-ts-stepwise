@@ -41,7 +41,7 @@ function drawStrokes(cells, over = []) {
   for (const cell of over) rankHalves(cell, colors.length);
   const halfOf = (cell, step, rank) => {
     const { x, y } = cell;
-    const goesUnder = ranks.get(`${x + step[0]},${y + step[1]} ${x},${y}`) >= rank;
+    const goesUnder = ranks.get(`${x + step[0]},${y + step[1]} ${x},${y}`) > rank;
     return bandOf(cell, step, CELL / 2, STROKE) + (goesUnder ? bandOf(cell, step, CELL / 2 + UNDER_NEIGHBOR, UNDER_WIDTH) : "");
   };
   return colors.map((color, rank) => `<path fill="${PAINTS[color]}" d="${cells.filter(cell => cell.color === color).map(cell =>

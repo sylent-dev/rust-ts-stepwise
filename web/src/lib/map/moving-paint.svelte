@@ -52,7 +52,7 @@
 {#if progress >= FADE_FROM}
 	<PaintShapes parts={paint.repainted} over={paint.kept} />
 {/if}
-<!-- Each group drawn as one, so that two colors never make a darker overlap as they fade. -->
+<!-- Each group holds the paint of one cell, a single shape, so that nothing overlaps as it fades. -->
 <g opacity={1 - fadeOut(progress)}>
 	<PaintShapes parts={paint.appearing} over={paint.kept} />
 </g>

@@ -78,7 +78,7 @@ export function paintShapes(
 			const halves = part.passages.map((side) => {
 				const half = bandOf(part, side, MIDDLE, STROKE);
 				const met = ranks.get(halfOf(neighborOf(part, side), part));
-				const goesUnder = met !== undefined && met >= rank;
+				const goesUnder = met !== undefined && met > rank;
 				return goesUnder ? half + bandOf(part, side, MIDDLE + UNDER_NEIGHBOR, UNDER_WIDTH) : half;
 			});
 			return (part.middle ? middleOf(part) : '') + halves.join('');

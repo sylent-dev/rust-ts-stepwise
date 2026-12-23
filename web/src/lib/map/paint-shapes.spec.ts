@@ -40,6 +40,34 @@ describe('the shapes of the paint', () => {
 		expect(reaches(stroke)).toEqual([{ color: 'red', from: 32, to: 160 }]);
 	});
 
+	it('hold no more than the middles and the halves of a stroke of one color', () => {
+		expect(paintShapes([cell(0, 'red', 'east'), cell(1, 'red', 'west')])).toEqual([
+			{
+				color: 'red',
+				outline:
+					'M18 32a14 14 0 0 1 28 0a14 14 0 0 1 -28 0zM32 18h32v28h-32z' +
+					'M82 32a14 14 0 0 1 28 0a14 14 0 0 1 -28 0zM64 18h32v28h-32z'
+			}
+		]);
+	});
+
+	it('go on a little under the next color by an end narrower than the stroke', () => {
+		const below: PaintPart = { ...cell(0, 'blue', 'north'), y: 1 };
+		expect(paintShapes([cell(0, 'red', 'south'), below])).toEqual([
+			{
+				color: 'red',
+				outline:
+					'M18 32a14 14 0 0 1 28 0a14 14 0 0 1 -28 0zM18 32h28v32h-28z' +
+					// Its end, 24 units wide instead of 28, 2 units past the border.
+					'M20 32h24v34h-24z'
+			},
+			{
+				color: 'blue',
+				outline: 'M18 96a14 14 0 0 1 28 0a14 14 0 0 1 -28 0zM18 64h28v32h-28z'
+			}
+		]);
+	});
+
 	it('go on a little under the next color, which starts at the border', () => {
 		expect(reaches([cell(0, 'red', 'east'), cell(1, 'blue', 'west')])).toEqual([
 			{ color: 'red', from: 32, to: 66 },
