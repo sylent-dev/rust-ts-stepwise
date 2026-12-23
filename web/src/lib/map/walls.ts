@@ -25,8 +25,11 @@ const PLAIN_SHARE = 0.25;
 /** The most that the white or the ink over a cell of the walls shows, from 0 to 1. */
 const STRONGEST_SHADE = 0.02;
 
-/** What each number drawn for a cell decides (`drawFor`): two draws of a cell are not alike. */
-const DRAWS = { isShaded: 7, shade: 8 } as const;
+/**
+ * What sets the two random numbers of a cell apart (`randomFor`): whether it keeps the color of the
+ * walls, and its shade otherwise. The values of the workshop of the tiles, for the same shades.
+ */
+const SALTS = { plain: 7, shade: 8 } as const;
 
 /** How far the walls cast their shadow, toward the bottom left: the sun is at the top right, at 45°. */
 const SHADOW_LENGTH = 10;
@@ -88,20 +91,20 @@ function cellLine({ x, y }: Point): string {
 
 /** A cell of the walls with its shade; nothing for one that keeps the color of the walls. */
 function shadeOf(cell: Point): ShadedCell[] {
-	if (drawFor(cell, DRAWS.isShaded) <= PLAIN_SHARE) return [];
+	if (randomFor(cell, SALTS.plain) <= PLAIN_SHARE) return [];
 	/** From -1, the darkest, to 1, the lightest. */
-	const shade = 2 * drawFor(cell, DRAWS.shade) - 1;
+	const shade = 2 * randomFor(cell, SALTS.shade) - 1;
 	return [{ ...cell, lighter: shade > 0, opacity: Math.abs(shade) * STRONGEST_SHADE }];
 }
 
 /**
- * A number from 0 to 1 that looks drawn at random, but depends on the cell and on the draw alone,
+ * A number from 0 to 1 that looks random, but depends on the cell and on the salt alone,
  * so that a map always shows the same shades: a hash of 32 bits, with the numbers of the workshop
  * of the tiles (`chance` in `docs/mockups/tiles/colors.js`), where the shades were chosen.
  */
-function drawFor({ x, y }: Point, draw: number): number {
+function randomFor({ x, y }: Point, salt: number): number {
 	let hash = 0;
-	for (const part of [x + 101, y + 57, draw + 13]) {
+	for (const part of [x + 101, y + 57, salt + 13]) {
 		hash = Math.imul(hash ^ part, 0x9e3779b1);
 		hash = Math.imul(hash ^ (hash >>> 15), 0x85ebca6b);
 		hash ^= hash >>> 13;

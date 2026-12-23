@@ -70,8 +70,21 @@ function insideFloorLine({ x, y }: Point): Rect {
 	};
 }
 
-/** The width of a line every five cells: half of it on each side of the border between two cells. */
+/** How many cells lie between two of the lines that help to count them. */
+const LINE_EVERY = 5;
+
+/** The width of such a line: half of it on each side of the border between two cells. */
 const FIVE_LINE_WIDTH = 4.5;
+
+/** Whether the cell at `place`, counted from 0 at a border of the map, comes just after a line. */
+function isAfterLine(place: number): boolean {
+	return place > 0 && place % LINE_EVERY === 0;
+}
+
+/** Whether that cell comes just before a line. */
+function isBeforeLine(place: number): boolean {
+	return place % LINE_EVERY === LINE_EVERY - 1;
+}
 
 /**
  * The halves of the lines every five cells that a floor cell draws, along its sides. The lines are
@@ -84,12 +97,12 @@ function fiveLinesOf({ x, y }: Point, last: Point): Rect[] {
 	const top = y * CELL;
 	const fromBottom = last.y - y;
 	const lines: Rect[] = [];
-	if (x > 0 && x % 5 === 0) lines.push({ x: left, y: top, width: half, height: CELL });
-	if (x % 5 === 4) lines.push({ x: left + CELL - half, y: top, width: half, height: CELL });
-	if (fromBottom > 0 && fromBottom % 5 === 0) {
+	if (isAfterLine(x)) lines.push({ x: left, y: top, width: half, height: CELL });
+	if (isBeforeLine(x)) lines.push({ x: left + CELL - half, y: top, width: half, height: CELL });
+	if (isAfterLine(fromBottom)) {
 		lines.push({ x: left, y: top + CELL - half, width: CELL, height: half });
 	}
-	if (fromBottom % 5 === 4) lines.push({ x: left, y: top, width: CELL, height: half });
+	if (isBeforeLine(fromBottom)) lines.push({ x: left, y: top, width: CELL, height: half });
 	return lines;
 }
 

@@ -12,7 +12,7 @@ interface Side {
 }
 
 /** The sides that no loop has taken yet, by the corner they start at (`cornerKey`). */
-type SidesLeft = Map<string, Side[]>;
+type RemainingSides = Map<string, Side[]>;
 
 function cornerKey({ x, y }: Point): string {
 	return `${x},${y}`;
@@ -22,9 +22,9 @@ function cornerKey({ x, y }: Point): string {
  * The sides of the cells of `range` that pass `test` and that no such cell beside them covers,
  * each with its cell on the right.
  */
-function outerSides(range: CellRange, test: CellTest): SidesLeft {
+function outerSides(range: CellRange, test: CellTest): RemainingSides {
 	const isCovered: CellTest = (cell) => isInRange(range, cell) && test(cell);
-	const sides: SidesLeft = new Map();
+	const sides: RemainingSides = new Map();
 	function add(from: Point, to: Point): void {
 		const key = cornerKey(from);
 		sides.set(key, [...(sides.get(key) ?? []), { from, to }]);
@@ -52,12 +52,12 @@ function turnBetween(side: Side, next: Side): number {
 
 /** Takes the side that starts at a corner, the first in `order` when two do; nothing without any. */
 function takeSideFrom(
-	sides: SidesLeft,
+	sides: RemainingSides,
 	corner: string,
 	order: (a: Side, b: Side) => number = () => 0
 ): Side | undefined {
-	const [taken, ...left] = (sides.get(corner) ?? []).toSorted(order);
-	if (left.length > 0) sides.set(corner, left);
+	const [taken, ...remaining] = (sides.get(corner) ?? []).toSorted(order);
+	if (remaining.length > 0) sides.set(corner, remaining);
 	else sides.delete(corner);
 	return taken;
 }
@@ -67,7 +67,7 @@ function takeSideFrom(
  * corner alone, two sides start there: the one on the left goes on around the other cell, so that
  * the two stay joined.
  */
-function takeSideAfter(sides: SidesLeft, side: Side): Side | undefined {
+function takeSideAfter(sides: RemainingSides, side: Side): Side | undefined {
 	return takeSideFrom(
 		sides,
 		cornerKey(side.to),
@@ -75,8 +75,8 @@ function takeSideAfter(sides: SidesLeft, side: Side): Side | undefined {
 	);
 }
 
-/** Takes the sides of the loop that starts at a corner, in their order; none if it is taken. */
-function takeLoop(sides: SidesLeft, corner: string): Side[] {
+/** Takes the sides of the loop that starts at a corner, in their order. */
+function takeLoop(sides: RemainingSides, corner: string): Side[] {
 	const loop: Side[] = [];
 	let side = takeSideFrom(sides, corner);
 	while (side) {
@@ -106,10 +106,10 @@ export function outlineOf(range: CellRange, test: CellTest): Point[][] {
 	return loops;
 }
 
-/** The place `length` away from a corner, toward the next one on its row or its column. */
-function placeToward(corner: Point, next: Point, length: number): string {
-	const x = corner.x + Math.sign(next.x - corner.x) * length;
-	const y = corner.y + Math.sign(next.y - corner.y) * length;
+/** The place `length` away from a corner, toward the one before or after it on its loop. */
+function placeToward(corner: Point, neighbor: Point, length: number): string {
+	const x = corner.x + Math.sign(neighbor.x - corner.x) * length;
+	const y = corner.y + Math.sign(neighbor.y - corner.y) * length;
 	return `${x} ${y}`;
 }
 

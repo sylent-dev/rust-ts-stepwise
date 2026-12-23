@@ -1,7 +1,8 @@
 // The drawings of the robot that becomes the head of the logo end as the logo, which a learner who
 // asked for less motion sees at once: each holds the shapes of logo.svg as they are, and hides the
 // parts of the robot that go (see World elements in docs/technical-choices.md). The shadows of the
-// robot and of the item have the shape of what casts them.
+// robot and of the item have the shape of what casts them, and the floor the color that the map
+// draws under the corners of the walls.
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { robotToLogoDrawing, robotToLogoLitDrawing } from './elements.ts';

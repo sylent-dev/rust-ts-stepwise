@@ -78,8 +78,11 @@ describe('a range of cells', () => {
 });
 
 describe('a drawing at another size', () => {
-	it('grows around a point, the middle of its cell unless told otherwise', () => {
+	it('grows around a point, which stays, with scaleAround', () => {
 		expect(scaleAround({ x: 47, y: 27 }, 2)).toBe('translate(47 27) scale(2) translate(-47 -27)');
+	});
+
+	it('grows around the middle of its cell with scaleInCell', () => {
 		expect(scaleInCell(0.5)).toBe('translate(32 32) scale(0.5) translate(-32 -32)');
 	});
 });

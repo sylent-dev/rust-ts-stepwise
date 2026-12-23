@@ -44,8 +44,8 @@
 	const EYELIDS = { x: 22, y: 20, width: 20, height: 7 } as const;
 
 	/**
-	 * Draws an item along the robot: its middle `along` from the middle of the robot toward its
-	 * back, at `size` of the item on the floor.
+	 * The transform that places an item along the robot: its middle `along` from the middle of the
+	 * robot toward its back, at `size` of the item on the floor.
 	 */
 	function itemAt(along: number, size: number): string {
 		return `translate(0 ${along}) ${scaleInCell(size)}`;
