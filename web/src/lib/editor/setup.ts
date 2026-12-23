@@ -33,6 +33,21 @@ const browserHistory: Extension = Prec.highest(
 );
 
 /**
+ * The selection of the browser leaves the code with the keyboard. Safari follows the selection
+ * rather than the keyboard: left in the code, the first arrow pressed on a button or in the
+ * console took the keyboard back there, and the letters typed next changed the code. The editor
+ * keeps its own selection, which the browser takes again once the keyboard is back. A window that
+ * goes to the back names no other element: its keyboard stays in the code.
+ */
+const selectionLeaves: Extension = EditorView.domEventHandlers({
+	blur(event, view) {
+		if (event.relatedTarget === null) return;
+		const selection = view.contentDOM.ownerDocument.getSelection();
+		if (selection && view.contentDOM.contains(selection.anchorNode)) selection.removeAllRanges();
+	}
+});
+
+/**
  * The numbers of the lines. A press on them leaves the keyboard where it was, as a press in the
  * margin of the marks or of the padlocks does: the browser would give the focus to the box that
  * scrolls the code, and the letters typed then would not reach the code.
@@ -63,6 +78,7 @@ export function editorSetup(label: string, explain: Explain): Extension {
 		indentation,
 		pairs,
 		browserHistory,
+		selectionLeaves,
 		history(),
 		comments,
 		keymap.of([...pairKeys, ...indentationKeys, ...standardKeymap]),
