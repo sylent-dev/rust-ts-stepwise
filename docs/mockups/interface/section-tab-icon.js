@@ -1,10 +1,10 @@
-// Section: the icon of the tab of the browser, decided at step 13d: the head of the logo drawn a second
-// time for 16 pixels, where the lines of the logo are under one pixel wide: the file of the
-// application, web/static/favicon.svg. Thicker lines, and the head as tall as it is wide, filling the square, so that its face
-// reads at 16 pixels, placed in it as in the logo (the owner, 2026-12-10, over 14 and 15 pixels high: 15 blurs the top and
-// bottom edges on half pixels); it sits on the middle of the title of the tab. It is shown in a tab of a light
-// and of a dark browser, then alone at 16 pixels and at 32 (a screen of high density, a bookmark), then
-// with the pixels of both enlarged. It is also the icon of this page.
+// Section: the icon of the tab of the browser, the file of the application, web/static/favicon.svg: the
+// robot as it stands on the map, seen from above, its eyes toward the top, drawn again for 16 pixels,
+// each edge on a pixel, its outline one pixel wide (the owner, 2026-12-23, over the head of the logo,
+// deformed to fill the square, the same robot with larger eyes, and the drawing of the map made smaller,
+// whose outline blurs). It is shown in a tab of a light and of a dark browser, then alone at 16 pixels
+// and at 32 (a screen of high density, a bookmark), then with the pixels of both enlarged. It is also the
+// icon of this page.
 const TAB_ICON = "../../web/static/favicon.svg";
 const TAB_STRIP_TONES = { light: "#ffffff", dark: "#35363a" };
 
