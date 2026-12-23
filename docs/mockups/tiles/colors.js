@@ -3,14 +3,14 @@
 const INK = "#222935";
 const PAINTS = { red: "#dc2f34", yellow: "#ffb300", blue: "#2459d6" };
 
-// A floor: its base, and the line between two cells. The gray is the one of today.
+// A floor: its base, and the line between two cells. The gray is the one before step 32.
 const FLOORS = {
   gray: { base: "#e1e5ea", line: "#cad1da" },
   white: { base: "#f4f6f8", line: "#d9dfe7" },
 };
 
 // A wall: its top, seen from above, its front, the side that faces the bottom of the map, and its
-// rim, the edge that takes the light. The slate is the one of today.
+// rim, the edge that takes the light. The slate is the one before step 32.
 const WALLS = {
   slate: { top: "#5d687a", front: "#3f4857", rim: "#7d899c" },
   graphite: { top: "#444c5a", front: "#2b313c", rim: "#717782" },

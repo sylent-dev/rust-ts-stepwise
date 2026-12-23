@@ -18,8 +18,8 @@ for (const [name, text] of address) {
 }
 
 const tuned = () => ({ ...KEPT, ...state.changes });
-// The tiles drawn: those of today while the button that compares is held.
-const style = () => state.comparing ? TODAY : tuned();
+// The tiles drawn: those before step 32 while the button that compares is held.
+const style = () => state.comparing ? BEFORE : tuned();
 
 function keepInAddress() {
   const kept = { ...state.changes };
@@ -39,7 +39,7 @@ function renderBar() {
     <div class="group"><span>Around</span>${Object.entries(DESKS).map(([key, title]) => button("desk", key, title, key === state.desk)).join("")}</div>
     <div class="group"><select id="vision" aria-label="Vision">${Object.entries(VISIONS).map(([key, title]) => `<option value="${key}"${key === state.vision ? " selected" : ""}>${title}</option>`).join("")}</select></div>
     <div class="group">
-      <button type="button" id="compare" title="Hold it, or hold the key T">Hold to see today</button>
+      <button type="button" id="compare" title="Hold it, or hold the key T">Hold to see before</button>
       <button type="button" id="restore"${count === 0 ? " disabled" : ""}>Undo my changes${count === 0 ? "" : ` (${count})`}</button>
     </div>`;
 }
@@ -81,7 +81,7 @@ function renderSheet() {
       <div class="page-desk" id="playground" tabindex="0" aria-label="Playground: drive the robot with the keys"></div></section>
     <section class="page-section" id="section-2"><h2>2. Levels, at the size of a window of 1600 × 900</h2><div class="page-row" id="levels"></div></section>
     <section class="page-section" id="section-3"><h2>3. The same, as small as on the home screen</h2><div class="page-row" id="home"></div></section>
-    <section class="page-section" id="section-4"><h2>4. What stands out on the floor</h2><p>The contrast with the floor, today's beside it. Past 3 a shape is easy to find for everyone.</p><div id="contrasts"></div></section>`;
+    <section class="page-section" id="section-4"><h2>4. What stands out on the floor</h2><p>The contrast with the floor, the one before step 32 beside it. Past 3 a shape is easy to find for everyone.</p><div id="contrasts"></div></section>`;
   renderMaps();
 }
 
@@ -110,9 +110,9 @@ function contrastsOf({ wallColor, floorColor }) {
 }
 
 function renderContrasts() {
-  const [now, before] = [style(), TODAY].map(values => Object.entries(contrastsOf(values)).map(([name, color]) => [name, color, contrast(color, FLOORS[values.floorColor].base)]));
+  const [now, before] = [style(), BEFORE].map(values => Object.entries(contrastsOf(values)).map(([name, color]) => [name, color, contrast(color, FLOORS[values.floorColor].base)]));
   document.getElementById("contrasts").innerHTML = `<table class="page-table"><tbody>${now.map(([name, color, ratio], index) => `
-    <tr><td><i style="background:${color}"></i>${name}</td><td class="${ratio >= 3 ? "is-clear" : ""}">${ratio.toFixed(1)}</td><td>today ${before[index][2].toFixed(1)}</td></tr>`).join("")}</tbody></table>`;
+    <tr><td><i style="background:${color}"></i>${name}</td><td class="${ratio >= 3 ? "is-clear" : ""}">${ratio.toFixed(1)}</td><td>before ${before[index][2].toFixed(1)}</td></tr>`).join("")}</tbody></table>`;
 }
 
 function applyAround() {

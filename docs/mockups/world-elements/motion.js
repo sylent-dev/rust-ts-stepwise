@@ -1,6 +1,7 @@
 // The animations of the robot (step 11a). A scene is a small map, a program and the trace of its
-// steps, played in a loop at a speed. The robot, the items and the paint are drawn over the map, so
-// that they move; the map underneath (map.js) draws the ground and the goal marks.
+// steps, played in a loop at a speed. The map (map.js) draws the ground and the goal marks; the paint,
+// the items and the robot move in layers of their own, each at the height the application gives it: the
+// paint on the floor, under the goal marks and the shadow of the walls, the rest over the walls.
 
 // The animated speeds of the status bar, in steps per second (web/src/lib/run/pace.ts); Instant
 // draws no animation.
@@ -68,7 +69,7 @@ const TURN_EASE = "overshoot";
 // The scenes of the page, by name, registered by the sections.
 const SCENES = {};
 
-// A scene in the page: the map with its layer of moving things, the program beside it. Its player
+// A scene in the page: the map with its layers of moving things, the program beside it. Its player
 // starts once the sheet is drawn (startScenes).
 // `move` and `turn` choose an easing of EASINGS for this scene alone, instead of the decided ones;
 // `erase` a look of the eraser compared, instead of the decided one, and `carry` a look of picking up
@@ -78,9 +79,15 @@ const SCENES = {};
 // scene once from its start with its sounds (sound.js), the scene being silent otherwise.
 function motionScene(name, { rate = NORMAL_SPEED, size = 48, code = true, move = "", turn = "", erase = "", carry = "", bump = "", fail = "", success = "", failure = "", motion = "full", sound = "" } = {}) {
   const scene = SCENES[name];
-  const layer = `<div class="motion-layer" style="--cell:${size}px"><svg viewBox="0 0 ${scene.rows[0].length * 64} ${scene.rows.length * 64}" aria-hidden="true"></svg><div class="motion-items"></div><div class="motion-robot"></div><svg class="motion-over" viewBox="0 0 ${scene.rows[0].length * 64} ${scene.rows.length * 64}" aria-hidden="true"></svg><div class="motion-flags"></div></div>`;
+  const { floor, marks, walls } = mapLayers(scene.rows, scene.marks);
+  const drawing = name => `<svg class="motion-drawing ${name}" viewBox="0 0 ${scene.rows[0].length * 64} ${scene.rows.length * 64}" aria-hidden="true"></svg>`;
+  const block = name => `<div class="motion-layer ${name}"></div>`;
+  const map = mapFrame(scene.rows, size, [
+    floor, drawing("motion-paint"), marks, walls,
+    block("motion-items"), block("motion-shadow"), `<div class="motion-robot"></div>`, block("motion-held"), drawing("motion-over"), block("motion-flags"),
+  ]);
   const program = code ? `<div class="motion-panel"><ol class="motion-code">${scene.program.map(line => `<li>${line}</li>`).join("")}</ol><div class="motion-status"></div></div>` : "";
-  return `<div class="motion-scene"${sound ? ` id="${sound}"` : ""} data-scene="${name}" data-rate="${rate}" data-size="${size}" data-move="${move}" data-turn="${turn}" data-erase="${erase}" data-carry="${carry}" data-bump="${bump}" data-fail="${fail}" data-success="${success}" data-failure="${failure}" data-motion="${motion}"><div class="motion-stage">${appMap(scene.rows, scene.marks, size)}${layer}</div>${program}</div>`;
+  return `<div class="motion-scene"${sound ? ` id="${sound}"` : ""} data-scene="${name}" data-rate="${rate}" data-size="${size}" data-move="${move}" data-turn="${turn}" data-erase="${erase}" data-carry="${carry}" data-bump="${bump}" data-fail="${fail}" data-success="${success}" data-failure="${failure}" data-motion="${motion}">${map}${program}</div>`;
 }
 
 // The duration of an action at a speed: the one chosen for the normal speed, shortened when a step
@@ -109,6 +116,8 @@ const CARRY_TIME = 400;
 // The robot covers the item of its cell: only "back" moves it back to show the item.
 const seg = (p, from, to) => EASINGS["in-out"](clamp01((p - from) / (to - from)));
 const BAY = 11.7;
+// The size of an item in the bay, as a share of its size on the floor.
+const IN_BAY = 0.5;
 const FRONT = -34;
 // How far the robot steps back, as a share of a cell (decided at step 11a): the item of its cell
 // then lies that far in front of its center.
@@ -253,6 +262,10 @@ const FAIL_LOOKS = {
 // appears after it (specs.md, about a second). `flags` is how far the flags have come (0 to 1),
 // `stars` the burst of stars around a hop (0 to 1), `scale` the robot that sags.
 const END_TIME = 900;
+// How much more the shadow of the robot is moved each way at the top of its hop, out of 64 for a cell,
+// and the share of its opacity that it loses there.
+const HOP_SHADOW = 7;
+const HOP_FADE = 0.3;
 // Decided at step 11a: one hop, and a shake of the head.
 const SUCCESS_LOOK = "one";
 const FAILURE_LOOK = "shake";
@@ -472,9 +485,11 @@ function playScene(root) {
   const scene = SCENES[root.dataset.scene];
   const rate = Number(root.dataset.rate);
   const size = Number(root.dataset.size);
-  const paintLayer = root.querySelector(".motion-layer svg");
+  const paintLayer = root.querySelector(".motion-paint");
   const itemsLayer = root.querySelector(".motion-items");
+  const shadowLayer = root.querySelector(".motion-shadow");
   const robot = root.querySelector(".motion-robot");
+  const heldLayer = root.querySelector(".motion-held");
   const overLayer = root.querySelector(".motion-over");
   const flagsLayer = root.querySelector(".motion-flags");
   const lines = root.querySelectorAll(".motion-code li");
@@ -579,11 +594,6 @@ function playScene(root) {
       const [x, y] = center(key(world.x, world.y));
       paint += `<circle cx="${x}" cy="${y}" r="${ROBOT_HALF + 16 * progress}" fill="none" stroke="${ring}" stroke-width="${5 * (1 - progress) + 1}" opacity="${1 - progress}"/>`;
     }
-    // The shadow of a hop, which moves away toward the bottom left as the robot rises.
-    if (pose.lift > 0) {
-      const [x, y] = center(key(pose.x, pose.y));
-      paint += `<rect x="${x - 16 - 7 * pose.lift}" y="${y - 18 + 7 * pose.lift}" width="32" height="36" rx="9" fill="#222935" opacity="${0.22 * (1 - 0.3 * pose.lift)}"/>`;
-    }
     paintLayer.innerHTML = paint;
     // The item of the cell of the robot, hidden while its pincer holds it, or shown once it is set down.
     const here = key(world.x, world.y);
@@ -591,10 +601,17 @@ function playScene(root) {
     if (pose.dropped) items.push(here);
     itemsLayer.innerHTML = items.map(cell => {
       const [x, y] = cell.split(",").map(Number);
-      return `<img src="${element("item")}" alt="" style="transform:translate(${x * size}px,${y * size}px)">`;
+      return `<div class="motion-item" style="transform:translate(${x * size}px,${y * size}px)">${standingItem()}</div>`;
     }).join("");
-    const grown = (pose.scale ?? 1) * (1 + 0.16 * (pose.lift ?? 0));
-    robot.style.transform = `translate(${pose.x * size}px, ${pose.y * size}px) rotate(${pose.angle}deg) scale(${grown}, ${grown * (pose.squash ?? 1)})`;
+    const lift = pose.lift ?? 0;
+    const grown = (pose.scale ?? 1) * (1 + 0.16 * lift);
+    const place = `translate(${pose.x * size}px, ${pose.y * size}px) rotate(${pose.angle}deg)`;
+    robot.style.transform = `${place} scale(${grown}, ${grown * (pose.squash ?? 1)})`;
+    // The shadow turns with the robot but doesn't grow: in a hop, it moves away toward the bottom left
+    // as the robot rises, and grows lighter.
+    shadowLayer.innerHTML = castShadow(
+      `<img src="${element("robot-shadow")}" alt="" style="transform:${place}">`,
+      KEPT.robotShadow + HOP_SHADOW * lift, SHADOW_OPACITY * (1 - HOP_FADE * lift));
     // A spark where the front of the robot touches the border of its cell, over the robot: four
     // short strokes flying along the wall and back from it.
     let over = "";
@@ -632,9 +649,14 @@ function playScene(root) {
     const pincer = pose.pincer > 0 ? `<img src="${element("pincer")}" alt="" style="transform:translateY(${(1 - pose.pincer) * 14}%)">` : "";
     const carried = world.carrying && pose.bay || action === ACTIONS.pick && pose.bay ? `<img class="is-carried" src="${element("item")}" alt="" style="${pose.bayScale ? `transform:translateY(11.7%) scale(${pose.bayScale});` : ""}opacity:${pose.bayOpacity ?? 1}">` : "";
     const eyes = world.lit ? `<img src="${element(world.lit === "success" ? "eyes-lit" : "eyes-dim")}" alt="">` : "";
+    robot.innerHTML = `${pincer}<img src="${element("robot")}" alt="">${carried}${eyes}`;
+    // The item held, over the robot and out of its group: its shadow falls on the side of the others
+    // whatever the robot faces. At the size of the floor, it is the one of an item on the floor; it comes
+    // closer as the item shrinks toward the bay, where the item casts none.
     const { flight } = pose;
-    const held = flight ? `<img src="${element("item")}" alt="" style="transform:translateY(${flight.y}%) scale(${flight.scale});opacity:${flight.opacity ?? 1};filter:drop-shadow(0 ${2 * (flight.scale - 0.5)}px 2px #0005)">` : "";
-    robot.innerHTML = `${pincer}<img src="${element("robot")}" alt="">${carried}${eyes}${held}`;
+    const heldAt = name => `<img src="${element(name)}" alt="" style="transform:${place} translateY(${flight.y}%) scale(${flight.scale})">`;
+    heldLayer.innerHTML = flight ? castShadow(heldAt("item-shadow"), KEPT.robotShadow * Math.max(0, (flight.scale - IN_BAY) / (1 - IN_BAY))) + heldAt("item") : "";
+    heldLayer.style.opacity = flight?.opacity ?? 1;
 
     // The highlighted line is the one of the next step: it moves on once the action of the step
     // has ended, so that a line stays lit while the robot does what it says (decided at step 11a).
