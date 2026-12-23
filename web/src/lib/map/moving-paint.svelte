@@ -1,8 +1,9 @@
-<!-- The paint that moves while a step runs (see Animations in specs.md): the paint taken away,
+<!-- The paint of the map while a step runs (see Animations in specs.md): the paint taken away,
      which goes under the robot and fades beside it, the new color of a cell painted over, which
-     shows as the old one fades, the stroke that the brush lays behind the robot, and the ring of
-     a tool put down. Over the paint that stays, under the goal marks, the walls and their shadow,
-     the items and the robot. -->
+     shows as the old one fades, the paint that stays, the stroke that the brush lays behind the
+     robot, and the ring of a tool put down. The paint that stays covers the paint that comes and
+     goes, so that the border between the two never moves. All of it under the goal marks, the
+     walls and their shadow, the items and the robot. -->
 <svelte:options namespace="svg" />
 
 <script lang="ts">
@@ -18,7 +19,7 @@
 		ringAt,
 		type PaintMotion
 	} from './paint-motion.ts';
-	import PaintStroke from './paint-stroke.svelte';
+	import PaintShapes from './paint-shapes.svelte';
 
 	interface Props {
 		/** The world as the step found it. */
@@ -49,26 +50,19 @@
 
 <!-- Under the old color, which covers it whole until it fades. -->
 {#if progress >= FADE_FROM}
-	{#each paint.repainted as part (`${part.x},${part.y}`)}
-		<PaintStroke {...part} />
-	{/each}
+	<PaintShapes parts={paint.repainted} over={paint.kept} />
 {/if}
-<!-- Each group drawn as one, so that two halves never make a darker overlap as they fade. -->
+<!-- Each group holds the paint of one cell, a single shape, so that nothing overlaps as it fades. -->
 <g opacity={1 - fadeOut(progress)}>
-	{#each paint.appearing as part (`${part.x},${part.y}`)}
-		<PaintStroke {...part} />
-	{/each}
+	<PaintShapes parts={paint.appearing} over={paint.kept} />
 </g>
 <g clip-path="url(#{clip})">
-	{#each paint.under as part (`${part.x},${part.y}`)}
-		<PaintStroke {...part} />
-	{/each}
+	<PaintShapes parts={paint.under} over={paint.kept} />
 </g>
 <g opacity={fadeOut(progress)}>
-	{#each paint.beside as part (`${part.x},${part.y}`)}
-		<PaintStroke {...part} />
-	{/each}
+	<PaintShapes parts={paint.beside} over={paint.kept} />
 </g>
+<PaintShapes parts={paint.kept} />
 
 {#if stroke}
 	<line

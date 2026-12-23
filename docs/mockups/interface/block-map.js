@@ -8,8 +8,8 @@ const SAMPLE_SQUARE = ["2,1", "3,1", "4,1", "5,1", "5,2", "5,3", "5,4", "4,4", "
 const appMapRow = (shownMap, passed, sandbox = false, legend, count = 3) => `<div class="app-map-row">${(sandbox || count === 1 ? [] : Array.from({ length: count }, (_, index) => index + 1)).map(number =>
   `<button type="button" class="app-map-tab ${number === shownMap ? "is-shown" : ""} ${passed.includes(number) ? "is-passed" : ""}">Map ${number}</button>`).join("")}<button type="button" class="app-chip ${legend === "open" ? "is-open" : ""}">Legend${legend === "new" ? '<i class="legend-dot"></i>' : ""}</button></div>`;
 
-// A map from its rows; `marks` adds to each cell what it holds (cellMarks and cellStanding of
-// world-elements/map.js).
+// A map from its rows; `marks` adds to each cell what it holds (strokesOf, cellPlaces and
+// cellStanding of world-elements/map.js).
 const appRowsWorld = (rows, marks, size, links) => `<div class="app-world">${appMap(rows, marks, size, links)}</div>`;
 
 // The sides of a cell of the goal where its stroke goes on: toward the cells before and after it on the

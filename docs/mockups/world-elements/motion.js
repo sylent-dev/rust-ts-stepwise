@@ -404,33 +404,32 @@ const startWorld = scene => ({
 });
 
 const center = cell => cell.split(",").map(value => Number(value) * 64 + 32);
-const segment = ([x1, y1], [x2, y2], color, cap = "butt", opacity = 1) =>
-  `<path d="M${x1} ${y1} L${x2} ${y2}" stroke="${paintShade(color)}" stroke-width="${STROKE}" stroke-linecap="${cap}" opacity="${opacity}"/>`;
-const dot = ([x, y], color, opacity = 1) => `<circle cx="${x}" cy="${y}" r="${STROKE / 2}" fill="${paintShade(color)}" opacity="${opacity}"/>`;
+// A stroke of paint from a point to another, rounded at its ends.
+const segment = ([x1, y1], [x2, y2], color) =>
+  `<path d="M${x1} ${y1} L${x2} ${y2}" stroke="${paintShade(color)}" stroke-width="${STROKE}" stroke-linecap="round"/>`;
 const between = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t)];
 
-// The paint of the world, each cell drawing its half of a passage in its own color (see map.js),
-// as two lists: what stays, and what the action under way takes away (`removing`).
-function paintShapes(world, removing) {
-  const kept = [];
-  const going = [];
-  for (const passage of world.passages) {
-    const [a, b] = passage.split(" ");
-    for (const cell of [a, b]) {
-      const color = world.paint.get(cell);
-      if (!color) continue;
-      // A cell that loses its paint loses its halves too, the one toward a cell ahead included.
-      const crossed = removing?.passages.includes(passage) ?? false;
-      const shape = { kind: "half", passage, cell, from: center(cell), to: between(center(a), center(b), 0.5), color, crossed };
-      (crossed || removing?.cell === cell ? going : kept).push(shape);
-    }
-  }
+// The paint of the world, as cells to draw (tiles/draw-strokes.js), each drawing its half of a passage
+// in its own color: what stays, and what the action under way takes away (`removing`), `covered` by
+// the robot (the middle of the cell it erases and the passage it crosses) or `beside` it.
+function paintCells(world, removing) {
+  const [kept, covered, beside] = [[], [], []];
   for (const [cell, color] of world.paint) {
-    (removing?.cell === cell ? going : kept).push({ kind: "dot", cell, from: center(cell), color });
+    const [x, y] = cell.split(",").map(Number);
+    // A cell that loses its paint loses its halves too, the one toward a cell ahead included.
+    const erased = removing?.cell === cell;
+    const passages = { kept: [], covered: [], beside: [] };
+    for (const passage of passagesOf(world, cell)) {
+      const [nx, ny] = passage.split(" ").find(end => end !== cell).split(",").map(Number);
+      const crossed = removing?.passages.includes(passage) ?? false;
+      passages[crossed ? "covered" : erased ? "beside" : "kept"].push(`${nx - x},${ny - y}`);
+    }
+    if (!erased) kept.push({ x, y, color, passages: passages.kept });
+    if (erased || passages.covered.length) covered.push({ x, y, color, middle: erased, passages: passages.covered });
+    if (passages.beside.length) beside.push({ x, y, color, middle: false, passages: passages.beside });
   }
-  return { kept, going };
+  return { kept, covered, beside };
 }
-const drawShape = (shape, opacity = 1) => shape.kind === "dot" ? dot(shape.from, shape.color, opacity) : segment(shape.from, shape.to, shape.color, "butt", opacity);
 
 // The paint taken away while the action runs, at `p`, as the tab Erasing says:
 // - "fade": it fades;
@@ -441,31 +440,30 @@ const drawShape = (shape, opacity = 1) => shape.kind === "dot" ? dot(shape.from,
 //   paints; "ghost" leaves a faint trace that fades, "dust" a few specks of the paint, and "scrub"
 //   shakes the robot a little (in its pose). The half of the cell erased toward a cell ahead, which
 //   the robot never covers whole, fades at the end of the move.
-function drawRemoving(world, going, removing, p, style, clip) {
-  if (!going.length) return "";
-  if (style === "fade") return going.map(shape => drawShape(shape, 1 - p)).join("");
+function drawRemoving(world, { kept, covered, beside }, removing, p, style, clip) {
+  if (!covered.length && !beside.length) return "";
+  if (style === "fade") return `<g opacity="${1 - p}">${drawStrokes([...covered, ...beside], kept)}</g>`;
   if (style === "pull") {
-    const shapes = going.filter(shape => shape.kind === "dot").map(shape => drawShape(shape));
+    const shapes = [drawStrokes(covered.filter(cell => cell.middle).map(cell => ({ ...cell, passages: [] })))];
     for (const passage of removing.passages) {
       const [a, b] = passage.split(" ");
-      const [lost, kept] = a === removing.cell ? [a, b] : [b, a];
-      const [from, to, middle] = [center(lost), center(kept), between(center(lost), center(kept), 0.5)];
+      const [lost, end] = a === removing.cell ? [a, b] : [b, a];
+      const [from, to, middle] = [center(lost), center(end), between(center(lost), center(end), 0.5)];
       const tip = between(from, to, p);
-      if (p < 0.5 && world.paint.get(lost)) shapes.push(segment(tip, middle, world.paint.get(lost), "round"));
-      if (world.paint.get(kept)) shapes.push(segment(p < 0.5 ? middle : tip, to, world.paint.get(kept), "round"));
+      if (p < 0.5 && world.paint.get(lost)) shapes.push(segment(tip, middle, world.paint.get(lost)));
+      if (world.paint.get(end)) shapes.push(segment(p < 0.5 ? middle : tip, to, world.paint.get(end)));
     }
     return shapes.join("");
   }
   const cut = `<clipPath id="${clip.id}"><rect x="${clip.x}" y="${clip.y}" width="${clip.width}" height="${clip.height}"/></clipPath>`;
-  const covered = going.filter(shape => shape.kind === "dot" || shape.crossed);
   // The half toward the cell ahead fades only once the robot is almost on its cell.
   const late = p < 0.7 ? 1 : (1 - p) / 0.3;
-  let shapes = going.filter(shape => !covered.includes(shape)).map(shape => drawShape(shape, late)).join("");
-  shapes += `${cut}<g clip-path="url(#${clip.id})">${covered.map(shape => drawShape(shape)).join("")}</g>`;
-  if (style === "ghost") shapes = `<g opacity="${0.3 * (1 - p)}">${covered.map(shape => drawShape(shape)).join("")}</g>` + shapes;
+  const underRobot = drawStrokes(covered, kept);
+  let shapes = `<g opacity="${late}">${drawStrokes(beside, kept)}</g>${cut}<g clip-path="url(#${clip.id})">${underRobot}</g>`;
+  if (style === "ghost") shapes = `<g opacity="${0.3 * (1 - p)}">${underRobot}</g>` + shapes;
   if (style === "dust" && p > 0 && p < 1) {
     // Specks of the paint left behind the back of the robot, drifting apart as they fade.
-    const color = paintShade(going[0].color);
+    const color = paintShade((covered[0] ?? beside[0]).color);
     const { back, along, across } = clip;
     for (let index = 0; index < 6; index += 1) {
       const behind = 4 + index * 5 + 10 * p;
@@ -592,11 +590,12 @@ function playScene(root) {
       x: along[0] > 0 ? back[0] : 0, width: along[0] > 0 ? width - back[0] : along[0] < 0 ? back[0] : width,
       y: along[1] > 0 ? back[1] : 0, height: along[1] > 0 ? height - back[1] : along[1] < 0 ? back[1] : height,
     };
-    const { kept, going } = paintShapes(world, removing);
-    let paint = kept.map(shape => drawShape(shape)).join("") + drawRemoving(world, going, removing, progress, style, clip);
+    // The paint that stays covers the paint taken away, so that the border between the two never moves.
+    const cells = paintCells(world, removing);
+    let paint = drawRemoving(world, cells, removing, progress, style, clip) + drawStrokes(cells.kept);
     // The stroke laid behind the robot, from the center of the cell it leaves to its own center.
     if (action === ACTIONS.forward && world.brush) {
-      paint += segment(center(key(world.x, world.y)), center(key(pose.x, pose.y)), world.brush, "round");
+      paint += segment(center(key(world.x, world.y)), center(key(pose.x, pose.y)), world.brush);
     }
     // The ring of a tool put down, growing from under the robot as it fades.
     const ring = action?.ring?.(world);

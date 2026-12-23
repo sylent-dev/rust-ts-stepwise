@@ -8,29 +8,8 @@ const drawingOf = name => `<img src="${element(name)}" alt="">`;
 // The shade of a paint, decided in step 1b (tiles/colors.js).
 const paintShade = color => PAINTS[color];
 
-// The width of the paint stroke, out of 64 for a cell (the robot is 42 wide with its tracks).
-const STROKE = 28;
-const SIDES = { n: [32, 0], e: [64, 32], s: [32, 64], w: [0, 32] };
-
-// The shape of a stroke in a cell: from the center to each side listed in `around` (n, e, s, w),
-// where it meets the stroke of the neighbor, and a round end in the middle of the cell.
-const strokeShape = (around, width, color) =>
-  Object.entries(SIDES).filter(([side]) => around.includes(side)).map(([, [x, y]]) =>
-    `<path d="M32 32 L${x} ${y}" stroke="${color}" stroke-width="${width}"/>`).join("")
-  + `<circle cx="32" cy="32" r="${width / 2}" fill="${color}"/>`;
-
-// The paint of a cell: a brush stroke through the centers, which crosses the edge to a painted
-// neighbor of the same color and stops, rounded, in the middle of the cell at the ends.
-function appPaint(color, around = []) {
-  return `<svg viewBox="0 0 64 64" aria-hidden="true">${strokeShape(around, STROKE, paintShade(color))}</svg>`;
-}
-
-// The goal "this color here": the stroke to paint, in transparency. A paint already on the cell
-// stays visible through it.
-function appGoalPaint(color, around = []) {
-  const shade = paintShade(color);
-  return `<svg viewBox="0 0 64 64" aria-hidden="true"><g opacity=".35">${strokeShape(around, STROKE, shade)}</g></svg>`;
-}
+// The step toward each side of a cell, as the strokes name it (tiles/draw-strokes.js).
+const SIDES = { n: "0,-1", e: "1,0", s: "0,1", w: "-1,0" };
 
 // A shadow on the floor, of the shape of what casts it, on the side of the one of the walls whatever
 // its drawing is turned to: `offset`, out of 64 for a cell, is how far it is moved each way.
@@ -40,17 +19,21 @@ const castShadow = (shape, offset = KEPT.robotShadow, opacity = STANDING_SHADOW)
 // An item on the floor, with its shadow.
 const standingItem = () => castShadow(drawingOf("item-shadow")) + drawingOf("item");
 
-// What lies on the floor of a cell, under the shadow of the walls: the paint, then the goal marks.
-// `around` and `goalAround` list the sides where the stroke of the paint and of the goal go on.
-function cellMarks({ paint, around = [], goalPaint, goalAround = [], goalItem = false, goalStand = false }) {
-  return [
-    paint && appPaint(paint, around),
-    // A goal met hides its mark: the paint alone shows that the cell is done.
-    goalPaint && goalPaint !== paint && appGoalPaint(goalPaint, goalAround),
-    goalItem && drawingOf("goal-item"),
-    goalStand && drawingOf("goal-stand"),
-  ].filter(Boolean).join("");
+// What lies on the floor of some cells, each `{ x, y, holds }`, under the shadow of the walls: the
+// paint, then the paint to do. `around` and `goalAround` list the sides where the stroke of the paint
+// and of the goal go on.
+function strokesOf(cells) {
+  const stroke = ({ x, y }, color, around = []) => ({ x, y, color, passages: around.map(side => SIDES[side]) });
+  const painted = cells.filter(({ holds }) => holds.paint);
+  // A goal met hides its mark: the paint alone shows that the cell is done.
+  const toPaint = cells.filter(({ holds }) => holds.goalPaint && holds.goalPaint !== holds.paint);
+  return drawStrokes(painted.map(cell => stroke(cell, cell.holds.paint, cell.holds.around)))
+    + drawStrokesToPaint(toPaint.map(cell => stroke(cell, cell.holds.goalPaint, cell.holds.goalAround)));
 }
+
+// The other goal marks of a cell, over its paint.
+const cellPlaces = ({ goalItem = false, goalStand = false }) =>
+  (goalItem ? drawingOf("goal-item") : "") + (goalStand ? drawingOf("goal-stand") : "");
 
 // What stands on a cell, over the walls: the item, the robot, then the flag of a goal not met.
 // `robot` is a direction (north, east, south, west), `carrying` adds the item in its bay, `pincer`
@@ -91,9 +74,9 @@ const wallAlone = () => groundLayer(1, 1,
   `<g transform="translate(${CELL / 2} ${CELL / 2}) scale(${WALL_ALONE}) translate(${-CELL / 2} ${-CELL / 2})">${wallsOf(SINGLE_WALL)}</g>`);
 
 // A cell alone, away from a map: its floor, the wall that stands on it when `wall`, then what it
-// holds (cellMarks and cellStanding).
+// holds (strokesOf, cellPlaces and cellStanding).
 const appCell = (cell = {}, size = 48) =>
-  `<div class="app-cell" style="--cell:${size}px">${drawingOf("floor")}${cell.wall ? wallAlone() : ""}${cellMarks(cell)}${cellStanding(cell)}</div>`;
+  `<div class="app-cell" style="--cell:${size}px">${drawingOf("floor")}${cell.wall ? wallAlone() : ""}${groundLayer(1, 1, strokesOf([{ x: 0, y: 0, holds: cell }]))}${cellPlaces(cell)}${cellStanding(cell)}</div>`;
 
 // The passages of a path through the cells, from a list of "x,y" points.
 const pathLinks = (...points) => points.slice(1).map((point, index) => `${points[index]} ${point}`);
@@ -138,7 +121,7 @@ function mapLayers(rows, extras = {}, links, meeting = "halves") {
   const { width, height } = ground;
   return {
     floor: groundLayer(width, height, drawFloor(ground, KEPT)),
-    marks: cellLayer(cellMarks),
+    marks: groundLayer(width, height, strokesOf(cells)) + cellLayer(cellPlaces),
     walls: groundLayer(width, height, wallsOf(ground)),
     standing: cellLayer(cellStanding),
   };
