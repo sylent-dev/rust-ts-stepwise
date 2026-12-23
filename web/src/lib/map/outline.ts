@@ -3,125 +3,134 @@
 // In the units of the drawings (geometry.ts).
 
 import type { Point } from '#lib/core/core.ts';
-import { CELL } from './geometry.ts';
+import { CELL, cellsIn, isInRange, type CellRange, type CellTest } from './geometry.ts';
 
-/** Whether a cell is one of those outlined. */
-export type Inside = (x: number, y: number) => boolean;
-
-/** Some cells of a grid, from one place to another, both included. */
-export interface CellRange {
+/** A side of a cell that the outline follows, from a corner of the cell to the next, in cells. */
+interface Side {
 	from: Point;
 	to: Point;
 }
 
-/** A side of a cell on the outline, from a corner to the next, in cells. */
-interface Edge {
-	from: Point;
-	to: Point;
+/** The sides that no loop has taken yet, by the corner they start at (`cornerKey`). */
+type SidesLeft = Map<string, Side[]>;
+
+function cornerKey({ x, y }: Point): string {
+	return `${x},${y}`;
 }
 
-/** The sides of the outline that nothing has followed yet, by the corner they start at. */
-type Edges = Map<string, Edge[]>;
-
-/** The sides of the cells of `range` that no cell beside them covers, the cell on their right. */
-function openSides(inside: Inside, { from, to }: CellRange): Edges {
-	const covered: Inside = (x, y) =>
-		x >= from.x && y >= from.y && x <= to.x && y <= to.y && inside(x, y);
-	const edges: Edges = new Map();
-	function add(start: Point, end: Point): void {
-		const key = `${start.x},${start.y}`;
-		edges.set(key, [...(edges.get(key) ?? []), { from: start, to: end }]);
+/**
+ * The sides of the cells of `range` that pass `test` and that no such cell beside them covers,
+ * each with its cell on the right.
+ */
+function outerSides(range: CellRange, test: CellTest): SidesLeft {
+	const isCovered: CellTest = (cell) => isInRange(range, cell) && test(cell);
+	const sides: SidesLeft = new Map();
+	function add(from: Point, to: Point): void {
+		const key = cornerKey(from);
+		sides.set(key, [...(sides.get(key) ?? []), { from, to }]);
 	}
-	for (let y = from.y; y <= to.y; y += 1) {
-		for (let x = from.x; x <= to.x; x += 1) {
-			if (!inside(x, y)) continue;
-			const topLeft = { x, y };
-			const topRight = { x: x + 1, y };
-			const bottomRight = { x: x + 1, y: y + 1 };
-			const bottomLeft = { x, y: y + 1 };
-			if (!covered(x, y - 1)) add(topLeft, topRight);
-			if (!covered(x + 1, y)) add(topRight, bottomRight);
-			if (!covered(x, y + 1)) add(bottomRight, bottomLeft);
-			if (!covered(x - 1, y)) add(bottomLeft, topLeft);
-		}
+	for (const { x, y } of cellsIn(range, test)) {
+		const topLeft = { x, y };
+		const topRight = { x: x + 1, y };
+		const bottomRight = { x: x + 1, y: y + 1 };
+		const bottomLeft = { x, y: y + 1 };
+		if (!isCovered({ x, y: y - 1 })) add(topLeft, topRight);
+		if (!isCovered({ x: x + 1, y })) add(topRight, bottomRight);
+		if (!isCovered({ x, y: y + 1 })) add(bottomRight, bottomLeft);
+		if (!isCovered({ x: x - 1, y })) add(bottomLeft, topLeft);
 	}
-	return edges;
+	return sides;
 }
 
-/** Which way the outline turns from a side to the next: above 0 to the right, under 0 to the left. */
-function turnBetween(before: Edge, after: Edge): number {
+/** Which way the outline turns from a side to the next: right above 0, left under 0, straight at 0. */
+function turnBetween(side: Side, next: Side): number {
 	return (
-		(before.to.x - before.from.x) * (after.to.y - after.from.y) -
-		(before.to.y - before.from.y) * (after.to.x - after.from.x)
+		(side.to.x - side.from.x) * (next.to.y - next.from.y) -
+		(side.to.y - side.from.y) * (next.to.x - next.from.x)
 	);
+}
+
+/** Takes the side that starts at a corner, the first in `order` when two do; nothing without any. */
+function takeSideFrom(
+	sides: SidesLeft,
+	corner: string,
+	order: (a: Side, b: Side) => number = () => 0
+): Side | undefined {
+	const [taken, ...left] = (sides.get(corner) ?? []).toSorted(order);
+	if (left.length > 0) sides.set(corner, left);
+	else sides.delete(corner);
+	return taken;
 }
 
 /**
- * Takes the side that follows `edge` out of `edges`; nothing once the loop is closed. Where two
- * cells touch by a corner alone, two sides start there: the one on the left goes on around the
- * other cell, so that the two stay joined.
+ * Takes the side that follows `side`; nothing once its loop is closed. Where two cells touch by a
+ * corner alone, two sides start there: the one on the left goes on around the other cell, so that
+ * the two stay joined.
  */
-function takeNext(edges: Edges, edge: Edge): Edge | undefined {
-	const key = `${edge.to.x},${edge.to.y}`;
-	const [next, ...left] = (edges.get(key) ?? []).toSorted(
-		(a, b) => turnBetween(edge, a) - turnBetween(edge, b)
+function takeSideAfter(sides: SidesLeft, side: Side): Side | undefined {
+	return takeSideFrom(
+		sides,
+		cornerKey(side.to),
+		(a, b) => turnBetween(side, a) - turnBetween(side, b)
 	);
-	if (left.length > 0) edges.set(key, left);
-	else edges.delete(key);
-	return next;
 }
 
-/** Takes any side out of `edges`, to start a loop from it. */
-function takeAny(edges: Edges): Edge | undefined {
-	for (const [key, [edge, ...left]] of edges) {
-		if (left.length > 0) edges.set(key, left);
-		else edges.delete(key);
-		return edge;
+/** Takes the sides of the loop that starts at a corner, in their order; none if it is taken. */
+function takeLoop(sides: SidesLeft, corner: string): Side[] {
+	const loop: Side[] = [];
+	let side = takeSideFrom(sides, corner);
+	while (side) {
+		loop.push(side);
+		side = takeSideAfter(sides, side);
 	}
-	return undefined;
+	return loop;
+}
+
+/** The corners where a loop turns, in the units of the drawings. */
+function cornersOf(loop: readonly Side[]): Point[] {
+	return loop
+		.filter((side, index) => turnBetween(loop.at(index - 1) ?? side, side) !== 0)
+		.map(({ from }) => ({ x: from.x * CELL, y: from.y * CELL }));
 }
 
 /**
- * The outline of the cells of `range` that are inside: its closed loops, the holes too, each as
- * the corners where it turns, the cells on its right.
+ * The outline of the cells of `range` that pass `test`: its closed loops, those around its holes
+ * too, each as the corners where it turns, the cells on its right.
  */
-export function outlineOf(inside: Inside, range: CellRange): Point[][] {
-	const edges = openSides(inside, range);
+export function outlineOf(range: CellRange, test: CellTest): Point[][] {
+	const sides = outerSides(range, test);
 	const loops: Point[][] = [];
-	for (let first = takeAny(edges); first; first = takeAny(edges)) {
-		const loop: Edge[] = [];
-		for (let edge: Edge | undefined = first; edge; edge = takeNext(edges, edge)) loop.push(edge);
-		loops.push(
-			loop
-				.filter((edge, index) => turnBetween(loop.at(index - 1) ?? edge, edge) !== 0)
-				.map(({ from }) => ({ x: from.x * CELL, y: from.y * CELL }))
-		);
-	}
+	// A loop takes every side that starts at its first corner, so that trying each corner once is
+	// enough; those that a loop has emptied are gone from the map before their turn.
+	for (const corner of sides.keys()) loops.push(cornersOf(takeLoop(sides, corner)));
 	return loops;
 }
 
-/** The point `length` away from a corner, toward another one on the same row or column. */
-function toward(corner: Point, other: Point, length: number): string {
-	const x = corner.x + Math.sign(other.x - corner.x) * length;
-	const y = corner.y + Math.sign(other.y - corner.y) * length;
+/** The place `length` away from a corner, toward the next one on its row or its column. */
+function placeToward(corner: Point, next: Point, length: number): string {
+	const x = corner.x + Math.sign(next.x - corner.x) * length;
+	const y = corner.y + Math.sign(next.y - corner.y) * length;
 	return `${x} ${y}`;
 }
 
 /**
- * The loops of an outline as the path of an SVG, each corner rounded by `radius`, those that stick
+ * The loops of an outline as the path of an SVG, each corner an arc of `radius`, those that stick
  * out as the inner ones.
  */
 export function roundedPath(loops: readonly Point[][], radius: number): string {
 	return loops
 		.map((corners) => {
-			const parts = corners.map((corner, index) => {
+			const arcs = corners.map((corner, index) => {
 				const before = corners.at(index - 1) ?? corner;
 				const after = corners[(index + 1) % corners.length] ?? corner;
-				const right =
-					turnBetween({ from: before, to: corner }, { from: corner, to: after }) > 0 ? 1 : 0;
-				return `${toward(corner, before, radius)}A${radius} ${radius} 0 0 ${right} ${toward(corner, after, radius)}`;
+				const turn = turnBetween({ from: before, to: corner }, { from: corner, to: after });
+				// The arc of an SVG goes clockwise with a sweep of 1: on the right, as the outline.
+				const sweep = turn > 0 ? 1 : 0;
+				const start = placeToward(corner, before, radius);
+				const end = placeToward(corner, after, radius);
+				return `${start}A${radius} ${radius} 0 0 ${sweep} ${end}`;
 			});
-			return `M${parts.join('L')}Z`;
+			return `M${arcs.join('L')}Z`;
 		})
 		.join('');
 }

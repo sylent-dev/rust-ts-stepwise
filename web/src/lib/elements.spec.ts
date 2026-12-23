@@ -98,16 +98,28 @@ describe.each([
 	});
 });
 
+/** The color of a token that both themes share. */
+function sharedColor(token: string): string | undefined {
+	const styles = readFileSync(new URL('./styles/colors.css', import.meta.url), 'utf8');
+	return new RegExp(`${token}: (#[0-9a-f]{6});`, 'u').exec(styles)?.[1];
+}
+
 describe.each([
 	['robot', 3],
 	['item', 1]
 ])('the shadow of the %s', (name, count) => {
-	const ink = '#222935';
-
 	it('is the shapes of its outline, in the ink of the world', () => {
+		const ink = sharedColor('--robot-ink');
 		const outline = shapesOf(readDrawing(name)).slice(0, count);
 		expect(outline).toHaveLength(count);
-		for (const { attributes } of outline) attributes.set('fill', ink);
+		for (const { attributes } of outline) attributes.set('fill', ink ?? '');
 		expect(shapesOf(readDrawing(`${name}-shadow`)).map(drawn)).toEqual(outline.map(drawn));
+	});
+});
+
+describe('the floor', () => {
+	it('has the color that the map draws under the corners of the walls', () => {
+		const [ground] = shapesOf(readDrawing('floor'));
+		expect(ground?.attributes.get('fill')).toBe(sharedColor('--floor'));
 	});
 });

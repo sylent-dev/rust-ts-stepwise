@@ -5,7 +5,13 @@
 // drawings of the sheet of the world elements used as they are (`#lib/elements.ts`).
 
 import type { Color, MapElement } from '#lib/core/core.ts';
-import { ACROSS, onFloor, robot, type CellLayer, type DrawnCell } from '#lib/map/drawn-cell.ts';
+import {
+	ACROSS,
+	onFloor,
+	restingRobot,
+	type CellLayer,
+	type CellLayers
+} from '#lib/map/cell-layers.ts';
 
 /**
  * A drawing: its cells, row after row, `columns` to a row, a little apart; or touching, as on the
@@ -13,7 +19,7 @@ import { ACROSS, onFloor, robot, type CellLayer, type DrawnCell } from '#lib/map
  */
 export interface Drawing {
 	readonly columns: number;
-	readonly cells: readonly DrawnCell[];
+	readonly cells: readonly CellLayers[];
 	readonly joined?: true;
 }
 
@@ -30,7 +36,7 @@ function paint(color: Color): CellLayer {
 }
 
 /** A drawing of a row of cells. */
-function row(...cells: DrawnCell[]): Drawing {
+function row(...cells: CellLayers[]): Drawing {
 	return { columns: cells.length, cells };
 }
 
@@ -52,15 +58,15 @@ const DRAWINGS = {
 		joined: true
 	},
 	'goal-paint': row(onFloor({ kind: 'goal-paint', color: 'red', passages: ACROSS })),
-	item: row(onFloor({ kind: 'item' }), onFloor(robot('east', true))),
+	item: row(onFloor({ kind: 'item' }), onFloor(restingRobot('east', true))),
 	'goal-item': row(onFloor({ kind: 'element', name: 'goalItem' })),
 	robot: {
 		columns: 2,
 		cells: [
-			onFloor(robot('north')),
-			onFloor(robot('east')),
-			onFloor(robot('west')),
-			onFloor(robot('south'))
+			onFloor(restingRobot('north')),
+			onFloor(restingRobot('east')),
+			onFloor(restingRobot('west')),
+			onFloor(restingRobot('south'))
 		]
 	},
 	'goal-stand': row(onFloor({ kind: 'element', name: 'goalStand' })),

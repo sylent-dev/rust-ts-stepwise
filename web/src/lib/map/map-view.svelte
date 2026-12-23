@@ -10,7 +10,7 @@
 	import { t } from '#lib/i18n.ts';
 	import { carryAt } from './carry-motion.ts';
 	import Element from './element.svelte';
-	import { CELL, paintAt, placedFloors } from './geometry.ts';
+	import { CELL, paintAt, placedFloors, scaleAround } from './geometry.ts';
 	import GoalStroke from './goal-stroke.svelte';
 	import { groundOf, terrainOf } from './ground.ts';
 	import Item from './item.svelte';
@@ -53,16 +53,21 @@
 	const carry = $derived(carryAt(world, motion, progress));
 	const eyes = $derived(eyesOf(outcome));
 	const flags = $derived(missedCells(outcome));
-	/** Whether the item of a cell shows: the one of the cell of the robot comes and goes with it. */
-	const itemShows = (x: number, y: number, item: boolean): boolean =>
-		x === world.robot.position.x && y === world.robot.position.y ? carry.floor : item;
+	/** The cells whose item shows: the one of the cell of the robot comes and goes with it. */
+	const itemCells = $derived(
+		placedFloors(world).filter(({ x, y, cell }) =>
+			x === world.robot.position.x && y === world.robot.position.y ? carry.floor : cell.item
+		)
+	);
 
-	const floors = $derived(placedFloors(world));
-	/** The same text at each step, so that the ground is made once per map. */
+	/** The same text at each step, so that the ground is made once per map (ground.ts). */
 	const terrain = $derived(terrainOf(world));
 	const ground = $derived(groundOf(terrain));
 
-	/** The walls and their shadow are kept on the map by a clip, one per map of a page. */
+	/** How far from the border of the map the floor under its cells stops, in units. */
+	const FLOOR_INSET = 1;
+
+	/** The names of the clips, those of each map of a page being its own. */
 	const id = $props.id();
 	const mapClip = `${id}-map`;
 	const aheadClip = `${id}-ahead`;
@@ -82,13 +87,21 @@
 		</clipPath>
 	</defs>
 
-	<!-- The floor of the whole map, which shows at the rounded corners of the walls. -->
-	<rect class="floor" width={world.width * CELL} height={world.height * CELL} />
+	<!-- The floor under the whole map, which shows at the rounded corners of the walls. It stops a
+	     little before the border, or it would show there as a light line along the walls, where the
+	     border falls between two pixels of the screen (a zoom of 125 or 150 %). -->
+	<rect
+		class="floor"
+		x={FLOOR_INSET}
+		y={FLOOR_INSET}
+		width={world.width * CELL - 2 * FLOOR_INSET}
+		height={world.height * CELL - 2 * FLOOR_INSET}
+	/>
 	{#each ground.floors as { x, y } (`${x},${y}`)}
 		<Element name="floor" {x} {y} />
 	{/each}
-	<g class="darker">
-		{#each ground.darker as cell, index (index)}
+	<g class="darker-floors">
+		{#each ground.darkerFloors as cell, index (index)}
 			<rect {...cell} />
 		{/each}
 	</g>
@@ -137,10 +150,8 @@
 		</g>
 	{/if}
 
-	{#each floors as { x, y, cell } (`${x},${y}`)}
-		{#if itemShows(x, y, cell.item)}
-			<Item {x} {y} />
-		{/if}
+	{#each itemCells as { x, y } (`${x},${y}`)}
+		<Item {x} {y} />
 	{/each}
 
 	<Robot {pose} {carry} {eyes} {waiting} />
@@ -149,10 +160,7 @@
 	{#each flags as { x, y }, index (`${x},${y}`)}
 		{@const size = flagSize(motion, progress, index, flags.length)}
 		{#if size > 0}
-			<g
-				transform="translate({x * CELL + FLAG_FOOT.x} {y * CELL +
-					FLAG_FOOT.y}) scale({size}) translate({-FLAG_FOOT.x} {-FLAG_FOOT.y})"
-			>
+			<g transform="translate({x * CELL} {y * CELL}) {scaleAround(FLAG_FOOT, size)}">
 				<Element name="goalMissed" />
 			</g>
 		{/if}
@@ -178,7 +186,7 @@
 	}
 
 	/* One cell in two, as a checkerboard: the ink of the world at 3 %. */
-	.darker {
+	.darker-floors {
 		fill: var(--robot-ink);
 		opacity: 0.03;
 	}

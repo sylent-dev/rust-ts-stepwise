@@ -3,11 +3,11 @@
 // its cell, and the names of its messages.
 
 import type { MapElement } from '#lib/core/core.ts';
-import { ACROSS, onFloor, robot, type DrawnCell } from '#lib/map/drawn-cell.ts';
+import { ACROSS, onFloor, restingRobot, type CellLayers } from '#lib/map/cell-layers.ts';
 
 /**
- * What each element draws, as the mock-up draws it: on its floor. The paint is red, whatever the colors of the map, and the robot
- * faces east, its eyes on the side where it goes.
+ * What each element draws, as the mock-up draws it: on its floor. The paint is red, whatever the
+ * colors of the map, and the robot faces east, its eyes on the side where it goes.
  */
 const LAYERS = {
 	floor: onFloor(),
@@ -16,13 +16,13 @@ const LAYERS = {
 	'goal-paint': onFloor({ kind: 'goal-paint', color: 'red', passages: ACROSS }),
 	item: onFloor({ kind: 'item' }),
 	'goal-item': onFloor({ kind: 'element', name: 'goalItem' }),
-	robot: onFloor(robot('east')),
+	robot: onFloor(restingRobot('east')),
 	'goal-stand': onFloor({ kind: 'element', name: 'goalStand' }),
 	'goal-missed': onFloor({ kind: 'element', name: 'goalMissed' })
-} as const satisfies Record<MapElement, DrawnCell>;
+} as const satisfies Record<MapElement, CellLayers>;
 
 /** What the cell of an element stacks, from the ground up. */
-export function layersOf(element: MapElement): DrawnCell {
+export function layersOf(element: MapElement): CellLayers {
 	return LAYERS[element];
 }
 

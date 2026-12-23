@@ -21,12 +21,12 @@ describe('the floor', () => {
 	});
 
 	it('is darker one cell in two, inside the line around the cell', () => {
-		const { darker } = groundOf('...\n.#.');
-		expect(darker.map(({ x, y }) => [(x - 1) / CELL, (y - 1) / CELL])).toEqual([
+		const { darkerFloors } = groundOf('...\n.#.');
+		expect(darkerFloors.map(({ x, y }) => [(x - 1) / CELL, (y - 1) / CELL])).toEqual([
 			[0, 0],
 			[2, 0]
 		]);
-		expect(darker[0]).toEqual({ x: 1, y: 1, width: 62, height: 62 });
+		expect(darkerFloors[0]).toEqual({ x: 1, y: 1, width: 62, height: 62 });
 	});
 });
 

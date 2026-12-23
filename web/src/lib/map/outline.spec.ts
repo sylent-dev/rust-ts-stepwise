@@ -5,7 +5,7 @@ import { outlineOf, roundedPath } from './outline.ts';
 /** The outline of the cells `#` of some rows, each loop as its corners in cells. */
 function loopsOf(rows: readonly string[]): string[] {
 	const range = { from: { x: 0, y: 0 }, to: { x: (rows[0]?.length ?? 0) - 1, y: rows.length - 1 } };
-	return outlineOf((x, y) => rows[y]?.[x] === '#', range).map((loop) =>
+	return outlineOf(range, ({ x, y }) => rows[y]?.[x] === '#').map((loop) =>
 		loop.map(({ x, y }) => `${x / CELL},${y / CELL}`).join(' ')
 	);
 }
@@ -49,10 +49,8 @@ describe('roundedPath', () => {
 	});
 
 	it('rounds an inner corner the other way', () => {
-		const corner = outlineOf((x, y) => x === 0 || y === 0, {
-			from: { x: 0, y: 0 },
-			to: { x: 1, y: 1 }
-		});
+		const range = { from: { x: 0, y: 0 }, to: { x: 1, y: 1 } };
+		const corner = outlineOf(range, ({ x, y }) => x === 0 || y === 0);
 		expect(roundedPath(corner, 2)).toContain('L66 64A2 2 0 0 0 64 66L');
 	});
 

@@ -4,6 +4,7 @@
 <script lang="ts">
 	import CastShadow from './cast-shadow.svelte';
 	import Element from './element.svelte';
+	import { standingShadow } from './shadow.ts';
 
 	interface Props {
 		x: number;
@@ -13,5 +14,5 @@
 	let { x, y }: Props = $props();
 </script>
 
-<CastShadow><Element name="itemShadow" {x} {y} /></CastShadow>
+<CastShadow shadow={standingShadow()}><Element name="itemShadow" {x} {y} /></CastShadow>
 <Element name="item" {x} {y} />

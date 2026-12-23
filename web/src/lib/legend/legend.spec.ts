@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { Level } from '#lib/core/core.ts';
 import { loadTestCore } from '#lib/core/test-support.ts';
-import type { CellLayer } from '#lib/map/drawn-cell.ts';
+import type { CellLayer } from '#lib/map/cell-layers.ts';
 import { elementMessage, layersOf, MAP_ELEMENTS } from './legend.ts';
 
 loadTestCore();

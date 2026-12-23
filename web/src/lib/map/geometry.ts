@@ -47,3 +47,38 @@ export function paintAt(world: World, at: Point): Color | undefined {
 	const cell = cellAt(world, at);
 	return cell?.type === 'floor' ? cell.paint?.color : undefined;
 }
+
+/** Some cells of a grid, from one to another, both included. */
+export interface CellRange {
+	from: Point;
+	to: Point;
+}
+
+/** Whether a cell, given by its place, is one of those looked for. */
+export type CellTest = (cell: Point) => boolean;
+
+/** The cells of a range that pass a test, row by row from the top left. */
+export function cellsIn({ from, to }: CellRange, test: CellTest): Point[] {
+	const cells: Point[] = [];
+	for (let y = from.y; y <= to.y; y += 1) {
+		for (let x = from.x; x <= to.x; x += 1) {
+			if (test({ x, y })) cells.push({ x, y });
+		}
+	}
+	return cells;
+}
+
+/** Whether a cell is in a range. */
+export function isInRange({ from, to }: CellRange, { x, y }: Point): boolean {
+	return x >= from.x && y >= from.y && x <= to.x && y <= to.y;
+}
+
+/** The transform of an SVG that gives a drawing `size` times its size around a point, which stays. */
+export function scaleAround({ x, y }: Point, size: number): string {
+	return `translate(${x} ${y}) scale(${size}) translate(${-x} ${-y})`;
+}
+
+/** The transform of an SVG that gives a drawing `size` times its size, in the middle of its cell. */
+export function scaleInCell(size: number): string {
+	return scaleAround({ x: MIDDLE, y: MIDDLE }, size);
+}

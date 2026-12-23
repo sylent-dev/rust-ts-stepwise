@@ -4,102 +4,107 @@
 // drawings (geometry.ts).
 
 import type { Point } from '#lib/core/core.ts';
-import { CELL } from './geometry.ts';
-import { outlineOf, roundedPath, type CellRange, type Inside } from './outline.ts';
+import { CELL, cellsIn, type CellRange, type CellTest } from './geometry.ts';
+import { outlineOf, roundedPath } from './outline.ts';
 
-/** How much the corners of the walls are rounded, the inner ones too. */
-const ROUNDING = 2;
+/** The radius of the corners of the walls, the inner ones too. */
+const CORNER_RADIUS = 2;
 
 /** The height of the front of a wall above a floor cell: how far its top is raised. */
-export const FRONT = 10;
+export const FRONT_HEIGHT = 10;
 
 /** The height of the light rim at the top of a wall below a floor cell. */
-export const RIM = 5;
+export const RIM_HEIGHT = 5;
 
 /** The width of the faint lines between the cells of the walls. */
-const LINE_WIDTH = 1.5;
+const CELL_LINE_WIDTH = 1.5;
 
-/** The most that a cell of the walls is lighter or darker than the others. */
-const MOST_SHADE = 0.02;
-
-/** The share of the cells of the walls that are neither lighter nor darker. */
+/** The share of the cells of the walls that keep the color of the walls. */
 const PLAIN_SHARE = 0.25;
+
+/** The most that the white or the ink over a cell of the walls shows, from 0 to 1. */
+const STRONGEST_SHADE = 0.02;
+
+/** What each number drawn for a cell decides (`drawFor`): two draws of a cell are not alike. */
+const DRAWS = { isShaded: 7, shade: 8 } as const;
 
 /** How far the walls cast their shadow, toward the bottom left: the sun is at the top right, at 45°. */
 const SHADOW_LENGTH = 10;
 
-/** How many times the outline is drawn along the shadow, so that it touches the rounded corners. */
-const SHADOW_STEPS = 6;
+/**
+ * How many copies of the walls make their shadow, from their foot to its end: enough for the
+ * rounded corners to leave no gap between the walls and their shadow.
+ */
+const SHADOW_COPIES = 6;
 
-/** A cell of the walls that is a little lighter or darker than the others. */
-export interface Shade extends Point {
+/**
+ * How far each copy of the walls that makes their shadow is moved, to the left and as much to the
+ * bottom.
+ */
+export const SHADOW_OFFSETS: readonly number[] = Array.from(
+	{ length: SHADOW_COPIES },
+	(_, index) => (SHADOW_LENGTH * Math.SQRT1_2 * (index + 1)) / SHADOW_COPIES
+);
+
+/** A cell of the walls a little lighter or darker than the others. */
+export interface ShadedCell extends Point {
+	/** Whether white lies over it, or the ink of the world. */
 	lighter: boolean;
-	/** How much the white or the ink over it shows, from 0 to 1. */
+	/** How much that white or that ink shows, from 0 to 1. */
 	opacity: number;
 }
 
-/** What the walls draw. */
+/** What some walls draw. */
 export interface Walls {
 	/** The outline of each mass of walls, as the path of an SVG. */
 	outline: string;
-	/** Their cells lighter or darker than the others, at their place on the map. */
-	shades: Shade[];
-	/** The lines between their cells, as the path of an SVG to fill. */
-	lines: string;
+	/** Their cells lighter or darker than the others, where they stand, as if their top weren't raised. */
+	shadedCells: ShadedCell[];
+	/** The lines between their cells, as a path to fill, where they stand too. */
+	cellLines: string;
 }
 
-/**
- * A number from 0 to 1 that depends on a cell alone, a different one for each `salt`, so that a
- * cell keeps its shade each time its map is drawn.
- */
-function chance({ x, y }: Point, salt: number): number {
-	let value = 0;
-	for (const part of [x + 101, y + 57, salt + 13]) {
-		value = Math.imul(value ^ part, 0x9e3779b1);
-		value = Math.imul(value ^ (value >>> 15), 0x85ebca6b);
-		value ^= value >>> 13;
-	}
-	return (value >>> 0) / 0x1_0000_0000;
-}
-
-/** The shade of a cell of the walls, if it has one. */
-function shadeOf(at: Point): Shade[] {
-	if (chance(at, 7) <= PLAIN_SHARE) return [];
-	const value = 2 * chance(at, 8) - 1;
-	return [{ ...at, lighter: value > 0, opacity: Math.abs(value) * MOST_SHADE }];
-}
-
-/** The walls of the cells of `range` that are `inside`. */
-export function wallsOf(inside: Inside, range: CellRange): Walls {
-	const cells: Point[] = [];
-	for (let y = range.from.y; y <= range.to.y; y += 1) {
-		for (let x = range.from.x; x <= range.to.x; x += 1) if (inside(x, y)) cells.push({ x, y });
-	}
+/** The walls of the cells of `range` that pass `test`. */
+export function wallsOf(range: CellRange, test: CellTest): Walls {
+	const cells = cellsIn(range, test);
 	return {
-		outline: roundedPath(outlineOf(inside, range), ROUNDING),
-		shades: cells.flatMap(shadeOf),
-		// Along the top and the left of each cell, as the lines of a grid.
-		lines: cells
-			.map(
-				({ x, y }) =>
-					`M${x * CELL} ${y * CELL}h${CELL}v${LINE_WIDTH}h${LINE_WIDTH - CELL}v${CELL - LINE_WIDTH}h${-LINE_WIDTH}Z`
-			)
-			.join('')
+		outline: roundedPath(outlineOf(range, test), CORNER_RADIUS),
+		shadedCells: cells.flatMap(shadeOf),
+		cellLines: cells.map(cellLine).join('')
 	};
 }
 
-/** A wall of one cell alone, with its corners and its two faces, as the legend draws it. */
-export const ONE_WALL: Walls = wallsOf((x, y) => x === 0 && y === 0, {
-	from: { x: 0, y: 0 },
-	to: { x: 0, y: 0 }
-});
+const ORIGIN: Point = { x: 0, y: 0 };
+
+/** A wall of one cell alone, at the origin, as the legend draws it. */
+export const SINGLE_WALL: Walls = wallsOf({ from: ORIGIN, to: ORIGIN }, () => true);
+
+/** The line of a cell of the walls, along its top and its left: together, they make a grid. */
+function cellLine({ x, y }: Point): string {
+	const inner = CELL - CELL_LINE_WIDTH;
+	const start = `M${x * CELL} ${y * CELL}`;
+	return `${start}h${CELL}v${CELL_LINE_WIDTH}h${-inner}v${inner}h${-CELL_LINE_WIDTH}Z`;
+}
+
+/** A cell of the walls with its shade; nothing for one that keeps the color of the walls. */
+function shadeOf(cell: Point): ShadedCell[] {
+	if (drawFor(cell, DRAWS.isShaded) <= PLAIN_SHARE) return [];
+	/** From -1, the darkest, to 1, the lightest. */
+	const shade = 2 * drawFor(cell, DRAWS.shade) - 1;
+	return [{ ...cell, lighter: shade > 0, opacity: Math.abs(shade) * STRONGEST_SHADE }];
+}
 
 /**
- * How far the outline of the walls is moved toward the left, and as much toward the bottom, to
- * draw their shadow, from the foot of the walls to its end. The map draws them all as one shape,
- * so that two of them never make a darker overlap.
+ * A number from 0 to 1 that looks drawn at random, but depends on the cell and on the draw alone,
+ * so that a map always shows the same shades: a hash of 32 bits, with the numbers of the workshop
+ * of the tiles (`chance` in `docs/mockups/tiles/colors.js`), where the shades were chosen.
  */
-export const SHADOW_MOVES: readonly number[] = Array.from(
-	{ length: SHADOW_STEPS },
-	(_, step) => (SHADOW_LENGTH * Math.SQRT1_2 * (step + 1)) / SHADOW_STEPS
-);
+function drawFor({ x, y }: Point, draw: number): number {
+	let hash = 0;
+	for (const part of [x + 101, y + 57, draw + 13]) {
+		hash = Math.imul(hash ^ part, 0x9e3779b1);
+		hash = Math.imul(hash ^ (hash >>> 15), 0x85ebca6b);
+		hash ^= hash >>> 13;
+	}
+	return (hash >>> 0) / 2 ** 32;
+}

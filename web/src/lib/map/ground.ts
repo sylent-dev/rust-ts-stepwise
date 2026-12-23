@@ -1,14 +1,13 @@
-// What the map draws on the ground besides the drawings of the world elements, from its cells
-// alone: the shades of the floor, the lines every five cells and the walls (see Look of the world
-// in specs.md). In the units of the drawings (geometry.ts).
+// The ground of a map, what a program never changes: its floor cells, their checkerboard, the
+// lines every five cells and the walls (see Look of the world in specs.md). In the units of the
+// drawings (geometry.ts).
 //
-// The ground of a map never changes while a program runs, when the core gives a new world at each
-// step: it is made from the terrain, a text, the same for two worlds of the same map, so that the
-// map draws it once.
+// The core gives a new world at each step of a program. The ground is made from the terrain of the
+// world, a text, which is equal from a step to the next: a `$derived` that reads it is made again
+// for another map alone, and the map draws its ground once.
 
 import type { Point, World } from '#lib/core/core.ts';
-import { CELL } from './geometry.ts';
-import type { Inside } from './outline.ts';
+import { CELL, cellsIn, type CellRange, type CellTest } from './geometry.ts';
 import { wallsOf, type Walls } from './walls.ts';
 
 /** A rectangle on the map, in the units of the drawings. */
@@ -23,79 +22,89 @@ export interface Rect {
 export interface Ground {
 	/** Its floor cells, row by row from the top left. */
 	floors: Point[];
-	/** The floor cells a little darker than the others, one in two, as a checkerboard. */
-	darker: Rect[];
-	/** The lines every five cells. */
+	/** One floor cell in two, a little darker than the others: the checkerboard. */
+	darkerFloors: Rect[];
+	/** The lines every five cells, a rectangle for the half of a line that each cell draws. */
 	fiveLines: Rect[];
-	/** Its walls, or nothing on a map without any. */
+	/** Its walls; nothing on a map without any. */
 	walls?: Walls;
 }
 
-/** The terrain of a world, as a level file writes it: a row per line, `#` a wall, `.` a floor. */
+/** The signs of a terrain, those of a level file. */
+const WALL = '#';
+const FLOOR = '.';
+
+/** The terrain of a world, as a level file writes it: a row per line, a sign per cell. */
 export function terrainOf({ width, cells }: World): string {
-	return cells
-		.map((cell, index) => {
-			const sign = cell.type === 'wall' ? '#' : '.';
-			return index > 0 && index % width === 0 ? `\n${sign}` : sign;
-		})
-		.join('');
+	const signs = cells.map(({ type }) => (type === 'wall' ? WALL : FLOOR));
+	const rows = Array.from({ length: signs.length / width }, (_, row) =>
+		signs.slice(row * width, (row + 1) * width).join('')
+	);
+	return rows.join('\n');
 }
 
 /** The ground of a terrain. */
 export function groundOf(terrain: string): Ground {
 	const rows = terrain.split('\n');
-	const [width, height] = [rows[0]?.length ?? 0, rows.length];
-	const floors = rows.flatMap((row, y) =>
-		Array.from({ length: width }, (_, x) => ({ x, y })).filter(({ x }) => row[x] === '.')
-	);
+	const last: Point = { x: (rows[0]?.length ?? 0) - 1, y: rows.length - 1 };
+	const floors = cellsIn({ from: { x: 0, y: 0 }, to: last }, ({ x, y }) => rows[y]?.[x] === FLOOR);
 	return {
 		floors,
-		darker: floors.filter(({ x, y }) => (x + y) % 2 === 0).map(insideLine),
-		fiveLines: fiveLines(floors, height),
-		walls: terrain.includes('#') ? wallsOnMap(rows, width, height) : undefined
+		darkerFloors: floors.filter(({ x, y }) => (x + y) % 2 === 0).map(insideFloorLine),
+		fiveLines: floors.flatMap((cell) => fiveLinesOf(cell, last)),
+		walls: terrain.includes(WALL) ? wallsOnMap(rows, last) : undefined
 	};
 }
 
-/** A floor cell inside the thin line around it, one unit wide, which keeps its color. */
-function insideLine({ x, y }: Point): Rect {
-	return { x: x * CELL + 1, y: y * CELL + 1, width: CELL - 2, height: CELL - 2 };
+/** The width of the thin line that the drawing of a floor cell has around it. */
+const FLOOR_LINE_WIDTH = 1;
+
+/** A floor cell without the thin line around it, which has the same color in every cell. */
+function insideFloorLine({ x, y }: Point): Rect {
+	const side = CELL - 2 * FLOOR_LINE_WIDTH;
+	return {
+		x: x * CELL + FLOOR_LINE_WIDTH,
+		y: y * CELL + FLOOR_LINE_WIDTH,
+		width: side,
+		height: side
+	};
+}
+
+/** The width of a line every five cells: half of it on each side of the border between two cells. */
+const FIVE_LINE_WIDTH = 4.5;
+
+/**
+ * The halves of the lines every five cells that a floor cell draws, along its sides. The lines are
+ * counted from the cell at the bottom left, to count the cells more easily, and lie on the floor
+ * alone. One whose fifth cell is the last of the map lies half along its border.
+ */
+function fiveLinesOf({ x, y }: Point, last: Point): Rect[] {
+	const half = FIVE_LINE_WIDTH / 2;
+	const left = x * CELL;
+	const top = y * CELL;
+	const fromBottom = last.y - y;
+	const lines: Rect[] = [];
+	if (x > 0 && x % 5 === 0) lines.push({ x: left, y: top, width: half, height: CELL });
+	if (x % 5 === 4) lines.push({ x: left + CELL - half, y: top, width: half, height: CELL });
+	if (fromBottom > 0 && fromBottom % 5 === 0) {
+		lines.push({ x: left, y: top + CELL - half, width: CELL, height: half });
+	}
+	if (fromBottom % 5 === 4) lines.push({ x: left, y: top, width: CELL, height: half });
+	return lines;
 }
 
 /**
- * The walls of a map. A wall on its border goes on past it, where the map is cut: outside the map,
- * a cell is as the nearest one of the map. One cell is enough for the faces and the shadow.
+ * The walls of a map whose last cell, at the bottom right, is `last`. Around the map, a cell is as
+ * the nearest one of the map: a wall of the border goes on past it, without a corner nor a face
+ * along the border, and the map cuts it. One cell around is enough, larger than a face or a shadow.
  */
-function wallsOnMap(rows: readonly string[], width: number, height: number): Walls {
-	const inside: Inside = (x, y) => rows[within(y, height)]?.[within(x, width)] === '#';
-	return wallsOf(inside, { from: { x: -1, y: -1 }, to: { x: width, y: height } });
+function wallsOnMap(rows: readonly string[], last: Point): Walls {
+	const isWall: CellTest = ({ x, y }) => rows[clamp(y, last.y)]?.[clamp(x, last.x)] === WALL;
+	const mapAndAround: CellRange = { from: { x: -1, y: -1 }, to: { x: last.x + 1, y: last.y + 1 } };
+	return wallsOf(mapAndAround, isWall);
 }
 
-/** The nearest of `count` places to `place`, from 0. */
-function within(place: number, count: number): number {
-	return Math.min(Math.max(place, 0), count - 1);
-}
-
-/** The width of a line every five cells: half of it on each side of the edge between two cells. */
-const LINE_WIDTH = 4.5;
-
-/**
- * The lines every five cells, counted from the cell at the bottom left, to count the cells more
- * easily: drawn on the floor only, each cell drawing its half of a line along its edge. A line
- * whose fifth cell is the last of the map lies half along its border.
- */
-function fiveLines(floors: readonly Point[], height: number): Rect[] {
-	const half = LINE_WIDTH / 2;
-	return floors.flatMap(({ x, y }) => {
-		const left = x * CELL;
-		const top = y * CELL;
-		const fromBottom = height - 1 - y;
-		const rects: Rect[] = [];
-		if (x > 0 && x % 5 === 0) rects.push({ x: left, y: top, width: half, height: CELL });
-		if (x % 5 === 4) rects.push({ x: left + CELL - half, y: top, width: half, height: CELL });
-		if (fromBottom > 0 && fromBottom % 5 === 0) {
-			rects.push({ x: left, y: top + CELL - half, width: CELL, height: half });
-		}
-		if (fromBottom % 5 === 4) rects.push({ x: left, y: top, width: CELL, height: half });
-		return rects;
-	});
+/** The nearest whole number to `value` from 0 to `last`. */
+function clamp(value: number, last: number): number {
+	return Math.min(Math.max(value, 0), last);
 }
