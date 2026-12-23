@@ -1,6 +1,11 @@
 // The outline of a set of cells, as one path with rounded corners: the walls that meet are one mass.
 
 const CELL = 64;
+
+// How far a half of a painted passage goes on past the border of its cell, toward the east and the
+// south, under the half of its neighbor, drawn after it: the floor would show between the two as a
+// light line where the border falls between two pixels of the screen (a zoom of 125 or 150 %).
+const UNDER_NEIGHBOR = 2;
 // How far, in cells, a wall on the border goes on past it, where the map is cut.
 const PAD = 2;
 

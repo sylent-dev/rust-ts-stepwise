@@ -421,7 +421,10 @@ function paintShapes(world, removing) {
       if (!color) continue;
       // A cell that loses its paint loses its halves too, the one toward a cell ahead included.
       const crossed = removing?.passages.includes(passage) ?? false;
-      const shape = { kind: "half", passage, cell, from: center(cell), to: between(center(a), center(b), 0.5), color, crossed };
+      const [from, middle] = [center(cell), between(center(a), center(b), 0.5)];
+      // The half of the first cell goes on a little under the one of the second, drawn after it.
+      const to = cell === a ? between(middle, center(b), UNDER_NEIGHBOR / 32) : middle;
+      const shape = { kind: "half", passage, cell, from, to, color, crossed };
       (crossed || removing?.cell === cell ? going : kept).push(shape);
     }
   }

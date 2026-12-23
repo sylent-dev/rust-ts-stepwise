@@ -10,13 +10,14 @@
 	import { t } from '#lib/i18n.ts';
 	import { carryAt } from './carry-motion.ts';
 	import Element from './element.svelte';
-	import { CELL, paintAt, placedFloors, scaleAround } from './geometry.ts';
-	import GoalStroke from './goal-stroke.svelte';
+	import { CELL, placedFloors, scaleAround } from './geometry.ts';
+	import { goalMarks } from './goal-marks.ts';
+	import GoalStrokes from './goal-strokes.svelte';
 	import { groundOf, terrainOf } from './ground.ts';
 	import Item from './item.svelte';
 	import { poseAt, restingPose } from './motion.ts';
 	import MovingPaint from './moving-paint.svelte';
-	import { fadeOut, paintMotion, paintParts } from './paint-motion.ts';
+	import { paintMotion, paintParts } from './paint-motion.ts';
 	import PaintStroke from './paint-stroke.svelte';
 	import Robot from './robot.svelte';
 	import { eyesOf, FLAG_FOOT, flagSize, missedCells } from './run-end.ts';
@@ -121,19 +122,7 @@
 	{/if}
 
 	{#if goals}
-		<!-- A cell painted with the right color hides its mark: its paint shows that it is done. The
-		     mark of a cell that the step under way paints so fades at the end of the step. -->
-		{#each goals.paints as { at, color, passages } (`${at.x},${at.y}`)}
-			{#if paintAt(world, at) !== color}
-				<GoalStroke
-					x={at.x}
-					y={at.y}
-					{color}
-					{passages}
-					remaining={motion && paintAt(motion.after, at) === color ? fadeOut(progress) : 1}
-				/>
-			{/if}
-		{/each}
+		<GoalStrokes marks={goalMarks(goals.paints, world, motion, progress)} />
 		{#each goals.itemsAt as { x, y } (`${x},${y}`)}
 			<Element name="goalItem" {x} {y} />
 		{/each}

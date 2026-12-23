@@ -21,6 +21,25 @@ export const STEPS: Readonly<Record<Direction, Point>> = {
 	west: { x: -1, y: 0 }
 };
 
+/**
+ * How far a half of a painted passage goes on past the border of its cell, under the half of its
+ * neighbor: about a pixel on the smallest cells (34 pixels, the sandbox in a window of 1280 by 720).
+ */
+const UNDER_NEIGHBOR = 2;
+
+/**
+ * Where the half of a passage toward `direction` ends, from the top left corner of its cell: at the
+ * border, or a little past it toward the east and the south, under the half of the neighbor, since
+ * the cells are painted row by row from the top left. Without it, the floor would show as a light
+ * line across the paint where the border falls between two pixels of the screen (a zoom of 125 or
+ * 150 %), each half covering a part of the pixel alone.
+ */
+export function halfEnd(direction: Direction): Point {
+	const { x, y } = STEPS[direction];
+	const length = x > 0 || y > 0 ? MIDDLE + UNDER_NEIGHBOR : MIDDLE;
+	return { x: MIDDLE + length * x, y: MIDDLE + length * y };
+}
+
 /** A floor cell, which may hold a paint and an item. */
 export type Floor = Extract<Cell, { type: 'floor' }>;
 

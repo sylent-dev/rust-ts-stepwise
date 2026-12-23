@@ -1,13 +1,14 @@
 <!-- The paint of a cell, or of a cell to paint: a stroke from the middle of the cell toward each
      of its painted passages, where it meets the half of its neighbor, and a round end in the
      middle (see Map in specs.md). Each cell draws its half of a passage in its own color, so that
-     a stroke changes color at the border between two cells. While a step takes paint away, a part
+     a stroke changes color at the border between two cells, and the halves overlap a little there
+     (`halfEnd` in geometry.ts): translucent strokes are drawn as one group. While a step takes paint away, a part
      of it may be drawn alone: some halves, without the middle. -->
 <svelte:options namespace="svg" />
 
 <script lang="ts">
 	import type { Color, Direction } from '#lib/core/core.ts';
-	import { CELL, MIDDLE, STEPS, STROKE } from './geometry.ts';
+	import { CELL, halfEnd, MIDDLE, STROKE } from './geometry.ts';
 	import { PAINT_COLORS } from './paint-colors.ts';
 
 	interface Props {
@@ -27,13 +28,8 @@
 		<circle cx={MIDDLE} cy={MIDDLE} r={STROKE / 2} />
 	{/if}
 	{#each passages as passage (passage)}
-		<line
-			x1={MIDDLE}
-			y1={MIDDLE}
-			x2={MIDDLE + MIDDLE * STEPS[passage].x}
-			y2={MIDDLE + MIDDLE * STEPS[passage].y}
-			stroke-width={STROKE}
-		/>
+		{@const end = halfEnd(passage)}
+		<line x1={MIDDLE} y1={MIDDLE} x2={end.x} y2={end.y} stroke-width={STROKE} />
 	{/each}
 </g>
 

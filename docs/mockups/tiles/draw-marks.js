@@ -8,18 +8,19 @@ const drawPlaces = ({ itemsAt = [], robotAt }) => itemsAt.map(place => elementIm
   + (robotAt ? elementImage("goal-stand", ...robotAt) : "");
 
 const STROKE = 28;
-const SIDES = { "0,-1": [32, 0], "1,0": [64, 32], "0,1": [32, 64], "-1,0": [0, 32] };
+const SIDES = { "0,-1": [32, 0], "1,0": [CELL + UNDER_NEIGHBOR, 32], "0,1": [32, CELL + UNDER_NEIGHBOR], "-1,0": [0, 32] };
 // The stroke of a cell: its round middle and a half toward each of its painted passages.
-const isStraight = passages => (passages.includes("0,-1") && passages.includes("0,1")) || (passages.includes("1,0") && passages.includes("-1,0"));
-const strokeOf = ({ x, y, passages }) => `<g transform="translate(${x * CELL} ${y * CELL})">${isStraight(passages) ? "" : `<circle cx="32" cy="32" r="${STROKE / 2}" stroke="none"/>`}${
+const strokeOf = ({ x, y, passages }) => `<g transform="translate(${x * CELL} ${y * CELL})"><circle cx="32" cy="32" r="${STROKE / 2}" stroke="none"/>${
   passages.map(side => `<path d="M32 32L${SIDES[side].join(" ")}" stroke-width="${STROKE}"/>`).join("")}</g>`;
 
-const inPaint = (cell, opacity = 1) => `<g fill="${PAINTS[cell.color]}" stroke="${PAINTS[cell.color]}" opacity="${opacity}">${strokeOf(cell)}</g>`;
+const inPaint = cell => `<g fill="${PAINTS[cell.color]}" stroke="${PAINTS[cell.color]}">${strokeOf(cell)}</g>`;
 
-const drawPaint = paint => [...paint.values()].map(cell => inPaint(cell)).join("");
+// Row by row from the top left, so that each half goes under the one of its neighbor.
+const drawPaint = paint => [...paint.values()].sort((a, b) => a.y - b.y || a.x - b.x).map(inPaint).join("");
 
 // How strong the paint to do is, of the paint itself.
 const TO_PAINT = 0.35;
-// A cell painted with the right color hides its mark.
-const drawToPaint = (goals, paint) => goals.paints.filter(cell => paint.get(`${cell.x},${cell.y}`)?.color !== cell.color)
-  .map(cell => inPaint(cell, TO_PAINT)).join("");
+// A cell painted with the right color hides its mark. One group is translucent, not each stroke, so
+// that two halves never make a darker overlap.
+const drawToPaint = (goals, paint) => `<g opacity="${TO_PAINT}">${
+  goals.paints.filter(cell => paint.get(`${cell.x},${cell.y}`)?.color !== cell.color).map(inPaint).join("")}</g>`;

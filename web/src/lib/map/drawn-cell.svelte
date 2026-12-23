@@ -6,7 +6,7 @@
 	import type { CellLayer, CellLayers } from './cell-layers.ts';
 	import Element from './element.svelte';
 	import { CELL, scaleInCell } from './geometry.ts';
-	import GoalStroke from './goal-stroke.svelte';
+	import GoalStrokes from './goal-strokes.svelte';
 	import Item from './item.svelte';
 	import { restingPose, type Pose } from './motion.ts';
 	import PaintStroke from './paint-stroke.svelte';
@@ -41,7 +41,9 @@
 		{:else if layer.kind === 'paint'}
 			<PaintStroke x={0} y={0} color={layer.color} passages={layer.passages} />
 		{:else if layer.kind === 'goal-paint'}
-			<GoalStroke x={0} y={0} color={layer.color} passages={layer.passages} />
+			<GoalStrokes
+				marks={[{ x: 0, y: 0, color: layer.color, passages: layer.passages, remaining: 1 }]}
+			/>
 		{:else if layer.kind === 'wall'}
 			<g transform={scaleInCell(WALL_SIZE)}><Walls walls={SINGLE_WALL} /></g>
 		{:else if layer.kind === 'item'}

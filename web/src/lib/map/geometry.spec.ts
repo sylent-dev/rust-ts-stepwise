@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
 	cellAt,
 	cellsIn,
+	halfEnd,
 	isInRange,
 	paintAt,
 	placedFloors,
@@ -74,6 +75,18 @@ describe('a range of cells', () => {
 		expect(isInRange(range, { x: 1, y: 1 })).toBe(true);
 		expect(isInRange(range, { x: 2, y: 1 })).toBe(false);
 		expect(isInRange(range, { x: 0, y: -1 })).toBe(false);
+	});
+});
+
+describe('the half of a painted passage', () => {
+	it('ends at the border of its cell toward a neighbor painted before it', () => {
+		expect(halfEnd('north')).toEqual({ x: 32, y: 0 });
+		expect(halfEnd('west')).toEqual({ x: 0, y: 32 });
+	});
+
+	it('goes on a little past the border toward a neighbor painted after it, which covers it', () => {
+		expect(halfEnd('east')).toEqual({ x: 66, y: 32 });
+		expect(halfEnd('south')).toEqual({ x: 32, y: 66 });
 	});
 });
 
