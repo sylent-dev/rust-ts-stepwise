@@ -36,12 +36,12 @@ button[aria-pressed="true"] { background: #e9ecef; color: #1b1d20; border-color:
 /* The block of the level screen that holds a map, in the tone of the theme. */
 .page-desk { display: block; width: max-content; padding: 28px; border-radius: 4px; background: var(--desk); }
 #home .page-desk { padding: 12px; }
-#home .page-row, #journey { align-items: flex-end; }
+#home { align-items: flex-end; }
 
-.gallery-card { display: flex; flex-direction: column; gap: 4px; width: 340px; padding: 0 0 10px; overflow: hidden; text-align: left; }
-.gallery-card .page-desk { box-sizing: border-box; width: 100%; margin-bottom: 6px; padding: 18px 9px; border-radius: 0; }
-.gallery-card b, .gallery-card > span:last-child { padding: 0 10px; }
-.gallery-card > span:last-child { font-size: 12px; opacity: .8; }
+.outline-card { display: flex; flex-direction: column; gap: 2px; padding: 0 0 10px; overflow: hidden; text-align: left; }
+.outline-card .page-desk { display: flex; gap: 24px; margin-bottom: 8px; border-radius: 0; }
+.outline-card b, .outline-card > span:last-child { padding: 0 12px; }
+.outline-card > span:last-child { font-size: 12px; opacity: .8; }
 
 #playground { outline: none; cursor: pointer; }
 #playground:focus { box-shadow: 0 0 0 3px #ffb300; }

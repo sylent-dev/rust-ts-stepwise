@@ -106,21 +106,12 @@ const LEVELS = [
   },
 ];
 
-// The same look with other colors as the chapters go by: a pair of colors for each part of the game.
-const JOURNEY = [
-  { level: 0, chapters: "1 and 2 · First steps, Repeat", wallColor: "slate", floorColor: "gray" },
-  { level: 1, chapters: "3 to 5 · Paint, Decide, Combine", wallColor: "indigo", floorColor: "lilac" },
-  { level: 4, chapters: "6 and 7 · Loop until, Carry", wallColor: "hedge", floorColor: "linen" },
-  { level: 3, chapters: "8 and 9 · Remember, Calculate", wallColor: "clay", floorColor: "sand" },
-  { level: 5, chapters: "10 · Functions", wallColor: "pine", floorColor: "ice" },
-  { level: 2, chapters: "11 · Challenges", wallColor: "steel", floorColor: "night" },
-];
-
-// The small map of the gallery: a wall, a corridor, an open corner and one goal of each kind.
-const SAMPLE = {
-  title: "Sample",
-  rows: ["########", "#...####", "#.#.##.#", "#......#", "####.#.#", "########"],
-  robot: [1, 1, "east"],
-  items: [[4, 4]],
-  goals: { paints: [{ color: "yellow", path: [[2, 1], [3, 1], [3, 2], [3, 3]] }, { color: "red", path: [[1, 3], [2, 3]] }], itemsAt: [[6, 4]], robotAt: [6, 2] },
+// The playground halfway: a stroke done, one begun, one still to do.
+const HALFWAY = {
+  ...PLAYGROUND, robot: [6, 5, "north"], items: [[4, 6]],
+  paints: [
+    ...PLAYGROUND.paints,
+    { color: "red", path: [[1, 3], [2, 3], [3, 3], [4, 3]] },
+    { color: "yellow", path: [[5, 4], [5, 5], [6, 5]] },
+  ],
 };

@@ -2,36 +2,18 @@
 
 const INK = "#222935";
 const PAINTS = { red: "#dc2f34", yellow: "#ffb300", blue: "#2459d6" };
-// The outline of a cell to paint: the paint, darker, so that the yellow stands out too.
-const PAINT_OUTLINES = { red: "#b81f27", yellow: "#a86a00", blue: "#1a46ad" };
 
-// A floor: its base, and the line between two cells.
+// A floor: its base, and the line between two cells. The gray is the one of today.
 const FLOORS = {
-  gray: { title: "Gray (today)", base: "#e1e5ea", line: "#cad1da" },
-  white: { title: "White", base: "#f4f6f8", line: "#d9dfe7" },
-  linen: { title: "Linen", base: "#ece7de", line: "#d6cebf" },
-  sand: { title: "Sand", base: "#eadfc9", line: "#d3c3a4" },
-  mint: { title: "Mint", base: "#dfeae3", line: "#c3d5ca" },
-  ice: { title: "Ice", base: "#e0ecf4", line: "#c2d6e4" },
-  lilac: { title: "Lilac", base: "#e7e3ef", line: "#cfc8de" },
-  stone: { title: "Stone", base: "#cfd4da", line: "#b5bdc7" },
-  night: { title: "Night", base: "#323b4b", line: "#434e61" },
+  gray: { base: "#e1e5ea", line: "#cad1da" },
+  white: { base: "#f4f6f8", line: "#d9dfe7" },
 };
 
-// A wall: its top, seen from above, and its front, the side that faces the bottom of the map; its
-// rim is its top, lighter, unless it is given.
+// A wall: its top, seen from above, its front, the side that faces the bottom of the map, and its
+// rim, the edge that takes the light. The slate is the one of today.
 const WALLS = {
-  slate: { title: "Slate (today)", top: "#5d687a", front: "#3f4857", rim: "#7d899c" },
-  graphite: { title: "Graphite", top: "#444c5a", front: "#2b313c" },
-  steel: { title: "Steel", top: "#8593a8", front: "#5d6a7f" },
-  white: { title: "White", top: "#fcfdfe", front: "#aeb8c6" },
-  clay: { title: "Clay", top: "#b27d66", front: "#7c5243" },
-  wood: { title: "Wood", top: "#a98662", front: "#745a40" },
-  stone: { title: "Stone", top: "#a59f92", front: "#736d62" },
-  hedge: { title: "Hedge", top: "#6d9676", front: "#466550" },
-  pine: { title: "Pine", top: "#466b62", front: "#2c4741" },
-  indigo: { title: "Indigo", top: "#62679c", front: "#40446f" },
-  plum: { title: "Plum", top: "#80617f", front: "#563f56" },
+  slate: { top: "#5d687a", front: "#3f4857", rim: "#7d899c" },
+  graphite: { top: "#444c5a", front: "#2b313c", rim: "#717782" },
 };
 
 const channels = color => [1, 3, 5].map(index => parseInt(color.slice(index, index + 2), 16));
@@ -52,8 +34,13 @@ const contrast = (first, second) => {
   return (light + 0.05) / (dark + 0.05);
 };
 
-// What is drawn on a floor is dark on a light floor, light on a dark one.
-const markColor = floor => luminance(floor) < 0.2 ? "#ffffff" : INK;
+// A color made as dark as it takes to stand out on the floor by `ratio`, or kept as it is when it
+// already does.
+const darkenFor = (color, floor, ratio) => {
+  let shade = color;
+  for (let part = 1; part > 0 && contrast(shade, floor) < ratio; part -= 0.01) shade = toHex(channels(color).map(value => value * part));
+  return shade;
+};
 
 // A number from 0 to 1 that depends on the cell alone, so that a detail stays at its place.
 const chance = (x, y, salt = 0) => {

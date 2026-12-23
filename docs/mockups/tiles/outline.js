@@ -1,5 +1,4 @@
-// The outline of a set of cells, as one path with rounded corners: the walls that meet as one
-// mass, or the whole map when it keeps the shape of its level.
+// The outline of a set of cells, as one path with rounded corners: the walls that meet are one mass.
 
 const CELL = 64;
 // How far, in cells, a wall on the border goes on past it, where the map is cut.
@@ -60,19 +59,3 @@ const roundedPath = (loops, convex, concave) => loops.map(points => points.map((
   const start = `${index === 0 ? "M" : "L"}${point(toward(corner, before, radius))}`;
   return radius === 0 ? start : `${start}A${radius} ${radius} 0 0 ${sticksOut ? 1 : 0} ${point(toward(corner, after, radius))}`;
 }).join("") + "Z").join("");
-
-// The loops as a path whose sides are bumps, three per cell, as the leaves of a hedge.
-const bumpyPath = loops => loops.map(points => `M${point(points[0])}` + points.map((corner, index) => {
-  const after = points[(index + 1) % points.length];
-  const length = Math.hypot(after[0] - corner[0], after[1] - corner[1]);
-  const count = Math.round(length / CELL * 3);
-  return Array.from({ length: count }, (_, bump) => {
-    const radius = length / count * 0.66;
-    return `A${radius} ${radius} 0 0 1 ${point(toward(corner, after, length / count * (bump + 1)))}`;
-  }).join("");
-}).join("") + "Z").join("");
-
-const roundedRect = (x, y, width, height, radius) => {
-  const r = Math.min(radius, width / 2, height / 2);
-  return `M${x + r} ${y}h${width - 2 * r}a${r} ${r} 0 0 1 ${r} ${r}v${height - 2 * r}a${r} ${r} 0 0 1 ${-r} ${r}h${2 * r - width}a${r} ${r} 0 0 1 ${-r} ${-r}v${2 * r - height}a${r} ${r} 0 0 1 ${r} ${-r}Z`;
-};
