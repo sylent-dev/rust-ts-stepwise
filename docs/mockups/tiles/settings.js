@@ -7,15 +7,14 @@ const toggle = label => ({ label, toggle: true });
 const titles = table => Object.fromEntries(Object.entries(table).map(([key, { title }]) => [key, title]));
 
 const GROUPS = [
-  { title: "Sunlight", open: true, settings: {
-    sun: list("Light", { none: "None", glow: "One large glow", rays: "Slanted rays", windows: "Through windows", leaves: "Through leaves" }),
-    sunStrength: slider("Strength of the light", 0, 60, " %"),
-    sunShade: slider("Shade around it", 0, 30, " %"),
-    sunWarmth: slider("Warmth", 0, 100, " %"),
-    sunSize: slider("Size of the patches", 40, 200, " %", 5),
-    sunSoftness: slider("Softness of the edges", 0, 20, "", 0.5),
-    sunOnPaint: toggle("It lights the paint too"),
-    sunMoves: toggle("It moves slowly"),
+  { title: "Light on the floor", open: true, settings: {
+    softShade: slider("Soft shade past the shadows", 0, 30, " %", 0.5),
+    softReach: slider("How far it goes", 10, 128),
+    softness: slider("Its softness", 2, 30),
+    footShade: slider("Shade at the foot of the walls", 0, 30, " %", 0.5),
+    sunlight: slider("Sun on the rest of the floor", 0, 100, " %"),
+    sunWarmth: slider("Warmth of the sun", 0, 100, " %"),
+    sweep: slider("Shade away from the sun", 0, 20, " %", 0.5),
   } },
   { title: "Walls", open: true, settings: {
     wallColor: list("Color", titles(WALLS)),

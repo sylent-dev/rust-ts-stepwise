@@ -32,15 +32,10 @@ function keepInAddress() {
 }
 
 // A setting that changes nothing with the others as they are is dimmed.
-const lit = values => values.sun !== "none";
 const USED = {
-  sunStrength: lit,
-  sunShade: lit,
-  sunWarmth: lit,
-  sunSize: lit,
-  sunSoftness: values => lit(values) && values.sun !== "glow",
-  sunOnPaint: lit,
-  sunMoves: lit,
+  softReach: values => values.softShade > 0 || values.sunlight > 0,
+  softness: values => values.softShade > 0 || values.sunlight > 0,
+  sunWarmth: values => values.sunlight > 0,
   boardDark: values => values.thickness > 0,
   convex: values => values.shape !== "hedge",
   concave: values => values.shape === "mass",
@@ -111,7 +106,7 @@ const slot = (title, content, attributes = "") => `<div class="page-slot"><span>
 function renderSheet() {
   document.getElementById("sheet").innerHTML = `
     <header class="page-header"><h1>Tiles workshop</h1><p>The settings kept so far, and nine directions for the floor, the walls and the goal marks of the map. Pick one, then tune it at the left: the address keeps everything.</p></header>
-    <section class="page-section" id="section-1"><h2>1. To decide: the sunlight</h2><p>The tiles chosen, under each light: click one to keep it on every map below, then tune it in <b>Sunlight</b>, at the left.</p><div class="page-row" id="lights"></div></section>
+    <section class="page-section" id="section-1"><h2>1. To decide: the light on the floor</h2><p>The floor reacts to the light: darker at the foot of the walls and past their shadows, lighter where the sun arrives. Click a dose to keep it on every map below, then tune it in <b>Light on the floor</b>, at the left.</p><div class="page-row" id="lights"></div></section>
     <section class="page-section" id="section-2"><h2>2. The directions side by side</h2><div class="page-row" id="gallery"></div></section>
     <section class="page-section" id="section-3"><h2>3. The playground</h2>
       <p class="page-keys"><kbd>←</kbd> <kbd>↑</kbd> <kbd>→</kbd> <kbd>↓</kbd> drive · <kbd>1</kbd> red · <kbd>2</kbd> yellow · <kbd>3</kbd> blue · <kbd>0</kbd> brush up · <kbd>Space</kbd> pick up or drop · <kbd>R</kbd> start again · <b id="brush"></b></p>
@@ -135,11 +130,14 @@ function renderPlayground() {
   document.getElementById("brush").textContent = playground.brush ? `Brush: ${playground.brush}` : "Brush up";
 }
 
-// Each light on a map of walls and on an open one.
+// The tiles chosen without the light, then with each dose of it.
 function renderLights() {
-  document.getElementById("lights").innerHTML = Object.entries(SETTINGS.sun.options).filter(([sun]) => sun !== "none").map(([sun, title]) => `
-    <button type="button" class="gallery-card is-wide" data-sun="${sun}" aria-pressed="${sun === style().sun}">
-      <span class="page-desk">${[2, 5].map(level => drawMap(mapOf(LEVELS[level]), { ...style(), ...(sun === style().sun ? {} : LIGHT_VALUES[sun]), sun }, level === 2 ? 44 : 30)).join("")}</span><b>${title}</b></button>`).join("");
+  const none = { softShade: 0, footShade: 0, sunlight: 0, sweep: 0 };
+  const now = style();
+  const card = (key, title, values) => `
+    <button type="button" class="gallery-card is-wide" data-dose="${key}" aria-pressed="${Object.entries(values).every(([name, value]) => now[name] === value)}">
+      <span class="page-desk">${[[2, 48], [0, 40]].map(([level, size]) => drawMap(mapOf(LEVELS[level]), { ...now, ...values }, size)).join("")}</span><b>${title}</b></button>`;
+  document.getElementById("lights").innerHTML = card("none", "Without", none) + Object.entries(DOSES).map(([key, { title, values }]) => card(key, title, values)).join("");
 }
 
 function renderMaps() {
@@ -233,10 +231,9 @@ document.addEventListener("click", event => {
   const button = event.target.closest("button");
   if (!button) return;
   if (button.dataset.direction) pickDirection(button.dataset.direction);
-  if (button.dataset.sun) {
-    // A second click takes the light away.
-    const sun = button.dataset.sun === tuned().sun ? "none" : button.dataset.sun;
-    for (const [name, value] of Object.entries({ sun, ...LIGHT_VALUES[sun] })) tune(name, value);
+  if (button.dataset.dose) {
+    const values = DOSES[button.dataset.dose]?.values ?? { softShade: 0, footShade: 0, sunlight: 0, sweep: 0 };
+    for (const [name, value] of Object.entries(values)) tune(name, value);
     renderControls();
   }
   if (button.dataset.desk) {

@@ -60,7 +60,7 @@ function drawMap(map, style, size) {
   const cast = style.robotShadow > 0 ? `filter:drop-shadow(${-style.robotShadow}px ${style.robotShadow}px 0 ${INK}38)` : "";
   const area = `width="${width * CELL}" height="${height * CELL}"`;
   return `<svg class="tile-map" width="${shown.columns * size}" height="${shown.rows * size}" viewBox="${[shown.left, shown.top, shown.columns, shown.rows].map(value => value * CELL).join(" ")}" style="margin-bottom:${Math.round(style.thickness * size / CELL)}px">
-    <defs><clipPath id="${id}-shape"><path d="${shape}"/></clipPath>${lightMasks(ground, style, id)}</defs>
+    <defs><clipPath id="${id}-shape"><path d="${shape}"/></clipPath>${lightDefs(ground, style, id)}</defs>
     <g class="tile-ground">
       <g fill="${boardSide}">${levels.map(level => `<path d="${shape}" transform="translate(0 ${level})"/>`).join("")}</g>
       <path d="${shape}" fill="${ground.wallCells.length > 0 ? wallShades(style).front : base}"/>
@@ -69,12 +69,11 @@ function drawMap(map, style, size) {
         `<rect x="${(x - 0.5) * CELL}" y="${(y - 0.5) * CELL}" width="${2 * CELL}" height="${2 * CELL}"/>`).join("")}</g>
       <g clip-path="url(#${id}-shape)">
         ${style.far === "paler" ? `<rect ${area} fill="${mix(top, base, style.fade / 100)}"/>` : ""}
-        ${drawFloor(ground, style)}
-        ${style.sunOnPaint ? "" : drawLight(ground, style, id)}
+        ${drawFloor(ground, style, drawSunlight(ground, style, id))}
         <g data-part="paint">${drawPaint(map.paint)}</g>
         <g data-part="to-paint">${drawAllToPaint(map.goals, map.paint, style, id)}</g>
         ${drawPlaces(map.goals, style)}
-        ${style.sunOnPaint ? drawLight(ground, style, id) : ""}
+        ${drawSoftShade(ground, style, id)}
         ${drawShadows(ground, style)}
         ${drawWalls(ground, style, id)}
       </g>

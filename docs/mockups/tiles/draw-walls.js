@@ -60,8 +60,7 @@ function drawWalls(ground, style, id) {
       ${pattern ? `<rect ${area} fill="url(#${id}-pattern)" opacity="${style.patternStrength / 100}"/>` : ""}
       ${style.fineGridWalls ? `<g transform="translate(0 ${-height})">${drawFineGrid(ground.wallCells, markColor(top), style.fineGrid, true)}</g>` : ""}
       ${style.decor === "none" ? "" : drawDecor(ground, style, top)}
-    </g>
-    <g clip-path="url(#${id}-top)">${drawLight(ground, style, id, height)}</g>`;
+    </g>`;
 }
 
 // What the front of a wall shows, where it is tall enough: the windows of a house, some lit, or

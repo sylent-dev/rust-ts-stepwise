@@ -14,7 +14,8 @@ function drawFineGrid(cells, color, strength, borders) {
   return `<path d="${path}" fill="none" stroke="${color}" stroke-width="1" opacity="${strength / 100}"/>`;
 }
 
-function drawFloor(ground, style) {
+// `sunlight` lies on the bare floor, under the checkerboard and the lines, which it would wash out.
+function drawFloor(ground, style, sunlight) {
   const { base, line } = FLOORS[style.floorColor];
   const mark = markColor(base);
   const lineColor = mix(base, line, style.line / 100);
@@ -28,6 +29,8 @@ function drawFloor(ground, style) {
   } else {
     parts.push(...ground.floors.map(cell => cellRect(cell, `fill="${base}"`)));
   }
+
+  parts.push(sunlight);
 
   // The shades of the cells, clipped to the slabs so that the joints stay clean.
   const inset = style.floorPattern === "slabs" ? style.slabGap / 2 : 0;

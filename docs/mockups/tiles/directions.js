@@ -1,7 +1,7 @@
 // The directions to start from: each gives every setting its value, the one kept first.
 
 const TODAY = {
-  sun: "none", sunStrength: 24, sunShade: 9, sunWarmth: 55, sunSize: 100, sunSoftness: 4, sunOnPaint: false, sunMoves: false,
+  softShade: 0, softReach: 72, softness: 12, footShade: 0, sunlight: 0, sunWarmth: 8, sweep: 0,
   wallColor: "slate", shape: "mass", convex: 0, concave: 0, gap: 3, height: 9, front: "plain", rim: 3, side: 0,
   pattern: "plain", patternStrength: 15, variation: 0, decor: "none", decorDensity: 30,
   far: "same", ring: 1, fade: 50, centered: true,
