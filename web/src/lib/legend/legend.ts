@@ -3,32 +3,31 @@
 // its cell, and the names of its messages.
 
 import type { MapElement } from '#lib/core/core.ts';
-import type { WorldElement } from '#lib/elements.ts';
-
-/**
- * What a cell of the legend stacks, from the ground up: a drawing of the sheet of the world
- * elements, or a stroke of paint that the map draws itself, laid or to do.
- */
-export type LegendLayer = WorldElement | 'paint' | 'goal-paint';
+import { ACROSS, onFloor, robot, type DrawnCell } from '#lib/map/drawn-cell.ts';
 
 /**
  * What each element draws, as the mock-up draws it: on its floor, but the wall, with its rim and
- * its edge, as between two floors. The paint crosses its cell from side to side, as along a path.
+ * its edge, as between two floors. The paint is red, whatever the colors of the map, and the robot
+ * faces east, its eyes on the side where it goes.
  */
 const LAYERS = {
-	floor: ['floor'],
-	wall: ['wall', 'wallRim', 'wallEdge'],
-	paint: ['floor', 'paint'],
-	'goal-paint': ['floor', 'goal-paint'],
-	item: ['floor', 'item'],
-	'goal-item': ['floor', 'goalItem'],
-	robot: ['floor', 'robot'],
-	'goal-stand': ['floor', 'goalStand'],
-	'goal-missed': ['floor', 'goalMissed']
-} as const satisfies Record<MapElement, readonly LegendLayer[]>;
+	floor: onFloor(),
+	wall: [
+		{ kind: 'element', name: 'wall' },
+		{ kind: 'element', name: 'wallRim' },
+		{ kind: 'element', name: 'wallEdge' }
+	],
+	paint: onFloor({ kind: 'paint', color: 'red', passages: ACROSS }),
+	'goal-paint': onFloor({ kind: 'goal-paint', color: 'red', passages: ACROSS }),
+	item: onFloor({ kind: 'element', name: 'item' }),
+	'goal-item': onFloor({ kind: 'element', name: 'goalItem' }),
+	robot: onFloor(robot('east')),
+	'goal-stand': onFloor({ kind: 'element', name: 'goalStand' }),
+	'goal-missed': onFloor({ kind: 'element', name: 'goalMissed' })
+} as const satisfies Record<MapElement, DrawnCell>;
 
 /** What the cell of an element stacks, from the ground up. */
-export function layersOf(element: MapElement): readonly LegendLayer[] {
+export function layersOf(element: MapElement): DrawnCell {
 	return LAYERS[element];
 }
 

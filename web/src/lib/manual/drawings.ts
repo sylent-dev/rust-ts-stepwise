@@ -4,27 +4,8 @@
 // `drawing` (read-section.ts); what each cell stacks, from the ground up, is written here, the
 // drawings of the sheet of the world elements used as they are (`#lib/elements.ts`).
 
-import type { Color, Direction, MapElement } from '#lib/core/core.ts';
-import type { WorldElement } from '#lib/elements.ts';
-
-/** A stroke of paint, from the middle of its cell toward each of its passages. */
-interface Stroke {
-	readonly color: Color;
-	readonly passages: readonly Direction[];
-}
-
-/** What a cell of a drawing stacks, from the ground up. */
-export type DrawnLayer =
-	/** A drawing of the sheet of the world elements. */
-	| { readonly kind: 'element'; readonly name: WorldElement }
-	/** A paint laid, or one to do. */
-	| (Stroke & { readonly kind: 'paint' })
-	| (Stroke & { readonly kind: 'goal-paint' })
-	/** The robot, at rest, with the item of its bay when it carries one. */
-	| { readonly kind: 'robot'; readonly facing: Direction; readonly carrying: boolean };
-
-/** The robot of a drawing. */
-export type RobotLayer = Extract<DrawnLayer, { kind: 'robot' }>;
+import type { Color, MapElement } from '#lib/core/core.ts';
+import { ACROSS, onFloor, robot, type CellLayer, type DrawnCell } from '#lib/map/drawn-cell.ts';
 
 /**
  * A drawing: its cells, row after row, `columns` to a row, a little apart; or touching, as on the
@@ -32,7 +13,7 @@ export type RobotLayer = Extract<DrawnLayer, { kind: 'robot' }>;
  */
 export interface Drawing {
 	readonly columns: number;
-	readonly cells: readonly (readonly DrawnLayer[])[];
+	readonly cells: readonly DrawnCell[];
 	readonly joined?: true;
 }
 
@@ -43,28 +24,13 @@ export interface Drawing {
  */
 export type DrawingName = MapElement | 'painted-passages';
 
-const FLOOR: DrawnLayer = { kind: 'element', name: 'floor' };
-
-/** A cell of the floor, and what it holds over it. */
-function onFloor(...layers: DrawnLayer[]): readonly DrawnLayer[] {
-	return [FLOOR, ...layers];
-}
-
-/** A stroke across its cell, from side to side, as along a path. */
-const ACROSS: readonly Direction[] = ['east', 'west'];
-
 /** A paint laid across its cell. */
-function paint(color: Color): DrawnLayer {
+function paint(color: Color): CellLayer {
 	return { kind: 'paint', color, passages: ACROSS };
 }
 
-/** The robot at rest. */
-function robot(facing: Direction, carrying = false): DrawnLayer {
-	return { kind: 'robot', facing, carrying };
-}
-
 /** A drawing of a row of cells. */
-function row(...cells: (readonly DrawnLayer[])[]): Drawing {
+function row(...cells: DrawnCell[]): Drawing {
 	return { columns: cells.length, cells };
 }
 

@@ -13,10 +13,10 @@
 	import { t } from '#lib/i18n.ts';
 	import { MANUAL_TAB, manualPath } from '#lib/manual/manual-link.ts';
 	import type { SectionName } from '#lib/manual/manual.ts';
+	import DrawnCell from '#lib/map/drawn-cell.svelte';
 	import { screenInReach } from '#lib/shell/current-screen.svelte.ts';
 	import IconButton from '#lib/shell/icon-button.svelte';
-	import { elementMessage } from './legend.ts';
-	import LegendCell from './legend-cell.svelte';
+	import { elementMessage, layersOf } from './legend.ts';
 
 	interface Props {
 		/** Its id, which its button names (`aria-controls`). */
@@ -37,6 +37,9 @@
 	}
 
 	let { id, elements, fresh, keepsOpen, onleave, open = $bindable() }: Props = $props();
+
+	/** The side of a drawing, as the mock-up draws it: the height of the two lines beside it. */
+	const CELL_SIDE = 36;
 
 	const titleId = $derived(`${id}-title`);
 
@@ -84,7 +87,7 @@
 	<ul>
 		{#each elements as element (element)}
 			<li>
-				<LegendCell {element} />
+				<DrawnCell layers={layersOf(element)} side={CELL_SIDE} />
 				<div>
 					<strong>{t(elementMessage(element, 'name'))}</strong>
 					{#if fresh.includes(element)}
