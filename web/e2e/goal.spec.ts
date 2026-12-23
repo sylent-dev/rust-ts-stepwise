@@ -331,6 +331,8 @@ test('Next level opens the goal of a level never opened, the keyboard in its cod
 	await expect(codeOf(page)).toBeFocused();
 
 	// With the keys, so that no press elsewhere closes the bubble first: Goal, then Previous level.
+	// The pointer first leaves the place of the rows, where it would light one of them.
+	await page.mouse.move(0, 0);
 	await level.focus();
 	await page.keyboard.press('Enter');
 	await page.keyboard.press('ArrowDown');
