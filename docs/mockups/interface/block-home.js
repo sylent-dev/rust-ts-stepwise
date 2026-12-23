@@ -154,7 +154,7 @@ function homeTwoSquares() {
 }
 
 // Eyelids over the eyes of the robot, to blink while it waits (block-home.css).
-const HOME_EYELIDS = '<svg class="home-eyelids" viewBox="0 0 64 64" aria-hidden="true"><rect x="22" y="20" width="20" height="7" fill="#222935"/></svg>';
+const HOME_EYELIDS = '<svg class="home-eyelids" viewBox="0 0 64 64" aria-hidden="true"><rect x="22" y="20" width="20" height="7"/></svg>';
 
 const HOME_SCENES = {
   play: map => homeSquareMap(map).replace(/(robot\.svg" alt="">)/, `$1${HOME_EYELIDS}`),

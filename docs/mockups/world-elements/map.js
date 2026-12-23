@@ -5,8 +5,8 @@
 const element = name => `world-elements/daylight/${name}.svg`;
 const drawingOf = name => `<img src="${element(name)}" alt="">`;
 
-// The shade of a paint, decided in step 1b (themes.js).
-const paintShade = color => PAINT_SHADES[color];
+// The shade of a paint, decided in step 1b (tiles/colors.js).
+const paintShade = color => PAINTS[color];
 
 // The width of the paint stroke, out of 64 for a cell (the robot is 42 wide with its tracks).
 const STROKE = 28;
@@ -34,8 +34,7 @@ function appGoalPaint(color, around = []) {
 
 // A shadow on the floor, of the shape of what casts it, on the side of the one of the walls whatever
 // its drawing is turned to: `offset`, out of 64 for a cell, is how far it is moved each way.
-const SHADOW_OPACITY = 0.22;
-const castShadow = (shape, offset = KEPT.robotShadow, opacity = SHADOW_OPACITY) =>
+const castShadow = (shape, offset = KEPT.robotShadow, opacity = STANDING_SHADOW) =>
   `<div class="app-shadow" style="--offset:${100 * offset / CELL}%;opacity:${opacity}">${shape}</div>`;
 
 // An item on the floor, with its shadow.
@@ -65,8 +64,9 @@ function cellStanding({ item = false, robot, carrying = false, pincer = false, l
     robot && castShadow(turned([drawingOf("robot-shadow")])),
     // The robot covers the paint of its cell: the learner follows it through the code.
     robot && turned([
-      drawingOf("robot"),
+      // The pincer comes out from under its front.
       pincer && drawingOf("pincer"),
+      drawingOf("robot"),
       // The item it carries lies in its bay, the light panel at its back, and turns with it.
       carrying && `<img class="is-carried" src="${element("item")}" alt="">`,
       lit && drawingOf(lit === "success" ? "eyes-lit" : "eyes-dim"),
@@ -86,7 +86,6 @@ let wallsDrawn = 0;
 const wallsOf = ground => drawShadows(ground, KEPT) + drawWalls(ground, KEPT, `walls-${wallsDrawn += 1}`);
 
 // A wall alone, away from a map: smaller than its cell, so that the floor shows around it.
-const SINGLE_WALL = { width: 1, height: 1, isWall: (x, y) => x === 0 && y === 0, floors: [], wallCells: [{ x: 0, y: 0 }] };
 const WALL_ALONE = 0.7;
 const wallAlone = () => groundLayer(1, 1,
   `<g transform="translate(${CELL / 2} ${CELL / 2}) scale(${WALL_ALONE}) translate(${-CELL / 2} ${-CELL / 2})">${wallsOf(SINGLE_WALL)}</g>`);
@@ -137,10 +136,8 @@ function mapLayers(rows, extras = {}, links, meeting = "halves") {
   }).join("")}</div>`;
   const ground = groundOf(rows);
   const { width, height } = ground;
-  // The floor under the whole map shows at the rounded corners of the walls.
-  const underCells = `<rect width="${width * CELL}" height="${height * CELL}" fill="${FLOORS[KEPT.floorColor].base}"/>`;
   return {
-    floor: groundLayer(width, height, underCells + drawFloor(ground, KEPT)),
+    floor: groundLayer(width, height, drawFloor(ground, KEPT)),
     marks: cellLayer(cellMarks),
     walls: groundLayer(width, height, wallsOf(ground)),
     standing: cellLayer(cellStanding),
@@ -155,5 +152,5 @@ function appMap(rows, extras, size = 48, links, meeting) {
 
 // The shades of the paints, each with its contrast on the floor (tiles/colors.js), to check that a
 // paint stands out.
-const appSwatches = () => `<div class="page-row">${Object.keys(PAINT_SHADES).map(color =>
+const appSwatches = () => `<div class="page-row">${Object.keys(PAINTS).map(color =>
   `<span class="app-swatch"><i style="background:${paintShade(color)}"></i><code>${color}</code> ${paintShade(color)} · ${contrast(paintShade(color), FLOORS[KEPT.floorColor].base).toFixed(1)}:1 on the floor</span>`).join("")}</div>`;

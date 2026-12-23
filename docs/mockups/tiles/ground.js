@@ -12,3 +12,7 @@ function groundOf(rows) {
   for (let y = -1; y <= height; y++) for (let x = -1; x <= width; x++) if (isWall(x, y)) wallCells.push({ x, y });
   return { width, height, isWall, floors, wallCells };
 }
+
+// A wall of one cell alone, away from a map. Not `groundOf(["#"])`, where a wall of the border goes on
+// past it, without a face there.
+const SINGLE_WALL = { width: 1, height: 1, isWall: (x, y) => x === 0 && y === 0, floors: [], wallCells: [{ x: 0, y: 0 }] };

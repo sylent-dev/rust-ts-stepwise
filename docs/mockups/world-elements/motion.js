@@ -80,8 +80,8 @@ const SCENES = {};
 function motionScene(name, { rate = NORMAL_SPEED, size = 48, code = true, move = "", turn = "", erase = "", carry = "", bump = "", fail = "", success = "", failure = "", motion = "full", sound = "" } = {}) {
   const scene = SCENES[name];
   const { floor, marks, walls } = mapLayers(scene.rows, scene.marks);
-  const drawing = name => `<svg class="motion-drawing ${name}" viewBox="0 0 ${scene.rows[0].length * 64} ${scene.rows.length * 64}" aria-hidden="true"></svg>`;
-  const block = name => `<div class="motion-layer ${name}"></div>`;
+  const drawing = layer => `<svg class="motion-drawing ${layer}" viewBox="0 0 ${scene.rows[0].length * 64} ${scene.rows.length * 64}" aria-hidden="true"></svg>`;
+  const block = layer => `<div class="motion-layer ${layer}"></div>`;
   const map = mapFrame(scene.rows, size, [
     floor, drawing("motion-paint"), marks, walls,
     block("motion-items"), block("motion-shadow"), `<div class="motion-robot"></div>`, block("motion-held"), drawing("motion-over"), block("motion-flags"),
@@ -141,12 +141,12 @@ const CARRY_LOOKS = {
       pincer: seg(p, 0, 0.35) - seg(p, 0.6, 0.95),
       floor: false,
       bay: p >= 0.65,
-      flight: p >= 0.4 && p < 0.65 ? { y: BAY, scale: 0.5 * lifted((p - 0.4) / 0.25 / 2) } : null,
+      flight: p >= 0.4 && p < 0.65 ? { y: BAY, scale: IN_BAY * lifted((p - 0.4) / 0.25 / 2) } : null,
     }),
     drop: (world, p) => ({
       pincer: seg(p, 0, 0.35) - seg(p, 0.6, 0.95),
       bay: false,
-      flight: p < 0.5 ? { y: BAY, scale: 0.5 * (1 - seg(p, 0.3, 0.5)) } : null,
+      flight: p < 0.5 ? { y: BAY, scale: IN_BAY * (1 - seg(p, 0.3, 0.5)) } : null,
       dropped: p >= 0.5,
     }),
   },
@@ -158,7 +158,7 @@ const CARRY_LOOKS = {
         pincer: seg(p, 0, 0.25) - seg(p, 0.6, 0.9),
         floor: false,
         bay: p >= 0.8,
-        flight: p >= 0.2 && p < 0.8 ? { y: lerp(FRONT, BAY, t), scale: lerp(1, 0.5, t) * lifted(t), opacity: seg(p, 0.2, 0.35) } : null,
+        flight: p >= 0.2 && p < 0.8 ? { y: lerp(FRONT, BAY, t), scale: lerp(1, IN_BAY, t) * lifted(t), opacity: seg(p, 0.2, 0.35) } : null,
       };
     },
     drop: (world, p) => {
@@ -166,7 +166,7 @@ const CARRY_LOOKS = {
       return {
         pincer: seg(p, 0, 0.25) - seg(p, 0.65, 0.9),
         bay: p < 0.15,
-        flight: p >= 0.15 && p < 0.8 ? { y: lerp(BAY, FRONT, t), scale: lerp(0.5, 1, t) * lifted(t) * (1 - 0.1 * seg(p, 0.6, 0.8)), opacity: 1 - seg(p, 0.6, 0.8) } : null,
+        flight: p >= 0.15 && p < 0.8 ? { y: lerp(BAY, FRONT, t), scale: lerp(IN_BAY, 1, t) * lifted(t) * (1 - 0.1 * seg(p, 0.6, 0.8)), opacity: 1 - seg(p, 0.6, 0.8) } : null,
         dropped: p >= 0.8,
       };
     },
@@ -181,7 +181,7 @@ const CARRY_LOOKS = {
         pincer: seg(p, 0.05, 0.3) - seg(p, 0.55, 0.8),
         floor: p < 0.4,
         bay: p >= 0.8,
-        flight: p >= 0.4 && p < 0.8 ? { y: lerp(-100 * backOff(), BAY, t), scale: lerp(1, 0.5, t) * lifted(t) } : null,
+        flight: p >= 0.4 && p < 0.8 ? { y: lerp(-100 * backOff(), BAY, t), scale: lerp(1, IN_BAY, t) * lifted(t) } : null,
       };
     },
     drop: (world, p) => {
@@ -190,7 +190,7 @@ const CARRY_LOOKS = {
         ...backedUp(world, seg(p, 0, 0.3) - seg(p, 0.7, 1)),
         pincer: seg(p, 0.05, 0.3) - seg(p, 0.6, 0.85),
         bay: p < 0.25,
-        flight: p >= 0.25 && p < 0.65 ? { y: lerp(BAY, -100 * backOff(), t), scale: lerp(0.5, 1, t) * lifted(t) } : null,
+        flight: p >= 0.25 && p < 0.65 ? { y: lerp(BAY, -100 * backOff(), t), scale: lerp(IN_BAY, 1, t) * lifted(t) } : null,
         dropped: p >= 0.65,
       };
     },
@@ -245,11 +245,11 @@ const FAIL_LOOKS = {
   try: {
     "pick-empty": tried,
     "drop-empty": tried,
-    "pick-full": (world, p) => ({ ...tried(world, p), bayScale: 0.5 * (1 + 0.3 * Math.sin(Math.PI * clamp01((p - 0.18) / 0.22))) }),
+    "pick-full": (world, p) => ({ ...tried(world, p), bayScale: IN_BAY * (1 + 0.3 * Math.sin(Math.PI * clamp01((p - 0.18) / 0.22))) }),
     "drop-full": (world, p) => {
       const t = seg(p, 0.12, 0.28) - seg(p, 0.3, 0.46);
       const out = p > 0.12 && p < 0.46;
-      return { ...tried(world, p), bay: !out, flight: out ? { y: lerp(BAY, -12, t), scale: lerp(0.5, 0.85, t) } : null };
+      return { ...tried(world, p), bay: !out, flight: out ? { y: lerp(BAY, -12, t), scale: lerp(IN_BAY, 0.85, t) } : null };
     },
   },
 };
@@ -387,7 +387,7 @@ for (const kind of ["pick-empty", "pick-full", "drop-empty", "drop-full"]) {
     pose: (world, p, looks) => (FAIL_LOOKS[looks.fail][kind] ?? FAIL_LOOKS[looks.fail].any)(world, p),
   };
 }
-for (const color of Object.keys(PAINT_SHADES)) {
+for (const color of Object.keys(PAINTS)) {
   ACTIONS[`paint:${color}`] = toolDown(world => { world.eraser = false; world.brush = color; world.paint.set(key(world.x, world.y), color); }, () => paintShade(color));
 }
 
@@ -499,7 +499,14 @@ function playScene(root) {
   const motion = root.dataset.motion;
   const less = LESS_MOTION[motion] ?? {};
   const timed = time => less.still ? 0 : actionTime(time, rate);
-  const durations = { move: timed(MOVE_TIME), [CARRY_TIME]: timed(CARRY_TIME), [BUMP_TIME]: timed(BUMP_TIME), [FAIL_TIME]: timed(FAIL_TIME) };
+  // An error of the robot keeps its whole time at every speed: it stops the program, no step waits
+  // after it. One that nothing shows takes none.
+  const durations = {
+    move: timed(MOVE_TIME),
+    [CARRY_TIME]: timed(CARRY_TIME),
+    [BUMP_TIME]: less.still ? 0 : BUMP_TIME,
+    [FAIL_TIME]: less.fail === "none" ? 0 : FAIL_TIME,
+  };
   const easings = {
     move: EASINGS[root.dataset.move || MOVE_EASE],
     turn: EASINGS[root.dataset.turn || less.turn || TURN_EASE],
@@ -517,6 +524,9 @@ function playScene(root) {
   const clipId = `motion-clip-${motionClips += 1}`;
   const [width, height] = [scene.rows[0].length * 64, scene.rows.length * 64];
   const steps = scene.trace.length;
+  // When the program ends: its last step waits for its action, which lasts longer than a step when it is
+  // an error of the robot.
+  const runTime = (steps - 1) * period + Math.max(period, durations[ACTIONS[scene.trace[steps - 1][1]]?.time] ?? 0);
   let world;
   let applied;
   let start;
@@ -538,7 +548,7 @@ function playScene(root) {
       : name === "forward" && moves ? [[index * period, "move", { part: "forward", rate: moveRate }]]
       : (name === "left" || name === "right") && moves ? [[index * period, "move", { part: "turn", rate: moveRate }]]
       : []),
-    ...["success", "failure"].includes(scene.end) ? [[steps * period, scene.end]] : [],
+    ...["success", "failure"].includes(scene.end) ? [[runTime, scene.end]] : [],
   ];
   const heard = new Set();
   let armed = false;
@@ -549,8 +559,8 @@ function playScene(root) {
     if (start === undefined) reset(now);
     const elapsed = now - start - LEAD;
     // The step under way, started at its own time, and how far its action has gone.
-    const current = elapsed < 0 ? -1 : Math.min(Math.floor(elapsed / period), steps);
-    if (elapsed > steps * period + END_HOLD) { armed = false; reset(now); requestAnimationFrame(frame); return; }
+    const current = elapsed < 0 ? -1 : elapsed >= runTime ? steps : Math.min(Math.floor(elapsed / period), steps - 1);
+    if (elapsed > runTime + END_HOLD) { armed = false; reset(now); requestAnimationFrame(frame); return; }
     cues.forEach(([time, kind, options], index) => {
       if (armed && elapsed >= time && !heard.has(index)) playSound(kind, undefined, options);
       if (elapsed >= time) heard.add(index);
@@ -568,7 +578,7 @@ function playScene(root) {
     if (ended && ["success", "failure"].includes(scene.end)) {
       world.lit = scene.end;
       const look = END_LOOKS[scene.end][looks[scene.end]];
-      Object.assign(pose, look(world, clamp01((elapsed - steps * period) / END_TIME)));
+      Object.assign(pose, look(world, clamp01((elapsed - runTime) / END_TIME)));
     }
 
     const removing = action?.removes?.(world, rule) ?? null;
@@ -611,7 +621,7 @@ function playScene(root) {
     // as the robot rises, and grows lighter.
     shadowLayer.innerHTML = castShadow(
       `<img src="${element("robot-shadow")}" alt="" style="transform:${place}">`,
-      KEPT.robotShadow + HOP_SHADOW * lift, SHADOW_OPACITY * (1 - HOP_FADE * lift));
+      KEPT.robotShadow + HOP_SHADOW * lift, STANDING_SHADOW * (1 - HOP_FADE * lift));
     // A spark where the front of the robot touches the border of its cell, over the robot: four
     // short strokes flying along the wall and back from it.
     let over = "";
@@ -623,7 +633,7 @@ function playScene(root) {
       over = [[0, 1], [0, -1], [-0.6, 0.8], [-0.6, -0.8]].map(([back, side]) => {
         const [ux, uy] = [dx * back - dy * side, dy * back + dx * side];
         const d = `M${x + ux * from} ${y + uy * from} L${x + ux * (from + 9)} ${y + uy * (from + 9)}`;
-        return `<path d="${d}" stroke="#222935" stroke-width="6" stroke-linecap="round" opacity="${opacity}"/><path d="${d}" stroke="#ffd23f" stroke-width="3.5" stroke-linecap="round" opacity="${opacity}"/>`;
+        return `<path d="${d}" stroke="${INK}" stroke-width="6" stroke-linecap="round" opacity="${opacity}"/><path d="${d}" stroke="#ffd23f" stroke-width="3.5" stroke-linecap="round" opacity="${opacity}"/>`;
       }).join("");
     }
     // The stars of a hop: six small stars that fly away from the robot as they fade.
@@ -634,7 +644,7 @@ function playScene(root) {
         const angle = Math.PI / 3 * index + 0.3;
         const [sx, sy] = [x + Math.cos(angle) * reach, y + Math.sin(angle) * reach];
         const r = 5 * (1 - 0.5 * pose.stars);
-        return `<path d="M${sx} ${sy - r} L${sx + r * 0.3} ${sy - r * 0.3} L${sx + r} ${sy} L${sx + r * 0.3} ${sy + r * 0.3} L${sx} ${sy + r} L${sx - r * 0.3} ${sy + r * 0.3} L${sx - r} ${sy} L${sx - r * 0.3} ${sy - r * 0.3} Z" fill="#ffd23f" stroke="#222935" stroke-width="1" opacity="${1 - pose.stars ** 2}"/>`;
+        return `<path d="M${sx} ${sy - r} L${sx + r * 0.3} ${sy - r * 0.3} L${sx + r} ${sy} L${sx + r * 0.3} ${sy + r * 0.3} L${sx} ${sy + r} L${sx - r * 0.3} ${sy + r * 0.3} L${sx - r} ${sy} L${sx - r * 0.3} ${sy - r * 0.3} Z" fill="#ffd23f" stroke="${INK}" stroke-width="1" opacity="${1 - pose.stars ** 2}"/>`;
       }).join("");
     }
     overLayer.innerHTML = over;

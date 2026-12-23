@@ -39,7 +39,7 @@ function renderBar() {
     <div class="group"><span>Around</span>${Object.entries(DESKS).map(([key, title]) => button("desk", key, title, key === state.desk)).join("")}</div>
     <div class="group"><select id="vision" aria-label="Vision">${Object.entries(VISIONS).map(([key, title]) => `<option value="${key}"${key === state.vision ? " selected" : ""}>${title}</option>`).join("")}</select></div>
     <div class="group">
-      <button type="button" id="compare" title="Hold it, or hold the key T">Hold to see before</button>
+      <button type="button" id="compare" title="Hold it, or hold the key B">Hold to see before</button>
       <button type="button" id="restore"${count === 0 ? " disabled" : ""}>Undo my changes${count === 0 ? "" : ` (${count})`}</button>
     </div>`;
 }
@@ -165,9 +165,9 @@ document.addEventListener("pointerdown", event => { if (event.target.id === "com
 document.addEventListener("pointerup", () => compare(false));
 document.addEventListener("pointercancel", () => compare(false));
 document.addEventListener("keydown", event => {
-  if (event.key.toLowerCase() === "t" && !event.ctrlKey && !event.metaKey) compare(true);
+  if (event.key.toLowerCase() === "b" && !event.ctrlKey && !event.metaKey) compare(true);
 });
-document.addEventListener("keyup", event => { if (event.key.toLowerCase() === "t") compare(false); });
+document.addEventListener("keyup", event => { if (event.key.toLowerCase() === "b") compare(false); });
 window.addEventListener("blur", () => compare(false));
 
 document.getElementById("controls").addEventListener("input", event => {

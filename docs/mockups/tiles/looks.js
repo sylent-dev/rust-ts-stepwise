@@ -1,6 +1,10 @@
 // The looks of the tiles: the one before step 32, and the one the owner keeps, which the
 // application and the other mock-ups draw.
 
+// How strong the shadow of the robot and of the items is, from 0 to 1: `robotShadow` is how far it is
+// moved each way.
+const STANDING_SHADOW = 0.22;
+
 const BEFORE = {
   wallColor: "slate", convex: 0, concave: 0, height: 9, rim: 3, wallCells: 0, variation: 0,
   floorColor: "gray", line: 100, five: 10, fineGrid: 0, checker: 0,

@@ -36,7 +36,7 @@ function drawShadows(ground, style) {
   if (ground.wallCells.length === 0 || style.shadow === 0 || style.shadowStrength === 0) return "";
   const path = wallPath(ground, style);
   const offset = style.shadow * Math.SQRT1_2;
-  // Today's shadow is the wall itself, moved once.
+  // The shadow before step 32 is the wall itself, moved once.
   const steps = style.convex === 0 && style.shadow <= 10 ? 1 : 6;
   return `<g fill="${INK}" opacity="${style.shadowStrength / 100}">${Array.from({ length: steps }, (_, step) => {
     const moved = offset * (step + 1) / steps;

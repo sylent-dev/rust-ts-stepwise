@@ -1,5 +1,6 @@
 // A map in one SVG: the floor, the paint, the marks, the shadows, the walls, then the items and the
-// robot. Everything can be drawn by the application the same way.
+// robot. The application draws the shadow of the robot and of the items as shapes of their own, never
+// with a filter (World elements in docs/technical-choices.md), as world-elements/map.js does.
 
 const ANGLES = { north: 0, east: 90, south: 180, west: 270 };
 const robotPlace = ({ x, y, angle }) => `translate(${x * CELL}px, ${y * CELL}px) rotate(${angle}deg)`;
@@ -16,12 +17,11 @@ function drawMap(map, style, size) {
   const ground = groundOf(map.rows);
   const { width, height } = ground;
   // The flat shadow of what stands on the floor, on the side of the one of the walls.
-  const cast = style.robotShadow > 0 ? `filter:drop-shadow(${-style.robotShadow}px ${style.robotShadow}px 0 ${INK}38)` : "";
+  const cast = style.robotShadow > 0 ? `filter:drop-shadow(${-style.robotShadow}px ${style.robotShadow}px 0 color-mix(in srgb, ${INK} ${100 * STANDING_SHADOW}%, transparent))` : "";
   const area = `width="${width * CELL}" height="${height * CELL}"`;
   return `<svg class="tile-map" width="${width * size}" height="${height * size}" viewBox="0 0 ${width * CELL} ${height * CELL}">
     <defs><clipPath id="${id}-shape"><rect ${area}/></clipPath></defs>
     <g class="tile-ground">
-      <rect ${area} fill="${FLOORS[style.floorColor].base}"/>
       <g clip-path="url(#${id}-shape)">
         ${drawFloor(ground, style)}
         <g data-part="paint">${drawPaint(map.paint)}</g>

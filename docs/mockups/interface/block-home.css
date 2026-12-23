@@ -103,7 +103,7 @@
 /* The robot of the level to play waits: it looks to one side, then to the other, and blinks now and then. */
 .home-scene.is-play .app-robot > * { animation: home-look 7s var(--ease-move) infinite; }
 @keyframes home-look { 0%, 36%, 54%, 72%, 90%, 100% { transform: none; } 41%, 49% { transform: rotate(-32deg); } 77%, 85% { transform: rotate(32deg); } }
-.home-eyelids { opacity: 0; }
+.home-eyelids { fill: var(--world-ink); opacity: 0; }
 .home-scene.is-play .app-robot > .home-eyelids { animation: home-look 7s var(--ease-move) infinite, home-blink 7s linear infinite; }
 @keyframes home-blink { 0%, 14%, 16.5%, 19%, 21.5%, 62%, 64.5%, 100% { opacity: 0; } 15%, 15.5%, 20%, 20.5%, 63%, 63.5% { opacity: 1; } }
 .home-goal { margin: var(--space-12) 0 0; line-height: var(--line-text); }
@@ -163,7 +163,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .home-robot { transition: none; }
-  .home-scene.is-play .app-robot > * { animation: none; }
+  .home-scene.is-play .app-robot > *, .home-scene.is-play .app-robot > .home-eyelids { animation: none; }
   .home-stone, .home-robot, .home-number, .home-disc::before, .home-disc::after, .home-map::before, .home-map::after, .home-unlock, .home-unlock::before, .home-unlock::after { animation: none !important; transition: none !important; }
   .home-code.is-right .home-unlock::after { display: none; }
 }

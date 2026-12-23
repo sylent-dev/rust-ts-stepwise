@@ -1,4 +1,4 @@
-/* A cell: its layers stacked, each an SVG file of the chosen style. */
+/* A cell: its layers stacked, the SVG files of the chosen style and what the scripts draw. */
 .app-cell { position: relative; width: var(--cell, 48px); height: var(--cell, 48px); }
 .app-cell img, .app-cell svg, .app-robot, .app-shadow, .is-carried { position: absolute; inset: 0; width: 100%; height: 100%; }
 /* A shadow, moved toward the bottom left whatever its drawing is turned to (castShadow, map.js). */
