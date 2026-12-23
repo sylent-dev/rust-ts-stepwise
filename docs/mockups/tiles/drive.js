@@ -10,8 +10,8 @@ const partOf = name => document.querySelector(`#playground [data-part="${name}"]
 
 function repaint() {
   const { map } = playground;
-  partOf("paint").innerHTML = drawPaint(map.paint, style());
-  partOf("to-paint").innerHTML = drawToPaint(map.goals, map.paint, style());
+  partOf("paint").innerHTML = drawPaint(map.paint);
+  partOf("to-paint").innerHTML = drawToPaint(map.goals, map.paint);
   partOf("items").innerHTML = drawItems(map.items);
   partOf("carried").innerHTML = map.carrying ? carriedItem : "";
   document.getElementById("brush").textContent = playground.brush ? `Brush: ${playground.brush}` : "Brush up";

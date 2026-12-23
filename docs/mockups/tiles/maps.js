@@ -105,13 +105,3 @@ const LEVELS = [
     robot: [0, 1, "east"], carrying: true, items: [[6, 1]], goals: { itemsAt: [[15, 1]] },
   },
 ];
-
-// The playground halfway: a stroke done, one begun, one still to do.
-const HALFWAY = {
-  ...PLAYGROUND, robot: [6, 5, "north"], items: [[4, 6]],
-  paints: [
-    ...PLAYGROUND.paints,
-    { color: "red", path: [[1, 3], [2, 3], [3, 3], [4, 3]] },
-    { color: "yellow", path: [[5, 4], [5, 5], [6, 5]] },
-  ],
-};

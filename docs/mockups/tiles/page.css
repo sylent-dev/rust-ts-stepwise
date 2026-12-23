@@ -19,9 +19,7 @@ button[aria-pressed="true"] { background: #e9ecef; color: #1b1d20; border-color:
 .page-controls { position: sticky; top: var(--bar-height, 90px); max-height: calc(100vh - var(--bar-height, 90px)); overflow-y: auto; box-sizing: border-box; padding: 8px 12px 24px 16px; background: #212428; }
 .page-controls summary { padding: 8px 0 6px; color: #e9ecef; font-weight: 600; cursor: pointer; }
 .setting { display: grid; grid-template-columns: 1fr 104px 46px; align-items: center; gap: 8px; min-height: 28px; color: #adb5bd; font-size: 13px; line-height: 1.2; }
-.setting select { grid-column: 2 / 4; width: 100%; padding: 2px 4px; font-size: 13px; }
 .setting input[type="range"] { width: 100%; margin: 0; accent-color: #e9ecef; }
-.setting input[type="checkbox"] { justify-self: start; accent-color: #e9ecef; }
 .setting output { color: #dee2e6; font-size: 12px; font-variant-numeric: tabular-nums; }
 .setting.is-changed > span { color: #ffd25e; font-weight: 600; }
 .setting.is-unused { opacity: .4; }
@@ -37,11 +35,6 @@ button[aria-pressed="true"] { background: #e9ecef; color: #1b1d20; border-color:
 .page-desk { display: block; width: max-content; padding: 28px; border-radius: 4px; background: var(--desk); }
 #home .page-desk { padding: 12px; }
 #home { align-items: flex-end; }
-
-.outline-card { display: flex; flex-direction: column; gap: 2px; padding: 0 0 10px; overflow: hidden; text-align: left; }
-.outline-card .page-desk { display: flex; gap: 24px; margin-bottom: 8px; border-radius: 0; }
-.outline-card b, .outline-card > span:last-child { padding: 0 12px; }
-.outline-card > span:last-child { font-size: 12px; opacity: .8; }
 
 #playground { outline: none; cursor: pointer; }
 #playground:focus { box-shadow: 0 0 0 3px #ffb300; }

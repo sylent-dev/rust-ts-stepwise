@@ -37,9 +37,9 @@ function drawMap(map, style, size) {
       <rect ${area} fill="${FLOORS[style.floorColor].base}"/>
       <g clip-path="url(#${id}-shape)">
         ${drawFloor(ground, style)}
-        <g data-part="paint">${drawPaint(map.paint, style)}</g>
-        <g data-part="to-paint">${drawToPaint(map.goals, map.paint, style)}</g>
-        ${drawPlaces(map.goals, style)}
+        <g data-part="paint">${drawPaint(map.paint)}</g>
+        <g data-part="to-paint">${drawToPaint(map.goals, map.paint)}</g>
+        ${drawPlaces(map.goals)}
         ${drawShadows(ground, style)}
         ${drawWalls(ground, style, id)}
       </g>

@@ -30,8 +30,7 @@ function keepInAddress() {
 }
 
 // A setting that changes nothing with the others as they are is dimmed.
-const hasLine = values => values.goalLine !== "none";
-const USED = { lineWidth: hasLine, lineContrast: hasLine, paintLine: hasLine, shadowStrength: values => values.shadow > 0 };
+const USED = { shadowStrength: values => values.shadow > 0 };
 
 function renderBar() {
   const button = (group, value, label, pressed) => `<button type="button" data-${group}="${value}" aria-pressed="${pressed}">${label}</button>`;
@@ -45,7 +44,7 @@ function renderBar() {
     </div>`;
 }
 
-const shown = (setting, value) => `${value}${setting.unit ?? ""}`;
+const shown = (setting, value) => `${value}${setting.unit}`;
 
 function renderControls() {
   const values = tuned();
@@ -53,11 +52,7 @@ function renderControls() {
   document.getElementById("controls").innerHTML = GROUPS.map(({ title, open: opened, settings }) => `
     <details data-group="${title}"${open.get(title) ?? opened ? " open" : ""}><summary>${title}</summary>${Object.entries(settings).map(([name, setting]) => {
       const value = values[name];
-      const field = setting.options
-        ? `<select data-setting="${name}">${Object.entries(setting.options).map(([key, label]) => `<option value="${key}"${key === value ? " selected" : ""}>${label}</option>`).join("")}</select>`
-        : setting.toggle
-          ? `<input type="checkbox" data-setting="${name}"${value ? " checked" : ""}>`
-          : `<input type="range" data-setting="${name}" min="${setting.min}" max="${setting.max}" step="${setting.step}" value="${value}"><output>${shown(setting, value)}</output>`;
+      const field = `<input type="range" data-setting="${name}" min="${setting.min}" max="${setting.max}" step="${setting.step}" value="${value}"><output>${shown(setting, value)}</output>`;
       return `<label class="setting" data-row="${name}"><span>${setting.label}</span>${field}</label>`;
     }).join("")}</details>`).join("");
   markControls();
@@ -80,22 +75,14 @@ const slot = (title, content, attributes = "") => `<div class="page-slot"><span>
 
 function renderSheet() {
   document.getElementById("sheet").innerHTML = `
-    <header class="page-header"><h1>Tiles workshop</h1><p>The floor and the walls the owner keeps, and what is still to decide. Tune it at the left: the address keeps everything.</p></header>
-    <section class="page-section" id="section-1"><h2>1. To decide: the outline of the goals</h2><p>Each one on a map to start and on the same map halfway. Click one to keep it on every map below, then tune it in <b>Goals</b>, at the left.</p><div class="page-row" id="outlines"></div></section>
-    <section class="page-section" id="section-2"><h2>2. The playground</h2>
+    <header class="page-header"><h1>Tiles workshop</h1><p>The floor and the walls the owner keeps. Tune them at the left: the address keeps everything.</p></header>
+    <section class="page-section" id="section-1"><h2>1. The playground</h2>
       <p class="page-keys"><kbd>←</kbd> <kbd>↑</kbd> <kbd>→</kbd> <kbd>↓</kbd> drive · <kbd>1</kbd> red · <kbd>2</kbd> yellow · <kbd>3</kbd> blue · <kbd>0</kbd> brush up · <kbd>Space</kbd> pick up or drop · <kbd>R</kbd> start again · <b id="brush"></b></p>
       <div class="page-desk" id="playground" tabindex="0" aria-label="Playground: drive the robot with the keys"></div></section>
-    <section class="page-section" id="section-3"><h2>3. Levels, at the size of a window of 1600 × 900</h2><div class="page-row" id="levels"></div></section>
-    <section class="page-section" id="section-4"><h2>4. The same, as small as on the home screen</h2><div class="page-row" id="home"></div></section>
-    <section class="page-section" id="section-5"><h2>5. What stands out on the floor</h2><p>The contrast with the floor, today's beside it. Past 3 a shape is easy to find for everyone.</p><div id="contrasts"></div></section>`;
+    <section class="page-section" id="section-2"><h2>2. Levels, at the size of a window of 1600 × 900</h2><div class="page-row" id="levels"></div></section>
+    <section class="page-section" id="section-3"><h2>3. The same, as small as on the home screen</h2><div class="page-row" id="home"></div></section>
+    <section class="page-section" id="section-4"><h2>4. What stands out on the floor</h2><p>The contrast with the floor, today's beside it. Past 3 a shape is easy to find for everyone.</p><div id="contrasts"></div></section>`;
   renderMaps();
-}
-
-function renderOutlines() {
-  const now = style();
-  document.getElementById("outlines").innerHTML = Object.entries(OUTLINES).map(([key, { title, text, values }]) => `
-    <button type="button" class="outline-card" data-outline="${key}" aria-pressed="${Object.entries(values).every(([name, value]) => now[name] === value)}">
-      <span class="page-desk">${[PLAYGROUND, HALFWAY].map(map => drawMap(mapOf(map), { ...now, ...values }, 44)).join("")}</span><b>${title}</b><span>${text}</span></button>`).join("");
 }
 
 function renderPlayground() {
@@ -104,23 +91,21 @@ function renderPlayground() {
 }
 
 function renderMaps() {
-  renderOutlines();
   renderPlayground();
   document.getElementById("levels").innerHTML = LEVELS.map(level => slot(level.title, drawMap(mapOf(level), style(), level.size))).join("");
   document.getElementById("home").innerHTML = LEVELS.map(level => slot(`${level.title} · ${homeSize(level)} px`, drawMap(mapOf(level), style(), homeSize(level)))).join("");
   renderContrasts();
 }
 
-// The strongest shade of each thing against the floor: the line of a mark, or its fill without one.
-function contrastsOf(values) {
-  const { base } = FLOORS[values.floorColor];
-  const isOutlined = hasLine(values);
+// The strongest shade of each thing against the floor: the edge of the square, the fill of the rest.
+function contrastsOf({ wallColor, floorColor }) {
+  const { base } = FLOORS[floorColor];
   const shades = (label, shade) => Object.fromEntries(Object.entries(PAINTS).map(([name, color]) => [`${label} ${name}`, shade(color)]));
   return {
-    "Walls": WALLS[values.wallColor].top,
-    "Square and slot": isOutlined ? lineColor(PLACE.stroke, values) : PLACE.stroke,
-    ...shades("To paint in", color => isOutlined ? lineColor(color, values) : mix(base, color, values.toPaintFill / 100)),
-    ...shades("Paint,", color => isOutlined && values.paintLine ? lineColor(color, values) : color),
+    "Walls": WALLS[wallColor].top,
+    "Square and slot": "#a9b3c0",
+    ...shades("To paint in", color => mix(base, color, TO_PAINT)),
+    ...shades("Paint,", color => color),
   };
 }
 
@@ -165,10 +150,6 @@ const compare = on => {
 document.addEventListener("click", event => {
   const button = event.target.closest("button");
   if (!button) return;
-  if (button.dataset.outline) {
-    for (const [name, value] of Object.entries(OUTLINES[button.dataset.outline].values)) tune(name, value);
-    renderControls();
-  }
   if (button.dataset.desk) {
     state.desk = button.dataset.desk;
     applyAround();
@@ -192,9 +173,8 @@ window.addEventListener("blur", () => compare(false));
 document.getElementById("controls").addEventListener("input", event => {
   const name = event.target.dataset.setting;
   if (!name) return;
-  const setting = SETTINGS[name];
-  const value = setting.toggle ? event.target.checked : setting.options ? event.target.value : Number(event.target.value);
-  if (event.target.nextElementSibling) event.target.nextElementSibling.value = shown(setting, value);
+  const value = Number(event.target.value);
+  event.target.nextElementSibling.value = shown(SETTINGS[name], value);
   tune(name, value);
 });
 document.getElementById("bar").addEventListener("change", event => {

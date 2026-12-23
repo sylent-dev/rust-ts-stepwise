@@ -34,14 +34,6 @@ const contrast = (first, second) => {
   return (light + 0.05) / (dark + 0.05);
 };
 
-// A color made as dark as it takes to stand out on the floor by `ratio`, or kept as it is when it
-// already does.
-const darkenFor = (color, floor, ratio) => {
-  let shade = color;
-  for (let part = 1; part > 0 && contrast(shade, floor) < ratio; part -= 0.01) shade = toHex(channels(color).map(value => value * part));
-  return shade;
-};
-
 // A number from 0 to 1 that depends on the cell alone, so that a detail stays at its place.
 const chance = (x, y, salt = 0) => {
   let value = 0;
