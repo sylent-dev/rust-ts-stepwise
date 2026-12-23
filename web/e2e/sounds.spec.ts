@@ -69,23 +69,20 @@ test.beforeEach(async ({ page }) => {
 				return oscillator;
 			}
 
-			override createGain(): GainNode {
-				const gain = super.createGain();
-				const level = gain.gain;
-				const target = level.setTargetAtTime.bind(level);
-				level.setTargetAtTime = (value, time, constant) => {
-					if (value === 0) heard.fades += 1;
-					return target(value, time, constant);
-				};
-				return gain;
-			}
-
 			override createBufferSource(): AudioBufferSourceNode {
 				heard.notes.push('noise');
 				return super.createBufferSource();
 			}
 		}
 		window.AudioContext = HeardContext;
+		// On every parameter at once: WebKit forgets what is written on one of them alone, between
+		// the sound and its stop.
+		// eslint-disable-next-line @typescript-eslint/unbound-method -- called on its parameter below
+		const target = AudioParam.prototype.setTargetAtTime;
+		AudioParam.prototype.setTargetAtTime = function (value, time, constant) {
+			if (value === 0) heard.fades += 1;
+			return target.call(this, value, time, constant);
+		};
 	});
 	await openSandbox(page);
 });

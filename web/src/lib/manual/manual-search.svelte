@@ -185,9 +185,11 @@
      first number of results is said too. -->
 <p class="said" role="status">{searching ? said : ''}</p>
 
-<!-- A press on a result keeps the keyboard in the field, where the arrows go on from it. -->
+<!-- A press on a result keeps the keyboard in the field, where the arrows go on from it, and scroll
+     the results: never a stop of Tab, which a browser makes of a block that scrolls. -->
 <div
 	class="results"
+	tabindex="-1"
 	hidden={!searching}
 	role="presentation"
 	bind:this={box}

@@ -87,7 +87,7 @@ a.manual-name:hover { background: var(--band-hover); }
 
 /* An entry: its name in the margin, what it does and its example beside it, a line between two entries;
    decided in place of a name on a band, a card, a comic strip of the steps and the level screen in small. */
-.manual-entry { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 0 var(--space-16); margin-top: var(--space-24); padding-top: var(--space-16); border-top: 1px solid var(--hover); }
+.manual-entry { display: grid; grid-template-columns: 194px minmax(0, 1fr); gap: 0 var(--space-8); margin-top: var(--space-24); padding-top: var(--space-16); border-top: 1px solid var(--hover); }
 .manual-sign { display: flex; flex-direction: column; gap: var(--space-2); margin: 0; }
 .manual-sign code { font: var(--weight-code-strong) var(--size-code)/var(--line-text) var(--font-code); }
 .manual-entry.is-flash { animation: manual-flash var(--duration-flash) var(--ease-appear); }
@@ -220,8 +220,11 @@ a.manual-name:hover { background: var(--band-hover); }
    window under about 890), the text keeps 24 pixels on its sides, and the map goes under the code,
    centered on its grey, the console under the map. In the application, the map of an example whose
    code is too wide to stand beside it there, as the long condition of return, goes under its code
-   under 840 already (chosen by the owner on 2026-12-10); no example of this page is so wide. */
-.manual-content { container: manual-text / inline-size; }
+   under 840 already (chosen by the owner on 2026-12-10); no example of this page is so wide. Under
+   568 pixels of text (a window under about 820), the text keeps 12 pixels on its sides, so that
+   this condition isn't cut, a character being 8.4 pixels wide in most browsers (2026-12-23). The
+   width is measured inside the block that scrolls: Safari counts its scroll bar in its own. */
+.manual-laid-out { container: manual-text / inline-size; }
 @container manual-text (width < 840px) {
   .manual-entry { grid-template-columns: minmax(0, 1fr); }
   .app-window .manual-text .manual-sign { flex-direction: row; flex-wrap: wrap; gap: var(--space-4) var(--space-16); margin-bottom: var(--space-6); }
@@ -235,4 +238,7 @@ a.manual-name:hover { background: var(--band-hover); }
   .manual-example:is(.has-console, .has-error) .manual-map { border-radius: 0; }
   .has-console .manual-console { border-radius: 0 0 var(--radius) var(--radius); }
   .manual-example.has-error.is-refused { grid-template-areas: "code" "console"; }
+}
+@container manual-text (width < 568px) {
+  .manual-text { padding-inline: var(--space-12); }
 }

@@ -23,7 +23,8 @@ import {
 	saveProgress,
 	stateOf,
 	test,
-	writeCode
+	writeCode,
+	writeOver
 } from './test-support.ts';
 
 /**
@@ -237,7 +238,7 @@ test('A locked line of a starting code refuses every change and lights its padlo
 	await expect(litPadlocks(page)).toHaveCount(1);
 	await expect(editorSays(page)).toHaveText('Locked line: write your code above it.');
 	await expect(stateOf(page)).toHaveText('Ready');
-	await writeCode(page, 'forward()\n');
+	await writeOver(page, 'forward()\n');
 	await expect(litPadlocks(page)).toHaveCount(4);
 	expect(await codeText(page)).toBe(code);
 	// A press on a padlock lights it too.

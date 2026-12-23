@@ -312,6 +312,30 @@ async function motionsIn(within: Locator): Promise<string[]> {
 	});
 }
 
+/**
+ * Holds each motion of `within` where it starts, so that a slow computer sees it too, until the
+ * function given back lets them all go on.
+ */
+async function holdMotions(within: Locator): Promise<() => Promise<void>> {
+	const letGo = await within.evaluateHandle((element) => {
+		const motions = (): Animation[] => element.getAnimations({ subtree: true });
+		const hold = (): void => {
+			for (const motion of motions()) motion.pause();
+		};
+		element.addEventListener('transitionrun', hold);
+		element.addEventListener('animationstart', hold);
+		return (): void => {
+			element.removeEventListener('transitionrun', hold);
+			element.removeEventListener('animationstart', hold);
+			for (const motion of motions()) motion.play();
+		};
+	});
+	return () =>
+		letGo.evaluate((go) => {
+			go();
+		});
+}
+
 test('The robot slides to the stone chosen, and a level done tosses it to the end', async ({
 	page
 }) => {
@@ -322,22 +346,30 @@ test('The robot slides to the stone chosen, and a level done tosses it to the en
 	await expect(stone(page, 9)).not.toHaveCSS('box-shadow', 'none');
 	expect(await motionsIn(path)).not.toContain('tossed');
 
+	const letGo = await holdMotions(path);
 	await stone(page, 9).click();
-	expect(await motionsIn(path)).toEqual(expect.arrayContaining(['translate', 'tossed']));
+	await expect.poll(() => motionsIn(path)).toEqual(expect.arrayContaining(['translate', 'tossed']));
 	// The toss goes on once the pointer has left the stone; the level to play takes the visor of
 	// the robot, whose eyes search around.
 	await stone(page, 12).hover();
 	expect(await motionsIn(path)).toContain('tossed');
+	await letGo();
 	await expect.poll(() => motionsIn(path)).toContain('search');
 	await expect.poll(() => motionsIn(path)).not.toContain('tossed');
 
 	// The keyboard moves the robot, never tosses it: the pointer isn't over the stone.
 	await stone(page, 9).focus();
+	await holdMotions(path);
+	// The time of the page stands still, so that the second arrow comes less than a slide after
+	// the first, however slow the computer.
+	await page.evaluate(() => {
+		const now = performance.now();
+		performance.now = () => now;
+	});
 	await page.keyboard.press('ArrowRight');
 	await expect(stone(page, 10)).toBeFocused();
-	const moved = await motionsIn(path);
-	expect(moved).toContain('translate');
-	expect(moved).not.toContain('tossed');
+	await expect.poll(() => motionsIn(path)).toContain('translate');
+	expect(await motionsIn(path)).not.toContain('tossed');
 	// An arrow that comes less than a slide after the one before sends it there at once.
 	await page.keyboard.press('ArrowRight');
 	await expect(stone(page, 11)).toBeFocused();
@@ -348,7 +380,7 @@ test('The robot slides to the stone chosen, and a level done tosses it to the en
 	expect(await motionsIn(path)).not.toContain('tossed');
 	// The pointer that comes over it does: the toss of the click has ended, and let it go.
 	await stone(page, 11).hover();
-	expect(await motionsIn(path)).toContain('tossed');
+	await expect.poll(() => motionsIn(path)).toContain('tossed');
 });
 
 test('The robot of the scene waits on the level to play, its head rising behind a tile', async ({
@@ -477,9 +509,11 @@ test('The code of another level chooses that level, the robot sliding there', as
 	const before = await stone(page, 3).boundingBox();
 	const unlock = await panel(page).getByRole('button', { name: 'Unlock' }).boundingBox();
 	if (before === null || unlock === null) throw new Error('the stone or Unlock isn’t drawn');
+	const letGo = await holdMotions(path);
 	await page.mouse.click(unlock.x + 10, unlock.y + 10);
 	await expect(stone(page, 3)).toBeChecked();
-	expect(await motionsIn(path)).toContain('translate');
+	await expect.poll(() => motionsIn(path)).toContain('translate');
+	await letGo();
 	expect(await stone(page, 3).boundingBox()).toEqual(before);
 	await expect(panel(page)).toHaveAccessibleName('3. Mixed-up lines');
 	await expect(panel(page).getByRole('button', { name: 'Play' })).toBeFocused();

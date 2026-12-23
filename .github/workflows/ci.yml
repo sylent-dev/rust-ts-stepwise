@@ -110,18 +110,36 @@ jobs:
       - run: npm run check
       - run: npm test
       - run: npm run build
-      # The tests in a real browser (web/playwright.config.ts): Chromium alone, its headless
-      # shell, with the packages of the system that it needs. They build the website again, which
-      # the caches of the step above make quick.
-      - run: npx playwright install --with-deps --only-shell chromium
-      - run: npm run test:e2e
+
+  # The tests in a real browser (web/playwright.config.ts), each browser on a computer of its own
+  # so that they run together, and to the end when another one fails: a test that fails in one
+  # browser alone says so.
+  browsers:
+    name: Interface in ${{ matrix.browser }}
+    needs: changes
+    if: needs.changes.outputs.web == 'true'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-web
+      # The headless shell of Chromium, or the whole browser for the others, with the packages of
+      # the system that it needs.
+      - run: npx playwright install --with-deps --only-shell ${{ matrix.browser }}
+      - run: npm run test:e2e -- --project=${{ matrix.browser }}
         id: e2e
       # The report of the tests and the trace of each one that failed, when they did: unzip it,
       # then `npx playwright show-report <folder>` from web/.
       - uses: actions/upload-artifact@v7
         if: failure() && steps.e2e.outcome == 'failure'
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.browser }}
           path: web/playwright-report/
           retention-days: 14
 
@@ -131,7 +149,7 @@ jobs:
   # renamed or added without touching the ruleset.
   ci:
     name: CI
-    needs: [changes, check, msrv, web]
+    needs: [changes, check, msrv, web, browsers]
     if: always()
     runs-on: ubuntu-latest
     steps:

@@ -6,6 +6,7 @@
      on the right, up to the right edge of the window, where its scroll bar stands; on a large
      screen, the robot in the room left on the right of the text. -->
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { match, resolve } from '$app/paths';
 	import { t } from '#lib/i18n.ts';
@@ -70,6 +71,9 @@
 	/** The block of the text, which scrolls. */
 	let text = $state<HTMLElement>();
 
+	/** The height of all the text, which changes as the fonts arrive and with the window. */
+	let textHeight = $state(0);
+
 	/** The list of the sections, which scrolls in a window too low to hold it whole. */
 	let sections = $state<HTMLElement>();
 
@@ -84,8 +88,12 @@
 	 * by a click or by the address, which stays marked until the learner scrolls themselves. The
 	 * text can't bring a part near its end up to its top, which would mark the last one, and the
 	 * parts that it passes on its way would each be marked for an instant.
+	 *
+	 * It also says who keeps the place of the text when its height changes: the browser once the
+	 * learner scrolls (`overflow-anchor`), the page (`keepPlace`) while a part is asked for, since
+	 * Safari, which has kept a place, may drop the next smooth scroll.
 	 */
-	let following = true;
+	let following = $state(true);
 
 	/**
 	 * Marks the part in view: the last one whose heading has gone up past the first third of the
@@ -190,9 +198,21 @@
 		markPart(anchor);
 	}
 
-	// A section that changes is drawn in a new block of text (`text`).
+	// A section that changes is drawn in a new block of text (`text`), alone to run this again.
 	$effect(() => {
-		if (text) showAddress();
+		if (text) untrack(showAddress);
+	});
+
+	/** Brings the place asked for back to the top of the text, until the learner scrolls. */
+	function keepPlace() {
+		const anchor = location.hash.slice(1);
+		if (!following && anchor !== '') document.getElementById(anchor)?.scrollIntoView();
+	}
+
+	// The fonts that arrive once the page is open, or a window that changes, move the place.
+	$effect(() => {
+		// Reading the height is what runs this again: it is not a mere guard.
+		if (textHeight > 0) untrack(keepPlace);
 	});
 
 	/** The part marked, in its section: two sections may have parts of the same name. */
@@ -235,7 +255,9 @@
 		{/if}
 		<!-- The search, and under it the sections, or its results while letters are typed. -->
 		<ManualSearch {manual}>
-			<div class="sections" bind:this={sections} bind:clientHeight={sectionsHeight}>
+			<!-- Never a stop of Tab, which Firefox makes of a block that scrolls: its links are
+			     reached by the keyboard, and scroll it. -->
+			<div class="sections" tabindex="-1" bind:this={sections} bind:clientHeight={sectionsHeight}>
 				{#each manual as one (one.name)}
 					{@const open = one.name === section.name}
 					<!-- Each in the language of its section, as its text. -->
@@ -270,8 +292,16 @@
 
 	{#key section.name}
 		<!-- svelte-ignore a11y_no_noninteractive_tabindex (a block that scrolls is reached by Tab, so that the keyboard scrolls it) -->
-		<main class="text" tabindex="0" bind:this={text} onscroll={followScroll}>
-			<ManualText {section} shown={wholeSection(section.text)} />
+		<main
+			class="text"
+			tabindex="0"
+			style:overflow-anchor={following ? undefined : 'none'}
+			bind:this={text}
+			onscroll={followScroll}
+		>
+			<div bind:clientHeight={textHeight}>
+				<ManualText {section} shown={wholeSection(section.text)} />
+			</div>
 		</main>
 	{/key}
 	<!-- Outside the block of the text, which each section draws again: one sentence per visit. -->
@@ -373,12 +403,9 @@
 	}
 
 	/* The block of the text, which scrolls, up to the top and the right edge of the window, where its
-	   scroll bar stands; the text in it is the column narrow enough to read. Its width, never the
-	   window's, lays out its entries and their examples, so that the drawer, as narrow, lays them
-	   out the same (see Narrow window in specs.md). */
+	   scroll bar stands; the text in it is the column narrow enough to read. */
 	.text {
 		grid-area: 1 / 2;
-		container: manual-text / inline-size;
 		overflow: hidden auto;
 	}
 

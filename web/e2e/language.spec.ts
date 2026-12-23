@@ -13,7 +13,8 @@ import {
 	stateBoxOf,
 	stateOf,
 	test,
-	titleScreen
+	titleScreen,
+	writeCode
 } from './test-support.ts';
 
 /** The choice of the language on the title screen, named in the language of the page. */
@@ -129,7 +130,7 @@ test.describe('A browser in French', () => {
 		await page.goto('sandbox');
 		// Comments run nothing: the program pauses at once, before its line 12.
 		const code = page.getByRole('textbox', { name: 'Ton code' });
-		await code.fill(`${'#\n'.repeat(11)}turn_left()`);
+		await writeCode(page, `${'#\n'.repeat(11)}turn_left()`, code);
 		await code.press('Control+End');
 		const atRest = await cursorOf(page).boundingBox();
 		await page.keyboard.press('F9');

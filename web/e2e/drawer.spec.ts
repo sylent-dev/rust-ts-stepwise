@@ -31,11 +31,15 @@ async function openFirstLevel(page: Page, code: string): Promise<void> {
 	await writeCode(page, code);
 }
 
-/** Puts the cursor of the code at the start of the text of line `number`, from 1, and presses F1. */
+/**
+ * Puts the cursor of the code at the start of the text of line `number`, from 1, presses F1, and
+ * waits until the drawer has taken the keyboard, which it does once it has read the manual.
+ */
 async function lookUpLine(page: Page, number: number): Promise<void> {
 	await lineOf(page, number).click();
 	await page.keyboard.press('Home');
 	await page.keyboard.press('F1');
+	await expect(codeOf(page)).not.toBeFocused();
 }
 
 const CODE = 'forward()\nrepeat 4:\n    break\n\n';

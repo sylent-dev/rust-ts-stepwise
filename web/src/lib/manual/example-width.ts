@@ -5,8 +5,12 @@
 import { EXAMPLE_CELL } from './example-cell.ts';
 import type { Example } from './manual-section.ts';
 
-/** The width of a character of the code, Source Code Pro at 14 pixels (`--size-code`). */
-const CHARACTER = 8;
+/**
+ * The width of a character of the code, Source Code Pro at 14 pixels (`--size-code`): six tenths
+ * of its size, as Firefox, Safari and Chrome draw it on most computers. Chrome on Linux may round
+ * it down to 8, which leaves a line more room.
+ */
+const CHARACTER = 8.4;
 
 /** The margin of the code on each side of its lines, and between a number and its line. */
 const CODE_MARGIN = 12;
@@ -19,37 +23,31 @@ export const CROSS_ROOM = 12;
 
 /**
  * The narrowest room of an example that keeps its map beside its code: in an entry whose name is
- * in the margin, the text of 840 pixels at most, less its margins of 40, the margin of 190 and its
- * gap of 16; narrower than the 560 of a text of 640 without its margins, where the name is above.
+ * in the margin, the text of 840 pixels at most, less its margins of 40, the margin of 194 and its
+ * gap of 8; narrower than the 560 of a text of 640 without its margins, where the name is above.
  */
-const NARROWEST_BESIDE = 840 - 2 * 40 - 190 - 16;
+const NARROWEST_BESIDE = 840 - 2 * 40 - 194 - 8;
 
 /** The width of the map of an example: five cells. */
 const MAP = 5 * EXAMPLE_CELL;
 
 /**
- * The longest line, in characters, that the code of an example holds beside its map wherever it
- * stays there, down to a text of 640 pixels: a wider one puts its map under its code from a text
- * of 840.
+ * The widest code that an example holds beside its map wherever it stays there, down to a text of
+ * 640 pixels: a wider one puts its map under its code from a text of 840.
  */
-export const BESIDE_MAP_CHARACTERS = Math.floor(
-	(NARROWEST_BESIDE - MAP - 2 * CODE_MARGIN) / CHARACTER
-);
+const BESIDE_MAP = NARROWEST_BESIDE - MAP - 2 * CODE_MARGIN;
 
-/** The room, in characters, of the number of a line, two figures, and of its gap. */
-const NUMBER_CHARACTERS = Math.ceil((2 * CHARACTER + CODE_MARGIN) / CHARACTER);
-
-/** The room, in characters, of the cross of an error while running. */
-const CROSS_CHARACTERS = Math.ceil(CROSS_ROOM / CHARACTER);
+/** The room of the number of a line, two figures, and of its gap. */
+const NUMBER_ROOM = 2 * CHARACTER + CODE_MARGIN;
 
 /**
- * How wide the code of an example is, in characters: its longest line, a tab as wide as four
- * spaces, and the room of the numbers of an example with an error, and of the cross of one that
- * stops on it.
+ * Whether the code of an example is too wide to stand beside its map in the narrowest text that
+ * keeps them so: its longest line, a tab as wide as four spaces, and the room of the numbers of an
+ * example with an error, and of the cross of one that stops on it.
  */
-export function exampleWidth(code: string, end: Example['end']): number {
+export function isLong(code: string, end: Example['end']): boolean {
 	const longest = Math.max(...code.split('\n').map((line) => line.replaceAll('\t', '    ').length));
-	const numbers = end === 'refused' || end === 'fails' ? NUMBER_CHARACTERS : 0;
-	const cross = end === 'fails' ? CROSS_CHARACTERS : 0;
-	return longest + numbers + cross;
+	const numbers = end === 'refused' || end === 'fails' ? NUMBER_ROOM : 0;
+	const cross = end === 'fails' ? CROSS_ROOM : 0;
+	return longest * CHARACTER + numbers + cross > BESIDE_MAP;
 }

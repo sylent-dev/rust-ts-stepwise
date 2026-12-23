@@ -5,23 +5,90 @@
 // knows the classes and the markup that the tests read.
 import { test as base, expect, type Locator, type Page } from '@playwright/test';
 
+/** Something for each browser of the tests (playwright.config.ts). */
+type PerBrowser<Value> = Record<'chromium' | 'firefox' | 'webkit', Value>;
+
+/**
+ * What a browser writes by itself about a page that has nothing wrong. Firefox, when a page places
+ * something as a block scrolls, as the editor does; WebKit, and Firefox on a slow computer, for a
+ * font asked for by the page itself (app.html) when the text that shows it comes late, though it
+ * uses that very file. Chromium says so of a font asked for twice, which is a fault.
+ */
+const HARMLESS = {
+	chromium: [],
+	firefox: [/a scroll-linked positioning effect/, /preloaded with link preload/],
+	webkit: [/preloaded using link preload/]
+} satisfies PerBrowser<RegExp[]>;
+
+/**
+ * What a page writes of a file that the browser gives up as the page is left, an error that no
+ * learner sees: a script, a style, the core, a drawing of the title screen. Firefox gives no text
+ * to an error that the page writes: alone, as SvelteKit writes one, nothing says which it is; after
+ * the words of the application, only those of the core and of the title screen are left out.
+ */
+const GIVEN_UP = {
+	chromium: [],
+	firefox: [
+		/Loading failed for the module/,
+		/^(?:JSHandle@object|Error)$/,
+		/^core: the WebAssembly module could not load (?:JSHandle@object|Error)$/,
+		/^title: the scene could not play (?:JSHandle@object|Error)$/
+	],
+	webkit: [
+		/Load failed$/,
+		/Importing a module script (?:failed|is canceled)/,
+		/Unable to preload CSS/,
+		/EncodingError: Loading (?:error|was canceled)/
+	]
+} satisfies PerBrowser<RegExp[]>;
+
+/**
+ * How long before a page says that it is left its files may be given up, in milliseconds: Firefox
+ * does so a few milliseconds before, more on a slow computer.
+ */
+const JUST_BEFORE = 500;
+
 /**
  * The test of Playwright, which fails when the page throws, or writes an error or a warning: a
- * message missing from the Fluent files, an effect that throws, the core that can't load.
+ * message missing from the Fluent files, an effect that throws, the core that can't load. While a
+ * page is left, from just before until the next one has loaded, the files given up are left out, and
+ * nothing else.
  */
 export const test = base.extend<{ quietPage: undefined }>({
 	quietPage: [
-		async ({ page }, use) => {
-			const heard: string[] = [];
-			page.on('pageerror', (error) => heard.push(error.message));
+		async ({ page, browserName }, use) => {
+			let heard: { text: string; givenUp: boolean; time: number }[] = [];
+			let leaving = false;
+			page.on('request', (request) => {
+				if (!request.isNavigationRequest() || request.frame() !== page.mainFrame()) return;
+				leaving = true;
+				const since = Date.now() - JUST_BEFORE;
+				heard = heard.filter(({ givenUp, time }) => !givenUp || time < since);
+			});
+			// The next page is there for sure once it has loaded. Its new address says so too early:
+			// the page left may still write its own, as SvelteKit does.
+			page.on('load', () => {
+				leaving = false;
+			});
+			/** Hears what a page threw or wrote, and the file `url` that it names apart, if any. */
+			const hear = (said: string, url = ''): void => {
+				const isOne = (notice: RegExp): boolean => notice.test(said);
+				const givenUp = GIVEN_UP[browserName].some(isOne);
+				if (HARMLESS[browserName].some(isOne) || (givenUp && leaving)) return;
+				heard.push({ text: url ? `${said} (${url})` : said, givenUp, time: Date.now() });
+			};
+			page.on('pageerror', (error) => {
+				hear(error.message);
+			});
 			page.on('console', (message) => {
 				if (message.type() !== 'error' && message.type() !== 'warning') return;
-				// A file that doesn't come is named apart from its message.
-				const { url } = message.location();
-				heard.push(url ? `${message.text()} (${url})` : message.text());
+				hear(message.text(), message.location().url);
 			});
 			await use(undefined);
-			expect(heard, 'What the page threw, or wrote as an error or a warning').toEqual([]);
+			expect(
+				heard.map(({ text }) => text),
+				'What the page threw, or wrote as an error or a warning'
+			).toEqual([]);
 		},
 		{ auto: true }
 	]
@@ -114,9 +181,36 @@ export function codeOf(page: Page): Locator {
 	return page.getByRole('textbox', { name: 'Your code' });
 }
 
-/** Replaces the whole code, as a text pasted: the editor indents nothing by itself. */
-export async function writeCode(page: Page, text: string): Promise<void> {
-	await codeOf(page).fill(text);
+/**
+ * Writes over the whole code, as a text pasted, whether the editor takes it or not: it indents
+ * nothing by itself. The code, the one of the page in English unless `code` gives it, is selected
+ * with the keys, as a learner does: `fill` selects it and writes at once, before Firefox has told
+ * the editor what is selected, and the code before stays at times.
+ */
+export async function writeOver(page: Page, text: string, code = codeOf(page)): Promise<void> {
+	await code.focus();
+	// The keys of the computer that the page believes it is on: a test may say one of Apple.
+	const apple = await page.evaluate(() => navigator.platform.startsWith('Mac'));
+	await page.keyboard.press(apple ? 'Meta+A' : 'Control+A');
+	if (text === '') await page.keyboard.press('Delete');
+	else await page.keyboard.insertText(text);
+}
+
+/**
+ * Replaces the whole code, as `writeOver`, and waits until the lines that the editor draws are
+ * those of the text, up to its last one, where the cursor is.
+ */
+export async function writeCode(page: Page, text: string, code = codeOf(page)): Promise<void> {
+	await writeOver(page, text, code);
+	const lines = text.split('\n').length;
+	await expect(page.locator('.cm-lineNumbers .cm-gutterElement').last()).toHaveText(String(lines));
+	await expect
+		.poll(async () => {
+			const drawn = await codeText(page);
+			// An editor still empty is the end of any text.
+			return drawn !== '' && text.endsWith(drawn) ? text : drawn;
+		})
+		.toBe(text);
 }
 
 /** A line of the code, from 1, among the lines that the editor draws, as `codeText` reads them. */
@@ -271,6 +365,16 @@ export async function followLitLines(page: Page): Promise<() => Promise<string[]
 		return lit;
 	});
 	return () => record.jsonValue();
+}
+
+/**
+ * Stops the clock of the page, open already, so that what it plays moves only by
+ * `page.clock.runFor`, each frame in its turn: a slow computer, which gives a frame late, may
+ * show a line of the program for no frame at all.
+ */
+export async function holdClock(page: Page): Promise<void> {
+	await page.clock.install();
+	await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
 }
 
 /**

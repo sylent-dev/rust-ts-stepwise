@@ -2,8 +2,8 @@
      it, a thin line between two. A built-in function is named by its names, each a word of code,
      the others leading to it too; a common error of *Errors* and an element of *The map* by a few
      words, an element with its drawing above them. Its heading goes above it in a narrow text: it
-     stands in a container named `manual-text`, the text of the page or of the drawer, without which
-     it keeps the wide layout. -->
+     stands in the container `manual-text` of manual-text.svelte, without which it keeps the wide
+     layout. -->
 <script lang="ts">
 	import ElementDrawing from './element-drawing.svelte';
 	import InlineText from './inline-text.svelte';
@@ -33,11 +33,13 @@
 </section>
 
 <style>
-	/* An entry: its heading in the margin, what it says beside it, a thin line between two. */
+	/* An entry: its heading in the margin, as wide as the longest name, the 23 characters of
+	   `start_painting(couleur)`, what it says beside it, a thin line between two. Both are counted in
+	   example-width.ts. */
 	.entry {
 		display: grid;
-		grid-template-columns: 190px minmax(0, 1fr);
-		gap: 0 var(--space-16);
+		grid-template-columns: 194px minmax(0, 1fr);
+		gap: 0 var(--space-8);
 		margin-top: var(--space-24);
 		padding-top: var(--space-16);
 		border-top: 1px solid var(--hover);

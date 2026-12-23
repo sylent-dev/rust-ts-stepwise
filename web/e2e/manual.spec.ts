@@ -12,7 +12,15 @@
 // message, the name of an entry above it and the map of an example under its code in a narrow one.
 import { readdirSync } from 'node:fs';
 import type { Locator, Page } from '@playwright/test';
-import { codeOf, expect, levelsDone, openLevelWith, robotCellIn, test } from './test-support.ts';
+import {
+	codeOf,
+	expect,
+	holdClock,
+	levelsDone,
+	openLevelWith,
+	robotCellIn,
+	test
+} from './test-support.ts';
 
 /**
  * The sections of the manual, by the names of their files, read from the disk, as `manual.ts`
@@ -51,18 +59,23 @@ async function clickToClose(page: Page, button: Locator) {
 }
 
 /**
- * Runs `act`, which scrolls the text smoothly, and waits until the text has stopped: its
- * `scrollend`, listened to before `act`, so that the end is never read before the start.
+ * Waits until the text has scrolled, smoothly, to the place of `anchor`, or to its top without one:
+ * the place under the top of the text, or the text as low as it goes. Neither its `scrollend` nor a
+ * rest says so: on a slow computer, WebKit sends that event on the way, and starts late.
  */
-async function scrolling(page: Page, act: () => Promise<void>) {
-	const ended = page.getByRole('main').evaluate(
-		(text) =>
-			new Promise<void>((done) => {
-				text.addEventListener('scrollend', () => done(), { once: true });
-			})
-	);
-	await act();
-	await ended;
+async function expectScrolledTo(page: Page, anchor: string) {
+	const left = () =>
+		page.getByRole('main').evaluate((text, id) => {
+			if (id === '') return text.scrollTop;
+			const place = document.getElementById(id);
+			if (!place) throw new Error(`The text has no place named "${id}".`);
+			const margin = parseFloat(getComputedStyle(place).scrollMarginTop);
+			const top = place.getBoundingClientRect().top - text.getBoundingClientRect().top - margin;
+			const most = text.scrollHeight - text.clientHeight - text.scrollTop;
+			return Math.abs(Math.min(top, most));
+		}, anchor);
+	// A pixel, since a scroll goes by whole ones.
+	await expect.poll(left).toBeLessThanOrEqual(1);
 }
 
 /**
@@ -74,13 +87,20 @@ const NAMES_ABOVE_UNDER = 840;
 /** The width of the text under which every code puts its map under it, as `NAMES_ABOVE_UNDER`. */
 const MAPS_UNDER_UNDER = 640;
 
+/** The width of the text under which its margins are the narrowest, as `NAMES_ABOVE_UNDER`. */
+const NARROWEST_MARGINS_UNDER = 568;
+
 /** The widths of the text where its layout changes. */
-const TEXT_EDGES = [NAMES_ABOVE_UNDER, MAPS_UNDER_UNDER];
+const TEXT_EDGES = [NAMES_ABOVE_UNDER, MAPS_UNDER_UNDER, NARROWEST_MARGINS_UNDER];
+
+/** The width of the text, beside its scroll bar. */
+async function textWidth(page: Page) {
+	return page.getByRole('main').evaluate((block) => block.clientWidth);
+}
 
 /** The room that the column of the sections and a scroll bar leave around the text. */
 async function roomAroundText(page: Page) {
-	const width = page.viewportSize()?.width ?? 0;
-	return width - (await page.getByRole('main').evaluate((block) => block.clientWidth));
+	return (page.viewportSize()?.width ?? 0) - (await textWidth(page));
 }
 
 /** Where the name of each entry of the page stands: in the margin, or above what it says. */
@@ -116,7 +136,9 @@ function mapPlaces(examples: Locator) {
 
 /** Clicks `link`, a part of the section, and waits until the text has scrolled to it. */
 async function scrollTo(page: Page, link: Locator) {
-	await scrolling(page, () => link.click());
+	const address = (await link.getAttribute('href')) ?? '';
+	await link.click();
+	await expectScrolledTo(page, address.split('#')[1] ?? '');
 }
 
 /** The part marked in view, under its section in the column on the left: its title. */
@@ -289,10 +311,9 @@ test('A part that the text cannot bring up to its top is marked all the same, un
 	await expectHere(page, 'One instruction per line');
 
 	// A key held for a shortcut while the text scrolls moves nothing: the part stays marked.
-	await scrolling(page, async () => {
-		await sections(page).getByRole('link', { name: 'Comments' }).click();
-		await page.keyboard.press('Shift');
-	});
+	await sections(page).getByRole('link', { name: 'Comments' }).click();
+	await page.keyboard.press('Shift');
+	await expectScrolledTo(page, 'comments');
 	const text = page.getByRole('main');
 	expect(await text.evaluate((block) => block.scrollTop)).toBeGreaterThan(0);
 	await expectHere(page, 'Comments');
@@ -308,6 +329,59 @@ test('An entry near the end of the text, opened by its address, marks its part',
 	await page.goto('manual/commands#print');
 	await expect(page.locator('#print')).toBeInViewport();
 	await expectHere(page, 'Write');
+});
+
+/**
+ * Holds the fonts of the interface back until the function given back is called, its texts laid out
+ * meanwhile in a smaller font, the same on every computer: the text of the manual grows once they
+ * arrive.
+ */
+async function holdFonts(page: Page) {
+	const { promise: released, resolve: release } = Promise.withResolvers<undefined>();
+	// The font that stands in is one of them, under another address.
+	await page.route(/\.woff2$/, async (route) => {
+		await released;
+		await route.continue();
+	});
+	await page.addInitScript(() => {
+		// The page has no element yet: a style sheet of its own.
+		const sheet = new CSSStyleSheet();
+		sheet.replaceSync(`
+			@font-face {
+				font-family: 'Stand-in';
+				src: url('/fonts/manrope/manrope-latin.woff2?stand-in');
+				size-adjust: 80%;
+			}
+			:root {
+				--font-text: 'Manrope', 'Stand-in' !important;
+				--font-code: 'Source Code Pro', 'Stand-in' !important;
+			}`);
+		document.adoptedStyleSheets.push(sheet);
+	});
+	return async () => {
+		await page.evaluate(() => document.fonts.load("1em 'Stand-in'"));
+		release(undefined);
+		await page.evaluate(() => document.fonts.ready);
+	};
+}
+
+test('The place that the address names stays at the top of the text as the fonts arrive and as the window narrows, and the text scrolls from it at the first click', async ({
+	page
+}) => {
+	const releaseFonts = await holdFonts(page);
+	// The page is loaded once its fonts are: its text shows before.
+	await page.goto('manual/loops#break', { waitUntil: 'domcontentloaded' });
+	await expect(page.locator('#break')).toBeAttached();
+	await releaseFonts();
+	await expectScrolledTo(page, 'break');
+
+	// Safari dropped this scroll, once it had kept the place itself.
+	await scrollTo(page, sections(page).getByRole('link', { name: 'while' }));
+
+	await page.setViewportSize({ width: 1000, height: 700 });
+	await expectScrolledTo(page, 'while');
+	await sections(page).getByRole('link', { name: '5. Loops' }).click();
+	await expectScrolledTo(page, '');
 });
 
 /** The field of the search, at the top of the column of the sections. */
@@ -362,7 +436,8 @@ test('The search lists the sections, the parts and the entries found, each under
 
 	// Enter opens it in the section shown: the text scrolls to it, the keyboard stays in the field
 	// and the results stay, so that the next one opens as well.
-	await scrolling(page, () => field.press('Enter'));
+	await field.press('Enter');
+	await expectScrolledTo(page, 'stop_painting');
 	await expect(page).toHaveURL(/\/manual\/commands#stop_painting$/);
 	await expect(page.locator('#stop_painting')).toBeInViewport();
 	await expect(field).toBeFocused();
@@ -397,8 +472,8 @@ test('The search reads an underscore as a space, finds a section, and opens it a
 	expect(await readResults(page)).toEqual([['Manual', ['5. Loops']]]);
 	const text = page.getByRole('main');
 	expect(await text.evaluate((block) => block.scrollTop)).toBeGreaterThan(0);
-	await scrolling(page, () => field.press('Enter'));
-	expect(await text.evaluate((block) => block.scrollTop)).toBe(0);
+	await field.press('Enter');
+	await expectScrolledTo(page, '');
 	await expect(page).toHaveURL(/\/manual\/loops$/);
 
 	// A click opens a result too, and the keyboard stays in the field.
@@ -420,7 +495,8 @@ test('A result of the section shown, opened by Enter, marks its part, as a click
 		{ query: 'print', part: 'Write' }
 	]) {
 		await field.fill(query);
-		await scrolling(page, () => field.press('Enter'));
+		await field.press('Enter');
+		await expectScrolledTo(page, query);
 		await field.press('Escape');
 		await expectHere(page, part);
 	}
@@ -432,12 +508,10 @@ test('The section open, clicked in the column, scrolls its text to its top, its 
 	await page.goto('manual/commands#print');
 	await expectHere(page, 'Write');
 	const marked = sections(page).locator('[aria-current="location"]');
-	await scrolling(page, async () => {
-		await sections(page).getByRole('link', { name: '2. Commands' }).click();
-		// Read as the text starts to scroll: the parts passed on the way are never marked.
-		expect(await marked.textContent()).toBe('Move');
-	});
-	expect(await page.getByRole('main').evaluate((block) => block.scrollTop)).toBe(0);
+	await sections(page).getByRole('link', { name: '2. Commands' }).click();
+	// Read as the text starts to scroll: the parts passed on the way are never marked.
+	expect(await marked.textContent()).toBe('Move');
+	await expectScrolledTo(page, '');
 	await expectHere(page, 'Move');
 	await expect(page).toHaveURL(/\/manual\/commands$/);
 });
@@ -462,47 +536,54 @@ test('The search that finds nothing says so, and × clears it', async ({ page })
 	await expect(sections(page).getByRole('link', { name: '10. The map' })).toBeVisible();
 });
 
-test('No line of an example is cut, nor eats the margin that keeps it from its map', async ({
-	page
-}) => {
-	expect(SECTIONS).toContain('commands');
-	// The windows at the edge of each layout, the narrowest that keeps it, from the room that the
-	// column of the sections and a scroll bar leave to the text; then the smallest window of the
-	// manual.
-	await page.goto('manual/commands');
-	const around = await roomAroundText(page);
-	const windows = [
-		{ width: 1280, height: 720 },
-		...TEXT_EDGES.map((edge) => ({ width: edge + around, height: 600 })),
-		{ width: 800, height: 480 }
-	];
-	for (const shown of windows) {
-		await page.setViewportSize(shown);
-		const size = `${String(shown.width)} × ${String(shown.height)}`;
+for (const [language, named] of [
+	['en', 'English'],
+	['fr', 'French']
+] as const) {
+	test(`No line of an example is cut, nor eats the margin that keeps it from its map, in ${named}`, async ({
+		page
+	}) => {
+		await page.addInitScript((chosen) => {
+			localStorage.setItem('stepwise.settings', JSON.stringify({ language: chosen, version: 1 }));
+		}, language);
+		expect(SECTIONS).toContain('commands');
+		// The windows at the edge of each layout, the narrowest that keeps it, from the room that the
+		// column of the sections and a scroll bar leave to the text; then the smallest window of the
+		// manual.
+		await page.goto('manual/commands');
+		const around = await roomAroundText(page);
+		const windows = [
+			{ width: 1280, height: 720 },
+			...TEXT_EDGES.map((edge) => ({ width: edge + around, height: 600 })),
+			{ width: 800, height: 480 }
+		];
 		for (const section of SECTIONS) {
 			await page.goto(`manual/${section}`);
 			await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-			// The words of a line end before the margin on its right: a line that goes past the
-			// code draws over the map, or is cut by the edge of the example, which no scroll of the
-			// code would show.
-			const cut = await page.locator('.example .line').evaluateAll((lines) =>
-				lines.flatMap((line) => {
-					const text = document.createRange();
-					text.selectNodeContents(line);
-					const end =
-						line.getBoundingClientRect().right - parseFloat(getComputedStyle(line).paddingRight);
-					return text.getBoundingClientRect().right > end ? [line.textContent] : [];
-				})
-			);
-			expect(cut, `${section}, at ${size}`).toStrictEqual([]);
+			for (const shown of windows) {
+				await page.setViewportSize(shown);
+				// The words of a line end before the margin on its right: a line that goes past the
+				// code draws over the map, or is cut by the edge of the example, which no scroll of
+				// the code would show.
+				const cut = await page.locator('.example .line').evaluateAll((lines) =>
+					lines.flatMap((line) => {
+						const text = document.createRange();
+						text.selectNodeContents(line);
+						const end =
+							line.getBoundingClientRect().right - parseFloat(getComputedStyle(line).paddingRight);
+						return text.getBoundingClientRect().right > end ? [line.textContent] : [];
+					})
+				);
+				const size = `${String(shown.width)} × ${String(shown.height)}`;
+				expect(cut, `${section}, at ${size}`).toStrictEqual([]);
+			}
 		}
-	}
-});
+	});
+}
 
 test('The layout of the manual holds at the edges of its text that the tests measure, and changes a pixel narrower', async ({
 	page
 }) => {
-	const text = page.getByRole('main');
 	const drawn = examples(page).locator('.map').first();
 	await page.goto('manual/commands');
 	await expect(drawn).toBeVisible();
@@ -511,7 +592,7 @@ test('The layout of the manual holds at the edges of its text that the tests mea
 	/** Shows the text `width` pixels wide, and checks that it is. */
 	async function textOf(width: number) {
 		await page.setViewportSize({ width: width + around, height: 720 });
-		expect(await text.evaluate((block) => block.clientWidth)).toBe(width);
+		expect(await textWidth(page)).toBe(width);
 	}
 
 	// The names in the margin, and the long condition of `return` beside its map.
@@ -535,6 +616,13 @@ test('The layout of the manual holds at the edges of its text that the tests mea
 	expect(new Set(await mapPlaces(examples(page)))).toStrictEqual(new Set(['beside']));
 	await textOf(MAPS_UNDER_UNDER - 1);
 	expect(new Set(await mapPlaces(examples(page)))).toStrictEqual(new Set(['under']));
+
+	// The margins of the text, 24 pixels, then 12.
+	const text = page.getByRole('main').locator('article');
+	await textOf(NARROWEST_MARGINS_UNDER);
+	await expect(text).toHaveCSS('padding-left', '24px');
+	await textOf(NARROWEST_MARGINS_UNDER - 1);
+	await expect(text).toHaveCSS('padding-left', '12px');
 });
 
 test('In a narrow window, the name of an entry goes above it, and the map of an example under its code', async ({
@@ -871,6 +959,29 @@ test('The robot shows only where its longest sentence fits beside the column of 
 	}
 });
 
+test('The lists of the column of the sections are no stop of Tab, even where they scroll', async ({
+	page
+}) => {
+	await page.setViewportSize({ width: 800, height: 480 });
+	await page.goto('manual/commands');
+	const list = page.locator('.sections');
+	await expect(list).toBeVisible();
+	expect(await list.evaluate((block) => block.scrollHeight > block.clientHeight)).toBe(true);
+	await searchField(page).focus();
+	await page.keyboard.press('Tab');
+	await expect(sections(page).getByRole('link', { name: '1. Your first program' })).toBeFocused();
+
+	// The results, whose choice moves with the arrows of the field, then the way back.
+	await searchField(page).fill('a');
+	const results = page.locator('.results');
+	await expect(results).toBeVisible();
+	expect(await results.evaluate((block) => block.scrollHeight > block.clientHeight)).toBe(true);
+	await page.keyboard.press('Tab');
+	await expect(page.getByRole('button', { name: 'Clear the search' })).toBeFocused();
+	await page.keyboard.press('Tab');
+	await expect(wayBack(page)).toBeFocused();
+});
+
 test('The column of the sections shows every section and every part of the open one, in the smallest window', async ({
 	page
 }) => {
@@ -937,10 +1048,12 @@ test('An example plays on its map, its lines lit one after the other, and its co
 	const start = await robotCellIn(example);
 	const height = await example.evaluate((block) => block.getBoundingClientRect().height);
 	const lit = await followExampleLines(example);
+	await holdClock(page);
 	await exampleButton(example, 'play').click();
 	await expect(exampleButton(example, 'stop')).toBeFocused();
 	// At its end, ▶ comes back, the map on its last step, no line lit.
-	await expect(exampleButton(example, 'play')).toBeVisible({ timeout: 15_000 });
+	await page.clock.runFor(10_000);
+	await expect(exampleButton(example, 'play')).toBeVisible();
 	expect(await lit()).toStrictEqual([
 		'let distance = 0',
 		'repeat 3:',

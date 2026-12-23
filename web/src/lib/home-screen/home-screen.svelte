@@ -162,7 +162,9 @@
 </script>
 
 <main class="home-ground">
-	<div class="scroll">
+	<!-- Never a stop of Tab, which Firefox makes of a block that scrolls: the stones and the panel
+	     are reached by the keyboard, and scroll it. -->
+	<div class="scroll" tabindex="-1">
 		<h1 class="said">{t('screen-home')}</h1>
 		<div class="center" style:width="{SMALLEST_WINDOW.width}px">
 			<HomePath bind:this={path} {chapters} {progress} {chosen} onchoose={choose} />

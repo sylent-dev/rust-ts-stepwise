@@ -6,6 +6,7 @@ import {
 	codeOf,
 	codeText,
 	expect,
+	expectCode,
 	expectNoFlash,
 	openSandbox,
 	stateOf,
@@ -26,7 +27,6 @@ const TRIES: Record<string, (page: Page) => Promise<void>> = {
 		await page.keyboard.type('x');
 	},
 	'a text pasted': async (page) => {
-		await page.evaluate(() => navigator.clipboard.writeText('pasted'));
 		await page.keyboard.press('ControlOrMeta+V');
 	},
 	'a text cut': async (page) => {
@@ -44,9 +44,16 @@ const TRIES: Record<string, (page: Page) => Promise<void>> = {
 	}
 };
 
-test('A locked code says why it refuses a change, until Reset', async ({ page, context }) => {
-	await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+test('A locked code says why it refuses a change, until Reset', async ({ page }) => {
 	await openSandbox(page);
+	// The text to paste, copied by the keys: writing it in the clipboard from the page asks for a
+	// permission that each browser names its own way.
+	await writeCode(page, 'pasted');
+	await page.keyboard.press('ControlOrMeta+A');
+	await page.keyboard.press('ControlOrMeta+C');
+	await page.keyboard.press('ArrowRight');
+	await page.keyboard.press('ControlOrMeta+V');
+	await expectCode(page, 'pastedpasted');
 	await writeCode(page, 'while true:\n    turn_right()\n');
 	const code = await codeText(page);
 
