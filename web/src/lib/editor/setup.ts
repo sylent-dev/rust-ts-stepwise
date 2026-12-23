@@ -36,14 +36,34 @@ const browserHistory: Extension = Prec.highest(
  * The selection of the browser leaves the code with the keyboard. Safari follows the selection
  * rather than the keyboard: left in the code, the first arrow pressed on a button or in the
  * console took the keyboard back there, and the letters typed next changed the code. The editor
- * keeps its own selection, which the browser takes again once the keyboard is back. A window that
- * goes to the back names no other element: its keyboard stays in the code.
+ * keeps its own selection, which the browser takes again once the keyboard is back. When the
+ * window goes to the back, the code is still the active element: its keyboard stays there. The
+ * element that takes the keyboard wouldn't say it: there is none after a click on what takes no
+ * focus, as a button clicked in Safari on a Mac.
  */
 const selectionLeaves: Extension = EditorView.domEventHandlers({
-	blur(event, view) {
-		if (event.relatedTarget === null) return;
+	blur(_event, view) {
+		if (view.root.activeElement === view.contentDOM) return;
 		const selection = view.contentDOM.ownerDocument.getSelection();
 		if (selection && view.contentDOM.contains(selection.anchorNode)) selection.removeAllRanges();
+	}
+});
+
+/**
+ * The code comes back scrolled as it was left when the keyboard does. Safari puts its cursor at
+ * the start of the code first, and scrolls there, just after it has said that the keyboard is
+ * back: a long code jumped to its top. Put back before the page is drawn, and before the scroll
+ * that a change of the code asks for, such as the line of an error clicked, which wins.
+ */
+const scrollStays: Extension = EditorView.domEventHandlers({
+	focus(_event, view) {
+		const { scrollTop, scrollLeft } = view.scrollDOM;
+		view.requestMeasure({
+			read: () => undefined,
+			write: () => {
+				view.scrollDOM.scrollTo({ top: scrollTop, left: scrollLeft, behavior: 'instant' });
+			}
+		});
 	}
 });
 
@@ -79,6 +99,7 @@ export function editorSetup(label: string, explain: Explain): Extension {
 		pairs,
 		browserHistory,
 		selectionLeaves,
+		scrollStays,
 		history(),
 		comments,
 		keymap.of([...pairKeys, ...indentationKeys, ...standardKeymap]),

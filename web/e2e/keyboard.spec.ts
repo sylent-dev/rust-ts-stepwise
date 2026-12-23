@@ -1,6 +1,6 @@
 // The keyboard on the level screen (see Code editor and Level screen in specs.md): the way out of
-// the code that the panel of the shortcuts gives, the arrows once out of it, a key held down on a
-// row of a menu, and a press on the numbers of the lines.
+// the code that the panel of the shortcuts gives, the arrows once out of it, the way back into a
+// long code, a key held down on a row of a menu, and a press on the numbers of the lines.
 import {
 	codeOf,
 	codeText,
@@ -61,6 +61,47 @@ test('Out of the code, an arrow never takes the keyboard back there, and Shift+T
 	await expect(codeOf(page)).toBeFocused();
 	await page.keyboard.press('x');
 	expect(await codeText(page)).toBe('forward()\nxturn_left()\n');
+});
+
+test('After a click on what takes no focus, the keys stay out of the code', async ({ page }) => {
+	await writeCode(page, 'forward()\n');
+	// As a button clicked in Safari on a Mac, which takes neither the focus nor the selection.
+	const place = await page.evaluate(() => {
+		const block = document.createElement('div');
+		block.textContent = 'button';
+		block.style.cssText =
+			'position: fixed; right: 0; bottom: 0; z-index: 99; user-select: none; -webkit-user-select: none';
+		document.body.append(block);
+		const { x, y } = block.getBoundingClientRect();
+		return { x: x + 5, y: y + 5 };
+	});
+	await page.mouse.click(place.x, place.y);
+	await expect(codeOf(page)).not.toBeFocused();
+	await page.keyboard.press('ArrowUp');
+	await page.keyboard.press('x');
+	await expect(codeOf(page)).not.toBeFocused();
+	expect(await codeText(page)).toBe('forward()\n');
+});
+
+test('A long code comes back scrolled as it was left', async ({ page }) => {
+	await writeCode(page, Array.from({ length: 200 }, (_, index) => `# ${index}`).join('\n'));
+	const scrolled = () => page.locator('.cm-scroller').evaluate((block) => block.scrollTop);
+	await expect.poll(scrolled).toBeGreaterThan(1000);
+	await page.keyboard.press('Escape');
+	await page.keyboard.press('Tab');
+	await expect(control(page, 'Run')).toBeFocused();
+	const left = await scrolled();
+
+	await page.keyboard.press('Shift+Tab');
+	await expect(codeOf(page)).toBeFocused();
+	// Two frames: Safari scrolls once it has given the focus.
+	await page.evaluate(
+		() =>
+			new Promise((drawn) => {
+				requestAnimationFrame(() => requestAnimationFrame(drawn));
+			})
+	);
+	expect(await scrolled()).toBe(left);
 });
 
 test('A speed taken with Enter held down types nothing in the code', async ({ page }) => {
