@@ -58,7 +58,7 @@ const manualRegister = (...entries) => {
 };
 
 function manualMap(entry, frame) {
-  const extras = appMapLife(frame.rows);
+  const extras = {};
   const add = (cell, mark) => { extras[cell] = { ...extras[cell], ...mark }; };
   for (const cell of entry.map.slots ?? []) add(cell, { goalItem: true });
   for (const cell of frame.items) add(cell, { item: true });

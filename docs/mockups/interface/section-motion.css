@@ -15,7 +15,7 @@
 .motion-stone { display: grid; place-items: center; width: 36px; height: 36px; background: var(--accent); color: var(--on-accent); border-radius: 50%; font: var(--weight-strong) var(--size-lead)/1 var(--font-name); }
 .motion-stone b { font-weight: inherit; transition: opacity var(--duration-fade) var(--ease-appear); }
 .motion-board.is-on .motion-stone b { opacity: 0; }
-.motion-pop { width: 32px; height: 16px; background: var(--robot-ink); border-radius: 8px; transform: scale(0); transition: transform var(--duration-appear) var(--ease-pop); }
+.motion-pop { width: 32px; height: 16px; background: var(--world-ink); border-radius: 8px; transform: scale(0); transition: transform var(--duration-appear) var(--ease-pop); }
 .motion-board.is-on .motion-pop { transform: none; }
 .motion-stroke { position: relative; overflow: hidden; padding: var(--space-6) var(--space-16); background: var(--accent); color: var(--on-accent); border-radius: var(--radius); font: var(--weight-strong) var(--size-title)/var(--line-title) var(--font-name); }
 .motion-stroke b { position: relative; font-weight: inherit; }

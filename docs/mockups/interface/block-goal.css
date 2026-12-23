@@ -17,7 +17,7 @@
    robot says too (decided on 2026-12-02). */
 .goal-hint { margin: var(--space-12) 0 0; padding: var(--space-8) var(--space-12); background: var(--goal-bubble); border-radius: var(--radius); line-height: var(--line-text); }
 
-/* The links: a slate background, as the walls, lighter on hover, without a border. */
+/* The links: a slate background, lighter on hover, without a border. */
 .goal-links { display: flex; flex-wrap: wrap; gap: var(--space-8); margin-top: var(--space-16); }
 /* Their text sits half a pixel high, tuned by eye on the owner's screen. */
 .app-window .goal-link { padding: 4.5px var(--space-12) 5.5px; background: var(--goal-link); color: var(--on-goal-link); border: 0; border-radius: var(--radius); font-weight: var(--weight-control); white-space: nowrap; }

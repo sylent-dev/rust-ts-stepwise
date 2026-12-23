@@ -7,7 +7,8 @@
 <link rel="icon" type="image/svg+xml" href="../../web/static/favicon.svg">
 <!--
   Sheet of the world elements (roadmap step 1). Each style is a folder of SVG files in
-  world-elements/, one file per element, reused as they are by the application.
+  world-elements/, one file per element, reused as they are by the application;
+  the map draws the rest (the floor and the walls with the scripts of tiles/, the paint strokes).
 
   Serve the repository root, then open http://127.0.0.1:<port>/docs/mockups/world-elements.html:
     python3 docs/mockups/serve.py 8765
@@ -33,6 +34,13 @@
 <script src="world-elements/sounds-made.js"></script>
 <script src="world-elements/sound.js"></script>
 <script src="world-elements/page.js"></script>
+<!-- The floor and the walls of the maps, drawn as the workshop of the tiles draws them. -->
+<script src="tiles/colors.js"></script>
+<script src="tiles/looks.js"></script>
+<script src="tiles/ground.js"></script>
+<script src="tiles/outline.js"></script>
+<script src="tiles/draw-floor.js"></script>
+<script src="tiles/draw-walls.js"></script>
 <script src="world-elements/map.js"></script>
 <script src="world-elements/motion.js"></script>
 <!-- One script per section, in the order of the page: the elements, then together on a map, the

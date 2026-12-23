@@ -8,7 +8,8 @@
 <!--
   Workshop of the tiles of the map (roadmap step 32): the look the owner keeps, its values
   tuned by sliders on maps of the game. The address keeps the choices.
-  The robot, the item and the marks of today are the files of world-elements/daylight/.
+  The other mock-ups draw their floor and their walls with its scripts (world-elements/map.js).
+  The robot, the item and the marks are the files of world-elements/daylight/.
 
   Serve the repository root, then open http://127.0.0.1:<port>/docs/mockups/tiles.html:
     python3 docs/mockups/serve.py 8765
@@ -30,10 +31,11 @@
   <filter id="vision-tritanopia"><feColorMatrix type="matrix" values="1.256 -0.077 -0.179 0 0  -0.078 0.931 0.148 0 0  0.005 0.691 0.304 0 0  0 0 0 1 0"/></filter>
 </svg>
 <!-- Plain scripts that share their constants: the colors, the settings and the looks, the drawing
-     (the outlines, the floor, the walls, the marks, the map), the maps, then the page. -->
+     (the ground of a map, the outlines, the floor, the walls, the marks, the map), the maps, then the page. -->
 <script src="tiles/colors.js"></script>
 <script src="tiles/settings.js"></script>
 <script src="tiles/looks.js"></script>
+<script src="tiles/ground.js"></script>
 <script src="tiles/outline.js"></script>
 <script src="tiles/draw-floor.js"></script>
 <script src="tiles/draw-walls.js"></script>

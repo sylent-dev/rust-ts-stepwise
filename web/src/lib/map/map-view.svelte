@@ -187,14 +187,14 @@
 
 	/* One cell in two, as a checkerboard: the ink of the world at 3 %. */
 	.darker-floors {
-		fill: var(--robot-ink);
+		fill: var(--world-ink);
 		opacity: 0.03;
 	}
 
 	/* The ink of the world at 10 %, drawn as one group, so that two lines never make a darker
 	   overlap. */
 	.five-lines {
-		fill: var(--robot-ink);
+		fill: var(--world-ink);
 		opacity: 0.1;
 	}
 </style>

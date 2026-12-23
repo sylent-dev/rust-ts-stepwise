@@ -19,7 +19,7 @@ The content is the files and folders below, and only them:
 - web/locales/*/starting-codes.toml: the starting codes of the levels and of
   the sandbox in the other languages, their comments translated
 - docs/mockups/world-elements/daylight/: the drawings of the world elements
-  (the floor, the walls, the goals, the item, the robot) and of the logo
+  (the floor, the goals, the item, the robot) and of the logo
 - docs/mockups/tiles.html and docs/mockups/tiles/: the workshop where the tiles
   of the map are drawn and tuned
 - web/static/favicon.svg: the robot seen from above, in the tab of the browser

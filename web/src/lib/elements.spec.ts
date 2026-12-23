@@ -110,7 +110,7 @@ describe.each([
 	['item', 1]
 ])('the shadow of the %s', (name, count) => {
 	it('is the shapes of its outline, in the ink of the world', () => {
-		const ink = sharedColor('--robot-ink');
+		const ink = sharedColor('--world-ink');
 		const outline = shapesOf(readDrawing(name)).slice(0, count);
 		expect(outline).toHaveLength(count);
 		for (const { attributes } of outline) attributes.set('fill', ink ?? '');

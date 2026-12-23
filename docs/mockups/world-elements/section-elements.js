@@ -1,7 +1,7 @@
 // Section: each element alone, large and at its size on the map. The overlays lie on a floor.
 
 const ELEMENTS = [
-  ["Ground", [["Floor", {}], ["Wall, between two floor cells", { wall: true }], ["Wall, inside a mass", { wall: true, wallRim: false, wallEdge: false }]]],
+  ["Ground", [["Floor", {}], ["Wall, alone as in the legend", { wall: true }]]],
   ["Paints", ["red", "yellow", "blue"].map(color => [`<code>${color}</code>`, { paint: color }])],
   ["Item", [["Item", { item: true }]]],
   ["Goal marks", [

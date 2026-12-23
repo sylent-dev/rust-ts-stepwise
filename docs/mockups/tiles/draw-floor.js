@@ -1,4 +1,4 @@
-// The floor: its cells, the checkerboard, the fine grid and the line every five cells.
+// The floor: what lies under its cells, the cells, the checkerboard, the fine grid and the line every five cells.
 
 const cellRect = ({ x, y }, attributes) => `<rect x="${x * CELL}" y="${y * CELL}" width="${CELL}" height="${CELL}" ${attributes}/>`;
 
@@ -26,10 +26,18 @@ function drawFiveLines(ground, strength) {
   }).join("")}</g>`;
 }
 
+// The floor under the whole map, which shows at the rounded corners of the walls. It stops a little
+// before the border, or it would show there as a light line along the walls, where the border falls
+// between two pixels of the screen (a zoom of 125 or 150 %).
+const FLOOR_INSET = 1;
+const drawUnderCells = ({ width, height }, base) =>
+  `<rect x="${FLOOR_INSET}" y="${FLOOR_INSET}" width="${width * CELL - 2 * FLOOR_INSET}" height="${height * CELL - 2 * FLOOR_INSET}" fill="${base}"/>`;
+
 function drawFloor(ground, style) {
   const { base, line } = FLOORS[style.floorColor];
   const checkered = style.checker > 0 ? ground.floors.filter(({ x, y }) => (x + y) % 2 === 0) : [];
   return [
+    drawUnderCells(ground, base),
     ...ground.floors.map(cell => cellRect(cell, `fill="${base}"`)),
     ...checkered.map(cell => cellRect(cell, `fill="${INK}" opacity="${style.checker / 100}"`)),
     drawFineGrid(ground.floors, style.fineGrid),

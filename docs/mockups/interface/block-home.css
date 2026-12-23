@@ -38,7 +38,7 @@
 /* A stone: filled when done, bold when it is the level to play, flat slate when locked. */
 .app-window .home-stone { position: absolute; display: block; box-sizing: border-box; width: 44px; height: 44px; margin: -22px 0 0 -22px; padding: 0; border-radius: 50%; font: var(--weight-strong) var(--size-lead)/1 var(--font-text); }
 .app-window .home-stone.is-done { background: var(--passed); color: var(--on-passed); border: 0; }
-.app-window .home-stone.is-play { background: var(--robot-body); color: var(--robot-ink); border: 3.5px solid var(--accent); }
+.app-window .home-stone.is-play { background: var(--robot-body); color: var(--world-ink); border: 3.5px solid var(--accent); }
 .app-window .home-stone.is-locked { background: var(--home-locked-stone); color: var(--weak); border: 0; }
 /* Each stone keeps the layers of its face to itself (z-index 0): the number of the next stone, a layer of the
    face, came over the title of the stone chosen under the pointer (found by the owner on 2026-12-06). */
@@ -62,7 +62,7 @@
 
 /* On hover, the level to play takes the visor of the robot instead of its number: its eyes search around.
    The eyes pop with the visor, rather than showing whole on the white of the stone before it (2026-12-07). */
-.home-stone.is-play .home-disc::before { content: ""; position: absolute; left: calc(50% - 16px); top: calc(50% - 8px); width: 32px; height: 16px; background: var(--robot-ink); border-radius: 8px; scale: 0; transition: scale var(--duration-appear) var(--ease-appear); }
+.home-stone.is-play .home-disc::before { content: ""; position: absolute; left: calc(50% - 16px); top: calc(50% - 8px); width: 32px; height: 16px; background: var(--world-ink); border-radius: 8px; scale: 0; transition: scale var(--duration-appear) var(--ease-appear); }
 .home-stone.is-play .home-disc::after { content: ""; position: absolute; left: calc(50% - 16px); top: calc(50% - 8px); width: 32px; height: 16px; background: radial-gradient(circle at 10px 8px, var(--robot-eyes) 3.4px, transparent 3.9px), radial-gradient(circle at 22px 8px, var(--robot-eyes) 3.4px, transparent 3.9px); scale: 0; transition: scale var(--duration-appear) var(--ease-appear); }
 .home-stone.is-play .home-number { transition: opacity var(--duration-fade) var(--ease-appear); }
 .home-stone.is-play:hover .home-number { opacity: 0; }
@@ -103,7 +103,7 @@
 /* The robot of the level to play waits: it looks to one side, then to the other, and blinks now and then. */
 .home-scene.is-play .app-robot > * { animation: home-look 7s var(--ease-move) infinite; }
 @keyframes home-look { 0%, 36%, 54%, 72%, 90%, 100% { transform: none; } 41%, 49% { transform: rotate(-32deg); } 77%, 85% { transform: rotate(32deg); } }
-.home-eyelids { opacity: 0; }
+.home-eyelids { fill: var(--world-ink); opacity: 0; }
 .home-scene.is-play .app-robot > .home-eyelids { animation: home-look 7s var(--ease-move) infinite, home-blink 7s linear infinite; }
 @keyframes home-blink { 0%, 14%, 16.5%, 19%, 21.5%, 62%, 64.5%, 100% { opacity: 0; } 15%, 15.5%, 20%, 20.5%, 63%, 63.5% { opacity: 1; } }
 .home-goal { margin: var(--space-12) 0 0; line-height: var(--line-text); }
@@ -151,7 +151,7 @@
 .home-maps { isolation: isolate; }
 .home-map[data-map]::before, .home-map[data-map]::after { content: ""; position: absolute; z-index: -1; pointer-events: none; opacity: 0; transition: transform var(--duration-appear) var(--ease-appear), opacity var(--duration-fade) var(--ease-appear); }
 .home-map[data-map]::before { left: calc(50% - 24px); top: 0; width: 48px; height: 29px; background: url(../world-elements/daylight/robot.svg) -21.5px -18.5px / 91px 91px no-repeat; border-radius: 14px 14px 0 0; }
-.home-map[data-map]::after { left: calc(50% - 17.1px); top: 7.2px; width: 34.3px; height: 15.7px; background: radial-gradient(circle at 9.3px 7.9px, var(--robot-eyes) 4px, transparent 4.5px), radial-gradient(circle at 25px 7.9px, var(--robot-eyes) 4px, transparent 4.5px), var(--robot-ink); border-radius: 7.9px; }
+.home-map[data-map]::after { left: calc(50% - 17.1px); top: 7.2px; width: 34.3px; height: 15.7px; background: radial-gradient(circle at 9.3px 7.9px, var(--robot-eyes) 4px, transparent 4.5px), radial-gradient(circle at 25px 7.9px, var(--robot-eyes) 4px, transparent 4.5px), var(--world-ink); border-radius: 7.9px; }
 /* The head pops as it rises, and goes back without popping. */
 .home-map[data-map]:not(.is-shown):hover::before { opacity: 1; transform: translateY(-27px); transition-timing-function: var(--ease-pop), var(--ease-appear); }
 .home-map[data-map]:not(.is-shown):hover::after { opacity: 1; transform: translateY(-27px); transition-timing-function: var(--ease-pop), var(--ease-appear); animation: home-tile-eyes 2.2s var(--duration-appear) var(--ease-move) infinite; }
@@ -163,7 +163,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .home-robot { transition: none; }
-  .home-scene.is-play .app-robot > * { animation: none; }
+  .home-scene.is-play .app-robot > *, .home-scene.is-play .app-robot > .home-eyelids { animation: none; }
   .home-stone, .home-robot, .home-number, .home-disc::before, .home-disc::after, .home-map::before, .home-map::after, .home-unlock, .home-unlock::before, .home-unlock::after { animation: none !important; transition: none !important; }
   .home-code.is-right .home-unlock::after { display: none; }
 }

@@ -4,9 +4,9 @@
 
 // ——— The elements ———
 
-// `cell`: what the drawing stacks, as appCell draws it; `rows` and `links`: a drawing of a few cells, the
-// stroke joining them only along the passages that the robot painted. `scene`: the cells side by side,
-// where a few say more than one (`columns`: 2 for a square of four). `text`: its sentence.
+// `cell`: what the drawing stacks, as appCell draws it. `scene`: the cells side by side, where a few say
+// more than one (`columns`: 2 for a square of four; `joined`: they touch, as on the map, when a stroke
+// crosses their border). `text`: its sentence.
 const MAP_ELEMENTS = {
   floor: { name: "Floor", cell: {},
     text: "The robot moves on the floor, one cell at a time; a thicker line every five cells helps to count them." },
@@ -15,7 +15,8 @@ const MAP_ELEMENTS = {
   paint: { name: "Paint", cell: { paint: "red", around: ["e", "w"] },
     scene: [{ paint: "red", around: ["e", "w"] }, { paint: "yellow", around: ["e", "w"] }, { paint: "blue", around: ["e", "w"] }],
     text: "The robot’s brush leaves it on each cell it moves into, in red, yellow or blue; some maps also have paint from the start. The eraser erases it." },
-  passages: { name: "Painted passages", rows: ["rb"], links: ["0,0 1,0"],
+  passages: { name: "Painted passages", joined: true,
+    scene: [{ paint: "red", around: ["e"] }, { paint: "blue", around: ["w"] }],
     text: "A painted passage joins two cells where the robot crossed from one to the other with its brush down, so that the paint shows the robot’s path; the paint that a map has from the start has its passages too. Each half of a passage takes the color of its cell." },
   goalPaint: { name: "Paint to do", cell: { goalPaint: "red", goalAround: ["e", "w"] },
     text: "This cell must end painted in this color." },
@@ -43,9 +44,8 @@ const MAP_ELEMENTS = {
 
 // The drawing of an element, on cells of 48 pixels as the maps of the examples.
 const mapDrawing = element => {
-  if (element.rows) return appMap(element.rows, {}, MANUAL_CELL, element.links);
   const cells = element.scene ?? [element.cell];
-  return `<span class="map-cells" style="--columns:${element.columns ?? cells.length}">${cells.map(cell => appCell(cell, MANUAL_CELL)).join("")}</span>`;
+  return `<span class="map-cells ${element.joined ? "is-joined" : ""}" style="--columns:${element.columns ?? cells.length}">${cells.map(cell => appCell(cell, MANUAL_CELL)).join("")}</span>`;
 };
 
 // An entry: its drawing and its name in the margin, its sentence beside it.

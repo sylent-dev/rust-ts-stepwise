@@ -3,11 +3,12 @@
 
 /* What the two themes share. */
 :root {
-	/* The shades of the robot (specs.md, Look of the world), where the interface draws its face;
-	   its ink and its white, also what the map lays over its floor and its walls; its eyes dimmed,
-	   also the ring of the eraser put down. */
+	/* The ink of the world (specs.md, Look of the world): the dark of the robot, where the
+	   interface draws its face, and what the map lays, translucent, over its floor and its walls. */
+	--world-ink: #222935;
+	/* The other shades of the robot: its white, also what the map lays over its walls; its eyes;
+	   its eyes dimmed, also the ring of the eraser put down. */
 	--robot-body: #ffffff;
-	--robot-ink: #222935;
 	--robot-eyes: #3fc3ff;
 	--robot-eyes-dim: #7d8798;
 	/* The paints of the world (specs.md, Look of the world), each named as a program names it,
@@ -29,7 +30,7 @@
 	--on-accent-weak: #3a4250;
 	--new: var(--robot-eyes);
 	--passed: #5fd0b0;
-	--on-passed: var(--robot-ink);
+	--on-passed: var(--world-ink);
 	--passed-soft: color-mix(in srgb, var(--passed) 28%, var(--band));
 	/* A danger, the red of the paint: Clear all progress as it fills. */
 	--danger: var(--paint-red);

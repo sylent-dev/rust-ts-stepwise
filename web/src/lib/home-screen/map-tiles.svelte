@@ -200,7 +200,7 @@
 		background:
 			radial-gradient(circle at 9.3px 7.9px, var(--robot-eyes) 4px, transparent 4.5px),
 			radial-gradient(circle at 25px 7.9px, var(--robot-eyes) 4px, transparent 4.5px),
-			var(--robot-ink);
+			var(--world-ink);
 	}
 
 	[role='tab']:not(.is-shown):hover::before,
