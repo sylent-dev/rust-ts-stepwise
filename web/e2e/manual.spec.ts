@@ -381,16 +381,25 @@ function searchField(page: Page) {
 	return page.getByRole('combobox', { name: 'Search the manual' });
 }
 
-/** The results of the search, each with its place: its group, named by the place. */
-async function readResults(page: Page): Promise<[string | null, string[]][]> {
+/** The result chosen, by the name it shows, above the sentence of its text if it has one. */
+function chosenName(page: Page) {
+	return page.getByRole('option', { selected: true }).locator('.name');
+}
+
+/**
+ * The results of the search by their names, each group with its place, and those found in the texts
+ * after what says so: what names their group.
+ */
+async function readResults(page: Page): Promise<[string, string[]][]> {
 	const groups = page.getByRole('listbox', { name: 'Results of the search' }).getByRole('group');
 	return Promise.all(
-		(await groups.all()).map(async (group) => [
-			await group
-				.getAttribute('aria-labelledby')
-				.then((id) => (id === null ? null : page.locator(`[id="${id}"]`).textContent())),
-			await group.getByRole('option').allTextContents()
-		])
+		(await groups.all()).map(async (group) => {
+			const ids = ((await group.getAttribute('aria-labelledby')) ?? '').split(' ');
+			const names = await Promise.all(
+				ids.map(async (id) => (await page.locator(`[id="${id}"]`).textContent())?.trim())
+			);
+			return [names.join(': '), await group.locator('.name').allTextContents()];
+		})
 	);
 }
 
@@ -400,30 +409,32 @@ test('The search lists the sections, the parts and the entries found, each under
 	await page.goto('manual/commands');
 	const field = searchField(page);
 	await field.fill('paint');
-	await expect(sections(page).getByRole('status')).toHaveText('8 results');
-	expect(await readResults(page)).toEqual([
+	// The names, before what is found in the texts.
+	await expect(sections(page).getByRole('status')).toHaveText('23 results');
+	expect((await readResults(page)).slice(0, 7)).toEqual([
 		['2. Commands', ['Paint']],
 		['2. Commands › Paint', ['start_painting(color)', 'stop_painting()']],
 		['2. Commands › Sense', ['is_painting()']],
 		['10. The map', ['Paint']],
 		['10. The map › Paint', ['Paint', 'Painted passages']],
-		['10. The map › Goals', ['Paint to do']]
+		['10. The map › Goals', ['Paint to do']],
+		['In the texts: Manual', ['2. Commands']]
 	]);
 	// The list of the sections gives way to the results.
 	await expect(sections(page).getByRole('link', { name: '1. Your first program' })).toBeHidden();
 
 	// The first result is chosen; the arrows move the choice, the last one before the first.
-	const chosen = page.getByRole('option', { selected: true });
+	const chosen = chosenName(page);
 	await expect(chosen).toHaveText('Paint');
 	await field.press('ArrowUp');
-	await expect(chosen).toHaveText('Paint to do');
+	await expect(chosen).toHaveText('Goal not met');
 	await field.press('ArrowDown');
 	await field.press('ArrowDown');
 	await field.press('ArrowDown');
 	await expect(chosen).toHaveText('stop_painting()');
 	await expect(field).toHaveAttribute(
 		'aria-activedescendant',
-		(await chosen.getAttribute('id')) ?? ''
+		(await page.getByRole('option', { selected: true }).getAttribute('id')) ?? ''
 	);
 
 	// Enter opens it in the section shown: the text scrolls to it, the keyboard stays in the field
@@ -457,11 +468,11 @@ test('The search reads an underscore as a space, finds a section, and opens it a
 	await page.goto('manual/loops#break');
 	const field = searchField(page);
 	await field.fill('turn left');
-	expect(await readResults(page)).toEqual([['2. Commands › Move', ['turn_left()']]]);
+	expect((await readResults(page))[0]).toEqual(['2. Commands › Move', ['turn_left()']]);
 
 	// A section lies in the manual itself; the one shown scrolls to its top.
 	await field.fill('loop');
-	expect(await readResults(page)).toEqual([['Manual', ['5. Loops']]]);
+	expect((await readResults(page))[0]).toEqual(['Manual', ['5. Loops']]);
 	const text = page.getByRole('main');
 	expect(await text.evaluate((block) => block.scrollTop)).toBeGreaterThan(0);
 	await field.press('Enter');
@@ -470,11 +481,40 @@ test('The search reads an underscore as a space, finds a section, and opens it a
 
 	// A click opens a result too, and the keyboard stays in the field.
 	await field.fill('comments');
-	await page.getByRole('option', { name: 'Comments' }).last().click();
+	await page.locator('.name').getByText('Comments', { exact: true }).last().click();
 	await expect(page).toHaveURL(/\/manual\/conventions#comments$/);
 	await expect(page.getByRole('heading', { name: 'Comments', level: 2 })).toBeInViewport();
 	await expect(field).toBeFocused();
-	await expect(page.getByRole('option', { selected: true })).toHaveText('Comments');
+	await expect(chosenName(page)).toHaveText('Comments');
+});
+
+test('The search finds what the texts say, on two lines at most, and Enter opens its place', async ({
+	page
+}) => {
+	await page.goto('manual');
+	const field = searchField(page);
+	// Each word on its own, and whatever its ending: the text says *division*.
+	await field.fill('divisions remainder');
+	await expect(sections(page).getByRole('status')).toHaveText('1 result');
+	expect(await readResults(page)).toEqual([['In the texts: 6. Variables', ['Computing']]]);
+	const chosen = page.getByRole('option', { selected: true });
+	await expect(chosen.locator('.excerpt')).toHaveText(
+		'%, which gives the remainder of that division: 7 % 2 is 1.'
+	);
+	await expect(chosen.locator('mark')).toHaveText(['remainder', 'division']);
+	await field.press('Enter');
+	await expect(page).toHaveURL(/\/manual\/variables#computing$/);
+	await expect(field).toBeFocused();
+
+	await field.fill('robot');
+	const lines = await page.locator('.excerpt').evaluateAll((excerpts) =>
+		excerpts.map((excerpt) => {
+			const line = parseFloat(getComputedStyle(excerpt).lineHeight);
+			return Math.round(excerpt.getBoundingClientRect().height / line);
+		})
+	);
+	expect(lines.length).toBeGreaterThan(10);
+	expect(Math.max(...lines)).toBe(2);
 });
 
 test('A result of the section shown, opened by Enter, marks its part, as a click does', async ({

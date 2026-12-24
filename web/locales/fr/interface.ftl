@@ -579,6 +579,7 @@ manual-search-count =
        *[other] { $count } résultats
     }
 manual-search-place-manual = { screen-manual }
+manual-search-in-texts = Dans les textes
 manual-search-empty = Rien dans le manuel pour « { $letters } ».
 manual-search-try = Essaie le nom d’une commande, comme { $command }, ou un mot comme { $word }.
 manual-search-try-word = boucle

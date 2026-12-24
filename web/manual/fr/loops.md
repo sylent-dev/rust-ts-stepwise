@@ -4,7 +4,7 @@ Une boucle exécute son bloc encore et encore : un nombre de fois donné, ou ta
 
 ## `repeat`
 
-`repeat` exécute son bloc le nombre de fois indiqué après lui. Ce nombre de fois est un nombre entier, 0 ou plus, et `repeat 0:` n’exécute rien. Il est calculé une seule fois, au départ, et peut être une variable : `repeat distance:`. Sa ligne s’allume de nouveau à chaque fois, avant le bloc, pour compter. Ici, sur chacune des trois cases, le robot fait un quart de tour à sa gauche, puis revient.
+`repeat` répète son bloc le nombre de fois indiqué après lui. Ce nombre de fois est un nombre entier, 0 ou plus, et `repeat 0:` n’exécute rien. Il est calculé une seule fois, au départ, et peut être une variable : `repeat distance:`. Sa ligne s’allume de nouveau à chaque fois, avant le bloc, pour compter. Ici, sur chacune des trois cases, le robot fait un quart de tour à sa gauche, puis revient.
 
 ```stepwise
 repeat 3:

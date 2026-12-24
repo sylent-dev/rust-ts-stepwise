@@ -1000,6 +1000,9 @@ manual-search-count =
     }
 # The place of a section found, above it: the manual itself.
 manual-search-place-manual = { screen-manual }
+# Above what is found in the texts of the manual, after the names of its sections, of their parts and
+# of their entries.
+manual-search-in-texts = In the texts
 # When nothing holds the letters typed, beside the disappointed robot.
 # $letters (String): the letters typed, as the learner typed them, without the spaces around.
 manual-search-empty = Nothing in the manual for “{ $letters }”.

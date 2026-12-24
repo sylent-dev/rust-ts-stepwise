@@ -69,7 +69,7 @@ Le robot tient un pinceau et une gomme. Une fois baissé, un outil agit sur chaq
 
 ### `start_painting(couleur)`
 
-Baisse le pinceau avec la couleur : peint tout de suite la case du robot, puis chaque case où il entre, par-dessus la peinture déjà là. Un appel pendant que le pinceau est baissé change sa couleur.
+Baisse le pinceau pour peindre avec la couleur : peint tout de suite la case du robot, puis chaque case où il entre, par-dessus la peinture déjà là. Un appel pendant que le pinceau est baissé change sa couleur.
 
 ```stepwise
 start_painting(blue)
