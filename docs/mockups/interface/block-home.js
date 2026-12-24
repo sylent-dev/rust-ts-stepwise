@@ -37,6 +37,8 @@ const HOME_CHAPTER_GAP = 24;
 const HOME_ROW = 130;
 const HOME_RANGE = [100, 800];
 const HOME_FIRST_ROW = 98;
+// The licence at the end of the path, in the proportions of its card, and how far it is from the last stone.
+const HOME_LICENCE = { away: 90, width: 176, height: 111 };
 
 // The end of the rows where the path turns after a stone, on the side its row goes.
 const homeTurnAt = stone => stone.direction > 0 ? HOME_RANGE[1] : HOME_RANGE[0];
@@ -240,30 +242,35 @@ const homeRoman = number => [[10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"]
 // `chosen` is the level shown on the right, `tip` a stone hovered, `long` the path with more levels
 // than fit, `game` the 70 levels of the game, `partial` the level to play whose first map has passed, `code` the state of the field of a code, `size` the window in pixels, `done` the last level
 // done and `open` the last level open. `banner` goes under the header, `overlay` over the screen, and
-// `settings` marks the link of the settings as open.
-function homeWindow({ chosen: level = HOME_TO_PLAY, tip, long = false, game = false, partial = HOME_TO_PLAY, code = "empty", size = [1280, 720], done = HOME_TO_PLAY - 1, open = HOME_TO_PLAY, banner = "", overlay = "", settings = false } = {}) {
+// `settings` marks the link of the settings as open. `licence` is where the licence to drive the robot is
+// found again, a key of LICENCE_PLACES (step 27i, still open).
+function homeWindow({ chosen: level = HOME_TO_PLAY, tip, long = false, game = false, partial = HOME_TO_PLAY, code = "empty", size = [1280, 720], done = HOME_TO_PLAY - 1, open = HOME_TO_PLAY, banner = "", overlay = "", settings = false, licence } = {}) {
   homeDone = done;
   homeOpen = open;
   homePartial = partial;
   const chapters = homeChapters({ long, game });
   const { stones, bands, height } = homeLayout(chapters);
   const shown = stones[level - 1];
+  const last = stones.at(-1);
+  const allDone = done === stones.length;
   return `<div class="app-window home-window" data-done="${done}" data-open="${open}" data-partial="${partial}" ${long ? "data-long" : ""} ${game ? "data-game" : ""} style="width:${size[0]}px;height:${size[1]}px">
     <header class="app-header">
       <a class="app-back" title="Title screen">${appWordmark(21)}</a>
-      <span class="home-count">${done} of ${stones.length} levels done</span>
-      <nav class="home-links">${["Sandbox", "Manual", "Settings"].map(item => `<button type="button" class="app-menu ${settings && item === "Settings" ? "is-open" : ""}">${item}</button>`).join("")}</nav>
+      ${licence === "count" && allDone ? `<button type="button" class="home-count home-licence-count">All ${stones.length} levels done · My licence</button>` : `<span class="home-count">${done} of ${stones.length} levels done</span>`}
+      <nav class="home-links">${[...(licence === "links" && allDone ? ["Licence"] : []), "Sandbox", "Manual", "Settings"].map(item => `<button type="button" class="app-menu ${settings && item === "Settings" ? "is-open" : ""}">${item}</button>`).join("")}</nav>
       <div class="app-progress"><i style="width:${(100 * done / stones.length).toFixed(1)}%"></i></div>
     </header>
     ${banner}
     <div class="home-stage"><div class="home-center">
-      <div class="home-scroll"><div class="home-path" style="height:${height}px">
+      <div class="home-scroll"><div class="home-path" style="height:${height + (licence === "path" ? 34 : 0)}px">
         ${bands.map(homeBandHtml).join("")}
         <svg class="home-line" aria-hidden="true">
           <path class="is-ghost" d="${homeStretch(stones.slice(open - 1))}"/>
           <path d="${homeStretch(stones.slice(0, open))}"/>
+          ${licence === "path" ? `<path class="${allDone ? "" : "is-ghost"}" d="M${last.x} ${last.y}h${HOME_LICENCE.away}"/>` : ""}
         </svg>
         ${stones.map(stone => homeStone(stone, level, tip)).join("")}
+        ${licence === "path" ? `<button type="button" class="home-licence ${allDone ? "" : "is-locked"}" style="left:${last.x + HOME_LICENCE.away}px;top:${last.y - HOME_LICENCE.height / 2}px" title="${allDone ? "My licence" : "Every level leads here"}">${allDone ? smallLicence(HOME_LICENCE.width / 960) : "<span>?</span>"}</button>` : ""}
         <img class="home-robot" src="world-elements/daylight/robot.svg" alt="" style="${homeRobotPlace(shown)}">
       </div></div>
       <div class="home-side">${homePanel(chapters, shown, code)}</div>
