@@ -14,7 +14,7 @@ function appMenuRows(name, run = "ready") {
     Level: [["Goal"], null, ["Previous level"], ["Next level", "", true], null, ["All levels"], ["Sandbox"], null, ["Restore starting code…"]],
     Edit: [["Undo", KEYS.undo, locked], ["Redo", KEYS.redo, true], null, ["Comment lines", KEYS.comment, locked], ["Move line up", KEYS.lineUp, locked], ["Move line down", KEYS.lineDown, locked], null, ["Commands", KEYS.commands, locked], null, ["Toggle breakpoint", KEYS.breakpoint], ["Remove all breakpoints"]],
     Run: [[main, KEYS.run], ["Step", KEYS.step, run === "running"], ["Reset", KEYS.reset], null, ["Speed", "›"]],
-    Help: [["Manual"], ["Look up in the manual", KEYS.lookUp], null, ["Legend of the map"], ["Keyboard shortcuts"]],
+    Help: [["Manual"], ["Look up in the manual", KEYS.lookUp], null, ["Legend of the map"], ["Keyboard shortcuts"], null, ["About Stepwise"]],
   }[name];
 }
 

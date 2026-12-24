@@ -314,6 +314,7 @@ function titleScenePlay(screen) {
     const showHead = () => { head.style.opacity = "1"; };
     titleMorph({ robot, stage, headPlace, place: parking, run, screen, showHead }).then(() => {
       if (run !== screen.titleSceneRun) return;
+      screen.querySelector(".title-signature").animate([{ opacity: 0 }, { opacity: 1 }], { duration: TITLE_SCENE.play, easing: "ease-out", fill: "backwards" });
       return screen.querySelector(".title-play").animate([{ opacity: 0, transform: "translateY(-10px)" }, { opacity: 1, transform: "none" }], { duration: TITLE_SCENE.play, easing: "ease-out" }).finished;
     }).then(() => { if (run === screen.titleSceneRun) titleSceneEnd(screen); }).catch(() => {});
   };
