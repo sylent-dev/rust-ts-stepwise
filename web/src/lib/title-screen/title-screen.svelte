@@ -245,15 +245,14 @@
 	}
 
 	/* The version, small and gray in the bottom right corner, as games write it, under the gear and
-	   on the line of the signature, 8 pixels inside its button; in the font of the name and of
-	   Play. A text, which opens nothing. */
+	   on the line of the signature, 8 pixels inside its button. A text, which opens nothing. */
 	.version {
 		position: absolute;
 		right: var(--space-16);
 		bottom: calc(var(--space-12) + var(--space-8));
 		margin: 0;
 		color: var(--weak);
-		font: var(--weight-control) var(--size-text) / 1 var(--font-name);
+		font: var(--weight-control) var(--size-small) / 1 var(--font-text);
 	}
 
 	/* Until the head is there, the grid of the ground, Play, the signature and the version wait
