@@ -1,147 +1,104 @@
-// The diploma of the game (step 27i): one A4 sheet, in four looks while the owner chooses one.
+// The diploma of the game (step 27i): one A4 sheet in landscape, 1123 × 794 pixels at 96 per inch.
+// What the looks share: the texts, the fonts, the floor, a line of text fitted in its room. The looks
+// are in block-diploma-calm.js, -high.js, -explosive.js and -fun.js, while the owner chooses one.
 
-// The drawings of the gallery: the paint that the goal of a map asks for, which the program of the
-// learner has laid, read from the files of the levels, never copied here (see Licenses in CLAUDE.md).
-// [stable name of the level, which of its maps].
-const DIPLOMA_DRAWINGS = {
-  tree: ["christmas-tree", 1], roll: ["cinnamon-roll", 1], flag: ["the-flag", 0], square: ["sunny-square", 0],
-  frame: ["blue-frame", 0], snail: ["the-snail", 1], garland: ["garland", 0],
-};
-const diplomaMaps = {};
+const SHEET = { width: 1123, height: 794 };
 
-// The rows and the passages of the drawing that a level file asks for on one of its maps.
-function goalDrawing(file, map) {
-  const part = file.split("[[maps]]")[map + 1];
-  const grid = part.match(/terrain = '''\n([\s\S]*?)'''/)[1].trim().split("\n").map(row => [...row]);
-  const strokes = [...part.split("[maps.goals]")[1].matchAll(/color = "(\w)\w*", path = (\[\[.*?\]\])/g)]
-    .map(([, letter, path]) => ({ letter, path: JSON.parse(path) }));
-  for (const { letter, path } of strokes) for (const [x, y] of path) grid[y][x] = letter;
-  return { rows: grid.map(row => row.join("")), links: strokes.flatMap(({ path }) => pathLinks(...path.map(cell => cell.join(",")))) };
-}
-
-const diplomaLoaded = Promise.all(Object.entries(DIPLOMA_DRAWINGS).map(([key, [level, map]]) =>
-  fetch(`../../web/levels/${level}.toml`).then(answer => answer.text()).then(text => { diplomaMaps[key] = goalDrawing(text, map); })))
-  .catch(() => {});
-
-// The texts of the sheet in the two languages of the game.
+// The texts in the two languages of the game.
 const DIPLOMA_TEXTS = {
   en: {
-    title: "Diploma", to: "Awarded by the robot to", date: "21 January 2027",
+    title: "Diploma", to: "Awarded by the robot to", date: "21 January 2027", count: "70 levels done",
     said: "for guiding the robot through all 70 levels of Stepwise, from <b>First steps</b> to <b>Escape the maze</b>.",
-    note: "A diploma of the game Stepwise, signed by its robot. It certifies nothing else.",
-    painted: "Painted by the programs of ….", paintedAlone: "Painted by their programs.",
-    comment: "# Diploma of Stepwise", done: "Well done,", ended: "70 levels done. 21 January 2027",
+    well: "Well done!",
+    licence: { title: "Robot driving licence", name: "Name", vehicle: "Vehicle", robot: "1 robot, 2 tracks", since: "Since", levels: "Levels", drives: "Drives with", small: "Valid on every map. Not valid on the road." },
+    arcade: { clear: "LEVEL 70 CLEAR!", player: "PLAYER 1", levels: "LEVELS", chapters: "CHAPTERS", bugs: "BUGS", fixed: "ALL FIXED" },
   },
   fr: {
-    title: "Diplôme", to: "Remis par le robot à", date: "21 janvier 2027",
+    title: "Diplôme", to: "Remis par le robot à", date: "21 janvier 2027", count: "70 niveaux réussis",
     said: "pour avoir guidé le robot dans les 70 niveaux de Stepwise, de <b>Premiers pas</b> jusqu’au <b>Labyrinthe</b>.",
-    note: "Un diplôme du jeu Stepwise, signé par son robot. Il ne certifie rien d’autre.",
-    painted: "Peints par les programmes de ….", paintedAlone: "Peints par ses programmes.",
-    comment: "# Diplôme de Stepwise", done: "Bravo,", ended: "70 niveaux réussis. 21 janvier 2027",
+    well: "Bravo !",
+    licence: { title: "Permis de conduire un robot", name: "Nom", vehicle: "Véhicule", robot: "1 robot, 2 chenilles", since: "Depuis le", levels: "Niveaux", drives: "Conduit avec", small: "Valable sur toutes les cartes. Pas sur la route." },
+    arcade: { clear: "NIVEAU 70 RÉUSSI !", player: "JOUEUR 1", levels: "NIVEAUX", chapters: "CHAPITRES", bugs: "BUGS", fixed: "TOUS CORRIGÉS" },
   },
 };
 
-const diplomaBrand = () => `<div class="diploma-brand"><img src="world-elements/daylight/logo.svg" alt="">stepwise</div>`;
-const diplomaHead = () => `<img class="diploma-head" src="world-elements/daylight/logo-graduate.svg" alt="">`;
-// The name in one line, at `size` pixels, smaller when it is longer than its `room`.
+// The fonts to try, the calm ones first: all under the SIL Open Font License or, for some, the Apache
+// License, loaded from Google Fonts while the owner chooses, but the three of the game.
+const DIPLOMA_FONTS = {
+  fredoka: ["Fredoka", 600], manrope: ["Manrope", 800], code: ["Source Code Pro", 700], bricolage: ["Bricolage Grotesque", 800],
+  baloo: ["Baloo 2", 800], sniglet: ["Sniglet", 800], grandstander: ["Grandstander", 800], unbounded: ["Unbounded", 800],
+  lilita: ["Lilita One", 400], titan: ["Titan One", 400], bagel: ["Bagel Fat One", 400], dela: ["Dela Gothic One", 400], bungee: ["Bungee", 400],
+  shantell: ["Shantell Sans", 800], gluten: ["Gluten", 700], caveat: ["Caveat Brush", 400], marker: ["Permanent Marker", 400], knewave: ["Knewave", 400], pacifico: ["Pacifico", 400],
+  wet: ["Rubik Wet Paint", 400], climate: ["Climate Crisis", 400], kablammo: ["Kablammo", 400], maze: ["Rubik Maze", 400],
+  pixelify: ["Pixelify Sans", 700], handjet: ["Handjet", 800], press: ["Press Start 2P", 400],
+};
+const fontChoices = () => ({ drawn: "As drawn", ...Object.fromEntries(Object.entries(DIPLOMA_FONTS).map(([key, [family]]) => [key, family])) });
+
+const diplomaLoaded = Promise.all(Object.values(DIPLOMA_FONTS).map(([family, weight]) =>
+  document.fonts.load(`${weight} 40px "${family}"`, "Aéô").catch(() => {})));
+
+// Each look: { title, says, fonts: { title, name }, draw(texts, name, font) }, by its key.
+const DIPLOMA_LOOKS = {};
+
+const safeText = text => text.replace(/[&<>"]/g, sign => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[sign]);
+const picture = (name, x, y, size, turn = 0, height = size) =>
+  `<image href="world-elements/daylight/${name}.svg" x="${x - size / 2}" y="${y - height / 2}" width="${size}" height="${height}"${turn ? ` transform="rotate(${turn} ${x} ${y})"` : ""}/>`;
+// The head with its cap, by the middle of its body rather than of its drawing, which the cap makes taller.
+const graduate = (x, y, size, turn = 0) => picture("logo-graduate", x, y - size * 0.14, size, turn);
+
 const diplomaPen = document.createElement("canvas").getContext("2d");
-function diplomaName(name, size, room) {
-  if (!name) return `<div class="diploma-name is-blank"></div>`;
-  diplomaPen.font = `600 ${size}px Fredoka`;
-  const fitted = Math.min(size, Math.floor(size * room / diplomaPen.measureText(name).width));
-  return `<div class="diploma-name" style="font-size:${fitted}px">${name}</div>`;
+const fontOf = key => DIPLOMA_FONTS[key];
+function measureLine(text, key, size) {
+  const [family, weight] = fontOf(key);
+  diplomaPen.font = `${weight} ${size}px "${family}"`;
+  return { width: diplomaPen.measureText(text).width, capital: diplomaPen.measureText("H").actualBoundingBoxAscent };
+}
+const fittedSize = (text, key, size, room) => Math.min(size, size * room / measureLine(text, key, size).width);
+
+// A line of text whose capitals are centered on `middle`, smaller when it is longer than its `room`.
+function line(text, { font, size, room = Infinity, x, middle, anchor = "start", fill = "var(--diploma-ink)", more = "" }) {
+  const fitted = fittedSize(text, font, size, room);
+  const [family, weight] = fontOf(font);
+  return `<text x="${x}" y="${middle + measureLine(text, font, fitted).capital / 2}" text-anchor="${anchor}" fill="${fill}" style="font:${weight} ${fitted}px '${family}'" ${more}>${safeText(text)}</text>`;
 }
 
-// 1. The path of the home screen goes around the sheet, clockwise, from the robot back to it: the
-// place of each stone along the rectangle, whose corners are round.
-function diplomaRoad() {
-  const [left, top, right, bottom, radius] = [56, 56, 1067, 738, 56];
-  const gap = 104; // from the middle of the bottom, where the robot stands, to the first and the last stone
-  const middle = (left + right) / 2;
-  const line = `M${middle - gap} ${bottom}H${left + radius}A${radius} ${radius} 0 0 1 ${left} ${bottom - radius}V${top + radius}A${radius} ${radius} 0 0 1 ${left + radius} ${top}H${right - radius}A${radius} ${radius} 0 0 1 ${right} ${top + radius}V${bottom - radius}A${radius} ${radius} 0 0 1 ${right - radius} ${bottom}H${middle + gap}`;
-  const measured = document.createElementNS("http://www.w3.org/2000/svg", "path");
-  measured.setAttribute("d", line);
-  const length = measured.getTotalLength();
-  const count = HOME_GAME.flatMap(({ levels }) => levels).length;
-  const stones = Array.from({ length: count }, (_, index) => {
-    const { x, y } = measured.getPointAtLength(length * index / (count - 1));
-    return `<circle cx="${x}" cy="${y}" r="14.5"/><text x="${x}" y="${y}">${index + 1}</text>`;
-  });
-  return `<svg class="diploma-road" viewBox="0 0 1123 794" aria-hidden="true"><path d="${line}"/>${stones.join("")}</svg>`;
+// A text on several lines, at its place, over the drawing.
+const words = (left, top, width, text, style = "") =>
+  `<div class="diploma-words" style="left:${left}px;top:${top}px;width:${width}px;${style}">${text}</div>`;
+const brand = (left, top, style = "") =>
+  `<div class="diploma-brand" style="left:${left}px;top:${top}px;${style}"><img src="world-elements/daylight/logo.svg" alt="">stepwise</div>`;
+
+// The floor of the map under the whole sheet, its cells `cell` pixels wide, one of them starting at
+// `x`, `y`: the checkerboard and the 16 small tiles of a cell, as tiles/draw-floor.js draws them, the
+// cells alone, or nothing, as the tab says. The lines stay thin whatever the size of the cells.
+let sheetsDrawn = 0;
+function sheetFloor(cell, x = 0, y = 0, floor = chosen.diplomaFloor) {
+  const { base, line: edge } = FLOORS.white;
+  if (floor === "plain") return `<rect width="100%" height="100%" fill="${base}"/>`;
+  const id = `diploma-floor-${sheetsDrawn += 1}`;
+  const quarter = cell / 4;
+  const fine = floor === "tiles"
+    ? `<path d="M0 0h${cell}v${cell}h${-cell}zM${cell} ${cell}h${cell}v${cell}h${-cell}z" fill="${INK}" opacity=".035"/>
+       <path d="${[1, 2, 3, 5, 6, 7].map(step => `M${step * quarter} 0v${2 * cell}M0 ${step * quarter}h${2 * cell}`).join("")}" stroke="${INK}" opacity=".09"/>` : "";
+  return `<pattern id="${id}" width="${2 * cell}" height="${2 * cell}" patternUnits="userSpaceOnUse" patternTransform="translate(${x} ${y})">
+    <rect width="${2 * cell}" height="${2 * cell}" fill="${base}"/>${fine}
+    <path d="M0 0v${2 * cell}M${cell} 0v${2 * cell}M0 0h${2 * cell}M0 ${cell}h${2 * cell}" stroke="${mix(edge, INK, 0.12)}" stroke-width="2"/></pattern>
+    <rect width="100%" height="100%" fill="url(#${id})"/>`;
 }
 
-const diplomaPath = (texts, name) => `${diplomaRoad()}
-  <div class="diploma-middle">
-    ${diplomaBrand()}
-    <div class="diploma-title">${texts.title}</div>
-    <p class="diploma-weak">${texts.to}</p>
-    ${diplomaName(name, 64, 840)}
-    <p>${texts.said}</p>
-    <p class="diploma-weak diploma-date">${texts.date}</p>
-    <p class="diploma-note">${texts.note}</p>
-  </div>
-  ${diplomaHead()}`;
+// The paint of the robot, along a path.
+const paintStroke = (path, width, color = PAINTS.yellow) =>
+  `<path d="${path}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const drawing = content => `<svg class="diploma-drawing" viewBox="0 0 ${SHEET.width} ${SHEET.height}">${content}</svg>`;
 
-// 2. The robot has painted the place of the name and stands at the end of its stroke, as on the success panel.
-const diplomaStroke = (texts, name) => `${diplomaBrand()}
-  <div class="diploma-title">${texts.title}</div>
-  <div class="diploma-band"></div>
-  ${diplomaName(name, 68, 740)}
-  <p class="diploma-said">${texts.said}</p>
-  <p class="diploma-weak diploma-date">${texts.date}</p>
-  <p class="diploma-note">${texts.note}</p>
-  ${diplomaHead()}`;
+// Paint that runs: what it holds flows into one shape, as the ink of the title screen (block-title.js).
+function runny(content, blur = 7) {
+  const id = `diploma-goo-${sheetsDrawn += 1}`;
+  return `<filter id="${id}" x="-10%" y="-10%" width="120%" height="130%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="${blur}"/><feColorMatrix values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 26 -12"/></filter><g filter="url(#${id})">${content}</g>`;
+}
 
-// 3. A program of the language, whose strings alone change with the name and with the language.
-const diplomaProgram = (texts, name) => {
-  const word = (kind, text) => `<span class="is-${kind}">${text}</span>`;
-  const lines = [
-    word("comment", texts.comment),
-    `${word("keyword", "let")} name = <span class="is-filled">${word("string", `"${name || "&nbsp;".repeat(18)}"`)}</span>`,
-    `${word("keyword", "let")} levels_done = ${word("number", "0")}`,
-    "",
-    `${word("keyword", "while")} levels_done &lt; ${word("number", "70")}:`,
-    `    levels_done = levels_done + ${word("number", "1")}`,
-    "",
-    `${word("function", "print")}(${word("string", `"${texts.done}"`)}, name)`,
-  ];
-  return `<div class="diploma-bar">${diplomaBrand()}<b>${texts.title}</b></div>
-    <ol class="diploma-code">${lines.map(line => `<li>${line}</li>`).join("")}</ol>
-    <div class="diploma-answer"><p>${texts.done} ${name || "…"}</p><p class="diploma-done">${texts.ended}</p><p class="diploma-note">${texts.note}</p></div>
-    ${diplomaHead()}`;
+const appDiploma = ({ look = chosen.diploma, language = "en", name }) => {
+  const { fonts, draw } = DIPLOMA_LOOKS[look];
+  const pick = role => chosen[`${role}Font`] === "drawn" ? fonts[role] : chosen[`${role}Font`];
+  return `<div class="diploma is-${look}">${draw(DIPLOMA_TEXTS[language], name, { title: pick("title"), name: pick("name") })}</div>`;
 };
-
-// 4. The drawings hang on a wall along the bottom, in four columns of the same height: [drawing, left,
-// top, size of a cell].
-const DIPLOMA_WALL = [
-  ["square", 40, 30, 26.32],
-  ["flag", 40, 205.9, 19.74],
-  ["frame", 215.9, 30, 25.61],
-  ["garland", 215.9, 227.3, 19.21],
-  ["tree", 541.3, 30, 28.32],
-  ["snail", 927.5, 30, 17.28],
-  ["roll", 927.5, 151.7, 22.21],
-];
-const diplomaGallery = (texts, name) => `${diplomaBrand()}
-  <div class="diploma-title">${texts.title}</div>
-  ${diplomaName(name, 64, 700)}
-  <p class="diploma-said">${texts.said}</p>
-  <p class="diploma-weak diploma-date">${texts.date}</p>
-  ${diplomaHead()}
-  <div class="diploma-gallery">${DIPLOMA_WALL.filter(([key]) => diplomaMaps[key]).map(([key, left, top, cell]) =>
-    `<figure style="left:${left}px;top:${top}px">${appMap(diplomaMaps[key].rows, {}, cell, diplomaMaps[key].links)}</figure>`).join("")}
-    <p class="diploma-note">${name ? texts.painted.replace("…", name) : texts.paintedAlone} ${texts.note}</p></div>`;
-
-const DIPLOMA_LOOKS = {
-  path: { title: "1 · The path", draw: diplomaPath, says: "The 70 stones of the path of the home screen go around the sheet, from the robot back to it." },
-  stroke: { title: "2 · The stroke", draw: diplomaStroke, says: "The floor of the map, and the name on the paint of the robot, as the title of the success panel." },
-  program: { title: "3 · The program", draw: diplomaProgram, says: "The diploma is a program of the language, and the console answers." },
-  gallery: { title: "4 · The gallery", draw: diplomaGallery, says: "Seven of the drawings that the levels ask for, which the learner's own programs have painted." },
-};
-
-// `name` is the one of the learner, empty when they gave none.
-const appDiploma = ({ look = chosen.diploma, language = "en", name = "" }) =>
-  `<div class="diploma is-${look}">${DIPLOMA_LOOKS[look].draw(DIPLOMA_TEXTS[language], name)}</div>`;
-
-VARIANTS.diploma = { label: "Diploma", options: Object.fromEntries(Object.entries(DIPLOMA_LOOKS).map(([key, { title }]) => [key, title])), fallback: "gallery" };
-chosen.diploma = accepts(VARIANTS.diploma, params.get("diploma")) ? params.get("diploma") : VARIANTS.diploma.fallback;
