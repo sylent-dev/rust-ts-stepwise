@@ -121,8 +121,12 @@
 .home-code input.is-wrong { color: var(--error); }
 .home-code.is-right input { color: var(--passed-text); }
 
-/* A right code lights Unlock up with a small pop: the amber of Play and its robot, at the height of this button. */
-.home-code.is-right .home-unlock { position: relative; overflow: hidden; background: var(--accent); color: var(--on-accent); border: 0; font-weight: var(--weight-strong); animation: home-unlock-on var(--duration-appear) var(--ease-pop); }
+/* Unlock lights up in the amber of Play as soon as something is typed, since it answers from then on, and goes
+   back to its gray once it has refused the code, until the learner types again. */
+.home-code.is-lit .home-unlock { background: var(--accent); color: var(--on-accent); box-shadow: var(--control-shadow); font-weight: var(--weight-strong); }
+.home-code.is-lit:not(.is-right) .home-unlock:hover { background: var(--accent-hover); }
+/* A right code makes it pop, and gives it the robot of Play, at the height of this button. */
+.home-code.is-right .home-unlock { position: relative; overflow: hidden; animation: home-unlock-on var(--duration-appear) var(--ease-pop); }
 @keyframes home-unlock-on { from { transform: scale(.9); } }
 .home-code.is-right .home-unlock span { position: relative; z-index: 1; }
 .home-code.is-right .home-unlock::before { content: ""; position: absolute; inset: 0 calc(100% + 16px) 0 0; background: var(--accent-hover); opacity: 0; transition: opacity var(--duration-appear) var(--ease-appear), right 0s var(--duration-appear); pointer-events: none; }

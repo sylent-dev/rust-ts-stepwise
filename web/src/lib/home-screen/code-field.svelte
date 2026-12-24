@@ -1,10 +1,11 @@
 <!-- The field of a level code, on the panel of a level locked (see Home screen in specs.md): a
-     flat field without border, darker than the panel, and **Unlock**. As soon as the code typed is
+     flat field without border, darker than the panel, and **Unlock**, gray while nothing is typed
+     and amber from the first letter, since it answers from then on. As soon as the code typed is
      right, whatever its case, it turns teal, the note under it names the level of the code, and
-     **Unlock** lights up in amber, the robot crossing it under the pointer; **Unlock** or Enter
-     then opens that level. A code that opens no level shows only on **Unlock** or Enter, so that a
-     code still being typed is never blamed: it turns red, and the note says so, until the learner
-     types again. -->
+     **Unlock** pops, the robot crossing it under the pointer; **Unlock** or Enter then opens that
+     level. A code that opens no level shows only on **Unlock** or Enter, so that a code still being
+     typed is never blamed: it turns red, the note says so, and **Unlock** is gray again, until the
+     learner types again. -->
 <script lang="ts">
 	import { worldElements } from '#lib/elements.ts';
 	import { t } from '#lib/i18n.ts';
@@ -32,6 +33,9 @@
 	/** The level of the code typed, as soon as it is right. */
 	const match = $derived(findCode(typed));
 
+	/** Whether **Unlock** has something to try: what is typed, unless it has just refused it. */
+	const lit = $derived(typed.trim() !== '' && !refused);
+
 	/** The note under the field. */
 	const said = $derived.by(() => {
 		if (match?.open === true) return t('home-code-open', { level: match.level });
@@ -41,7 +45,7 @@
 
 	/**
 	 * Whether the pointer has moved over **Unlock** since the learner last typed, which lets its
-	 * robot cross it once it is lit, as on the main buttons (shell/bar-button.svelte): a pointer
+	 * robot cross it once the code is right, as on the main buttons (shell/bar-button.svelte): a pointer
 	 * left still over it while the learner types the last letter would set the robot off on its
 	 * own.
 	 */
@@ -84,6 +88,7 @@
 		<button
 			type="button"
 			class="button unlock"
+			class:is-main={lit && match === undefined}
 			class:robot-crossing={match !== undefined}
 			class:is-pointed={crosses}
 			style:--crossing-robot={crossingRobot}
@@ -145,11 +150,11 @@
 		color: var(--passed-text);
 	}
 
-	/* Gray at rest, as a button with a text. A right code lights it up with a small pop, in the
-	   amber of **Play**, and the robot crosses it under the pointer as it crosses **Play**
-	   (styles/crossing.css), at the height of this button: a robot of 28 pixels, 2 pixels under
-	   its top, which starts 34 pixels before the button, the paint ending 16 pixels after its left
-	   edge, as the mock-up tunes them by eye. */
+	/* Gray while there is nothing to try, as a button with a text, and amber once there is, as a main
+	   button (styles/button.css). A right code makes it pop, and the robot crosses it under the
+	   pointer as it crosses **Play** (styles/crossing.css), at the height of this button: a robot of
+	   28 pixels, 2 pixels under its top, which starts 34 pixels before the button, the paint ending
+	   16 pixels after its left edge, as the mock-up tunes them by eye. */
 	.unlock {
 		--crossing-size: 28px;
 		--crossing-top: 2px;
@@ -160,11 +165,12 @@
 	}
 
 	.right .unlock {
+		box-shadow: var(--control-shadow);
 		font-weight: var(--weight-strong);
-		animation: light-up var(--duration-appear) var(--ease-pop);
+		animation: pop var(--duration-appear) var(--ease-pop);
 	}
 
-	@keyframes light-up {
+	@keyframes pop {
 		from {
 			transform: scale(0.9);
 		}
@@ -184,7 +190,7 @@
 		color: var(--passed-text);
 	}
 
-	/* Nothing moves for a learner who asked for less motion: **Unlock** only lights up. */
+	/* Nothing moves for a learner who asked for less motion: **Unlock** is only amber. */
 	@media (prefers-reduced-motion: reduce) {
 		.right .unlock {
 			animation: none;

@@ -179,19 +179,23 @@ const homeMapChips = ({ number, maps }, shown) => `<div class="home-maps">${Arra
   return `<button type="button" class="home-map ${state} ${index === shown ? "is-shown" : ""}" data-map="${index}" aria-pressed="${index === shown}">Map ${index + 1}</button>`;
 }).join("")}</div>`;
 
-// The field of a code is empty (or being typed), wrong or right; the code of the samples is GREEN-OWL.
+// The field of a code is empty, being typed, wrong or right; the code of the samples is GREEN-OWL.
 const HOME_GOOD_CODE = "GREEN-OWL";
 const homeCodeNote = (state, stone) => ({
   empty: ["", "A code unlocks its level and every level before it."],
+  typed: ["", "A code unlocks its level and every level before it."],
   wrong: ["home-code-error", "No level has this code. Check its two words."],
   right: ["home-code-ok", `Right code: it unlocks ${stone.number}. ${stone.title}.`],
 }[state]);
 
+// Unlock is lit as soon as something is typed, and gray once it has refused the code.
+const homeCodeIsLit = state => state === "typed" || state === "right";
+
 function homeCode(state, stone) {
   const [noteClass, note] = homeCodeNote(state, stone);
-  return `<div class="home-code ${state === "right" ? "is-right" : ""}">
+  return `<div class="home-code ${homeCodeIsLit(state) ? "is-lit" : ""} ${state === "right" ? "is-right" : ""}">
   <label for="home-code-field">Have a code?</label>
-  <div class="home-code-row"><input class="${state === "wrong" ? "is-wrong" : ""}" spellcheck="false" autocomplete="off" placeholder="${HOME_GOOD_CODE}" value="${{ empty: "", wrong: "BLUE-OWL", right: HOME_GOOD_CODE }[state]}"><button type="button" class="app-chip home-unlock"><span>Unlock</span></button></div>
+  <div class="home-code-row"><input class="${state === "wrong" ? "is-wrong" : ""}" spellcheck="false" autocomplete="off" placeholder="${HOME_GOOD_CODE}" value="${{ empty: "", typed: "GREEN", wrong: "BLUE-OWL", right: HOME_GOOD_CODE }[state]}"><button type="button" class="app-chip home-unlock"><span>Unlock</span></button></div>
   <p class="${noteClass}">${note}</p>
 </div>`;
 }
@@ -277,13 +281,15 @@ function homeScreenChapters(screen) {
   return homeChapters({ long: "long" in screen.dataset, game: "game" in screen.dataset });
 }
 
-// The field of a code: the button lights up as soon as the code is right, whatever its case. A wrong code
+// The field of a code: the button lights up as soon as something is typed, and pops once the code is right,
+// whatever its case. A wrong code
 // shows only on Unlock or Enter, so that a code still being typed is never blamed.
 const homeScreenStone = screen => homeLayout(homeScreenChapters(screen)).stones[Number(screen.querySelector('.home-stone[aria-pressed="true"]').dataset.level) - 1];
 const homeCodeIsRight = box => box.querySelector("input").value.trim().toUpperCase() === HOME_GOOD_CODE;
 
 function homeShowCode(box, state) {
   const [noteClass, note] = homeCodeNote(state, homeScreenStone(box.closest(".home-window")));
+  box.classList.toggle("is-lit", homeCodeIsLit(state));
   box.classList.toggle("is-right", state === "right");
   box.querySelector("input").classList.toggle("is-wrong", state === "wrong");
   box.querySelector("p").className = noteClass;
@@ -292,6 +298,7 @@ function homeShowCode(box, state) {
 
 // A right code redraws the window: the level is open, and in the samples the code is the one of the level chosen.
 function homeTryCode(box) {
+  if (box.querySelector("input").value.trim() === "") return;
   if (!homeCodeIsRight(box)) { homeShowCode(box, "wrong"); return; }
   const screen = box.closest(".home-window");
   const stone = homeScreenStone(screen);
@@ -300,7 +307,9 @@ function homeTryCode(box) {
 
 document.addEventListener("input", event => {
   const box = event.target.closest?.(".home-window .home-code");
-  if (box) homeShowCode(box, homeCodeIsRight(box) ? "right" : "empty");
+  if (!box) return;
+  const typed = box.querySelector("input").value.trim() === "" ? "empty" : "typed";
+  homeShowCode(box, homeCodeIsRight(box) ? "right" : typed);
 });
 document.addEventListener("click", event => {
   const button = event.target.closest?.(".home-window .home-unlock");
