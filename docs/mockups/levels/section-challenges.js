@@ -458,7 +458,7 @@ LEVELS.push({
   starting_code: `
 # Paint the great tree, on every map
 `,
-  maps: [7, 5, 6].map(treeOf),
+  maps: [5, 6, 7].map(treeOf),
   solution: `
 function walk(steps):
     repeat steps:
@@ -502,7 +502,7 @@ while base > 4:
 start_painting(yellow)
 stop_painting()
 `,
-  notes: "The real silhouette of a fir, on the largest map of the game, 15 cells by 12: stages that overlap, each of three rows two cells shorter on each side than the one below, and each stage starting one cell shorter than the stage below. A rule inside a rule, read on the drawing: 7, 5, 3, then 6, 4, 2, then 5, 3, 1. The whole of Teach the robot in one program: a function for a branch, a function for a row that calls it, a loop for the stages; the learner who cuts the drawing into pieces writes each of them once. Its weakness: the longest program of the game, and a rule to find that a goal in one sentence doesn't say. Chosen by the owner on 2026-12-24 over a tree cut in the walls, which say where a branch ends, so that <code>while front_is_clear()</code> is enough and the rule never needed; the same tree without its stages, a comb more than a fir; its garland alone, in one stroke; and a tree of trees, a fractal, kept in the backlog. No hint: the challenges leave the learner alone.",
+  notes: "The real silhouette of a fir, on the largest map of the game, 15 cells by 12: stages that overlap, each of three rows two cells shorter on each side than the one below, and each stage starting one cell shorter than the stage below. A rule inside a rule, read on the drawing: 5, 3, 1 on map 1, a single stage; then a second stage on map 2, and a third on map 3, 7, 5, 3, then 6, 4, 2, then 5, 3, 1. From the smallest tree to the largest (the owner, 2026-12-24), so that the level doesn't open on its whole drawing: the learner finds the row first, passes map 1, and the stages come after. The whole of Teach the robot in one program: a function for a branch, a function for a row that calls it, a loop for the stages; the learner who cuts the drawing into pieces writes each of them once. Its weakness: the longest program of the game, and a rule to find that a goal in one sentence doesn't say. Chosen by the owner on 2026-12-24 over a tree cut in the walls, which say where a branch ends, so that <code>while front_is_clear()</code> is enough and the rule never needed; the same tree without its stages, a comb more than a fir; its garland alone, in one stroke; and a tree of trees, a fractal, kept in the backlog. No hint: the challenges leave the learner alone.",
 });
 
 LEVELS.push({
