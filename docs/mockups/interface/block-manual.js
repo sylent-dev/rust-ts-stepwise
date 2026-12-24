@@ -133,7 +133,7 @@ const MANUAL_PAGES = {
 // The list on the left: the ten sections, the open one with its parts, or the results of a search. The
 // parts are the one list of the page: On this page, on the right, listed the same (removed by the owner
 // on 2026-12-10).
-const manualList = (query, { here, picked = 0, open = 2, language = "en", look } = {}) => query.trim() ? manualResults(query, picked, language, look)
+const manualList = (query, { here, picked = 0, open = 2, language = "en" } = {}) => query.trim() ? manualResults(query, picked, language)
   : `<nav class="manual-sections">${MANUAL_INDEX[language].filter(({ depth }) => depth === 0).map(({ section }, index) => index === open - 1
   ? `<a class="manual-section is-open">${section}</a><div class="manual-categories">${MANUAL_PAGES[open].anchors.map(anchor => `<a class="manual-category ${anchor === here ? "is-here" : ""}" data-anchor="${anchor}">${anchor}</a>`).join("")}</div>`
   : `<a class="manual-section">${section}</a>`).join("")}</nav>`;
@@ -193,6 +193,11 @@ document.addEventListener("click", event => {
   void bubble.offsetWidth;
   bubble.classList.add("is-new");
 });
+
+// The column of the sections alone, its search live, in one of the two languages.
+const manualSearchColumn = (query, language) => `<div class="app-window manual-window manual-search-column" data-language="${language}" data-page="0">
+  <aside class="manual-side">${manualSearch(query, language)}<div class="manual-list">${manualList(query, { open: 0, language })}</div></aside>
+</div>`;
 
 // The drawer over the level screen, opened by Ctrl+click or F1 on a word of the code: the search, then
 // the entry `id` of 2. Commands and what follows it in its section, the place in the manual at the top of
@@ -316,16 +321,16 @@ window.addEventListener("keydown", event => {
 // chosen, Escape or × clears it. In the drawer, the results take the place of the entry.
 function manualShowSearch(field, chosen = 0) {
   const query = field.querySelector("input").value;
-  const { language, look } = (field.closest("[data-language]") ?? field).dataset;
+  const { language } = (field.closest("[data-language]") ?? field).dataset;
   field.querySelector(".manual-clear").hidden = !query;
   const drawer = field.closest(".manual-drawer");
   if (drawer) {
     drawer.querySelector(".manual-drawer-results").hidden = !query.trim();
     drawer.querySelector(".manual-drawer-scroll").hidden = Boolean(query.trim());
-    drawer.querySelector(".manual-drawer-results").innerHTML = query.trim() ? manualResults(query, chosen, language, look) : "";
+    drawer.querySelector(".manual-drawer-results").innerHTML = query.trim() ? manualResults(query, chosen, language) : "";
   } else {
     const box = field.closest(".manual-window");
-    box.querySelector(".manual-list").innerHTML = manualList(query, { here: box.querySelector(".manual-category.is-here")?.dataset.anchor, picked: chosen, open: Number(box.dataset.page), language, look });
+    box.querySelector(".manual-list").innerHTML = manualList(query, { here: box.querySelector(".manual-category.is-here")?.dataset.anchor, picked: chosen, open: Number(box.dataset.page), language });
   }
 }
 

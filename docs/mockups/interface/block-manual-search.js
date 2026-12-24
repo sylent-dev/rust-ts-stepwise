@@ -63,10 +63,11 @@ const manualFold = text => Array.from(text, letter => {
 }).join("");
 
 // The endings that a word loses to be looked for in the texts, so that `ramasser` finds *ramasse* and
-// `boucles`, *boucle*; four letters stay at least.
+// `boucles`, *boucle*; four letters stay at least (chosen by the owner on 2026-12-25, over the word as it
+// is typed, which would miss `pick_up()` for *ramasser*).
 const MANUAL_ENDINGS = { fr: ["ees", "ent", "ant", "er", "ir", "re", "es", "ez", "ee", "e", "s", "x"], en: ["ing", "ed", "es", "e", "s"] };
 const manualStem = (word, language) => {
-  const ending = chosen.endings === "any" && MANUAL_ENDINGS[language].find(one => word.endsWith(one) && word.length - one.length >= 4);
+  const ending = MANUAL_ENDINGS[language].find(one => word.endsWith(one) && word.length - one.length >= 4);
   return ending ? word.slice(0, -ending.length) : word;
 };
 
@@ -151,20 +152,21 @@ function manualMarked(text, marks, from = 0, to = Infinity) {
   return html + draw(at, to);
 }
 
-// The looks of a text found, compared in tabs: how many letters it shows before the first one found, or
-// the whole sentence, from its start.
-const MANUAL_TEXT_LEAD = { 1: 0, 2: 10, 3: 24, 4: Infinity };
+// How many letters a text found shows before the first ones found, when its sentence starts further.
+const MANUAL_TEXT_LEAD = 24;
 
 // The sentence of a text found, from its start, or from the words just before the letters found when they
-// come too far in it; until its end, which the lines of the result cut.
-function manualExcerpt({ text, places }, look) {
+// come too far in it; until its end, which the two lines of the result cut (chosen by the owner on
+// 2026-12-25, over the name alone, one line, where `turn_left()` and `turn_right()` say the same, and the
+// whole sentence, too long in a list).
+function manualExcerpt({ text, places }) {
   const plain = text.replaceAll("`", "");
   const first = Math.min(...places.map(([start]) => start)), last = Math.max(...places.map(([, end]) => end));
   const sentence = [...plain.slice(0, first).matchAll(/[.!?] /g)].reduce((_, { index }) => index + 2, 0);
   const end = plain.slice(last).search(/[.!?]( |$)/);
   let from = sentence;
-  if (first - sentence > MANUAL_TEXT_LEAD[look]) {
-    from = plain.indexOf(" ", first - MANUAL_TEXT_LEAD[look]) + 1;
+  if (first - sentence > MANUAL_TEXT_LEAD) {
+    from = plain.indexOf(" ", first - MANUAL_TEXT_LEAD) + 1;
     if (from > first || from === 0) from = first;
   }
   return `${from > sentence ? "… " : ""}${manualMarked(text, places, from, end < 0 ? Infinity : last + end + 1)}`;
@@ -176,7 +178,7 @@ const manualIsCode = name => /^`[^`]*`$/.test(name);
 // The results: their number, the names, then the texts, in the order of the manual, each under its place:
 // the manual for a section, its section for a part, its section and its part for an entry (chosen by the
 // owner on 2026-12-10, over the results drawn as the list of the sections, easier to read and to move in).
-function manualResults(query, picked = 0, language = "en", look = chosen.found) {
+function manualResults(query, picked = 0, language = "en") {
   const words = MANUAL_SEARCH_WORDS[language];
   const { names, texts } = manualFind(query, language);
   if (!names.length && !texts.length) return `<div class="manual-none"><img src="world-elements/daylight/logo-disappointed.svg" height="52" alt=""><p>${words.nothing(query.trim())}</p><span>${words.attempt}</span></div>`;
@@ -187,7 +189,7 @@ function manualResults(query, picked = 0, language = "en", look = chosen.found) 
     return `<div class="manual-place">${placeOf(here[0]).map(name => manualMarked(name, [])).join("<i> › </i>")}</div>${here.map(item => {
       index += 1;
       return `<a class="manual-result ${manualIsCode(item.name) ? "is-code" : ""} ${index === picked ? "is-chosen" : ""}" ${item.target ? `data-target="${item.target}"` : ""}>${manualMarked(item.name, item.marks)}${
-        item.text && look !== "1" ? `<span class="manual-excerpt is-look-${look}">${manualExcerpt(item, look)}</span>` : ""}</a>`;
+        item.text ? `<span class="manual-excerpt">${manualExcerpt(item)}</span>` : ""}</a>`;
     }).join("")}`;
   }).join("");
   return `<div class="manual-count">${words.count(names.length + texts.length)}</div>${list(names)}${texts.length ? `<div class="manual-in-texts ${names.length ? "" : "is-first"}">${words.texts}</div>${list(texts)}` : ""}`;

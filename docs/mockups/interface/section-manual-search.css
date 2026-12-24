@@ -1,3 +1,0 @@
-/* The column of the sections alone, as the page of the manual draws it, its search live. */
-.manual-search-column { width: 250px; height: 620px; }
-.manual-search-column .manual-side { flex: 1; padding-top: var(--space-16); }
