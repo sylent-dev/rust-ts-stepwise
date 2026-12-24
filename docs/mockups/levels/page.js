@@ -29,7 +29,18 @@ const LEVELS = [];
 
 // One group of tabs per open decision; `fallback` is the choice shown by default. A decision made
 // leaves the page, and the note Why of its card says what was chosen and when.
-const VARIANTS = {};
+const VARIANTS = {
+  "first-new-challenge": {
+    label: "First new challenge",
+    options: {
+      "moving-day": "A · Moving day",
+      "color-by-color": "B · Color by color",
+      "prime-numbers": "C · Prime numbers",
+      "zeros-and-ones": "D · Zeros and ones",
+    },
+    fallback: "moving-day",
+  },
+};
 
 const params = new URLSearchParams(location.search);
 const chosen = Object.fromEntries(Object.entries(VARIANTS).map(([key, variant]) =>

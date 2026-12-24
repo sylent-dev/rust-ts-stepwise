@@ -331,6 +331,189 @@ print(longest)
   notes: "The record, the classic of the programming lessons after the count: the longest so far, replaced by a greater one, here in paint, and printed, the goal of the console met since Tell me how far. Drawn for the comparison of Do the math, where a count back to 0 and a record were two ideas at once and the console a goal before Teach the robot; moved here by the owner on 2026-11-29. The longest stripe stands in the middle on map 1; map 2 has two of the same length, the first and the last; on map 3 it touches the wall, the classic bug of a record kept only when a stripe ends, which forgets the last one: a program that updates it off the red prints 3 there. Neither the first stripe, nor the last, nor all the red cells give the answer on every map. No hint: the challenges leave the learner alone, the basics known (decided by the owner on 2026-12-05). The hint drafted that day, not reviewed, kept for a version that would want it back: “Watch your counts in <b>Variables</b> on map 3, where the longest stripe touches the wall: when does your record change?”, or “Which two numbers must the robot keep along the hall, and when does each change?”.",
 });
 
+// The first of the two more challenges (step 27f, so that the game counts 70 levels), still open:
+// four ideas compared in the tabs of the page, each a classic of algorithmics that no level plays
+// yet. The one chosen stays, the others go.
+
+// A hall on the top row up to the cell `last`, and under its first cell an alcove `deep` cells deep.
+const hallOverAlcove = (last, deep, width = 16) => [
+  [...Array(width)].map((_, x) => x <= last ? "." : "#").join(""),
+  ...Array(deep).fill("." + "#".repeat(width - 1)),
+  "#".repeat(width),
+].join("\n");
+
+// The colors of a hall written as letters, from the cell in front of the robot on, sorted on the
+// row below from the passage at the end of the hall back.
+const COLOR_LETTERS = { r: "red", y: "yellow", b: "blue" };
+const mixedHall = letters => {
+  const last = letters.length;
+  const cells = [...letters].map((letter, index) => ({ color: COLOR_LETTERS[letter], path: [[index + 1, 0]] }));
+  let next = last;
+  const sorted = Object.values(COLOR_LETTERS).flatMap(color => {
+    const count = cells.filter(cell => cell.color === color).length;
+    const path = [...Array(count)].map(() => [next--, 2]);
+    return count ? [{ color, path }] : [];
+  });
+  const row = [...Array(16)].map((_, x) => x <= last ? "." : "#").join("");
+  return {
+    terrain: [row, [...Array(16)].map((_, x) => x === last ? "." : "#").join(""), row].join("\n"),
+    robot: { at: [0, 0], facing: "east" },
+    paints: cells,
+    // The colors of the hall stay as they are: goals too, or they would be paint in excess.
+    goals: { paints: [...cells, ...sorted], nothing_else_painted: true },
+  };
+};
+
+const FIRST_NEW_CHALLENGE = {
+  "moving-day": {
+    title: "Moving day",
+    title_fr: "Le déménagement",
+    goal: "Bring every item to the slots, one item per slot. The items change on each map.",
+    starting_code: `
+# Bring every item to its slot, on every map
+`,
+    maps: [[9, [3, 6, 8]], [14, [2, 5, 6, 10, 13]], [11, [1, 4, 9, 11]]].map(([last, items]) => ({
+      terrain: hallOverAlcove(last, items.length),
+      robot: { at: [0, 0], facing: "east" },
+      items: items.map(x => [x, 0]),
+      goals: { items_at: items.map((_, index) => [0, index + 1]) },
+    })),
+    solution: `
+function walk(steps):
+    repeat steps:
+        forward()
+
+function walk_to_wall():
+    while front_is_clear():
+        forward()
+
+function turn_around():
+    turn_left()
+    turn_left()
+
+let stored = 0
+while true:
+    while front_is_clear() and not item_here():
+        forward()
+    if not item_here():
+        break
+    pick_up()
+    turn_around()
+    walk_to_wall()
+    turn_left()
+    stored = stored + 1
+    walk(stored)
+    drop()
+    turn_around()
+    walk_to_wall()
+    turn_right()
+`,
+    notes: "The only challenge that carries: the eight others paint, measure or read colors, and the pincer isn't seen again after Teach the robot. One trip per item, each alike but for one number, the depth of the slot, which grows by one at each trip: a big problem cut into the same small one, done again. Two ways at least: count the items stored, or go down the alcove until the wall or an item is in front, without any variable, the items piling up from the bottom. On map 3, an item lies on the last cell, against the wall: a program that stops at the wall without looking at its cell leaves it there. A slot forgotten is seen at once: the second <code>drop()</code> on the same cell stops the program. Its weakness: a long run, 362 steps on map 2, for which the speeds are made; and twenty-five lines, as The longer side, most of them known.",
+  },
+  "color-by-color": {
+    title: "Color by color",
+    title_fr: "Couleur par couleur",
+    goal: "Sort the colors of the hall on the row below: first the red ones, then the yellow ones, then the blue ones, from the passage on. The colors change on each map.",
+    starting_code: `
+# Sort the colors of the hall on the row below, on every map
+`,
+    maps: ["rbyrrbybry", "byybrbyyrbbyb", "brrbrbbr"].map(mixedHall),
+    solution: `
+function stripe(color, length):
+    repeat length:
+        start_painting(color)
+        stop_painting()
+        forward()
+
+let reds = 0
+let yellows = 0
+let blues = 0
+while front_is_clear():
+    forward()
+    if here_is(red):
+        reds = reds + 1
+    else if here_is(yellow):
+        yellows = yellows + 1
+    else:
+        blues = blues + 1
+turn_right()
+forward()
+forward()
+turn_right()
+stripe(red, reds)
+stripe(yellow, yellows)
+stripe(blue, blues)
+`,
+    notes: "A sort, the most famous family of algorithms, in its simplest form: count each color, then write each as many times as it was counted, no cell ever compared with another (a counting sort). The vote counted two colors to choose a way; here the three counts are the drawing itself, and The flag gives the stripe of a color and a length. Map 3 has no yellow: the stripe of The flag, which puts its brush down before it counts, passes the two other maps and stops there on an error, the classic bug of the empty case. Its weakness: the hall and the stripes have been seen before, and the program is long without being hard, three counts alike.",
+  },
+  "prime-numbers": {
+    title: "Prime numbers",
+    title_fr: "Les nombres premiers",
+    goal: "Number the cells of the hall, the cell in front of the robot being 1, and paint the prime numbers yellow: those above 1 that only 1 and themselves divide. The hall has a different length on each map.",
+    starting_code: `
+# Paint the prime numbers of the hall, on every map
+`,
+    maps: [15, 9, 13].map(last => ({
+      terrain: hallTo(last),
+      robot: { at: [0, 1], facing: "east" },
+      goals: { paints: [2, 3, 5, 7, 11, 13].filter(number => number <= last).map(x => ({ color: "yellow", path: [[x, 1]] })), nothing_else_painted: true },
+    })),
+    solution: `
+function is_prime(number):
+    if number < 2:
+        return false
+    let divisor = 2
+    while divisor < number:
+        if number % divisor == 0:
+            return false
+        divisor = divisor + 1
+    return true
+
+let number = 0
+while front_is_clear():
+    forward()
+    number = number + 1
+    if is_prime(number):
+        start_painting(yellow)
+        stop_painting()
+`,
+    notes: "The exercise that often follows Fizz buzz in a programming course: a function of your own that answers true or false, as Is it even?, but which must search for its answer, trying each divisor, and may give it up early with <code>return</code> in the middle of a loop, seen nowhere else in the game. The robot thinks long and moves little. Its weaknesses: mathematics before the robot, for a learner who may not remember what a prime number is; the hall of Fizz buzz and of Blue dots once more; and halls of 15 cells at most, where a test of 2 and of 3 alone passes.",
+  },
+  "zeros-and-ones": {
+    title: "Zeros and ones",
+    title_fr: "Des zéros et des uns",
+    goal: "A number is written in binary on the floor, a red cell for 1 and a bare one for 0, up to the wall: print it in decimal. The number changes on each map.",
+    starting_code: `
+# Print the number written in binary on the floor, on every map
+`,
+    maps: [["101", 5], ["1101", 13], ["101010", 42]].map(([digits, value]) => ({
+      terrain: hallTo(digits.length),
+      robot: { at: [0, 1], facing: "east" },
+      paints: [...digits].flatMap((digit, index) => digit === "1" ? [{ color: "red", path: [[index + 1, 1]] }] : []),
+      // No square at the end of the hall: it would hide the last digit under it.
+      goals: { last_printed: `${value}` },
+    })),
+    solution: `
+let value = 0
+while front_is_clear():
+    forward()
+    value = value * 2
+    if here_is(red):
+        value = value + 1
+print(value)
+`,
+    notes: "What a computer does with every number, done by a robot that reads paint: the value doubles at each digit, and one more when the cell is red. Seven lines, as short as The snail, and an idea to find rather than lines to write: no need of the powers of two, nor of the length of the number. A lesson on binary finds its exercise there. Its weakness: nothing in the game teaches binary, so a learner who has never met it can't even start, where every other level is played with what the game gave; and the goal has no drawing, only a number in the console, as New record! just before it.",
+  },
+};
+
+LEVELS.push({
+  chapter: "challenges",
+  name: chosen["first-new-challenge"],
+  open: true,
+  brings: { words: [], commands: [], elements: [] },
+  ...FIRST_NEW_CHALLENGE[chosen["first-new-challenge"]],
+});
+
 LEVELS.push({
   chapter: "challenges",
   name: "the-snail",
