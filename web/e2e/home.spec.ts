@@ -423,7 +423,7 @@ test('Nothing moves on the home screen for a learner who asked for less motion',
 	await stone(page, 9).click();
 	expect(await motionsIn(path)).toEqual([]);
 
-	// **Unlock** lights up without its pop, and no robot crosses it.
+	// **Unlock** is amber without its pop, and no robot crosses it.
 	await stone(page, 14).click();
 	await codeField(page).fill('lucky frog');
 	const unlock = panel(page).getByRole('button', { name: 'Unlock' });
@@ -445,6 +445,16 @@ test('The code of a level opens it and every level before it, whatever its case'
 		'A code unlocks its level and every level before it.'
 	);
 
+	// **Unlock** is gray while there is nothing to try, and amber from the first letter (Day Desk).
+	const unlock = panel(page).getByRole('button', { name: 'Unlock' });
+	const gray = 'rgb(227, 231, 236)';
+	const amber = 'rgb(255, 179, 0)';
+	await expect(unlock).toHaveCSS('background-color', gray);
+	await codeField(page).fill(' ');
+	await expect(unlock).toHaveCSS('background-color', gray);
+	await codeField(page).fill('b');
+	await expect(unlock).toHaveCSS('background-color', amber);
+
 	// A code that opens no level shows only on Enter, and goes as soon as the learner types again.
 	await codeField(page).fill('blue owl');
 	await expect(codeField(page)).toHaveAccessibleDescription(
@@ -455,8 +465,10 @@ test('The code of a level opens it and every level before it, whatever its case'
 		'No level has this code. Check its two words.'
 	);
 	await expect(codeField(page)).toHaveAttribute('aria-invalid', 'true');
+	await expect(unlock).toHaveCSS('background-color', gray);
 	await codeField(page).fill('lucky frog');
 	await expect(codeField(page)).toHaveAttribute('aria-invalid', 'false');
+	await expect(unlock).toHaveCSS('background-color', amber);
 	await expect(codeField(page)).toHaveAccessibleDescription(
 		'Right code: it unlocks 4. A long way.'
 	);

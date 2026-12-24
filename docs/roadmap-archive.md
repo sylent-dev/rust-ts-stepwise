@@ -621,3 +621,11 @@ The new floor, walls and shadows wherever a map shows (the levels, the home scre
 The sheet of the world elements and the mock-ups of the interface and of the levels draw their floor, their walls and their shadows with the scripts of the workshop of the tiles (`docs/mockups/tiles/`), instead of a drawing per cell: `wall.svg`, `wall-rim.svg` and `wall-edge.svg` are gone, and the walls left the list of `LICENSE-CONTENT`. The mock-up of the animations, their reference, follows: the flat shadows at rest, in the hop and in the pincer, the paint under the goal marks and the shadow of the walls, a bump and an action that fails lasting their whole time (450 and 650 ms). Two colors decided by the owner on the mock-up: the ground of the title screen and of the home screen keeps its gray (`--home-ground`; the nearly white floor of Day Desk would have left the bands of the chapters at 1.08:1 at best), and the links of the goal keep their slate (`--goal-link`), the reasons in `docs/design-system.md`. `--robot-ink`, which draws the whole map, became `--world-ink`.
 
 Two pull requests beside the step: the robot of the map, seen from above, as the icon of the tab of the browser (#167, asked by the owner on 2026-12-23), and the paint free of light lines at a zoom of 125 or 150 %, the paint of a color being one shape (#169, found at 32c, older than it).
+
+## 27. First release
+
+Split into sub-steps when it started (decided on 2026-12-23), once the tests in a real browser had run a first time in Firefox and in WebKit.
+
+### 27a. The three browsers (#170)
+
+The tests in a real browser run in Firefox and in WebKit, the engine of Safari, beside Chromium, on a computer and in the CI (a job per browser), and no longer race the page. What they found is fixed: in WebKit, the keyboard that came back to the code by itself and a long code that jumped to its top; in Firefox, useless stops of Tab on the blocks that scroll; everywhere but in Chrome on Linux, lines of the manual cut in its smallest window; in the three, the manual opened beside the place asked for when its fonts came after its text. Left in the backlog: some starting codes wider than the editor in the smallest window, and a line that a very slow computer may never light. WebKit isn't Safari itself.

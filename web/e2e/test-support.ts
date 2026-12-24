@@ -30,6 +30,7 @@ const GIVEN_UP = {
 	chromium: [],
 	firefox: [
 		/Loading failed for the module/,
+		/^error loading dynamically imported module/,
 		/^(?:JSHandle@object|Error)$/,
 		/^core: the WebAssembly module could not load (?:JSHandle@object|Error)$/,
 		/^title: the scene could not play (?:JSHandle@object|Error)$/

@@ -6,6 +6,10 @@ Stepwise is meant for beginners, from high school on, in class or on their own. 
 
 The project is being built: see [specs.md](specs.md) for what the application does, and [roadmap.md](roadmap.md) for its progress.
 
+## Browsers
+
+Stepwise is made for a computer, in a window of at least 1280 × 720 pixels. Its tests run in Chromium, Firefox and WebKit, the engine of Safari. It has not been tested on a real Mac yet: not in Safari itself, with VoiceOver or with the Cmd shortcuts.
+
 ## Layout
 
 - `crates/core`: the language (lexer, parser, checker, step-by-step interpreter) and the map, a plain Rust library.
