@@ -33,8 +33,12 @@
 	/** The level of the code typed, as soon as it is right. */
 	const match = $derived(findCode(typed));
 
-	/** Whether **Unlock** has something to try: what is typed, unless it has just refused it. */
-	const lit = $derived(typed.trim() !== '' && !refused);
+	/**
+	 * Whether **Unlock** is amber as a main button: something is typed, neither refused nor right
+	 * yet. A right code has the amber of `robot-crossing` instead: the hover of `is-main` would hide
+	 * the paint of the robot.
+	 */
+	const lit = $derived(match === undefined && typed.trim() !== '' && !refused);
 
 	/** The note under the field. */
 	const said = $derived.by(() => {
@@ -88,7 +92,7 @@
 		<button
 			type="button"
 			class="button unlock"
-			class:is-main={lit && match === undefined}
+			class:is-main={lit}
 			class:robot-crossing={match !== undefined}
 			class:is-pointed={crosses}
 			style:--crossing-robot={crossingRobot}

@@ -16,7 +16,7 @@ The tests of the project already check the wiring of every screen in the engines
 2. **The rest of the game**: on the home screen, choose a locked level and type the code `BUSY-TAXI`, which opens every level. Play one level of each chapter from 4 to 11, among them 47 (*Fizz buzz*) and 56 (*Is it even?*, whose last lines are locked). Change the language and the theme on the way.
    ✅ On a level of several maps, the console says which map is next (*Map 1 passed. Try map 2.*), and the level is done once every map has passed. The locked lines stay as they are, whatever you type. The animations and the music stay pleasant after an hour.
 
-3. **Another browser**: play levels 1 to 4 in a browser of another family (Chrome or Edge after Firefox, or the reverse), on another computer if you have one, best of all one of a classroom.
+3. **Another browser**: play levels 1 to 4 in a browser of another family (Chrome or Edge after Firefox, or the reverse), on another computer if you have one, best of all one of a classroom. Turn **Sounds** and **Music** on there too: each browser keeps its own settings.
    ✅ The same game: the texts hold in their place, the robot moves smoothly, the sounds and the music play.
 
 4. **The keyboard alone**: put the mouse away. From the title screen, reach level 1, write its program, run it, and go on to level 2. In the code, Escape, then Tab within two seconds, leaves the editor.

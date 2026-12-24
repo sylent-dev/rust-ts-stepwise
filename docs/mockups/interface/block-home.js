@@ -282,8 +282,7 @@ function homeScreenChapters(screen) {
 }
 
 // The field of a code: the button lights up as soon as something is typed, and pops once the code is right,
-// whatever its case. A wrong code
-// shows only on Unlock or Enter, so that a code still being typed is never blamed.
+// whatever its case. A wrong code shows only on Unlock or Enter, so that a code still being typed is never blamed.
 const homeScreenStone = screen => homeLayout(homeScreenChapters(screen)).stones[Number(screen.querySelector('.home-stone[aria-pressed="true"]').dataset.level) - 1];
 const homeCodeIsRight = box => box.querySelector("input").value.trim().toUpperCase() === HOME_GOOD_CODE;
 

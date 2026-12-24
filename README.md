@@ -8,7 +8,7 @@ The project is being built: see [specs.md](specs.md) for what the application do
 
 ## Browsers
 
-Stepwise is made for a computer, in a window of at least 1280 × 720 pixels. Its tests run in Chromium, Firefox and WebKit, the engine of Safari. It has not been tested on a real Mac yet, neither in Safari itself, nor with VoiceOver, nor with the shortcuts with Cmd.
+Stepwise is made for a computer, in a window of at least 1280 × 720 pixels. Its tests run in Chromium, Firefox and WebKit, the engine of Safari. It has not been tested on a real Mac yet: not in Safari itself, with VoiceOver or with the Cmd shortcuts.
 
 ## Layout
 
