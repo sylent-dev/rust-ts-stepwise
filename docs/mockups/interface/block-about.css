@@ -1,7 +1,7 @@
-/* The panel About: small, its links told by a thin rule under them. */
+/* The panel About: its author as a subtitle, close under the title, then a sentence. */
 .app-about { position: relative; width: 440px; box-sizing: border-box; padding: var(--space-16) var(--space-24) var(--space-24); }
-.app-about p { margin: var(--space-12) 0 0; line-height: var(--line-text); }
-.app-about p.is-weak { margin-top: var(--space-8); color: var(--weak); }
-.app-about .about-links { display: flex; gap: var(--space-24); margin-top: var(--space-16); }
-.app-window .about-link { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
-.app-window .about-link:hover { color: var(--text); }
+.app-about p { margin: var(--space-16) 0 0; line-height: var(--line-text); }
+.app-about .about-author { margin-top: 0; color: var(--weak); }
+/* The one link of the panel, told by its weight and its color, never underlined (the owner, 2026-12-24). */
+.app-window .about-author a { color: var(--text); font-weight: var(--weight-strong); text-decoration: none; }
+.app-window .about-author a:hover { color: var(--accent-text); }

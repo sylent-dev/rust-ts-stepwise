@@ -42,10 +42,9 @@
 .app-window .title-languages button[aria-pressed="true"] { color: var(--text); font-weight: var(--weight-strong); }
 
 /* The signature, at the bottom of the screen: the wordmark is a mask, so that it takes the gray of the
-   codes of the languages in both themes. Under the pointer, it takes the color of the text and a
-   stroke of the yellow paint of the robot comes under it, from left to right. */
+   codes of the languages in both themes. Under the pointer, it only takes the color of
+   the text, over a stroke of yellow paint under it. Its height is its own, 12 pixels, over 14 (both
+   chosen by the owner on 2026-12-24). */
 .app-window .title-signature { position: absolute; z-index: 1; bottom: var(--space-12); left: 50%; padding: var(--space-8); background: none; border: 0; color: var(--weak); transform: translateX(-50%); cursor: pointer; }
-.title-signature i { display: block; height: var(--signature-height); aspect-ratio: 3064 / 728; background: currentColor; -webkit-mask: url("../world-elements/daylight/sylent-wordmark.svg") center / contain no-repeat; mask: url("../world-elements/daylight/sylent-wordmark.svg") center / contain no-repeat; }
-.title-signature::after { content: ""; position: absolute; left: var(--space-8); right: var(--space-8); bottom: 2px; height: 2px; background: var(--paint-yellow); border-radius: var(--radius); transform: scaleX(0); transform-origin: left; transition: transform var(--duration-appear) var(--ease-appear); }
+.title-signature i { display: block; height: 12px; aspect-ratio: 3064 / 728; background: currentColor; -webkit-mask: url("../world-elements/daylight/sylent-wordmark.svg") center / contain no-repeat; mask: url("../world-elements/daylight/sylent-wordmark.svg") center / contain no-repeat; }
 .app-window .title-signature:is(:hover, :focus-visible, .is-hovered) { color: var(--text); }
-.title-signature:is(:hover, :focus-visible, .is-hovered)::after { transform: none; }
