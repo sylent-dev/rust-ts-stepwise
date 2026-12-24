@@ -1,0 +1,73 @@
+/* The diploma of the game (step 27i): an A4 sheet in landscape, 1123 × 794 pixels at 96 per inch, to
+   download as a PDF and to print. It is a sheet of paper: the same in both themes, so it takes the
+   colors of the world (colors.css of the application) and those of Day Desk under names of its own,
+   and its sizes are read on paper, not on a screen. */
+.diploma { --diploma-paper: var(--robot-body); --diploma-ink: var(--world-ink); --diploma-weak: #5c6675; --diploma-line: #d9dfe7; }
+.diploma { position: relative; box-sizing: border-box; width: 1123px; height: 794px; overflow: hidden; background: var(--diploma-paper); color: var(--diploma-ink); font: 500 21px/1.5 var(--font-text); box-shadow: 0 8px 30px #0006; }
+.diploma > * { position: absolute; }
+.diploma p { margin: 0; text-wrap: balance; }
+.diploma-title { font: 600 76px/1 var(--font-name); }
+.diploma-name { display: flex; align-items: center; height: 70px; font: 600 64px/1 var(--font-name); white-space: nowrap; }
+/* No name given: a line to write it by hand on the sheet printed. */
+.diploma-name.is-blank { width: 560px; height: 68px; border-bottom: 3px solid var(--diploma-ink); }
+.diploma-weak { color: var(--diploma-weak); }
+.diploma-note { color: var(--diploma-weak); font-size: 14px; }
+.diploma-brand { display: flex; align-items: center; gap: 10px; font: 600 30px/1 var(--font-name); }
+.diploma-brand img { height: 36px; width: auto; }
+
+/* 1. The path: the 70 stones around the sheet, and the text in its middle. */
+.diploma-road { inset: 0; width: 100%; height: 100%; }
+.diploma-road path { fill: none; stroke: var(--accent); stroke-width: 11px; stroke-linecap: round; }
+.diploma-road circle { fill: var(--passed); }
+.diploma-road text { fill: var(--on-passed); font: 700 12px/1 var(--font-text); text-anchor: middle; dominant-baseline: central; }
+.diploma.is-path .diploma-middle { inset: 90px 120px 164px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.diploma.is-path .diploma-name { margin: 6px 0 20px; }
+.diploma.is-path .diploma-title { margin: 16px 0 26px; }
+.diploma.is-path .diploma-date { margin-top: 10px; }
+.diploma.is-path .diploma-note { margin-top: 14px; }
+.diploma.is-path .diploma-head { left: 50%; bottom: 26px; width: 132px; transform: translateX(-50%); }
+
+/* 2. The stroke: the floor of the map, and the name on the paint that the robot has just laid. */
+.diploma.is-stroke { background-color: var(--floor); background-image: linear-gradient(90deg, var(--diploma-line) 1px, transparent 0), linear-gradient(var(--diploma-line) 1px, transparent 0); background-size: 56px 56px; background-position: 1px 5px; }
+.diploma.is-stroke .diploma-brand { left: 64px; top: 60px; }
+.diploma.is-stroke .diploma-title { left: 64px; top: 150px; font-size: 92px; }
+.diploma.is-stroke .diploma-band { left: 0; top: 290px; width: 1010px; height: 132px; background: var(--accent); border-radius: 0 66px 66px 0; }
+.diploma.is-stroke .diploma-name { left: 64px; top: 321px; }
+.diploma.is-stroke .diploma-said { left: 64px; top: 468px; width: 640px; font-size: 25px; }
+.diploma.is-stroke .diploma-date { left: 64px; top: 566px; }
+.diploma.is-stroke .diploma-note { left: 64px; bottom: 56px; width: 640px; }
+.diploma.is-stroke .diploma-head { right: 48px; top: 190px; width: 262px; }
+.diploma.is-stroke .diploma-name.is-blank { top: 312px; }
+
+/* 3. The program: the diploma is written in the language of the game, and the console answers. */
+.diploma.is-program { font: 500 27px/46px var(--font-code); font-variant-ligatures: none; background: #fafbfc; }
+.diploma.is-program .diploma-bar { inset: 0 0 auto; display: flex; align-items: center; justify-content: space-between; height: 92px; padding: 0 56px; background: #eceff3; }
+.diploma.is-program .diploma-bar b { font: 600 34px/1 var(--font-name); }
+.diploma-code { left: 0; top: 124px; margin: 0; padding: 0; list-style: none; counter-reset: line; }
+.diploma-code li { height: 46px; white-space: pre; }
+.diploma-code li::before { counter-increment: line; content: counter(line); display: inline-block; width: 74px; margin-right: 34px; color: #939daa; font-size: 21px; text-align: right; }
+.diploma-code .is-comment { color: #6e7a8a; }
+.diploma-code .is-keyword { color: #2d5cc2; }
+.diploma-code .is-function { color: #09795f; }
+.diploma-code .is-string { color: #8f5f06; }
+.diploma-code .is-number { color: #b34c1c; }
+.diploma-code .is-filled { padding: 4px 10px; margin: 0 -10px; border-radius: 4px; background: #ffe9ad; }
+.diploma-answer { inset: auto 0 0; height: 236px; padding: 30px 56px 0 108px; box-sizing: border-box; background: var(--diploma-ink); color: #e8ecf1; }
+.diploma-answer .diploma-done { color: #68d8bb; }
+.diploma-answer .diploma-note { margin-top: 16px; color: #98a3b2; font: 500 14px/1.5 var(--font-text); }
+.diploma.is-program .diploma-head { right: 72px; top: 236px; width: 268px; }
+
+/* 4. The gallery: the drawings that the learner's own programs have painted. */
+.diploma-gallery { left: 0; right: 0; bottom: 0; height: 344px; background: var(--diploma-line); }
+.diploma-gallery figure { position: absolute; margin: 0; }
+.diploma-gallery .app-map { box-shadow: 0 3px 10px #22293533; }
+.diploma.is-gallery .diploma-brand { left: 56px; top: 50px; }
+.diploma.is-gallery .diploma-title { left: 56px; top: 112px; }
+.diploma.is-gallery .diploma-name { left: 56px; top: 206px; }
+.diploma.is-gallery .diploma-said { left: 56px; top: 298px; width: 640px; }
+.diploma.is-gallery .diploma-date { left: 56px; top: 372px; }
+.diploma.is-gallery .diploma-head { right: 80px; top: 70px; width: 230px; }
+.diploma-gallery .diploma-note { position: absolute; left: 40px; bottom: 12px; }
+
+/* The sheets one under the other, each language beside the other on a wide screen. */
+.diploma-slots { gap: 32px; }
