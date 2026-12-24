@@ -43,8 +43,8 @@ document.addEventListener("click", event => {
   button.parentElement.querySelectorAll("button").forEach(other => other.setAttribute("aria-pressed", other === button));
 });
 
-// The version, small and gray, told and not clicked.
-const titleVersion = () => `<span class="title-version" aria-label="Version ${VERSION}">v${VERSION}</span>`;
+// The version, small and gray, told and not clicked; written in full (the owner, 2026-12-24, over v0.1.0).
+const titleVersion = () => `<span class="title-version">Version ${VERSION}</span>`;
 
 // The signature (step 27d): the wordmark of Sylent, the owner, from sylent.art, small and gray in the
 // middle of the bottom of the screen, as a painter signs a canvas, the robot having just painted the

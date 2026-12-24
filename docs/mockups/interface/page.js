@@ -4,7 +4,9 @@
 // is a list and `range` a slider, both setting the CSS `variable` at once, without redrawing the page.
 const VARIANTS = {
   theme: { label: "Style", options: Object.fromEntries(Object.entries(INTERFACE_STYLES).map(([key, style]) => [key, style.title])), fallback: Object.keys(INTERFACE_STYLES)[0] },
-  version: { label: "Version", options: { corner: "1. Bottom right corner", languages: "2. Beside EN · FR", signature: "3. Under the signature" }, fallback: "corner" },
+  versionFont: { label: "Version: font", select: true, variable: "--version-font", options: { "var(--font-name)": "1. Fredoka, the name and Play", "var(--font-text)": "2. Manrope, the texts", "var(--font-code)": "3. Source Code Pro, the code" }, fallback: "var(--font-name)" },
+  versionWeight: { label: "weight", select: true, variable: "--version-weight", options: { "var(--weight-text)": "400", "var(--weight-control)": "500", "var(--weight-strong)": "600" }, fallback: "var(--weight-control)" },
+  versionSize: { label: "size", select: true, variable: "--version-size", options: { "var(--size-label)": "11 px", "var(--size-small)": "12.5 px", "var(--size-text)": "13.5 px", "var(--size-lead)": "15 px" }, fallback: "var(--size-text)" },
 };
 
 const params = new URLSearchParams(location.search);
