@@ -13,7 +13,8 @@ import {
 	sceneRobot,
 	signature,
 	test,
-	titleScreen
+	titleScreen,
+	titleVersion
 } from './test-support.ts';
 
 test.use({ reducedMotion: 'reduce' });
@@ -69,7 +70,6 @@ test('The signature opens About Stepwise, which leads to the website of the owne
 	page
 }) => {
 	await page.goto('');
-	await expect(page.getByText(/^v\d+\.\d+\.\d+$/)).toBeVisible();
 	await signature(page).click();
 	const about = page.getByRole('dialog', { name: 'About Stepwise' });
 	await expect(about).toContainText('Made by Sylent');
@@ -169,10 +169,13 @@ test.describe('The scene', () => {
 		await expect(page).toHaveURL(/\/levels$/);
 	});
 
-	test('hides the signature, whose place only ends it at a click', async ({ page }) => {
+	test('hides the signature and the version, and the place of the signature only ends it at a click', async ({
+		page
+	}) => {
 		await page.goto('');
 		await expect(titleScreen(page)).toHaveAttribute('data-scene', 'playing');
 		await expect(signature(page).locator('..')).toHaveCSS('opacity', '0');
+		await expect(titleVersion(page)).toHaveCSS('opacity', '0');
 		await signature(page).click({ force: true });
 		await expect(titleScreen(page)).toHaveAttribute('data-scene', 'played');
 		await expect(page.getByRole('dialog')).toHaveCount(0);

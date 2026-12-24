@@ -307,6 +307,23 @@ test('Back in the code, F1 on another word shows it in the drawer, and on the wo
 	}
 });
 
+test('F1 closes the drawer that has gone to another place, the keyboard neither in it nor in the code', async ({
+	page
+}) => {
+	await openFirstLevel(page, CODE);
+	await lookUpLine(page, 3);
+	await expect(drawerPlaceOf(page)).toHaveText('Manual › 5. Loops');
+	await drawerTextOf(page).getByRole('link').first().click();
+	await expect(drawerPlaceOf(page)).not.toHaveText('Manual › 5. Loops');
+
+	// The band of the drawer takes no keyboard: it goes to the page.
+	await drawerOf(page).getByText('Manual', { exact: true }).first().click();
+	await expect(drawerTextOf(page)).not.toBeFocused();
+	await expect(codeOf(page)).not.toBeFocused();
+	await page.keyboard.press('F1');
+	await expect(drawerOf(page)).toBeHidden();
+});
+
 test('Help › Manual beside the code does as F1, which the panel of the shortcuts lists in its group Manual', async ({
 	page
 }) => {

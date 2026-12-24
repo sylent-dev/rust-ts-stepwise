@@ -23,7 +23,7 @@
 ### editor writes it (`Ln 1234`): `NUMBER($line, useGrouping: 0)`.
 
 app-name = Stepwise
-# A day, as a sentence writes it: `21 January 2027`.
+# A day, on the robot driving licence and in the panel **About Stepwise**: `21 January 2027`.
 # $day (Number): the day of the month.
 # $month (String): the name of the month, as the browser writes it in this language.
 # $year (String): the year, in four figures.
@@ -56,7 +56,7 @@ title-play = Play
 title-continue = Continue
 # In the bottom right corner, small and gray.
 # $version (String): its three numbers, `0.1.0`.
-title-version = v{ $version }
+title-version = Version { $version }
 
 ## The home screen: the path of the levels, a stone for each, in the bands of their chapters, and
 ## on the right the level chosen, with its one button.
@@ -200,8 +200,8 @@ command-pause = Pause
 command-resume = Resume
 command-step = Step
 command-reset = Reset
-# In the menu Help: F1, which opens the drawer of the manual, over the map, at the word of the code
-# at the cursor, and closes it. Above `menu-manual-tab`: each says where the manual shows.
+# In the menu Help: F1, which opens the drawer of the manual, over the map, at the word of the
+# language at the cursor of the code, or on its search, and closes it. Above `menu-manual-tab`: each says where the manual shows.
 command-look-up = Manual beside the code
 # In the menu Help, and the title of the legend that it opens.
 command-legend-of-the-map = Legend of the map
@@ -708,7 +708,7 @@ shortcuts-indent-lines = Indent lines
 shortcuts-unindent-lines = Unindent lines
 # A click on a word of the code with Ctrl held: it opens the entry of the word in the drawer of
 # the manual, or goes to where a name of the program is declared.
-shortcuts-look-up-with-the-mouse = Look up with the mouse
+shortcuts-look-up-with-the-mouse = Look up a word with the mouse
 # The keys of `shortcuts-look-up-with-the-mouse`: `$held` is the key of the shortcuts of the
 # computer, `key-ctrl`, or `key-cmd` on a computer of Apple.
 shortcuts-look-up-with-the-mouse-keys = { $held }+click

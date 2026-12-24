@@ -1,12 +1,12 @@
 <!-- The title screen, the first one, as games open (see Title screen in specs.md): the name of
      Stepwise, large, and one button, **Play** until the learner has opened a level, then
      **Continue**, both leading to the home screen; the gear of the settings in the top right
-     corner, **EN · FR** beside it, the signature of the owner at its bottom, the version in the corner
-     beside it, and nothing else, so that it stays as light as it can. Each time it opens, its scene plays: the robot paints the
-     name and becomes the head of the logo, then **Play** comes with the signature and the version, the grid of the
-     ground fading in the whole time (title-scene.ts). A click or a key ends it at once; a learner
-     who asked for less motion sees the screen at rest, and so does one who has just chosen a
-     language, which reloads the page. -->
+     corner, **EN · FR** beside it, the signature of the owner at its bottom, the version in the
+     corner beside it, and nothing else, so that it stays as light as it can. Each time it opens,
+     its scene plays: the robot paints the name and becomes the head of the logo, then **Play**
+     comes with the signature and the version, the grid of the ground fading in the whole time
+     (title-scene.ts). A click or a key ends it at once; a learner who asked for less motion sees
+     the screen at rest, and so does one who has just chosen a language, which reloads the page. -->
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { goto, preloadData } from '$app/navigation';
@@ -245,15 +245,15 @@
 	}
 
 	/* The version, small and gray in the bottom right corner, as games write it, under the gear and
-	   on the line of the signature, 8 pixels inside its button. A text, which nothing opens. */
+	   on the line of the signature, 8 pixels inside its button; in the font of the name and of
+	   Play. A text, which opens nothing. */
 	.version {
 		position: absolute;
 		right: var(--space-16);
 		bottom: calc(var(--space-12) + var(--space-8));
 		margin: 0;
 		color: var(--weak);
-		font-size: var(--size-small);
-		line-height: 1;
+		font: var(--weight-control) var(--size-text) / 1 var(--font-name);
 	}
 
 	/* Until the head is there, the grid of the ground, Play, the signature and the version wait

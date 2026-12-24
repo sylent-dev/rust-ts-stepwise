@@ -35,7 +35,7 @@ screen-other-tab = (s’ouvre dans un autre onglet du navigateur)
 
 title-play = Jouer
 title-continue = Continuer
-title-version = v{ $version }
+title-version = Version { $version }
 
 ## The home screen: the path of the levels, a stone for each, in the bands of their chapters, and
 ## on the right the level chosen, with its one button.

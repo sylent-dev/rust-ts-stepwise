@@ -2,7 +2,7 @@
 // under the pointer when it leads somewhere, under a hand, Cmd on a computer of Apple; a click on
 // a word of the language opens its entry in the drawer of the manual, the code keeping the
 // keyboard and its cursor, and a click on a name of the program puts the cursor at its
-// declaration, as F1 does at the cursor. While the command menu is open, F1 opens the entry of
+// declaration, where F1 opens the search of the drawer. While the command menu is open, F1 opens the entry of
 // the command chosen in the drawer, or its search for a name of the program; the line of the keys
 // of the menu says it.
 import type { Page } from '@playwright/test';
@@ -190,26 +190,25 @@ test('Ctrl+click on a name of the program puts the cursor at its declaration, th
 	await expect(cursorOf(page)).toHaveText(/^Ln 2, Col 1[0-3]$/);
 });
 
-test('F1 on a name of the program puts the cursor at its declaration; on the name of a declaration, it opens the search of the drawer', async ({
+test('F1 on a name of the program opens the search of the drawer, the cursor staying where it is, and closes it', async ({
 	page
 }) => {
 	await openFirstLevel(page, CODE);
 
-	await putCursor(page, 5, 3);
-	await page.keyboard.press('F1');
-	await expect(cursorOf(page)).toHaveText('Ln 2, Col 10');
-	await expect(codeOf(page)).toBeFocused();
-	await expect(drawerOf(page)).toBeHidden();
-
-	// Just after a variable, as after a word just typed.
-	await putCursor(page, 5, 11);
-	await page.keyboard.press('F1');
-	await expect(cursorOf(page)).toHaveText('Ln 1, Col 5');
-
-	await putCursor(page, 2, 10);
-	await page.keyboard.press('F1');
-	await expect(drawerOf(page)).toBeVisible();
-	await expect(drawerSearchOf(page)).toBeFocused();
+	// A function called, a variable just after it, as after a word just typed, and a declaration.
+	for (const [line, column] of [
+		[5, 3],
+		[5, 11],
+		[2, 10]
+	] as const) {
+		await putCursor(page, line, column);
+		await page.keyboard.press('F1');
+		await expect(drawerSearchOf(page)).toBeFocused();
+		await page.keyboard.press('F1');
+		await expect(drawerOf(page)).toBeHidden();
+		await expect(codeOf(page)).toBeFocused();
+		await expect(cursorOf(page)).toHaveText(`Ln ${String(line)}, Col ${String(column)}`);
+	}
 });
 
 test('F1 in the command menu opens the entry of the command chosen in the drawer, and its search for a name of the program; the line of the keys says it', async ({
@@ -289,7 +288,7 @@ test('The panel of the shortcuts lists Ctrl+click under Manual', async ({ page }
 	await menuName(page, 'Help').click();
 	await page.getByRole('menuitem', { name: 'Keyboard shortcuts' }).click();
 	const panel = page.getByRole('dialog', { name: 'Keyboard shortcuts' });
-	await expect(shortcutKeys(panel, 'Look up with the mouse')).toHaveText('Ctrl+click');
+	await expect(shortcutKeys(panel, 'Look up a word with the mouse')).toHaveText('Ctrl+click');
 });
 
 test.describe('on a computer of Apple', () => {
@@ -315,6 +314,6 @@ test.describe('on a computer of Apple', () => {
 		await menuName(page, 'Help').click();
 		await page.getByRole('menuitem', { name: 'Keyboard shortcuts' }).click();
 		const panel = page.getByRole('dialog', { name: 'Keyboard shortcuts' });
-		await expect(shortcutKeys(panel, 'Look up with the mouse')).toHaveText('Cmd+click');
+		await expect(shortcutKeys(panel, 'Look up a word with the mouse')).toHaveText('Cmd+click');
 	});
 });

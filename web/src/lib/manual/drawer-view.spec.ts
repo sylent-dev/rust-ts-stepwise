@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { closesDrawer, lookedUp } from './drawer-view.ts';
+import { wordPlace } from './word-places.ts';
 
 describe('lookedUp', () => {
 	it('shows the place of the word at the cursor, its text taking the keyboard', () => {
@@ -26,7 +27,7 @@ describe('lookedUp', () => {
 describe('closesDrawer', () => {
 	const shown = { place: { section: 'loops', anchor: 'while' }, keys: 'code' } as const;
 
-	it('closes it for no word: the keyboard in the drawer, or the cursor on nothing to look up', () => {
+	it('closes it for no word: the keyboard out of the code, or the cursor on nothing to look up', () => {
 		expect(closesDrawer(undefined, shown)).toBe(true);
 	});
 
@@ -35,5 +36,9 @@ describe('closesDrawer', () => {
 		expect(closesDrawer({ section: 'loops', anchor: 'repeat' }, shown)).toBe(false);
 		expect(closesDrawer({ section: 'commands', anchor: 'while' }, shown)).toBe(false);
 		expect(closesDrawer({ section: 'loops' }, shown)).toBe(false);
+	});
+
+	it('closes it for another word of the entry that it shows', () => {
+		expect(closesDrawer(wordPlace('%'), { place: wordPlace('+'), keys: 'text' })).toBe(true);
 	});
 });

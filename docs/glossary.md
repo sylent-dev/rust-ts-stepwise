@@ -15,11 +15,11 @@ How a text is written (its voice, its capitals, its punctuation, its numbers) is
 | The levels drawn on the home screen | *path* | *chemin* | | In the documents alone: the learner reads no name for it. French: a screen reader hears **Niveaux**. |
 | The screen of one level | *level* | *niveau* | | |
 | The screen without a goal | *sandbox* | *bac à sable* | | |
-| Where the learner writes | *the editor* | *l’éditeur* | *the code*, for the place | *Leave the editor*, *the line under the cursor*. French: *Quitter l’éditeur*; the code is *modifié*, never *édité*, which is to publish. |
+| Where the learner writes | *the editor* | *l’éditeur* | *the code*, for the place | *Leave the editor*, *the line under the cursor*. French: *Quitter l’éditeur*; the code is *modifié*, never *édité*, which is to publish. But **Manual beside the code**, **Manuel à côté du code**, in the menu **Help** (the owner, 2026-12-24). |
 | The numbers of the lines, the padlocks, the breakpoints | *margin* | *marge* | | |
 | The bar under the editor | *status bar* | *barre d’état* | | |
 | The bar at the top | *header* | *en-tête* | | |
-| A tab of the screen | *tab* | *onglet* | | The maps, **Console**, **Variables**. The character is the *tab character*, the key **Tab**, the tab of the browser the *browser tab*. French: the *tabulation*, without *caractère*, since *onglet* names the tab of the screen (decided on 2026-12-22, at step 31d), the key **Tab**, the *onglet du navigateur*. |
+| A tab of the screen | *tab* | *onglet* | | The maps, **Console**, **Variables**. The character is the *tab character*, the key **Tab**, the tab of the browser the *browser tab*. French: the *tabulation*, without *caractère*, since *onglet* names the tab of the screen (decided on 2026-12-22, at step 31d), the key **Tab**, the *onglet du navigateur*. But **Manual in a new tab**, **Manuel dans un nouvel onglet**, the words of the browsers themselves. |
 | What the elements of the map mean | *legend* | *légende* | | **Legend of the map**, **New elements**. French: **Légende de la carte**, **Nouveaux éléments**. |
 | Where the program writes | *console* | *console* | | A program *writes in the console*. French: a program *affiche* in the console, the verb of `print()` in French. |
 | The names of the program and their values | **Variables** | **Variables** | | The name of its tab. |
@@ -117,7 +117,8 @@ How a text is written (its voice, its capitals, its punctuation, its numbers) is
 | Going through the command menu with the arrows | *move* | *parcourir* | | In the line of its keys. French: never *déplacer*, the move being the robot’s. |
 | Typing in the command menu | *type to search* | *taper pour filtrer* | | French: *filtrer*, shorter than *rechercher*, keeps the line of the keys within the menu in a window of 1,280 pixels. |
 | The keys named by a word | **Shift**, **Enter**, **Esc**, **Space** | **Maj**, **Entrée**, **Échap**, **Espace** | | **Ctrl**, **Cmd**, **Alt** and **Tab** are the same in both. French: as French keyboards and software name them. |
-| The panel that says who made Stepwise | **About Stepwise** | **À propos de Stepwise** | | From the signature of the title screen and the menu **Help**. *Made by Sylent*, *Créé par Sylent*. |
+| The panel that says who made Stepwise | **About Stepwise** | **À propos de Stepwise** | | From the signature of the title screen, the menu **Help**, and **About**, **À propos**, in the header of the home screen. *Made by Sylent*, *Créé par Sylent*. |
+| Which Stepwise this is | *version* | *version* | | **Version 0.1.0** on the title screen, with the day the website was built in the panel **About Stepwise**. |
 | How Stepwise is shared | *free software*, *Creative Commons* | *logiciel libre*, *licence Creative Commons* | | In the panel **About Stepwise**. French: *libre*, never *gratuit*, the other meaning of *free*; *licence*, with a *c*. |
 | The reward of the whole game | *robot driving licence*, *licence* | *permis de conduire un robot*, *permis* | *diploma*, *certificate* | It says nowhere that it certifies something. French: never *licence*, which shares the program and its content. |
 | Opening the panel of the licence, downloading its file | **Get my robot driving licence**, **Download my licence** | **Obtenir mon permis de conduire un robot**, **Télécharger mon permis** | | The two buttons say *my*, the title of the panel *your*: the learner acts, then Stepwise speaks. **Not now** (**Pas maintenant**) closes the panel, **Close** once the file is downloaded. |

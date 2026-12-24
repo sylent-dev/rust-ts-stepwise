@@ -5,7 +5,7 @@ import { BUILD_DAY, VERSION } from './version.ts';
 
 describe('the version', () => {
 	it('is the one of the workspace', () => {
-		const cargo = readFileSync('../Cargo.toml', 'utf8');
+		const cargo = readFileSync(new URL('../../../../Cargo.toml', import.meta.url), 'utf8');
 		expect(VERSION).toMatch(/^\d+\.\d+\.\d+$/);
 		expect(cargo).toContain(`[workspace.package]\nversion = "${VERSION}"\n`);
 	});

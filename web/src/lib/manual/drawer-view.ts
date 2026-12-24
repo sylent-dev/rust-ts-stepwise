@@ -29,8 +29,9 @@ export function lookedUp(place: ManualPlace | undefined, last: DrawerView | unde
 
 /**
  * Whether F1 closes the drawer, open on `shown`, as it opened it: `place` is the place of the word
- * at the cursor of the code, none when the keyboard is in the drawer or the cursor on no word. A
- * learner back in the code, on another word, looks this one up instead.
+ * at the cursor of the code, none when the code hasn't the keyboard or when the cursor is on no
+ * word of the language. A learner back in the code, on a word of another entry, looks this one up
+ * instead; two words of one entry (`+` and `%`) are the same place, which the drawer shows already.
  */
 export function closesDrawer(place: ManualPlace | undefined, shown: DrawerView): boolean {
 	if (!place) return true;
