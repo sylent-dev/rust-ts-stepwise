@@ -60,10 +60,13 @@ Model: each step to come names its model. Fable 5.2 runs the steps whose design 
   - [x] **27b. Tests by hand** (#172)
   - [x] **27d. Signature** (#173)
   - [x] **27f. Two more challenges** (#174)
+  - [ ] **27j. First demo**: what the owner saw as their parents played (2026-12-24), before the licence goes on. Two pull requests:
+    - [x] **27j1. The version and the manual**: the version on the title screen and in **About**, which the home screen opens too; the two rows of the menu **Help** that open the manual named by where it shows; F1, which closes the drawer that it has opened; the title of the sandbox alone, centered.
+    - [ ] **27j2. Search in the texts**: the search of the manual finds the words of its texts after its names, so that *tourner* leads to `turn_left()`; each word typed looked for on its own (*tourner à gauche*); the look of a text found first in the mock-up. The word *répéter* in the entry `repeat` of the French manual, where it is missing.
   - [ ] **27i. Robot driving licence**: the diploma asked by the owner on 2026-12-06, a PDF to download once the 70 levels are done, for a learner as for a classroom; a licence to drive the robot since 2026-12-24 (see [Robot driving licence](specs.md#robot-driving-licence)). Split into sub-steps when it started:
     - [x] **27i1. Mock-up and specifications** (#175)
     - [ ] **27i2. The licence**, in the two languages, with its tests in the three browsers. Split when it started (decided with the owner on 2026-12-24):
-      - [x] **27i2a. The licence and its name** (#176): the day it is earned, with the counts of the levels and of the chapters that day, the card with the robot, the PDF, the panel with the name, and the main button of the success panel that opens it; the words of the licence in the glossary, and the licences of a class in the guide for the teachers.
+      - [x] **27i2a. The licence and its name** (#176)
       - [ ] **27i2b. The photo**: the file chosen, placed in its frame by the pointer or the keyboard and enlarged, drawn as a manga; the message of a file that can't be read.
       - [ ] **27i2c. The webcam**: **Take a photo** beside **Choose a photo**, since a learner rarely has a photo of themselves on their computer; a message when the camera is missing or refused. Its look first in the mock-up.
     - [ ] **27i3. The end of the path**: the card at the end of the path of the home screen, gray until every level is done; the guide for the teachers, which says how to open the licence again, follows.
