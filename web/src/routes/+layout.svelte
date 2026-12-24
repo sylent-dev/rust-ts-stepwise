@@ -1,12 +1,14 @@
 <!-- What every page shares: its styles (lib/styles/app.css); the settings, which the page
      follows, its sounds and its music included, and a language chosen in another tab, which
-     reloads it; the progress, which follows another tab, its clearing too; and the message of a
-     window too small, which takes the place of any screen. -->
+     reloads it; the progress, which follows another tab, its clearing too, and the licence; and the
+     message of a window too small, which takes the place of any screen. -->
 <script lang="ts">
 	import '#lib/styles/app.css';
 	import { onMount } from 'svelte';
 	import { beforeNavigate } from '$app/navigation';
 	import { page } from '$app/state';
+	import { followSavedLicence } from '#lib/licence/current-licence.svelte.ts';
+	import { LICENCE_KEY } from '#lib/licence/saved-licence.ts';
 	import { applicationStarted } from '#lib/page/startup.svelte.ts';
 	import { followClearing, followSavedProgress } from '#lib/progress/current-progress.svelte.ts';
 	import { clearedBy, PROGRESS_KEY } from '#lib/progress/saved-progress.ts';
@@ -88,11 +90,12 @@
 
 	/**
 	 * Another tab where Stepwise is open has saved something: a change of the settings applies
-	 * here too, at once, a map passed there is passed here, and every level that it put back in
-	 * its first state is so here.
+	 * here too, at once, a map passed there is passed here, every level that it put back in its first
+	 * state is so here, and the licence is the same.
 	 */
 	function onstorage(event: StorageEvent) {
 		if (event.key === null || event.key === SETTINGS_KEY) followSavedSettings();
+		if (event.key === null || event.key === LICENCE_KEY) followSavedLicence();
 		if (clearedBy(event.key, event.newValue)) followClearing();
 		else if (event.key === PROGRESS_KEY) followSavedProgress();
 	}

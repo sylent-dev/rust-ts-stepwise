@@ -5,6 +5,7 @@
 	import { resolve } from '$app/paths';
 	import HomeScreen from '#lib/home-screen/home-screen.svelte';
 	import { t } from '#lib/i18n.ts';
+	import { earnLicence } from '#lib/licence/current-licence.svelte.ts';
 	import { currentProgress } from '#lib/progress/current-progress.svelte.ts';
 	import { levelsDone } from '#lib/progress/progress.ts';
 	import SettingsButton from '#lib/settings/settings-button.svelte';
@@ -20,6 +21,11 @@
 			data.levels.map(({ name }) => name)
 		)
 	);
+
+	// A learner who has done every level before the licence existed, or in another tab, earns it here.
+	$effect(() => {
+		earnLicence(data.levels, currentProgress());
+	});
 </script>
 
 <svelte:head>

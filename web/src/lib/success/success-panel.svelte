@@ -6,7 +6,8 @@
      along the bottom **Stay on this level** and **All levels**, apart by their tones. Escape, a
      click on the veil or **Stay on this level** closes it, and the keyboard goes back to what held
      it as it opened: the code. After the last level of the game, **All levels** is the main
-     button. The reference is the section *Success panel* of docs/mockups/interface.html. -->
+     button. Once every level is done, on the level that completes them and on the last one, the
+     main button is **Get my robot driving licence** (see Robot driving licence there). The reference is the section *Success panel* of docs/mockups/interface.html. -->
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
@@ -24,9 +25,11 @@
 		success: Success;
 		/** **Next level**: the panel has closed, and the screen opens the next level. */
 		onnext: () => void;
+		/** **Get my robot driving licence**: the panel has closed, and the screen opens the licence. */
+		onlicence: () => void;
 	}
 
-	let { open = $bindable(), success, onnext }: Props = $props();
+	let { open = $bindable(), success, onnext, onlicence }: Props = $props();
 
 	const id = $props.id();
 
@@ -47,10 +50,19 @@
 			: tPieces('success-numbers', { lines: success.lines, steps: success.steps })
 	);
 
-	/** Opens the next level, or the home screen after the last level of the game. */
+	/** The text of the main button, which says where it leads. */
+	const mainButton = $derived.by(() => {
+		if (success.licence) return t('success-licence');
+		return success.next === undefined
+			? t('screen-home')
+			: t('success-next', { level: success.next });
+	});
+
+	/** Opens the next level, the home screen after the last level of the game, or the licence. */
 	function goOn() {
 		open = false;
-		if (success.next === undefined) void goto(resolve('levels'));
+		if (success.licence) onlicence();
+		else if (success.next === undefined) void goto(resolve('levels'));
 		else onnext();
 	}
 
@@ -83,14 +95,14 @@
 		<!-- The browser gives the focus of the veil that opens to the button that asks for it
 		     (`autofocus`): Enter goes on. -->
 		<BarButton autofocus {...enter} onclick={goOn}>
-			{success.next === undefined ? t('screen-home') : t('success-next', { level: success.next })}
+			{mainButton}
 		</BarButton>
-		<div class="others">
-			<button type="button" class="other" onclick={() => (open = false)}>
+		<div class="bar-choices">
+			<button type="button" class="bar-choice" onclick={() => (open = false)}>
 				{t('success-stay')}
 			</button>
-			{#if success.next !== undefined}
-				<a class="other levels" href={resolve('levels')}>{t('screen-home')}</a>
+			{#if success.licence || success.next !== undefined}
+				<a class="bar-choice is-next" href={resolve('levels')}>{t('screen-home')}</a>
 			{/if}
 		</div>
 	</div>
@@ -174,38 +186,6 @@
 		background: var(--code-chip);
 		font: inherit;
 		white-space: nowrap;
-	}
-
-	/* The two other choices share the bottom of the panel, without a line: **Stay on this level**
-	   in the tone of the header, **All levels** in the tone of the header under the pointer, so
-	   that they read as two buttons. Under the pointer, both take the soft amber, a hint of the
-	   main button above them: neither takes the tone of the other (decided on 2026-12-05). */
-	.others {
-		display: flex;
-		background: var(--band);
-	}
-
-	.other {
-		display: grid;
-		flex: 1;
-		place-items: center;
-		height: 38px;
-		padding: 0;
-		border: 0;
-		background: none;
-		color: var(--text);
-		font: inherit;
-		font-weight: var(--weight-control);
-		text-decoration: none;
-		cursor: pointer;
-	}
-
-	.levels {
-		background: var(--band-hover);
-	}
-
-	.other:hover {
-		background: var(--accent-soft);
 	}
 
 	/* Nothing moves for a learner who asked for less motion: the panel is there at once. */

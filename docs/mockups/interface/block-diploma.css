@@ -1,12 +1,12 @@
 /* The diploma of the game (step 27i): a licence to drive the robot, on an A4 sheet in landscape, 1123 ×
    794 pixels at 96 per inch, to download as a PDF and to print. It is a sheet of paper: the same in both
-   themes, so it takes the colors of the world and those of Day Desk under names of its own, and its
-   sizes are read on paper, not on a screen. */
+   themes, so it takes the colors of the world and tokens of its own (`--licence-…`), and its sizes are
+   read on paper, not on a screen. */
 .diploma { position: relative; box-sizing: border-box; width: 1123px; height: 794px; overflow: hidden; background: var(--floor); box-shadow: 0 8px 30px #0006; }
 .diploma-drawing { position: absolute; inset: 0; width: 100%; height: 100%; }
 .diploma-small-print { position: absolute; inset: 700px 0 auto; margin: 0; color: var(--world-ink); font: 500 22px/1.5 var(--font-name); text-align: center; }
 
-.lic-card { --licence-ink: var(--world-ink); --licence-weak: #5c6675; position: absolute; box-sizing: border-box; width: 960px; height: 605px; overflow: hidden; border-radius: 34px; background: #fff; color: var(--licence-ink); font: 500 21px/1.5 var(--font-name); box-shadow: 0 10px 34px #22293555; }
+.lic-card { --licence-ink: var(--world-ink); position: absolute; box-sizing: border-box; width: 960px; height: 605px; overflow: hidden; border-radius: 34px; background: var(--licence-card); color: var(--licence-ink); font: 500 21px/1.5 var(--font-name); box-shadow: 0 10px 34px var(--licence-shadow); }
 .lic-card p { margin: 0; }
 .lic-card :is(u, i) { font-style: normal; text-decoration: none; }
 .lic-head { position: absolute; inset: 0 0 auto; display: flex; align-items: center; justify-content: space-between; height: 106px; padding: 0 40px; background: var(--licence-ink); color: #fff; font-weight: 600; white-space: nowrap; }
@@ -15,10 +15,6 @@
 /* The frame of a manga, so that a white background never melts into the card. */
 .lic-photo:not(.is-robot)::after { content: ""; position: absolute; inset: 0; border: 3px solid var(--licence-ink); border-radius: 12px; pointer-events: none; }
 .lic-photo img { position: relative; display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
-/* The floor is the last 2 rows of the 6 of the drawing, 133 pixels once 232 wide: 74 of them show. */
-.lic-photo svg { position: absolute; left: 0; bottom: -59px; width: 232px; height: 398px; }
-/* A white edge, as a sticker: the cap has the gray of the wall. */
-.lic-photo.is-robot img { position: absolute; inset: auto 7% 11%; width: 86%; height: auto; filter: drop-shadow(4px 0 #fff) drop-shadow(-4px 0 #fff) drop-shadow(0 4px #fff) drop-shadow(0 -4px #fff); }
 .lic-fields { position: absolute; left: 312px; top: 134px; display: grid; grid-template-columns: 1fr 1fr; gap: 14px 22px; width: 584px; }
 .lic-field :is(small, b) { display: block; white-space: nowrap; }
 .lic-field small { color: var(--licence-weak); font-size: 17px; font-weight: 400; line-height: 1.25; }
@@ -26,11 +22,11 @@
 .lic-field:is(.is-name, .is-wide) { grid-column: 1 / -1; }
 .lic-field.is-name { height: 96px; }
 .lic-field.is-name b { font-weight: 600; }
-.lic-field b.is-empty { width: 584px; height: 58px; border-bottom: 3px dotted #98a3b2; }
+.lic-field b.is-empty { width: 584px; height: 58px; border-bottom: 3px dotted var(--licence-line); }
 .lic-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
-.lic-chips i { display: flex; align-items: center; gap: 8px; padding-right: 11px; overflow: hidden; border-radius: 7px; background: #e3e7ec; font-size: 20px; line-height: 33px; }
+.lic-chips i { display: flex; align-items: center; gap: 8px; padding-right: 11px; overflow: hidden; border-radius: 7px; background: var(--licence-chip); font-size: 20px; line-height: 33px; }
 .lic-chips u { padding: 0 11px; background: var(--accent); font-weight: 600; }
-.lic-machine { position: absolute; inset: auto 0 0; box-sizing: border-box; height: 116px; padding: 20px 40px; background: #eceff3; font-size: 27px; line-height: 38px; letter-spacing: .02em; white-space: nowrap; }
+.lic-machine { position: absolute; inset: auto 0 0; box-sizing: border-box; height: 116px; padding: 20px 40px; background: var(--licence-band); font-size: 27px; line-height: 38px; letter-spacing: .02em; white-space: nowrap; }
 
 /* The ribbon of the 70 levels, across the corner. */
 .lic-ribbon { position: absolute; right: -92px; bottom: 58px; width: 330px; background: var(--accent); font-size: 16px; font-weight: 600; line-height: 36px; text-align: center; transform: rotate(-45deg); }

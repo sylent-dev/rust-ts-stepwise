@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="16 39.6 224 287.7" width="232" height="298">
+<!-- The photo of the robot driving licence without the one of the learner: the head of the logo with a
+graduation cap (logo-graduate.svg), as a sticker with a white edge, in front of a wall and of the floor of the map. -->
+<rect x="16" y="39.6" width="224" height="287.7" fill="#f4f6f8"/>
+<path d="M64 256h64v64h-64zM192 256h48v64h-48zM16 320h48v8h-48zM128 320h64v8h-64z" fill="#222935" opacity=".06"/>
+<rect x="16" y="39.6" width="224" height="206.4" fill="#444c5a"/>
+<path d="M16 54h224v1.5h-224zM16 118h224v1.5h-224zM16 182h224v1.5h-224zM64 39.6h1.5v206.4h-1.5zM128 39.6h1.5v206.4h-1.5zM192 39.6h1.5v206.4h-1.5z" fill="#222935" opacity=".15"/>
+<rect x="16" y="246" width="224" height="10" fill="#2b313c"/>
+<g transform="translate(42.4 137.9) scale(2.676)">
+<g fill="#fff" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="11" width="52" height="44" rx="14" stroke-width="6"/><path d="M13 3 V14.5 Q32 20.5 51 14.5 V3 Z" stroke-width="3"/><path d="M32 -10.5 L64 1 L32 12.5 L0 1 Z" stroke-width="5.5"/><path d="M32 1 L58.5 4.5 V16" fill="none" stroke-width="5.4"/><path d="M56 15.5 H61 L62 23.5 H55 Z" stroke-width="4"/></g>
+<rect x="6" y="11" width="52" height="44" rx="14" fill="#fff" stroke="#222935" stroke-width="3"/>
+<rect x="13" y="22" width="38" height="17" rx="8.5" fill="#222935"/><path d="M19.5 32.5 Q24 26 28.5 32.5" fill="none" stroke="#3fc3ff" stroke-width="3.2" stroke-linecap="round"/><path d="M35.5 32.5 Q40 26 44.5 32.5" fill="none" stroke="#3fc3ff" stroke-width="3.2" stroke-linecap="round"/><path d="M23 44.5 Q32 51 41 44.5" fill="none" stroke="#222935" stroke-width="3" stroke-linecap="round"/>
+<path d="M13 3 V14.5 Q32 20.5 51 14.5 V3 Z" fill="#222935"/>
+<path d="M32 -10.5 L64 1 L32 12.5 L0 1 Z" fill="#444c5a" stroke="#222935" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M32 1 L58.5 4.5 V16" fill="none" stroke="#ffb300" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="32" cy="1" r="2.2" fill="#ffb300"/><path d="M56 15.5 H61 L62 23.5 H55 Z" fill="#ffb300" stroke="#ffb300" stroke-width="1" stroke-linejoin="round"/>
+</g>
+</svg>

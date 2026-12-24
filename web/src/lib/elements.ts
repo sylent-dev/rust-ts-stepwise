@@ -16,6 +16,8 @@ import robot from '../../../docs/mockups/world-elements/daylight/robot.svg';
 import robotShadow from '../../../docs/mockups/world-elements/daylight/robot-shadow.svg';
 
 export { default as logo } from '../../../docs/mockups/world-elements/daylight/logo.svg';
+/** The robot with a graduation cap, which stands on the licence in place of a photo. */
+export { default as licenceRobot } from '../../../docs/mockups/world-elements/daylight/licence-robot.svg';
 export { default as logoDisappointed } from '../../../docs/mockups/world-elements/daylight/logo-disappointed.svg';
 
 /**

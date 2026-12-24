@@ -763,8 +763,57 @@ success-used = # You used
 # The main button, which opens the next level.
 # $level (String): the next level, as `screen-level` writes it: `19. Two squares`.
 success-next = Next level: { $level }
+# The main button once every level is done, on the level that completes them and on the last one: it
+# opens the panel of the licence.
+success-licence = Get my robot driving licence
 # The panel closes, and the learner goes back to their code, which can be changed.
 success-stay = Stay on this level
+
+## The robot driving licence, the reward of the whole game (see Robot driving licence in
+## specs.md): the texts of its card, which the learner prints, then those of the panel that makes
+## it. The card is drawn: a text too long for its place is drawn smaller.
+
+# The title of the card, and of the file.
+licence-title = Robot driving licence
+# The labels of the card, small and gray, each above what it names.
+licence-name = Name
+licence-since = Passed on
+licence-until = Valid until
+licence-vehicle = Vehicle
+licence-number = Number
+# Above the words of the language, `repeat`, `if`… as the categories of vehicles of a real licence.
+licence-drives = Drives with
+# The day it was earned, under **Passed on**: `21 January 2027`.
+# $day (Number): the day of the month.
+# $month (String): the name of the month, as the browser writes it in this language.
+# $year (String): the year, in four figures.
+licence-day = { $day } { $month } { $year }
+# Under **Valid until**: a wink, since the game may always grow by a level.
+licence-next-level = the next level
+# Under **Vehicle**.
+licence-robot = 1 robot
+# On the ribbon across the corner of the card.
+# $levels (Number): how many levels the game had the day the licence was earned.
+licence-completed = { $levels ->
+        [one] { $levels } level completed
+       *[other] { $levels } levels completed
+    }
+# Under the card, on the sheet: a wink too, the maps of the game and the road.
+licence-small-print = Valid on every map. Not valid on the road.
+# The name of the file, without the one of the learner.
+licence-file = stepwise-robot-licence.pdf
+# The title of the panel.
+licence-panel-title = Your robot driving licence
+# The card in the panel, for a screen reader, which can't read a drawing.
+licence-panel-card = Your licence, as it will be printed
+# The field of the name, what it shows while it is empty, and the note under it.
+licence-panel-name = Your name
+licence-panel-name-example = First name or nickname
+licence-panel-name-note = Your name is optional. It stays in this browser. A licence without a name has a line to write it on by hand.
+# The main button, which downloads the file, then the one that closes the panel, whose text is
+# `panel-close` once the file is downloaded.
+licence-panel-download = Download my licence
+licence-panel-later = Not now
 
 ## The banner of a browser that refuses to save.
 

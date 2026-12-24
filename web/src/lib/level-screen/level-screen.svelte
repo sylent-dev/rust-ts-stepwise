@@ -54,6 +54,7 @@
 	import GoalBubble from '#lib/goal/goal-bubble.svelte';
 	import HintOffer from '#lib/goal/hint-offer.svelte';
 	import { t } from '#lib/i18n.ts';
+	import LicencePanel from '#lib/licence/licence-panel.svelte';
 	import { type DrawerView, lookedUp } from '#lib/manual/drawer-view.ts';
 	import { loadManual, type Section } from '#lib/manual/manual.ts';
 	import ManualDrawer from '#lib/manual/manual-drawer.svelte';
@@ -92,7 +93,7 @@
 	import ShortcutsPanel from '#lib/shell/shortcuts-panel.svelte';
 	import { rowKeys } from '#lib/shell/shortcuts.ts';
 	import SuccessPanel from '#lib/success/success-panel.svelte';
-	import { successOf, type Success } from '#lib/success/success.ts';
+	import { leadsToLicence, successOf, type Success } from '#lib/success/success.ts';
 	import { Bubbles } from './bubbles.svelte.ts';
 	import { editorNotes } from './editor-notes.ts';
 	import { levelCommands, type Side } from './level-commands.ts';
@@ -272,10 +273,14 @@
 				log?.note(goalNotes(outcome.goals));
 				break;
 			case 'passed': {
+				const before = progress;
 				const passed = mapsPassedWith(keepPass(name, mapNumber, code, mapCount), code);
 				levelDone = mapToTry(passed, mapCount) === undefined;
 				log?.note([passedNote(mapNumber, mapCount, passed)]);
-				if (levelDone) awaitSuccess(mapCount, code);
+				if (levelDone && number !== undefined && before && progress) {
+					// The progress of the page has followed: it counts this level now.
+					awaitSuccess(mapCount, code, leadsToLicence(before, progress, number));
+				}
 				break;
 			}
 			case 'ended':
@@ -290,6 +295,9 @@
 	/** Whether the success panel shows. */
 	let successOpen = $state(false);
 
+	/** Whether the panel of the licence shows, which the success panel opens. */
+	let licenceOpen = $state(false);
+
 	/** The success panel that waits for the hop of the robot; nothing while none waits. */
 	let successWait: ReturnType<typeof setTimeout> | undefined;
 
@@ -299,9 +307,10 @@
 	 * **Reset**, another map, **Run** or **Step**, a change of the code, or a panel still open
 	 * over the screen (the settings, a confirmation), and the panel doesn't come, the level
 	 * staying done: over a confirmation, **Next level** would leave it open on the next level.
-	 * `maps` is how many maps the level has, `code` the code that made it done.
+	 * `maps` is how many maps the level has, `code` the code that made it done, and `licence` whether
+	 * the panel leads to the licence.
 	 */
-	function awaitSuccess(maps: number, code: string) {
+	function awaitSuccess(maps: number, code: string, licence: boolean) {
 		clearTimeout(successWait);
 		const done = program.current;
 		successWait = setTimeout(() => {
@@ -309,7 +318,7 @@
 			const current = program.current;
 			if (number === undefined || current !== done || current?.status !== 'ended') return;
 			if (editing?.text !== code || panelShown()) return;
-			success = successOf({ number, title, maps, next }, code, current.played.steps);
+			success = successOf({ number, title, maps, next, licence }, code, current.played.steps);
 			// The panel gives the keyboard back to what held it as it opened: the code.
 			editing.focus();
 			successOpen = true;
@@ -903,8 +912,11 @@
 		onnext={() => {
 			goTo('next');
 		}}
+		onlicence={() => (licenceOpen = true)}
 	/>
 {/if}
+<!-- After the success panel, which closes first, and gives the keyboard back to the code. -->
+<LicencePanel bind:open={licenceOpen} />
 <ShortcutsPanel
 	bind:open={showingShortcuts}
 	title={commands['keyboard-shortcuts'].label}

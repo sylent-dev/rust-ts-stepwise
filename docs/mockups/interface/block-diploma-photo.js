@@ -1,6 +1,7 @@
 // The photo of the licence. The learner may choose one: it is drawn again as a manga in the browser, and
 // never sent (the owner, 2026-12-24, over an anime in colors, a comic and a model that draws the face
-// again). Without one, the robot stands in front of a wall and of the floor of the game.
+// again). Without one, the robot stands in front of a wall and of the floor of the game (licence-robot.svg,
+// which the application reads too).
 
 // Three times the size of its frame on the card, 232 × 298: what 300 dots per inch print.
 const PHOTO = { width: 697, height: 896 };
@@ -116,16 +117,6 @@ const loadPhoto = address => new Promise((resolve, reject) => {
 });
 const diplomaLoaded = Promise.all([loadPhoto("interface/diploma-portrait.svg"), ...[400, 500, 600, 700].map(weight => document.fonts.load(`${weight} 40px Fredoka`))]).catch(() => {});
 
-// The wall and the floor of the map behind the robot (chosen on 2026-12-24, its floor tuned by eye). The
-// drawing is 4 × 6 cells, its wall on the first 4 rows.
-function photoWall() {
-  const id = `diploma-wall-${sheetsDrawn += 1}`;
-  const ground = groundOf(["####", "####", "####", "####", "....", "...."]);
-  return `<svg viewBox="16 0 224 384"><rect width="256" height="384" fill="${FLOORS.white.base}"/>
-      ${ground.floors.map(({ x, y }) => (x + y) % 2 ? `<rect x="${x * CELL}" y="${y * CELL}" width="${CELL}" height="${CELL}" fill="${INK}" opacity=".06"/>` : "").join("")}
-      ${drawWalls(ground, KEPT, id)}</svg>`;
-}
-
 const licencePhoto = photo => photo
   ? `<div class="lic-photo"><img src="${learner.drawn}" alt=""></div>`
-  : `<div class="lic-photo is-robot">${photoWall()}<img src="world-elements/daylight/logo-graduate.svg" alt=""></div>`;
+  : `<div class="lic-photo is-robot"><img src="world-elements/daylight/licence-robot.svg" alt=""></div>`;
