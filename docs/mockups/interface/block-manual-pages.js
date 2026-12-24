@@ -93,56 +93,6 @@ const MANUAL_COMMANDS = [
   ] },
 ];
 
-// The whole manual as the search reads it: each section, its parts, and the entries of a part, named as
-// their headings write them, a word of code between backticks; an entry of several names is one
-// result per name (`left_is_clear()` leads to its entry). Read from the files of web/manual/en/.
-const MANUAL_OUTLINE = [
-  ["Your first program", [["One instruction per line", []], ["From top to bottom", []], ["Comments", []], ["The keyboard", []]]],
-  ["Commands", [
-    ["Move", ["`forward()`", "`turn_left()`", "`turn_right()`"]],
-    ["Paint", ["`start_painting(color)`", "`stop_painting()`", "`start_erasing()`", "`stop_erasing()`"]],
-    ["Carry", ["`pick_up()`", "`drop()`"]],
-    ["Sense", ["`front_is_clear()`", "`left_is_clear()`", "`right_is_clear()`", "`here_is(color)`", "`front_is(color)`", "`left_is(color)`", "`right_is(color)`", "`item_here()`", "`item_in_front()`", "`is_carrying()`", "`is_painting()`", "`is_erasing()`"]],
-    ["Write", ["`print(value, …)`"]],
-    ["Colors", ["`red`", "`yellow`", "`blue`"]],
-  ]],
-  ["Indentation and blocks", [["The colon", []], ["Four spaces", []], ["Blocks in blocks", []]]],
-  ["Conditions", [["`if`", []], ["`else`", []], ["`else if`", []], ["`true` and `false`", []], ["Comparisons", []], ["`and`, `or`, `not`", []]]],
-  ["Loops", [["`repeat`", []], ["`while`", []], ["`break`", []], ["A program that never ends", []]]],
-  ["Variables", [["`let`", []], ["Changing a value", []], ["Computing", []], ["Where a variable exists", []]]],
-  ["Functions", [["`function`", []], ["Parameters", []], ["`return`", []], ["Define before calling", []]]],
-  ["Conventions", [["Names in snake_case", []], ["Clear names", []], ["Four spaces", []], ["One idea per function", []], ["Comments", []]]],
-  ["Errors", [
-    ["Reading an error", []],
-    ["The families", []],
-    ["`SyntaxError`", ["A missing `:`", "`=` where `==` compares", "`else` without its `if`", "A `(` not closed", "A word of another language"]],
-    ["`IndentationError`", ["An indentation of the wrong size", "A tab character", "A block left empty"]],
-    ["`NameError`", ["A misspelled name", "A variable used before its `let`", "A variable used after its block", "A call above its definition", "A name not in snake_case"]],
-    ["`TypeError`", ["A text joined to a number", "A condition that is not a boolean", "A wrong number of values", "A function without its parentheses"]],
-    ["`ValueError`", ["Dividing by zero"]],
-    ["`RecursionError`", ["A function that calls itself without end"]],
-    ["`RobotError`", ["A wall in the way", "Nothing to pick up", "An item already carried"]],
-  ]],
-  ["The map", [
-    ["Floor and walls", ["Floor", "Wall"]],
-    ["Paint", ["Paint", "Painted passages"]],
-    ["Items", ["Item"]],
-    ["The robot", ["Robot"]],
-    ["Goals", ["Square", "Paint to do", "Item slot", "Goal not met"]],
-  ]],
-];
-
-// What the search looks into, in the order of the manual: each section (depth 0), part (1) and entry
-// (2), with the sections and the part it lies in. `target` is the entry of 2. Commands a result opens,
-// the one section drawn in full in a window.
-const MANUAL_INDEX = MANUAL_OUTLINE.flatMap(([title, parts], index) => {
-  const section = `${index + 1}. ${title}`;
-  return [{ depth: 0, section, name: section },
-    ...parts.flatMap(([part, entries]) => [{ depth: 1, section, part, name: part },
-      ...entries.map(name => ({ depth: 2, section, part, name,
-        target: index === 1 ? MANUAL_COMMANDS.find(({ category }) => category === part)?.entries.find(entry => entry.names.includes(name.replaceAll("`", "")))?.id : undefined }))])];
-});
-
 // Examples of 4. Conditions and 7. Functions, from the shortest to the longest, beside the map of 15 cells,
 // as high as 6 lines of code: the longer ones show the map centered in its side.
 const MANUAL_TALL_EXAMPLES = [
