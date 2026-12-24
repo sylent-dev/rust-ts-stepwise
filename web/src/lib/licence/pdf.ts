@@ -62,6 +62,9 @@ function hexText(text: string): string {
 	return [0xfeff, ...units].map((unit) => unit.toString(16).padStart(4, '0')).join('');
 }
 
+/** A comment of bytes over 127, right after the first line: no tool then takes the file for a text. */
+const BINARY = new Uint8Array([0x25, 0xe2, 0xe3, 0xcf, 0xd3, 0x0a]);
+
 /** A piece of the file: a text of the 128 first characters, or bytes. */
 type Piece = string | Uint8Array<ArrayBuffer>;
 
@@ -70,7 +73,7 @@ type Piece = string | Uint8Array<ArrayBuffer>;
  * one what it says of itself, then the table of the places where each starts, in bytes.
  */
 function fileOf(objects: readonly (readonly Piece[])[]): Blob {
-	const pieces: Piece[] = ['%PDF-1.4\n'];
+	const pieces: Piece[] = ['%PDF-1.4\n', BINARY];
 	const starts: number[] = [];
 	const size = () => pieces.reduce((total, piece) => total + piece.length, 0);
 	for (const [index, object] of objects.entries()) {

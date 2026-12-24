@@ -39,7 +39,7 @@ function streamOf(object: string): Buffer {
 describe('a PDF of a picture', () => {
 	it('says what it is, and where each of its objects starts', async () => {
 		const text = await fileText();
-		expect(text).toMatch(/^%PDF-1\.4\n/);
+		expect(text).toMatch(/^%PDF-1\.4\n%[\x80-\xff]{4}\n/);
 		expect(objectOf(text, 1)).toContain('/Type /Catalog /Pages 2 0 R /Lang (fr)');
 		expect(text).toContain('trailer\n<< /Size 7 /Root 1 0 R /Info 6 0 R >>');
 	});

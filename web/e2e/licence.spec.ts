@@ -98,6 +98,32 @@ function colorAt({ width, height, colors }: Picture, x: number, y: number): numb
 	return [...colors.subarray(3 * point, 3 * point + 3)];
 }
 
+/** The colors of the card. */
+const WHITE = [0xff, 0xff, 0xff];
+const INK = [0x22, 0x29, 0x35];
+const DOTS = [0x98, 0xa3, 0xb2];
+
+/** A part of the card, in the units of its drawing (`card-drawing.ts`). */
+interface Part {
+	readonly left: number;
+	readonly right: number;
+	readonly top: number;
+	readonly bottom: number;
+}
+
+/** How many points of a part of the card, unit by unit, have a color on the sheet of `picture`. */
+function countOf(picture: Picture, color: number[], { left, right, top, bottom }: Part): number {
+	let count = 0;
+	for (let y = top; y < bottom; y += 1) {
+		for (let x = left; x < right; x += 1) {
+			// The card, 960 units wide, is in the middle of a sheet of 1123 by 794, 62 under its top.
+			const found = colorAt(picture, (x + 81.5) / 1123, (y + 62) / 794);
+			if (found.every((part, index) => part === color[index])) count += 1;
+		}
+	}
+	return count;
+}
+
 test('The level that completes the game leads to the licence, which the learner names and downloads', async ({
 	page
 }) => {
@@ -111,7 +137,9 @@ test('The level that completes the game leads to the licence, which the learner 
 	await expect(panel).toBeVisible();
 	await expect(success).toBeHidden();
 	await expect(
-		panel.getByRole('img', { name: 'Your licence, as it will be printed' })
+		panel.getByRole('img', {
+			name: /^Preview of your licence: earned on .+, \d+ levels completed$/
+		})
 	).toBeVisible();
 	await expect(nameField(panel)).toBeFocused();
 	await page.keyboard.type('Zoé Moreau');
@@ -139,12 +167,34 @@ test('The file is one sheet at 300 dots per inch: the paint of the floor, the ca
 	expect(picture.width / picture.height).toBeCloseTo(Math.SQRT2, 2);
 
 	const yellow = [0xff, 0xb3, 0x00];
-	const ink = [0x22, 0x29, 0x35];
 	expect(colorAt(picture, 0.02, 0.44)).toEqual(yellow);
 	// The band of the title, the card under its texts, then the ribbon, near the corner.
-	expect(colorAt(picture, 0.75, 0.15)).toEqual(ink);
-	expect(colorAt(picture, 0.9, 0.55)).toEqual([0xff, 0xff, 0xff]);
+	expect(colorAt(picture, 0.75, 0.15)).toEqual(INK);
+	expect(colorAt(picture, 0.9, 0.55)).toEqual(WHITE);
 	expect(colorAt(picture, 0.918, 0.67)).toEqual(yellow);
+});
+
+test('Without a name, the sheet has a dotted line to write it on; a long name is smaller, never cut', async ({
+	page
+}) => {
+	await licenceButton(await completeTheGame(page)).click();
+	const panel = licencePanel(page);
+	const button = panel.getByRole('button', { name: 'Download my licence' });
+	// The place of the name, the line under it, then the margin of the card on its right.
+	const place = { left: 312, right: 896, top: 156, bottom: 210 };
+	const line = { ...place, top: 213, bottom: 216 };
+	const margin = { ...place, left: 920, right: 956, bottom: 230 };
+
+	const unnamed = await pictureOf(await downloadFrom(page, () => button.click()));
+	expect(countOf(unnamed, WHITE, place)).toBe(584 * 54);
+	expect(countOf(unnamed, DOTS, line)).toBeGreaterThan(100);
+
+	await nameField(panel).fill('W'.repeat(40));
+	const named = await pictureOf(await downloadFrom(page, () => button.click()));
+	expect(countOf(named, DOTS, line)).toBe(0);
+	// Its last letter is there, and the margin stays white.
+	expect(countOf(named, INK, { ...place, left: 880 })).toBeGreaterThan(0);
+	expect(countOf(named, WHITE, margin)).toBe(36 * 74);
 });
 
 test('The last level leads to the licence each time, another level done again to the next one', async ({

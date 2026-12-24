@@ -34,9 +34,14 @@
 	/** What the card and the sheet are drawn with. */
 	let parts = $state.raw<CardParts>();
 
-	// A drawing that can't load is an error that the application didn't foresee: the page says it.
+	/** An error that the application didn't foresee: the page says it, the console says its cause. */
+	function failed(error: unknown) {
+		console.warn('licence: it could not be drawn', error);
+		loadFailed();
+	}
+
 	onMount(() => {
-		loadCardParts().then((loaded) => (parts = loaded), loadFailed);
+		loadCardParts().then((loaded) => (parts = loaded), failed);
 	});
 
 	/** Whether the file is being made: a second press meanwhile makes no other. */
@@ -52,8 +57,8 @@
 		try {
 			downloadLicence(await licenceFile(licence, parts));
 			downloaded = true;
-		} catch {
-			loadFailed();
+		} catch (error) {
+			failed(error);
 		} finally {
 			making = false;
 		}
@@ -77,7 +82,7 @@
 			autocomplete="off"
 			autocapitalize="words"
 			enterkeyhint="done"
-			placeholder={t('licence-panel-name-example')}
+			placeholder={t('licence-panel-name-placeholder')}
 			aria-describedby={note}
 			autofocus
 			onkeydown={(event) => {

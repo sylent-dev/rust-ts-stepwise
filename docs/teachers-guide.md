@@ -21,9 +21,11 @@ On the home screen (**All levels**), choose a locked level on the path. In its p
 
 ## The robot driving licence
 
-Once every level is done, the learner gets a licence to drive the robot, on one A4 sheet to download as a PDF and to print. The name on it is optional: a licence without a name has a dotted line to write it on by hand. So one sheet is enough for a whole class: download a licence without a name, photocopy it and give one to each learner.
+Once every level is done, the learner gets a robot driving licence, on one A4 sheet to download as a PDF and to print. The button **Get my robot driving licence** opens it, in the panel that shows as soon as every level is done; to open it again, run the program of the last level again. The name is optional: without it, the licence has a dotted line where the learner can write it by hand.
 
-A level opened by a code is not done. A learner who changed computers, and went on with a code, does not get their own licence on the new computer before they have done the first levels again: a photocopy is the simplest way to give them one.
+So one sheet is enough for a whole class: download a licence without a name, print it, photocopy it and give a copy to each learner. Stepwise gives a licence only in a browser where every level is done, and a level opened by a code is not done: do every level yourself, or use the licence of the first learner who finishes, downloaded without a name.
+
+For the same reason, a learner who changed computers and went on with a code does not get a licence on the new computer until they have also done the levels that the code skipped. A photocopy is the simplest way to give them one.
 
 <!-- The codes stay the last section of this guide: crates/core/tests/levels/codes.rs reads them from their heading to the end of the file, and says what they should read once a level is added. -->
 

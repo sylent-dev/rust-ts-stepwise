@@ -22,10 +22,13 @@
 	/** How much smaller than the units of its drawing it shows. */
 	const scale = $derived(width / CARD.width);
 
-	const height = $derived(CARD.height * scale);
+	/** A whole number of pixels: between two of them, the browser would blur the drawing. */
+	const height = $derived(Math.floor(CARD.height * scale));
 
 	/** How many pixels of the screen a pixel of the page takes, its zoom included. */
 	const density = $derived(devicePixelRatio.current ?? 1);
+
+	const texts = $derived(cardTexts(licence));
 
 	let canvas = $state<HTMLCanvasElement>();
 
@@ -36,13 +39,13 @@
 		canvas.width = Math.round(width * density);
 		canvas.height = Math.round(height * density);
 		pen.scale(scale * density, scale * density);
-		drawCard(pen, licence, cardTexts(licence), parts);
+		drawCard(pen, licence, texts, parts);
 	});
 </script>
 
 <div
 	role="img"
-	aria-label={t('licence-panel-card')}
+	aria-label={t('licence-panel-card', { day: texts.day, completed: texts.completed })}
 	style:width="{width}px"
 	style:height="{height}px"
 	style:border-radius="{CARD.radius * scale}px"

@@ -27,7 +27,11 @@ const LOGO = { height: 60, top: 23 };
 /** The frame of the photo. */
 const PHOTO = { top: 142, width: 232, height: 298, radius: 12 };
 
-/** The two columns of what the card says, and how wide a text over both of them may be. */
+/**
+ * The two columns of what the card says, and how wide a text over both of them may be: short of the
+ * margin, since Chromium rounds the width of each letter, and writes a long name, in small letters,
+ * up to 16 units wider than it was measured at its full size.
+ */
 const COLUMNS = { left: 312, right: 615, room: 584 };
 
 /**
@@ -95,8 +99,14 @@ interface Line {
 	readonly align?: 'left' | 'center';
 }
 
+/** What measures a text: a pen, or less. */
+export interface Ruler {
+	font: string;
+	measureText(text: string): { readonly width: number };
+}
+
 /** Gives the pen the font of a text. */
-function setFont(pen: Pen, font: string, weight: number, size: number): void {
+function setFont(pen: Pick<Ruler, 'font'>, font: string, weight: number, size: number): void {
 	pen.font = `${weight} ${size}px ${font}`;
 }
 
@@ -115,7 +125,7 @@ export function write(
 
 /** The size at which a text fits in `room`: `size`, or less for a text that is longer. */
 export function fittingSize(
-	pen: Pen,
+	pen: Ruler,
 	font: string,
 	text: string,
 	{ size, weight, room }: { size: number; weight: number; room: number }

@@ -435,7 +435,8 @@ success-stay = Rester sur ce niveau
 
 ## The robot driving licence, the reward of the whole game (see Robot driving licence in
 ## specs.md): the texts of its card, which the learner prints, then those of the panel that makes
-## it. The card is drawn: a text too long for its place is drawn smaller.
+## it. The card is drawn: its title, the name and its ribbon are drawn smaller when they are too
+## long for their place; the other texts keep their size.
 
 licence-title = Permis de conduire un robot
 licence-name = Nom
@@ -458,10 +459,10 @@ licence-completed = { $levels ->
 licence-small-print = Valable sur toutes les cartes. Pas sur la route.
 licence-file = stepwise-permis-robot.pdf
 licence-panel-title = Ton permis de conduire un robot
-licence-panel-card = Ton permis, comme il sera imprimé
+licence-panel-card = Aperçu de ton permis : obtenu le { $day }, { $completed }
 licence-panel-name = Ton nom
-licence-panel-name-example = Prénom ou surnom
-licence-panel-name-note = Ton nom est facultatif. Il reste dans ce navigateur. Un permis sans nom a une ligne pour l’écrire à la main.
+licence-panel-name-placeholder = Prénom ou surnom
+licence-panel-name-note = Ton nom est facultatif. Il est enregistré dans ce navigateur et n’est jamais envoyé. Sans lui, le permis a une ligne où l’écrire à la main.
 licence-panel-download = Télécharger mon permis
 licence-panel-later = Pas maintenant
 

@@ -8,7 +8,6 @@
 
 import { restoreCodeBut } from '#lib/code/current-code.ts';
 import { SANDBOX } from '#lib/levels/sandbox.ts';
-import { clearLicence } from '#lib/licence/current-licence.svelte.ts';
 import { store } from '#lib/storage/browser-store.svelte.ts';
 import {
 	addTry,
@@ -116,13 +115,12 @@ export function onCleared(listener: OnCleared): () => void {
 
 /**
  * Puts every level back in its first state (**Clear all progress**): its progress and its code are
- * cleared, the code of the sandbox kept, which isn't progress, and the licence with its name; the
- * screens follow.
+ * cleared, the code of the sandbox kept, which isn't progress; the licence and the screens follow
+ * (`onCleared`).
  */
 export function clearAllProgress(): void {
 	clearProgress(store);
 	restoreCodeBut(SANDBOX);
-	clearLicence();
 	current = NO_PROGRESS;
 	for (const listener of clearedListeners) listener(true);
 }

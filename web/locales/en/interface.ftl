@@ -771,19 +771,20 @@ success-stay = Stay on this level
 
 ## The robot driving licence, the reward of the whole game (see Robot driving licence in
 ## specs.md): the texts of its card, which the learner prints, then those of the panel that makes
-## it. The card is drawn: a text too long for its place is drawn smaller.
+## it. The card is drawn: its title, the name and its ribbon are drawn smaller when they are too
+## long for their place; the other texts keep their size.
 
 # The title of the card, and of the file.
 licence-title = Robot driving licence
 # The labels of the card, small and gray, each above what it names.
 licence-name = Name
-licence-since = Passed on
+licence-since = Earned on
 licence-until = Valid until
 licence-vehicle = Vehicle
 licence-number = Number
 # Above the words of the language, `repeat`, `if`… as the categories of vehicles of a real licence.
 licence-drives = Drives with
-# The day it was earned, under **Passed on**: `21 January 2027`.
+# The day it was earned, under **Earned on**: `21 January 2027`.
 # $day (Number): the day of the month.
 # $month (String): the name of the month, as the browser writes it in this language.
 # $year (String): the year, in four figures.
@@ -805,11 +806,13 @@ licence-file = stepwise-robot-licence.pdf
 # The title of the panel.
 licence-panel-title = Your robot driving licence
 # The card in the panel, for a screen reader, which can't read a drawing.
-licence-panel-card = Your licence, as it will be printed
+# $day (String): the day it was earned, as `licence-day` writes it.
+# $completed (String): the levels done, as `licence-completed` writes them.
+licence-panel-card = Preview of your licence: earned on { $day }, { $completed }
 # The field of the name, what it shows while it is empty, and the note under it.
 licence-panel-name = Your name
-licence-panel-name-example = First name or nickname
-licence-panel-name-note = Your name is optional. It stays in this browser. A licence without a name has a line to write it on by hand.
+licence-panel-name-placeholder = First name or nickname
+licence-panel-name-note = Your name is optional. It is saved in this browser and never sent. Without it, the licence has a line where you can write it by hand.
 # The main button, which downloads the file, then the one that closes the panel, whose text is
 # `panel-close` once the file is downloaded.
 licence-panel-download = Download my licence

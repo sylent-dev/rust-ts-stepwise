@@ -21,9 +21,11 @@ Sur l’écran d’accueil (**Tous les niveaux**), choisissez un niveau verrouil
 
 ## Le permis de conduire un robot
 
-Une fois tous les niveaux réussis, l’élève obtient un permis de conduire un robot, sur une feuille A4 à télécharger en PDF et à imprimer. Le nom y est facultatif : un permis sans nom a une ligne pointillée pour l’écrire à la main. Une seule feuille suffit donc pour toute une classe : téléchargez un permis sans nom, photocopiez-le et donnez-en un à chaque élève.
+Une fois tous les niveaux réussis, les élèves obtiennent un permis de conduire un robot, sur une feuille A4 à télécharger en PDF et à imprimer. Le bouton **Obtenir mon permis de conduire un robot** l’ouvre, dans le panneau qui s’affiche dès que tous les niveaux sont réussis ; pour l’ouvrir de nouveau, il suffit d’exécuter encore le programme du dernier niveau. Le nom est facultatif : sans lui, le permis a une ligne pointillée où l’écrire à la main.
 
-Un niveau déverrouillé par un code n’est pas un niveau réussi. Les élèves qui ont changé d’ordinateur, puis continué avec un code, n’obtiennent pas leur permis sur le nouvel ordinateur avant d’avoir refait les premiers niveaux : une photocopie est le moyen le plus simple de leur en donner un.
+Une seule feuille suffit donc pour toute une classe : téléchargez un permis sans nom, imprimez-le, photocopiez-le et donnez-en une copie à chaque élève. Stepwise ne donne un permis que dans un navigateur où tous les niveaux sont réussis, et un niveau déverrouillé par un code n’est pas un niveau réussi : réussissez vous-même tous les niveaux, ou partez du permis de l’élève qui termine en premier, téléchargé sans nom.
+
+Pour la même raison, les élèves qui ont changé d’ordinateur, puis continué avec un code, n’obtiennent pas leur permis sur le nouvel ordinateur avant d’y avoir refait les niveaux que le code a sautés. Une photocopie est le moyen le plus simple de leur en donner un.
 
 ## Les codes
 

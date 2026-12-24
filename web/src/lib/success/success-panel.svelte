@@ -7,7 +7,8 @@
      click on the veil or **Stay on this level** closes it, and the keyboard goes back to what held
      it as it opened: the code. After the last level of the game, **All levels** is the main
      button. Once every level is done, on the level that completes them and on the last one, the
-     main button is **Get my robot driving licence** (see Robot driving licence there). The reference is the section *Success panel* of docs/mockups/interface.html. -->
+     main button is **Get my robot driving licence** (see Robot driving licence in specs.md). The
+     reference is the section *Success panel* of docs/mockups/interface.html. -->
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';

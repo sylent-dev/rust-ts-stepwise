@@ -7,10 +7,14 @@
 	import { onMount } from 'svelte';
 	import { beforeNavigate } from '$app/navigation';
 	import { page } from '$app/state';
-	import { followSavedLicence } from '#lib/licence/current-licence.svelte.ts';
+	import { clearLicence, followSavedLicence } from '#lib/licence/current-licence.svelte.ts';
 	import { LICENCE_KEY } from '#lib/licence/saved-licence.ts';
 	import { applicationStarted } from '#lib/page/startup.svelte.ts';
-	import { followClearing, followSavedProgress } from '#lib/progress/current-progress.svelte.ts';
+	import {
+		followClearing,
+		followSavedProgress,
+		onCleared
+	} from '#lib/progress/current-progress.svelte.ts';
 	import { clearedBy, PROGRESS_KEY } from '#lib/progress/saved-progress.ts';
 	import {
 		followSavedSettings,
@@ -29,6 +33,14 @@
 
 	// The page watched the application start (src/app.html): it runs.
 	onMount(applicationStarted);
+
+	// The licence goes with the progress that earned it. Cleared in another tab, it is followed as
+	// what that tab saved (`onstorage`).
+	onMount(() =>
+		onCleared((here) => {
+			if (here) clearLicence();
+		})
+	);
 
 	// A change of language reloaded the page on the screen that the learner left: the next screen
 	// opens as usual.
