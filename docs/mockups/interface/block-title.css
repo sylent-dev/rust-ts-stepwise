@@ -50,3 +50,13 @@
 .title-signature i { display: block; height: 12px; transition: transform var(--duration-appear) var(--ease-appear); aspect-ratio: 3064 / 728; background: currentColor; -webkit-mask: url("../world-elements/daylight/sylent-wordmark.svg") center / contain no-repeat; mask: url("../world-elements/daylight/sylent-wordmark.svg") center / contain no-repeat; }
 .app-window .title-signature:is(:hover, :focus-visible, .is-hovered) { color: var(--text); }
 @media (prefers-reduced-motion: no-preference) { .title-signature:is(:hover:not(:focus-visible), .is-hovered) i { transform: scale(calc(14 / 12)); } }
+
+/* The version: text alone, in the gray of the codes of the languages, without a box under the pointer,
+   since it isn't a button. Its place is open (tabs Version): the bottom right corner, beside the choice of the
+   language, or under the signature. */
+.title-version { position: absolute; z-index: 1; color: var(--weak); font-size: var(--size-small); line-height: 1; }
+:root[data-version="corner"] .title-version { right: var(--space-16); bottom: calc(var(--space-12) + var(--space-8)); }
+:root[data-version="languages"] .title-version { top: var(--space-12); right: 140px; line-height: 30px; }
+:root[data-version="signature"] .title-version { bottom: var(--space-12); left: 50%; transform: translateX(-50%); }
+:root[data-version="signature"] .app-window .title-signature { bottom: calc(var(--space-12) + 14px); }
+.title-window.is-scene:not([data-scene="played"]) .title-version { opacity: 0; }

@@ -9,7 +9,7 @@
 
 const SANDBOX_STARTING_CODE = [
   "# Try anything here: there is no goal.",
-  "# The manual explains every command: Help › Manual, or F1.",
+  "# The manual explains every command: menu Help, or F1.",
 ];
 
 // A program of a learner: their initials, the letters HI, 111 steps counted by the core.

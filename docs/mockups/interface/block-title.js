@@ -21,6 +21,7 @@ function titleWindow({ returning = false, size = [1280, 720], banner = "", overl
       <button type="button" class="app-gear title-gear ${settings ? "is-open" : ""}" title="Settings">${ICONS.gear(20)}</button>
       ${titleLanguages()}
       ${titleSignature(signed)}
+      ${titleVersion()}
     </div>
     ${overlay}
   </div>`;
@@ -41,6 +42,9 @@ document.addEventListener("click", event => {
   if (!button) return;
   button.parentElement.querySelectorAll("button").forEach(other => other.setAttribute("aria-pressed", other === button));
 });
+
+// The version, small and gray, told and not clicked.
+const titleVersion = () => `<span class="title-version" aria-label="Version ${VERSION}">v${VERSION}</span>`;
 
 // The signature (step 27d): the wordmark of Sylent, the owner, from sylent.art, small and gray in the
 // middle of the bottom of the screen, as a painter signs a canvas, the robot having just painted the
