@@ -39,7 +39,8 @@ function levelMap(map, size = 40) {
   // The goal stroke follows its own path, never a goal cell beside it that the path doesn't reach.
   for (const stroke of goals.paints ?? []) {
     const sides = pathSides(stroke.path);
-    for (const at of stroke.path) add(at, { goalPaint: stroke.color, goalAround: sides[key(at)] });
+    // Two strokes that cross on a cell keep the sides of both, as in the core.
+    for (const at of stroke.path) add(at, { goalPaint: stroke.color, goalAround: [...extras[key(at)]?.goalAround ?? [], ...sides[key(at)]] });
   }
   for (const at of goals.items_at ?? []) add(at, { goalItem: true });
   add(map.robot.at, { robot: map.robot.facing, carrying: map.robot.carrying ?? false });

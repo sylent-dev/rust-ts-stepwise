@@ -421,28 +421,30 @@ while true:
 
 // A tree in a room as wide as it: from the bottom to the top, two cells of trunk, its stages of three
 // rows, each row two cells shorter on each side than the one below and each stage starting one cell
-// shorter than the one below, then its star. The trunk and the branches are one blue path, which comes
-// back on its cells as the robot does.
+// shorter than the one below, then its star.
 function treeOf(base) {
   const stages = base - 4;
   const foot = 3 * stages + 2;
-  const blue = [[base, foot], [base, foot - 1]];
-  const tips = [];
+  // The length of the branches of each row, from the bottom.
   const rows = [...Array(stages)].flatMap((_, stage) => [0, 2, 4].map(less => base - stage - less));
-  rows.forEach((length, index) => {
-    const y = foot - 2 - index;
-    blue.push([base, y]);
-    for (const side of [1, -1]) {
-      const cells = [...Array(length - 1)].map((_, step) => [base + side * (step + 1), y]);
-      blue.push(...cells, ...cells.slice(0, -1).reverse(), ...(cells.length ? [[base, y]] : []));
-      tips.push([base + side * length, y]);
-    }
-  });
+  const stroke = (color, path) => ({ color, path });
   return {
     terrain: Array(foot + 1).fill(".".repeat(2 * base + 1)).join("\n"),
     robot: { at: [base, foot], facing: "east" },
     goals: {
-      paints: [{ color: "blue", path: blue }, ...tips.map(cell => ({ color: "red", path: [cell] })), { color: "yellow", path: [[base, 0]] }],
+      paints: [
+        stroke("blue", [...Array(foot)].map((_, step) => [base, foot - step])),
+        ...rows.flatMap((length, index) => {
+          const y = foot - 2 - index;
+          const branches = [...Array(2 * length - 1)].map((_, step) => [base - length + 1 + step, y]);
+          return [
+            stroke("blue", branches),
+            stroke("red", [[base - length, y]]),
+            stroke("red", [[base + length, y]]),
+          ];
+        }),
+        stroke("yellow", [[base, 0]]),
+      ],
       nothing_else_painted: true,
     },
   };
@@ -450,13 +452,13 @@ function treeOf(base) {
 
 LEVELS.push({
   chapter: "challenges",
-  name: "king-of-the-forest",
-  title: "King of the forest",
-  title_fr: "Roi des forêts",
-  goal: "Paint the great tree: blue branches with red tips, and a yellow star at the top. The tree is as wide as the room, never the same size.",
+  name: "christmas-tree",
+  title: "Christmas tree",
+  title_fr: "Le sapin de Noël",
+  goal: "Paint the Christmas tree: blue branches with red tips, and a yellow star at the top. The tree is as wide as the room, never the same size.",
   brings: { words: [], commands: [], elements: [] },
   starting_code: `
-# Paint the great tree, on every map
+# Paint the Christmas tree, on every map
 `,
   maps: [5, 6, 7].map(treeOf),
   solution: `
@@ -502,7 +504,7 @@ while base > 4:
 start_painting(yellow)
 stop_painting()
 `,
-  notes: "The real silhouette of a fir, on the largest map of the game, 15 cells by 12: stages that overlap, each of three rows two cells shorter on each side than the one below, and each stage starting one cell shorter than the stage below. A rule inside a rule, read on the drawing: 5, 3, 1 on map 1, a single stage; then a second stage on map 2, and a third on map 3, 7, 5, 3, then 6, 4, 2, then 5, 3, 1. From the smallest tree to the largest (the owner, 2026-12-24), so that the level doesn't open on its whole drawing: the learner finds the row first, passes map 1, and the stages come after. The whole of Teach the robot in one program: a function for a branch, a function for a row that calls it, a loop for the stages; the learner who cuts the drawing into pieces writes each of them once. Its weakness: the longest program of the game, and a rule to find that a goal in one sentence doesn't say. Chosen by the owner on 2026-12-24 over a tree cut in the walls, which say where a branch ends, so that <code>while front_is_clear()</code> is enough and the rule never needed; the same tree without its stages, a comb more than a fir; its garland alone, in one stroke; and a tree of trees, a fractal, kept in the backlog. No hint: the challenges leave the learner alone.",
+  notes: "The real silhouette of a fir, on the largest map of the game, 15 cells by 12: stages that overlap, each of three rows two cells shorter on each side than the one below, and each stage starting one cell shorter than the stage below. A rule inside a rule, read on the drawing: 5, 3, 1 on map 1, a single stage; then a second stage on map 2, and a third on map 3, 7, 5, 3, then 6, 4, 2, then 5, 3, 1. From the smallest tree to the largest (the owner, 2026-12-24), so that the level doesn't open on its whole drawing: the learner finds the row first, passes map 1, and the stages come after. The whole of Teach the robot in one program: a function for a branch, a function for a row that calls it, a loop for the stages; the learner who cuts the drawing into pieces writes each of them once. Its weakness: the longest program of the game, and a rule to find that a goal in one sentence doesn't say. Chosen and named by the owner on 2026-12-24, over a tree cut in the walls, which say where a branch ends, so that <code>while front_is_clear()</code> is enough and the rule never needed; the same tree without its stages, a comb more than a fir; its garland alone, in one stroke; and a tree of trees, a fractal, kept in the backlog. No hint: the challenges leave the learner alone.",
 });
 
 LEVELS.push({

@@ -70,7 +70,7 @@ const LEVELS = [
     goals: { paints: [3, 5, 7].map(x => ({ color: "yellow", path: [[x, 2]] })) },
   },
   {
-    title: "68. Escape the maze", size: 64,
+    title: "70. Escape the maze", size: 64,
     rows: ["...#...#.", "##.#.#.#.", ".#...#.#.", ".#####.#.", "...#...#.", ".#.#.###.", ".#......."],
     robot: [0, 0, "east"], paints: [{ color: "red", path: [[8, 6]] }], goals: { robotAt: [7, 6] },
   },
