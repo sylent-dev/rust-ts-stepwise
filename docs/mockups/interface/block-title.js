@@ -6,8 +6,9 @@
 
 // `returning` shows Continue in place of Play, `settings` marks the gear as open, `banner` goes at the
 // top of the screen and `overlay` over it. `scene` draws the screen as its scene starts, with the robot
-// and the layer of its paint; the scene plays it (block-title-scene.js).
-function titleWindow({ returning = false, size = [1280, 720], banner = "", overlay = "", settings = false, scene = false } = {}) {
+// and the layer of its paint; the scene plays it (block-title-scene.js). `signature` is who made
+// Stepwise (section-signature.js).
+function titleWindow({ returning = false, size = [1280, 720], banner = "", overlay = "", settings = false, scene = false, signature = "" } = {}) {
   return `<div class="app-window title-window ${scene ? "is-scene" : ""}" style="width:${size[0]}px;height:${size[1]}px">
     ${banner}
     <div class="title-stage">
@@ -19,6 +20,7 @@ function titleWindow({ returning = false, size = [1280, 720], banner = "", overl
       ${scene ? '<canvas class="title-paint" aria-hidden="true"></canvas><img class="title-robot" src="world-elements/daylight/robot.svg" alt=""><svg class="title-way" aria-hidden="true"><filter id="title-goo" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="7.55"/><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 24 -11"/></filter><path/></svg>' : ""}
       <button type="button" class="app-gear title-gear ${settings ? "is-open" : ""}" title="Settings">${ICONS.gear(20)}</button>
       ${titleLanguages()}
+      ${signature}
     </div>
     ${overlay}
   </div>`;
