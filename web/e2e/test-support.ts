@@ -510,7 +510,7 @@ export function signature(page: Page): Locator {
 
 /**
  * Whether the title screen is at rest, as the learner sees it once its scene has ended: the name
- * whole, the head of the logo and Play there, the robot gone.
+ * whole, the head of the logo, Play and the signature there, the robot gone.
  */
 export async function expectTitleAtRest(page: Page): Promise<void> {
 	const title = page.getByRole('heading', { level: 1 });

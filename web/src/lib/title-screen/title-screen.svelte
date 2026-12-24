@@ -2,10 +2,11 @@
      Stepwise, large, and one button, **Play** until the learner has opened a level, then
      **Continue**, both leading to the home screen; the gear of the settings in the top right
      corner, **EN · FR** beside it, the signature of the owner at its bottom, and nothing else, so
-     that it stays as light as it can. Each time it opens, its scene plays: the robot paints the name and becomes the head of the logo,
-     then **Play** comes, the grid of the ground fading in the whole time (title-scene.ts). A
-     click or a key ends it at once; a learner who asked for less motion sees the screen at rest,
-     and so does one who has just chosen a language, which reloads the page. -->
+     that it stays as light as it can. Each time it opens, its scene plays: the robot paints the
+     name and becomes the head of the logo, then **Play** comes with the signature, the grid of the
+     ground fading in the whole time (title-scene.ts). A click or a key ends it at once; a learner
+     who asked for less motion sees the screen at rest, and so does one who has just chosen a
+     language, which reloads the page. -->
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { goto, preloadData } from '$app/navigation';

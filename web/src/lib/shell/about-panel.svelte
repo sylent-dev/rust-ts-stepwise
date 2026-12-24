@@ -21,9 +21,10 @@
 		<p class="author">
 			<MarkedText text={t('about-author')} />
 			<span aria-hidden="true">·</span>
-			<a href="https://{AUTHOR_SITE}/" target="_blank" rel="noopener"
-				>{AUTHOR_SITE}<span class="said">{t('screen-other-tab')}</span></a
-			>
+			<a href="https://{AUTHOR_SITE}/" target="_blank" rel="noopener">
+				{AUTHOR_SITE}
+				<span class="said">{t('screen-other-tab')}</span>
+			</a>
 		</p>
 		<p>{t('about-sharing')}</p>
 	</div>

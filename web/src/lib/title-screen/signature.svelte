@@ -47,13 +47,14 @@
 		color: var(--text);
 	}
 
-	button:is(:hover, :focus-visible) :global(svg) {
+	/* Never with the ring of the keyboard, which it would touch. */
+	button:hover:not(:focus-visible) :global(svg) {
 		transform: scale(calc(var(--height-pointed) / var(--height)));
 	}
 
 	/* A learner who asked for less motion sees its color change alone. */
 	@media (prefers-reduced-motion: reduce) {
-		button:is(:hover, :focus-visible) :global(svg) {
+		button:hover:not(:focus-visible) :global(svg) {
 			transform: none;
 		}
 	}

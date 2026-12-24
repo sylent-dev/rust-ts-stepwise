@@ -153,6 +153,16 @@ test.describe('The scene', () => {
 		await expect(page).toHaveURL(/\/levels$/);
 	});
 
+	test('hides the signature, whose place only ends it at a click', async ({ page }) => {
+		await page.goto('');
+		await expect(titleScreen(page)).toHaveAttribute('data-scene', 'playing');
+		await expect(signature(page).locator('..')).toHaveCSS('opacity', '0');
+		await signature(page).click({ force: true });
+		await expect(titleScreen(page)).toHaveAttribute('data-scene', 'played');
+		await expect(page.getByRole('dialog')).toHaveCount(0);
+		await expectTitleAtRest(page);
+	});
+
 	test('ends at once at a key, and Tab still reaches Play', async ({ page }) => {
 		await page.goto('');
 		await expect(titleScreen(page)).toHaveAttribute('data-scene', 'playing');

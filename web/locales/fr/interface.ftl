@@ -377,7 +377,7 @@ settings-clear-done-note = Chaque niveau est revenu à son état de départ.
 about-title = À propos de { app-name }
 about-author-name = Sylent
 about-author = Créé par **{ about-author-name }**
-about-sharing = Le programme est un logiciel libre ; les niveaux et les dessins sont partagés sous licence Creative Commons. Sans garantie.
+about-sharing = Le programme est un logiciel libre, et les niveaux et les dessins sont partagés sous licence Creative Commons. Sans garantie.
 
 ## The panel of the keyboard shortcuts: the titles of its groups, then the rows that the text of
 ## a command doesn't name. Its title is the text of the command that opens it.
