@@ -3,7 +3,7 @@ version = 1
 level_code = "LITTLE-DRAGON"
 
 starting_code = '''
-# Bring every item to its slot, on every map
+# Bring every item to the slots, on every map
 '''
 
 [[maps]]

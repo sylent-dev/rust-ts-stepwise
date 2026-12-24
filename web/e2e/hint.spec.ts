@@ -11,6 +11,7 @@ import {
 	codeText,
 	control,
 	expect,
+	LAST_LEVEL,
 	openLevelWith,
 	openSandbox,
 	savedLevel,
@@ -31,17 +32,6 @@ const TITLE = 'First steps';
  * ends it: the tests also build a `RegExp` from it, where the mark is a sign.
  */
 const HINT = 'where does the robot stop, and why there';
-
-/**
- * The last level, Escape the maze, a level of Challenges, which have no hint: its number, its stable
- * name, its title, and the stable name of the level before it, done so that it is open.
- */
-const LAST_LEVEL = {
-	number: 70,
-	name: 'escape-the-maze',
-	title: 'Escape the maze',
-	levelBefore: 'christmas-tree'
-};
 
 /** A program that ends without meeting the goal of the level, one cell short of three. */
 const SHORT = 'forward()\n';

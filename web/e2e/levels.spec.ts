@@ -14,6 +14,7 @@ import {
 	editorSays,
 	expect,
 	expectCode,
+	LAST_LEVEL,
 	levelsDone,
 	lineOf,
 	litPadlocks,
@@ -26,12 +27,6 @@ import {
 	writeCode,
 	writeOver
 } from './test-support.ts';
-
-/**
- * The last level of the website, which moves as the levels are written: its number, which is the
- * count of the levels, and the stable name of the level before it, which opens it once done.
- */
-const LAST_LEVEL = { number: 70, levelBefore: 'christmas-tree' };
 
 /**
  * Tell me how far, the first level whose goal reads the console: its number, and the stable name of

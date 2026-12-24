@@ -348,7 +348,7 @@ LEVELS.push({
   goal: "Bring every item to the slots, one item per slot. The items change on each map.",
   brings: { words: [], commands: [], elements: [] },
   starting_code: `
-# Bring every item to its slot, on every map
+# Bring every item to the slots, on every map
 `,
   maps: [[9, [3, 6, 8]], [14, [2, 5, 6, 10, 13]], [11, [1, 4, 9, 11]]].map(([last, items]) => ({
     terrain: hallOverAlcove(last, items.length),
@@ -357,8 +357,8 @@ LEVELS.push({
     goals: { items_at: items.map((_, index) => [0, index + 1]) },
   })),
   solution: `
-function walk(steps):
-    repeat steps:
+function walk(distance):
+    repeat distance:
         forward()
 
 function walk_to_wall():
@@ -386,7 +386,7 @@ while true:
     walk_to_wall()
     turn_right()
 `,
-  notes: "The only challenge that carries: the eight others paint, measure or read colors, and the pincer isn't seen again after Teach the robot. One trip per item, each alike but for one number, the depth of the slot, which grows by one at each trip: a big problem cut into the same small one, done again. Two ways at least: count the items stored, or go down the alcove until the wall or an item is in front, without any variable, the items piling up from the bottom. On map 3, an item lies on the last cell, against the wall: a program that stops at the wall without looking at its cell leaves it there. A slot forgotten is seen at once: the second <code>drop()</code> on the same cell stops the program. Its weakness: a long run, 362 steps on map 2, for which the speeds are made; and twenty-five lines, as The longer side, most of them known. Chosen by the owner on 2026-12-24 over three other classics: a sort of the colors of a hall, the prime numbers painted in one, and a number written in binary on the floor. No hint: the challenges leave the learner alone.",
+  notes: "The only challenge that carries: the nine others paint, measure or read colors, and the pincer isn't seen again after Teach the robot. One trip per item, each alike but for one number, the depth of the slot, which grows by one at each trip: a big problem cut into the same small one, done again. Two ways at least: count the items stored, or go down the alcove until the wall or an item is in front, without any variable, the items piling up from the bottom. On map 3, an item lies on the last cell, against the wall: a program that stops at the wall without looking at its cell leaves it there. A slot forgotten is seen at once: the second <code>drop()</code> on the same cell stops the program. Its weakness: a long run, 362 steps on map 2, for which the speeds are made; and twenty-five lines, as The longer side, most of them known. Chosen by the owner on 2026-12-24 over three other classics: a sort of the colors of a hall, the prime numbers painted in one, and a number written in binary on the floor. No hint: the challenges leave the learner alone.",
 });
 
 LEVELS.push({
@@ -455,15 +455,15 @@ LEVELS.push({
   name: "christmas-tree",
   title: "Christmas tree",
   title_fr: "Le sapin de Noël",
-  goal: "Paint the Christmas tree: blue branches with red tips, and a yellow star at the top. The tree is as wide as the room, never the same size.",
+  goal: "Paint the Christmas tree blue, the end of each branch red and the star at the top yellow: the tree has a different size on each map.",
   brings: { words: [], commands: [], elements: [] },
   starting_code: `
 # Paint the Christmas tree, on every map
 `,
   maps: [5, 6, 7].map(treeOf),
   solution: `
-function walk(steps):
-    repeat steps:
+function walk(distance):
+    repeat distance:
         forward()
 
 function turn_around():

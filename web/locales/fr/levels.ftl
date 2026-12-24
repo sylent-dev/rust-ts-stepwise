@@ -297,7 +297,7 @@ level-the-snail-title = L’escargot
 level-the-snail-goal = Peins toute la pièce en bleu : elle n’a jamais la même taille.
 
 level-christmas-tree-title = Le sapin de Noël
-level-christmas-tree-goal = Peins le sapin de Noël : des branches bleues au bout rouge, et une étoile jaune au sommet. Le sapin est aussi large que la pièce, et n’a jamais la même taille.
+level-christmas-tree-goal = Peins en bleu le sapin de Noël, en rouge le bout de chaque branche et en jaune l’étoile tout en haut : le sapin a une taille différente sur chaque carte.
 
 level-escape-the-maze-title = Le labyrinthe
 level-escape-the-maze-goal = Arrête-toi devant la case rouge du labyrinthe : il n’est jamais le même.

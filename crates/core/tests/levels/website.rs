@@ -1114,8 +1114,8 @@ while front_is_clear():
         mistake: "paints one stage alone, each row two cells shorter than the one below",
         refused_on: &[2, 3],
         program: "\
-function walk(steps):
-    repeat steps:
+function walk(distance):
+    repeat distance:
         forward()
 
 function turn_around():

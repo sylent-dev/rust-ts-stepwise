@@ -20,7 +20,7 @@ export const LARGEST_SCENE_CELL = 40;
 
 /**
  * The most steps that the scene plays a code for. A code that passed a map ended there: the
- * solutions of the levels run 273 steps at most, in a tenth of a millisecond. One that runs longer
+ * solutions of the levels run 675 steps at most, in a tenth of a millisecond. One that runs longer
  * no longer ends, on a map that a later version changed, and its scene shows the start.
  */
 export const MOST_STEPS = 100_000;

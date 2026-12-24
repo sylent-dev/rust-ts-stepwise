@@ -1,15 +1,15 @@
 // The success panel (see Level screen in specs.md): it comes once the robot has hopped, at every
 // speed, says the level, its maps, the numbers and the words of the code that passed it, and leads
 // to the next level, back to the code or to all the levels. On level 2, Around the corner, a level
-// of one map, on level 12, Where is the wall?, a level of three maps, and on level 70, Escape the
-// maze, the last level of the game. The tests of its wait hold the clock of the page, which they
-// move by hand.
+// of one map, on level 12, Where is the wall?, a level of three maps, and on the last level of the
+// game, Escape the maze. The tests of its wait hold the clock of the page, which they move by hand.
 import type { Locator, Page } from '@playwright/test';
 import {
 	codeOf,
 	control,
 	expect,
 	holdClock,
+	LAST_LEVEL,
 	leanOn,
 	menuName,
 	openLevelWith,
@@ -27,7 +27,7 @@ const AROUND_THE_CORNER =
 /** A program that walks to the wall on the three maps of level 12, its solution. */
 const WALK = 'repeat 9:\n    if front_is_clear():\n        forward()\n';
 
-/** A program that follows the right wall out of the three mazes of level 70, its solution. */
+/** A program that follows the right wall out of the three mazes of the last level, its solution. */
 const ESCAPE = [
 	'while true:',
 	'    if front_is(red):',
@@ -246,14 +246,17 @@ test('A level of several maps says them, and its steps on the last map', async (
 });
 
 test('After the last level of the game, All levels is the main button', async ({ page }) => {
-	await openLevel(page, 70, { before: 'christmas-tree', level: 'escape-the-maze' });
+	await openLevel(page, LAST_LEVEL.number, {
+		before: LAST_LEVEL.levelBefore,
+		level: LAST_LEVEL.name
+	});
 	await writeCode(page, ESCAPE);
 	for (const map of [1, 2, 3]) {
 		await page.getByRole('tab', { name: `Map ${String(map)}` }).click();
 		await control(page, 'Run').click();
 	}
 	await expect(stateOf(page)).toHaveText('Ended · level done');
-	const panel = panelOf(page, 70);
+	const panel = panelOf(page, LAST_LEVEL.number);
 	await expect(panel).toBeVisible();
 	const home = panel.getByRole('button', { name: 'All levels' });
 	await expect(home).toBeFocused();

@@ -511,7 +511,7 @@ starting_code = '''
 [[levels]]
 name = "moving-day"
 starting_code = '''
-# Apporte chaque objet à son emplacement, sur chaque carte
+# Apporte tous les objets aux emplacements, sur chaque carte
 '''
 
 [[levels]]

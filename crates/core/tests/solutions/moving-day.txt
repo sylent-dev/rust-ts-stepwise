@@ -1,5 +1,5 @@
-function walk(steps):
-    repeat steps:
+function walk(distance):
+    repeat distance:
         forward()
 
 function walk_to_wall():

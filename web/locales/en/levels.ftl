@@ -312,7 +312,7 @@ level-the-snail-title = The snail
 level-the-snail-goal = Paint the whole room blue: the room is never the same size.
 
 level-christmas-tree-title = Christmas tree
-level-christmas-tree-goal = Paint the Christmas tree: blue branches with red tips, and a yellow star at the top. The tree is as wide as the room, never the same size.
+level-christmas-tree-goal = Paint the Christmas tree blue, the end of each branch red and the star at the top yellow: the tree has a different size on each map.
 
 level-escape-the-maze-title = Escape the maze
 level-escape-the-maze-goal = Stop in front of the red cell of the maze, never the same maze.
