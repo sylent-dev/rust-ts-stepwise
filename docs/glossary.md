@@ -116,6 +116,8 @@ How a text is written (its voice, its capitals, its punctuation, its numbers) is
 | Going through the command menu with the arrows | *move* | *parcourir* | | In the line of its keys. French: never *déplacer*, the move being the robot’s. |
 | Typing in the command menu | *type to search* | *taper pour filtrer* | | French: *filtrer*, shorter than *rechercher*, keeps the line of the keys within the menu in a window of 1,280 pixels. |
 | The keys named by a word | **Shift**, **Enter**, **Esc**, **Space** | **Maj**, **Entrée**, **Échap**, **Espace** | | **Ctrl**, **Cmd**, **Alt** and **Tab** are the same in both. French: as French keyboards and software name them. |
+| The panel that says who made Stepwise | **About Stepwise** | **À propos de Stepwise** | | From the signature of the title screen and the menu **Help**. *Made by Sylent*, *Créé par Sylent*. |
+| How Stepwise is shared | *free software*, *Creative Commons* | *logiciel libre*, *licence Creative Commons* | | In the panel **About Stepwise**. French: *libre*, never *gratuit*, the other meaning of *free*; *licence*, with a *c*. |
 | The panel of the settings | **Settings** | **Réglages** | | French: never *Paramètres*, the parameters of a function. |
 | The two themes | **Day Desk**, **Night Desk** | **Jour**, **Nuit** | | French: two short and common words rather than a translation. |
 | A sound setting turned off or on | **Off**, **On** | **Désactivés**, **Activés**; **Désactivée**, **Activée** | | French: agreed with *les sons* and *la musique*. |
@@ -126,7 +128,7 @@ How a text is written (its voice, its capitals, its punctuation, its numbers) is
 
 | Thing | Word | French | Not | Note |
 |---|---|---|---|---|
-| What runs | *program* | *programme* | | |
+| What runs | *program* | *programme* | | In the panel **About Stepwise** alone, *the program* is Stepwise itself. |
 | What the learner writes | *code* | *code* | | *your code*. |
 | A line of the code or of the console | *line* | *ligne* | | A line of paint on the map is named with its color (*the red line*, see The map). French: a line, a block or a text *contient* what it holds; a cell *a* its item (*Une case a un seul objet à la fois.*). |
 | What a line says to do | *instruction* | *instruction* | *statement* | *One instruction per line.* |

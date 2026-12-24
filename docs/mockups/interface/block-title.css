@@ -28,7 +28,7 @@
 .title-morph { position: absolute; z-index: 3; pointer-events: none; }
 .title-morph svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .title-way { position: absolute; width: 0; height: 0; visibility: hidden; }
-.title-window.is-scene:not([data-scene="played"]) :is(.title-name img, .title-play) { opacity: 0; }
+.title-window.is-scene:not([data-scene="played"]) :is(.title-name img, .title-play, .title-signature) { opacity: 0; }
 .title-window.is-scene:not([data-scene="played"]) .title-name span { clip-path: inset(0 100% 0 0); }
 .title-window.is-scene:not([data-scene="played"]) .title-grid { opacity: 0; }
 
@@ -40,3 +40,13 @@
 .app-window .title-languages button { height: 30px; padding: 0 var(--space-6); background: none; border: 0; border-radius: var(--radius); color: var(--weak); font: inherit; font-weight: var(--weight-control); letter-spacing: var(--tracking-label); }
 .app-window .title-languages button:hover { background: var(--band-hover); color: var(--text); }
 .app-window .title-languages button[aria-pressed="true"] { color: var(--text); font-weight: var(--weight-strong); }
+
+/* The signature, at the bottom of the screen: the wordmark is a mask, so that it takes the gray of the
+   codes of the languages in both themes. Its height is its own, 12 pixels; under the pointer,
+   it grows to 14 and takes the color of the text (chosen by the owner on 2026-12-24, over a stroke of
+   yellow paint under it). It grows by a transform, so that nothing moves around it. It only takes
+   its color with the keyboard, whose ring it would touch, and for a learner who asked for less motion. */
+.app-window .title-signature { position: absolute; z-index: 1; bottom: var(--space-12); left: 50%; padding: var(--space-8); background: none; border: 0; color: var(--weak); transform: translateX(-50%); transition: color var(--duration-appear) var(--ease-appear); cursor: pointer; }
+.title-signature i { display: block; height: 12px; transition: transform var(--duration-appear) var(--ease-appear); aspect-ratio: 3064 / 728; background: currentColor; -webkit-mask: url("../world-elements/daylight/sylent-wordmark.svg") center / contain no-repeat; mask: url("../world-elements/daylight/sylent-wordmark.svg") center / contain no-repeat; }
+.app-window .title-signature:is(:hover, :focus-visible, .is-hovered) { color: var(--text); }
+@media (prefers-reduced-motion: no-preference) { .title-signature:is(:hover:not(:focus-visible), .is-hovered) i { transform: scale(calc(14 / 12)); } }

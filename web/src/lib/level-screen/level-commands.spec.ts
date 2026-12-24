@@ -101,7 +101,8 @@ describe('levelCommands', () => {
 			'Reset',
 			'Look up in the manual',
 			'Legend of the map',
-			'Keyboard shortcuts'
+			'Keyboard shortcuts',
+			'About Stepwise'
 		]);
 	});
 
@@ -214,7 +215,8 @@ describe('levelCommands', () => {
 			'commands',
 			'toggle-breakpoint',
 			'look-up',
-			'keyboard-shortcuts'
+			'keyboard-shortcuts',
+			'about'
 		]);
 	});
 
@@ -281,12 +283,13 @@ describe('levelCommands', () => {
 		expect(commands['remove-all-breakpoints'].shortcut).toBeUndefined();
 	});
 
-	it('can only open the goal and show the shortcuts while the screen has neither editor nor program', () => {
+	it('can only open the goal, show the shortcuts and About while the screen has neither editor nor program', () => {
 		const commands = levelCommands(screenWith(), 'other');
 
 		expect(LEVEL_COMMANDS.filter((name) => commands[name].enabled)).toEqual([
 			'goal',
-			'keyboard-shortcuts'
+			'keyboard-shortcuts',
+			'about'
 		]);
 		expect(() => {
 			for (const name of LEVEL_COMMANDS) commands[name].run();
@@ -378,6 +381,17 @@ describe('levelCommands', () => {
 		expect([shortcuts.shortcut, shortcuts.alsoHeard]).toEqual([undefined, undefined]);
 	});
 
+	it('opens the panel About, at any moment, without a shortcut of its own', () => {
+		const screen = screenWith();
+		const { about } = levelCommands(screen, 'other');
+
+		expect(about.enabled).toBe(true);
+		about.run();
+
+		expect(screen.aboutPanels).toBe(1);
+		expect([about.shortcut, about.alsoHeard]).toEqual([undefined, undefined]);
+	});
+
 	it('opens the legend of the map once the screen has its map, without a shortcut of its own', () => {
 		let program: ProgramControls | undefined = undefined;
 		const screen = screenWith(undefined, false, () => program);
@@ -418,6 +432,7 @@ describe('levelCommands', () => {
 			'F10',
 			'Ctrl+Shift+Enter',
 			'F1',
+			undefined,
 			undefined,
 			undefined
 		]);

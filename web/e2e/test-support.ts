@@ -503,15 +503,21 @@ export function sceneRobot(page: Page): Locator {
 	return titleScreen(page).locator('img.robot');
 }
 
+/** The signature of the title screen: the wordmark of Sylent, at its bottom. */
+export function signature(page: Page): Locator {
+	return page.getByRole('button', { name: 'Sylent' });
+}
+
 /**
  * Whether the title screen is at rest, as the learner sees it once its scene has ended: the name
- * whole, the head of the logo and Play there, the robot gone.
+ * whole, the head of the logo, Play and the signature there, the robot gone.
  */
 export async function expectTitleAtRest(page: Page): Promise<void> {
 	const title = page.getByRole('heading', { level: 1 });
 	await expect(title.locator('span span')).toHaveCSS('clip-path', 'none');
 	await expect(title.locator('img')).toHaveCSS('opacity', '1');
 	await expect(page.getByRole('button', { name: /^(Play|Continue)$/u })).toHaveCSS('opacity', '1');
+	await expect(signature(page).locator('..')).toHaveCSS('opacity', '1');
 	await expect(sceneRobot(page)).toHaveCount(0);
 }
 

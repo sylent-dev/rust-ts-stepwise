@@ -1,11 +1,12 @@
 <!-- The title screen, the first one, as games open (see Title screen in specs.md): the name of
      Stepwise, large, and one button, **Play** until the learner has opened a level, then
      **Continue**, both leading to the home screen; the gear of the settings in the top right
-     corner, **EN · FR** beside it, and nothing else, so that it stays as light as it can. Each
-     time it opens, its scene plays: the robot paints the name and becomes the head of the logo,
-     then **Play** comes, the grid of the ground fading in the whole time (title-scene.ts). A
-     click or a key ends it at once; a learner who asked for less motion sees the screen at rest,
-     and so does one who has just chosen a language, which reloads the page. -->
+     corner, **EN · FR** beside it, the signature of the owner at its bottom, and nothing else, so
+     that it stays as light as it can. Each time it opens, its scene plays: the robot paints the
+     name and becomes the head of the logo, then **Play** comes with the signature, the grid of the
+     ground fading in the whole time (title-scene.ts). A click or a key ends it at once; a learner
+     who asked for less motion sees the screen at rest, and so does one who has just chosen a
+     language, which reloads the page. -->
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { goto, preloadData } from '$app/navigation';
@@ -27,6 +28,7 @@
 		type SceneParts
 	} from './title-scene.ts';
 	import LanguageCodes from './language-codes.svelte';
+	import Signature from './signature.svelte';
 
 	/**
 	 * Where the scene stands: waiting for the fonts, the head and the robot, so that the letters are
@@ -157,6 +159,7 @@
 		<LanguageCodes />
 		<SettingsButton gear />
 	</div>
+	<div class="signature"><Signature /></div>
 </main>
 
 <style>
@@ -231,9 +234,17 @@
 		gap: var(--space-8);
 	}
 
-	/* Until the head is there, the grid of the ground and Play wait hidden. The grid fades in over
-	   the whole scene; Play once the head is there, coming down 10 pixels into its place, as the
-	   mock-up draws it, tuned by eye. */
+	/* The signature, in the middle of the bottom of the screen. */
+	.signature {
+		position: absolute;
+		bottom: var(--space-12);
+		left: 50%;
+		transform: translateX(-50%);
+	}
+
+	/* Until the head is there, the grid of the ground, Play and the signature wait hidden. The grid
+	   fades in over the whole scene; Play once the head is there, coming down 10 pixels into its
+	   place, as the mock-up draws it, tuned by eye; the signature with it, in its place. */
 	main[data-scene='waiting']::before {
 		opacity: 0;
 	}
@@ -242,13 +253,17 @@
 		animation: appear var(--scene-time) var(--ease-move) both;
 	}
 
-	:is([data-scene='waiting'], [data-scene='playing']) .play {
+	:is([data-scene='waiting'], [data-scene='playing']) :is(.play, .signature) {
 		opacity: 0;
 		pointer-events: none;
 	}
 
 	[data-scene='arriving'] .play {
 		animation: come var(--play-time) var(--ease-appear) both;
+	}
+
+	[data-scene='arriving'] .signature {
+		animation: appear var(--play-time) var(--ease-appear) both;
 	}
 
 	@keyframes appear {

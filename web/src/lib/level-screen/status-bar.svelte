@@ -182,7 +182,8 @@
 	}
 
 	/* The number of errors lists them in the console: a button that keeps the look of the text
-	   of the bar, its line under the pointer. */
+	   of the bar, in the color of the text under the pointer, never underlined (decided on
+	   2026-12-24, as the links); on a bar that takes a color, its tip alone answers. */
 	.errors {
 		padding: 0;
 		border: 0;
@@ -192,7 +193,7 @@
 	}
 
 	.errors:hover {
-		text-decoration: underline;
+		color: var(--text);
 	}
 
 	/* The bar takes the color of the state of the program, as in a code editor; its texts take

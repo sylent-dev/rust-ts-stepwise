@@ -290,32 +290,32 @@ test('Escape in a menu of the header, or under a panel, leaves the goal open; a 
 	await expect(bubble).toBeVisible();
 
 	const help = page.getByRole('menuitem', { name: 'Help', exact: true });
-	const shortcuts = page.getByRole('menu').getByRole('menuitem', { name: 'Keyboard shortcuts' });
+	const last = page.getByRole('menu').getByRole('menuitem', { name: 'About Stepwise' });
 	await help.focus();
 	await page.keyboard.press('Enter');
-	await expect(shortcuts).toBeVisible();
+	await expect(last).toBeVisible();
 	await page.keyboard.press('Escape');
-	await expect(shortcuts).toBeHidden();
+	await expect(last).toBeHidden();
 	await expect(bubble).toBeVisible();
 
 	await page.keyboard.press('Enter');
 	await page.keyboard.press('End');
 	await page.keyboard.press('Enter');
-	const panel = page.getByRole('dialog', { name: 'Keyboard shortcuts' });
+	const panel = page.getByRole('dialog', { name: 'About Stepwise' });
 	await expect(panel).toBeVisible();
 	await page.keyboard.press('Escape');
 	await expect(panel).toBeHidden();
 	await expect(bubble).toBeVisible();
 
-	// The row of the menu lies partly over the bubble: the press reaches it there.
+	// The last row of the menu lies partly over the bubble: the press reaches it there.
 	await help.focus();
 	await page.keyboard.press('Enter');
-	const row = await shortcuts.boundingBox();
+	const row = await last.boundingBox();
 	const over = await bubble.boundingBox();
 	if (!row || !over) throw new Error('the row or the bubble is not drawn');
 	expect(row.x + row.width).toBeGreaterThan(over.x + 8);
 	expect(row.y).toBeGreaterThan(over.y);
-	await shortcuts.click({ position: { x: row.width - 4, y: row.height / 2 } });
+	await last.click({ position: { x: row.width - 4, y: row.height / 2 } });
 	await expect(panel).toBeVisible();
 });
 

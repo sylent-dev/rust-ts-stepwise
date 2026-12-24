@@ -2,7 +2,7 @@
      its title, × in its corner, then what it holds. Escape, × or a click on the veil closes it; a
      confirmation has no ×, its **Cancel** does it (confirmation.svelte). The veil keeps the keys
      in the panel, and gives the focus back once it closes (veil.svelte). It is there at once,
-     without a motion (see Motion in docs/design-system.md). -->
+     without a motion, but for one that `rises` (see Motion in docs/design-system.md). -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import { t } from '#lib/i18n.ts';
@@ -24,6 +24,11 @@
 		 * announces it as an alert, and reads what describes it.
 		 */
 		alert?: boolean;
+		/**
+		 * Whether it rises a little as it fades in with its veil, as the success panel rises: only
+		 * for a panel opened once in a while, never in the middle of the work.
+		 */
+		rises?: boolean;
 		children: Snippet;
 	}
 
@@ -34,6 +39,7 @@
 		cross = true,
 		describedby,
 		alert = false,
+		rises = false,
 		children
 	}: Props = $props();
 
@@ -42,8 +48,8 @@
 
 <!-- The browser gives the focus to what asks for it (`autofocus`), or else to the first thing that
      takes the keys, the cross of the settings. -->
-<Veil bind:open labelledby="{id}-title" {describedby} {alert}>
-	<div class="panel" style:width="{width}px">
+<Veil bind:open labelledby="{id}-title" {describedby} {alert} fades={rises}>
+	<div class="panel" class:rises style:width="{width}px">
 		<h2 id="{id}-title">{title}</h2>
 		{#if cross}
 			<div class="close">
@@ -75,6 +81,23 @@
 		margin: 0;
 		font: var(--weight-strong) var(--size-title) / var(--line-title) var(--font-text);
 		text-wrap: balance;
+	}
+
+	/* From 10 pixels below, as the success panel; the veil fades it in. */
+	.rises {
+		animation: rise var(--duration-appear) var(--ease-appear);
+	}
+
+	@keyframes rise {
+		from {
+			transform: translateY(10px);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.rises {
+			animation: none;
+		}
 	}
 
 	/* The cross stands at the same distance from the top and the right borders. */

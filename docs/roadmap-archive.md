@@ -629,3 +629,7 @@ Split into sub-steps when it started (decided on 2026-12-23), once the tests in 
 ### 27a. The three browsers (#170)
 
 The tests in a real browser run in Firefox and in WebKit, the engine of Safari, beside Chromium, on a computer and in the CI (a job per browser), and no longer race the page. What they found is fixed: in WebKit, the keyboard that came back to the code by itself and a long code that jumped to its top; in Firefox, useless stops of Tab on the blocks that scroll; everywhere but in Chrome on Linux, lines of the manual cut in its smallest window; in the three, the manual opened beside the place asked for when its fonts came after its text. Left in the backlog: some starting codes wider than the editor in the smallest window, and a line that a very slow computer may never light. WebKit isn't Safari itself.
+
+### 27b. Tests by hand (#172)
+
+A guide, [`docs/tests/play-the-game.md`](tests/play-the-game.md), a template run again before every release: the owner plays the game on the website deployed, in two browsers, then with the keyboard alone. Played on 2026-12-24, it found one thing to change: **Unlock**, on the home screen, is amber from the first letter of a code. Kept short on purpose: a session with a screen reader, what a real Mac alone shows, and a dead key typed over a line that touches the locked lines are left out of the first release, in the [Backlog](backlog.md) (both decided with the owner on 2026-12-24).
