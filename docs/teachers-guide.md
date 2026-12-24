@@ -143,5 +143,7 @@ On the home screen (**All levels**), choose a locked level on the path. In its p
 | 64. Keep the rhythm | `BOLD-GLOVE` |
 | 65. Dashed line | `DIZZY-DOG` |
 | 66. New record! | `SNEAKY-CHEESE` |
-| 67. The snail | `TALL-CAKE` |
-| 68. Escape the maze | `BUSY-TAXI` |
+| 67. Moving day | `LITTLE-DRAGON` |
+| 68. The snail | `TALL-CAKE` |
+| 69. Christmas tree | `WARM-MUFFIN` |
+| 70. Escape the maze | `BUSY-TAXI` |

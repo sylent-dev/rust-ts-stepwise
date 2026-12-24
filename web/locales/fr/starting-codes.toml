@@ -509,9 +509,21 @@ starting_code = '''
 '''
 
 [[levels]]
+name = "moving-day"
+starting_code = '''
+# Apporte tous les objets aux emplacements, sur chaque carte
+'''
+
+[[levels]]
 name = "the-snail"
 starting_code = '''
 # Peins toute la pièce en bleu, sur chaque carte
+'''
+
+[[levels]]
+name = "christmas-tree"
+starting_code = '''
+# Peins le sapin de Noël, sur chaque carte
 '''
 
 [[levels]]

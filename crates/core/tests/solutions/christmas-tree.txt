@@ -1,0 +1,41 @@
+function walk(distance):
+    repeat distance:
+        forward()
+
+function turn_around():
+    turn_left()
+    turn_left()
+
+function branch(length):
+    start_painting(blue)
+    walk(length)
+    start_painting(red)
+    stop_painting()
+    turn_around()
+    walk(length)
+
+function row(length):
+    branch(length)
+    branch(length)
+    turn_left()
+    start_painting(blue)
+    forward()
+    turn_right()
+
+let base = 0
+while front_is_clear():
+    forward()
+    base = base + 1
+turn_around()
+walk(base)
+turn_right()
+start_painting(blue)
+walk(2)
+turn_right()
+while base > 4:
+    row(base)
+    row(base - 2)
+    row(base - 4)
+    base = base - 1
+start_painting(yellow)
+stop_painting()

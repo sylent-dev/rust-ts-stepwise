@@ -1050,6 +1050,111 @@ while front_is_clear():
 print(red_cells)
 ",
     },
+    WrongWay {
+        level: "moving-day",
+        mistake: "brings every item to the first slot, which holds one alone",
+        refused_on: &[1, 2, 3],
+        program: "\
+function walk_to_wall():
+    while front_is_clear():
+        forward()
+
+function turn_around():
+    turn_left()
+    turn_left()
+
+while true:
+    while front_is_clear() and not item_here():
+        forward()
+    if not item_here():
+        break
+    pick_up()
+    turn_around()
+    walk_to_wall()
+    turn_left()
+    forward()
+    drop()
+    turn_around()
+    walk_to_wall()
+    turn_right()
+",
+    },
+    WrongWay {
+        level: "moving-day",
+        mistake: "stops at the wall without looking at its cell, where an item may lie",
+        refused_on: &[3],
+        program: "\
+function walk_to_wall():
+    while front_is_clear():
+        forward()
+
+function turn_around():
+    turn_left()
+    turn_left()
+
+let stored = 0
+while front_is_clear():
+    if item_here():
+        pick_up()
+        turn_around()
+        walk_to_wall()
+        turn_left()
+        stored = stored + 1
+        repeat stored:
+            forward()
+        drop()
+        turn_around()
+        walk_to_wall()
+        turn_right()
+    forward()
+",
+    },
+    WrongWay {
+        level: "christmas-tree",
+        mistake: "paints one stage alone, each row two cells shorter than the one below",
+        refused_on: &[2, 3],
+        program: "\
+function walk(distance):
+    repeat distance:
+        forward()
+
+function turn_around():
+    turn_left()
+    turn_left()
+
+function branch(length):
+    start_painting(blue)
+    walk(length)
+    start_painting(red)
+    stop_painting()
+    turn_around()
+    walk(length)
+
+function row(length):
+    branch(length)
+    branch(length)
+    turn_left()
+    start_painting(blue)
+    forward()
+    turn_right()
+
+let base = 0
+while front_is_clear():
+    forward()
+    base = base + 1
+turn_around()
+walk(base)
+turn_right()
+start_painting(blue)
+walk(2)
+turn_right()
+while base > 0:
+    row(base)
+    base = base - 2
+start_painting(yellow)
+stop_painting()
+",
+    },
 ];
 
 /// The name of a file without its folder nor its extension.

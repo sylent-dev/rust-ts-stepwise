@@ -5,6 +5,18 @@
 // knows the classes and the markup that the tests read.
 import { test as base, expect, type Locator, type Page } from '@playwright/test';
 
+/**
+ * The last level of the website, which moves as the levels are written: its number, which is the
+ * count of the levels, its stable name, its title, and the stable name of the level before it, which
+ * opens it once done. A level of Challenges, which have no hint.
+ */
+export const LAST_LEVEL = {
+	number: 70,
+	name: 'escape-the-maze',
+	title: 'Escape the maze',
+	levelBefore: 'christmas-tree'
+};
+
 /** Something for each browser of the tests (playwright.config.ts). */
 type PerBrowser<Value> = Record<'chromium' | 'firefox' | 'webkit', Value>;
 

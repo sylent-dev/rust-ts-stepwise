@@ -9,8 +9,8 @@ import {
 	type Stone
 } from './path-layout.ts';
 
-/** The levels of each chapter of the game, as `web/levels/chapters.toml` lists them on 2026-12-06. */
-const GAME = [3, 5, 3, 4, 3, 6, 6, 7, 10, 13, 8];
+/** The levels of each chapter of the game, as `web/levels/chapters.toml` lists them on 2026-12-24. */
+const GAME = [3, 5, 3, 4, 3, 6, 6, 7, 10, 13, 10];
 
 /** The stone of a level, by its number. */
 function stone(layout: PathLayout, number: number): Stone {
@@ -57,12 +57,15 @@ describe('the layout of the path', () => {
 		]);
 	});
 
-	it('lays out the 68 levels of the game, Challenges in one row', () => {
+	it('lays out the 70 levels of the game, Challenges in two rows of its own', () => {
 		const layout = layOutPath(GAME);
-		expect(layout.stones).toHaveLength(68);
-		expect(rows(layout).at(-1)).toStrictEqual([61, 62, 63, 64, 65, 66, 67, 68]);
+		expect(layout.stones).toHaveLength(70);
+		expect(rows(layout).slice(-2)).toStrictEqual([
+			[61, 62, 63, 64, 65, 66, 67, 68],
+			[69, 70]
+		]);
 		expect(rows(layout)).toContainEqual([46, 47]);
-		expect(layout.height).toBe(stone(layout, 68).y + 46);
+		expect(layout.height).toBe(stone(layout, 70).y + 46);
 	});
 
 	it('gives each chapter one band, over its rows and to the ends where the path turns', () => {

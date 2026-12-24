@@ -331,6 +331,64 @@ print(longest)
   notes: "The record, the classic of the programming lessons after the count: the longest so far, replaced by a greater one, here in paint, and printed, the goal of the console met since Tell me how far. Drawn for the comparison of Do the math, where a count back to 0 and a record were two ideas at once and the console a goal before Teach the robot; moved here by the owner on 2026-11-29. The longest stripe stands in the middle on map 1; map 2 has two of the same length, the first and the last; on map 3 it touches the wall, the classic bug of a record kept only when a stripe ends, which forgets the last one: a program that updates it off the red prints 3 there. Neither the first stripe, nor the last, nor all the red cells give the answer on every map. No hint: the challenges leave the learner alone, the basics known (decided by the owner on 2026-12-05). The hint drafted that day, not reviewed, kept for a version that would want it back: “Watch your counts in <b>Variables</b> on map 3, where the longest stripe touches the wall: when does your record change?”, or “Which two numbers must the robot keep along the hall, and when does each change?”.",
 });
 
+// The first of the two more challenges that make 70 levels (step 27f).
+
+// A hall on the top row up to the cell `last`, and under its first cell an alcove `deep` cells deep.
+const hallOverAlcove = (last, deep, width = 16) => [
+  [...Array(width)].map((_, x) => x <= last ? "." : "#").join(""),
+  ...Array(deep).fill("." + "#".repeat(width - 1)),
+  "#".repeat(width),
+].join("\n");
+
+LEVELS.push({
+  chapter: "challenges",
+  name: "moving-day",
+  title: "Moving day",
+  title_fr: "Le déménagement",
+  goal: "Bring every item to the slots, one item per slot. The items change on each map.",
+  brings: { words: [], commands: [], elements: [] },
+  starting_code: `
+# Bring every item to the slots, on every map
+`,
+  maps: [[9, [3, 6, 8]], [14, [2, 5, 6, 10, 13]], [11, [1, 4, 9, 11]]].map(([last, items]) => ({
+    terrain: hallOverAlcove(last, items.length),
+    robot: { at: [0, 0], facing: "east" },
+    items: items.map(x => [x, 0]),
+    goals: { items_at: items.map((_, index) => [0, index + 1]) },
+  })),
+  solution: `
+function walk(distance):
+    repeat distance:
+        forward()
+
+function walk_to_wall():
+    while front_is_clear():
+        forward()
+
+function turn_around():
+    turn_left()
+    turn_left()
+
+let stored = 0
+while true:
+    while front_is_clear() and not item_here():
+        forward()
+    if not item_here():
+        break
+    pick_up()
+    turn_around()
+    walk_to_wall()
+    turn_left()
+    stored = stored + 1
+    walk(stored)
+    drop()
+    turn_around()
+    walk_to_wall()
+    turn_right()
+`,
+  notes: "The only challenge that carries: the nine others paint, measure or read colors, and the pincer isn't seen again after Teach the robot. One trip per item, each alike but for one number, the depth of the slot, which grows by one at each trip: a big problem cut into the same small one, done again. Two ways at least: count the items stored, or go down the alcove until the wall or an item is in front, without any variable, the items piling up from the bottom. On map 3, an item lies on the last cell, against the wall: a program that stops at the wall without looking at its cell leaves it there. A slot forgotten is seen at once: the second <code>drop()</code> on the same cell stops the program. Its weakness: a long run, 362 steps on map 2, for which the speeds are made; and twenty-five lines, as The longer side, most of them known. Chosen by the owner on 2026-12-24 over three other classics: a sort of the colors of a hall, the prime numbers painted in one, and a number written in binary on the floor. No hint: the challenges leave the learner alone.",
+});
+
 LEVELS.push({
   chapter: "challenges",
   name: "the-snail",
@@ -356,6 +414,97 @@ while true:
         break
 `,
   notes: "A spiral that fills a room of any size, the goal drawing it before the run. Its own paint becomes a wall for the robot, which reads it with the sensors of Look and decide. Every chapter in six lines: the brush, a <code>while</code> in a <code>while</code>, <code>and not</code> to go on, <code>or</code> to stop, the two faces of one condition as the chapter And, or, not showed them, and <code>break</code> after the turn, where the loop learns that it is done. Bold: two loops one in the other, and conditions that the learner must turn around. A stop on the paint alone passes too: in a room filled whole, the robot turns on its cell until it faces the paint, so the wall of the condition is the sentence of the goal, which no map asks (decided on 2026-12-01, at the code review of step 24d); a stop on the wall alone never ends. No hint: the challenges leave the learner alone, the basics known (decided by the owner on 2026-12-05). The hint drafted that day, not reviewed, kept for a version that would want it back: “When the robot goes round without end, press <b>Pause</b>: what stands in front of it, and which of your conditions reads it?”.",
+});
+
+// The second of the two more challenges, the idea of the owner (2026-12-24): a tree whose branches grow
+// shorter by a rule, on the largest map of the game.
+
+// A tree in a room as wide as it: from the bottom to the top, two cells of trunk, its stages of three
+// rows, each row two cells shorter on each side than the one below and each stage starting one cell
+// shorter than the one below, then its star.
+function treeOf(base) {
+  const stages = base - 4;
+  const foot = 3 * stages + 2;
+  // The length of the branches of each row, from the bottom.
+  const rows = [...Array(stages)].flatMap((_, stage) => [0, 2, 4].map(less => base - stage - less));
+  const stroke = (color, path) => ({ color, path });
+  return {
+    terrain: Array(foot + 1).fill(".".repeat(2 * base + 1)).join("\n"),
+    robot: { at: [base, foot], facing: "east" },
+    goals: {
+      paints: [
+        stroke("blue", [...Array(foot)].map((_, step) => [base, foot - step])),
+        ...rows.flatMap((length, index) => {
+          const y = foot - 2 - index;
+          const branches = [...Array(2 * length - 1)].map((_, step) => [base - length + 1 + step, y]);
+          return [
+            stroke("blue", branches),
+            stroke("red", [[base - length, y]]),
+            stroke("red", [[base + length, y]]),
+          ];
+        }),
+        stroke("yellow", [[base, 0]]),
+      ],
+      nothing_else_painted: true,
+    },
+  };
+}
+
+LEVELS.push({
+  chapter: "challenges",
+  name: "christmas-tree",
+  title: "Christmas tree",
+  title_fr: "Le sapin de Noël",
+  goal: "Paint the Christmas tree blue, the end of each branch red and the star at the top yellow: the tree has a different size on each map.",
+  brings: { words: [], commands: [], elements: [] },
+  starting_code: `
+# Paint the Christmas tree, on every map
+`,
+  maps: [5, 6, 7].map(treeOf),
+  solution: `
+function walk(distance):
+    repeat distance:
+        forward()
+
+function turn_around():
+    turn_left()
+    turn_left()
+
+function branch(length):
+    start_painting(blue)
+    walk(length)
+    start_painting(red)
+    stop_painting()
+    turn_around()
+    walk(length)
+
+function row(length):
+    branch(length)
+    branch(length)
+    turn_left()
+    start_painting(blue)
+    forward()
+    turn_right()
+
+let base = 0
+while front_is_clear():
+    forward()
+    base = base + 1
+turn_around()
+walk(base)
+turn_right()
+start_painting(blue)
+walk(2)
+turn_right()
+while base > 4:
+    row(base)
+    row(base - 2)
+    row(base - 4)
+    base = base - 1
+start_painting(yellow)
+stop_painting()
+`,
+  notes: "The real silhouette of a fir, on the largest map of the game, 15 cells by 12: stages that overlap, each of three rows two cells shorter on each side than the one below, and each stage starting one cell shorter than the stage below. A rule inside a rule, read on the drawing: 5, 3, 1 on map 1, a single stage; then a second stage on map 2, and a third on map 3, 7, 5, 3, then 6, 4, 2, then 5, 3, 1. From the smallest tree to the largest (the owner, 2026-12-24), so that the level doesn't open on its whole drawing: the learner finds the row first, passes map 1, and the stages come after. The whole of Teach the robot in one program: a function for a branch, a function for a row that calls it, a loop for the stages; the learner who cuts the drawing into pieces writes each of them once. Its weakness: the longest program of the game, and a rule to find that a goal in one sentence doesn't say. Chosen and named by the owner on 2026-12-24, over a tree cut in the walls, which say where a branch ends, so that <code>while front_is_clear()</code> is enough and the rule never needed; the same tree without its stages, a comb more than a fir; its garland alone, in one stroke; and a tree of trees, a fractal, kept in the backlog. No hint: the challenges leave the learner alone.",
 });
 
 LEVELS.push({

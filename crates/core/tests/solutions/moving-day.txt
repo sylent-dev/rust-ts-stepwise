@@ -1,0 +1,28 @@
+function walk(distance):
+    repeat distance:
+        forward()
+
+function walk_to_wall():
+    while front_is_clear():
+        forward()
+
+function turn_around():
+    turn_left()
+    turn_left()
+
+let stored = 0
+while true:
+    while front_is_clear() and not item_here():
+        forward()
+    if not item_here():
+        break
+    pick_up()
+    turn_around()
+    walk_to_wall()
+    turn_left()
+    stored = stored + 1
+    walk(stored)
+    drop()
+    turn_around()
+    walk_to_wall()
+    turn_right()

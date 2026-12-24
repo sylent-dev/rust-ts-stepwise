@@ -27,10 +27,10 @@ let homePartial = HOME_TO_PLAY;
 const homeStatus = number => number <= homeDone ? "done" : number <= homeOpen ? "play" : "locked";
 
 // The rows of the path: stones 100 apart, 24 more between two chapters, in rows from 100 to 800 pixels:
-// eight stones at most, so that the eight levels of Challenges hold in one. The path turns at the ends of
+// eight stones at most. The path turns at the ends of
 // the rows only: a chapter that doesn't fit in the room left on its row starts the next row, the path
-// running on to the end of its row and turning there. A chapter longer than a row, as Do the math and
-// Teach the robot, starts a row and has rows of its own, in one tall band, the next chapter starting a
+// running on to the end of its row and turning there. A chapter longer than a row, as Do the math,
+// Teach the robot and Challenges, starts a row and has rows of its own, in one tall band, the next chapter starting a
 // row after it (decided on 2026-12-06, over a band that bends around the turn and closer stones).
 const HOME_STEP = 100;
 const HOME_CHAPTER_GAP = 24;
@@ -238,7 +238,7 @@ const homeRoman = number => [[10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"]
 }, [number, ""])[1];
 
 // `chosen` is the level shown on the right, `tip` a stone hovered, `long` the path with more levels
-// than fit, `game` the 68 levels of the game, `partial` the level to play whose first map has passed, `code` the state of the field of a code, `size` the window in pixels, `done` the last level
+// than fit, `game` the 70 levels of the game, `partial` the level to play whose first map has passed, `code` the state of the field of a code, `size` the window in pixels, `done` the last level
 // done and `open` the last level open. `banner` goes under the header, `overlay` over the screen, and
 // `settings` marks the link of the settings as open.
 function homeWindow({ chosen: level = HOME_TO_PLAY, tip, long = false, game = false, partial = HOME_TO_PLAY, code = "empty", size = [1280, 720], done = HOME_TO_PLAY - 1, open = HOME_TO_PLAY, banner = "", overlay = "", settings = false } = {}) {
