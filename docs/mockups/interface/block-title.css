@@ -42,9 +42,11 @@
 .app-window .title-languages button[aria-pressed="true"] { color: var(--text); font-weight: var(--weight-strong); }
 
 /* The signature, at the bottom of the screen: the wordmark is a mask, so that it takes the gray of the
-   codes of the languages in both themes. Under the pointer, it only takes the color of
-   the text, over a stroke of yellow paint under it. Its height is its own, 12 pixels, over 14 (both
-   chosen by the owner on 2026-12-24). */
-.app-window .title-signature { position: absolute; z-index: 1; bottom: var(--space-12); left: 50%; padding: var(--space-8); background: none; border: 0; color: var(--weak); transform: translateX(-50%); cursor: pointer; }
-.title-signature i { display: block; height: 12px; aspect-ratio: 3064 / 728; background: currentColor; -webkit-mask: url("../world-elements/daylight/sylent-wordmark.svg") center / contain no-repeat; mask: url("../world-elements/daylight/sylent-wordmark.svg") center / contain no-repeat; }
+   codes of the languages in both themes. Its height is its own, 12 pixels; under the pointer,
+   it grows to 14 and takes the color of the text (chosen by the owner on 2026-12-24, over a stroke of
+   yellow paint under it). It grows by a transform, so that nothing moves around it, and only takes its
+   color for a learner who asked for less motion. */
+.app-window .title-signature { position: absolute; z-index: 1; bottom: var(--space-12); left: 50%; padding: var(--space-8); background: none; border: 0; color: var(--weak); transform: translateX(-50%); transition: color var(--duration-appear) var(--ease-appear); cursor: pointer; }
+.title-signature i { display: block; height: 12px; transition: transform var(--duration-appear) var(--ease-appear); aspect-ratio: 3064 / 728; background: currentColor; -webkit-mask: url("../world-elements/daylight/sylent-wordmark.svg") center / contain no-repeat; mask: url("../world-elements/daylight/sylent-wordmark.svg") center / contain no-repeat; }
 .app-window .title-signature:is(:hover, :focus-visible, .is-hovered) { color: var(--text); }
+@media (prefers-reduced-motion: no-preference) { .title-signature:is(:hover, :focus-visible, .is-hovered) i { transform: scale(calc(14 / 12)); } }
