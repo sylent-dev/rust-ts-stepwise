@@ -61,7 +61,7 @@ Model: each step to come names its model. Fable 5.2 runs the steps whose design 
   - [x] **27d. Signature** (#173)
   - [x] **27f. Two more challenges** (#174)
   - [ ] **27j. First demo**: what the owner saw as their parents played (2026-12-24), before the licence goes on. Two pull requests:
-    - [x] **27j1. The version and the manual** (#177): the version on the title screen and in **About**, which the home screen opens too; the two rows of the menu **Help** that open the manual named by where it shows; F1, which closes the drawer that it has opened; the title of the sandbox alone, centered.
+    - [x] **27j1. The version and the manual** (#177)
     - [ ] **27j2. Search in the texts**: the search of the manual finds the words of its texts after its names, so that *tourner* leads to `turn_left()`; each word typed looked for on its own (*tourner à gauche*); the look of a text found first in the mock-up. The word *répéter* in the entry `repeat` of the French manual, where it is missing.
   - [ ] **27i. Robot driving licence**: the diploma asked by the owner on 2026-12-06, a PDF to download once the 70 levels are done, for a learner as for a classroom; a licence to drive the robot since 2026-12-24 (see [Robot driving licence](specs.md#robot-driving-licence)). Split into sub-steps when it started:
     - [x] **27i1. Mock-up and specifications** (#175)
