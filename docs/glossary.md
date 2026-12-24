@@ -116,6 +116,7 @@ How a text is written (its voice, its capitals, its punctuation, its numbers) is
 | Going through the command menu with the arrows | *move* | *parcourir* | | In the line of its keys. French: never *déplacer*, the move being the robot’s. |
 | Typing in the command menu | *type to search* | *taper pour filtrer* | | French: *filtrer*, shorter than *rechercher*, keeps the line of the keys within the menu in a window of 1,280 pixels. |
 | The keys named by a word | **Shift**, **Enter**, **Esc**, **Space** | **Maj**, **Entrée**, **Échap**, **Espace** | | **Ctrl**, **Cmd**, **Alt** and **Tab** are the same in both. French: as French keyboards and software name them. |
+| The panel that says who made Stepwise | **About Stepwise** | **À propos de Stepwise** | | From the signature of the title screen and the menu **Help**. *Made by Sylent*, *Créé par Sylent*. |
 | The panel of the settings | **Settings** | **Réglages** | | French: never *Paramètres*, the parameters of a function. |
 | The two themes | **Day Desk**, **Night Desk** | **Jour**, **Nuit** | | French: two short and common words rather than a translation. |
 | A sound setting turned off or on | **Off**, **On** | **Désactivés**, **Activés**; **Désactivée**, **Activée** | | French: agreed with *les sons* and *la musique*. |

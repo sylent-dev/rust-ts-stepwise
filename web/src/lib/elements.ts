@@ -35,6 +35,12 @@ export { default as robotToLogoDrawing } from '../../../docs/mockups/world-eleme
 export { default as robotToLogoLitDrawing } from '../../../docs/mockups/world-elements/daylight/robot-to-logo-lit.svg?raw';
 
 /**
+ * The wordmark of Sylent, the owner, which signs the title screen: the drawing of their website,
+ * sylent.art, as a text, so that it takes the color of what holds it.
+ */
+export { default as sylentWordmarkDrawing } from '../../../docs/mockups/world-elements/daylight/sylent-wordmark.svg?raw';
+
+/**
  * The drawings that the map stacks in a cell, each a square of 64 units drawn for one cell (see
  * Look of the world in specs.md); the map draws the walls itself, from its cells (map/walls.ts). The
  * robot looks north; its eyes at the end of a run, its pincer and the item it carries are drawn over

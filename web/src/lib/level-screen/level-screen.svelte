@@ -82,6 +82,7 @@
 	import { chooseSpeed, settings } from '#lib/settings/current-settings.svelte.ts';
 	import SettingsButton from '#lib/settings/settings-button.svelte';
 	import { soundsWhileOn } from '#lib/settings/sounds-while-on.ts';
+	import AboutPanel from '#lib/shell/about-panel.svelte';
 	import Confirmation from '#lib/shell/confirmation.svelte';
 	import { currentScreen, panelShown } from '#lib/shell/current-screen.svelte.ts';
 	import Header from '#lib/shell/header.svelte';
@@ -461,6 +462,9 @@
 	 */
 	let showingShortcuts = $state(false);
 
+	/** Whether the panel **About Stepwise** shows. */
+	let showingAbout = $state(false);
+
 	/**
 	 * What the drawer of the manual shows while it is open (`bubbles.drawer`): the place that F1
 	 * looked up, or the one that a link of the drawer leads to. It stays once the drawer closes:
@@ -634,6 +638,9 @@
 			showLegend: openLegend,
 			showShortcuts: () => {
 				showingShortcuts = true;
+			},
+			showAbout: () => {
+				showingAbout = true;
 			},
 			canOpenCommands: () => editing !== undefined && program.current?.locked !== true,
 			toggleCommands: () => {
@@ -903,6 +910,7 @@
 	title={commands['keyboard-shortcuts'].label}
 	columns={levelShortcuts(commands, platform)}
 />
+<AboutPanel bind:open={showingAbout} />
 
 <style>
 	/* The crossing of the two columns: the code takes half the window and stops growing at about

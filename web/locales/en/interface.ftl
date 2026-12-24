@@ -194,6 +194,8 @@ command-look-up = Look up in the manual
 command-legend-of-the-map = Legend of the map
 # In the menu Help, and the title of the panel that it opens.
 command-keyboard-shortcuts = Keyboard shortcuts
+# In the menu Help, its last row.
+command-about = { about-title }
 
 ## The command menu, which Ctrl+Space opens at the cursor: its categories, the line of its keys,
 ## what it says when nothing matches the letters typed or when Your names has no name, what it
@@ -661,6 +663,17 @@ settings-clear-done = Progress cleared
 settings-clear-note = Stay on it for 2 seconds, then press it.
 # What a screen reader hears once the progress is cleared.
 settings-clear-done-note = Every level is back at its start.
+
+## The panel About Stepwise, which the signature of the title screen and the menu Help open.
+
+# Its title, and the tip of the signature.
+about-title = About { app-name }
+# The owner, as the wordmark of the title screen draws it: its name for a screen reader.
+about-author-name = Sylent
+# Under the title, before the address of the website of the owner. The name in bold.
+about-author = Made by **{ about-author-name }**
+# How the program and its content are shared.
+about-sharing = The program is free software, and the levels and the drawings are shared under Creative Commons. No warranty.
 
 ## The panel of the keyboard shortcuts: the titles of its groups, then the rows that the text of
 ## a command doesn't name. Its title is the text of the command that opens it.

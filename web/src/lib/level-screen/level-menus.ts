@@ -91,7 +91,9 @@ export function levelMenus(
 				command('look-up'),
 				SEPARATOR,
 				command('legend-of-the-map'),
-				command('keyboard-shortcuts')
+				command('keyboard-shortcuts'),
+				SEPARATOR,
+				command('about')
 			]
 		}
 	];

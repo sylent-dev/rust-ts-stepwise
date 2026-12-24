@@ -4,7 +4,7 @@
 // command arrives with the step that codes it: the edits of the editor first, then **Restore
 // starting code**, then the three of the program, then **Keyboard shortcuts**, then the two of
 // the breakpoints, then **Commands**, then **Previous level** and **Next level**, then **Goal**,
-// then **Legend of the map**, then **Look up in the manual**.
+// then **Legend of the map**, then **Look up in the manual**, then **About Stepwise**.
 
 import { EDITS, type Edit } from '#lib/editor/edit-names.ts';
 import type { Editing } from '#lib/editor/edits.ts';
@@ -31,7 +31,8 @@ export const LEVEL_COMMANDS = [
 	'reset',
 	'look-up',
 	'legend-of-the-map',
-	'keyboard-shortcuts'
+	'keyboard-shortcuts',
+	'about'
 ] as const;
 
 /** A command of the level screen, by its name. */
@@ -86,6 +87,8 @@ export interface CommandTarget {
 	showLegend(): void;
 	/** Opens the panel of the keyboard shortcuts. */
 	showShortcuts(): void;
+	/** Opens the panel **About Stepwise**. */
+	showAbout(): void;
 	/** Whether the command menu can open: there is an editor, and its code can be changed. */
 	canOpenCommands(): boolean;
 	/** Opens the command menu at the cursor of the code, or closes it when it is open. */
@@ -306,6 +309,14 @@ export function levelCommands(target: CommandTarget, platform: Platform): LevelC
 			enabled: true,
 			run() {
 				target.showShortcuts();
+			}
+		},
+		about: {
+			id: 'about',
+			label: t(commandMessage('about')),
+			enabled: true,
+			run() {
+				target.showAbout();
 			}
 		}
 	};

@@ -64,7 +64,7 @@ describe('levelMenus', () => {
 				'remove-all-breakpoints'
 			],
 			['run', 'run', 'step', 'reset', '-', 'speed'],
-			['help', 'manual', 'look-up', '-', 'legend-of-the-map', 'keyboard-shortcuts']
+			['help', 'manual', 'look-up', '-', 'legend-of-the-map', 'keyboard-shortcuts', '-', 'about']
 		]);
 		expect(names('sandbox')).toEqual([
 			['level', 'all-levels', 'sandbox', '-', 'restore-starting-code'],

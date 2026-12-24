@@ -123,6 +123,7 @@ command-reset = Réinitialiser
 command-look-up = Voir dans le manuel
 command-legend-of-the-map = Légende de la carte
 command-keyboard-shortcuts = Raccourcis clavier
+command-about = { about-title }
 
 ## The command menu, which Ctrl+Space opens at the cursor: its categories, the line of its keys,
 ## what it says when nothing matches the letters typed or when Your names has no name, what it
@@ -370,6 +371,13 @@ settings-clear = Effacer toute la progression
 settings-clear-done = Progression effacée
 settings-clear-note = Reste dessus 2 secondes, puis appuie.
 settings-clear-done-note = Chaque niveau est revenu à son état de départ.
+
+## The panel About Stepwise, which the signature of the title screen and the menu Help open.
+
+about-title = À propos de { app-name }
+about-author-name = Sylent
+about-author = Créé par **{ about-author-name }**
+about-sharing = Le programme est un logiciel libre ; les niveaux et les dessins sont partagés sous licence Creative Commons. Sans garantie.
 
 ## The panel of the keyboard shortcuts: the titles of its groups, then the rows that the text of
 ## a command doesn't name. Its title is the text of the command that opens it.

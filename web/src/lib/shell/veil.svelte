@@ -22,11 +22,20 @@
 		 * announces it as an alert, and reads what describes it.
 		 */
 		alert?: boolean;
+		/** Whether it fades in, rather than being there at once. */
+		fades?: boolean;
 		/** What it holds, only while it is open. */
 		children: Snippet;
 	}
 
-	let { open = $bindable(), labelledby, describedby, alert = false, children }: Props = $props();
+	let {
+		open = $bindable(),
+		labelledby,
+		describedby,
+		alert = false,
+		fades = false,
+		children
+	}: Props = $props();
 
 	let dialog = $state<HTMLDialogElement>();
 
@@ -71,6 +80,7 @@
      the browser says so. -->
 <dialog
 	bind:this={dialog}
+	class:fades
 	role={alert ? 'alertdialog' : undefined}
 	aria-labelledby={labelledby}
 	aria-describedby={describedby}
@@ -108,5 +118,21 @@
 
 	dialog::backdrop {
 		background: none;
+	}
+
+	.fades[open] {
+		animation: fade var(--duration-appear) var(--ease-appear);
+	}
+
+	@keyframes fade {
+		from {
+			opacity: 0;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.fades[open] {
+			animation: none;
+		}
 	}
 </style>

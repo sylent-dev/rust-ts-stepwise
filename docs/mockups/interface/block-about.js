@@ -1,10 +1,11 @@
 // The panel About, over a veil, as the one of the shortcuts: who made Stepwise, right under its title,
 // and how it is shared. The signature of the title screen and the last row of the menu Help open it;
-// Escape, × or a click on the veil closes it. Decided on 2026-12-24: the name of Sylent alone leads
-// somewhere, to sylent.art, and isn't underlined; no link to the source code nor to the licenses.
+// Escape, × or a click on the veil closes it. Decided on 2026-12-24: its one link is the website of the
+// owner, a trainer, its address written in full beside their name, and isn't underlined; no link to the
+// source code nor to the licenses.
 const appAbout = () => `<div class="app-veil"><div class="app-popup app-about">
   <div class="app-shortcuts-head"><b>About Stepwise</b><button type="button" title="Close">${ICONS.close(16)}</button></div>
-  <p class="about-author">Made by <a href="https://sylent.art/" target="_blank" rel="noopener">Sylent</a></p>
+  <p class="about-author">Made by <b>Sylent</b> · <a href="https://www.sylent.art/" target="_blank" rel="noopener">www.sylent.art</a></p>
   <p>The program is free software, and the levels and the drawings are shared under Creative Commons. No warranty.</p>
 </div></div>`;
 

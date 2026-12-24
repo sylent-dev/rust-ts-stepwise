@@ -2,9 +2,11 @@
 .app-about { position: relative; width: 440px; box-sizing: border-box; padding: var(--space-16) var(--space-24) var(--space-24); }
 .app-about p { margin: var(--space-16) 0 0; line-height: var(--line-text); }
 .app-about .about-author { margin-top: 0; color: var(--weak); }
-/* The one link of the panel, told by its weight and its color, never underlined (the owner, 2026-12-24). */
-.app-window .about-author a { color: var(--text); font-weight: var(--weight-strong); text-decoration: none; }
-.app-window .about-author a:hover { color: var(--accent-text); }
+.about-author b { color: var(--text); font-weight: var(--weight-strong); }
+/* The one link of the panel, the amber of the links of the manual in the strong weight, never underlined
+   (the owner, 2026-12-24). */
+.app-window .about-author a { color: var(--accent-text); font-weight: var(--weight-strong); text-decoration: none; }
+.app-window .about-author a:hover { color: var(--text); }
 
 /* It rises a little as it fades in, as the success panel does (block-success.css), and its veil fades in
    with it (asked by the owner on 2026-12-24): an exception to the other panels, there at once, since it
