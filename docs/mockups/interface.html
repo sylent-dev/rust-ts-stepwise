@@ -39,6 +39,8 @@
 <link rel="stylesheet" href="interface/block-home.css">
 <link rel="stylesheet" href="interface/block-title.css">
 <link rel="stylesheet" href="interface/block-about.css">
+<link rel="stylesheet" href="interface/block-diploma.css">
+<link rel="stylesheet" href="interface/block-licence-form.css">
 <link rel="stylesheet" href="interface/block-manual.css">
 <link rel="stylesheet" href="interface/block-manual-errors.css">
 <link rel="stylesheet" href="interface/block-manual-map.css">
@@ -94,6 +96,9 @@
 <script src="interface/block-title.js"></script>
 <script src="interface/block-about.js"></script>
 <script src="interface/block-title-scene.js"></script>
+<script src="interface/block-diploma.js"></script>
+<script src="interface/block-diploma-photo.js"></script>
+<script src="interface/block-licence-form.js"></script>
 <script src="interface/block-manual-pages.js"></script>
 <script src="interface/block-manual.js"></script>
 <script src="interface/block-manual-conventions.js"></script>
@@ -126,6 +131,7 @@
 <script src="interface/section-goal-not-met.js"></script>
 <script src="interface/section-passed.js"></script>
 <script src="interface/section-success.js"></script>
+<script src="interface/section-diploma.js"></script>
 <script src="interface/section-legend.js"></script>
 <script src="interface/section-editor-keys.js"></script>
 <script src="interface/section-locked-lines.js"></script>
@@ -151,7 +157,7 @@
 <script src="interface/section-motion.js"></script>
 <script src="interface/section-focus.js"></script>
 <script src="interface/section-keys.js"></script>
-<script>drawingsLoaded.then(() => {
+<script>Promise.all([drawingsLoaded, diplomaLoaded]).then(() => {
   render();
   // The name is aligned on the measured capitals of its font: draw again once the fonts have loaded.
   document.fonts.ready.then(render);

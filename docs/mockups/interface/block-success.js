@@ -21,10 +21,10 @@ const successUsed = used => `<div class="used-code"><span># You used</span><div>
 // The two other choices, along the bottom, without a line: Stay on this level in the tone of the
 // header, All levels in the tone of the header under the pointer; under the pointer, both in the
 // soft amber (decided on 2026-12-05). `hovered` names the one drawn under the pointer, stay or levels.
-const successButtons = (next, hovered) => {
+const successButtons = (next, hovered, licence) => {
   const lit = name => hovered === name ? " is-hovered" : "";
-  return `<button type="button" class="goal-go"><span>${next ? `Next level: ${next}` : "All levels"}</span></button>
-    <div class="success-others"><button type="button" class="success-stay${lit("stay")}"><span>Stay on this level</span></button>${next
+  return `<button type="button" class="goal-go"><span>${licence ? "Get my robot driving licence" : next ? `Next level: ${next}` : "All levels"}</span></button>
+    <div class="success-others"><button type="button" class="success-stay${lit("stay")}"><span>Stay on this level</span></button>${next || licence
       ? `<button type="button" class="success-levels${lit("levels")}"><span>All levels</span></button>` : ""}</div>`;
 };
 
@@ -33,9 +33,10 @@ const successButtons = (next, hovered) => {
 // its numbers, `next` the title of the next level, and nothing more of it: the learner discovers it by
 // going on. The last level of the game has none, and the main button goes back to all the levels. The
 // code of a level is never shown here: the codes are for the teacher.
-// `hovered` names the button drawn under the pointer, stay or levels.
+// `hovered` names the button drawn under the pointer, stay or levels. `licence` is true for the level that
+// completes the 70: the main button leads to the licence to drive the robot (decided on 2026-12-24).
 function appSuccess(panel) {
-  const { number, level, maps, used, lines, steps, next, hovered } = panel;
+  const { number, level, maps, used, lines, steps, next, hovered, licence } = panel;
   return `<div class="app-popup app-success">
     <div class="success-top">
       <div class="success-band"></div>
@@ -45,7 +46,7 @@ function appSuccess(panel) {
     <p class="success-level"><b>${level}</b>${maps > 1 ? ` · <span>${maps} maps passed</span>` : ""}</p>
     <p class="success-numbers"><b>${lines}</b> lines · <b>${steps}</b> steps${maps > 1 ? " on the last map" : ""}</p>
     ${successUsed(used)}
-    ${successButtons(next, hovered)}
+    ${successButtons(next, hovered, licence)}
   </div>`;
 }
 

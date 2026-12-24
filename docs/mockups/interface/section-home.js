@@ -38,8 +38,9 @@ SECTIONS.push(["Home screen", () => `
   <h3>The 70 levels of the game</h3>
   <p class="motion-intro">A row holds eight stones, and the path turns at its ends only. A chapter that fits in a row never goes around a turn; a longer one, as <i>Do the math</i> (10 levels), <i>Teach the robot</i> (13) and <i>Challenges</i> (10), starts a row and has rows of its own, in one tall band. A band shows the number of its chapter in Roman numerals, in the amber of the path once the chapter is done, over its name. The learner is at the second level of <i>Teach the robot</i>; the scene of the panel is still the sample of the windows below. The path opens scrolled to the level chosen. It is one stop of <b>Tab</b>, the stone chosen: the arrows then move the robot where they point and choose the level it reaches, ← and → along its row, ↑ and ↓ to the nearest stone of the row above or below; <b>Home</b> and <b>End</b> choose the first and the last level, and <b>Tab</b> leads to the panel.</p>
   <div class="page-row">
+    <div class="page-slot"><span>1280 × 720, the 70 levels done: the path ends at the licence to drive the robot</span>${homeWindow({ game: true, chosen: 70, done: 70, open: 70, partial: 70 })}</div>
     <div class="page-slot"><span>1280 × 720, as the screen opens: the path scrolls; click a stone, then the arrows</span>${homeWindow({ game: true, chosen: 49, done: 48, open: 49, partial: 49 })}</div>
-    <div class="page-slot"><span>The whole path, in a window tall enough to hold it</span>${homeWindow({ game: true, chosen: 49, done: 48, open: 49, partial: 49, size: [1280, Math.max(720, homeLayout(HOME_GAME).height + 140)] })}</div>
+    <div class="page-slot"><span>The whole path, in a window tall enough to hold it</span>${homeWindow({ game: true, chosen: 49, done: 48, open: 49, partial: 49, size: [1280, Math.max(720, homeLayout(HOME_GAME).height + 174)] })}</div>
   </div>
   <h3>The samples</h3>
   <div class="page-row">
