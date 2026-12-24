@@ -1,12 +1,13 @@
-// Section: the diploma, once every level is done (step 27i). Its controls: the look, the floor, a font
-// for the title and one for the name, and a field to type a name.
+// Section: the diploma, a licence to drive the robot, once every level is done (step 27i). Its controls:
+// the look, how the photo is drawn, a font for the title and one for the name, a field to type a name
+// and one to choose a photo.
 Object.assign(VARIANTS, {
-  diploma: { label: "Diploma", options: Object.fromEntries(Object.entries(DIPLOMA_LOOKS).map(([key, { title }]) => [key, title])), fallback: "zoom" },
-  diplomaFloor: { label: "Floor", options: { tiles: "16 tiles per cell", cells: "Cells alone", plain: "Plain" }, fallback: "tiles" },
+  diploma: { label: "Licence", options: Object.fromEntries(Object.entries(DIPLOMA_LOOKS).map(([key, { title }]) => [key, title])), fallback: "straight" },
+  photo: { label: "Photo", options: { photo: "As it is", inks: "Two inks", tiles: "In tiles", robot: "No photo: the robot" }, fallback: "photo" },
   titleFont: { label: "Font of the title", select: true, options: fontChoices(), fallback: "drawn" },
   nameFont: { label: "Font of the name", select: true, options: fontChoices(), fallback: "drawn" },
 });
-for (const key of ["diploma", "diplomaFloor", "titleFont", "nameFont"]) {
+for (const key of ["diploma", "photo", "titleFont", "nameFont"]) {
   chosen[key] = accepts(VARIANTS[key], params.get(key)) ? params.get(key) : VARIANTS[key].fallback;
 }
 
@@ -23,8 +24,9 @@ const diplomaSheets = () => `
 const refreshDiplomas = () => { document.getElementById("diploma-sheets").innerHTML = diplomaSheets(); };
 
 SECTIONS.push(["Diploma", () => `
-  <p class="motion-intro">One A4 sheet, to download as a PDF once the 70 levels are done. Click a small sheet to see it large. The two lists at the top of the page try a font on the title and on the name, over the one that each look comes with.</p>
-  <label class="diploma-typed">Name <input type="text" id="diploma-typed" maxlength="40" value="${safeText(diplomaTyped)}"></label>
+  <p class="motion-intro">A licence to drive the robot, on one A4 sheet, to download as a PDF once the 70 levels are done. Click a small sheet to see it large. The person of the photo is drawn: choose a photo of yours to try it, it stays on this page, in your browser, and goes away with a reload.</p>
+  <div class="diploma-typed"><label>Name <input type="text" id="diploma-typed" maxlength="40" value="${safeText(diplomaTyped)}"></label>
+    <label>Photo <input type="file" id="diploma-photo" accept="image/*"></label></div>
   <div id="diploma-sheets">${diplomaSheets()}</div>`]);
 
 document.addEventListener("click", event => {
@@ -36,4 +38,12 @@ document.addEventListener("click", event => {
 document.addEventListener("input", event => {
   if (event.target.id === "diploma-typed") diplomaTyped = event.target.value.trim() || "Camille Moreau";
   if (event.target.id === "diploma-typed" || event.target.dataset?.variant?.endsWith("Font")) refreshDiplomas();
+});
+document.addEventListener("change", async event => {
+  const file = event.target.id === "diploma-photo" && event.target.files[0];
+  if (!file) return;
+  const address = URL.createObjectURL(file);
+  await loadPhoto(address).catch(() => {});
+  URL.revokeObjectURL(address);
+  refreshDiplomas();
 });

@@ -1,7 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 -13 72 38" width="72" height="38">
-<!-- The cap of logo-graduate.svg alone, thrown in the air. -->
-<path d="M13 3 V14.5 Q32 20.5 51 14.5 V3 Z" fill="#222935"/>
-<path d="M32 -10.5 L64 1 L32 12.5 L0 1 Z" fill="#444c5a" stroke="#222935" stroke-width="2.5" stroke-linejoin="round"/>
-<path d="M32 1 L58.5 4.5 V16" fill="none" stroke="#ffb300" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="32" cy="1" r="2.2" fill="#ffb300"/><path d="M56 15.5 H61 L62 23.5 H55 Z" fill="#ffb300" stroke="#ffb300" stroke-width="1" stroke-linejoin="round"/>
-</svg>

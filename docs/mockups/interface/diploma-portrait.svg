@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 360" width="560" height="720">
+<!-- Nobody: a person drawn to stand for the photo of the learner on the mock-up of the licence. -->
+<rect width="280" height="360" fill="#cfe3e6"/>
+<path d="M62 150C50 60 108 34 146 36c52 2 84 44 74 112 12 34 2 66-14 80H76c-20-16-26-46-14-78z" fill="#3a2a26"/>
+<path d="M20 360c4-62 42-84 84-92h72c42 8 80 30 84 92z" fill="#d9593d"/>
+<path d="M108 230h64v44c-8 24-56 24-64 0z" fill="#b97a56"/>
+<path d="M84 142c0-46 26-66 56-66s56 20 56 66c0 56-26 102-56 102s-56-46-56-102z" fill="#d19669"/>
+<path d="M82 146c2-44 28-58 48-62 10 22 40 34 68 36-2-36-24-56-58-56-38 0-62 28-58 82z" fill="#3a2a26"/>
+<ellipse cx="117" cy="152" rx="6.5" ry="8" fill="#2b1d1a"/><ellipse cx="163" cy="152" rx="6.5" ry="8" fill="#2b1d1a"/>
+<path d="M104 134q12-9 25-3M151 131q13-6 25 3" fill="none" stroke="#3a2a26" stroke-width="5" stroke-linecap="round"/>
+<path d="M140 158q-8 20 2 22" fill="none" stroke="#a9693f" stroke-width="4" stroke-linecap="round"/>
+<path d="M114 196q26 26 52 0q-26 7-52 0z" fill="#fff" stroke="#8c4632" stroke-width="4" stroke-linejoin="round"/>
+<path d="M104 268q36 36 72 0l12 5q-48 48-96 0z" fill="#b8452c"/>
+</svg>
