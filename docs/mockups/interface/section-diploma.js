@@ -1,24 +1,15 @@
-// Section: the diploma, a licence to drive the robot, once every level is done (step 27i). Still open: where
-// the learner finds it again on the home screen, and the panel that asks the name and the photo.
-VARIANTS.licencePlace = { label: "The licence, found again", options: Object.fromEntries(Object.entries(LICENCE_PLACES).map(([key, { title }]) => [key, title])), fallback: "path" };
-chosen.licencePlace = accepts(VARIANTS.licencePlace, params.get("licencePlace")) ? params.get("licencePlace") : VARIANTS.licencePlace.fallback;
-
+// Section: the licence to drive the robot, once every level is done (step 27i, decided on 2026-12-24): the
+// panel that asks the name and the photo, then the sheet. The home screen shows it at the end of its path.
 const LAST_OF_ALL = { number: 70, level: "Escape the maze", maps: 3, used: ["function", "while", "if", "not", "front_is_clear()", "turn_right()", "forward()"], lines: 16, steps: 84, licence: true };
 const overLastLevel = panel => successOver(panel, { chapter: "Challenges", title: "Escape the maze", number: 70 });
 const licenceSheets = () => `
   <div class="page-slot"><span>In English, with the name and the photo of the panel</span>${appDiploma({ name: learner.name })}</div>
   <div class="page-slot"><span>In French, with a long name and accents, without a photo</span>${appDiploma({ language: "fr", name: "Zoé-Françoise Lefèvre-Nuñez", photo: false })}</div>`;
 
-SECTIONS.push(["Diploma", () => `
+SECTIONS.push(["Robot driving licence", () => `
   <p class="motion-intro">A licence to drive the robot, on one A4 sheet, to download as a PDF once the 70 levels are done.</p>
-  <h3>To find it again, on the home screen</h3>
-  <p class="motion-intro">${LICENCE_PLACES[chosen.licencePlace].title}. ${LICENCE_PLACES[chosen.licencePlace].says}</p>
-  <div class="page-row">
-    <div class="page-slot"><span>1280 × 720, the 70 levels done</span>${homeWindow({ game: true, chosen: 70, done: 70, open: 70, partial: 70, licence: chosen.licencePlace })}</div>
-    <div class="page-slot"><span>1280 × 720, level 66 to play</span>${homeWindow({ game: true, chosen: 66, done: 65, open: 66, partial: 66, licence: chosen.licencePlace })}</div>
-  </div>
   <h3>The panel of the licence</h3>
-  <p class="motion-intro">The person of the photo is drawn: choose a photo of yours to try it. It stays in your browser, and goes away with a reload.</p>
+  <p class="motion-intro">The person of the photo is drawn: choose a photo of yours to try it, or a file that isn't a picture. It stays in your browser, and goes away with a reload.</p>
   <div class="page-row">
     <div class="page-slot"><span>1280 × 720, the last of the 70 levels done: the main button leads to the licence</span>${overLastLevel(appSuccess(LAST_OF_ALL))}</div>
     <div class="page-slot"><span>1280 × 720, the licence: type a name, choose a photo, drag it on the card and zoom</span>${overLastLevel(appLicenceForm())}</div>
@@ -49,8 +40,12 @@ document.addEventListener("change", async event => {
   const file = event.target.id === "licence-file" && event.target.files[0];
   if (!file) return;
   const address = URL.createObjectURL(file);
-  await loadPhoto(address).catch(() => {});
+  const read = await loadPhoto(address).then(() => true, () => false);
   URL.revokeObjectURL(address);
+  event.target.value = ""; // The same file can be chosen again.
+  const note = document.getElementById("licence-note");
+  note.textContent = read ? LICENCE_NOTE : LICENCE_WRONG_FILE;
+  note.classList.toggle("is-wrong", !read);
   refreshLicence();
 });
 

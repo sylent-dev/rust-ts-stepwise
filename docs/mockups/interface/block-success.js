@@ -34,7 +34,7 @@ const successButtons = (next, hovered, licence) => {
 // going on. The last level of the game has none, and the main button goes back to all the levels. The
 // code of a level is never shown here: the codes are for the teacher.
 // `hovered` names the button drawn under the pointer, stay or levels. `licence` is true for the level that
-// completes the 70: the main button leads to the licence to drive the robot (step 27i, still open).
+// completes the 70: the main button leads to the licence to drive the robot (decided on 2026-12-24).
 function appSuccess(panel) {
   const { number, level, maps, used, lines, steps, next, hovered, licence } = panel;
   return `<div class="app-popup app-success">

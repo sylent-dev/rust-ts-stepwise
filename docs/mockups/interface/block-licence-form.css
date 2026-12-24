@@ -14,11 +14,10 @@
 .licence-zoom input::-webkit-slider-thumb { appearance: none; width: 18px; height: 18px; border-radius: 50%; background: var(--accent); }
 .licence-zoom input::-moz-range-thumb { width: 18px; height: 18px; border: 0; border-radius: 50%; background: var(--accent); }
 .licence-note { margin: var(--space-16) 0 0; color: var(--weak); line-height: var(--line-text); }
+.licence-note.is-wrong { color: var(--error); }
 
-/* The licence found again on the home screen (step 27i, three to compare). */
+/* The licence at the end of the path of the home screen, a gray card until every level is done. */
 .app-window .home-licence { position: absolute; z-index: 1; display: block; width: 176px; height: 111px; padding: 0; overflow: hidden; border: 0; border-radius: 7px; background: #fff; box-shadow: 0 3px 12px #0006; transition: transform var(--duration-appear) var(--ease-appear); }
 .app-window .home-licence:hover { transform: scale(1.06); }
 .home-licence .lic-card { box-shadow: none; pointer-events: none; text-align: left; }
 .app-window .home-licence.is-locked { display: grid; place-items: center; background: var(--home-locked-stone); color: var(--weak); box-shadow: none; font: var(--weight-strong) var(--size-display)/1 var(--font-name); }
-.app-window .home-licence-count { height: 32px; padding: 0 var(--space-16); background: var(--accent); color: var(--on-accent); border: 0; border-radius: var(--radius); font-weight: var(--weight-strong); }
-.app-window .home-licence-count:hover { background: var(--accent-hover); }
