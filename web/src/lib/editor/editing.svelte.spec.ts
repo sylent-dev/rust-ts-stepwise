@@ -34,8 +34,11 @@ function editorOf(text: string) {
 		(reopened) => {
 			state = EditorState.create({ doc: reopened, extensions: [history(), breakpoints([])] });
 		},
-		() => {
-			focused += 1;
+		{
+			focus: () => {
+				focused += 1;
+			},
+			hasFocus: () => focused > 0
 		}
 	);
 	return {
@@ -176,7 +179,9 @@ describe('followEditing', () => {
 		const editor = editorOf('forward()\nfoward()\n');
 		editor.moveTo(4);
 
+		expect(editor.editing.hasFocus()).toBe(false);
 		editor.editing.focus();
+		expect(editor.editing.hasFocus()).toBe(true);
 
 		expect(editor.selection()).toMatchObject({ anchor: 4, head: 4 });
 		expect(editor.focused()).toBe(1);

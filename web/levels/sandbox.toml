@@ -5,7 +5,7 @@ version = 1
 
 starting_code = '''
 # Try anything here: there is no goal.
-# The manual explains every command: Help › Manual, or F1.
+# The manual explains every command: Help menu, or F1.
 '''
 
 [map]

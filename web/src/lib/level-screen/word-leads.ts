@@ -1,9 +1,9 @@
 // Where a word of the code leads (see Code editor in specs.md): F1 finds the word at the cursor,
 // Ctrl+click the word under the pointer. A word of the language leads to its place in the manual
 // (manual/look-up.ts); a name of the program, a function, a variable or a parameter, to its
-// declaration, which the core gives with the names that a line may use (`namesAt`, those of the
-// command menu). The core says what each stretch of the line is (`classifyLine`), so that no rule
-// of the language is written here.
+// declaration, which Ctrl+click alone goes to, F1 opening the manual; the core gives it with the
+// names that a line may use (`namesAt`, those of the command menu). It says what each stretch of the line
+// is too (`classifyLine`), so that no rule of the language is written here.
 
 import { classifyLine, namesAt, type Stretch } from '#lib/core/core.ts';
 import type { LinePlace } from '#lib/editor/cursor.ts';

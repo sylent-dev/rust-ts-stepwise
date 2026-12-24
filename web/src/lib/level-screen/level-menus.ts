@@ -80,15 +80,15 @@ export function levelMenus(
 			id: 'help',
 			name: t('menu-help'),
 			rows: [
+				command('look-up'),
 				{
 					kind: 'link',
 					id: 'manual',
-					label: t('screen-manual'),
+					label: t('menu-manual-tab'),
 					// At its start, as the menu of a program opens its help.
 					to: manualPath(),
 					tab: MANUAL_TAB
 				},
-				command('look-up'),
 				SEPARATOR,
 				command('legend-of-the-map'),
 				command('keyboard-shortcuts'),

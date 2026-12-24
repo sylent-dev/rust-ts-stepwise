@@ -543,9 +543,14 @@ export function signature(page: Page): Locator {
 	return page.getByRole('button', { name: 'Sylent' });
 }
 
+/** The version, in the corner of the title screen: `Version 0.1.0`. */
+export function titleVersion(page: Page): Locator {
+	return page.getByText(/^Version \d+\.\d+\.\d+$/);
+}
+
 /**
  * Whether the title screen is at rest, as the learner sees it once its scene has ended: the name
- * whole, the head of the logo, Play and the signature there, the robot gone.
+ * whole, the head of the logo, Play, the signature and the version there, the robot gone.
  */
 export async function expectTitleAtRest(page: Page): Promise<void> {
 	const title = page.getByRole('heading', { level: 1 });
@@ -553,6 +558,7 @@ export async function expectTitleAtRest(page: Page): Promise<void> {
 	await expect(title.locator('img')).toHaveCSS('opacity', '1');
 	await expect(page.getByRole('button', { name: /^(Play|Continue)$/u })).toHaveCSS('opacity', '1');
 	await expect(signature(page).locator('..')).toHaveCSS('opacity', '1');
+	await expect(titleVersion(page)).toHaveCSS('opacity', '1');
 	await expect(sceneRobot(page)).toHaveCount(0);
 }
 

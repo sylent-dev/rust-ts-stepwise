@@ -14,6 +14,11 @@
 ### dans le manuel (voir Interface language dans specs.md).
 
 app-name = Stepwise
+# Le premier du mois s’écrit « 1er », et lui seul.
+app-day = { $day ->
+        [1] 1er
+       *[other] { $day }
+    } { $month } { $year }
 tab-title = { $page } · { app-name }
 
 ## The screens, as their links, their menus and their titles name them.
@@ -30,10 +35,12 @@ screen-other-tab = (s’ouvre dans un autre onglet du navigateur)
 
 title-play = Jouer
 title-continue = Continuer
+title-version = Version { $version }
 
 ## The home screen: the path of the levels, a stone for each, in the bands of their chapters, and
 ## on the right the level chosen, with its one button.
 
+home-about = À propos
 home-path-name = Niveaux
 home-stone = { $state ->
         [done] { $level }, réussi
@@ -98,6 +105,7 @@ menu-level = Niveau
 menu-edit = Modifier
 menu-run = Exécuter
 menu-help = Aide
+menu-manual-tab = Manuel dans un nouvel onglet
 
 ## The commands of the level screen and of the sandbox, as a row of a menu names them, and also
 ## the tip of a button, the panel of the keyboard shortcuts and the column **New** of the goal of
@@ -120,7 +128,7 @@ command-pause = Mettre en pause
 command-resume = Reprendre
 command-step = Exécuter un pas
 command-reset = Réinitialiser
-command-look-up = Voir dans le manuel
+command-look-up = Manuel à côté du code
 command-legend-of-the-map = Légende de la carte
 command-keyboard-shortcuts = Raccourcis clavier
 command-about = { about-title }
@@ -372,12 +380,14 @@ settings-clear-done = Progression effacée
 settings-clear-note = Reste dessus 2 secondes, puis appuie.
 settings-clear-done-note = Chaque niveau est revenu à son état de départ.
 
-## The panel About Stepwise, which the signature of the title screen and the menu Help open.
+## The panel About Stepwise, which the signature of the title screen, the header of the home screen and
+## the menu Help open.
 
 about-title = À propos de { app-name }
 about-author-name = Sylent
 about-author = Créé par **{ about-author-name }**
 about-sharing = Le programme est un logiciel libre, et les niveaux et les dessins sont partagés sous licence Creative Commons. Sans garantie.
+about-version = Version { $version } · { $day }
 
 ## The panel of the keyboard shortcuts: the titles of its groups, then the rows that the text of
 ## a command doesn't name. Its title is the text of the command that opens it.
@@ -445,11 +455,6 @@ licence-until = Valable jusqu’au
 licence-vehicle = Véhicule
 licence-number = Numéro
 licence-drives = Conduit avec
-# Le premier du mois s’écrit « 1er », et lui seul.
-licence-day = { $day ->
-        [1] 1er
-       *[other] { $day }
-    } { $month } { $year }
 licence-next-level = prochain niveau
 licence-robot = 1 robot
 licence-completed = { $levels ->

@@ -90,7 +90,7 @@ test.describe('A browser in French', () => {
 		await expect(page.getByRole('textbox', { name: 'Ton code' })).toBeVisible();
 		await expectCode(
 			page,
-			'# Essaie ce que tu veux ici\u00a0: il n’y a pas d’objectif.\n# Le manuel explique chaque commande\u00a0: Aide › Manuel, ou F1.\n'
+			'# Essaie ce que tu veux ici\u00a0: il n’y a pas d’objectif.\n# Le manuel explique chaque commande\u00a0: menu Aide, ou F1.\n'
 		);
 	});
 

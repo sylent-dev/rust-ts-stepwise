@@ -1,5 +1,5 @@
 <!-- The place of the screen, in its header above the crossing of its two columns: the chapter of
-     the level in small capitals above its title, or the sandbox with its mark. The title is the
+     the level in small capitals above its title, or the title of the sandbox alone. The title is the
      title of the page. The number of a level stands in an amber circle on the crossing of the
      header and the two columns, beside the place rather than in it: the place keeps its own
      stacking order (its `transform`), under which the circle couldn't take its layer. On a level,
@@ -9,8 +9,6 @@
      where it was, the code most often, so that the learner goes on typing while the goal shows. -->
 <script lang="ts">
 	import { t } from '#lib/i18n.ts';
-	import type { IconName } from '#lib/icon-name.ts';
-	import Icon from '#lib/icon.svelte';
 	import type { PlaceGoal } from './place-goal.ts';
 
 	interface Props {
@@ -19,13 +17,11 @@
 		chapter?: string;
 		/** The number of a level, in its circle. */
 		number?: number;
-		/** The mark before the title: the diamond of the sandbox. */
-		icon?: IconName;
 		/** The goal of a level; the sandbox has none. */
 		goal?: PlaceGoal;
 	}
 
-	let { title, chapter, number, icon, goal }: Props = $props();
+	let { title, chapter, number, goal }: Props = $props();
 
 	/** A press of the mouse moves no focus: the keyboard stays where it was. */
 	function keepFocus(event: MouseEvent) {
@@ -55,7 +51,6 @@
 	{/if}
 {/if}
 <div class="place" class:with-chapter={chapter !== undefined} class:open={goal?.open}>
-	{#if icon}<span class="mark"><Icon name={icon} size={14} /></span>{/if}
 	{#if chapter !== undefined}<span class="chapter">{chapter}</span>{/if}
 	<h1>
 		{#if goal}
@@ -92,7 +87,6 @@
 		transform: translateX(-50%);
 		display: flex;
 		align-items: center;
-		gap: var(--space-8);
 		height: calc(var(--header-height) - 2 * var(--space-4));
 		padding: 0 var(--space-12);
 		white-space: nowrap;
@@ -102,11 +96,6 @@
 	.with-chapter {
 		flex-direction: column;
 		justify-content: center;
-		gap: 0;
-	}
-
-	.mark {
-		color: var(--weak);
 	}
 
 	/* The chapter in small capitals, on a line of 13 pixels, and the title on a line of 18: in

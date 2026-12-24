@@ -241,7 +241,7 @@ document.addEventListener("click", event => {
 // the entry `id` of 2. Commands and what follows it in its section, the place in the manual at the top of
 // the text, which scrolls with it; what comes before the entry isn't in the drawer (decided on 2026-12-13,
 // over its whole section scrolled to the entry, the place fixed under the search and following the part
-// read). No Full page: Help › Manual opens the page (the owner, 2026-12-13).
+// read). No Full page: Help › Manual in a new tab opens the page (the owner, 2026-12-13).
 const manualDrawer = (id = "forward") => {
   const category = MANUAL_COMMANDS.find(({ entries }) => entries.some(entry => entry.id === id));
   const entries = category.entries.slice(category.entries.findIndex(entry => entry.id === id));

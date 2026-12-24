@@ -50,3 +50,10 @@
 .title-signature i { display: block; height: 12px; transition: transform var(--duration-appear) var(--ease-appear); aspect-ratio: 3064 / 728; background: currentColor; -webkit-mask: url("../world-elements/daylight/sylent-wordmark.svg") center / contain no-repeat; mask: url("../world-elements/daylight/sylent-wordmark.svg") center / contain no-repeat; }
 .app-window .title-signature:is(:hover, :focus-visible, .is-hovered) { color: var(--text); }
 @media (prefers-reduced-motion: no-preference) { .title-signature:is(:hover:not(:focus-visible), .is-hovered) i { transform: scale(calc(14 / 12)); } }
+
+/* The version, in the bottom right corner, as games write it, under the gear and on the line of the
+   signature (chosen by the owner on 2026-12-24, over a place beside the choice of the language and one under
+   the signature): text alone, in the gray of the codes of the languages, without a box under the pointer,
+   since it isn't a button, in the font of the texts (over the ones of the name and of the code). */
+.title-version { position: absolute; z-index: 1; right: var(--space-16); bottom: calc(var(--space-12) + var(--space-8)); color: var(--weak); font: var(--weight-control) var(--size-small)/1 var(--font-text); }
+.title-window.is-scene:not([data-scene="played"]) .title-version { opacity: 0; }

@@ -9,6 +9,7 @@
 	import { currentProgress } from '#lib/progress/current-progress.svelte.ts';
 	import { levelsDone } from '#lib/progress/progress.ts';
 	import SettingsButton from '#lib/settings/settings-button.svelte';
+	import AboutPanel from '#lib/shell/about-panel.svelte';
 	import Header from '#lib/shell/header.svelte';
 	import type { PageProps } from './$types';
 
@@ -21,6 +22,9 @@
 			data.levels.map(({ name }) => name)
 		)
 	);
+
+	/** Whether the panel **About Stepwise** shows. */
+	let showingAbout = $state(false);
 
 	// A learner who has done every level before the licence existed, or in another tab, earns it here.
 	$effect(() => {
@@ -38,9 +42,19 @@
 	<nav>
 		<a class="band-item" href={resolve('sandbox')}>{t('screen-sandbox')}</a>
 		<a class="band-item" href={resolve('manual')}>{t('screen-manual')}</a>
+		<button
+			type="button"
+			class="band-item"
+			aria-haspopup="dialog"
+			aria-expanded={showingAbout}
+			onclick={() => (showingAbout = true)}
+		>
+			{t('home-about')}
+		</button>
 		<SettingsButton />
 	</nav>
 </Header>
+<AboutPanel bind:open={showingAbout} />
 <HomeScreen levels={data.levels} />
 
 <style>
@@ -53,7 +67,7 @@
 		color: var(--weak);
 	}
 
-	/* The links of the home screen, at the right end of the header. */
+	/* What the home screen leads to, at the right end of the header. */
 	nav {
 		display: flex;
 		gap: var(--space-2);

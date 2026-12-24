@@ -22,7 +22,6 @@
 		check,
 		chevron,
 		close,
-		diamond,
 		flag,
 		gear,
 		next,
@@ -62,10 +61,6 @@
 
 {#snippet close()}
 	<path d="m4 4 8 8M12 4l-8 8" />
-{/snippet}
-
-{#snippet diamond()}
-	<path d="M8 2.2 13.8 8 8 13.8 2.2 8Z" />
 {/snippet}
 
 <!-- The flag of a goal not met, as the map plants it: a pole and a filled cloth. -->

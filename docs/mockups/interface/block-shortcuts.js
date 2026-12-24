@@ -7,7 +7,7 @@ function appShortcutsPanel() {
     <div class="app-shortcuts-columns">
       <div>
         ${group("Run", [["Run, Pause, Resume", KEYS.run], ["Step", KEYS.step], ["Reset", KEYS.reset], ["Toggle breakpoint", KEYS.breakpoint]])}
-        ${group("Manual", [["Look up in the manual", KEYS.lookUp], ["Look up with the mouse", "Ctrl+click"]])}
+        ${group("Manual", [["Manual beside the code", KEYS.lookUp], ["Look up a word with the mouse", "Ctrl+click"]])}
       </div>
       ${group("Edit", [["Undo", KEYS.undo], ["Redo", KEYS.redo], ["Indent lines", "Tab"], ["Unindent lines", "Shift+Tab"], ["Comment lines", KEYS.comment], ["Move line up", KEYS.lineUp], ["Move line down", KEYS.lineDown], ["Commands", KEYS.commands], ["Leave the editor", KEYS.leaveEditor]])}
     </div>

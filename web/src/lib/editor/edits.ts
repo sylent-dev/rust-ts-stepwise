@@ -137,6 +137,8 @@ export interface Editing {
 	 * level** or **Next level** has just opened.
 	 */
 	focus(): void;
+	/** Whether the code holds the keyboard now. */
+	hasFocus(): boolean;
 }
 
 /**

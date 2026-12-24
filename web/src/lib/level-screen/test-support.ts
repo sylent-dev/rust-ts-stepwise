@@ -33,7 +33,8 @@ export function editorFor(
 		settleBreakpoints: () => asked.push('settle-breakpoints'),
 		reopen: () => {},
 		showPlace: () => {},
-		focus: () => {}
+		focus: () => {},
+		hasFocus: () => false
 	};
 }
 

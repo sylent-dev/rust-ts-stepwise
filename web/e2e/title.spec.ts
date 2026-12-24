@@ -1,7 +1,8 @@
 // The title screen (see Title screen in specs.md): the first screen, at `/`, with the name of
 // Stepwise and one button, **Play** until the learner has opened a level, then **Continue**, both
 // leading to the home screen, at `/levels`, whose name leads back; the gear opens the settings,
-// and the signature at its bottom the panel About Stepwise, as the menu Help of a level does.
+// and the signature at its bottom the panel About Stepwise, as the header of the home screen and the
+// menu Help of a level do. The version stands in its corner.
 // Its scene plays each time it opens, except for a learner who asked for less motion; these tests
 // ask for less motion, except those of the scene.
 import {
@@ -12,7 +13,8 @@ import {
 	sceneRobot,
 	signature,
 	test,
-	titleScreen
+	titleScreen,
+	titleVersion
 } from './test-support.ts';
 
 test.use({ reducedMotion: 'reduce' });
@@ -64,13 +66,14 @@ test('The gear opens the settings', async ({ page }) => {
 	await expect(page.getByRole('dialog', { name: 'Settings' })).toBeVisible();
 });
 
-test('The signature opens About Stepwise, which leads to the website of the owner', async ({
+test('The signature opens About Stepwise, which leads to the website of the owner, and says which version it is', async ({
 	page
 }) => {
 	await page.goto('');
 	await signature(page).click();
 	const about = page.getByRole('dialog', { name: 'About Stepwise' });
 	await expect(about).toContainText('Made by Sylent');
+	await expect(about).toContainText(/Version \d+\.\d+\.\d+ · \d{1,2} [A-Z][a-z]+ \d{4}/);
 	const site = about.getByRole('link', { name: 'www.sylent.art' });
 	await expect(site).toHaveAttribute('href', 'https://www.sylent.art/');
 	await expect(site).toHaveAttribute('target', '_blank');
@@ -89,6 +92,19 @@ test('Help › About Stepwise opens the same panel, from a level as from the san
 		const about = page.getByRole('dialog', { name: 'About Stepwise' });
 		await expect(about.getByRole('link', { name: 'www.sylent.art' })).toBeVisible();
 	}
+});
+
+test('About, in the header of the home screen, opens the same panel, then takes the keyboard back', async ({
+	page
+}) => {
+	await page.goto('levels');
+	const button = page.getByRole('button', { name: 'About', exact: true });
+	await button.click();
+	const about = page.getByRole('dialog', { name: 'About Stepwise' });
+	await expect(about.getByRole('link', { name: 'www.sylent.art' })).toBeVisible();
+	await page.keyboard.press('Escape');
+	await expect(about).toBeHidden();
+	await expect(button).toBeFocused();
 });
 
 test('The name of the home screen leads back to the title screen', async ({ page }) => {
@@ -153,10 +169,13 @@ test.describe('The scene', () => {
 		await expect(page).toHaveURL(/\/levels$/);
 	});
 
-	test('hides the signature, whose place only ends it at a click', async ({ page }) => {
+	test('hides the signature and the version, and the place of the signature only ends it at a click', async ({
+		page
+	}) => {
 		await page.goto('');
 		await expect(titleScreen(page)).toHaveAttribute('data-scene', 'playing');
 		await expect(signature(page).locator('..')).toHaveCSS('opacity', '0');
+		await expect(titleVersion(page)).toHaveCSS('opacity', '0');
 		await signature(page).click({ force: true });
 		await expect(titleScreen(page)).toHaveAttribute('data-scene', 'played');
 		await expect(page.getByRole('dialog')).toHaveCount(0);

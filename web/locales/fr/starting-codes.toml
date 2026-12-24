@@ -535,5 +535,5 @@ starting_code = '''
 [sandbox]
 starting_code = '''
 # Essaie ce que tu veux ici : il n’y a pas d’objectif.
-# Le manuel explique chaque commande : Aide › Manuel, ou F1.
+# Le manuel explique chaque commande : menu Aide, ou F1.
 '''

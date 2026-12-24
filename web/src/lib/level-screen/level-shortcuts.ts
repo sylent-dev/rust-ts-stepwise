@@ -2,7 +2,7 @@
 // in specs.md): the shortcuts of its commands, grouped under **Run**, **Manual** and **Edit**, with
 // the keys of the code that are no command. A row arrives with the step that makes its keys work,
 // as a row of a menu does: **Commands** at step 20, the group **Manual** at step 22f1, with F1,
-// its row **Look up with the mouse** at step 22f2.
+// its row **Look up a word with the mouse** at step 22f2.
 
 import { t } from '#lib/i18n.ts';
 import type { Platform } from '#lib/platform.ts';

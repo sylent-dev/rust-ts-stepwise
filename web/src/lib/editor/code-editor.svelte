@@ -180,8 +180,11 @@
 					showNow('failed', failed);
 				});
 			},
-			() => {
-				view.focus();
+			{
+				focus: () => {
+					view.focus();
+				},
+				hasFocus: () => view.hasFocus
 			}
 		);
 		editing = own;

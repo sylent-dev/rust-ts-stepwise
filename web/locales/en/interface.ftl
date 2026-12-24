@@ -23,6 +23,11 @@
 ### editor writes it (`Ln 1234`): `NUMBER($line, useGrouping: 0)`.
 
 app-name = Stepwise
+# A day, on the robot driving licence and in the panel **About Stepwise**: `21 January 2027`.
+# $day (Number): the day of the month.
+# $month (String): the name of the month, as the browser writes it in this language.
+# $year (String): the year, in four figures.
+app-day = { $day } { $month } { $year }
 # The title of a page, in the tab of the browser.
 # $page (String): the name of the screen (`screen-*`), or the title of the message in its place.
 tab-title = { $page } · { app-name }
@@ -49,10 +54,15 @@ screen-other-tab = (opens in another browser tab)
 
 title-play = Play
 title-continue = Continue
+# In the bottom right corner, small and gray.
+# $version (String): its three numbers, `0.1.0`.
+title-version = Version { $version }
 
 ## The home screen: the path of the levels, a stone for each, in the bands of their chapters, and
 ## on the right the level chosen, with its one button.
 
+# In the header, after `screen-manual`: it opens the panel **About Stepwise**.
+home-about = About
 # The path, for a screen reader: the arrows choose a level on it.
 home-path-name = Levels
 # A stone, for a screen reader, which hears its state: the title shows on hover alone.
@@ -162,6 +172,8 @@ menu-level = Level
 menu-edit = Edit
 menu-run = Run
 menu-help = Help
+# In the menu Help, under `command-look-up`: the page of the manual, in a tab of the browser of its own.
+menu-manual-tab = Manual in a new tab
 
 ## The commands of the level screen and of the sandbox, as a row of a menu names them, and also
 ## the tip of a button, the panel of the keyboard shortcuts and the column **New** of the goal of
@@ -188,8 +200,9 @@ command-pause = Pause
 command-resume = Resume
 command-step = Step
 command-reset = Reset
-# In the menu Help: F1, which opens the drawer of the manual at the word of the code at the cursor.
-command-look-up = Look up in the manual
+# In the menu Help: F1, which opens the drawer of the manual, over the map, at the word of the
+# language at the cursor of the code, or on its search, and closes it. Above `menu-manual-tab`: each says where the manual shows.
+command-look-up = Manual beside the code
 # In the menu Help, and the title of the legend that it opens.
 command-legend-of-the-map = Legend of the map
 # In the menu Help, and the title of the panel that it opens.
@@ -664,7 +677,8 @@ settings-clear-note = Stay on it for 2 seconds, then press it.
 # What a screen reader hears once the progress is cleared.
 settings-clear-done-note = Every level is back at its start.
 
-## The panel About Stepwise, which the signature of the title screen and the menu Help open.
+## The panel About Stepwise, which the signature of the title screen, the header of the home screen and
+## the menu Help open.
 
 # Its title, and the tip of the signature.
 about-title = About { app-name }
@@ -674,6 +688,10 @@ about-author-name = Sylent
 about-author = Made by **{ about-author-name }**
 # How the program and its content are shared.
 about-sharing = The program is free software, and the levels and the drawings are shared under Creative Commons. No warranty.
+# The last line: `Version 0.1.0 · 24 December 2026`.
+# $version (String): its three numbers.
+# $day (String): the day this website was built, as `app-day` writes it.
+about-version = Version { $version } · { $day }
 
 ## The panel of the keyboard shortcuts: the titles of its groups, then the rows that the text of
 ## a command doesn't name. Its title is the text of the command that opens it.
@@ -690,7 +708,7 @@ shortcuts-indent-lines = Indent lines
 shortcuts-unindent-lines = Unindent lines
 # A click on a word of the code with Ctrl held: it opens the entry of the word in the drawer of
 # the manual, or goes to where a name of the program is declared.
-shortcuts-look-up-with-the-mouse = Look up with the mouse
+shortcuts-look-up-with-the-mouse = Look up a word with the mouse
 # The keys of `shortcuts-look-up-with-the-mouse`: `$held` is the key of the shortcuts of the
 # computer, `key-ctrl`, or `key-cmd` on a computer of Apple.
 shortcuts-look-up-with-the-mouse-keys = { $held }+click
@@ -784,11 +802,6 @@ licence-vehicle = Vehicle
 licence-number = Number
 # Above the words of the language, `repeat`, `if`… as the categories of vehicles of a real licence.
 licence-drives = Drives with
-# The day it was earned, under **Earned on**: `21 January 2027`.
-# $day (Number): the day of the month.
-# $month (String): the name of the month, as the browser writes it in this language.
-# $year (String): the year, in four figures.
-licence-day = { $day } { $month } { $year }
 # Under **Valid until**: a wink, since the game may always grow by a level.
 licence-next-level = the next level
 # Under **Vehicle**.
@@ -806,7 +819,7 @@ licence-file = stepwise-robot-licence.pdf
 # The title of the panel.
 licence-panel-title = Your robot driving licence
 # The card in the panel, for a screen reader, which can't read a drawing.
-# $day (String): the day it was earned, as `licence-day` writes it.
+# $day (String): the day it was earned, as `app-day` writes it.
 # $completed (String): the levels done, as `licence-completed` writes them.
 licence-panel-card = Preview of your licence: earned on { $day }, { $completed }
 # The field of the name, what it shows while it is empty, and the note under it.

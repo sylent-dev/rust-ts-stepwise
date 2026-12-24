@@ -338,9 +338,6 @@
 							{onkeydown}
 						>
 							{row.label}
-							{#if row.tab !== undefined}
-								<span class="said">{t('screen-other-tab')}</span>
-							{/if}
 						</a>
 					{:else if row.kind === 'command'}
 						{@const command = row.command}

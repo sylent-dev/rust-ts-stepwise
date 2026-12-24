@@ -1,7 +1,7 @@
 // The title screen, at /: the name of Stepwise, large, and one button, Play as long as no level has
 // been opened, then Continue; both lead to the home screen. The gear of the settings in the top right
-// corner, as on the level screen, EN · FR beside it (step 31a), the signature at its bottom (step 27d), and
-// nothing else, so that the screen stays as light as it can: the sandbox and the manual are on the home screen (decided on 2026-12-06,
+// corner, as on the level screen, EN · FR beside it (step 31a), the signature at its bottom (step 27d), the
+// version in the corner beside it (step 27j1), and nothing else, so that the screen stays as light as it can: the sandbox and the manual are on the home screen (decided on 2026-12-06,
 // over a menu of a game under Play and two rows of links). Its scene is block-title-scene.js.
 
 // `returning` shows Continue in place of Play, `settings` marks the gear as open, `banner` goes at the
@@ -21,6 +21,7 @@ function titleWindow({ returning = false, size = [1280, 720], banner = "", overl
       <button type="button" class="app-gear title-gear ${settings ? "is-open" : ""}" title="Settings">${ICONS.gear(20)}</button>
       ${titleLanguages()}
       ${titleSignature(signed)}
+      ${titleVersion()}
     </div>
     ${overlay}
   </div>`;
@@ -41,6 +42,9 @@ document.addEventListener("click", event => {
   if (!button) return;
   button.parentElement.querySelectorAll("button").forEach(other => other.setAttribute("aria-pressed", other === button));
 });
+
+// The version, small and gray, told and not clicked; written in full (the owner, 2026-12-24, over v0.1.0).
+const titleVersion = () => `<span class="title-version">Version ${VERSION}</span>`;
 
 // The signature (step 27d): the wordmark of Sylent, the owner, from sylent.art, small and gray in the
 // middle of the bottom of the screen, as a painter signs a canvas, the robot having just painted the

@@ -1,6 +1,8 @@
+import { readFileSync } from 'node:fs';
 import { defineConfig } from 'vitest/config';
 import adapter from '@sveltejs/adapter-static';
 import { sveltekit } from '@sveltejs/kit/vite';
+import type { Day } from '#lib/day.ts';
 
 // The path the website is served from, given by the deployment workflow: empty at the root of a
 // domain (`https://stepwise.sylent.tools/`), `/rust-ts-stepwise` at the default address of GitHub
@@ -9,7 +11,28 @@ import { sveltekit } from '@sveltejs/kit/vite';
 // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- SvelteKit checks the value itself, and says what is wrong with it
 const base = (process.env.BASE_PATH ?? '') as '' | `/${string}`;
 
+/** The version of Stepwise: the one of the workspace in `Cargo.toml`, which a release raises. */
+function stepwiseVersion(): string {
+	const cargo = readFileSync(new URL('../Cargo.toml', import.meta.url), 'utf8');
+	const version = /\[workspace\.package\]\nversion = "([^"]+)"/u.exec(cargo)?.[1];
+	if (version === undefined) throw new Error('Cargo.toml: no version in [workspace.package]');
+	return version;
+}
+
+/** The moment of the build, `2026-12-24T…`, in UTC: each merge builds and deploys the website. */
+const now = new Date().toISOString();
+const buildDay = {
+	year: now.slice(0, 4),
+	month: now.slice(5, 7),
+	day: now.slice(8, 10)
+} satisfies Day;
+
 export default defineConfig({
+	// What src/lib/shell/version.ts gives to the screens.
+	define: {
+		__STEPWISE_VERSION__: JSON.stringify(stepwiseVersion()),
+		__BUILD_DAY__: JSON.stringify(buildDay)
+	},
 	plugins: [
 		sveltekit({
 			compilerOptions: {

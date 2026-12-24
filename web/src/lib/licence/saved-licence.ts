@@ -4,8 +4,9 @@
 // or its counts, there is no licence: a learner who has done every level earns it again. A name
 // that can't be read is none. The photo is never saved.
 
+import type { Day } from '#lib/day.ts';
 import { keyOf, type Store } from '#lib/storage/store.ts';
-import { LONGEST_NAME, type Day, type Licence } from './licence.ts';
+import { LONGEST_NAME, type Licence } from './licence.ts';
 
 /** The name the licence is saved under. */
 const NAME = 'licence';

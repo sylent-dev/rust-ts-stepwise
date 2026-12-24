@@ -1,8 +1,9 @@
 // The texts of the licence, in the language of the page (see Robot driving licence in specs.md):
 // those of its card, and the line under it on the sheet.
 
-import { LANGUAGE, t } from '#lib/i18n.ts';
-import type { Day, Licence } from './licence.ts';
+import { dayText } from '#lib/day.ts';
+import { t } from '#lib/i18n.ts';
+import type { Licence } from './licence.ts';
 
 /** What the card and the sheet write around what the licence says. */
 export interface CardTexts {
@@ -39,17 +40,4 @@ export function cardTexts({ earned, levels }: Licence): CardTexts {
 		completed: t('licence-completed', { levels }),
 		smallPrint: t('licence-small-print')
 	};
-}
-
-/**
- * A day as a sentence writes it, `21 January 2027`: its month named by the browser, its parts in the
- * order of the message.
- */
-export function dayText({ year, month, day }: Day): string {
-	const firstOfMonth = new Date(Number(year), Number(month) - 1, 1);
-	return t('licence-day', {
-		day: Number(day),
-		month: new Intl.DateTimeFormat(LANGUAGE, { month: 'long' }).format(firstOfMonth),
-		year
-	});
 }

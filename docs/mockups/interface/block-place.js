@@ -8,4 +8,4 @@ const appPlace = (open, { chapter, title } = SAMPLE_PLACE) =>
 const appLevelMark = (number = SAMPLE_PLACE.number) => `<button type="button" class="app-level-mark" title="Level ${number}: show the goal">${number}</button>`;
 
 // The sandbox has no goal: its place in the header isn't a button.
-const appPlaceSandbox = () => `<div class="app-place is-sandbox"><i>${ICONS.diamond(14)}</i><b>Sandbox</b></div>`;
+const appPlaceSandbox = () => `<div class="app-place"><b>Sandbox</b></div>`;

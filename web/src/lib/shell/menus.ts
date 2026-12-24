@@ -21,7 +21,10 @@ export interface LinkRow extends ScreenRow {
 	kind: 'link';
 	/** The page, as every address is written: what follows the root of the website, `sandbox`. */
 	to: Path;
-	/** The tab of the browser that shows the page, when it isn't this one. */
+	/**
+	 * The tab of the browser that shows the page, when it isn't this one: its `label` then says so,
+	 * for every learner, a screen reader included.
+	 */
 	tab?: string;
 }
 

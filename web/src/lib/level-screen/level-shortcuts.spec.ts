@@ -40,7 +40,7 @@ describe('levelShortcuts', () => {
 					'Reset: Ctrl+Shift+Enter',
 					'Toggle breakpoint: F9'
 				],
-				['Manual', 'Look up in the manual: F1', 'Look up with the mouse: Ctrl+click']
+				['Manual', 'Manual beside the code: F1', 'Look up a word with the mouse: Ctrl+click']
 			],
 			[
 				[
@@ -69,7 +69,7 @@ describe('levelShortcuts', () => {
 					'Reset: Cmd+Shift+Enter',
 					'Toggle breakpoint: F9'
 				],
-				['Manual', 'Look up in the manual: F1', 'Look up with the mouse: Cmd+click']
+				['Manual', 'Manual beside the code: F1', 'Look up a word with the mouse: Cmd+click']
 			],
 			[
 				[

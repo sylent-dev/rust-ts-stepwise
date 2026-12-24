@@ -33,12 +33,13 @@
      which takes the place of the bubble of the goal and of the command menu, and the other way
      round; a program that starts closes it. Its button carries a dot until the legend of a level
      that brings new elements has been seen, which the progress keeps (see Map in specs.md). F1,
-     and **Help › Look up in the manual**, open the drawer of the manual over the map and the
+     and **Help › Manual beside the code**, open the drawer of the manual over the map and the
      panels, at the word of the language at the cursor of the code, or at the entry chosen in the
-     command menu, or on its search; on a name of the program, they put the cursor at its
-     declaration, as Ctrl+click on a word does with the pointer (see Code editor and Manual in
-     specs.md; word-leads.ts); a program that starts closes the drawer, so that the map shows. The
-     rules between what opens beside the work are those of `Bubbles` (bubbles.svelte.ts). -->
+     command menu, or on its search, and close it once it is open; Ctrl+click on a word opens it
+     too, and puts the cursor at the declaration of a name of the program (see Code editor and
+     Manual in specs.md; word-leads.ts); a program that starts closes the drawer, so that the map
+     shows. The rules between what opens beside the work are those of `Bubbles`
+     (bubbles.svelte.ts). -->
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { goto } from '$app/navigation';
@@ -56,7 +57,7 @@
 	import HintOffer from '#lib/goal/hint-offer.svelte';
 	import { t } from '#lib/i18n.ts';
 	import LicencePanel from '#lib/licence/licence-panel.svelte';
-	import { type DrawerView, lookedUp } from '#lib/manual/drawer-view.ts';
+	import { closesDrawer, type DrawerView, lookedUp } from '#lib/manual/drawer-view.ts';
 	import { loadManual, type Section } from '#lib/manual/manual.ts';
 	import ManualDrawer from '#lib/manual/manual-drawer.svelte';
 	import type { ManualPlace } from '#lib/manual/manual-link.ts';
@@ -117,7 +118,7 @@
 
 	/** A level has a number, the sandbox none. */
 	type Props = {
-		/** Which screen it is: its menus, and the mark of the sandbox in its header. */
+		/** Which screen it is: its menus. */
 		screen: LevelScreenKind;
 		/** The place of the screen, in its header: the title of the level, or the sandbox. */
 		title: string;
@@ -498,12 +499,13 @@
 	}
 
 	/**
-	 * F1, or **Help › Look up in the manual**. While the command menu is open, the drawer opens at
+	 * F1, or **Help › Manual beside the code**. While the command menu is open, the drawer opens at
 	 * the entry of the word chosen in it, or on its search for a name of the program, which the
-	 * manual doesn't know. Otherwise, at the word at the cursor of the code (word-leads.ts): a word
-	 * of the language opens the drawer at its place, its text taking the keyboard, and a name of the
-	 * program puts the cursor at its declaration; on nothing to look up, the drawer opens on its
-	 * search, at the place it showed last, or else at the start of the manual.
+	 * manual doesn't know. Otherwise, at the word of the language at the cursor of the code
+	 * (word-leads.ts), its text taking the keyboard; on anything else, a name of the program
+	 * included, on its search, at the place it showed last, or else at the start of the manual. Once
+	 * it is open, F1 closes it, but for a learner back in the code on another word
+	 * (`closesDrawer`).
 	 */
 	function lookUp() {
 		const menu = commandMenu.showing();
@@ -514,9 +516,16 @@
 			);
 			return;
 		}
+		// The drawer open, the cursor counts only for a learner back in the code.
+		const place = !bubbles.drawer || editing?.hasFocus() ? placeAtCursor() : undefined;
+		if (bubbles.drawer && drawerView && closesDrawer(place, drawerView)) bubbles.close('drawer');
+		else showDrawer(lookedUp(place, drawerView));
+	}
+
+	/** The place in the manual of the word of the language at the cursor of the code. */
+	function placeAtCursor(): ManualPlace | undefined {
 		const lead = editing && wordLeadAt(editing.text, editing.cursorLine(), 'cursor');
-		if (lead?.kind === 'declaration') editing?.showPlace(lead.at);
-		else showDrawer(lookedUp(lead?.place, drawerView));
+		return lead?.kind === 'manual' ? lead.place : undefined;
 	}
 
 	/**
@@ -744,13 +753,11 @@
 <div class="level-screen" class:with-progress={progress !== undefined}>
 	<Header {progress} back="home">
 		<MenuBar menus={levelMenus(screen, commands, speed)} />
-		<!-- The diamond is the mark of the sandbox. The bubble of the goal follows the place that
-		     opens it, for the keys. -->
+		<!-- The bubble of the goal follows the place that opens it, for the keys. -->
 		<Place
 			{title}
 			{chapter}
 			{number}
-			icon={screen === 'sandbox' ? 'diamond' : undefined}
 			goal={goal === undefined
 				? undefined
 				: { open: bubbles.goal, bubble: goalId, toggle: toggleGoal }}

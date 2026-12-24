@@ -30,12 +30,12 @@ export interface FollowedEditing {
  * signal, never the editor itself: a row of a menu or the status bar that read it is then drawn
  * again once the code, the cursor or a breakpoint has changed. `restart` gives the editor a new
  * state, made from a text with the parts of the editor; the editor says no change then, so `reopen`
- * follows its state itself. `focus` gives the code the keyboard.
+ * follows its state itself. `keyboard` gives the code the keyboard, and says whether it holds it.
  */
 export function followEditing(
 	editor: Parameters<StateCommand>[0],
 	restart: (text: string) => void,
-	focus: () => void
+	keyboard: { readonly focus: () => void; readonly hasFocus: () => boolean }
 ): FollowedEditing {
 	let latest = $state.raw(editor.state);
 	/** Gives the editor a change of its breakpoints, if it has one. */
@@ -79,9 +79,9 @@ export function followEditing(
 				const { state } = editor;
 				const place = Math.min(Math.max(at, 0), state.doc.length);
 				editor.dispatch(state.update({ selection: { anchor: place }, scrollIntoView: true }));
-				focus();
+				keyboard.focus();
 			},
-			focus
+			...keyboard
 		},
 		follow: (state) => {
 			latest = state;
