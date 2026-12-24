@@ -290,8 +290,14 @@ level-dashed-line-goal = Peins une ligne bleue en pointillés jusqu’au mur : 
 level-new-record-title = Nouveau record !
 level-new-record-goal = Va jusqu’au mur, puis affiche la longueur de la plus longue bande rouge du couloir : les bandes changent sur chaque carte.
 
+level-moving-day-title = Le déménagement
+level-moving-day-goal = Apporte tous les objets aux emplacements, un objet par emplacement. Les objets changent sur chaque carte.
+
 level-the-snail-title = L’escargot
 level-the-snail-goal = Peins toute la pièce en bleu : elle n’a jamais la même taille.
+
+level-christmas-tree-title = Le sapin de Noël
+level-christmas-tree-goal = Peins le sapin de Noël : des branches bleues au bout rouge, et une étoile jaune au sommet. Le sapin est aussi large que la pièce, et n’a jamais la même taille.
 
 level-escape-the-maze-title = Le labyrinthe
 level-escape-the-maze-goal = Arrête-toi devant la case rouge du labyrinthe : il n’est jamais le même.

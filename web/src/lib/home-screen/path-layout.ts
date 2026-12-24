@@ -8,7 +8,7 @@
 
 import type { TabPress } from '#lib/shell/tab-keys.ts';
 
-/** The room between two stones of a row: eight stones to a row, the levels of *Challenges*. */
+/** The room between two stones of a row: eight stones to a row. */
 const STONE_STEP = 100;
 
 /** The room added between the last stone of a chapter and the first of the next, on a row. */

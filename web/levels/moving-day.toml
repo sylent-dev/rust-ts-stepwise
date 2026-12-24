@@ -1,0 +1,52 @@
+# One trip per item, the same but for the depth of its slot: one cell more at each trip.
+version = 1
+level_code = "LITTLE-DRAGON"
+
+starting_code = '''
+# Bring every item to its slot, on every map
+'''
+
+[[maps]]
+terrain = '''
+..........######
+.###############
+.###############
+.###############
+################
+'''
+robot = { at = [0, 0], facing = "east" }
+items = [[3, 0], [6, 0], [8, 0]]
+
+[maps.goals]
+items_at = [[0, 1], [0, 2], [0, 3]]
+
+[[maps]]
+terrain = '''
+...............#
+.###############
+.###############
+.###############
+.###############
+.###############
+################
+'''
+robot = { at = [0, 0], facing = "east" }
+items = [[2, 0], [5, 0], [6, 0], [10, 0], [13, 0]]
+
+[maps.goals]
+items_at = [[0, 1], [0, 2], [0, 3], [0, 4], [0, 5]]
+
+[[maps]]
+terrain = '''
+............####
+.###############
+.###############
+.###############
+.###############
+################
+'''
+robot = { at = [0, 0], facing = "east" }
+items = [[1, 0], [4, 0], [9, 0], [11, 0]]
+
+[maps.goals]
+items_at = [[0, 1], [0, 2], [0, 3], [0, 4]]

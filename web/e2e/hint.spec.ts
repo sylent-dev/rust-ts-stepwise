@@ -37,10 +37,10 @@ const HINT = 'where does the robot stop, and why there';
  * name, its title, and the stable name of the level before it, done so that it is open.
  */
 const LAST_LEVEL = {
-	number: 68,
+	number: 70,
 	name: 'escape-the-maze',
 	title: 'Escape the maze',
-	levelBefore: 'the-snail'
+	levelBefore: 'christmas-tree'
 };
 
 /** A program that ends without meeting the goal of the level, one cell short of three. */

@@ -305,8 +305,14 @@ level-dashed-line-goal = Paint a dashed blue line up to the wall: the hall has a
 level-new-record-title = New record!
 level-new-record-goal = Walk to the wall, then print the length of the longest red stripe of the hall: the stripes change on each map.
 
+level-moving-day-title = Moving day
+level-moving-day-goal = Bring every item to the slots, one item per slot. The items change on each map.
+
 level-the-snail-title = The snail
 level-the-snail-goal = Paint the whole room blue: the room is never the same size.
+
+level-christmas-tree-title = Christmas tree
+level-christmas-tree-goal = Paint the Christmas tree: blue branches with red tips, and a yellow star at the top. The tree is as wide as the room, never the same size.
 
 level-escape-the-maze-title = Escape the maze
 level-escape-the-maze-goal = Stop in front of the red cell of the maze, never the same maze.
