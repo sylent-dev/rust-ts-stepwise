@@ -331,9 +331,7 @@ print(longest)
   notes: "The record, the classic of the programming lessons after the count: the longest so far, replaced by a greater one, here in paint, and printed, the goal of the console met since Tell me how far. Drawn for the comparison of Do the math, where a count back to 0 and a record were two ideas at once and the console a goal before Teach the robot; moved here by the owner on 2026-11-29. The longest stripe stands in the middle on map 1; map 2 has two of the same length, the first and the last; on map 3 it touches the wall, the classic bug of a record kept only when a stripe ends, which forgets the last one: a program that updates it off the red prints 3 there. Neither the first stripe, nor the last, nor all the red cells give the answer on every map. No hint: the challenges leave the learner alone, the basics known (decided by the owner on 2026-12-05). The hint drafted that day, not reviewed, kept for a version that would want it back: “Watch your counts in <b>Variables</b> on map 3, where the longest stripe touches the wall: when does your record change?”, or “Which two numbers must the robot keep along the hall, and when does each change?”.",
 });
 
-// The first of the two more challenges (step 27f, so that the game counts 70 levels), still open:
-// four ideas compared in the tabs of the page, each a classic of algorithmics that no level plays
-// yet. The one chosen stays, the others go.
+// The first of the two more challenges that make 70 levels (step 27f).
 
 // A hall on the top row up to the cell `last`, and under its first cell an alcove `deep` cells deep.
 const hallOverAlcove = (last, deep, width = 16) => [
@@ -342,43 +340,23 @@ const hallOverAlcove = (last, deep, width = 16) => [
   "#".repeat(width),
 ].join("\n");
 
-// The colors of a hall written as letters, from the cell in front of the robot on, sorted on the
-// row below from the passage at the end of the hall back.
-const COLOR_LETTERS = { r: "red", y: "yellow", b: "blue" };
-const mixedHall = letters => {
-  const last = letters.length;
-  const cells = [...letters].map((letter, index) => ({ color: COLOR_LETTERS[letter], path: [[index + 1, 0]] }));
-  let next = last;
-  const sorted = Object.values(COLOR_LETTERS).flatMap(color => {
-    const count = cells.filter(cell => cell.color === color).length;
-    const path = [...Array(count)].map(() => [next--, 2]);
-    return count ? [{ color, path }] : [];
-  });
-  const row = [...Array(16)].map((_, x) => x <= last ? "." : "#").join("");
-  return {
-    terrain: [row, [...Array(16)].map((_, x) => x === last ? "." : "#").join(""), row].join("\n"),
-    robot: { at: [0, 0], facing: "east" },
-    paints: cells,
-    // The colors of the hall stay as they are: goals too, or they would be paint in excess.
-    goals: { paints: [...cells, ...sorted], nothing_else_painted: true },
-  };
-};
-
-const FIRST_NEW_CHALLENGE = {
-  "moving-day": {
-    title: "Moving day",
-    title_fr: "Le déménagement",
-    goal: "Bring every item to the slots, one item per slot. The items change on each map.",
-    starting_code: `
+LEVELS.push({
+  chapter: "challenges",
+  name: "moving-day",
+  title: "Moving day",
+  title_fr: "Le déménagement",
+  goal: "Bring every item to the slots, one item per slot. The items change on each map.",
+  brings: { words: [], commands: [], elements: [] },
+  starting_code: `
 # Bring every item to its slot, on every map
 `,
-    maps: [[9, [3, 6, 8]], [14, [2, 5, 6, 10, 13]], [11, [1, 4, 9, 11]]].map(([last, items]) => ({
-      terrain: hallOverAlcove(last, items.length),
-      robot: { at: [0, 0], facing: "east" },
-      items: items.map(x => [x, 0]),
-      goals: { items_at: items.map((_, index) => [0, index + 1]) },
-    })),
-    solution: `
+  maps: [[9, [3, 6, 8]], [14, [2, 5, 6, 10, 13]], [11, [1, 4, 9, 11]]].map(([last, items]) => ({
+    terrain: hallOverAlcove(last, items.length),
+    robot: { at: [0, 0], facing: "east" },
+    items: items.map(x => [x, 0]),
+    goals: { items_at: items.map((_, index) => [0, index + 1]) },
+  })),
+  solution: `
 function walk(steps):
     repeat steps:
         forward()
@@ -408,110 +386,7 @@ while true:
     walk_to_wall()
     turn_right()
 `,
-    notes: "The only challenge that carries: the eight others paint, measure or read colors, and the pincer isn't seen again after Teach the robot. One trip per item, each alike but for one number, the depth of the slot, which grows by one at each trip: a big problem cut into the same small one, done again. Two ways at least: count the items stored, or go down the alcove until the wall or an item is in front, without any variable, the items piling up from the bottom. On map 3, an item lies on the last cell, against the wall: a program that stops at the wall without looking at its cell leaves it there. A slot forgotten is seen at once: the second <code>drop()</code> on the same cell stops the program. Its weakness: a long run, 362 steps on map 2, for which the speeds are made; and twenty-five lines, as The longer side, most of them known.",
-  },
-  "color-by-color": {
-    title: "Color by color",
-    title_fr: "Couleur par couleur",
-    goal: "Sort the colors of the hall on the row below: first the red ones, then the yellow ones, then the blue ones, from the passage on. The colors change on each map.",
-    starting_code: `
-# Sort the colors of the hall on the row below, on every map
-`,
-    maps: ["rbyrrbybry", "byybrbyyrbbyb", "brrbrbbr"].map(mixedHall),
-    solution: `
-function stripe(color, length):
-    repeat length:
-        start_painting(color)
-        stop_painting()
-        forward()
-
-let reds = 0
-let yellows = 0
-let blues = 0
-while front_is_clear():
-    forward()
-    if here_is(red):
-        reds = reds + 1
-    else if here_is(yellow):
-        yellows = yellows + 1
-    else:
-        blues = blues + 1
-turn_right()
-forward()
-forward()
-turn_right()
-stripe(red, reds)
-stripe(yellow, yellows)
-stripe(blue, blues)
-`,
-    notes: "A sort, the most famous family of algorithms, in its simplest form: count each color, then write each as many times as it was counted, no cell ever compared with another (a counting sort). The vote counted two colors to choose a way; here the three counts are the drawing itself, and The flag gives the stripe of a color and a length. Map 3 has no yellow: the stripe of The flag, which puts its brush down before it counts, passes the two other maps and stops there on an error, the classic bug of the empty case. Its weakness: the hall and the stripes have been seen before, and the program is long without being hard, three counts alike.",
-  },
-  "prime-numbers": {
-    title: "Prime numbers",
-    title_fr: "Les nombres premiers",
-    goal: "Number the cells of the hall, the cell in front of the robot being 1, and paint the prime numbers yellow: those above 1 that only 1 and themselves divide. The hall has a different length on each map.",
-    starting_code: `
-# Paint the prime numbers of the hall, on every map
-`,
-    maps: [15, 9, 13].map(last => ({
-      terrain: hallTo(last),
-      robot: { at: [0, 1], facing: "east" },
-      goals: { paints: [2, 3, 5, 7, 11, 13].filter(number => number <= last).map(x => ({ color: "yellow", path: [[x, 1]] })), nothing_else_painted: true },
-    })),
-    solution: `
-function is_prime(number):
-    if number < 2:
-        return false
-    let divisor = 2
-    while divisor < number:
-        if number % divisor == 0:
-            return false
-        divisor = divisor + 1
-    return true
-
-let number = 0
-while front_is_clear():
-    forward()
-    number = number + 1
-    if is_prime(number):
-        start_painting(yellow)
-        stop_painting()
-`,
-    notes: "The exercise that often follows Fizz buzz in a programming course: a function of your own that answers true or false, as Is it even?, but which must search for its answer, trying each divisor, and may give it up early with <code>return</code> in the middle of a loop, seen nowhere else in the game. The robot thinks long and moves little. Its weaknesses: mathematics before the robot, for a learner who may not remember what a prime number is; the hall of Fizz buzz and of Blue dots once more; and halls of 15 cells at most, where a test of 2 and of 3 alone passes.",
-  },
-  "zeros-and-ones": {
-    title: "Zeros and ones",
-    title_fr: "Des zéros et des uns",
-    goal: "A number is written in binary on the floor, a red cell for 1 and a bare one for 0, up to the wall: print it in decimal. The number changes on each map.",
-    starting_code: `
-# Print the number written in binary on the floor, on every map
-`,
-    maps: [["101", 5], ["1101", 13], ["101010", 42]].map(([digits, value]) => ({
-      terrain: hallTo(digits.length),
-      robot: { at: [0, 1], facing: "east" },
-      paints: [...digits].flatMap((digit, index) => digit === "1" ? [{ color: "red", path: [[index + 1, 1]] }] : []),
-      // No square at the end of the hall: it would hide the last digit under it.
-      goals: { last_printed: `${value}` },
-    })),
-    solution: `
-let value = 0
-while front_is_clear():
-    forward()
-    value = value * 2
-    if here_is(red):
-        value = value + 1
-print(value)
-`,
-    notes: "What a computer does with every number, done by a robot that reads paint: the value doubles at each digit, and one more when the cell is red. Seven lines, as short as The snail, and an idea to find rather than lines to write: no need of the powers of two, nor of the length of the number. A lesson on binary finds its exercise there. Its weakness: nothing in the game teaches binary, so a learner who has never met it can't even start, where every other level is played with what the game gave; and the goal has no drawing, only a number in the console, as New record! just before it.",
-  },
-};
-
-LEVELS.push({
-  chapter: "challenges",
-  name: chosen["first-new-challenge"],
-  open: true,
-  brings: { words: [], commands: [], elements: [] },
-  ...FIRST_NEW_CHALLENGE[chosen["first-new-challenge"]],
+  notes: "The only challenge that carries: the eight others paint, measure or read colors, and the pincer isn't seen again after Teach the robot. One trip per item, each alike but for one number, the depth of the slot, which grows by one at each trip: a big problem cut into the same small one, done again. Two ways at least: count the items stored, or go down the alcove until the wall or an item is in front, without any variable, the items piling up from the bottom. On map 3, an item lies on the last cell, against the wall: a program that stops at the wall without looking at its cell leaves it there. A slot forgotten is seen at once: the second <code>drop()</code> on the same cell stops the program. Its weakness: a long run, 362 steps on map 2, for which the speeds are made; and twenty-five lines, as The longer side, most of them known. Chosen by the owner on 2026-12-24 over three other classics: a sort of the colors of a hall, the prime numbers painted in one, and a number written in binary on the floor. No hint: the challenges leave the learner alone.",
 });
 
 LEVELS.push({
@@ -539,6 +414,315 @@ while true:
         break
 `,
   notes: "A spiral that fills a room of any size, the goal drawing it before the run. Its own paint becomes a wall for the robot, which reads it with the sensors of Look and decide. Every chapter in six lines: the brush, a <code>while</code> in a <code>while</code>, <code>and not</code> to go on, <code>or</code> to stop, the two faces of one condition as the chapter And, or, not showed them, and <code>break</code> after the turn, where the loop learns that it is done. Bold: two loops one in the other, and conditions that the learner must turn around. A stop on the paint alone passes too: in a room filled whole, the robot turns on its cell until it faces the paint, so the wall of the condition is the sentence of the goal, which no map asks (decided on 2026-12-01, at the code review of step 24d); a stop on the wall alone never ends. No hint: the challenges leave the learner alone, the basics known (decided by the owner on 2026-12-05). The hint drafted that day, not reviewed, kept for a version that would want it back: “When the robot goes round without end, press <b>Pause</b>: what stands in front of it, and which of your conditions reads it?”.",
+});
+
+// The second of the two more challenges (step 27f), still open: a Christmas tree, the idea of the
+// owner (2026-12-24), its branches shorter and shorter by a rule, on the largest maps of the game.
+// Five trees compared in the tabs of the page, from the calmest to the boldest. The one chosen
+// stays, the others go.
+
+// The goals of a tree whose robot climbs the trunk from `foot`, `up` cells first: a branch on each
+// side of `lengths` cells, from the bottom to the top, `climb` cells between two of them, then its star.
+// The branches and the trunk are one blue path, which comes back on its cells as the robot does.
+function treeGoals([x, foot], lengths, climb, up = 0) {
+  let y = foot - up;
+  const blue = [...Array(up)].map((_, step) => [x, foot - step]);
+  const tips = [];
+  for (const length of lengths) {
+    for (const side of [1, -1]) {
+      const cells = [...Array(length)].map((_, step) => [x + side * step, y]);
+      blue.push(...cells, ...cells.slice(0, -1).reverse());
+      tips.push([x + side * length, y]);
+    }
+    for (let step = 1; step < climb; step += 1) blue.push([x, y - step]);
+    y -= climb;
+  }
+  // The same cell twice in a row is one.
+  const path = blue.filter((cell, index) => index === 0 || `${cell}` !== `${blue[index - 1]}`);
+  return {
+    paints: [{ color: "blue", path }, ...tips.map(cell => ({ color: "red", path: [cell] })), { color: "yellow", path: [[x, y]] }],
+    nothing_else_painted: true,
+  };
+}
+const openRoom = (width, height) => Array(height).fill(".".repeat(width)).join("\n");
+
+// A tree cut in the walls: its trunk in the middle, a corridor per branch, from the top to the bottom.
+function treeInWalls(lengths, width = 15) {
+  const x = (width - 1) / 2;
+  const height = 2 * lengths.length + 2;
+  const rows = [...Array(height)].map(() => Array(width).fill("#"));
+  rows.forEach(row => { row[x] = "."; });
+  const tips = lengths.flatMap((length, index) => {
+    const y = 2 * index + 2;
+    for (let cell = x - length; cell <= x + length; cell += 1) rows[y][cell] = ".";
+    return [[x - length, y], [x + length, y]];
+  });
+  return {
+    terrain: rows.map(row => row.join("")).join("\n"),
+    robot: { at: [x, height - 1], facing: "north" },
+    goals: { paints: [...tips.map(cell => ({ color: "red", path: [cell] })), { color: "yellow", path: [[x, 0]] }], nothing_else_painted: true },
+  };
+}
+
+// The garland that winds from the bottom left corner up to the star, its sides two cells shorter
+// each time, two cells apart.
+function garlandOf(base) {
+  const path = [[0, base]];
+  let [x, y] = [0, base];
+  for (let side = base, way = 1; side >= 0; side -= 2, way = -way) {
+    for (let step = 0; step < side; step += 1) path.push([x += way, y]);
+    if (side > 0) for (let step = 0; step < 2; step += 1) path.push([x, y -= 1]);
+  }
+  return {
+    terrain: openRoom(base + 1, base + 1),
+    robot: { at: [0, base], facing: "east" },
+    goals: { paints: [{ color: "red", path: path.slice(0, -1) }, { color: "yellow", path: path.slice(-1) }], nothing_else_painted: true },
+  };
+}
+
+// A tree made of three trees half its size, down to one cell.
+const treeOfTrees = ([x, y], size) => size === 1 ? [[x, y]]
+  : [[0, 0], [-1, 1], [1, 1]].flatMap(([across, down]) => treeOfTrees([x + across * size / 2, y + down * size / 2], size / 2));
+
+const SECOND_NEW_CHALLENGE = {
+  "christmas-tree": {
+    title: "Christmas tree",
+    title_fr: "Mon beau sapin",
+    goal: "Paint the tip of every branch red, and the top of the tree yellow. The tree is different on each map.",
+    starting_code: `
+# Decorate the tree, on every map
+`,
+    maps: [[1, 2, 3, 4, 5], [1, 3, 5, 7], [1, 3, 5, 4, 7]].map(lengths => treeInWalls(lengths)),
+    solution: `
+function paint_tip():
+    let length = 0
+    while front_is_clear():
+        forward()
+        length = length + 1
+    start_painting(red)
+    stop_painting()
+    turn_left()
+    turn_left()
+    repeat length:
+        forward()
+
+while front_is_clear():
+    forward()
+    if left_is_clear():
+        turn_left()
+        paint_tip()
+        paint_tip()
+        turn_right()
+start_painting(yellow)
+stop_painting()
+`,
+    notes: "The idea of the owner as they said it: the tips of the branches of a tree, painted. The tree is the floor itself, cut in the walls, and reads at a glance before the run. One function for the two sides of a branch: the robot comes back from the first facing the second. The walls say where a branch ends, so the program needs no rule of the lengths, and each map can have a tree of its own shape. The calmest of the five, near Street lights and Measuring tape. Its weakness: the coherence of the branches, 10, 8, 6, 4, 2, is seen and never used.",
+  },
+  "blue-tree": {
+    title: "The blue tree",
+    title_fr: "Le sapin bleu",
+    goal: "Paint the tree: blue branches with red tips, and a yellow star at the top. The tree is as wide as the room, never the same size.",
+    starting_code: `
+# Paint the tree, on every map
+`,
+    maps: [5, 3, 4].map(base => ({
+      terrain: openRoom(2 * base + 1, 2 * base + 1),
+      robot: { at: [base, 2 * base], facing: "east" },
+      goals: treeGoals([base, 2 * base], [...Array(base)].map((_, index) => base - index), 2),
+    })),
+    solution: `
+function walk(steps):
+    repeat steps:
+        forward()
+
+function turn_around():
+    turn_left()
+    turn_left()
+
+function branch(length):
+    start_painting(blue)
+    walk(length)
+    start_painting(red)
+    stop_painting()
+    turn_around()
+    walk(length)
+
+let length = 0
+while front_is_clear():
+    forward()
+    length = length + 1
+turn_around()
+walk(length)
+turn_around()
+while length > 0:
+    branch(length)
+    branch(length)
+    turn_left()
+    start_painting(blue)
+    walk(2)
+    turn_right()
+    length = length - 1
+start_painting(yellow)
+stop_painting()
+`,
+    notes: "The rule of the owner made the heart of the level: the branches measure 10, 8, 6, 4, 2 from tip to tip, and nothing in the room says where one ends, so the program must compute it. The first branch touches the walls, the only one that the robot can measure; every other follows from it. The whole tree is painted, in the three colors, and it shows in the goal before the run. Its weakness: its silhouette, a comb more than a fir.",
+  },
+  "red-garland": {
+    title: "One long garland",
+    title_fr: "Une seule guirlande",
+    goal: "Paint the red garland that winds up to the yellow star. The tree is as wide as the room, never the same size.",
+    starting_code: `
+# Paint the garland up to the star, on every map
+`,
+    maps: [10, 6, 8].map(garlandOf),
+    solution: `
+let side = 0
+start_painting(red)
+while front_is_clear():
+    forward()
+    side = side + 1
+let turns = 0
+while side > 0:
+    side = side - 2
+    if turns % 2 == 0:
+        turn_left()
+        forward()
+        forward()
+        turn_left()
+    else:
+        turn_right()
+        forward()
+        forward()
+        turn_right()
+    repeat side:
+        forward()
+    turns = turns + 1
+start_painting(yellow)
+stop_painting()
+`,
+    notes: "The tree drawn without lifting the brush: its garland alone, which winds from the ground to the star, each side two cells shorter, 10, 8, 6, 4, 2, then none, where the star stands. The robot turns left twice, then right twice, and so on: a count and its remainder, or two sides written one after the other in the loop, which passes only if it stops between them. The prettiest to watch, one stroke that never stops. Its weakness: Cinnamon roll unrolled, the length that changes at each turn, a few levels before.",
+  },
+  "king-of-the-forest": {
+    title: "King of the forest",
+    title_fr: "Roi des forêts",
+    goal: "Paint the great tree: blue branches with red tips, and a yellow star at the top. The tree is as wide as the room, never the same size.",
+    starting_code: `
+# Paint the great tree, on every map
+`,
+    maps: [7, 5, 6].map(base => {
+      const stages = base - 4;
+      return {
+        terrain: openRoom(2 * base + 1, 3 * stages + 3),
+        robot: { at: [base, 3 * stages + 2], facing: "east" },
+        goals: treeGoals([base, 3 * stages + 2], [...Array(stages)].flatMap((_, index) => [base - index, base - index - 2, base - index - 4]), 1, 2),
+      };
+    }),
+    solution: `
+function walk(steps):
+    repeat steps:
+        forward()
+
+function turn_around():
+    turn_left()
+    turn_left()
+
+function branch(length):
+    start_painting(blue)
+    walk(length)
+    start_painting(red)
+    stop_painting()
+    turn_around()
+    walk(length)
+
+function row(length):
+    branch(length)
+    branch(length)
+    turn_left()
+    start_painting(blue)
+    forward()
+    turn_right()
+
+let base = 0
+while front_is_clear():
+    forward()
+    base = base + 1
+turn_around()
+walk(base)
+turn_right()
+start_painting(blue)
+walk(2)
+turn_right()
+while base > 4:
+    row(base)
+    row(base - 2)
+    row(base - 4)
+    base = base - 1
+start_painting(yellow)
+stop_painting()
+`,
+    notes: "The real silhouette of a fir, on the largest map of the game, 15 cells by 12: stages that overlap, each of three rows two cells shorter on each side than the one below, and each stage starting one cell shorter than the stage below. A rule inside a rule, read on the drawing: 7, 5, 3, then 6, 4, 2, then 5, 3, 1. The whole of Teach the robot in one program: a function for a branch, a function for a row that calls it, a loop for the stages; the learner who cuts the drawing into pieces writes each of them once. Its weakness: the longest program of the game, and a rule to find that a goal in one sentence doesn't say.",
+  },
+  "tree-of-trees": {
+    title: "A tree of trees",
+    title_fr: "Un sapin de sapins",
+    goal: "Paint the tree made of three smaller trees, each made of three smaller ones, down to one cell. The tree is as wide as the room, never the same size.",
+    starting_code: `
+# Paint the tree of trees, on every map
+`,
+    maps: [4, 8, 2].map(size => ({
+      terrain: openRoom(2 * size - 1, size),
+      robot: { at: [size - 1, 0], facing: "south" },
+      goals: { paints: treeOfTrees([size - 1, 0], size).map(cell => ({ color: "blue", path: [cell] })), nothing_else_painted: true },
+    })),
+    solution: `
+function walk(steps):
+    repeat steps:
+        forward()
+
+function tree(size):
+    if size == 1:
+        start_painting(blue)
+        stop_painting()
+        return
+    let half = size / 2
+    tree(half)
+    walk(half)
+    turn_right()
+    walk(half)
+    turn_left()
+    tree(half)
+    turn_left()
+    walk(size)
+    turn_right()
+    tree(half)
+    turn_right()
+    walk(half)
+    turn_right()
+    walk(half)
+    turn_right()
+    turn_right()
+
+let size = 1
+while front_is_clear():
+    forward()
+    size = size + 1
+turn_left()
+turn_left()
+walk(size - 1)
+turn_left()
+turn_left()
+tree(size)
+`,
+    notes: "The boldest: a fractal, the triangle of Sierpinski, which happens to look like a fir. A function that calls itself three times on a tree half as large: the sentence of the goal is the program. The robot comes back to the top of its tree each time, or the next one starts in the wrong place. Its weakness, a serious one: no level teaches that a function may call itself, the manual only says it in Errors, for a call without end; a learner would meet the hardest idea of programming alone, without a hint. A level for a chapter on recursion, after version 1.",
+  },
+};
+
+LEVELS.push({
+  chapter: "challenges",
+  name: chosen["second-new-challenge"],
+  open: true,
+  brings: { words: [], commands: [], elements: [] },
+  ...SECOND_NEW_CHALLENGE[chosen["second-new-challenge"]],
 });
 
 LEVELS.push({
