@@ -1,27 +1,29 @@
-// Section: the diploma, a licence to drive the robot, once every level is done (step 27i). Still open: its
-// stamp and the paint of the stamp, the drawing of the photo, what is behind the robot without a photo,
-// and the panel that asks the name and the photo.
+// Section: the diploma, a licence to drive the robot, once every level is done (step 27i). Still open:
+// how it says that the 70 levels are done, the drawing of the photo and what is behind the learner, the
+// height of the floor behind them and the robot, and the panel that asks the name and the photo.
 const titlesOf = table => Object.fromEntries(Object.entries(table).map(([key, { title }]) => [key, title]));
 Object.assign(VARIANTS, {
-  stamp: { label: "Stamp", options: titlesOf(STAMPS), fallback: "stencil" },
-  stampPaint: { label: "Paint of the stamp", options: { red: "Red", blue: "Blue", yellow: "Yellow" }, fallback: "red" },
+  seventy: { label: "The 70 levels", options: titlesOf(SEVENTY), fallback: "side" },
+  seventySize: { label: "Size of the small text", range: { min: 11, max: 26, step: 1 }, unit: "px", variable: "--seventy-size", fallback: "17" },
   photo: { label: "Photo", options: { ...titlesOf(CARTOONS), asIs: "As it is", robot: "No photo" }, fallback: "anime" },
-  wall: { label: "Behind the robot", options: titlesOf(PHOTO_WALLS), fallback: "wall" },
+  photoBack: { label: "Behind the learner", options: { wall: "40 · Wall of the game", own: "Their own background" }, fallback: "wall" },
+  robotFloor: { label: "Height of the floor", range: { min: 40, max: 130, step: 2 }, unit: "px", variable: "--robot-floor", fallback: "74" },
 });
-for (const key of ["stamp", "stampPaint", "photo", "wall"]) {
+for (const key of ["seventy", "seventySize", "photo", "photoBack", "robotFloor"]) {
   chosen[key] = accepts(VARIANTS[key], params.get(key)) ? params.get(key) : VARIANTS[key].fallback;
 }
 
 const pickButton = (variant, value, content, title) =>
   `<button type="button" data-pick="${variant}" data-pick-value="${value}" aria-pressed="${chosen[variant] === value}">${content}<span>${title}</span></button>`;
 const diplomaSheets = () => `
-  <h3>The stamp</h3>
-  <div class="diploma-board">${Object.entries(STAMPS).map(([key, { title }]) => pickButton("stamp", key, `<div class="diploma-small">${licenceCard({ name: learner.name, stamp: key })}</div>`, title)).join("")}</div>
+  <h3>The 70 levels, on the card</h3>
+  <div class="diploma-board">${Object.entries(SEVENTY).map(([key, { title }]) => pickButton("seventy", key, `<div class="diploma-small">${licenceCard({ name: learner.name, seventy: key })}</div>`, title)).join("")}</div>
   <h3>The photo</h3>
-  <div class="diploma-board">${["asIs", ...Object.keys(CARTOONS)].map(key => pickButton("photo", key, `<div class="diploma-frame">${licencePhoto(key)}</div>`, VARIANTS.photo.options[key])).join("")}${
-    Object.entries(PHOTO_WALLS).map(([key, { title }]) => pickButton("wall", key, `<div class="diploma-frame">${licencePhoto("robot", key)}</div>`, `No photo: ${title.toLowerCase()}`)).join("")}</div>
+  ${[["own", "their own background"], ["wall", "the wall of the game"]].map(([back, behind]) => `<div class="diploma-board">${["asIs", ...Object.keys(CARTOONS)].map(key =>
+    `<button type="button" data-pick="photo" data-pick-value="${key}" data-pick-back="${back}" aria-pressed="${chosen.photo === key && chosen.photoBack === back}"><div class="diploma-frame">${licencePhoto(key, back)}</div><span>${VARIANTS.photo.options[key]}<br>${behind}</span></button>`).join("")}${
+    back === "wall" ? pickButton("photo", "robot", `<div class="diploma-frame">${licencePhoto("robot")}</div>`, "No photo") : ""}</div>`).join("")}
   <h3 id="diploma-large">The sheet</h3>
-  <p class="motion-intro">${STAMPS[chosen.stamp].title}. ${STAMPS[chosen.stamp].says}</p>
+  <p class="motion-intro">${SEVENTY[chosen.seventy].title}. ${SEVENTY[chosen.seventy].says}</p>
   <div class="page-row diploma-slots">
     <div class="page-slot"><span>In English, with the name and the photo of the panel below</span>${appDiploma({ name: learner.name, photo: learner.removed ? "robot" : chosen.photo })}</div>
     <div class="page-slot"><span>In French, with a long name and accents</span>${appDiploma({ language: "fr", name: "Zoé-Françoise Lefèvre-Nuñez" })}</div>
@@ -31,7 +33,7 @@ const LAST_OF_ALL = { number: 70, level: "Escape the maze", maps: 3, used: ["fun
 const overLastLevel = panel => successOver(panel, { chapter: "Challenges", title: "Escape the maze", number: 70 });
 
 SECTIONS.push(["Diploma", () => `
-  <p class="motion-intro">A licence to drive the robot, on one A4 sheet, to download as a PDF once the 70 levels are done. Click a small card or a photo to see it on the sheet. The person of the photo is drawn: choose a photo of yours in the panel at the end of this section to try it. It stays in your browser, and goes away with a reload.</p>
+  <p class="motion-intro">A licence to drive the robot, on one A4 sheet, to download as a PDF once the 70 levels are done. Click a small card or a photo to see it on the sheet. The person of the photo is drawn: choose a photo of yours in the panel at the end of this section to try it. It stays in your browser, and goes away with a reload. The wall behind the person needs the network the first time, to download the tool that cuts them out.</p>
   <div id="diploma-sheets">${diplomaSheets()}</div>
   <h3 id="diploma-panel">The panel of the licence</h3>
   <div class="page-row">
@@ -40,7 +42,14 @@ SECTIONS.push(["Diploma", () => `
   </div>`]);
 
 const refreshCard = () => { document.getElementById("licence-preview").innerHTML = licencePreview(); };
+// Draws the photos again, shows them as soon as they are drawn, then again once they are cut out.
+const redrawPhotos = () => {
+  const cut = drawPhotos().catch(() => {});
+  refreshDiplomas();
+  return cut.then(refreshDiplomas);
+};
 const refreshDiplomas = () => {
+  if (!document.getElementById("diploma-sheets")) return; // The page isn't drawn yet.
   document.getElementById("diploma-sheets").innerHTML = diplomaSheets();
   document.getElementById("licence-photo-row").innerHTML = licencePhotoRow();
   document.getElementById("licence-preview").classList.toggle("has-photo", !learner.removed);
@@ -51,8 +60,8 @@ document.addEventListener("click", event => {
   const pick = event.target.closest?.("[data-pick]");
   if (pick) {
     const choose = (variant, value) => document.querySelector(`#tabs [data-variant="${variant}"][data-value="${value}"]`).click();
+    if (pick.dataset.pickBack) choose("photoBack", pick.dataset.pickBack);
     choose(pick.dataset.pick, pick.dataset.pickValue);
-    if (pick.dataset.pick === "wall") choose("photo", "robot");
   }
   const action = event.target.closest?.("[data-licence]")?.dataset.licence;
   if (action === "choose") document.getElementById("licence-file").click();
@@ -64,13 +73,13 @@ document.addEventListener("input", event => {
 });
 document.addEventListener("change", async event => {
   if (event.target.id === "licence-name") refreshDiplomas();
-  if (event.target.dataset?.licence === "zoom") { drawPhotos(); refreshDiplomas(); }
+  if (event.target.dataset?.licence === "zoom") redrawPhotos();
   const file = event.target.id === "licence-file" && event.target.files[0];
   if (!file) return;
   const address = URL.createObjectURL(file);
   await loadPhoto(address).then(() => { learner.removed = false; }).catch(() => {});
   URL.revokeObjectURL(address);
-  refreshDiplomas();
+  redrawPhotos();
 });
 
 // The photo follows the pointer as it is, and is drawn as a cartoon once let go.
@@ -92,5 +101,6 @@ document.addEventListener("pointerdown", event => {
     showRawPhoto();
   };
   document.addEventListener("pointermove", move);
-  document.addEventListener("pointerup", () => { document.removeEventListener("pointermove", move); drawPhotos(); refreshDiplomas(); }, { once: true });
+  document.addEventListener("pointerup", () => { document.removeEventListener("pointermove", move); redrawPhotos(); }, { once: true });
 });
+diplomaLoaded.then(() => document.fonts.ready).then(redrawPhotos);

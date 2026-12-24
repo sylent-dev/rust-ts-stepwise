@@ -1,6 +1,6 @@
 // The diploma of the game (step 27i): a licence to drive the robot, a card on an A4 sheet in landscape,
 // 1123 × 794 pixels at 96 per inch (decided on 2026-12-24, over twenty looks). Its photo is drawn by
-// block-diploma-photo.js, its stamp by block-diploma-stamps.js.
+// block-diploma-photo.js, and its 70 by block-diploma-seventy.js.
 
 const SHEET = { width: 1123, height: 794 };
 
@@ -8,10 +8,12 @@ const DIPLOMA_TEXTS = {
   en: {
     title: "Robot driving licence", name: "Name", since: "Passed on", date: "21 January 2027", until: "Valid until", next: "the next level",
     vehicle: "Vehicle", robot: "1 robot", number: "Number", drives: "Drives with", small: "Valid on every map. Not valid on the road.",
+    levels: "Levels", allOfThem: "70 out of 70", completed: "70 levels completed",
   },
   fr: {
     title: "Permis de conduire un robot", name: "Nom", since: "Obtenu le", date: "21 janvier 2027", until: "Valable jusqu’au", next: "prochain niveau",
     vehicle: "Véhicule", robot: "1 robot", number: "Numéro", drives: "Conduit avec", small: "Valable sur toutes les cartes. Pas sur la route.",
+    levels: "Niveaux", allOfThem: "70 sur 70", completed: "70 niveaux réussis",
   },
 };
 
@@ -49,20 +51,21 @@ const wordChips = () => ["repeat", "if", "while", "let", "function"].map((word, 
 
 // The card, 960 × 605 pixels, in the proportions of a card of a wallet. Without a name, a dotted line
 // takes its place, to write on once printed.
-function licenceCard({ language = "en", name, photo = chosen.photo, wall = chosen.wall, stamp = chosen.stamp, paint = chosen.stampPaint, style = "" }) {
+function licenceCard({ language = "en", name, photo = chosen.photo, seventy = chosen.seventy, style = "" }) {
   const texts = DIPLOMA_TEXTS[language];
+  const { card, head, field: more } = SEVENTY[seventy];
   const field = (label, value) => `<div class="lic-field"><small>${label}</small><b>${value}</b></div>`;
   return `<div class="lic-card" style="${style}">
-    <div class="lic-head"><span style="font-size:${fittedSize(texts.title, 600, 54, 760)}px">${texts.title}</span><img src="world-elements/daylight/logo.svg" alt=""></div>
-    ${licencePhoto(photo, wall)}
-    <div class="lic-fields">
-      <div class="lic-field is-name"><small>${texts.name}</small>${name ? `<b style="font-size:${fittedSize(name, 600, 62, 600)}px">${safeText(name)}</b>` : "<b class=\"is-empty\"></b>"}</div>
-      ${field(texts.since, texts.date)}${field(texts.until, texts.next)}
+    <div class="lic-head"><span style="font-size:${fittedSize(texts.title, 600, 54, head ? 630 : 760)}px">${texts.title}</span>${head?.(texts.completed) ?? ""}<img src="world-elements/daylight/logo.svg" alt=""></div>
+    ${licencePhoto(photo)}
+    <div class="lic-machine">${machineLines(name)}</div>
+    ${card?.(texts.completed) ?? ""}
+    <div class="lic-fields${more ? " has-levels" : ""}">
+      <div class="lic-field is-name"><small>${texts.name}</small>${name ? `<b style="font-size:${fittedSize(name, 600, 62, 584)}px">${safeText(name)}</b>` : "<b class=\"is-empty\"></b>"}</div>
+      ${field(texts.since, texts.date)}${field(texts.until, texts.next)}${more ? field(texts.levels, texts.allOfThem) : ""}
       ${field(texts.vehicle, texts.robot)}${field(texts.number, numberOf(name))}
       <div class="lic-field is-wide"><small>${texts.drives}</small><p class="lic-chips">${wordChips()}</p></div>
     </div>
-    <div class="lic-machine">${machineLines(name)}</div>
-    ${licenceStamp(stamp, paint)}
   </div>`;
 }
 

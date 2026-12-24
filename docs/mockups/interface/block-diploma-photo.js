@@ -12,9 +12,11 @@ const diplomaPhotos = {};
 // bilateral filter), keep a few tones, then draw the edges as lines (a difference of Gaussians).
 // `passes` and `near` are how much the colors are smoothed, `tones` how many are kept, `sharp` how
 // clear the step between two is, `color` how strong they are; `line` is the width of the lines, `edges` how many are found, `dark` how black they are.
+// With `dots`, the colors give way to white, black and a screen of dots of this size between them.
 const CARTOONS = {
-  anime: { title: "Anime", passes: 6, near: 20, tones: 6, sharp: 6, color: 1.35, line: 1.8, edges: 46, dark: 0.05 },
-  comic: { title: "Comic", passes: 7, near: 24, tones: 6, sharp: 12, color: 1.6, line: 2.2, edges: 60, dark: 0.1 },
+  anime: { title: "37 · Anime", passes: 6, near: 20, tones: 6, sharp: 6, color: 1.2, line: 1.8, edges: 46, dark: 0.05 },
+  comic: { title: "38 · Comic", passes: 7, near: 24, tones: 6, sharp: 12, color: 1.4, line: 2.2, edges: 60, dark: 0.1 },
+  manga: { title: "39 · Manga", passes: 7, near: 26, tones: 6, sharp: 6, color: 0, line: 2, edges: 62, dark: 0.1, dots: 10 },
 };
 
 const EYE = 0.6;
@@ -59,7 +61,21 @@ function blurred(plane, width, height, spread) {
   });
   return pass(pass(plane, 1, here => here % width, width - 1), width, here => Math.floor(here / width), height - 1);
 }
-function drawCartoon(canvas, { passes, near, tones, sharp, color, line, edges, dark }) {
+// White, two screens of dots at 45 degrees, or black, from the darkest and the lightest of this photo: 1 is
+// white and 0 is ink.
+function screenOf(light, width, dots) {
+  const sorted = Float32Array.from(light).sort();
+  const [low, high] = [0.04, 0.9].map(part => sorted[Math.floor(sorted.length * part)]);
+  return light.map((value, index) => {
+    const tone = (value - low) / Math.max(1, high - low);
+    if (tone > 0.74) return 1;
+    if (tone < 0.2) return 0;
+    const [x, y] = [index % width, Math.floor(index / width)];
+    const wave = 0.5 + (Math.cos((x + y) * Math.PI / dots) + Math.cos((x - y) * Math.PI / dots)) / 4;
+    return 1 / (1 + Math.exp((wave - (tone > 0.5 ? 0.8 : 0.6)) * 26));
+  });
+}
+function drawCartoon(canvas, { passes, near, tones, sharp, color, line, edges, dark, dots }) {
   const { width, height } = canvas;
   const pen = canvas.getContext("2d");
   const picture = pen.getImageData(0, 0, width, height);
@@ -79,6 +95,7 @@ function drawCartoon(canvas, { passes, near, tones, sharp, color, line, edges, d
   const [thin, wide] = [blurred(hardly, width, height, line), blurred(hardly, width, height, line * 1.6)];
   const ink = channels(INK);
   const tone = 255 / tones;
+  const screen = dots && screenOf(light, width, dots);
   for (let index = 0; index < width * height; index++) {
     const nearest = Math.round(light[index] / tone) * tone;
     const flat = nearest + tone / 2 * Math.tanh(sharp * (light[index] - nearest) / tone) / Math.tanh(sharp / 2);
@@ -88,6 +105,11 @@ function drawCartoon(canvas, { passes, near, tones, sharp, color, line, edges, d
     // shows on a dark skin as on a light one.
     const edge = 100 * (edges * (thin[index] - wide[index]) / (wide[index] + 4) + 0.45);
     const shown = edge > 0 ? 1 : 1 + Math.tanh(dark * edge);
+    if (screen) {
+      const white = Math.min(shown, screen[index]);
+      for (let part = 0; part < 3; part++) data[4 * index + part] = ink[part] + (255 - ink[part]) * white;
+      continue;
+    }
     // The ink of a line is darker still over a dark color, on which it would not show.
     const depth = Math.min(1, shine / 110) * (1 - shown);
     data[4 * index] = ink[0] * depth + (shine + 1.403 * red) * shown;
@@ -109,38 +131,46 @@ function framedPhoto() {
   pen.drawImage(image, (PHOTO.width - image.width * scale) * x, (PHOTO.height - image.height * scale) * y, image.width * scale, image.height * scale);
   return canvas;
 }
-function drawPhotos() {
-  diplomaPhotos.asIs = framedPhoto().toDataURL("image/jpeg", 0.92);
+// Every drawing of the photo, then the same ones cut out, once the model has answered: `asIs` and
+// `asIsCut`, `anime` and `animeCut`…
+let photosDrawn = 0;
+async function drawPhotos() {
+  const drawing = photosDrawn += 1;
+  const drawn = { asIs: framedPhoto() };
   for (const [key, cartoon] of Object.entries(CARTOONS)) {
-    const canvas = framedPhoto();
-    drawCartoon(canvas, cartoon);
-    diplomaPhotos[key] = canvas.toDataURL("image/jpeg", 0.92);
+    drawn[key] = framedPhoto();
+    drawCartoon(drawn[key], cartoon);
   }
+  for (const [key, canvas] of Object.entries(drawn)) {
+    diplomaPhotos[key] = canvas.toDataURL("image/jpeg", 0.92);
+    delete diplomaPhotos[`${key}Cut`];
+  }
+  const person = await personOf(drawn.asIs);
+  if (drawing !== photosDrawn) return;
+  for (const [key, canvas] of Object.entries(drawn)) diplomaPhotos[`${key}Cut`] = cutOut(canvas, person).toDataURL("image/png");
 }
 const loadPhoto = address => new Promise((resolve, reject) => {
   const image = new Image();
-  image.onload = () => { Object.assign(learner, { image, zoom: 1, x: 0.5, y: 0.35 }); drawPhotos(); resolve(); };
+  image.onload = () => { Object.assign(learner, { image, zoom: 1, x: 0.5, y: 0.35 }); resolve(); };
   image.onerror = reject;
   image.src = address;
 });
 const SAMPLE_PHOTO = "interface/diploma-portrait.svg";
 const diplomaLoaded = Promise.all([loadPhoto(SAMPLE_PHOTO), ...[400, 500, 600, 700].map(weight => document.fonts.load(`${weight} 40px Fredoka`))]).catch(() => {});
 
-// ---- The robot, when there is no photo: in front of a wall drawn as those of the map.
-const PHOTO_WALLS = {
-  wall: { title: "Wall", rows: ["####", "####", "####", "####", "####", "####"] },
-  floor: { title: "Wall and floor", rows: ["####", "####", "####", "####", "....", "...."] },
-  painted: { title: "Wall and blue paint", rows: ["####", "####", "####", "####", "####", "####"], paint: true },
-};
-function robotPhoto(wall) {
-  const { rows, paint } = PHOTO_WALLS[wall];
+// ---- The wall and the floor of the map, behind the robot when there is no photo (chosen on 2026-12-24)
+// and, still open, behind the learner cut out of theirs: the floor as high as `--robot-floor`. The drawing is 4 × 6 cells, its wall on the first 4 rows.
+function photoWall() {
   const id = `diploma-wall-${sheetsDrawn += 1}`;
-  const ground = groundOf(rows);
-  return `<svg viewBox="16 14 224 288" preserveAspectRatio="xMidYMid slice"><rect x="0" y="0" width="256" height="384" fill="${FLOORS.white.base}"/>
-      ${ground.floors.map(({ x, y }) => `<rect x="${x * CELL}" y="${y * CELL}" width="${CELL}" height="${CELL}" fill="${(x + y) % 2 ? "#e6eaef" : FLOORS.white.base}"/>`).join("")}
-      ${drawWalls(ground, KEPT, id)}
-      ${paint ? `<path d="M-40 176H300" stroke="${PAINTS.blue}" stroke-width="128"/>` : ""}</svg>
-    <img src="world-elements/daylight/logo-graduate.svg" alt="">`;
+  const ground = groundOf(["####", "####", "####", "####", "....", "...."]);
+  return `<svg viewBox="16 0 224 384"><rect width="256" height="384" fill="${FLOORS.white.base}"/>
+      ${ground.floors.map(({ x, y }) => (x + y) % 2 ? `<rect x="${x * CELL}" y="${y * CELL}" width="${CELL}" height="${CELL}" fill="${INK}" opacity=".06"/>` : "").join("")}
+      ${drawWalls(ground, KEPT, id)}</svg>`;
 }
 
-const licencePhoto = (photo, wall) => photo === "robot" ? `<div class="lic-photo is-robot">${robotPhoto(wall)}</div>` : `<div class="lic-photo"><img src="${diplomaPhotos[photo]}" alt=""></div>`;
+// `back` is what is behind the learner: the background of their photo (`own`) or the wall of the game.
+const licencePhoto = (photo, back = chosen.photoBack) => {
+  if (photo === "robot") return `<div class="lic-photo is-robot">${photoWall()}<img src="world-elements/daylight/logo-graduate.svg" alt=""></div>`;
+  const cut = back === "wall" && diplomaPhotos[`${photo}Cut`];
+  return `<div class="lic-photo">${cut ? photoWall() : ""}<img src="${cut || (diplomaPhotos[photo] ?? SAMPLE_PHOTO)}" alt=""></div>`;
+};

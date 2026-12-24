@@ -12,27 +12,38 @@
 .lic-head { position: absolute; inset: 0 0 auto; display: flex; align-items: center; justify-content: space-between; height: 106px; padding: 0 40px; background: var(--licence-ink); color: #fff; font-weight: 600; white-space: nowrap; }
 .lic-head img { height: 60px; }
 .lic-photo { position: absolute; left: 40px; top: 142px; width: 232px; height: 298px; overflow: hidden; border-radius: 12px; }
-.lic-photo img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
-.lic-photo.is-robot svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.lic-photo img { position: relative; display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+/* The floor is the last 2 rows of the 6 of the drawing, 133 pixels once 232 wide. */
+.lic-photo svg { position: absolute; left: 0; bottom: calc(var(--robot-floor) - 133px); width: 232px; height: 398px; }
 /* A white edge, as a sticker: the cap has the gray of the wall. */
 .lic-photo.is-robot img { position: absolute; inset: auto 7% 11%; width: 86%; height: auto; filter: drop-shadow(4px 0 #fff) drop-shadow(-4px 0 #fff) drop-shadow(0 4px #fff) drop-shadow(0 -4px #fff); }
-.lic-fields { position: absolute; left: 312px; top: 134px; display: grid; grid-template-columns: 196px 206px; gap: 11px 14px; }
+.lic-fields { position: absolute; left: 312px; top: 134px; display: grid; grid-template-columns: 1fr 1fr; gap: 14px 22px; width: 584px; }
+.lic-fields.has-levels { grid-template-columns: repeat(3, auto); justify-content: space-between; }
 .lic-field :is(small, b) { display: block; white-space: nowrap; }
 .lic-field small { color: var(--licence-weak); font-size: 17px; font-weight: 400; line-height: 1.25; }
 .lic-field b { font-size: 25px; font-weight: 500; line-height: 1.25; }
-.lic-field:is(.is-name, .is-wide) { grid-column: 1 / 3; }
+.lic-field:is(.is-name, .is-wide) { grid-column: 1 / -1; }
 .lic-field.is-name { height: 96px; }
 .lic-field.is-name b { font-weight: 600; }
-.lic-field b.is-empty { width: 600px; height: 58px; border-bottom: 3px dotted #98a3b2; }
+.lic-field b.is-empty { width: 584px; height: 58px; border-bottom: 3px dotted #98a3b2; }
 .lic-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
 .lic-chips i { display: flex; align-items: center; gap: 8px; padding-right: 11px; overflow: hidden; border-radius: 7px; background: #e3e7ec; font-size: 20px; line-height: 33px; }
 .lic-chips u { padding: 0 11px; background: var(--accent); font-weight: 600; }
 .lic-machine { position: absolute; inset: auto 0 0; box-sizing: border-box; height: 116px; padding: 20px 40px; background: #eceff3; font-size: 27px; line-height: 38px; letter-spacing: .02em; white-space: nowrap; }
-.lic-stamp { position: absolute; right: 8px; bottom: 44px; width: 252px; height: 252px; overflow: visible; }
-.lic-stamp.is-ink { mix-blend-mode: multiply; }
 
-/* The page: every stamp on its card, small, side by side, a click shows it large; the photo in each way. */
-.diploma-board { display: flex; flex-wrap: wrap; gap: 18px; margin: 14px 0 26px; }
+/* The 70 levels, quietly: along a side, across a corner, in the header, behind, in tiny letters, in tiles. */
+.seventy-side { position: absolute; right: 24px; top: 142px; height: 298px; color: var(--licence-weak); font-size: var(--seventy-size); line-height: 24px; letter-spacing: .06em; white-space: nowrap; writing-mode: vertical-rl; transform: rotate(180deg); }
+.seventy-side.is-photo { left: 9px; right: auto; }
+.seventy-side.is-band { inset: 106px 0 0 auto; height: auto; padding: 0 8px; background: var(--accent); color: var(--licence-ink); font-weight: 600; text-align: center; }
+.seventy-corner { position: absolute; right: -92px; bottom: 58px; width: 330px; background: var(--accent); font-size: var(--seventy-size); font-weight: 600; line-height: 36px; text-align: center; transform: rotate(-45deg); }
+.lic-head small { margin-left: auto; margin-right: 20px; color: #c3cad3; font-size: var(--seventy-size); font-weight: 400; line-height: 1.25; text-align: right; }
+.seventy-ghost { position: absolute; right: 24px; top: 196px; color: #f0f3f7; font-size: 330px; font-weight: 700; line-height: 1; letter-spacing: -.02em; }
+.seventy-line { position: absolute; left: 0; right: 0; bottom: 110px; overflow: hidden; color: #8c96a4; font-size: 11px; line-height: 12px; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
+.seventy-tiles { position: absolute; right: 40px; bottom: 16px; display: grid; grid-template-columns: repeat(10, 10px); gap: 3px; }
+.seventy-tiles i { height: 10px; border-radius: 1px; background: var(--accent); }
+
+/* The page: every way to say 70, on its card, small, side by side, a click shows it large; the photo in each way. */
+.diploma-board { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 18px; margin: 14px 0 26px; }
 .diploma-board button { padding: 0; border: 0; background: none; color: #adb5bd; font: inherit; font-size: 13px; text-align: left; cursor: pointer; }
 .diploma-board button > span { display: block; margin-top: 8px; }
 .diploma-board button[aria-pressed="true"] { color: #fff; }
