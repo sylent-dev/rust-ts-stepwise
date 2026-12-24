@@ -2,7 +2,8 @@
 // asked for less motion sees at once: each holds the shapes of logo.svg as they are, and hides the
 // parts of the robot that go (see World elements in docs/technical-choices.md). The shadows of the
 // robot and of the item have the shape of what casts them, and the floor the color that the map
-// draws under the corners of the walls.
+// draws under the corners of the walls. The robot of the licence is the logo with its graduation cap,
+// in front of the wall and of the floor of the map.
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { robotToLogoDrawing, robotToLogoLitDrawing } from './elements.ts';
@@ -115,6 +116,21 @@ describe.each([
 		expect(outline).toHaveLength(count);
 		for (const { attributes } of outline) attributes.set('fill', ink ?? '');
 		expect(shapesOf(readDrawing(`${name}-shadow`)).map(drawn)).toEqual(outline.map(drawn));
+	});
+});
+
+describe('the robot of the licence', () => {
+	const drawing = shapesOf(readDrawing('licence-robot'));
+
+	it('is the logo with its graduation cap as it is, over everything else', () => {
+		const graduate = shapesOf(readDrawing('logo-graduate')).map(drawn);
+		expect(graduate.length).toBeGreaterThan(0);
+		expect(drawing.map(drawn).slice(-graduate.length)).toEqual(graduate);
+	});
+
+	it.each([['--floor'], ['--wall'], ['--wall-front']])('has the %s of the map', (token) => {
+		const fills = drawing.map(({ attributes }) => attributes.get('fill'));
+		expect(fills).toContain(sharedColor(token));
 	});
 });
 

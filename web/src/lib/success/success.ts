@@ -4,6 +4,7 @@
 
 import { classifyLine, type Notion, usedWords } from '#lib/core/core.ts';
 import { STRETCH_CLASSES } from '#lib/editor/code-colors.ts';
+import type { LevelsDone } from '#lib/progress/progress.ts';
 
 /** The level done, as the panel names it. */
 export interface DoneLevel {
@@ -18,6 +19,18 @@ export interface DoneLevel {
 	 * after the last level of the game, where **All levels** is the main button.
 	 */
 	readonly next: string | undefined;
+	/** Whether the main button leads to the licence, as `leadsToLicence` says. */
+	readonly licence: boolean;
+}
+
+/**
+ * Whether the panel of the level numbered `number` leads to the robot driving licence (see Robot
+ * driving licence in specs.md): once every level is done, `after` the run, when this level is the
+ * one that has just completed them, `before` it, or the last one.
+ */
+export function leadsToLicence(before: LevelsDone, after: LevelsDone, number: number): boolean {
+	const completed = before.done < after.done;
+	return after.done === after.total && (completed || number === after.total);
 }
 
 /** What the success panel says. */

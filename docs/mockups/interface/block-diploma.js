@@ -7,7 +7,7 @@ const SHEET = { width: 1123, height: 794 };
 
 const DIPLOMA_TEXTS = {
   en: {
-    title: "Robot driving licence", name: "Name", since: "Passed on", date: "21 January 2027", until: "Valid until", next: "the next level",
+    title: "Robot driving licence", name: "Name", since: "Earned on", date: "21 January 2027", until: "Valid until", next: "the next level",
     vehicle: "Vehicle", robot: "1 robot", number: "Number", drives: "Drives with", small: "Valid on every map. Not valid on the road.",
     completed: "70 levels completed",
   },

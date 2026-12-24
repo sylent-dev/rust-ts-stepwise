@@ -3,6 +3,7 @@
 // names that a screen reader reads. Where the screen gives none (the lines of the editor and its
 // underlines, the status bar, among three places of the page that are `status`), this file alone
 // knows the classes and the markup that the tests read.
+import { readdirSync, readFileSync } from 'node:fs';
 import { test as base, expect, type Locator, type Page } from '@playwright/test';
 
 /**
@@ -17,6 +18,22 @@ export const LAST_LEVEL = {
 	levelBefore: 'christmas-tree'
 };
 
+/**
+ * The stable names of the levels of the website, in the order of their files: neither the sandbox
+ * nor the list of the chapters. As many as the path has stones.
+ */
+export const LEVELS = readdirSync(new URL('../levels', import.meta.url))
+	.filter((file) => file.endsWith('.toml') && file !== 'sandbox.toml' && file !== 'chapters.toml')
+	.map((file) => file.replace(/\.toml$/, ''));
+
+/** The solution of a level, which the tests of the core play, by its stable name. */
+export function solution(name: string): string {
+	return readFileSync(
+		new URL(`../../crates/core/tests/solutions/${name}.txt`, import.meta.url),
+		'utf8'
+	);
+}
+
 /** Something for each browser of the tests (playwright.config.ts). */
 type PerBrowser<Value> = Record<'chromium' | 'firefox' | 'webkit', Value>;
 
@@ -24,11 +41,17 @@ type PerBrowser<Value> = Record<'chromium' | 'firefox' | 'webkit', Value>;
  * What a browser writes by itself about a page that has nothing wrong. Firefox, when a page places
  * something as a block scrolls, as the editor does; WebKit, and Firefox on a slow computer, for a
  * font asked for by the page itself (app.html) when the text that shows it comes late, though it
- * uses that very file. Chromium says so of a font asked for twice, which is a fault.
+ * uses that very file. Chromium says so of a font asked for twice, which is a fault. Firefox again,
+ * each time a page compresses bytes with what it gives for it (`CompressionStream`), as the licence
+ * does, however few they are.
  */
 const HARMLESS = {
 	chromium: [],
-	firefox: [/a scroll-linked positioning effect/, /preloaded with link preload/],
+	firefox: [
+		/a scroll-linked positioning effect/,
+		/preloaded with link preload/,
+		/The execution of microtasks on this page was reordered/
+	],
 	webkit: [/preloaded using link preload/]
 } satisfies PerBrowser<RegExp[]>;
 

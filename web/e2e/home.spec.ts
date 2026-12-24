@@ -3,26 +3,19 @@
 // button, and on a level locked the field of a level code. On the levels of the website, the first
 // ones most, in their order (`web/levels/chapters.toml`), and on Two sunny squares, whose goal holds
 // code.
-import { readdirSync, readFileSync } from 'node:fs';
 import type { Locator, Page, Response } from '@playwright/test';
 import {
 	codeOf,
 	expect,
+	LEVELS,
 	levelsDone,
 	robotCellIn,
 	saveCode,
 	savedLevel,
 	saveProgress,
+	solution,
 	test
 } from './test-support.ts';
-
-/**
- * The stable names of the levels of the website, in the order of their files: neither the sandbox
- * nor the list of the chapters. As many as the path has stones.
- */
-const LEVELS = readdirSync(new URL('../levels', import.meta.url))
-	.filter((file) => file.endsWith('.toml') && file !== 'sandbox.toml' && file !== 'chapters.toml')
-	.map((file) => file.replace(/\.toml$/, ''));
 
 /** The levels of the first three chapters, in their order, by their stable names. */
 const FIRST_LEVELS = [
@@ -38,14 +31,6 @@ const FIRST_LEVELS = [
 	'sunny-square',
 	'oops-wrong-row'
 ];
-
-/** The solution of a level, which the tests of the core play, by its stable name. */
-function solution(name: string): string {
-	return readFileSync(
-		new URL(`../../crates/core/tests/solutions/${name}.txt`, import.meta.url),
-		'utf8'
-	);
-}
 
 /**
  * Opens the home screen, the levels of `done` done, by their stable names, the progress of others

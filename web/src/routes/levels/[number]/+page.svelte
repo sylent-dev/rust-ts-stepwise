@@ -19,6 +19,7 @@
 	import { chapterMessage, levelMessage } from '#lib/levels/levels.ts';
 	import LockedLevel from '#lib/levels/locked-level.svelte';
 	import { translated } from '#lib/levels/starting-codes.ts';
+	import { earnLicence } from '#lib/licence/current-licence.svelte.ts';
 	import { currentProgress, onCleared } from '#lib/progress/current-progress.svelte.ts';
 	import { isOpen, levelsDone, levelToPlay } from '#lib/progress/progress.ts';
 	import type { PageProps } from './$types';
@@ -72,6 +73,11 @@
 
 	/** The levels done, which the bar of the progress shows. */
 	const progress = $derived(levelsDone(currentProgress(), names));
+
+	// The level that completes the game earns the learner their licence, before its success panel.
+	$effect(() => {
+		earnLicence(data.levels, currentProgress());
+	});
 
 	/**
 	 * The level before the one shown and the level after it, by their numbers, while they are open:

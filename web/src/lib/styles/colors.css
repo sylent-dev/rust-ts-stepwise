@@ -64,6 +64,15 @@
 	--goal-side-link: var(--accent);
 	/* The head of the robot that offers the hint, which stands over the code. */
 	--offer-robot-shadow: drop-shadow(0 2px 4px #00000040);
+	/* The robot driving licence, a sheet of paper, the same in both themes: its card, its labels,
+	   the line to write a name on, the words that the learner drives with, the band of its last
+	   lines, and the shadow of the card on the sheet. */
+	--licence-card: #ffffff;
+	--licence-weak: #5c6675;
+	--licence-line: #98a3b2;
+	--licence-chip: #e3e7ec;
+	--licence-band: #eceff3;
+	--licence-shadow: #22293555;
 }
 
 :root[data-theme='night-desk'] {

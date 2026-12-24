@@ -119,6 +119,10 @@ How a text is written (its voice, its capitals, its punctuation, its numbers) is
 | The keys named by a word | **Shift**, **Enter**, **Esc**, **Space** | **Maj**, **Entrée**, **Échap**, **Espace** | | **Ctrl**, **Cmd**, **Alt** and **Tab** are the same in both. French: as French keyboards and software name them. |
 | The panel that says who made Stepwise | **About Stepwise** | **À propos de Stepwise** | | From the signature of the title screen and the menu **Help**. *Made by Sylent*, *Créé par Sylent*. |
 | How Stepwise is shared | *free software*, *Creative Commons* | *logiciel libre*, *licence Creative Commons* | | In the panel **About Stepwise**. French: *libre*, never *gratuit*, the other meaning of *free*; *licence*, with a *c*. |
+| The reward of the whole game | *robot driving licence*, *licence* | *permis de conduire un robot*, *permis* | *diploma*, *certificate* | It says nowhere that it certifies something. French: never *licence*, which shares the program and its content. |
+| Opening the panel of the licence, downloading its file | **Get my robot driving licence**, **Download my licence** | **Obtenir mon permis de conduire un robot**, **Télécharger mon permis** | | The two buttons say *my*, the title of the panel *your*: the learner acts, then Stepwise speaks. **Not now** (**Pas maintenant**) closes the panel, **Close** once the file is downloaded. |
+| The day the licence was earned, on its card | *Earned on* | *Obtenu le* | *Passed on* | *Passed* is a map; *to pass on* is also to die. |
+| Having done every level, on the licence | *70 levels completed* | *70 niveaux réussis* | | On its ribbon alone; everywhere else, a level is *done*. |
 | The panel of the settings | **Settings** | **Réglages** | | French: never *Paramètres*, the parameters of a function. |
 | The two themes | **Day Desk**, **Night Desk** | **Jour**, **Nuit** | | French: two short and common words rather than a translation. |
 | A sound setting turned off or on | **Off**, **On** | **Désactivés**, **Activés**; **Désactivée**, **Activée** | | French: agreed with *les sons* and *la musique*. |

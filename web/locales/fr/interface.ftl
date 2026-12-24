@@ -430,7 +430,41 @@ success-numbers-last-map = { $lines ->
     } · { $steps } pas sur la dernière carte
 success-used = # Tu as utilisé
 success-next = Niveau suivant : { $level }
+success-licence = Obtenir mon permis de conduire un robot
 success-stay = Rester sur ce niveau
+
+## The robot driving licence, the reward of the whole game (see Robot driving licence in
+## specs.md): the texts of its card, which the learner prints, then those of the panel that makes
+## it. The card is drawn: its title, the name and its ribbon are drawn smaller when they are too
+## long for their place; the other texts keep their size.
+
+licence-title = Permis de conduire un robot
+licence-name = Nom
+licence-since = Obtenu le
+licence-until = Valable jusqu’au
+licence-vehicle = Véhicule
+licence-number = Numéro
+licence-drives = Conduit avec
+# Le premier du mois s’écrit « 1er », et lui seul.
+licence-day = { $day ->
+        [1] 1er
+       *[other] { $day }
+    } { $month } { $year }
+licence-next-level = prochain niveau
+licence-robot = 1 robot
+licence-completed = { $levels ->
+        [one] { $levels } niveau réussi
+       *[other] { $levels } niveaux réussis
+    }
+licence-small-print = Valable sur toutes les cartes. Pas sur la route.
+licence-file = stepwise-permis-robot.pdf
+licence-panel-title = Ton permis de conduire un robot
+licence-panel-card = Aperçu de ton permis : obtenu le { $day }, { $completed }
+licence-panel-name = Ton nom
+licence-panel-name-placeholder = Prénom ou surnom
+licence-panel-name-note = Ton nom est facultatif. Il est enregistré dans ce navigateur et n’est jamais envoyé. Sans lui, le permis a une ligne où l’écrire à la main.
+licence-panel-download = Télécharger mon permis
+licence-panel-later = Pas maintenant
 
 ## The banner of a browser that refuses to save.
 

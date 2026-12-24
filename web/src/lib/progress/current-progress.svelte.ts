@@ -115,7 +115,8 @@ export function onCleared(listener: OnCleared): () => void {
 
 /**
  * Puts every level back in its first state (**Clear all progress**): its progress and its code are
- * cleared, the code of the sandbox kept, which isn't progress, and the screens follow.
+ * cleared, the code of the sandbox kept, which isn't progress; the licence and the screens follow
+ * (`onCleared`).
  */
 export function clearAllProgress(): void {
 	clearProgress(store);
