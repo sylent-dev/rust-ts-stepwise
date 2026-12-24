@@ -4,7 +4,7 @@
 // command arrives with the step that codes it: the edits of the editor first, then **Restore
 // starting code**, then the three of the program, then **Keyboard shortcuts**, then the two of
 // the breakpoints, then **Commands**, then **Previous level** and **Next level**, then **Goal**,
-// then **Legend of the map**, then **Look up in the manual**, then **About Stepwise**.
+// then **Legend of the map**, then **Manual beside the code**, then **About Stepwise**.
 
 import { EDITS, type Edit } from '#lib/editor/edit-names.ts';
 import type { Editing } from '#lib/editor/edits.ts';
@@ -278,7 +278,8 @@ export function levelCommands(target: CommandTarget, platform: Platform): LevelC
 			}
 		},
 		// F1, the key of the help, for the word at the cursor (see Manual in specs.md): it reads the
-		// code, so it waits for an editor; held down, it opens the drawer once.
+		// code, so it waits for an editor. It closes the drawer that it has opened; held down, it does
+		// one or the other, once.
 		'look-up': {
 			id: 'look-up',
 			label: t(commandMessage('look-up')),
@@ -290,7 +291,7 @@ export function levelCommands(target: CommandTarget, platform: Platform): LevelC
 				target.lookUp();
 			}
 		},
-		// No shortcut, as the commands of the menu **Help** but **Look up in the manual**: few
+		// No shortcut, as the commands of the menu **Help** but **Manual beside the code**: few
 		// shortcuts to learn. The button **Legend** above the map opens it too, with a click or with
 		// the keyboard.
 		'legend-of-the-map': {

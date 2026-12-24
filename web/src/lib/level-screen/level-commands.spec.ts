@@ -99,7 +99,7 @@ describe('levelCommands', () => {
 			'Run',
 			'Step',
 			'Reset',
-			'Look up in the manual',
+			'Manual beside the code',
 			'Legend of the map',
 			'Keyboard shortcuts',
 			'About Stepwise'
@@ -220,7 +220,7 @@ describe('levelCommands', () => {
 		]);
 	});
 
-	it('gives Look up in the manual F1, which opens the drawer once the screen has an editor', () => {
+	it('gives Manual beside the code F1, which opens the drawer once the screen has an editor', () => {
 		const screen = screenWith(() => editorFor());
 		const commands = levelCommands(screen, 'other');
 		const all = Object.values(commands);
@@ -233,7 +233,7 @@ describe('levelCommands', () => {
 		expect(levelCommands(screenWith(), 'other')['look-up'].enabled).toBe(false);
 	});
 
-	it('leaves Look up in the manual on while a program runs, as while it is paused', () => {
+	it('leaves Manual beside the code on while a program runs, as while it is paused', () => {
 		const running = levelCommands(
 			screenWith(
 				() => editorFor(),

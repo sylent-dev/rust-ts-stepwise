@@ -146,15 +146,13 @@ async function expectHere(page: Page, part: string) {
 	await expect(sections(page).locator('[aria-current="location"]')).toHaveText(part);
 }
 
-test('Help › Manual opens the manual in a tab of its own, which goes back to the level of the tab that opened it', async ({
+test('Help › Manual in a new tab opens the manual in a tab of its own, which goes back to the level of the tab that opened it', async ({
 	page,
 	context
 }) => {
 	await openLevelWith(page, 1, levelsDone(['first-steps']));
 	await page.getByRole('menuitem', { name: 'Help', exact: true }).click();
-	const row = page.getByRole('menu').getByRole('menuitem', { name: /^Manual/ });
-	// A screen reader hears that it opens another tab.
-	await expect(row).toHaveAccessibleName('Manual (opens in another browser tab)');
+	const row = page.getByRole('menu').getByRole('menuitem', { name: 'Manual in a new tab' });
 	const [manual] = await Promise.all([context.waitForEvent('page'), row.click()]);
 	await expect(manual.getByRole('heading', { level: 1 })).toHaveText('1. Your first program');
 	await expect(manual).toHaveTitle('1. Your first program · Manual · Stepwise');
@@ -187,10 +185,7 @@ test('Every link of a level leads the one tab of the manual to its place, a new 
 	await page.getByRole('menuitem', { name: 'Help', exact: true }).click();
 	const [manual] = await Promise.all([
 		context.waitForEvent('page'),
-		page
-			.getByRole('menu')
-			.getByRole('menuitem', { name: /^Manual/ })
-			.click()
+		page.getByRole('menu').getByRole('menuitem', { name: 'Manual in a new tab' }).click()
 	]);
 	await expect(manual).toHaveURL(/\/manual$/);
 
@@ -234,10 +229,7 @@ test('A browser that refuses to close the tab of the manual leads it to the leve
 	await page.getByRole('menuitem', { name: 'Help', exact: true }).click();
 	const [manual] = await Promise.all([
 		context.waitForEvent('page'),
-		page
-			.getByRole('menu')
-			.getByRole('menuitem', { name: /^Manual/ })
-			.click()
+		page.getByRole('menu').getByRole('menuitem', { name: 'Manual in a new tab' }).click()
 	]);
 	await expect(wayBack(manual)).toHaveText('Back to 1. First steps');
 	await manual.evaluate(() => {

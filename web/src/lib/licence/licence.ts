@@ -4,15 +4,9 @@
 // of the day it was earned. Nothing here knows how it is saved (saved-licence.ts), written in a
 // language (card-texts.ts) nor drawn (card-drawing.ts).
 
+import type { Day } from '#lib/day.ts';
 import type { LevelEntry } from '#lib/levels/levels.ts';
 import { levelsDone, type Progress } from '#lib/progress/progress.ts';
-
-/** A day, its parts written in figures: two for the month and for the day, four for the year. */
-export interface Day {
-	readonly year: string;
-	readonly month: string;
-	readonly day: string;
-}
 
 /** The licence that a learner has earned. */
 export interface Licence {

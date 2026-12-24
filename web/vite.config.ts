@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { defineConfig } from 'vitest/config';
 import adapter from '@sveltejs/adapter-static';
 import { sveltekit } from '@sveltejs/kit/vite';
@@ -9,7 +10,23 @@ import { sveltekit } from '@sveltejs/kit/vite';
 // eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- SvelteKit checks the value itself, and says what is wrong with it
 const base = (process.env.BASE_PATH ?? '') as '' | `/${string}`;
 
+/** The version of Stepwise: the one of the workspace in `Cargo.toml`, which a release raises. */
+function stepwiseVersion(): string {
+	const cargo = readFileSync(new URL('../Cargo.toml', import.meta.url), 'utf8');
+	const version = /^version = "(.+)"$/mu.exec(cargo)?.[1];
+	if (version === undefined) throw new Error('Cargo.toml: no version in [workspace.package]');
+	return version;
+}
+
+/** The day of the build, in UTC: each merge builds and deploys the website. */
+const [year, month, day] = new Date().toISOString().slice(0, 10).split('-');
+
 export default defineConfig({
+	// What src/lib/shell/version.ts gives to the screens.
+	define: {
+		__STEPWISE_VERSION__: JSON.stringify(stepwiseVersion()),
+		__BUILD_DAY__: JSON.stringify({ year, month, day })
+	},
 	plugins: [
 		sveltekit({
 			compilerOptions: {

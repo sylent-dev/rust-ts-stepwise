@@ -33,8 +33,8 @@
      which takes the place of the bubble of the goal and of the command menu, and the other way
      round; a program that starts closes it. Its button carries a dot until the legend of a level
      that brings new elements has been seen, which the progress keeps (see Map in specs.md). F1,
-     and **Help › Look up in the manual**, open the drawer of the manual over the map and the
-     panels, at the word of the language at the cursor of the code, or at the entry chosen in the
+     and **Help › Manual beside the code**, open the drawer of the manual over the map and the
+     panels, and close it, at the word of the language at the cursor of the code, or at the entry chosen in the
      command menu, or on its search; on a name of the program, they put the cursor at its
      declaration, as Ctrl+click on a word does with the pointer (see Code editor and Manual in
      specs.md; word-leads.ts); a program that starts closes the drawer, so that the map shows. The
@@ -56,7 +56,7 @@
 	import HintOffer from '#lib/goal/hint-offer.svelte';
 	import { t } from '#lib/i18n.ts';
 	import LicencePanel from '#lib/licence/licence-panel.svelte';
-	import { type DrawerView, lookedUp } from '#lib/manual/drawer-view.ts';
+	import { closesDrawer, type DrawerView, lookedUp } from '#lib/manual/drawer-view.ts';
 	import { loadManual, type Section } from '#lib/manual/manual.ts';
 	import ManualDrawer from '#lib/manual/manual-drawer.svelte';
 	import type { ManualPlace } from '#lib/manual/manual-link.ts';
@@ -498,12 +498,13 @@
 	}
 
 	/**
-	 * F1, or **Help › Look up in the manual**. While the command menu is open, the drawer opens at
+	 * F1, or **Help › Manual beside the code**. While the command menu is open, the drawer opens at
 	 * the entry of the word chosen in it, or on its search for a name of the program, which the
 	 * manual doesn't know. Otherwise, at the word at the cursor of the code (word-leads.ts): a word
 	 * of the language opens the drawer at its place, its text taking the keyboard, and a name of the
 	 * program puts the cursor at its declaration; on nothing to look up, the drawer opens on its
-	 * search, at the place it showed last, or else at the start of the manual.
+	 * search, at the place it showed last, or else at the start of the manual. Once it is open, F1
+	 * closes it, but for a learner back in the code on another word (`closesDrawer`).
 	 */
 	function lookUp() {
 		const menu = commandMenu.showing();
@@ -514,9 +515,15 @@
 			);
 			return;
 		}
-		const lead = editing && wordLeadAt(editing.text, editing.cursorLine(), 'cursor');
+		// The keyboard in the drawer: the cursor of the code, left behind, looks nothing up.
+		const inDrawer = drawerZone?.contains(document.activeElement) ?? false;
+		const lead = inDrawer
+			? undefined
+			: editing && wordLeadAt(editing.text, editing.cursorLine(), 'cursor');
 		if (lead?.kind === 'declaration') editing?.showPlace(lead.at);
-		else showDrawer(lookedUp(lead?.place, drawerView));
+		else if (bubbles.drawer && drawerView && closesDrawer(lead?.place, drawerView)) {
+			bubbles.close('drawer');
+		} else showDrawer(lookedUp(lead?.place, drawerView));
 	}
 
 	/**
@@ -744,13 +751,11 @@
 <div class="level-screen" class:with-progress={progress !== undefined}>
 	<Header {progress} back="home">
 		<MenuBar menus={levelMenus(screen, commands, speed)} />
-		<!-- The diamond is the mark of the sandbox. The bubble of the goal follows the place that
-		     opens it, for the keys. -->
+		<!-- The bubble of the goal follows the place that opens it, for the keys. -->
 		<Place
 			{title}
 			{chapter}
 			{number}
-			icon={screen === 'sandbox' ? 'diamond' : undefined}
 			goal={goal === undefined
 				? undefined
 				: { open: bubbles.goal, bubble: goalId, toggle: toggleGoal }}

@@ -10,7 +10,6 @@ export type IconName =
 	| 'check'
 	| 'chevron'
 	| 'close'
-	| 'diamond'
 	| 'flag'
 	| 'gear'
 	| 'next'

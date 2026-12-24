@@ -1,9 +1,9 @@
 <!-- The title screen, the first one, as games open (see Title screen in specs.md): the name of
      Stepwise, large, and one button, **Play** until the learner has opened a level, then
      **Continue**, both leading to the home screen; the gear of the settings in the top right
-     corner, **EN · FR** beside it, the signature of the owner at its bottom, and nothing else, so
-     that it stays as light as it can. Each time it opens, its scene plays: the robot paints the
-     name and becomes the head of the logo, then **Play** comes with the signature, the grid of the
+     corner, **EN · FR** beside it, the signature of the owner at its bottom, the version in the corner
+     beside it, and nothing else, so that it stays as light as it can. Each time it opens, its scene plays: the robot paints the
+     name and becomes the head of the logo, then **Play** comes with the signature and the version, the grid of the
      ground fading in the whole time (title-scene.ts). A click or a key ends it at once; a learner
      who asked for less motion sees the screen at rest, and so does one who has just chosen a
      language, which reloads the page. -->
@@ -18,6 +18,7 @@
 	import { reloadedFor } from '#lib/settings/current-settings.svelte.ts';
 	import SettingsButton from '#lib/settings/settings-button.svelte';
 	import BarButton from '#lib/shell/bar-button.svelte';
+	import { VERSION } from '#lib/shell/version.ts';
 	import Wordmark from '#lib/shell/wordmark.svelte';
 	import {
 		hideForScene,
@@ -160,6 +161,7 @@
 		<SettingsButton gear />
 	</div>
 	<div class="signature"><Signature /></div>
+	<p class="version">{t('title-version', { version: VERSION })}</p>
 </main>
 
 <style>
@@ -242,9 +244,22 @@
 		transform: translateX(-50%);
 	}
 
-	/* Until the head is there, the grid of the ground, Play and the signature wait hidden. The grid
-	   fades in over the whole scene; Play once the head is there, coming down 10 pixels into its
-	   place, as the mock-up draws it, tuned by eye; the signature with it, in its place. */
+	/* The version, small and gray in the bottom right corner, as games write it, under the gear and
+	   on the line of the signature, 8 pixels inside its button. A text, which nothing opens. */
+	.version {
+		position: absolute;
+		right: var(--space-16);
+		bottom: calc(var(--space-12) + var(--space-8));
+		margin: 0;
+		color: var(--weak);
+		font-size: var(--size-small);
+		line-height: 1;
+	}
+
+	/* Until the head is there, the grid of the ground, Play, the signature and the version wait
+	   hidden. The grid fades in over the whole scene; Play once the head is there, coming down 10
+	   pixels into its place, as the mock-up draws it, tuned by eye; the signature and the version
+	   with it, in their places. */
 	main[data-scene='waiting']::before {
 		opacity: 0;
 	}
@@ -253,7 +268,7 @@
 		animation: appear var(--scene-time) var(--ease-move) both;
 	}
 
-	:is([data-scene='waiting'], [data-scene='playing']) :is(.play, .signature) {
+	:is([data-scene='waiting'], [data-scene='playing']) :is(.play, .signature, .version) {
 		opacity: 0;
 		pointer-events: none;
 	}
@@ -262,7 +277,7 @@
 		animation: come var(--play-time) var(--ease-appear) both;
 	}
 
-	[data-scene='arriving'] .signature {
+	[data-scene='arriving'] :is(.signature, .version) {
 		animation: appear var(--play-time) var(--ease-appear) both;
 	}
 

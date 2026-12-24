@@ -117,9 +117,9 @@ test('The path is one stop of Tab, and the arrows move the robot where they poin
 	page
 }) => {
 	await openHome(page, []);
-	// The name, the three links of the header, then the stone chosen alone.
+	// The name, what the header leads to, then the stone chosen alone.
 	await page.getByTitle('Title screen').focus();
-	for (const name of ['Sandbox', 'Manual', 'Settings']) {
+	for (const name of ['Sandbox', 'Manual', 'About', 'Settings']) {
 		await page.keyboard.press('Tab');
 		await expect(page.locator(':focus')).toHaveAccessibleName(name);
 	}

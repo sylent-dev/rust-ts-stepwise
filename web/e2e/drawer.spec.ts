@@ -1,9 +1,10 @@
-// The drawer of the manual on the level screen (see Manual in specs.md): F1, and **Help › Look up
-// in the manual**, open it over the map and the panels at the word of the language at the cursor
+// The drawer of the manual on the level screen (see Manual in specs.md): F1, and **Help › Manual
+// beside the code**, open it over the map and the panels at the word of the language at the cursor
 // of the code, its text holding the keyboard, or on its search for no word. It shows the entry and
 // what follows it in its section, the place in the manual at the top of its text. A link of its
 // text and a result of its search show their place in the drawer. Escape closes it, from the code
-// as from the drawer, one thing at a time, and × too, the code taking the keyboard back; a program
+// as from the drawer, one thing at a time, and × too, the code taking the keyboard back; so does F1,
+// but for a learner back in the code on another word, which the drawer then shows; a program
 // that starts closes it, and so does another level. Its search keeps Ctrl+Z, which never undoes
 // in the code. At the speed **Instant**, so that a program ends at once.
 import type { Page } from '@playwright/test';
@@ -261,14 +262,59 @@ test('The drawer takes the place of the bubbles, and the other way round, and cl
 	await expect(drawerOf(page)).toBeHidden();
 });
 
-test('Help › Look up in the manual does as F1, which the panel of the shortcuts lists in its group Manual', async ({
+test('F1 closes the drawer that it has opened, once however long it is held, the code taking the keyboard back', async ({
+	page
+}) => {
+	await openFirstLevel(page, CODE);
+	// On a word, the keyboard in the text; then on no word, in the search, with letters typed.
+	for (const line of [1, 4]) {
+		await lookUpLine(page, line);
+		await expect(drawerOf(page)).toBeVisible();
+		if (line === 4) await page.keyboard.type('loop');
+		await page.keyboard.press('F1');
+		await expect(drawerOf(page)).toBeHidden();
+		await expect(codeOf(page)).toBeFocused();
+	}
+
+	// Held down, it opens the drawer, and goes no further.
+	await page.keyboard.down('F1');
+	await page.keyboard.down('F1');
+	await page.keyboard.down('F1');
+	await page.keyboard.up('F1');
+	await expect(drawerOf(page)).toBeVisible();
+	await expect(drawerSearchOf(page)).toBeFocused();
+});
+
+test('Back in the code, F1 on another word shows it in the drawer, and on the word shown, or on none, closes it', async ({
+	page
+}) => {
+	await openFirstLevel(page, CODE);
+	const title = drawerOf(page).getByRole('heading', { level: 2 }).first();
+	await lookUpLine(page, 1);
+	await expect(drawerPlaceOf(page)).toHaveText('Manual › 2. Commands › Move');
+	await lookUpLine(page, 2);
+	await expect(drawerPlaceOf(page)).toHaveText('Manual › 5. Loops');
+	await expect(title).toHaveText('repeat');
+
+	for (const line of [2, 4]) {
+		await expect(drawerOf(page)).toBeVisible();
+		await lineOf(page, line).click();
+		await page.keyboard.press('Home');
+		await page.keyboard.press('F1');
+		await expect(drawerOf(page)).toBeHidden();
+		await expect(codeOf(page)).toBeFocused();
+		await lookUpLine(page, 2);
+	}
+});
+
+test('Help › Manual beside the code does as F1, which the panel of the shortcuts lists in its group Manual', async ({
 	page
 }) => {
 	await openFirstLevel(page, CODE);
 	await lineOf(page, 2).click();
 	await page.keyboard.press('Home');
 	await menuName(page, 'Help').click();
-	await page.getByRole('menuitem', { name: 'Look up in the manual' }).click();
+	await page.getByRole('menuitem', { name: 'Manual beside the code' }).click();
 	await expect(drawerPlaceOf(page)).toHaveText('Manual › 5. Loops');
 	await expect(drawerOf(page).getByRole('heading', { level: 2 }).first()).toHaveText('repeat');
 	await expect(drawerTextOf(page)).toBeFocused();
@@ -277,5 +323,5 @@ test('Help › Look up in the manual does as F1, which the panel of the shortcut
 	await menuName(page, 'Help').click();
 	await page.getByRole('menuitem', { name: 'Keyboard shortcuts' }).click();
 	const panel = page.getByRole('dialog', { name: 'Keyboard shortcuts' });
-	await expect(shortcutKeys(panel, 'Look up in the manual')).toHaveText('F1');
+	await expect(shortcutKeys(panel, 'Manual beside the code')).toHaveText('F1');
 });
