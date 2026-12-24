@@ -5,3 +5,12 @@
 /* The one link of the panel, told by its weight and its color, never underlined (the owner, 2026-12-24). */
 .app-window .about-author a { color: var(--text); font-weight: var(--weight-strong); text-decoration: none; }
 .app-window .about-author a:hover { color: var(--accent-text); }
+
+/* It rises a little as it fades in, as the success panel does (block-success.css), and its veil fades in
+   with it (asked by the owner on 2026-12-24): an exception to the other panels, there at once, since it
+   is opened once in a while, never in the middle of the work. It closes at once, as they do. */
+.app-veil:has(> .app-about) { animation: about-fade var(--duration-appear) var(--ease-appear); }
+.app-about { animation: about-rise var(--duration-appear) var(--ease-appear); }
+@keyframes about-fade { from { opacity: 0; } }
+@keyframes about-rise { from { transform: translateY(10px); } }
+@media (prefers-reduced-motion: reduce) { .app-veil:has(> .app-about), .app-about { animation: none; } }
