@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { loadTestCore } from '#lib/core/test-support.ts';
-import { codeLines, successOf, wordColor } from './success.ts';
+import { codeLines, leadsToLicence, successOf, wordColor } from './success.ts';
 
 beforeAll(loadTestCore);
 
@@ -31,7 +31,8 @@ describe('codeLines', () => {
 
 describe('successOf', () => {
 	it('says the level, the lines, the steps and the words of the code, in their order', () => {
-		const level = { number: 9, title: 'Red carpet', maps: 1, next: '10. Sunny square' };
+		const next = '10. Sunny square';
+		const level = { number: 9, title: 'Red carpet', maps: 1, next, licence: false };
 		const code = '# Paint it\nstart_painting(red)\nrepeat 4:\n    forward()\nstop_painting()\n';
 		expect(successOf(level, code, 14)).toEqual({
 			...level,
@@ -39,6 +40,25 @@ describe('successOf', () => {
 			steps: 14,
 			used: ['start_painting()', 'red', 'repeat', 'forward()', 'stop_painting()']
 		});
+	});
+});
+
+describe('leadsToLicence', () => {
+	const levels = (done: number) => ({ done, total: 70 });
+
+	it('is on the level that completes the game, whatever its number', () => {
+		expect(leadsToLicence(levels(69), levels(70), 70)).toBe(true);
+		expect(leadsToLicence(levels(69), levels(70), 12)).toBe(true);
+	});
+
+	it('is on the last level alone, once every level was done already', () => {
+		expect(leadsToLicence(levels(70), levels(70), 70)).toBe(true);
+		expect(leadsToLicence(levels(70), levels(70), 12)).toBe(false);
+	});
+
+	it('is nowhere while a level is left', () => {
+		expect(leadsToLicence(levels(68), levels(69), 70)).toBe(false);
+		expect(leadsToLicence(levels(69), levels(69), 70)).toBe(false);
 	});
 });
 

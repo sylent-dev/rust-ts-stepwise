@@ -19,6 +19,12 @@ Sur l’écran d’accueil (**Tous les niveaux**), choisissez un niveau verrouil
 - Aux élèves qui changent d’ordinateur ou de navigateur : leur progression reste dans un seul navigateur, sur un seul ordinateur.
 - Aux élèves qui ont joué dans une fenêtre de navigation privée, qui ne garde rien une fois fermée, et où Stepwise ne peut pas les prévenir : le code de leur niveau leur permet de le retrouver.
 
+## Le permis de conduire un robot
+
+Une fois tous les niveaux réussis, l’élève obtient un permis de conduire un robot, sur une feuille A4 à télécharger en PDF et à imprimer. Le nom y est facultatif : un permis sans nom a une ligne pointillée pour l’écrire à la main. Une seule feuille suffit donc pour toute une classe : téléchargez un permis sans nom, photocopiez-le et donnez-en un à chaque élève.
+
+Un niveau déverrouillé par un code n’est pas un niveau réussi. Les élèves qui ont changé d’ordinateur, puis continué avec un code, n’obtiennent pas leur permis sur le nouvel ordinateur avant d’avoir refait les premiers niveaux : une photocopie est le moyen le plus simple de leur en donner un.
+
 ## Les codes
 
 Les codes sont listés à la fin du [guide en anglais](../teachers-guide.md#the-codes), chapitre par chapitre : chaque niveau y a le même numéro qu’à l’écran, sous son titre anglais.

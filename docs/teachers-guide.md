@@ -19,6 +19,12 @@ On the home screen (**All levels**), choose a locked level on the path. In its p
 - To a learner who uses another computer or another browser: their progress stays in one browser, on one computer.
 - To a learner who played in a private window, which keeps nothing once it is closed, and where Stepwise cannot warn them: the code of their level brings them back to it.
 
+## The robot driving licence
+
+Once every level is done, the learner gets a licence to drive the robot, on one A4 sheet to download as a PDF and to print. The name on it is optional: a licence without a name has a dotted line to write it on by hand. So one sheet is enough for a whole class: download a licence without a name, photocopy it and give one to each learner.
+
+A level opened by a code is not done. A learner who changed computers, and went on with a code, does not get their own licence on the new computer before they have done the first levels again: a photocopy is the simplest way to give them one.
+
 <!-- The codes stay the last section of this guide: crates/core/tests/levels/codes.rs reads them from their heading to the end of the file, and says what they should read once a level is added. -->
 
 ## The codes

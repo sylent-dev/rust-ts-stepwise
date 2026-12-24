@@ -27,7 +27,8 @@
      neither the robot nor the menu. Each program that **Run** starts is a try, kept in the
      progress: at the end of the third that fails, the robot offers the hint of the level, once,
      which then waits in the bubble of the goal under **Show hint** (see Goal in specs.md). Once a
-     program makes the level done, the success panel shows, when the robot has hopped. The button
+     program makes the level done, the success panel shows, when the robot has hopped; once every
+     level is done, it leads to the panel of the robot driving licence. The button
      **Legend**, above the map, and **Help › Legend of the map** open the legend of the map shown,
      which takes the place of the bubble of the goal and of the command menu, and the other way
      round; a program that starts closes it. Its button carries a dot until the legend of a level
@@ -277,10 +278,7 @@
 				const passed = mapsPassedWith(keepPass(name, mapNumber, code, mapCount), code);
 				levelDone = mapToTry(passed, mapCount) === undefined;
 				log?.note([passedNote(mapNumber, mapCount, passed)]);
-				if (levelDone && number !== undefined && before && progress) {
-					// The progress of the page has followed: it counts this level now.
-					awaitSuccess(mapCount, code, leadsToLicence(before, progress, number));
-				}
+				if (levelDone) awaitSuccess(mapCount, code, before);
 				break;
 			}
 			case 'ended':
@@ -307,10 +305,10 @@
 	 * **Reset**, another map, **Run** or **Step**, a change of the code, or a panel still open
 	 * over the screen (the settings, a confirmation), and the panel doesn't come, the level
 	 * staying done: over a confirmation, **Next level** would leave it open on the next level.
-	 * `maps` is how many maps the level has, `code` the code that made it done, and `licence` whether
-	 * the panel leads to the licence.
+	 * `maps` is how many maps the level has, `code` the code that made it done, and `before` the levels
+	 * done before it: the panel leads to the licence once this one completes them.
 	 */
-	function awaitSuccess(maps: number, code: string, licence: boolean) {
+	function awaitSuccess(maps: number, code: string, before: LevelsDone | undefined) {
 		clearTimeout(successWait);
 		const done = program.current;
 		successWait = setTimeout(() => {
@@ -318,6 +316,7 @@
 			const current = program.current;
 			if (number === undefined || current !== done || current?.status !== 'ended') return;
 			if (editing?.text !== code || panelShown()) return;
+			const licence = before && progress ? leadsToLicence(before, progress, number) : false;
 			success = successOf({ number, title, maps, next, licence }, code, current.played.steps);
 			// The panel gives the keyboard back to what held it as it opened: the code.
 			editing.focus();

@@ -14,12 +14,14 @@
 	const titleId = $props.id();
 
 	const licence = $derived(currentLicence());
+
+	// Closed for good, so that a licence earned again later never opens it by itself.
+	$effect(() => {
+		if (open && !licence) open = false;
+	});
 </script>
 
-<Veil
-	bind:open={() => open && licence !== undefined, (shown) => (open = shown)}
-	labelledby={titleId}
->
+<Veil bind:open labelledby={titleId}>
 	{#if licence}
 		<div class="panel">
 			<LicenceForm {licence} {titleId} onclose={() => (open = false)} />

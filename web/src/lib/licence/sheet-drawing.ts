@@ -29,7 +29,7 @@ const TILES = 4;
 const PAINT = { middle: 350, width: 112 };
 
 /** The line under the card, in the middle of the width. */
-const SMALL_PRINT = { baseline: 724, size: 22, weight: 500 };
+const SMALL_PRINT = { y: 724, size: 22, weight: 500 };
 
 /** Draws the sheet of `licence`, its top left corner at the origin of the pen, `scale` times larger. */
 export function drawSheet(
@@ -113,8 +113,6 @@ function drawShadow(pen: Pen, scale: number, { colors }: CardParts): void {
 }
 
 function drawSmallPrint(pen: Pen, { smallPrint }: CardTexts, { font, colors }: CardParts): void {
-	const { baseline, size, weight } = SMALL_PRINT;
-	pen.font = `${weight} ${size}px ${font}`;
-	const x = (SHEET.width - pen.measureText(smallPrint).width) / 2;
-	write(pen, font, smallPrint, { x, y: baseline, size, weight, color: colors.ink });
+	const middle = SHEET.width / 2;
+	write(pen, font, smallPrint, { ...SMALL_PRINT, x: middle, color: colors.ink, align: 'center' });
 }

@@ -21,7 +21,8 @@ const SAVED_DAY = /^(\d{4})-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
 
 /** The day saved; nothing when it can't be read. */
 function dayFrom(saved: unknown): Day | undefined {
-	const [, year, month, day] = (typeof saved === 'string' && SAVED_DAY.exec(saved)) || [];
+	const parts = typeof saved === 'string' ? SAVED_DAY.exec(saved) : undefined;
+	const [, year, month, day] = parts ?? [];
 	if (year === undefined || month === undefined || day === undefined) return undefined;
 	return { year, month, day };
 }

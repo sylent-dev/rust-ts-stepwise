@@ -24,7 +24,7 @@ export function currentLicence(): Licence | undefined {
  */
 export function earnLicence(levels: readonly LevelEntry[], progress: Progress): void {
 	if (current) return;
-	const earned = earnedLicence(levels, progress, new Date());
+	const earned = earnedLicence(levels, progress);
 	if (!earned) return;
 	const saved = loadLicence(store);
 	current = saved ?? earned;

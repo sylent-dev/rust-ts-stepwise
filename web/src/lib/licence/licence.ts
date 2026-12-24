@@ -30,13 +30,13 @@ export interface Licence {
 export const LONGEST_NAME = 40;
 
 /**
- * The licence that the learner earns at the moment `now`, without a name yet, when every level of
- * `levels` is done; nothing otherwise.
+ * The licence that the learner earns now, without a name yet, when every level of `levels` is done;
+ * nothing otherwise.
  */
 export function earnedLicence(
 	levels: readonly Pick<LevelEntry, 'name' | 'chapter'>[],
 	progress: Progress,
-	now: Date
+	now = new Date()
 ): Licence | undefined {
 	const names = levels.map(({ name }) => name);
 	const { done, total } = levelsDone(progress, names);

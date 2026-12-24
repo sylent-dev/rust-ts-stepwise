@@ -36,8 +36,14 @@ const COLUMNS = { left: 312, right: 615, room: 584 };
  */
 const NAME = { label: 151, top: 155, size: 62, line: 214 };
 
-/** The baselines of the labels of the rows under the name, each text 28 units under its own. */
-const ROWS = { first: 261, second: 327.5, third: 394, textUnder: 28 };
+/** The size of a label, above what it names. */
+const LABEL_SIZE = 17;
+
+/**
+ * The rows under the name: the baselines of their labels, then how far under it each text stands,
+ * and its size.
+ */
+const ROWS = { first: 261, second: 327.5, third: 394, textUnder: 28, size: 25 };
 
 /**
  * What the learner drives with, as the categories of vehicles of a real licence, each on a chip
@@ -51,8 +57,21 @@ const DRIVES_WITH = [
 	{ letter: 'E', word: 'function' }
 ] as const satisfies readonly { letter: string; word: Notion }[];
 
-/** Such a chip: its place, its height, the room beside its texts, and the gap to the next one. */
-const CHIP = { top: 398, height: 33, radius: 7, letterRoom: 11, wordRoom: 8, end: 11, gap: 8 };
+/**
+ * Such a chip: its place, the baseline and the size of its texts, the room beside them, and the gap
+ * to the next one.
+ */
+const CHIP = {
+	top: 398,
+	height: 33,
+	radius: 7,
+	baseline: 421,
+	size: 20,
+	letterRoom: 11,
+	wordRoom: 8,
+	end: 11,
+	gap: 8
+};
 
 /** The band of the two lines for the machines, along the bottom. */
 const MACHINE = { height: 116, baselines: [538, 576], size: 27, tracking: 0.54 } as const;
@@ -66,13 +85,14 @@ const RIBBON = { right: 73, bottom: 76, length: 330, width: 36, size: 16, room: 
 /** The weights of the texts, those of the design system (`--weight-text`…). */
 const WEIGHT = { text: 400, control: 500, strong: 600 } as const;
 
-/** A text of the card: where it starts, on its baseline, its size, its weight and its color. */
+/** How a text is written: its place on its baseline, its left unless `align` says its middle. */
 interface Line {
 	readonly x: number;
 	readonly y: number;
 	readonly size: number;
 	readonly weight: number;
 	readonly color: string;
+	readonly align?: 'left' | 'center';
 }
 
 /** Gives the pen the font of a text. */
@@ -80,18 +100,17 @@ function setFont(pen: Pen, font: string, weight: number, size: number): void {
 	pen.font = `${weight} ${size}px ${font}`;
 }
 
-/** Writes a text from its left; gives its width. */
+/** Writes a text on one line. */
 export function write(
 	pen: Pen,
 	font: string,
 	text: string,
-	{ x, y, size, weight, color }: Line
-): number {
+	{ x, y, size, weight, color, align = 'left' }: Line
+): void {
 	setFont(pen, font, weight, size);
 	pen.fillStyle = color;
-	pen.textAlign = 'left';
+	pen.textAlign = align;
 	pen.fillText(text, x, y);
-	return pen.measureText(text).width;
 }
 
 /** The size at which a text fits in `room`: `size`, or less for a text that is longer. */
@@ -159,7 +178,7 @@ function drawPhoto(pen: Pen, { robot }: CardParts): void {
 
 /** Writes the label of a text, small and gray, above it. */
 function writeLabel(pen: Pen, { font, colors }: CardParts, text: string, x: number, y: number) {
-	write(pen, font, text, { x, y, size: 17, weight: WEIGHT.text, color: colors.weak });
+	write(pen, font, text, { x, y, size: LABEL_SIZE, weight: WEIGHT.text, color: colors.weak });
 }
 
 /** The name, smaller when it is long, never cut; without one, a dotted line to write it on. */
@@ -206,7 +225,13 @@ function drawRows(pen: Pen, licence: Licence, texts: CardTexts, parts: CardParts
 	] as const;
 	for (const [x, y, label, text] of placed) {
 		writeLabel(pen, parts, label, x, y);
-		const line = { x, y: y + ROWS.textUnder, size: 25, weight: WEIGHT.control, color: colors.ink };
+		const line = {
+			x,
+			y: y + ROWS.textUnder,
+			size: ROWS.size,
+			weight: WEIGHT.control,
+			color: colors.ink
+		};
 		write(pen, font, text, line);
 	}
 	writeLabel(pen, parts, texts.drives, left, ROWS.third);
@@ -214,8 +239,7 @@ function drawRows(pen: Pen, licence: Licence, texts: CardTexts, parts: CardParts
 
 /** The chips of what the learner drives with, one after the other. */
 function drawChips(pen: Pen, { font, colors }: CardParts): void {
-	const size = 20;
-	const y = CHIP.top + 23;
+	const { size, baseline: y } = CHIP;
 	let x = COLUMNS.left;
 	for (const { letter, word } of DRIVES_WITH) {
 		setFont(pen, font, WEIGHT.strong, size);
@@ -250,9 +274,9 @@ function drawMachineLines(pen: Pen, licence: Licence, { font, colors }: CardPart
  * canvas is too recent for some browsers.
  */
 function writeSpaced(pen: Pen, line: string, y: number): void {
-	for (const [index, sign] of [...line].entries()) {
+	for (let index = 0; index < line.length; index += 1) {
 		const before = pen.measureText(line.slice(0, index)).width;
-		pen.fillText(sign, MARGIN + before + index * MACHINE.tracking, y);
+		pen.fillText(line.charAt(index), MARGIN + before + index * MACHINE.tracking, y);
 	}
 }
 
@@ -263,11 +287,10 @@ function drawRibbon(pen: Pen, { completed }: CardTexts, { font, colors }: CardPa
 	pen.rotate(-Math.PI / 4);
 	pen.fillStyle = colors.accent;
 	pen.fillRect(-RIBBON.length / 2, -RIBBON.width / 2, RIBBON.length, RIBBON.width);
-	const size = fittingSize(pen, font, completed, { ...RIBBON, weight: WEIGHT.strong });
-	setFont(pen, font, WEIGHT.strong, size);
-	pen.fillStyle = colors.ink;
-	pen.textAlign = 'center';
+	const weight = WEIGHT.strong;
+	const size = fittingSize(pen, font, completed, { ...RIBBON, weight });
 	// The baseline that centers its capitals and its figures in the ribbon.
-	pen.fillText(completed, 0, size * 0.35);
+	const y = size * 0.35;
+	write(pen, font, completed, { x: 0, y, size, weight, color: colors.ink, align: 'center' });
 	pen.restore();
 }
