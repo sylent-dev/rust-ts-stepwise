@@ -473,9 +473,9 @@ licence-panel-photo-change = Changer
 licence-panel-photo-remove = Retirer
 licence-panel-photo-zoom = Zoom
 licence-panel-photo-frame = Ta photo, à déplacer avec les flèches du clavier
-licence-panel-photo-unreadable = Ce fichier ne peut pas être lu comme une photo. Essaie un fichier JPEG ou PNG.
-licence-panel-note = Les deux sont facultatifs, et ne sont jamais envoyés. Ton nom est enregistré dans ce navigateur : sans lui, le permis a une ligne où l’écrire à la main. Ta photo est dessinée en manga sur cet ordinateur, et oubliée quand tu fermes ce panneau.
-licence-panel-note-photo = Fais glisser ta photo sur la carte pour la placer. Elle est dessinée en manga sur cet ordinateur : elle n’est jamais envoyée, et elle est oubliée quand tu fermes ce panneau.
+licence-panel-photo-unreadable = Stepwise ne peut pas ouvrir ce fichier. Essaie une photo au format JPEG ou PNG.
+licence-panel-note = Les deux sont facultatifs, et ne sont jamais envoyés. Ton nom est enregistré dans ce navigateur. Sans nom, le permis a une ligne pointillée où l’écrire à la main. Ta photo est dessinée en manga sur cet ordinateur, et oubliée quand tu fermes ce panneau.
+licence-panel-note-photo = Sur le permis, fais glisser ta photo pour la placer. Elle est dessinée en manga sur cet ordinateur : elle n’est jamais envoyée, et elle est oubliée quand tu fermes ce panneau.
 licence-panel-download = Télécharger mon permis
 licence-panel-later = Pas maintenant
 

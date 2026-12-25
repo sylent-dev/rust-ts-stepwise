@@ -6,7 +6,13 @@
 	import type { ChosenPhoto } from './chosen-photo.svelte.ts';
 	import { FIRST_PLACE, LARGEST_ZOOM } from './photo-place.ts';
 
-	let { photo }: { photo: ChosenPhoto } = $props();
+	interface Props {
+		photo: ChosenPhoto;
+		/** The identifier of the note about the photo, for a screen reader. */
+		describedby: string;
+	}
+
+	let { photo, describedby }: Props = $props();
 
 	const id = $props.id();
 
@@ -27,7 +33,7 @@
 	}
 </script>
 
-<div role="group" aria-labelledby="{id}-title">
+<div role="group" aria-labelledby="{id}-title" aria-describedby={describedby}>
 	<p id="{id}-title">{t('licence-panel-photo')}</p>
 	<div class="buttons">
 		<button bind:this={chooseButton} type="button" class="button" onclick={() => files?.click()}>

@@ -110,7 +110,7 @@
 			autocapitalize="words"
 			enterkeyhint="done"
 			placeholder={t('licence-panel-name-placeholder')}
-			aria-describedby={note}
+			aria-describedby={photo.shown || photo.unreadable ? undefined : note}
 			autofocus
 			onkeydown={(event) => {
 				if (event.key !== 'Enter' || event.isComposing || event.repeat) return;
@@ -118,9 +118,9 @@
 				void download();
 			}}
 		/>
-		<PhotoFields {photo} />
-		<!-- A file that can't be read says so in its place; it comes and goes, and a screen reader hears
-		     it as it comes. -->
+		<PhotoFields {photo} describedby={note} />
+		<!-- About the name and the photo, then about the photo alone. A file that can't be read says so
+		     in its place, and a screen reader hears it as it comes. -->
 		<p id={note} class:wrong={photo.unreadable} aria-live="polite">
 			{#if photo.unreadable}
 				{t('licence-panel-photo-unreadable')}

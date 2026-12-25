@@ -115,6 +115,27 @@ describe('the photo of the licence', () => {
 		expect(title).toBe('manga');
 	});
 
+	it('is waited for while its file is read', async () => {
+		const photo = new ChosenPhoto(onfailure);
+		void photo.choose(file('first'));
+		let title: string | undefined;
+		const waited = photo.rest().then(() => (title = photo.shown?.title));
+		await vi.runAllTimersAsync();
+		await waited;
+		expect(title).toBe('manga');
+	});
+
+	it('is waited for while a file that is not a photo is read after it', async () => {
+		const photo = await chosenPhoto();
+		photo.enlarge(2);
+		void photo.choose(file('text'));
+		let title: string | undefined;
+		const waited = photo.rest().then(() => (title = photo.shown?.title));
+		await vi.runAllTimersAsync();
+		await waited;
+		expect(title).toBe('manga');
+	});
+
 	it('is not waited for without a photo', async () => {
 		await expect(new ChosenPhoto(onfailure).rest()).resolves.toBeUndefined();
 	});
@@ -141,6 +162,15 @@ describe('the photo of the licence', () => {
 		expect(photo.place.zoom).toBe(2);
 		await photo.choose(file('second'));
 		expect(photo.unreadable).toBe(false);
+	});
+
+	it('says it again of a second file in a row that is not a photo', async () => {
+		const photo = new ChosenPhoto(onfailure);
+		await photo.choose(file('text'));
+		const again = photo.choose(file('text'));
+		expect(photo.unreadable).toBe(false);
+		await again;
+		expect(photo.unreadable).toBe(true);
 	});
 
 	it('is the last file chosen, even when one before takes longer to read', async () => {
@@ -187,5 +217,20 @@ describe('the photo of the licence', () => {
 		await vi.runAllTimersAsync();
 		expect(onfailure).toHaveBeenCalledExactlyOnceWith(error);
 		expect(photo.shown?.title).toBe('photo');
+		// Nobody takes it for its manga.
+		await expect(photo.rest()).rejects.toBe(error);
+		photo.remove();
+		await expect(photo.rest()).resolves.toBeUndefined();
+	});
+
+	it('says that it could not be placed in its frame', async () => {
+		const photo = await chosenPhoto();
+		const error = new Error('no canvas');
+		vi.mocked(framedPhoto).mockImplementation(() => {
+			throw error;
+		});
+		photo.enlarge(2);
+		await vi.runAllTimersAsync();
+		expect(onfailure).toHaveBeenCalledExactlyOnceWith(error);
 	});
 });

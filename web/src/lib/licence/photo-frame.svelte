@@ -33,7 +33,8 @@
 	let held = $state.raw<{ readonly from: PhotoPlace; readonly x: number; readonly y: number }>();
 
 	function onpointerdown(event: PointerEvent & { currentTarget: HTMLElement }) {
-		if (event.button !== 0) return;
+		// The first finger alone: a second one, to pinch, would make the photo jump between the two.
+		if (event.button !== 0 || !event.isPrimary) return;
 		// The pointer keeps the photo past the sides of its frame.
 		event.currentTarget.setPointerCapture(event.pointerId);
 		held = { from: photo.place, x: event.clientX, y: event.clientY };
@@ -41,13 +42,13 @@
 
 	// From where it was taken, not from the last move: past a side, the photo waits for the point
 	// that the pointer took.
-	function onpointermove({ clientX, clientY }: PointerEvent) {
-		if (!held) return;
+	function onpointermove({ clientX, clientY, isPrimary }: PointerEvent) {
+		if (!held || !isPrimary) return;
 		photo.move(held.from, { x: (clientX - held.x) / scale, y: (clientY - held.y) / scale });
 	}
 
-	function release() {
-		held = undefined;
+	function release({ isPrimary }: PointerEvent) {
+		if (isPrimary) held = undefined;
 	}
 
 	function onkeydown(event: KeyboardEvent) {
@@ -73,6 +74,10 @@
 	{onpointerdown}
 	{onpointermove}
 	onlostpointercapture={release}
+	onselectstart={(event) => {
+		// Safari would select the texts of the panel that the pointer crosses.
+		event.preventDefault();
+	}}
 	{onkeydown}
 ></div>
 

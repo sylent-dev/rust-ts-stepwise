@@ -833,12 +833,12 @@ licence-panel-photo-change = Change
 licence-panel-photo-remove = Remove
 licence-panel-photo-zoom = Zoom
 # The photo on the card, for a screen reader: the learner moves it with the arrows of the keyboard.
-licence-panel-photo-frame = Your photo, moved with the arrow keys
+licence-panel-photo-frame = Your photo: move it with the arrow keys
 # In place of the note, when the file chosen is not a picture, or one that the browser cannot open.
-licence-panel-photo-unreadable = This file cannot be read as a photo. Try a JPEG or a PNG file.
+licence-panel-photo-unreadable = Stepwise cannot open this file. Try a JPEG or a PNG photo.
 # The note under the name and the photo, before a photo is chosen, then once there is one.
-licence-panel-note = Both are optional, and never sent. Your name is saved in this browser: without it, the licence has a line where you can write it by hand. Your photo is drawn as a manga on this computer, and forgotten when you close this panel.
-licence-panel-note-photo = Drag your photo on the card to place it. It is drawn as a manga on this computer: it is never sent, and forgotten when you close this panel.
+licence-panel-note = Both are optional, and never sent. Your name is saved in this browser. Without a name, the licence has a dotted line where you can write it by hand. Your photo is drawn as a manga on this computer, and forgotten when you close this panel.
+licence-panel-note-photo = On the licence, drag your photo to place it. It is drawn as a manga on this computer: it is never sent, and it is forgotten when you close this panel.
 # The main button, which downloads the file, then the one that closes the panel, whose text is
 # `panel-close` once the file is downloaded.
 licence-panel-download = Download my licence

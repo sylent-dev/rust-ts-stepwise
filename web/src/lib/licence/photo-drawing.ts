@@ -64,7 +64,9 @@ function inkFromThread(
 			resolve(ink);
 		});
 		worker.addEventListener('error', (event) => {
-			reject(new Error(`licence: the photo could not be drawn: ${event.message}`));
+			// A thread whose file can't load says so with an event without a message, whatever its type.
+			const cause = event instanceof ErrorEvent ? event.message : 'its thread could not load';
+			reject(new Error(`licence: the photo could not be drawn: ${cause}`));
 		});
 		signal.addEventListener('abort', () => {
 			resolve(undefined);

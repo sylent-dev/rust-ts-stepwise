@@ -17,9 +17,11 @@ export class ChosenPhoto {
 	#unreadable = $state(false);
 	/** The file being read: another one chosen meanwhile takes its place. */
 	#reading: Blob | undefined;
+	/** The end of the reading of the last file chosen. */
+	#read = Promise.resolve();
 	/** What stops the drawing in progress. */
 	#drawing = new AbortController();
-	/** The end of that drawing, stopped or not. */
+	/** The end of that drawing, stopped or not; it fails when the photo can't be drawn. */
 	#drawn = Promise.resolve();
 
 	readonly #onfailure: (error: unknown) => void;
@@ -45,8 +47,15 @@ export class ChosenPhoto {
 	}
 
 	/** Takes the photo of a file; one that can't be read leaves the photo before it. */
-	async choose(file: Blob): Promise<void> {
+	choose(file: Blob): Promise<void> {
+		this.#read = this.#take(file);
+		return this.#read;
+	}
+
+	async #take(file: Blob): Promise<void> {
 		this.#reading = file;
+		// Taken back at once, so that a second file that can't be read says so again.
+		this.#unreadable = false;
 		// Turned as the camera says, and without its place nor its date: only its points are kept.
 		const photo = await createImageBitmap(file).catch(() => undefined);
 		if (this.#reading !== file) {
@@ -77,15 +86,20 @@ export class ChosenPhoto {
 		this.#photo?.close();
 		this.#photo = undefined;
 		this.#shown = undefined;
+		this.#drawn = Promise.resolve();
 		this.#unreadable = false;
 	}
 
-	/** Waits until what shows is the manga of the photo as it is placed now, if there is one. */
+	/**
+	 * Waits until what shows is the manga of the last photo chosen, as it is placed now, if there is
+	 * one; fails when it can't be drawn, so that nobody takes the photo as it is for its manga.
+	 */
 	async rest(): Promise<void> {
-		const drawn = this.#drawn;
+		const [read, drawn] = [this.#read, this.#drawn];
+		await read;
 		await drawn;
-		// The learner has moved it meanwhile.
-		if (drawn !== this.#drawn) await this.rest();
+		// The learner has chosen another one or moved it meanwhile.
+		if (read !== this.#read || drawn !== this.#drawn) await this.rest();
 	}
 
 	/** Shows the photo at a place, as it is, then as a manga once it has rested there. */
@@ -94,12 +108,14 @@ export class ChosenPhoto {
 		this.#drawing.abort();
 		this.#drawing = new AbortController();
 		this.#place = place;
-		const framed = framedPhoto(this.#photo, place);
-		this.#shown = framed;
-		this.#drawn = this.#showManga(framed, this.#drawing.signal).catch(this.#onfailure);
+		// The failure is said here, and stays one for `rest`.
+		this.#drawn = this.#draw(this.#photo, place, this.#drawing.signal);
+		this.#drawn.catch(this.#onfailure);
 	}
 
-	async #showManga(framed: HTMLCanvasElement, signal: AbortSignal): Promise<void> {
+	async #draw(photo: ImageBitmap, place: PhotoPlace, signal: AbortSignal): Promise<void> {
+		const framed = framedPhoto(photo, place);
+		this.#shown = framed;
 		await new Promise((resolve) => setTimeout(resolve, REST));
 		if (signal.aborted) return;
 		const manga = await drawnAsManga(framed, signal);

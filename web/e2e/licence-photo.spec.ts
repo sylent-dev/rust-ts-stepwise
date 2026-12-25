@@ -60,7 +60,7 @@ function chooseButton(panel: Locator): Locator {
 
 /** The photo on the card, which moves. */
 function photoFrame(panel: Locator): Locator {
-	return panel.getByRole('application', { name: 'Your photo, moved with the arrow keys' });
+	return panel.getByRole('application', { name: 'Your photo: move it with the arrow keys' });
 }
 
 /** Opens the panel of the licence, and gives it the photo of `HALVES`. */
@@ -153,6 +153,9 @@ test('The photo follows the pointer, up to its sides, and is enlarged by the sli
 		await page.mouse.move(x, y);
 		await page.mouse.down();
 		await page.mouse.move(toX, toY, { steps: 4 });
+		// A second finger on the photo, far from the first: it moves nothing.
+		const second = { isPrimary: false, pointerId: 99, clientX: 0, clientY: 0 };
+		await photoFrame(panel).dispatchEvent('pointermove', second);
 		await page.mouse.up();
 	};
 
@@ -168,6 +171,8 @@ test('The photo follows the pointer, up to its sides, and is enlarged by the sli
 	expect(toneAt(side, 0.05, 0.7)).toBe('ink');
 	expect(toneAt(side, 0.95, 0.7)).toBe('ink');
 	await expect(panel).toBeVisible();
+	// The texts that the pointer crossed aren't selected.
+	expect(await page.evaluate(() => getSelection()?.toString())).toBe('');
 
 	// Back to its middle, then enlarged: the band along its top goes out of the frame.
 	await panel.getByRole('button', { name: 'Remove' }).click();
@@ -209,7 +214,7 @@ test('A file that is not a photo says so, and leaves the one before; to choose n
 	page
 }) => {
 	const panel = await openLicence(page);
-	const message = panel.getByText('This file cannot be read as a photo.');
+	const message = panel.getByText('Stepwise cannot open this file.');
 	const text = Buffer.from('forward()\n');
 	await chooseFile(page, chooseButton(panel), text, 'code.txt');
 	await expect(message).toBeVisible();
