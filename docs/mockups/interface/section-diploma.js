@@ -18,10 +18,16 @@ SECTIONS.push(["Robot driving licence", () => `
   <div class="page-row diploma-slots" id="licence-sheets">${licenceSheets()}</div>`]);
 
 const refreshCard = () => { document.getElementById("licence-preview").innerHTML = licencePreview(); };
+const sayLicenceNote = (text, isWrong = false) => {
+  const note = document.getElementById("licence-note");
+  note.textContent = text;
+  note.classList.toggle("is-wrong", isWrong);
+};
 const refreshLicence = () => {
   document.getElementById("licence-sheets").innerHTML = licenceSheets();
   document.getElementById("licence-photo-row").innerHTML = licencePhotoRow();
   document.getElementById("licence-preview").classList.toggle("has-photo", !learner.removed);
+  sayLicenceNote(licenceNote());
   refreshCard();
 };
 
@@ -43,10 +49,8 @@ document.addEventListener("change", async event => {
   const read = await loadPhoto(address).then(() => true, () => false);
   URL.revokeObjectURL(address);
   event.target.value = ""; // The same file can be chosen again.
-  const note = document.getElementById("licence-note");
-  note.textContent = read ? LICENCE_NOTE : LICENCE_WRONG_FILE;
-  note.classList.toggle("is-wrong", !read);
   refreshLicence();
+  if (!read) sayLicenceNote(LICENCE_WRONG_FILE, true);
 });
 
 // The photo follows the pointer as it is, and is drawn as a manga once let go.

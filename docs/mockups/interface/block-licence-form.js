@@ -7,7 +7,10 @@ const licencePhotoRow = () => learner.removed
   : `<button type="button" class="app-chip" data-licence="choose">Change</button><button type="button" class="app-chip" data-licence="remove">Remove</button>
     <label class="licence-zoom">Zoom <input type="range" min="1" max="4" step="0.05" value="${learner.zoom}" data-licence="zoom"></label>`;
 
-const LICENCE_NOTE = "Both are optional. Your photo is drawn as a manga on this computer: it is never sent, and forgotten when you close this panel.";
+// Before a photo is chosen, then once there is one: the card is where it is moved, which nothing else says.
+const LICENCE_NOTE = "Both are optional, and never sent. Your name is saved in this browser: without it, the licence has a line where you can write it by hand. Your photo is drawn as a manga on this computer, and forgotten when you close this panel.";
+const LICENCE_PHOTO_NOTE = "Drag your photo on the card to place it. It is drawn as a manga on this computer: it is never sent, and forgotten when you close this panel.";
+const licenceNote = () => learner.removed ? LICENCE_NOTE : LICENCE_PHOTO_NOTE;
 const LICENCE_WRONG_FILE = "This file cannot be read as a photo. Try a JPEG or a PNG file.";
 const appLicenceForm = () => `<div class="app-popup app-licence">
   <div class="licence-title">Your robot driving licence</div>
@@ -18,7 +21,7 @@ const appLicenceForm = () => `<div class="app-popup app-licence">
       <input type="text" id="licence-name" maxlength="40" placeholder="First name or nickname" autocomplete="off" value="${safeText(learner.name)}">
       <p>Your photo</p>
       <div class="licence-photo-row" id="licence-photo-row">${licencePhotoRow()}</div>
-      <p class="licence-note" id="licence-note">${LICENCE_NOTE}</p>
+      <p class="licence-note" id="licence-note">${licenceNote()}</p>
       <input type="file" id="licence-file" accept="image/*" hidden>
     </div>
   </div>

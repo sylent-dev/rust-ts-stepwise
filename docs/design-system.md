@@ -176,6 +176,7 @@ An example of *Errors* shows its error as the level screen does, in small (decid
 - In the color of the text of its element, the ring stands out on every fill without a rule per element: dark on the amber of **Let's go**, light on the theme chosen in the settings, white on the dark side of a goal.
 - Inside the edge, no zone cuts it: the zones meet without any line, and many buttons lie against the edge of theirs (the tabs of the map, **Legend**, **Let's go**).
 - A field and the editor show their cursor instead.
+- Two controls with room around them take the ring outside their edge: a slider, whose thumb the ring would cross at each end; the photo of the licence, 4 pixels away on the white of the card, where the ring would be lost among the lines of the photo and hide the sides that the learner places.
 - In a menu of the header, the row chosen with the keys takes the ring; the row under the pointer never does.
 - Rejected (decided on 2026-11-16, section *Keyboard focus* of the mock-up): a ring around the element, 2 pixels away, in the color of the text of the page, cut on the buttons that lie against an edge and lost on the dark side of a goal in Day Desk; the cyan and the amber, weak on the light zones of Day Desk, the amber lost on an amber button, and both already carrying a meaning.
 

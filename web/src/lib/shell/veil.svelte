@@ -77,7 +77,8 @@
 </script>
 
 <!-- Escape closes the dialog by itself: the veil closes with it at once, not a moment later when
-     the browser says so. -->
+     the browser says so. A field of a file in the panel says `cancel` too, when the learner chooses
+     none: that one closes nothing. -->
 <dialog
 	bind:this={dialog}
 	class:fades
@@ -86,7 +87,9 @@
 	aria-describedby={describedby}
 	onpointerdown={(event) => (pressedVeil = event.target === event.currentTarget)}
 	{onclick}
-	oncancel={() => (open = false)}
+	oncancel={(event) => {
+		if (event.target === event.currentTarget) open = false;
+	}}
 	{onclose}
 >
 	{#if open}

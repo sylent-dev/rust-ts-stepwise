@@ -1,18 +1,22 @@
 <!-- What the panel of the licence holds (see Robot driving licence in specs.md): the card, which
-     follows what the learner types, the field of their name, then **Download my licence** and
-     **Not now**. It is there only while the panel is open, and forgets with it that the licence was
-     downloaded. The reference is the section *Robot driving licence* of
+     follows what the learner gives, the field of their name, their photo, then **Download my
+     licence** and **Not now**. It is there only while the panel is open, and forgets with it the
+     photo, and that the licence was downloaded. The reference is the section *Robot driving licence* of
      docs/mockups/interface.html. -->
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { onDestroy, onMount } from 'svelte';
 	import { t } from '#lib/i18n.ts';
 	import { loadFailed } from '#lib/page/startup.svelte.ts';
 	import BarButton from '#lib/shell/bar-button.svelte';
 	import { loadCardParts, type CardParts } from './card-parts.ts';
+	import { cardTexts } from './card-texts.ts';
+	import { ChosenPhoto } from './chosen-photo.svelte.ts';
 	import { nameLicence } from './current-licence.svelte.ts';
 	import LicenceCard from './licence-card.svelte';
 	import { downloadLicence, licenceFile } from './licence-file.ts';
 	import { LONGEST_NAME, type Licence } from './licence.ts';
+	import PhotoFields from './photo-fields.svelte';
+	import PhotoFrame from './photo-frame.svelte';
 
 	interface Props {
 		licence: Licence;
@@ -40,6 +44,11 @@
 		loadFailed();
 	}
 
+	/** The photo of the learner, which only the panel knows. */
+	const photo = new ChosenPhoto(failed);
+
+	const card = $derived({ licence, texts: cardTexts(licence), photo: photo.shown });
+
 	onMount(() => {
 		loadCardParts().then((loaded) => (parts = loaded), failed);
 	});
@@ -50,24 +59,42 @@
 	/** Whether the learner has downloaded the licence since the panel opened. */
 	let downloaded = $state(false);
 
+	/** Whether the panel has closed. */
+	let closed = false;
+
+	// The photo goes with the panel, or with the file being made as it closes, which needs it.
+	onDestroy(() => {
+		closed = true;
+		if (!making) photo.remove();
+	});
+
 	/** Makes the file of the licence as it is now, and downloads it; the panel stays open. */
 	async function download() {
 		if (!parts || making) return;
 		making = true;
+		// What the card says now, then the photo once it is drawn: the panel may close meanwhile.
+		const asked = card;
 		try {
-			downloadLicence(await licenceFile(licence, parts));
+			await photo.rest();
+			downloadLicence(await licenceFile({ ...asked, photo: photo.shown }, parts));
 			downloaded = true;
 		} catch (error) {
 			failed(error);
 		} finally {
 			making = false;
+			if (closed) photo.remove();
 		}
 	}
 </script>
 
 <h2 id={titleId}>{t('licence-panel-title')}</h2>
 <div class="body">
-	<LicenceCard {licence} {parts} width={CARD_WIDTH} />
+	<div class="card">
+		<LicenceCard {card} {parts} width={CARD_WIDTH} />
+		{#if photo.shown}
+			<PhotoFrame {photo} cardWidth={CARD_WIDTH} />
+		{/if}
+	</div>
 	<div>
 		<label for={field}>{t('licence-panel-name')}</label>
 		<!-- The browser gives the focus of the panel that opens to the field that asks for it
@@ -91,7 +118,18 @@
 				void download();
 			}}
 		/>
-		<p id={note}>{t('licence-panel-name-note')}</p>
+		<PhotoFields {photo} />
+		<!-- A file that can't be read says so in its place; it comes and goes, and a screen reader hears
+		     it as it comes. -->
+		<p id={note} class:wrong={photo.unreadable} aria-live="polite">
+			{#if photo.unreadable}
+				{t('licence-panel-photo-unreadable')}
+			{:else if photo.shown}
+				{t('licence-panel-note-photo')}
+			{:else}
+				{t('licence-panel-note')}
+			{/if}
+		</p>
 	</div>
 </div>
 <BarButton onclick={download}>{t('licence-panel-download')}</BarButton>
@@ -120,6 +158,11 @@
 		grid-template-columns: auto minmax(0, 1fr);
 		gap: var(--space-24);
 		padding: var(--space-24);
+	}
+
+	/* What the frame of the photo is placed on. */
+	.card {
+		position: relative;
 	}
 
 	label {
@@ -154,5 +197,9 @@
 		margin: var(--space-16) 0 0;
 		color: var(--weak);
 		line-height: var(--line-text);
+	}
+
+	.wrong {
+		color: var(--error);
 	}
 </style>

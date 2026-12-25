@@ -42,9 +42,8 @@ export interface CardParts {
 
 /** Loads what the drawings are made of; fails when a drawing can't load or a token is missing. */
 export async function loadCardParts(): Promise<CardParts> {
-	const styles = getComputedStyle(document.documentElement);
-	const font = readToken(styles, '--font-name');
-	const colors = readColors(styles);
+	const font = readToken(getComputedStyle(document.documentElement), '--font-name');
+	const colors = cardColors();
 	const [logoImage, robotImage] = await Promise.all([
 		loadDrawing(logo),
 		loadDrawing(licenceRobot),
@@ -65,7 +64,9 @@ function readToken(styles: CSSStyleDeclaration, name: `--${string}`): string {
 	return value;
 }
 
-function readColors(styles: CSSStyleDeclaration): CardColors {
+/** The colors of the card, as the design tokens give them. */
+export function cardColors(): CardColors {
+	const styles = getComputedStyle(document.documentElement);
 	return {
 		ink: readToken(styles, '--world-ink'),
 		card: readToken(styles, '--licence-card'),

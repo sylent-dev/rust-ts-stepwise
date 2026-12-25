@@ -3,10 +3,9 @@
 // it. The reference is the section *Robot driving licence* of docs/mockups/interface.html, whose
 // measures these are, in the units of the sheet.
 
-import { CARD, drawCard, type Pen, write } from './card-drawing.ts';
+import { CARD, type CardContent, drawCard, type Pen, write } from './card-drawing.ts';
 import type { CardParts } from './card-parts.ts';
 import type { CardTexts } from './card-texts.ts';
-import type { Licence } from './licence.ts';
 
 /** The sheet, an A4 page of 96 units per inch. */
 export const SHEET = { width: 1123, height: 794 };
@@ -31,14 +30,8 @@ const PAINT = { middle: 350, width: 112 };
 /** The line under the card, in the middle of the width. */
 const SMALL_PRINT = { y: 724, size: 22, weight: 500 };
 
-/** Draws the sheet of `licence`, its top left corner at the origin of the pen, `scale` times larger. */
-export function drawSheet(
-	pen: Pen,
-	scale: number,
-	licence: Licence,
-	texts: CardTexts,
-	parts: CardParts
-): void {
+/** Draws the sheet of a card, its top left corner at the origin of the pen, `scale` times larger. */
+export function drawSheet(pen: Pen, scale: number, card: CardContent, parts: CardParts): void {
 	const { colors } = parts;
 	pen.save();
 	pen.scale(scale, scale);
@@ -48,9 +41,9 @@ export function drawSheet(
 	pen.save();
 	pen.translate((SHEET.width - CARD.width) / 2, CARD_TOP);
 	drawShadow(pen, scale, parts);
-	drawCard(pen, licence, texts, parts);
+	drawCard(pen, card, parts);
 	pen.restore();
-	drawSmallPrint(pen, texts, parts);
+	drawSmallPrint(pen, card.texts, parts);
 	pen.restore();
 }
 

@@ -8,6 +8,7 @@ import type { CardParts } from './card-parts.ts';
 import type { CardTexts } from './card-texts.ts';
 import { licenceNumber, machineLines } from './licence-number.ts';
 import type { Licence } from './licence.ts';
+import { halvedFor } from './picture.ts';
 
 /** The card, in the proportions of a card of a wallet, and the radius of its corners. */
 export const CARD = { width: 960, height: 605, radius: 34 };
@@ -24,8 +25,8 @@ const TITLE = { height: 106, baseline: 72.5, size: 54, room: 760 };
 /** The height of the logo in that band, and its top. */
 const LOGO = { height: 60, top: 23 };
 
-/** The frame of the photo. */
-const PHOTO = { top: 142, width: 232, height: 298, radius: 12 };
+/** The frame of the photo, and the line of ink that goes around a photo. */
+export const PHOTO_FRAME = { left: MARGIN, top: 142, width: 232, height: 298, radius: 12, line: 3 };
 
 /**
  * The two columns of what the card says, and how wide a text over both of them may be: short of the
@@ -147,8 +148,16 @@ function fillRounded(
 	pen.fill();
 }
 
-/** Draws the card of `licence`, its top left corner at the origin of the pen. */
-export function drawCard(pen: Pen, licence: Licence, texts: CardTexts, parts: CardParts): void {
+/** What the card of a learner holds. */
+export interface CardContent {
+	readonly licence: Licence;
+	readonly texts: CardTexts;
+	/** Their photo, in the proportions of its frame; without one, the robot stands there. */
+	readonly photo: HTMLCanvasElement | undefined;
+}
+
+/** Draws a card, its top left corner at the origin of the pen. */
+export function drawCard(pen: Pen, { licence, texts, photo }: CardContent, parts: CardParts): void {
 	pen.save();
 	pen.beginPath();
 	pen.roundRect(0, 0, CARD.width, CARD.height, CARD.radius);
@@ -156,7 +165,7 @@ export function drawCard(pen: Pen, licence: Licence, texts: CardTexts, parts: Ca
 	pen.fillStyle = parts.colors.card;
 	pen.fillRect(0, 0, CARD.width, CARD.height);
 	drawTitle(pen, texts, parts);
-	drawPhoto(pen, parts);
+	drawPhoto(pen, photo, parts);
 	drawName(pen, licence, texts, parts);
 	drawRows(pen, licence, texts, parts);
 	drawChips(pen, parts);
@@ -176,13 +185,31 @@ function drawTitle(pen: Pen, { title }: CardTexts, { font, colors, logo }: CardP
 	pen.drawImage(logo, CARD.width - MARGIN - width, LOGO.top, width, LOGO.height);
 }
 
-/** The robot with its graduation cap, in the frame of the photo. */
-function drawPhoto(pen: Pen, { robot }: CardParts): void {
+/**
+ * The photo in its frame, with a line around it, so that a white background never melts into the
+ * card; or the robot with its graduation cap.
+ */
+function drawPhoto(
+	pen: Pen,
+	photo: HTMLCanvasElement | undefined,
+	{ colors, robot }: CardParts
+): void {
+	const { left, top, width, height, radius, line } = PHOTO_FRAME;
 	pen.save();
 	pen.beginPath();
-	pen.roundRect(MARGIN, PHOTO.top, PHOTO.width, PHOTO.height, PHOTO.radius);
+	pen.roundRect(left, top, width, height, radius);
 	pen.clip();
-	pen.drawImage(robot, MARGIN, PHOTO.top, PHOTO.width, PHOTO.height);
+	if (photo) {
+		// How many points of the canvas a unit of the card takes, in the preview as on the sheet.
+		const scale = pen.getTransform().a;
+		pen.drawImage(halvedFor(photo, width * scale), left, top, width, height);
+		pen.strokeStyle = colors.ink;
+		// Its outer half is cut with the photo.
+		pen.lineWidth = 2 * line;
+		pen.stroke();
+	} else {
+		pen.drawImage(robot, left, top, width, height);
+	}
 	pen.restore();
 }
 
