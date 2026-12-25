@@ -4,7 +4,7 @@ Une variable garde une valeur sous un nom, pour que le programme puisse s’en s
 
 ## `let`
 
-`let` déclare une variable et lui donne sa première valeur ; son nom vaut ensuite cette valeur. Un nom s’écrit avec des lettres minuscules de a à z sans accent, des chiffres et le tiret bas `_`, et commence par une lettre : `distance`, `couleur_pinceau`, `compteur_2`. Lire un nom qui n’est pas une variable est [une erreur](errors#misspelled-name), ce qui repère les fautes de frappe : `distnace`.
+`let` sert à créer une variable : il la déclare et lui donne sa première valeur ; son nom vaut ensuite cette valeur. Un nom s’écrit avec des lettres minuscules de a à z sans accent, des chiffres et le tiret bas `_`, et commence par une lettre : `distance`, `couleur_pinceau`, `compteur_2`. Lire un nom qui n’est pas une variable est [une erreur](errors#misspelled-name), ce qui repère les fautes de frappe : `distnace`.
 
 ```stepwise
 let longueur = 3

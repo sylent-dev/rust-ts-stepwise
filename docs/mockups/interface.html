@@ -100,6 +100,7 @@
 <script src="interface/block-diploma-photo.js"></script>
 <script src="interface/block-licence-form.js"></script>
 <script src="interface/block-manual-pages.js"></script>
+<script src="interface/block-manual-search.js"></script>
 <script src="interface/block-manual.js"></script>
 <script src="interface/block-manual-conventions.js"></script>
 <script src="interface/block-manual-errors.js"></script>
@@ -157,7 +158,7 @@
 <script src="interface/section-motion.js"></script>
 <script src="interface/section-focus.js"></script>
 <script src="interface/section-keys.js"></script>
-<script>Promise.all([drawingsLoaded, diplomaLoaded]).then(() => {
+<script>Promise.all([drawingsLoaded, diplomaLoaded, manualTextsLoaded]).then(() => {
   render();
   // The name is aligned on the measured capitals of its font: draw again once the fonts have loaded.
   document.fonts.ready.then(render);

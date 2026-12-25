@@ -200,8 +200,8 @@ commands-word-blue-text = La couleur bleue, pour le pinceau et les capteurs.
 commands-word-if-text = Exécute son bloc quand la condition est `true`.
 commands-word-else-if-text = Après un `if` : exécute son bloc quand les conditions au-dessus sont `false` et la sienne `true`.
 commands-word-else-text = Après un `if` : exécute son bloc quand toutes les conditions au-dessus sont `false`.
-commands-word-while-text = Exécute son bloc encore et encore, tant que la condition est `true`.
-commands-word-repeat-text = Exécute son bloc le nombre de fois indiqué après `repeat`.
+commands-word-while-text = Répète son bloc tant que la condition est `true`.
+commands-word-repeat-text = Répète son bloc le nombre de fois indiqué après `repeat`.
 commands-word-break-text = Quitte tout de suite la boucle où il se trouve.
 commands-word-not-text = `true` quand la condition après `not` est `false`.
 commands-word-and-text = `true` quand les conditions des deux côtés sont `true`.
@@ -579,6 +579,7 @@ manual-search-count =
        *[other] { $count } résultats
     }
 manual-search-place-manual = { screen-manual }
+manual-search-in-explanations = Dans les explications
 manual-search-empty = Rien dans le manuel pour « { $letters } ».
 manual-search-try = Essaie le nom d’une commande, comme { $command }, ou un mot comme { $word }.
 manual-search-try-word = boucle

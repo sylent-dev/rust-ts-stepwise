@@ -48,7 +48,6 @@ import {
 	anchorOf,
 	entryAnchors,
 	nameAnchor,
-	plainText,
 	type Block,
 	type Cell,
 	type Column,
@@ -59,6 +58,7 @@ import {
 	type ManualSection,
 	type TruthTable
 } from './manual-section.ts';
+import { plainText } from './text-pieces.ts';
 import { isDrawingName, type DrawingName } from './drawings.ts';
 import type { ManualPlace } from './manual-link.ts';
 

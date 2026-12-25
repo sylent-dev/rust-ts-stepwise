@@ -41,11 +41,11 @@ import {
 	type Example,
 	type Inline,
 	nameAnchor,
-	plainText,
 	type ManualSection,
 	type Part,
 	type PlayedExample
 } from './manual-section.ts';
+import { plainText } from './text-pieces.ts';
 import { WORD_PLACES } from './word-places.ts';
 
 loadTestCore();

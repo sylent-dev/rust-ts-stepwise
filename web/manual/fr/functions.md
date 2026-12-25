@@ -4,7 +4,7 @@ Une fonction donne un nom à quelques lignes : un appel à la fonction les exé
 
 ## `function`
 
-`function` définit une fonction : son nom, ses parenthèses, `:`, puis son bloc. Un appel, le nom avec ses parenthèses, exécute le bloc, puis le programme continue après l’appel. Une fonction se définit dans le programme principal, hors de tout bloc. Sa ligne ne compte jamais comme un pas : le bloc ne s’exécute que quand un appel l’exécute.
+`function` sert à créer une fonction : il la définit par son nom, ses parenthèses, `:`, puis son bloc. Un appel, le nom avec ses parenthèses, exécute le bloc, puis le programme continue après l’appel. Une fonction se définit dans le programme principal, hors de tout bloc. Sa ligne ne compte jamais comme un pas : le bloc ne s’exécute que quand un appel l’exécute.
 
 ```stepwise
 function faire_demi_tour():
@@ -54,7 +54,7 @@ Une fonction ne voit que ses paramètres et ses [propres variables](variables#wh
 
 ## `return`
 
-`return` quitte tout de suite la fonction. `return` avec une valeur renvoie cette valeur à l’appel, qui s’en sert comme de n’importe quelle valeur : dans une condition, dans une variable, dans `print()`. Ici, `case_est_peinte()` est ton propre capteur. Quand une fonction ne renvoie aucune valeur, se servir de son résultat est [une erreur](errors#typeerror).
+`return` quitte tout de suite la fonction. `return` avec une valeur renvoie cette valeur à l’appel (on dit aussi « retourner une valeur »), qui s’en sert comme de n’importe quelle valeur : dans une condition, dans une variable, dans `print()`. Ici, `case_est_peinte()` est ton propre capteur. Quand une fonction ne renvoie aucune valeur, se servir de son résultat est [une erreur](errors#typeerror).
 
 ```stepwise
 function case_est_peinte():
@@ -76,7 +76,7 @@ paints = [{ color = "yellow", path = [[3, 1]] }]
 
 ## Définir avant d’appeler {#define-before-calling}
 
-Une fonction se définit au-dessus des lignes qui l’appellent, dans l’ordre de lecture du programme : un appel au-dessus de sa définition est [une erreur](errors#call-above-function), trouvée avant l’exécution du programme. Dans le bloc d’une fonction aussi : une fonction appelle les fonctions définies au-dessus d’elle, et elle-même.
+Une fonction se définit au-dessus des lignes qui l’appellent, dans l’ordre de lecture du programme : un appel au-dessus de sa définition est [une erreur](errors#call-above-function), trouvée avant l’exécution du programme. Dans le bloc d’une fonction aussi : une fonction appelle les fonctions définies au-dessus d’elle, et elle-même. Ici, `reculer()` appelle `faire_demi_tour()`, défini au-dessus de lui.
 
 ```stepwise
 function faire_demi_tour():

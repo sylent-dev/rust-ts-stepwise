@@ -1,23 +1,24 @@
 <!-- The search of the manual (see Manual in specs.md; mock-up: section Manual of
      docs/mockups/interface.html): its field, the magnifier on a small amber square at its start,
      and under it, while letters are typed, the results in place of what it holds otherwise (the
-     list of the sections): their number, then each under its place, the letters found marked. The
-     arrows move the result chosen, Enter opens it, Escape or × clears the search; the results stay
-     once one is opened, so that the next one opens as well. The keyboard stays in the field, which
-     a screen reader is told is a combobox, the result chosen being the one it reads. The page and
-     the drawer of the level screen take it, each with what it holds otherwise; the drawer empties
-     it once a result opens, since the results take the place of its text (`query`). -->
+     list of the sections): their number, then the names found, then, under a line, what is found in
+     the texts, with the sentence that holds it on two lines, each under its place, the letters found
+     marked. The arrows move the result chosen, Enter opens it, Escape or × clears the search; the
+     results stay once one is opened, so that the next one opens as well. The keyboard stays in the
+     field, which a screen reader is told is a combobox, the result chosen being the one it reads.
+     The page and the drawer of the level screen take it, each with what it holds otherwise; the
+     drawer empties it once a result opens, since the results take the place of its text
+     (`query`). -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import { resolve } from '$app/paths';
 	import { logoDisappointed } from '#lib/elements.ts';
 	import { t, tPieces } from '#lib/i18n.ts';
 	import Icon from '#lib/icon.svelte';
 	import IconButton from '#lib/shell/icon-button.svelte';
 	import { type Section, sectionTitle } from './manual.ts';
-	import { manualPath } from './manual-link.ts';
-	import PlacePath from './place-path.svelte';
-	import { type NamePiece, search, searchIndex, SUGGESTED_COMMAND } from './search.ts';
+	import { type Group, search, SUGGESTED_COMMAND } from './search.ts';
+	import { searchIndex } from './search-index.ts';
+	import SearchResults from './search-results.svelte';
 
 	interface Props {
 		/** The sections of the manual, in their order. */
@@ -35,29 +36,27 @@
 
 	const index = $derived(searchIndex(manual, sectionTitle));
 
-	const groups = $derived(search(index, query));
+	const found = $derived(search(index, query));
 
 	/** Whether the search shows its results, in place of the list of the sections. */
 	const searching = $derived(query.trim() !== '');
 
-	/** The results in their order, as the arrows go through them. */
-	const results = $derived(groups.flatMap((group) => group.results));
+	/** How many results `groups` hold. */
+	function countOf(groups: readonly Group[]): number {
+		return groups.reduce((count, { results }) => count + results.length, 0);
+	}
 
-	/** Each group, with the place of its first result among `results`, as the arrows count. */
-	const placed = $derived.by(() => {
-		let next = 0;
-		return groups.map((group) => {
-			const first = next;
-			next += group.results.length;
-			return { group, first };
-		});
-	});
+	const namesCount = $derived(countOf(found.names));
 
-	/** The place of the result chosen among `results`: the first one, until the arrows move it. */
+	/** The number of the results, the names then the texts, as the arrows go through them. */
+	const count = $derived(namesCount + countOf(found.texts));
+
+	/** The place of the result chosen among them all: the first one, until the arrows move it. */
 	let chosen = $state(0);
 
 	const id = $props.id();
 	const listId = `${id}-results`;
+	const textsId = `${id}-in-texts`;
 	const resultId = (place: number) => `${id}-result-${place.toString()}`;
 
 	let field = $state<HTMLInputElement>();
@@ -87,9 +86,9 @@
 			case 'ArrowUp':
 				if (!searching) return;
 				event.preventDefault();
-				if (results.length > 0) {
-					const step = event.key === 'ArrowDown' ? 1 : results.length - 1;
-					chosen = (chosen + step) % results.length;
+				if (count > 0) {
+					const step = event.key === 'ArrowDown' ? 1 : count - 1;
+					chosen = (chosen + step) % count;
 				}
 				return;
 			case 'Enter':
@@ -105,6 +104,11 @@
 			default:
 				return;
 		}
+	}
+
+	/** A press on a result chooses it, for the arrows that go on from it. */
+	function onchoose(place: number) {
+		chosen = place;
 	}
 
 	/** Empties the field, which keeps the keyboard. */
@@ -135,8 +139,8 @@
 	 * letters typed and what to try.
 	 */
 	const said = $derived(
-		results.length > 0
-			? t('manual-search-count', { count: results.length })
+		count > 0
+			? t('manual-search-count', { count })
 			: t('manual-search-empty-said', {
 					letters: query.trim(),
 					command: SUGGESTED_COMMAND,
@@ -144,12 +148,6 @@
 				})
 	);
 </script>
-
-{#snippet pieces(name: readonly NamePiece[])}
-	{#each name as piece, place (place)}
-		{#if piece.code}<code>{piece.text}</code>{:else}{piece.text}{/if}
-	{/each}
-{/snippet}
 
 <div class="field">
 	<!-- A press on the magnifier gives the keyboard to the field too. -->
@@ -164,7 +162,7 @@
 			aria-expanded={searching}
 			aria-controls={listId}
 			aria-autocomplete="list"
-			aria-activedescendant={searching && results.length > 0 ? resultId(chosen) : undefined}
+			aria-activedescendant={searching && count > 0 ? resultId(chosen) : undefined}
 			placeholder={t('manual-search-placeholder')}
 			spellcheck="false"
 			autocomplete="off"
@@ -195,7 +193,7 @@
 	bind:this={box}
 	onmousedown={(event) => event.preventDefault()}
 >
-	{#if results.length > 0}
+	{#if count > 0}
 		<p class="count" aria-hidden="true">{said}</p>
 	{:else if searching}
 		<!-- Said by the status above. -->
@@ -212,40 +210,20 @@
 		</div>
 	{/if}
 	<div id={listId} role="listbox" aria-label={t('manual-search-results')} bind:this={list}>
-		{#each placed as { group, first }, number (number)}
-			{@const placeId = `${id}-place-${number.toString()}`}
-			<!-- The group in the language of its section, as its text, so that a screen reader says its
-			     name, which loses the language of the place it is read from, with the right voice;
-			     each result in the language of its own, in the group of the sections. -->
-			<div role="group" aria-labelledby={placeId} lang={group.language}>
-				<div class="place" id={placeId} role="presentation">
-					{#if group.place.length === 0}
-						{t('manual-search-place-manual')}
-					{:else}
-						<PlacePath steps={group.place}>
-							{#snippet step(name: readonly NamePiece[])}{@render pieces(name)}{/snippet}
-						</PlacePath>
-					{/if}
-				</div>
-				{#each group.results as result, inGroup (inGroup)}
-					{@const place = first + inGroup}
-					<a
-						class="result"
-						class:chosen={place === chosen}
-						id={resultId(place)}
-						href={resolve(manualPath(result.findable))}
-						lang={result.findable.language}
-						role="option"
-						tabindex="-1"
-						aria-selected={place === chosen}
-						data-sveltekit-reset="false"
-						onclick={() => (chosen = place)}
-						>{@render pieces(result.name.before)}<mark>{@render pieces(result.name.found)}</mark
-						>{@render pieces(result.name.after)}</a
-					>
-				{/each}
+		<SearchResults groups={found.names} first={0} {chosen} {resultId} {onchoose} />
+		{#if found.texts.length > 0}
+			<div class="in-texts" class:after-names={namesCount > 0} id={textsId} role="presentation">
+				{t('manual-search-in-explanations')}
 			</div>
-		{/each}
+			<SearchResults
+				groups={found.texts}
+				first={namesCount}
+				heading={textsId}
+				{chosen}
+				{resultId}
+				{onchoose}
+			/>
+		{/if}
 	</div>
 </div>
 
@@ -327,49 +305,17 @@
 		font-size: var(--size-small);
 	}
 
-	/* Each place in capitals, as the label of a group; its words of code as they are written. */
-	.place {
-		padding: var(--space-8) var(--space-16) var(--space-4);
+	/* What is found in the texts, after the names, under a line when there are some. */
+	.in-texts {
+		padding: 0 var(--space-16) var(--space-4);
 		color: var(--weak);
-		font: var(--weight-strong) var(--size-label) var(--font-text);
-		letter-spacing: var(--tracking-label);
-		text-transform: uppercase;
+		font-size: var(--size-small);
 	}
 
-	.place code {
-		font: var(--weight-code) var(--size-code-small) var(--font-code);
-		letter-spacing: normal;
-		text-transform: none;
-	}
-
-	.result {
-		display: block;
-		padding: var(--space-4) var(--space-16) var(--space-4) var(--space-24);
-		color: var(--text);
-		text-decoration: none;
-	}
-
-	.result code {
-		font: var(--weight-code) var(--size-code-small) / var(--line-code-small) var(--font-code);
-		font-variant-ligatures: none;
-	}
-
-	.result:hover {
-		background: var(--band-hover);
-	}
-
-	/* The result chosen for the keyboard, on the gray of the open section, its text kept. */
-	.result.chosen {
-		background: var(--chosen-soft);
-	}
-
-	/* The letters found keep the color of their text, on a translucent amber. */
-	mark {
-		background: var(--found);
-		border-radius: var(--radius-mark);
-		box-shadow: 0 0 0 1px var(--found);
-		color: inherit;
-		font-weight: var(--weight-code-strong);
+	.in-texts.after-names {
+		margin-top: var(--space-12);
+		padding-top: var(--space-12);
+		border-top: 1px solid var(--band-hover);
 	}
 
 	/* Nothing found: the disappointed robot says so, and what to try. */

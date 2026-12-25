@@ -4,7 +4,7 @@ Une boucle exécute son bloc encore et encore : un nombre de fois donné, ou ta
 
 ## `repeat`
 
-`repeat` exécute son bloc le nombre de fois indiqué après lui. Ce nombre de fois est un nombre entier, 0 ou plus, et `repeat 0:` n’exécute rien. Il est calculé une seule fois, au départ, et peut être une variable : `repeat distance:`. Sa ligne s’allume de nouveau à chaque fois, avant le bloc, pour compter. Ici, sur chacune des trois cases, le robot fait un quart de tour à sa gauche, puis revient.
+`repeat` répète son bloc le nombre de fois indiqué après lui. Ce nombre de fois est un nombre entier, 0 ou plus, et `repeat 0:` n’exécute rien. Il est calculé une seule fois, au départ, et peut être une variable : `repeat distance:`. Sa ligne s’allume de nouveau à chaque fois, avant le bloc, pour compter. Ici, sur chacune des trois cases, le robot fait un quart de tour à sa gauche, puis revient.
 
 ```stepwise
 repeat 3:
@@ -24,7 +24,7 @@ robot = { at = [0, 1], facing = "east" }
 
 ## `while`
 
-`while` exécute son bloc tant que sa condition est `true`. Sa ligne s’allume à chaque fois, avant le bloc, pour tester la condition, et une dernière fois, quand la condition est `false` : le programme continue alors après le bloc. Quand la condition est `false` dès le départ, le bloc ne s’exécute jamais. Ici, le robot tourne jusqu’à ce que la case bleue soit devant lui, puis il y entre.
+`while` répète son bloc tant que sa condition est `true`. Sa ligne s’allume à chaque fois, avant le bloc, pour tester la condition, et une dernière fois, quand la condition est `false` : le programme continue alors après le bloc. Quand la condition est `false` dès le départ, le bloc ne s’exécute jamais. Ici, le robot tourne jusqu’à ce que la case bleue soit devant lui, puis il y entre.
 
 ```stepwise
 while not front_is(blue):

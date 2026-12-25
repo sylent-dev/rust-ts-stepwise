@@ -12,17 +12,32 @@ const manualDrawerKeysWindow = () => readyWindow({
   overlay: manualDrawer("stop_painting"),
 });
 
+// The searches of the texts, each with what it shows.
+const MANUAL_SEARCHES = [
+  ["tourner", "fr", "no name: the texts alone, and how a word ends doesn’t matter (<i>tourne</i>)"],
+  ["tourner à gauche", "fr", "each word on its own, <i>à</i> too short to be looked for in the texts"],
+  ["ramasser", "fr", "the text of <code>pick_up()</code> says <i>Ramasse</i>"],
+  ["variable", "fr", "the names first, then the texts"],
+  ["turn", "en", "a word met everywhere"],
+  ["%", "en", "a sign of the code"],
+];
+
 SECTIONS.push(["Manual", () => `
   <div class="page-row">
     <div class="page-slot"><span>1280 × 720, 2. Commands, opened from a level: scroll it, click a part, type in the search</span>${manualWindow()}</div>
-    <div class="page-slot"><span>1280 × 720, paint typed: the parts and the entries of 2. Commands and of 10. The map, each under its place; the arrows move in them, Enter opens the one chosen</span>${manualWindow({ query: "paint" })}</div>
-    <div class="page-slot"><span>1280 × 720, error typed: a section, its parts and its entries at once</span>${manualWindow({ query: "error" })}</div>
-    <div class="page-slot"><span>1280 × 720, turn left typed, with a space: an underscore reads as a space</span>${manualWindow({ query: "turn left" })}</div>
-    <div class="page-slot"><span>1280 × 720, loop typed: a section alone, under the manual</span>${manualWindow({ query: "loop" })}</div>
+    <div class="page-slot"><span>1280 × 720, paint typed: the names, the parts and the entries of 2. Commands and of 10. The map, each under its place, then the texts; the arrows move in them, Enter opens the one chosen</span>${manualWindow({ query: "paint" })}</div>
+    <div class="page-slot"><span>1280 × 720, error typed: a section, its parts and its entries at once, before the texts</span>${manualWindow({ query: "error" })}</div>
+    <div class="page-slot"><span>1280 × 720, turn left typed, with a space: an underscore reads as a space, and the texts hold the two words</span>${manualWindow({ query: "turn left" })}</div>
+    <div class="page-slot"><span>1280 × 720, loop typed: a section alone, under the manual, then the texts</span>${manualWindow({ query: "loop" })}</div>
     <div class="page-slot"><span>1280 × 720, a search that finds nothing</span>${manualWindow({ query: "pizza" })}</div>
     <div class="page-slot"><span>1280 × 720, opened from the home screen: the button and the logo lead back to it</span>${manualWindow({ back: null })}</div>
     <div class="page-slot"><span>1280 × 720, Ctrl+click on forward(): the drawer over the map and the panels, the code still in view; the place at the top of the text, which scrolls with it</span>${manualDrawerWindow()}</div>
     <div class="page-slot"><span>1280 × 720, F1 on stop_painting(), line 6: the entry and what follows it in its section, without what comes before it</span>${manualDrawerKeysWindow()}</div>
+  </div>
+  <h3>Search in the texts</h3>
+  <div class="page-row">${MANUAL_SEARCHES.map(([query, language, label]) =>
+    `<div class="page-slot" style="max-width:250px"><span>${query}: ${label}</span>${manualSearchColumn(query, language)}</div>`).join("")}
+    <div class="page-slot"><span>1280 × 720, the drawer over the level, color typed: its two lines are wider</span>${readyWindow({ overlay: manualDrawer("forward", "color") })}</div>
   </div>
   <h3>Examples and tables</h3>
   <div class="page-row">

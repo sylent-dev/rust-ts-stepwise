@@ -122,51 +122,7 @@ const manualCategory = ({ category, text, entries }) => `<h2 data-anchor="${cate
 const MANUAL_LEAD = "The commands are the functions that Stepwise gives: they move the robot, paint, carry an item, look around the robot and write in the console. A command is always written with its parentheses, even without a value: <code>forward()</code>.";
 
 // The search field: a flat field, as the one of the codes; × clears it.
-const manualSearch = query => `<label class="manual-search"><span class="manual-search-icon">${ICONS.search(15)}</span><input type="text" placeholder="Search the manual" value="${query}" spellcheck="false" autocomplete="off"><button type="button" class="manual-clear" title="Clear the search (Esc)" ${query ? "" : "hidden"}>${ICONS.close(13)}</button></label>`;
-
-// A name as the search compares it: in lowercase, an underscore read as a space, so that `turn left`
-// finds turn_left(); the same length as the name, so that the letters found mark it in place.
-const manualFold = text => text.toLowerCase().replaceAll("_", " ");
-
-// A name of the index, its words of code (between backticks) in the font of the code, and the letters
-// found on an amber background: one mark around them, across words and code, so that two marks side by
-// side never darken where their edges meet.
-function manualName(name, words = "") {
-  const at = words ? manualFold(name.replaceAll("`", "")).indexOf(words) : -1;
-  const draw = (from, to) => {
-    let offset = 0;
-    return name.split("`").map((piece, index) => {
-      const start = offset;
-      offset += piece.length;
-      const text = piece.slice(Math.max(from, start) - start, Math.max(to - start, 0));
-      return text && index % 2 ? `<code>${text}</code>` : text;
-    }).join("");
-  };
-  return at < 0 ? draw(0, Infinity) : `${draw(0, at)}<mark>${draw(at, at + words.length)}</mark>${draw(at + words.length, Infinity)}`;
-}
-
-// Whether a name is a word of code alone, drawn in the font of the code.
-const manualIsCode = name => /^`[^`]*`$/.test(name);
-
-// The results of a search: the sections, parts and entries whose name holds what is typed, in the order
-// of the manual, each under its place: the manual for a section, its section for a part, its section and
-// its part for an entry (chosen by the owner on 2026-12-10, over the results drawn as the list of the
-// sections, easier to read and to move in).
-function manualResults(query, picked = 0) {
-  const words = manualFold(query.trim());
-  const found = MANUAL_INDEX.filter(item => manualFold(item.name.replaceAll("`", "")).includes(words));
-  if (!found.length) return `<div class="manual-none"><img src="world-elements/daylight/logo-disappointed.svg" height="52" alt=""><p>Nothing in the manual for “${query.trim()}”.</p><span>Try the name of a command, such as <code>forward</code>, or a word such as <i>loop</i>.</span></div>`;
-  const placeOf = item => [["Manual"], [item.section], [item.section, item.part]][item.depth];
-  const places = [...new Set(found.map(item => placeOf(item).join(" › ")))];
-  let index = -1;
-  return `<div class="manual-count">${found.length} ${found.length === 1 ? "result" : "results"}</div>${places.map(place => {
-    const here = found.filter(item => placeOf(item).join(" › ") === place);
-    return `<div class="manual-place">${placeOf(here[0]).map(name => manualName(name)).join("<i> › </i>")}</div>${here.map(item => {
-      index += 1;
-      return `<a class="manual-result ${manualIsCode(item.name) ? "is-code" : ""} ${index === picked ? "is-chosen" : ""}" ${item.target ? `data-target="${item.target}"` : ""}>${manualName(item.name, words)}</a>`;
-    }).join("")}`;
-  }).join("")}`;
-}
+const manualSearch = (query, language = "en") => `<label class="manual-search"><span class="manual-search-icon">${ICONS.search(15)}</span><input type="text" placeholder="${MANUAL_SEARCH_WORDS[language].field}" value="${query}" spellcheck="false" autocomplete="off"><button type="button" class="manual-clear" title="Clear the search (Esc)" ${query ? "" : "hidden"}>${ICONS.close(13)}</button></label>`;
 
 // The sections drawn in a window, by their number: the parts of each, the first one marked at first, and
 // its text. 2. Commands is drawn here; the scripts of the other sections add theirs.
@@ -177,9 +133,10 @@ const MANUAL_PAGES = {
 // The list on the left: the ten sections, the open one with its parts, or the results of a search. The
 // parts are the one list of the page: On this page, on the right, listed the same (removed by the owner
 // on 2026-12-10).
-const manualList = (query, here, chosen, open = 2) => query.trim() ? manualResults(query, chosen) : `<nav class="manual-sections">${MANUAL_SECTIONS.map((title, index) => index === open - 1
-  ? `<a class="manual-section is-open">${index + 1}. ${title}</a><div class="manual-categories">${MANUAL_PAGES[open].anchors.map(anchor => `<a class="manual-category ${anchor === here ? "is-here" : ""}" data-anchor="${anchor}">${anchor}</a>`).join("")}</div>`
-  : `<a class="manual-section">${index + 1}. ${title}</a>`).join("")}</nav>`;
+const manualList = (query, { here, picked = 0, open = 2, language = "en" } = {}) => query.trim() ? manualResults(query, picked, language)
+  : `<nav class="manual-sections">${MANUAL_INDEX[language].filter(({ depth }) => depth === 0).map(({ section }, index) => index === open - 1
+  ? `<a class="manual-section is-open">${section}</a><div class="manual-categories">${MANUAL_PAGES[open].anchors.map(anchor => `<a class="manual-category ${anchor === here ? "is-here" : ""}" data-anchor="${anchor}">${anchor}</a>`).join("")}</div>`
+  : `<a class="manual-section">${section}</a>`).join("")}</nav>`;
 
 // The page of the manual, without a header: the column of the sections runs from top to bottom with
 // the name at its top, the content up to the top of the window and to its right edge, where its scroll
@@ -192,7 +149,7 @@ function manualWindow({ size = [1280, 720], back = "18. Paint a square", query =
   const page = MANUAL_PAGES[open];
   return `<div class="app-window manual-window ${size[0] >= LARGE_FROM ? "is-large" : ""}" data-page="${open}" style="width:${size[0]}px;height:${size[1]}px">
     <div class="manual-body">
-      <aside class="manual-side">${back ? `<div class="manual-name">${appWordmark(21)}</div>` : `<a class="manual-name is-home" title="All levels">${appWordmark(21)}</a>`}${manualSearch(query)}<div class="manual-list">${manualList(query, page.anchors[0], result, open)}</div><button type="button" class="manual-back"><span>${back ? `Back to ${back}` : "Back to All levels"}</span></button></aside>
+      <aside class="manual-side">${back ? `<div class="manual-name">${appWordmark(21)}</div>` : `<a class="manual-name is-home" title="All levels">${appWordmark(21)}</a>`}${manualSearch(query)}<div class="manual-list">${manualList(query, { here: page.anchors[0], picked: result, open })}</div><button type="button" class="manual-back"><span>${back ? `Back to ${back}` : "Back to All levels"}</span></button></aside>
       <div class="manual-content"><div class="manual-laid-out"><article class="manual-text">${page.article()}</article></div></div>
       ${size[0] >= MANUAL_BUDDY_FROM ? manualBuddy() : ""}
     </div>
@@ -237,20 +194,26 @@ document.addEventListener("click", event => {
   bubble.classList.add("is-new");
 });
 
+// The column of the sections alone, its search live, in one of the two languages.
+const manualSearchColumn = (query, language) => `<div class="app-window manual-window manual-search-column" data-language="${language}" data-page="0">
+  <aside class="manual-side">${manualSearch(query, language)}<div class="manual-list">${manualList(query, { open: 0, language })}</div></aside>
+</div>`;
+
 // The drawer over the level screen, opened by Ctrl+click or F1 on a word of the code: the search, then
 // the entry `id` of 2. Commands and what follows it in its section, the place in the manual at the top of
 // the text, which scrolls with it; what comes before the entry isn't in the drawer (decided on 2026-12-13,
 // over its whole section scrolled to the entry, the place fixed under the search and following the part
 // read). No Full page: Help › Manual in a new tab opens the page (the owner, 2026-12-13).
-const manualDrawer = (id = "forward") => {
+// `query` is a search typed, whose results take the place of the text.
+const manualDrawer = (id = "forward", query = "") => {
   const category = MANUAL_COMMANDS.find(({ entries }) => entries.some(entry => entry.id === id));
   const entries = category.entries.slice(category.entries.findIndex(entry => entry.id === id));
   const after = MANUAL_COMMANDS.slice(MANUAL_COMMANDS.indexOf(category) + 1);
   return `<aside class="app-popup manual-drawer">
   <div class="manual-drawer-head"><b>Manual</b><button type="button" class="manual-drawer-close" title="Close (Esc)">${ICONS.close(15)}</button></div>
-  <div class="manual-drawer-search">${manualSearch("")}</div>
-  <div class="manual-drawer-results" hidden></div>
-  <div class="manual-drawer-scroll">
+  <div class="manual-drawer-search">${manualSearch(query)}</div>
+  <div class="manual-drawer-results" ${query ? "" : "hidden"}>${query ? manualResults(query) : ""}</div>
+  <div class="manual-drawer-scroll" ${query ? "hidden" : ""}>
     <div class="manual-drawer-place">Manual<i> › </i>2. ${MANUAL_SECTIONS[1]}<i> › </i>${category.category}</div>
     <article class="manual-text">${entries.map(manualEntry).join("")}${after.map(manualCategory).join("")}</article>
   </div>
@@ -358,15 +321,16 @@ window.addEventListener("keydown", event => {
 // chosen, Escape or × clears it. In the drawer, the results take the place of the entry.
 function manualShowSearch(field, chosen = 0) {
   const query = field.querySelector("input").value;
+  const { language } = (field.closest("[data-language]") ?? field).dataset;
   field.querySelector(".manual-clear").hidden = !query;
   const drawer = field.closest(".manual-drawer");
   if (drawer) {
     drawer.querySelector(".manual-drawer-results").hidden = !query.trim();
     drawer.querySelector(".manual-drawer-scroll").hidden = Boolean(query.trim());
-    drawer.querySelector(".manual-drawer-results").innerHTML = query.trim() ? manualResults(query, chosen) : "";
+    drawer.querySelector(".manual-drawer-results").innerHTML = query.trim() ? manualResults(query, chosen, language) : "";
   } else {
     const box = field.closest(".manual-window");
-    box.querySelector(".manual-list").innerHTML = manualList(query, box.querySelector(".manual-category.is-here")?.dataset.anchor, chosen, Number(box.dataset.page));
+    box.querySelector(".manual-list").innerHTML = manualList(query, { here: box.querySelector(".manual-category.is-here")?.dataset.anchor, picked: chosen, open: Number(box.dataset.page), language });
   }
 }
 
