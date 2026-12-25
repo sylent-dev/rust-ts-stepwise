@@ -3,6 +3,7 @@
 
 // `isOpen` is whether the panel shows; `isDrawn` puts the person drawn in place of the camera.
 const live = { isOpen: true, view: "closed", wrong: "", isDrawn: false, stream: undefined };
+const HEAVIEST_PHOTO = 25_000_000;
 const liveVideo = Object.assign(document.createElement("video"), { muted: true, playsInline: true });
 
 const licenceLive = () => `<div id="licence-live">${livePanel()}</div><input type="file" id="licence-file" accept="image/*" hidden>`;
@@ -106,6 +107,7 @@ document.addEventListener("change", async event => {
   if (event.target.closest?.("#licence-live")?.querySelector("[data-licence='zoom']") === event.target) { drawPhoto(); setLive(); }
   const file = event.target.id === "licence-file" && event.target.files[0];
   if (!file) return;
+  if (file.size > HEAVIEST_PHOTO) { event.target.value = ""; return setLive({ wrong: "large" }); }
   const address = URL.createObjectURL(file);
   const isRead = await loadPhoto(address).then(() => true, () => false);
   URL.revokeObjectURL(address);

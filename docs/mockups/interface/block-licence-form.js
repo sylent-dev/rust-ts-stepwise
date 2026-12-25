@@ -14,6 +14,7 @@ const LICENCE_PHOTO_NOTE = "On the licence, drag your photo to place it. It is n
 const WEBCAM_ASKING = "Your browser asks if Stepwise can use the camera: allow it.";
 const WEBCAM_NOTE = `Look at the camera: the photo is taken ${WEBCAM_SECONDS} seconds after you press the button. The camera turns off right after, and your photo is never sent.`;
 const LICENCE_WRONG = {
+  large: "This photo is too large. Choose a smaller one.",
   file: "Stepwise cannot open this file. Try a JPEG or a PNG photo.",
   none: "Stepwise cannot find a camera on this computer. Choose a photo instead.",
   refused: "Your browser blocks the camera. Allow it beside the address of this page, or choose a photo.",
@@ -26,14 +27,15 @@ const webcamView = view => `<div class="webcam-view">
   ${view > 0 ? `<b class="webcam-count">${view}</b>` : ""}
 </div>`;
 
+// Takes the photo away, on its corner (the owner, 2026-12-25, over a button Remove beside Zoom, which read
+// as putting the zoom back). It lies over the card, never on the sheet.
+const LICENCE_REMOVE = `<button type="button" class="licence-remove" title="Remove the photo" aria-label="Remove the photo" data-licence="remove">${ICONS.close(12)}</button>`;
+
 // The two ways to give a photo keep their place once there is one, for another one.
 const licencePhotoButtons = hasPhoto => `<div class="licence-photo-row">
     <button type="button" class="app-chip" data-licence="choose">Choose a photo</button><button type="button" class="app-chip" data-licence="camera">Take a photo</button>
   </div>
-  ${hasPhoto ? `<div class="licence-zoom-row">
-    <label class="licence-zoom">Zoom <input type="range" min="1" max="4" step="0.05" value="${learner.zoom}" data-licence="zoom"></label>
-    <button type="button" class="app-chip licence-remove" data-licence="remove">Remove</button>
-  </div>` : ""}`;
+  ${hasPhoto ? `<label class="licence-zoom">Zoom <input type="range" min="1" max="4" step="0.05" value="${learner.zoom}" data-licence="zoom"></label>` : ""}`;
 
 function appLicenceForm({ view = "closed", hasPhoto = !learner.removed, wrong = "" } = {}) {
   const isOpen = view !== "closed";
@@ -44,7 +46,7 @@ function appLicenceForm({ view = "closed", hasPhoto = !learner.removed, wrong = 
   <div class="licence-body">
     <div class="licence-preview${hasPhoto && !isOpen ? " has-photo" : ""}">
       ${licenceCard({ name: learner.name, photo: hasPhoto, style: "position:relative;zoom:.5;box-shadow:none" })}
-      ${isOpen ? webcamView(view) : ""}
+      ${isOpen ? webcamView(view) : hasPhoto ? LICENCE_REMOVE : ""}
     </div>
     <div class="licence-fields">
       <label>Your name</label>
