@@ -653,3 +653,7 @@ The licence of a learner who has done every level, without its photo: earned the
 ### 27j1. The version and the manual (#177)
 
 What the owner saw as their parents played for the first time (2026-12-24): nothing said which Stepwise it was, **Manual** and **Look up in the manual** read as the same thing twice, and F1 didn't close the drawer that it had opened. The version is on the title screen, written in full in the bottom right corner in the font of the texts (chosen by the owner on the mock-up), and in **About**, which the home screen opens too. The two rows of the menu **Help** say where the manual shows, **Manual beside the code** and **Manual in a new tab**. F1 closes the drawer, and on a name of the program it opens the search, Ctrl+click alone going to the declaration. The title of the sandbox stands alone, centered. A code review, a review of the animations and one of the texts.
+
+### 27j2. Search in the texts (#178)
+
+What the owner saw as their parents played for the first time (2026-12-24): the search of the manual knew only its names. It finds the words of its texts too, after its names, so that *tourner* leads to `turn_left()`; each word typed is looked for on its own (*tourner à gauche*); the look of a text found was chosen first on the mock-up. The word *répéter* is in the entry `repeat` of the French manual, where it was missing. A code review, a second one of its fixes, and one of the texts.

@@ -4,20 +4,18 @@
 <script lang="ts">
 	import { devicePixelRatio } from 'svelte/reactivity/window';
 	import { t } from '#lib/i18n.ts';
-	import { CARD, drawCard } from './card-drawing.ts';
+	import { CARD, type CardContent, drawCard } from './card-drawing.ts';
 	import type { CardParts } from './card-parts.ts';
-	import { cardTexts } from './card-texts.ts';
-	import type { Licence } from './licence.ts';
 
 	interface Props {
-		licence: Licence;
+		card: CardContent;
 		/** What it is drawn with; nothing until it has loaded. */
 		parts: CardParts | undefined;
 		/** Its width, in pixels of the page. */
 		width: number;
 	}
 
-	let { licence, parts, width }: Props = $props();
+	let { card, parts, width }: Props = $props();
 
 	/** How much smaller than the units of its drawing it shows. */
 	const scale = $derived(width / CARD.width);
@@ -28,8 +26,6 @@
 	/** How many pixels of the screen a pixel of the page takes, its zoom included. */
 	const density = $derived(devicePixelRatio.current ?? 1);
 
-	const texts = $derived(cardTexts(licence));
-
 	let canvas = $state<HTMLCanvasElement>();
 
 	$effect(() => {
@@ -39,13 +35,13 @@
 		canvas.width = Math.round(width * density);
 		canvas.height = Math.round(height * density);
 		pen.scale(scale * density, scale * density);
-		drawCard(pen, licence, texts, parts);
+		drawCard(pen, card, parts);
 	});
 </script>
 
 <div
 	role="img"
-	aria-label={t('licence-panel-card', { day: texts.day, completed: texts.completed })}
+	aria-label={t('licence-panel-card', { day: card.texts.day, completed: card.texts.completed })}
 	style:width="{width}px"
 	style:height="{height}px"
 	style:border-radius="{CARD.radius * scale}px"

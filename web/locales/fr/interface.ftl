@@ -467,7 +467,15 @@ licence-panel-title = Ton permis de conduire un robot
 licence-panel-card = Aperçu de ton permis : obtenu le { $day }, { $completed }
 licence-panel-name = Ton nom
 licence-panel-name-placeholder = Prénom ou surnom
-licence-panel-name-note = Ton nom est facultatif. Il est enregistré dans ce navigateur et n’est jamais envoyé. Sans lui, le permis a une ligne où l’écrire à la main.
+licence-panel-photo = Ta photo
+licence-panel-photo-choose = Choisir une photo
+licence-panel-photo-change = Changer
+licence-panel-photo-remove = Retirer
+licence-panel-photo-zoom = Zoom
+licence-panel-photo-frame = Ta photo, à déplacer avec les flèches du clavier
+licence-panel-photo-unreadable = Stepwise ne peut pas ouvrir ce fichier. Essaie une photo au format JPEG ou PNG.
+licence-panel-note = Les deux sont facultatifs, et ne sont jamais envoyés. Ton nom est enregistré dans ce navigateur. Sans nom, le permis a une ligne pointillée où l’écrire à la main. Ta photo est dessinée en manga sur cet ordinateur, et oubliée quand tu fermes ce panneau.
+licence-panel-note-photo = Sur le permis, fais glisser ta photo pour la placer. Elle est dessinée en manga sur cet ordinateur : elle n’est jamais envoyée, et elle est oubliée quand tu fermes ce panneau.
 licence-panel-download = Télécharger mon permis
 licence-panel-later = Pas maintenant
 

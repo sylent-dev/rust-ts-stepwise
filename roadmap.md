@@ -60,14 +60,12 @@ Model: each step to come names its model. Fable 5.2 runs the steps whose design 
   - [x] **27b. Tests by hand** (#172)
   - [x] **27d. Signature** (#173)
   - [x] **27f. Two more challenges** (#174)
-  - [x] **27j. First demo**: what the owner saw as their parents played (2026-12-24), before the licence goes on. Two pull requests:
-    - [x] **27j1. The version and the manual** (#177)
-    - [x] **27j2. Search in the texts** (#178): the search of the manual finds the words of its texts after its names, so that *tourner* leads to `turn_left()`; each word typed looked for on its own (*tourner à gauche*); the look of a text found first in the mock-up. The word *répéter* in the entry `repeat` of the French manual, where it is missing.
+  - [x] **27j. First demo** (#177, #178)
   - [ ] **27i. Robot driving licence**: the diploma asked by the owner on 2026-12-06, a PDF to download once the 70 levels are done, for a learner as for a classroom; a licence to drive the robot since 2026-12-24 (see [Robot driving licence](specs.md#robot-driving-licence)). Split into sub-steps when it started:
     - [x] **27i1. Mock-up and specifications** (#175)
     - [ ] **27i2. The licence**, in the two languages, with its tests in the three browsers. Split when it started (decided with the owner on 2026-12-24):
       - [x] **27i2a. The licence and its name** (#176)
-      - [ ] **27i2b. The photo**: the file chosen, placed in its frame by the pointer or the keyboard and enlarged, drawn as a manga; the message of a file that can't be read.
+      - [x] **27i2b. The photo** (#179): the file chosen, placed in its frame by the pointer or the keyboard and enlarged, drawn as a manga; the message of a file that can't be read.
       - [ ] **27i2c. The webcam**: **Take a photo** beside **Choose a photo**, since a learner rarely has a photo of themselves on their computer; a message when the camera is missing or refused. Its look first in the mock-up.
     - [ ] **27i3. The end of the path**: the card at the end of the path of the home screen, gray until every level is done; the guide for the teachers, which says how to open the licence again, follows.
   - [ ] **27g. Test with a class**: the students of the owner play on **Thursday 2027-01-21**, on the website deployed, before the game is announced (the owner, 2026-12-24). Everything before it merged by Monday 2027-01-18, and nothing merged on the day, since each merge deploys. To prepare: a guide in `docs/tests/` for the owner (how the session goes, what to watch: where the students stop, what they ask, what they never find), a few questions for the students, without a name or anything personal, and the codes of the levels at hand. To check before, on the computers of the room: the window, the browser, the sound, and whether the network lets `stepwise.sylent.tools` through. Then what it found is sorted with the owner: corrected before the release, or in the backlog.

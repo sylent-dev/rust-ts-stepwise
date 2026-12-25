@@ -2,8 +2,7 @@
 // docs/technical-choices.md): the licence is a picture, so the file needs five objects and the
 // table of their places, in the format of PDF 1.4, which every reader opens.
 
-/** A picture, as a canvas gives its points: four numbers each, the last one left out. */
-export type Picture = Pick<ImageData, 'width' | 'height' | 'data'>;
+import type { Picture } from './picture.ts';
 
 /** What the file says around its picture. */
 export interface PdfPage {
