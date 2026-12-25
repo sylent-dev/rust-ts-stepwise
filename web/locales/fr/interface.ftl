@@ -476,16 +476,16 @@ licence-panel-photo-remove = Retirer la photo
 licence-panel-photo-unreadable = Stepwise ne peut pas ouvrir ce fichier. Essaie une photo au format JPEG ou PNG.
 licence-panel-photo-too-large = Cette photo est trop grande. Choisis-en une plus petite.
 licence-panel-camera-view = Ce que voit ta caméra
-licence-panel-camera-asking = Ton navigateur demande si Stepwise peut utiliser la caméra : autorise-la.
-licence-panel-camera-note = Regarde la caméra : la photo est prise { $seconds ->
+licence-panel-camera-asking = Si ton navigateur demande l’accès à la caméra, autorise-le.
+licence-panel-camera-note = Appuie sur { licence-panel-camera-take }, puis regarde la caméra : la photo est prise { $seconds ->
         [one] { $seconds } seconde
        *[other] { $seconds } secondes
-    } après l’appui sur le bouton. La caméra s’éteint juste après, et ta photo n’est jamais envoyée.
+    } plus tard. La caméra s’éteint ensuite, et ta photo n’est jamais envoyée.
 licence-panel-camera-take = Prendre la photo
 licence-panel-camera-look = Regarde la caméra !
 licence-panel-camera-missing = Stepwise ne trouve pas de caméra sur cet ordinateur. Choisis plutôt une photo.
-licence-panel-camera-refused = Ton navigateur bloque la caméra. Autorise-la à côté de l’adresse de cette page, ou choisis une photo.
-licence-panel-camera-unresponsive = La caméra ne répond pas. Ferme les autres programmes qui l’utilisent, puis réessaie.
+licence-panel-camera-refused = La caméra est bloquée. Autorise-la à côté de l’adresse de cette page, ou dans les réglages de cet ordinateur. Tu peux aussi choisir une photo.
+licence-panel-camera-unresponsive = La caméra ne répond pas. Vérifie qu’elle est branchée et qu’aucune autre application ne l’utilise, puis réessaie.
 licence-panel-note = Les deux sont facultatifs, et ne sont jamais envoyés. Ton nom est enregistré dans ce navigateur. Sans nom, le permis a une ligne pointillée où l’écrire à la main. Ta photo est oubliée quand tu fermes ce panneau.
 licence-panel-note-photo = Sur le permis, fais glisser ta photo pour la placer. Elle n’est jamais envoyée, et elle est oubliée quand tu fermes ce panneau.
 licence-panel-download = Télécharger mon permis

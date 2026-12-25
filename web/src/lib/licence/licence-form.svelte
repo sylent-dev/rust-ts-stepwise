@@ -9,6 +9,7 @@
 	import { t } from '#lib/i18n.ts';
 	import { loadFailed } from '#lib/page/startup.svelte.ts';
 	import BarButton from '#lib/shell/bar-button.svelte';
+	import { releasedEnter } from '#lib/shell/release-enter.ts';
 	import type { Camera } from './camera.svelte.ts';
 	import CameraView from './camera-view.svelte';
 	import { loadCardParts, type CardParts } from './card-parts.ts';
@@ -53,8 +54,8 @@
 	/** The photo of the learner, which only the panel knows. */
 	const photo = new ChosenPhoto(failed);
 
-	/** What went wrong with the last way to give a photo. */
-	const problem = $derived(photo.problem ?? camera.problem);
+	/** What went wrong with the last way to give a photo; nothing while the camera is one more. */
+	const problem = $derived(camera.isOpen ? undefined : (photo.problem ?? camera.problem));
 
 	const card = $derived({ licence, texts: cardTexts(licence), photo: photo.shown });
 
@@ -129,6 +130,17 @@
 		else void download();
 	}
 
+	// The left button closes the panel once it has turned the camera off, and the main one gets the
+	// focus as the camera opens: each waits for a new press, never the repeats of a key held down.
+	const enterLeaves = releasedEnter(() => onleave());
+	const enterActs = releasedEnter(act);
+
+	/** Keeps Escape held down from closing the panel after the camera. */
+	function onkeydown(event: KeyboardEvent) {
+		if (event.key === 'Escape' && event.repeat) event.preventDefault();
+	}
+
+	let nameField = $state<HTMLInputElement>();
 	let mainButton = $state<HTMLButtonElement>();
 	let chooseButton = $state<HTMLButtonElement>();
 	let cameraButton = $state<HTMLButtonElement>();
@@ -137,13 +149,17 @@
 	let cameraWasOpen = false;
 
 	// The keyboard follows the camera, whatever opens or closes it: to the button that takes the
-	// photo, then back to the one that opened it, which goes away meanwhile.
+	// photo, then back to the one that opened it, which goes away meanwhile. But a learner who writes
+	// their name goes on writing.
 	$effect(() => {
 		if (camera.isOpen === cameraWasOpen) return;
 		cameraWasOpen = camera.isOpen;
+		if (document.activeElement === nameField) return;
 		(cameraWasOpen ? mainButton : cameraButton)?.focus();
 	});
 </script>
+
+<svelte:window {onkeydown} />
 
 <h2 id={titleId}>{t('licence-panel-title')}</h2>
 <div class="body">
@@ -160,6 +176,7 @@
 		     (`autofocus`): the learner types their name at once, and Enter downloads the licence. -->
 		<!-- svelte-ignore a11y_autofocus (the focus moves into a panel that the learner just opened, never into a page that loads) -->
 		<input
+			bind:this={nameField}
 			id={field}
 			bind:value={() => licence.name, nameLicence}
 			type="text"
@@ -190,7 +207,15 @@
 	</div>
 </div>
 <div class="actions">
-	<button type="button" class="leave" onclick={onleave}>
+	<button
+		type="button"
+		class="leave"
+		onclick={(event) => {
+			// The second click of a double click on **Cancel** finds **Not now** in its place.
+			if (event.detail <= 1) onleave();
+		}}
+		{...enterLeaves}
+	>
 		{#if camera.isOpen}
 			{t('panel-cancel')}
 		{:else if downloaded}
@@ -200,7 +225,12 @@
 		{/if}
 	</button>
 	<!-- Nothing to take until the learner allows the camera. -->
-	<BarButton bind:element={mainButton} greyed={camera.isOpen && !camera.isLive} onclick={act}>
+	<BarButton
+		bind:element={mainButton}
+		greyed={camera.isOpen && !camera.isLive}
+		onclick={act}
+		{...enterActs}
+	>
 		{#if !camera.isOpen}
 			{t('licence-panel-download')}
 		{:else if camera.secondsLeft > 0}

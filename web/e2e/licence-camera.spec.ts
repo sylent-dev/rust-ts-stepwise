@@ -10,7 +10,7 @@ import {
 	photoFrame,
 	toneAt
 } from './licence-support.ts';
-import { expect, test } from './test-support.ts';
+import { expect, hideTab, test } from './test-support.ts';
 
 /** The camera of a page of these tests, which the page itself holds. */
 interface TestCamera {
@@ -103,12 +103,14 @@ test('The camera takes the photo of the licence with the keyboard alone, then tu
 	await plugCamera(page);
 	const panel = await openLicence(page);
 	await openButton(panel).press('Enter');
-	await expect(panel.getByText('Your browser asks if Stepwise can use the camera')).toBeVisible();
+	await expect(
+		panel.getByText('If your browser asks whether Stepwise can use the camera')
+	).toBeVisible();
 	await expect(takeButton(panel)).toBeFocused();
 	await expect(takeButton(panel)).toBeDisabled();
 	await allow(page);
 	await expect(takeButton(panel)).toBeEnabled();
-	await expect(panel.getByText('the photo is taken 3 seconds after')).toBeVisible();
+	await expect(panel.getByText('the photo is taken 3 seconds later')).toBeVisible();
 	// The learner sees themselves as in a mirror.
 	await expect(cameraView(panel)).toHaveCSS('transform', 'matrix(-1, 0, 0, 1, 0, 0)');
 
@@ -153,6 +155,82 @@ test('Cancel, Escape and a click on the veil turn the camera off, and leave the 
 	await expect(panel).toBeHidden();
 });
 
+test('A gesture that turns the camera off never closes the panel too, nor loses the photo', async ({
+	page
+}) => {
+	const panel = await openWithCamera(page);
+	await takeButton(panel).click();
+	await expect(photoFrame(panel)).toBeVisible();
+	const gestures = [
+		() => panel.getByRole('button', { name: 'Cancel' }).dblclick(),
+		async () => {
+			// Held down: the second press is a repeat.
+			await page.keyboard.down('Escape');
+			await page.keyboard.down('Escape');
+			await page.keyboard.up('Escape');
+		},
+		async () => {
+			await panel.getByRole('button', { name: 'Cancel' }).focus();
+			await page.keyboard.down('Enter');
+			await page.keyboard.down('Enter');
+			await page.keyboard.up('Enter');
+		}
+	];
+	for (const gesture of gestures) {
+		await openButton(panel).click();
+		await allow(page);
+		await expect(takeButton(panel)).toBeEnabled();
+		await gesture();
+		await expect(openButton(panel)).toBeVisible();
+		await expect(photoFrame(panel)).toBeVisible();
+		expect(await camerasOn(page)).not.toContain(true);
+	}
+	await page.keyboard.press('Escape');
+	await expect(panel).toBeHidden();
+});
+
+test('Enter held down opens the camera, and takes no photo until it is pressed again', async ({
+	page
+}) => {
+	await plugCamera(page);
+	const panel = await openLicence(page);
+	await openButton(panel).focus();
+	await page.keyboard.down('Enter');
+	await allow(page);
+	await expect(takeButton(panel)).toBeEnabled();
+	await expect(takeButton(panel)).toBeFocused();
+	await page.keyboard.down('Enter');
+	await page.keyboard.up('Enter');
+	await expect(takeButton(panel)).toBeVisible();
+	await page.keyboard.press('Enter');
+	await expect(panel.getByRole('button', { name: 'Look at the camera!' })).toBeVisible();
+});
+
+test('A learner who writes their name goes on writing when the camera stops', async ({ page }) => {
+	await plugCamera(page);
+	const panel = await openLicence(page);
+	await openButton(panel).click();
+	const name = panel.getByRole('textbox', { name: 'Your name' });
+	await name.pressSequentially('Ada');
+	await refuse(page, 'NotReadableError');
+	await expect(panel.getByText('The camera does not respond.')).toBeVisible();
+	await page.keyboard.type(' Lovelace');
+	await expect(name).toHaveValue('Ada Lovelace');
+});
+
+test('A tab that the learner leaves turns the camera off, and no photo is taken', async ({
+	page
+}) => {
+	const panel = await openWithCamera(page);
+	await takeButton(panel).click();
+	await expect(panel.getByRole('button', { name: 'Look at the camera!' })).toBeVisible();
+	await hideTab(page, true);
+	expect(await camerasOn(page)).toEqual([false]);
+	await hideTab(page, false);
+	await expect(openButton(panel)).toBeVisible();
+	await expect(photoFrame(panel)).toHaveCount(0);
+});
+
 test('A camera allowed once the panel is closed turns off at once', async ({ page }) => {
 	await plugCamera(page);
 	const panel = await openLicence(page);
@@ -171,7 +249,7 @@ test('A camera that does not show says why, until the learner tries again', asyn
 	const panel = await openLicence(page);
 	const problems = [
 		['NotFoundError', 'Stepwise cannot find a camera on this computer.'],
-		['NotAllowedError', 'Your browser blocks the camera.'],
+		['NotAllowedError', 'The camera is blocked.'],
 		['NotReadableError', 'The camera does not respond.']
 	] as const;
 	for (const [error, text] of problems) {

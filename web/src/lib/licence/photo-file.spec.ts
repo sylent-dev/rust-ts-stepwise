@@ -96,6 +96,14 @@ describe('a file chosen as a photo', () => {
 		await expect(readPhoto(fileOf(STARTS.png))).resolves.toEqual({ problem: 'unreadable' });
 	});
 
+	it('is refused when the system doesn’t let the browser read it', async () => {
+		const file = fileOf(STARTS.jpeg);
+		const refusal = new DOMException('no right to read it', 'NotReadableError');
+		vi.spyOn(Blob.prototype, 'arrayBuffer').mockRejectedValueOnce(refusal);
+		await expect(readPhoto(file)).resolves.toEqual({ problem: 'unreadable' });
+		expect(open).not.toHaveBeenCalled();
+	});
+
 	it('leaves no address of the file behind it', async () => {
 		const revoke = vi.spyOn(URL, 'revokeObjectURL');
 		await readPhoto(fileOf(STARTS.png));

@@ -17,8 +17,8 @@ export const PHOTO_TYPES = 'image/jpeg,image/png,image/webp';
 /** The heaviest file, in bytes: a photo of a phone weighs from 3 to 10 MB. */
 export const HEAVIEST_FILE = 25_000_000;
 
-/** The largest picture, in points: the photos of 48 and 50 megapixels of the phones, a little under. */
-export const MOST_POINTS = 50_000_000;
+/** The largest picture, in points: a phone said to be of 50 megapixels takes up to 8192 × 6144. */
+export const MOST_POINTS = 51_000_000;
 
 /** How a JPEG and a PNG start, each byte as the character of its number. */
 const JPEG_START = '\xff\xd8\xff';
@@ -32,7 +32,9 @@ const START_LENGTH = 12;
 
 /** Reads the photo of a file. */
 export async function readPhoto(file: Blob): Promise<ReadPhoto> {
-	if (!(await startsAsPhoto(file))) return { problem: 'unreadable' };
+	// The system may refuse to give it: moved or taken away since, or without the right to read it.
+	const isPhoto = await startsAsPhoto(file).catch(() => false);
+	if (!isPhoto) return { problem: 'unreadable' };
 	if (file.size > HEAVIEST_FILE) return { problem: 'too-large' };
 	const points = await pointsOf(file);
 	if (points === 0) return { problem: 'unreadable' };

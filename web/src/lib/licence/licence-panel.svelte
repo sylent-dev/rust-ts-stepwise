@@ -32,11 +32,18 @@
 		else open = false;
 	}
 
-	// Never on where the learner doesn't see it: a message has taken the place of the screen.
+	// Never on where the learner doesn't see it: a message has taken the place of the screen, or they
+	// have left the tab.
 	$effect(() => {
 		if (!currentScreen.shows) camera.close();
 	});
+
+	function onvisibilitychange() {
+		if (document.hidden) camera.close();
+	}
 </script>
+
+<svelte:document {onvisibilitychange} />
 
 <Veil bind:open labelledby={titleId} onleave={leave}>
 	{#if licence}

@@ -841,14 +841,14 @@ licence-panel-photo-unreadable = Stepwise cannot open this file. Try a JPEG or a
 licence-panel-photo-too-large = This photo is too large. Choose a smaller one.
 # What the camera sees, in the frame of the photo, for a screen reader.
 licence-panel-camera-view = What your camera sees
-# In place of the note while the camera is open: while the browser asks the learner whether Stepwise
-# may use it, then once they see themselves.
+# In place of the note while the camera is open: until it shows, whether the browser asks the learner
+# or remembers their answer, then once they see themselves.
+licence-panel-camera-asking = If your browser asks whether Stepwise can use the camera, allow it.
 # $seconds (Number): how long after the press the photo is taken.
-licence-panel-camera-asking = Your browser asks if Stepwise can use the camera: allow it.
-licence-panel-camera-note = Look at the camera: the photo is taken { $seconds ->
+licence-panel-camera-note = Press { licence-panel-camera-take }, then look at the camera: the photo is taken { $seconds ->
         [one] { $seconds } second
        *[other] { $seconds } seconds
-    } after you press the button. The camera turns off right after, and your photo is never sent.
+    } later. The camera then turns off, and your photo is never sent.
 # The main button while the camera is open: it takes the photo, then waits as the seconds go by. The
 # button beside it is `panel-cancel`.
 licence-panel-camera-take = Take the photo
@@ -856,8 +856,8 @@ licence-panel-camera-look = Look at the camera!
 # In place of the note, when the camera does not show: there is none; the learner, or a setting of the
 # computer, refuses it; or it does not start, or stops, as when a video call holds it.
 licence-panel-camera-missing = Stepwise cannot find a camera on this computer. Choose a photo instead.
-licence-panel-camera-refused = Your browser blocks the camera. Allow it beside the address of this page, or choose a photo.
-licence-panel-camera-unresponsive = The camera does not respond. Close the other programs that use it, then try again.
+licence-panel-camera-refused = The camera is blocked. Allow it beside the address of this page, or in the settings of this computer. You can also choose a photo.
+licence-panel-camera-unresponsive = The camera does not respond. Check that it is connected and that no other application uses it, then try again.
 # The note under the name and the photo, before there is a photo, then once there is one. Neither tells
 # that the photo becomes a manga: it is a surprise.
 licence-panel-note = Both are optional, and never sent. Your name is saved in this browser. Without a name, the licence has a dotted line where you can write it by hand. Your photo is forgotten when you close this panel.
