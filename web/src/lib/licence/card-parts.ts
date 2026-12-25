@@ -16,7 +16,7 @@ export interface CardColors {
 	readonly weak: string;
 	/** The dotted line to write a name on. */
 	readonly line: string;
-	/** The words that the learner drives with. */
+	/** The words that the learner drives with, and the paper of their photo. */
 	readonly chip: string;
 	/** The band of the two lines for the machines. */
 	readonly band: string;

@@ -33,7 +33,10 @@ function isCount(saved: unknown): saved is number {
 	return typeof saved === 'number' && Number.isSafeInteger(saved) && saved > 0;
 }
 
-/** The name saved, no longer than the field takes, which only a value changed by hand is. */
+/**
+ * The name saved, no longer than the field takes: a value changed by hand, or saved while the field
+ * took 40 characters (until 2026-12-25), may be.
+ */
 function nameFrom(saved: unknown): string {
 	return typeof saved === 'string' ? saved.slice(0, LONGEST_NAME) : '';
 }

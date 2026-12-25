@@ -825,20 +825,43 @@ licence-panel-card = Preview of your licence: earned on { $day }, { $completed }
 # The field of the name, and what it shows while it is empty.
 licence-panel-name = Your name
 licence-panel-name-placeholder = First name or nickname
-# The photo: its title, then its buttons, the second and the third once there is one, of the same
-# width; and the slider that enlarges it.
+# The photo: its title, then the two ways to give one, buttons of the same width, a file of the
+# computer or its camera; and the slider that enlarges it.
 licence-panel-photo = Your photo
 licence-panel-photo-choose = Choose a photo
-licence-panel-photo-change = Change
-licence-panel-photo-remove = Remove
+licence-panel-camera-open = Take a photo
 licence-panel-photo-zoom = Zoom
 # The photo on the card, for a screen reader: the learner moves it with the arrows of the keyboard.
 licence-panel-photo-frame = Your photo: move it with the arrow keys
-# In place of the note, when the file chosen is not a picture, or one that the browser cannot open.
+# The tip of the cross on the corner of the photo, which takes it away.
+licence-panel-photo-remove = Remove the photo
+# In place of the note, when the file chosen is not a photo, or one that the browser cannot open, then
+# when it is too heavy or has too many pixels.
 licence-panel-photo-unreadable = Stepwise cannot open this file. Try a JPEG or a PNG photo.
-# The note under the name and the photo, before a photo is chosen, then once there is one.
-licence-panel-note = Both are optional, and never sent. Your name is saved in this browser. Without a name, the licence has a dotted line where you can write it by hand. Your photo is drawn as a manga on this computer, and forgotten when you close this panel.
-licence-panel-note-photo = On the licence, drag your photo to place it. It is drawn as a manga on this computer: it is never sent, and it is forgotten when you close this panel.
+licence-panel-photo-too-large = This photo is too large. Choose a smaller one.
+# What the camera sees, in the frame of the photo, for a screen reader.
+licence-panel-camera-view = What your camera sees
+# In place of the note while the camera is open: while the browser asks the learner whether Stepwise
+# may use it, then once they see themselves.
+# $seconds (Number): how long after the press the photo is taken.
+licence-panel-camera-asking = Your browser asks if Stepwise can use the camera: allow it.
+licence-panel-camera-note = Look at the camera: the photo is taken { $seconds ->
+        [one] { $seconds } second
+       *[other] { $seconds } seconds
+    } after you press the button. The camera turns off right after, and your photo is never sent.
+# The main button while the camera is open: it takes the photo, then waits as the seconds go by. The
+# button beside it is `panel-cancel`.
+licence-panel-camera-take = Take the photo
+licence-panel-camera-look = Look at the camera!
+# In place of the note, when the camera does not show: there is none; the learner, or a setting of the
+# computer, refuses it; or it does not start, or stops, as when a video call holds it.
+licence-panel-camera-missing = Stepwise cannot find a camera on this computer. Choose a photo instead.
+licence-panel-camera-refused = Your browser blocks the camera. Allow it beside the address of this page, or choose a photo.
+licence-panel-camera-unresponsive = The camera does not respond. Close the other programs that use it, then try again.
+# The note under the name and the photo, before there is a photo, then once there is one. Neither tells
+# that the photo becomes a manga: it is a surprise.
+licence-panel-note = Both are optional, and never sent. Your name is saved in this browser. Without a name, the licence has a dotted line where you can write it by hand. Your photo is forgotten when you close this panel.
+licence-panel-note-photo = On the licence, drag your photo to place it. It is never sent, and it is forgotten when you close this panel.
 # The main button, which downloads the file, then the one that closes the panel, whose text is
 # `panel-close` once the file is downloaded.
 licence-panel-download = Download my licence

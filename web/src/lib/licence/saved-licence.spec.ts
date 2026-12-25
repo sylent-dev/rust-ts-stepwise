@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { storeWith } from '#lib/storage/test-support.ts';
+import { LONGEST_NAME } from './licence.ts';
 import { forgetLicence, LICENCE_KEY, loadLicence, saveLicence } from './saved-licence.ts';
 import { licenceOf } from './test-support.ts';
 
@@ -51,6 +52,6 @@ describe('the licence saved', () => {
 
 	it('cuts a name longer than the field takes', () => {
 		const { store } = storeWith(LICENCE_KEY, saved({ name: 'a'.repeat(200) }));
-		expect(loadLicence(store)?.name).toBe('a'.repeat(40));
+		expect(loadLicence(store)?.name).toBe('a'.repeat(LONGEST_NAME));
 	});
 });

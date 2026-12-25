@@ -106,7 +106,8 @@ test('Without a name, the sheet has a dotted line to write it on; a long name is
 	expect(countOf(unnamed, WHITE, place)).toBe(584 * 54);
 	expect(countOf(unnamed, DOTS, line)).toBeGreaterThan(100);
 
-	await nameField(panel).fill('W'.repeat(40));
+	await nameField(panel).pressSequentially('W'.repeat(30));
+	await expect(nameField(panel)).toHaveValue('W'.repeat(25));
 	const named = await downloadSheet(page, panel);
 	expect(countOf(named, DOTS, line)).toBe(0);
 	// Its last letter is there, and the margin stays white.

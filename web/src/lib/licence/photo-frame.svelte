@@ -1,9 +1,10 @@
 <!-- The photo in its frame on the card (see Robot driving licence in specs.md), which the learner
      drags, or moves with the arrows of the keyboard: a clear surface over the frame that the card
-     draws (card-drawing.ts), at its place. -->
+     draws (licence-card.svelte), and, across its corner, the cross that takes the photo away. -->
 <script lang="ts">
 	import { t } from '#lib/i18n.ts';
-	import { CARD, PHOTO_FRAME } from './card-drawing.ts';
+	import IconButton from '#lib/shell/icon-button.svelte';
+	import { CARD } from './card-drawing.ts';
 	import type { ChosenPhoto } from './chosen-photo.svelte.ts';
 	import type { Distance, PhotoPlace } from './photo-place.ts';
 
@@ -11,9 +12,11 @@
 		photo: ChosenPhoto;
 		/** The width of the card that shows it, in pixels of the page. */
 		cardWidth: number;
+		/** Takes the photo away. */
+		onremove: () => void;
 	}
 
-	let { photo, cardWidth }: Props = $props();
+	let { photo, cardWidth, onremove }: Props = $props();
 
 	/** How much smaller than the units of its drawing the card shows. */
 	const scale = $derived(cardWidth / CARD.width);
@@ -62,15 +65,11 @@
 <!-- A screen reader leaves the arrows to what says that it hears them itself (`application`). -->
 <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions (it is dragged, and moved with the arrows in two directions, which no role of a control says) -->
 <div
+	class="surface"
 	role="application"
 	tabindex="0"
 	aria-label={t('licence-panel-photo-frame')}
 	class:held
-	style:left="{PHOTO_FRAME.left * scale}px"
-	style:top="{PHOTO_FRAME.top * scale}px"
-	style:width="{PHOTO_FRAME.width * scale}px"
-	style:height="{PHOTO_FRAME.height * scale}px"
-	style:border-radius="{PHOTO_FRAME.radius * scale}px"
 	{onpointerdown}
 	{onpointermove}
 	onlostpointercapture={release}
@@ -80,10 +79,21 @@
 	}}
 	{onkeydown}
 ></div>
+<!-- Always there, not under the pointer alone: a finger and the keyboard have none. -->
+<div class="cross">
+	<IconButton
+		icon="close"
+		label={t('licence-panel-photo-remove')}
+		zone="photo"
+		onclick={onremove}
+	/>
+</div>
 
 <style>
-	div {
+	.surface {
 		position: absolute;
+		inset: 0;
+		border-radius: inherit;
 		cursor: grab;
 		/* A finger moves the photo, not the page. */
 		touch-action: none;
@@ -95,8 +105,16 @@
 
 	/* Around the frame, on the white of the card: inside its edge, the ring would be lost among the
 	   lines of the photo, and hide the sides that the learner places. */
-	div:focus-visible {
+	.surface:focus-visible {
 		outline-offset: var(--space-4);
 		color: var(--world-ink);
+	}
+
+	/* Its middle on the corner of the frame: it hides little of the photo, and is never dragged. */
+	.cross {
+		position: absolute;
+		top: 0;
+		right: 0;
+		transform: translate(50%, -50%);
 	}
 </style>

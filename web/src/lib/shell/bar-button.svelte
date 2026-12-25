@@ -13,13 +13,18 @@
 
 	/**
 	 * Its attributes, but a class: its look is the same everywhere, and a class given would take
-	 * the place of `robot-crossing`.
+	 * the place of `robot-crossing`; and but what `greyed` says.
 	 */
-	interface Props extends Omit<HTMLButtonAttributes, 'class'> {
+	interface Props extends Omit<HTMLButtonAttributes, 'class' | 'aria-disabled' | 'disabled'> {
 		/** The button, for the one that gives it the focus. */
 		element?: HTMLButtonElement | undefined;
 		/** Whether it stands alone, rounded and with the shadow of a control. */
 		alone?: boolean;
+		/**
+		 * Whether it can't act now: it loses its amber and its robot, and a click on it, or Enter, does
+		 * nothing. It keeps the focus of the keyboard.
+		 */
+		greyed?: boolean;
 		/** Its text. */
 		children: Snippet;
 	}
@@ -27,7 +32,9 @@
 	let {
 		element = $bindable(),
 		alone = false,
+		greyed = false,
 		children,
+		onclick,
 		onpointermove,
 		onpointerleave,
 		...rest
@@ -48,10 +55,14 @@
 	bind:this={element}
 	type="button"
 	class="robot-crossing"
-	class:is-pointed={crosses}
+	class:is-pointed={crosses && !greyed}
 	class:alone
 	style:--crossing-robot={crossingRobot}
 	{...rest}
+	aria-disabled={greyed || undefined}
+	onclick={(event) => {
+		if (!greyed) onclick?.(event);
+	}}
 	onpointermove={(event) => {
 		crosses = true;
 		onpointermove?.(event);
@@ -75,6 +86,12 @@
 		padding: 0;
 		border: 0;
 		font: var(--weight-strong) var(--size-title) var(--font-name);
+	}
+
+	button[aria-disabled='true'] {
+		background: var(--band);
+		color: var(--weak);
+		cursor: not-allowed;
 	}
 
 	.alone {
