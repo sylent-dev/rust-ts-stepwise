@@ -29,6 +29,7 @@ const refreshLicence = () => {
   document.getElementById("licence-preview").classList.toggle("has-photo", !learner.removed);
   sayLicenceNote(licenceNote());
   refreshCard();
+  document.dispatchEvent(new Event("licence-drawn"));
 };
 
 document.addEventListener("click", event => {
@@ -55,11 +56,11 @@ document.addEventListener("change", async event => {
 
 // The photo follows the pointer as it is, and is drawn as a manga once let go.
 const showRawPhoto = () => {
-  const shown = document.querySelector("#licence-preview .lic-photo:not(.is-robot) img");
-  if (shown) shown.src = framedPhoto().toDataURL("image/jpeg", 0.8);
+  const seen = framedPhoto().toDataURL("image/jpeg", 0.8);
+  document.querySelectorAll(".licence-preview.has-photo .lic-photo img").forEach(shown => { shown.src = seen; });
 };
 document.addEventListener("pointerdown", event => {
-  const frame = event.target.closest?.("#licence-preview.has-photo .lic-photo");
+  const frame = event.target.closest?.(".licence-preview.has-photo .lic-photo");
   if (!frame) return;
   event.preventDefault();
   const start = { ...learner, left: event.clientX, top: event.clientY };

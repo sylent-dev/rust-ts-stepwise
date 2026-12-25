@@ -1,0 +1,30 @@
+/* The webcam in the panel of the licence: what it sees, as a mirror, cut as the frame of the photo. */
+.webcam-view { position: relative; overflow: hidden; background: var(--world-ink); color: #fff; }
+.webcam-view :is(video, img) { position: absolute; left: 50%; top: 0; height: 100%; transform: translateX(-50%) scaleX(-1); }
+.webcam-view img { width: 178%; object-fit: contain; background: #cfe3e6; }
+/* 1. In the frame of the card, half of its drawing. */
+.webcam-view.is-card { position: absolute; left: 20px; top: 71px; width: 116px; height: 149px; border-radius: 6px; }
+.webcam-card { position: relative; }
+/* 2. In place of the card: the whole width that fits, the sides that the licence cuts darker. */
+.webcam-view.is-wide { width: 480px; height: 303px; border-radius: 17px; }
+.webcam-view.is-wide img { width: 540px; }
+.webcam-frame { position: absolute; left: 50%; top: 0; width: 236px; height: 100%; box-shadow: 0 0 0 200px #222935b0; transform: translateX(-50%); }
+/* 3. Beside the card, in place of the fields. */
+.webcam-view.is-side { width: 202px; height: 260px; margin: 0 auto; border-radius: 10px; }
+/* The last seconds before the photo, on the chest rather than on the face. */
+.webcam-count { position: absolute; inset: auto 0 6%; color: var(--accent); font: var(--weight-strong) 88px/1 var(--font-name); text-align: center; -webkit-text-stroke: 10px #222935; paint-order: stroke fill; }
+.is-card .webcam-count { font-size: 48px; -webkit-text-stroke-width: 7px; }
+.is-side .webcam-count { font-size: 72px; }
+/* While the browser asks: nothing to take yet. */
+.app-window .app-licence .goal-go.is-waiting { background: var(--chip); color: var(--weak); pointer-events: none; }
+.webcam-wait { position: absolute; inset: 0; display: grid; place-items: center; padding: var(--space-16); text-align: center; line-height: var(--line-text); }
+.is-card .webcam-wait { padding: var(--space-6); }
+.webcam-words p { margin: 0 0 var(--space-12); line-height: var(--line-text); }
+.webcam-words p:last-child { margin: 0; color: var(--weak); }
+.webcam-words .webcam-words-title { margin-bottom: var(--space-4); font-weight: var(--weight-strong); }
+.webcam-words.is-under { margin-top: var(--space-12); }
+.licence-zoom-row { display: flex; align-items: center; gap: var(--space-12); margin-top: var(--space-8); }
+.licence-zoom-row .licence-zoom { flex: 1; }
+.app-window .licence-zoom-row .app-chip { height: 32px; padding: 0 var(--space-16); }
+/* The panel alone, in the flow of the page. */
+.app-window.webcam-board { width: 860px; height: auto; overflow: visible; background: none; box-shadow: none; }
