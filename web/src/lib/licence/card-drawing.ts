@@ -25,8 +25,8 @@ const TITLE = { height: 106, baseline: 72.5, size: 54, room: 760 };
 /** The height of the logo in that band, and its top. */
 const LOGO = { height: 60, top: 23 };
 
-/** The frame of the photo, and the line of ink that goes around a photo. */
-export const PHOTO_FRAME = { left: MARGIN, top: 142, width: 232, height: 298, radius: 12, line: 3 };
+/** The frame of the photo. */
+export const PHOTO_FRAME = { left: MARGIN, top: 142, width: 232, height: 298, radius: 12 };
 
 /**
  * The two columns of what the card says, and how wide a text over both of them may be: short of the
@@ -186,27 +186,25 @@ function drawTitle(pen: Pen, { title }: CardTexts, { font, colors, logo }: CardP
 }
 
 /**
- * The photo in its frame, with a line around it, so that a white background never melts into the
- * card; or the robot with its graduation cap.
+ * The photo in its frame, or the robot with its graduation cap. A manga is ink alone: its paper is a
+ * light gray, so that a light background never melts into the card.
  */
 function drawPhoto(
 	pen: Pen,
 	photo: HTMLCanvasElement | undefined,
 	{ colors, robot }: CardParts
 ): void {
-	const { left, top, width, height, radius, line } = PHOTO_FRAME;
+	const { left, top, width, height, radius } = PHOTO_FRAME;
 	pen.save();
 	pen.beginPath();
 	pen.roundRect(left, top, width, height, radius);
 	pen.clip();
 	if (photo) {
+		pen.fillStyle = colors.chip;
+		pen.fillRect(left, top, width, height);
 		// How many points of the canvas a unit of the card takes, in the preview as on the sheet.
 		const scale = pen.getTransform().a;
 		pen.drawImage(halvedFor(photo, width * scale), left, top, width, height);
-		pen.strokeStyle = colors.ink;
-		// Its outer half is cut with the photo.
-		pen.lineWidth = 2 * line;
-		pen.stroke();
 	} else {
 		pen.drawImage(robot, left, top, width, height);
 	}

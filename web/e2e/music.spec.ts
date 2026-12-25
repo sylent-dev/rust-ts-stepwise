@@ -3,7 +3,7 @@
 // of its file decoded, and when the audio context sleeps or wakes; the test watches which files
 // the page loads.
 import type { Locator, Page } from '@playwright/test';
-import { codeOf, expect, openSandbox, test } from './test-support.ts';
+import { codeOf, expect, hideTab, openSandbox, test } from './test-support.ts';
 
 /** What the page asked the Web Audio API for. */
 interface HeardMusic {
@@ -150,18 +150,6 @@ async function unpressed(page: Page): Promise<void> {
 			});
 		}
 	});
-}
-
-/** Hides the tab of the page, or shows it, as the browser says when another tab comes in front. */
-async function hideTab(page: Page, hidden: boolean): Promise<void> {
-	await page.evaluate((hidden) => {
-		Object.defineProperty(document, 'hidden', { configurable: true, get: () => hidden });
-		Object.defineProperty(document, 'visibilityState', {
-			configurable: true,
-			get: () => (hidden ? 'hidden' : 'visible')
-		});
-		document.dispatchEvent(new Event('visibilitychange'));
-	}, hidden);
 }
 
 test('the music stays off at first: no file loads, no audio of the system', async ({ page }) => {

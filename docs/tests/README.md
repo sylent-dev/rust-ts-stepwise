@@ -4,4 +4,4 @@ What only a person at a real browser sees, hears or feels, the rest being held b
 
 | Guide | What it checks | Step |
 |---|---|---|
-| [play-the-game.md](play-the-game.md) | A real game on the website deployed, in two browsers, then a level with the keyboard alone. | 27b |
+| [play-the-game.md](play-the-game.md) | A real game on the website deployed, in two browsers, then a level with the keyboard alone, and the licence with a real camera. | 27b, 27i2c |

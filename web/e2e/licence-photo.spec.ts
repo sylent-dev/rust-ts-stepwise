@@ -1,32 +1,24 @@
 // The photo of the robot driving licence (see Robot driving licence in specs.md): chosen, placed in
 // its frame, drawn as a manga in the browser, and forgotten with the panel. What the card shows is
 // read from the file downloaded, whose drawing is the same.
+import { crc32, deflateSync } from 'node:zlib';
 import type { Locator, Page } from '@playwright/test';
 import {
 	countOf,
 	downloadFrom,
 	downloadSheet,
-	INK,
+	FRAME,
+	HALVES,
 	licenceButton,
 	licencePanel,
 	openLicence,
-	type Part,
 	passLastLevel,
-	type Picture,
+	type Patch,
+	photoFrame,
 	pictureOf,
-	WHITE
+	toneAt
 } from './licence-support.ts';
 import { control, expect, test } from './test-support.ts';
-
-/** A place of a small drawing, in parts of its width and of its height, and its color. */
-type Patch = readonly [left: number, top: number, width: number, height: number, color: string];
-
-/** A dark band along the top of a photo, a dark half on its left, a light one on its right. */
-const HALVES: readonly Patch[] = [
-	[0, 0, 1, 0.2, '#400000'],
-	[0, 0.2, 0.5, 0.8, '#400000'],
-	[0.5, 0.2, 0.5, 0.8, '#ffffa0']
-];
 
 /** The photo that a page draws, twice as wide as high: the bytes of its file. */
 async function photoOf(page: Page, patches: readonly Patch[], type: string): Promise<Buffer> {
@@ -58,9 +50,9 @@ function chooseButton(panel: Locator): Locator {
 	return panel.getByRole('button', { name: 'Choose a photo' });
 }
 
-/** The photo on the card, which moves. */
-function photoFrame(panel: Locator): Locator {
-	return panel.getByRole('application', { name: 'Your photo: move it with the arrow keys' });
+/** The cross on the corner of the photo. */
+function photoCross(panel: Locator): Locator {
+	return panel.getByRole('button', { name: 'Remove the photo' });
 }
 
 /** Opens the panel of the licence, and gives it the photo of `HALVES`. */
@@ -69,23 +61,6 @@ async function openWithPhoto(page: Page): Promise<Locator> {
 	await chooseFile(page, chooseButton(panel), await photoOf(page, HALVES, 'image/png'));
 	await expect(photoFrame(panel)).toBeVisible();
 	return panel;
-}
-
-/** The frame of the photo on the card, in the units of its drawing, without its line. */
-const FRAME = { left: 44, right: 268, top: 146, bottom: 436 };
-
-/** A small square of the frame, whose middle is at parts of its width and of its height. */
-function squareAt(x: number, y: number): Part {
-	const left = Math.round(FRAME.left + x * (FRAME.right - FRAME.left));
-	const top = Math.round(FRAME.top + y * (FRAME.bottom - FRAME.top));
-	return { left: left - 4, right: left + 4, top: top - 4, bottom: top + 4 };
-}
-
-/** What a small square of the frame holds: ink alone, paper alone, or both. */
-function toneAt(sheet: Picture, x: number, y: number): 'ink' | 'paper' | 'mixed' {
-	const square = squareAt(x, y);
-	if (countOf(sheet, INK, square) === 64) return 'ink';
-	return countOf(sheet, WHITE, square) === 64 ? 'paper' : 'mixed';
 }
 
 test('A photo is drawn as a manga on the card, in ink alone, and is never sent nor saved', async ({
@@ -97,7 +72,9 @@ test('A photo is drawn as a manga on the card, in ink alone, and is never sent n
 		if (request.method() !== 'GET' || request.postData() !== null) sent.push(request.url());
 	});
 	await chooseFile(page, chooseButton(panel), await photoOf(page, HALVES, 'image/png'));
-	await expect(panel.getByText('It is drawn as a manga on this computer')).toBeVisible();
+	await expect(panel.getByText('It is never sent')).toBeVisible();
+	// What the photo becomes is a surprise.
+	await expect(panel.getByText(/manga/i)).toHaveCount(0);
 
 	// Downloaded at once: the file waits for the manga, and has none of the colors of the photo.
 	const sheet = await downloadSheet(page, panel);
@@ -175,7 +152,8 @@ test('The photo follows the pointer, up to its sides, and is enlarged by the sli
 	expect(await page.evaluate(() => getSelection()?.toString())).toBe('');
 
 	// Back to its middle, then enlarged: the band along its top goes out of the frame.
-	await panel.getByRole('button', { name: 'Remove' }).click();
+	await photoCross(panel).click();
+	await expect(photoFrame(panel)).toHaveCount(0);
 	await chooseFile(page, chooseButton(panel), await photoOf(page, HALVES, 'image/png'));
 	await panel.getByRole('slider', { name: 'Zoom' }).fill('4');
 	const enlarged = await downloadSheet(page, panel);
@@ -193,11 +171,13 @@ test('The keyboard alone chooses, moves and removes the photo', async ({ page })
 		page.keyboard.press('Enter')
 	]);
 	await chooser.setFiles({ name: 'me.png', mimeType: '', buffer: photo });
-	const change = panel.getByRole('button', { name: 'Change' });
-	await expect(change).toBeFocused();
+	await expect(photoFrame(panel)).toBeVisible();
+	await expect(chooseButton(panel)).toBeFocused();
 
-	// Before the name, as on the card.
+	// Before the name, as on the card, its cross after it.
 	await page.keyboard.press('Shift+Tab');
+	await page.keyboard.press('Shift+Tab');
+	await expect(photoCross(panel)).toBeFocused();
 	await page.keyboard.press('Shift+Tab');
 	await expect(photoFrame(panel)).toBeFocused();
 	for (let press = 0; press < 15; press += 1) await page.keyboard.press('ArrowLeft');
@@ -205,7 +185,7 @@ test('The keyboard alone chooses, moves and removes the photo', async ({ page })
 	expect(toneAt(moved, 0.1, 0.7)).toBe('ink');
 	expect(toneAt(moved, 0.4, 0.7)).toBe('paper');
 
-	await panel.getByRole('button', { name: 'Remove' }).press('Enter');
+	await photoCross(panel).press('Enter');
 	await expect(chooseButton(panel)).toBeFocused();
 	await expect(photoFrame(panel)).toHaveCount(0);
 });
@@ -224,7 +204,7 @@ test('A file that is not a photo says so, and leaves the one before; to choose n
 	await expect(photoFrame(panel)).toBeVisible();
 	await expect(message).toHaveCount(0);
 
-	await chooseFile(page, panel.getByRole('button', { name: 'Change' }), text, 'me.png');
+	await chooseFile(page, chooseButton(panel), text, 'me.png');
 	await expect(message).toBeVisible();
 	await expect(photoFrame(panel)).toBeVisible();
 
@@ -233,6 +213,46 @@ test('A file that is not a photo says so, and leaves the one before; to choose n
 		.locator('input[type=file]')
 		.evaluate((field) => field.dispatchEvent(new Event('cancel', { bubbles: true })));
 	await expect(licencePanel(page)).toBeVisible();
+});
+
+/** A part of a PNG: its length, its name, what it holds, and what checks them. */
+function pngPart(name: string, held: Buffer): Buffer {
+	const named = Buffer.concat([Buffer.from(name, 'latin1'), held]);
+	const [length, check] = [Buffer.alloc(4), Buffer.alloc(4)];
+	length.writeUInt32BE(held.length);
+	check.writeUInt32BE(crc32(named));
+	return Buffer.concat([length, named, check]);
+}
+
+/** A black picture of this side, a PNG that weighs next to nothing whatever its size. */
+function blackSquare(side: number): Buffer {
+	const head = Buffer.alloc(13);
+	head.writeUInt32BE(side, 0);
+	head.writeUInt32BE(side, 4);
+	// One bit a point, in gray.
+	head.writeUInt8(1, 8);
+	const rows = Buffer.alloc((1 + Math.ceil(side / 8)) * side);
+	return Buffer.concat([
+		Buffer.from('\x89PNG\r\n\x1a\n', 'latin1'),
+		pngPart('IHDR', head),
+		pngPart('IDAT', deflateSync(rows)),
+		pngPart('IEND', Buffer.alloc(0))
+	]);
+}
+
+test('A light file that holds a picture too large says so, and is never opened', async ({
+	page
+}) => {
+	const panel = await openLicence(page);
+	const message = panel.getByText('This photo is too large. Choose a smaller one.');
+	await chooseFile(page, chooseButton(panel), blackSquare(20_000));
+	await expect(message).toBeVisible();
+	await expect(photoFrame(panel)).toHaveCount(0);
+
+	// As many points as the photos of the largest phones.
+	await chooseFile(page, chooseButton(panel), blackSquare(7000));
+	await expect(photoFrame(panel)).toBeVisible();
+	await expect(message).toHaveCount(0);
 });
 
 /** A JPEG that says, as a phone does, that it was taken on its side: a quarter turn to the right. */

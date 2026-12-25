@@ -1,10 +1,12 @@
-// The photo that the learner puts on their licence (see Robot driving licence in specs.md): the file
-// they chose, how they placed it in its frame, and what the card shows of it, the photo as it is
-// while it moves, then a manga once it rests. It lives as long as the panel, and only in the memory
-// of the page: a learner may be a minor, on a computer that others use. Nothing here saves it.
+// The photo that the learner puts on their licence (see Robot driving licence in specs.md): the one
+// of a file, or the one that their camera took, how they placed it in its frame, and what the card
+// shows of it, the photo as it is while it moves, then a manga once it rests. It lives as long as the
+// panel, and only in the memory of the page: a learner may be a minor, on a computer that others use.
+// Nothing here saves it.
 
 import { PHOTO_FRAME } from './card-drawing.ts';
 import { drawnAsManga, framedPhoto } from './photo-drawing.ts';
+import { type FileProblem, readPhoto } from './photo-file.ts';
 import { type Distance, FIRST_PLACE, movedPlace, type PhotoPlace } from './photo-place.ts';
 
 /** How long the photo rests before it is drawn as a manga, in milliseconds. */
@@ -14,7 +16,7 @@ export class ChosenPhoto {
 	#photo = $state.raw<ImageBitmap>();
 	#place = $state.raw(FIRST_PLACE);
 	#shown = $state.raw<HTMLCanvasElement>();
-	#unreadable = $state(false);
+	#problem = $state.raw<FileProblem>();
 	/** The file being read: another one chosen meanwhile takes its place. */
 	#reading: Blob | undefined;
 	/** The end of the reading of the last file chosen. */
@@ -41,29 +43,36 @@ export class ChosenPhoto {
 		return this.#place;
 	}
 
-	/** Whether the last file chosen isn't a photo that this browser can read. */
-	get unreadable(): boolean {
-		return this.#unreadable;
+	/** Why the last file chosen gave no photo, if it gave none. */
+	get problem(): FileProblem | undefined {
+		return this.#problem;
 	}
 
-	/** Takes the photo of a file; one that can't be read leaves the photo before it. */
+	/** Forgets why the last file gave no photo: the learner tries another way. */
+	forgetProblem(): void {
+		this.#problem = undefined;
+	}
+
+	/** Takes the photo of a file; one that gives none leaves the photo before it. */
 	choose(file: Blob): Promise<void> {
-		this.#read = this.#take(file);
+		this.#read = this.#readFile(file);
 		return this.#read;
 	}
 
-	async #take(file: Blob): Promise<void> {
+	async #readFile(file: Blob): Promise<void> {
 		this.#reading = file;
-		// Taken back at once, so that a second file that can't be read says so again.
-		this.#unreadable = false;
-		// Turned as the camera says, and without its place nor its date: only its points are kept.
-		const photo = await createImageBitmap(file).catch(() => undefined);
-		if (this.#reading !== file) {
-			photo?.close();
-			return;
-		}
-		this.#unreadable = !photo;
-		if (!photo) return;
+		// Taken back at once, so that a second file that gives no photo says so again.
+		this.forgetProblem();
+		const { photo, problem } = await readPhoto(file);
+		if (this.#reading !== file) photo?.close();
+		else if (photo) this.put(photo);
+		else this.#problem = problem;
+	}
+
+	/** Puts a photo on the licence, in place of the one before and of the file being read. */
+	put(photo: ImageBitmap): void {
+		this.#reading = undefined;
+		this.forgetProblem();
 		this.#photo?.close();
 		this.#photo = photo;
 		this.#show(FIRST_PLACE);
@@ -87,7 +96,7 @@ export class ChosenPhoto {
 		this.#photo = undefined;
 		this.#shown = undefined;
 		this.#drawn = Promise.resolve();
-		this.#unreadable = false;
+		this.forgetProblem();
 	}
 
 	/**

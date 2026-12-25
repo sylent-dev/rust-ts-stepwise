@@ -5,9 +5,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ChosenPhoto } from './chosen-photo.svelte.ts';
 import { drawnAsManga, framedPhoto } from './photo-drawing.ts';
+import { readPhoto } from './photo-file.ts';
 import { FIRST_PLACE } from './photo-place.ts';
 
 vi.mock('./photo-drawing.ts', () => ({ framedPhoto: vi.fn(), drawnAsManga: vi.fn() }));
+vi.mock('./photo-file.ts', () => ({ readPhoto: vi.fn() }));
 
 /** A canvas in name alone, told from another by its title. */
 function canvas(title: string): HTMLCanvasElement {
@@ -21,13 +23,17 @@ const file = (name: string) => new Blob([name]);
 /** The photos read so far, by their names, and how many times each was closed. */
 const closed = new Map<string, number>();
 
-/** Reads a photo as the browser does, four times as wide as the frame of the card shows. */
-async function readPhoto(blob: Blob) {
-	const name = await blob.text();
-	if (name === 'text') throw new DOMException('not a picture', 'InvalidStateError');
+/** A photo of this name, four times as wide as the frame of the card shows. */
+function photoNamed(name: string): ImageBitmap {
 	closed.set(name, 0);
-	const close = () => closed.set(name, (closed.get(name) ?? 0) + 1);
+	const close = () => void closed.set(name, (closed.get(name) ?? 0) + 1);
 	return { width: 1000, height: 300, close };
+}
+
+/** Reads a file, whose text is the name of its photo. */
+async function readNamed(blob: Blob): ReturnType<typeof readPhoto> {
+	const name = await blob.text();
+	return name === 'text' ? { problem: 'unreadable' } : { photo: photoNamed(name) };
 }
 
 const onfailure = vi.fn();
@@ -35,7 +41,7 @@ const onfailure = vi.fn();
 beforeEach(() => {
 	vi.useFakeTimers();
 	closed.clear();
-	vi.stubGlobal('createImageBitmap', readPhoto);
+	vi.mocked(readPhoto).mockImplementation(readNamed);
 	vi.mocked(framedPhoto).mockImplementation(() => canvas('photo'));
 	vi.mocked(drawnAsManga).mockImplementation((_, signal) =>
 		Promise.resolve(signal.aborted ? undefined : canvas('manga'))
@@ -44,7 +50,6 @@ beforeEach(() => {
 
 afterEach(() => {
 	vi.useRealTimers();
-	vi.unstubAllGlobals();
 });
 
 /** A photo already chosen, and drawn. */
@@ -153,32 +158,62 @@ describe('the photo of the licence', () => {
 		);
 	});
 
-	it('stays when a file is not a photo, which it says until the next one', async () => {
+	it('stays when a file gives no photo, which it says until the next one', async () => {
 		const photo = await chosenPhoto();
 		photo.enlarge(2);
 		await photo.choose(file('text'));
-		expect(photo.unreadable).toBe(true);
+		expect(photo.problem).toBe('unreadable');
 		expect(photo.shown).toBeDefined();
 		expect(photo.place.zoom).toBe(2);
 		await photo.choose(file('second'));
-		expect(photo.unreadable).toBe(false);
+		expect(photo.problem).toBeUndefined();
 	});
 
-	it('says it again of a second file in a row that is not a photo', async () => {
+	it('forgets why a file gave none once the learner tries another way, or takes the photo away', async () => {
+		const photo = await chosenPhoto();
+		const ways = ['forgetProblem', 'remove'] as const;
+		for (const way of ways) {
+			await photo.choose(file('text'));
+			expect(photo.problem).toBe('unreadable');
+			photo[way]();
+			expect(photo.problem).toBeUndefined();
+		}
+	});
+
+	it('is the one of the camera once it is put, a file still being read or not', async () => {
+		const photo = await chosenPhoto();
+		photo.enlarge(3);
+		const reading = photo.choose(file('second'));
+		photo.put(photoNamed('camera'));
+		expect(photo.shown?.title).toBe('photo');
+		expect(photo.place).toEqual(FIRST_PLACE);
+		await reading;
+		await vi.runAllTimersAsync();
+		expect(photo.shown?.title).toBe('manga');
+		expect(closed).toEqual(
+			new Map([
+				['first', 1],
+				['second', 1],
+				['camera', 0]
+			])
+		);
+	});
+
+	it('says it again of a second file in a row that gives no photo', async () => {
 		const photo = new ChosenPhoto(onfailure);
 		await photo.choose(file('text'));
 		const again = photo.choose(file('text'));
-		expect(photo.unreadable).toBe(false);
+		expect(photo.problem).toBeUndefined();
 		await again;
-		expect(photo.unreadable).toBe(true);
+		expect(photo.problem).toBe('unreadable');
 	});
 
 	it('is the last file chosen, even when one before takes longer to read', async () => {
 		const photo = new ChosenPhoto(onfailure);
 		let read = () => {};
-		vi.stubGlobal('createImageBitmap', async (blob: Blob) => {
+		vi.mocked(readPhoto).mockImplementation(async (blob) => {
 			if ((await blob.text()) === 'slow') await new Promise<void>((resolve) => (read = resolve));
-			return readPhoto(blob);
+			return readNamed(blob);
 		});
 		const slow = photo.choose(file('slow'));
 		await photo.choose(file('quick'));

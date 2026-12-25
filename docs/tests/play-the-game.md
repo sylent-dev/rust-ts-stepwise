@@ -22,7 +22,10 @@ The tests of the project already check the wiring of every screen in the engines
 4. **The keyboard alone**: put the mouse away. From the title screen, reach level 1, write its program, run it, and go on to level 2. In the code, Escape, then Tab within two seconds, leaves the editor.
    ✅ You always see where the keyboard is, and nothing holds it.
 
-5. **Your own scenarios**: whatever else you want to try, such as the sandbox, the manual or a speed.
+5. **The camera of the licence**: with every level done, run the program of the last level again, then **Get my robot driving licence** and **Take a photo**. Allow the camera, take the photo, then take another one and press Escape before the seconds are over. Open it once more, and go to another tab. Refuse the camera once too, in the settings of the page (beside its address).
+   ✅ You see yourself as in a mirror, and the photo is the right way round. The light of the camera goes off as soon as the photo is taken, with Escape, and with the other tab; the question of the browser, or of the system, never turns it off by itself. Refused, the panel says how to allow it.
+
+6. **Your own scenarios**: whatever else you want to try, such as the sandbox, the manual or a speed.
 
 ## Results
 
@@ -32,4 +35,5 @@ The tests of the project already check the wiring of every screen in the engines
 | 2. The rest of the game | | |
 | 3. Another browser | | |
 | 4. The keyboard alone | | |
-| 5. Your own scenarios | | |
+| 5. The camera of the licence | | |
+| 6. Your own scenarios | | |

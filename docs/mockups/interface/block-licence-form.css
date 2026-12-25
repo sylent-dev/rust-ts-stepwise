@@ -2,20 +2,45 @@
 .app-licence { position: relative; width: 860px; overflow: hidden; border: 0; border-radius: var(--radius); }
 .licence-title { display: flex; align-items: center; height: 60px; padding: 0 var(--space-24); background: var(--accent); color: var(--on-accent); font: var(--weight-strong) var(--size-display)/1 var(--font-name); }
 .licence-body { display: grid; grid-template-columns: 480px 1fr; gap: var(--space-24); padding: var(--space-24); }
-.licence-preview { overflow: hidden; border-radius: 17px; box-shadow: 0 2px 12px #0005; }
+.licence-preview { position: relative; overflow: hidden; border-radius: 17px; box-shadow: 0 2px 12px #0005; }
 .licence-preview.has-photo .lic-photo { cursor: grab; touch-action: none; }
-.licence-fields > :is(label, p:not(.licence-note)) { display: block; margin: 0 0 var(--space-4); font-weight: var(--weight-strong); }
+.licence-fields > :is(label:not(.licence-zoom), p:not(.licence-note)) { display: block; margin: 0 0 var(--space-4); font-weight: var(--weight-strong); }
 .licence-fields input[type="text"] { width: 100%; height: 36px; box-sizing: border-box; margin-bottom: var(--space-16); padding: 0 var(--space-12); background: var(--field); color: var(--text); border: 0; border-radius: var(--radius); font: var(--weight-text) var(--size-title) var(--font-text); }
 .licence-fields input::placeholder { color: var(--weak); opacity: 1; }
 /* Two places of the same width: a button keeps its size as its text changes. */
 .licence-photo-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-8); }
 .app-window .licence-photo-row .app-chip { height: 32px; padding: 0 var(--space-16); }
-.licence-zoom { display: flex; grid-column: 1 / -1; align-items: center; gap: var(--space-12); }
+.licence-zoom { display: flex; align-items: center; gap: var(--space-12); margin-top: var(--space-8); }
+/* The cross of the photo, across the corner of its frame: always there, for a finger and the keyboard, and red
+   under the pointer. A white ring parts it from a dark photo. */
+.app-window .licence-remove { position: absolute; left: 124px; top: 59px; display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 50%; background: var(--world-ink); box-shadow: 0 0 0 2px var(--licence-card); color: #fff; }
+.app-window .licence-remove:hover { background: var(--danger); }
 .licence-zoom input { flex: 1; min-width: 0; height: 18px; margin: 0; appearance: none; background: linear-gradient(var(--field), var(--field)) center / 100% 6px no-repeat; }
 .licence-zoom input::-webkit-slider-thumb { appearance: none; width: 18px; height: 18px; border-radius: 50%; background: var(--accent); }
 .licence-zoom input::-moz-range-thumb { width: 18px; height: 18px; border: 0; border-radius: 50%; background: var(--accent); }
 .licence-note { margin: var(--space-16) 0 0; color: var(--weak); line-height: var(--line-text); }
 .licence-note.is-wrong { color: var(--error); }
+/* In place of the buttons of the photo, under its title. */
+.licence-note.is-camera { margin-top: 0; }
+
+/* The two buttons share the bottom of the panel, what leaves on the left and the main one on the right (the
+   owner, 2026-12-25, over the two rows of the success panel, whose second one looked like a footer). */
+.licence-actions { display: grid; grid-template-columns: 1fr 2fr; }
+.app-window .licence-later { height: 50px; padding: 0; background: var(--chip); border: 0; color: var(--text); font: var(--weight-strong) var(--size-title) var(--font-name); }
+.app-window .licence-later:hover { background: var(--accent-soft); }
+/* While the browser asks: nothing to take yet. */
+.app-window .licence-actions .goal-go.is-waiting { background: var(--band); color: var(--weak); pointer-events: none; }
+
+/* What the camera sees, as a mirror, in the frame of the card, which is drawn at half its size. */
+.webcam-view { position: absolute; left: 20px; top: 71px; width: 116px; height: 149px; overflow: hidden; border-radius: 6px; background: var(--world-ink); }
+.webcam-view :is(video, img) { position: absolute; left: 50%; top: 0; height: 100%; transform: translateX(-50%) scaleX(-1); }
+.webcam-view img { width: 265px; object-fit: contain; background: #cfe3e6; }
+/* The last seconds before the photo, on the chest rather than on the face. */
+.webcam-count { position: absolute; inset: auto 0 6%; color: var(--accent); font: var(--weight-strong) 48px/1 var(--font-name); text-align: center; -webkit-text-stroke: 7px var(--world-ink); paint-order: stroke fill; }
+
+/* The panel alone, in the flow of the page. */
+.app-window.licence-board { width: 860px; height: auto; overflow: visible; background: none; box-shadow: none; }
+.app-veil.is-gone { visibility: hidden; }
 
 /* The licence at the end of the path of the home screen, a gray card until every level is done. */
 .app-window .home-licence { position: absolute; z-index: 1; display: block; width: 176px; height: 111px; padding: 0; overflow: hidden; border: 0; border-radius: 7px; background: #fff; box-shadow: 0 3px 12px #0006; transition: transform var(--duration-appear) var(--ease-appear); }

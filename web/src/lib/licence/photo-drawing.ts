@@ -79,7 +79,7 @@ function inkFromThread(
 	});
 }
 
-/** The picture of an ink, in the color of the card, on nothing: the card shows between its lines. */
+/** The picture of an ink, in the color of the card, on nothing: its frame shows between its lines. */
 function inkedPicture(ink: Uint8ClampedArray): HTMLCanvasElement {
 	const { canvas, pen } = newPicture();
 	const points = pen.createImageData(canvas.width, canvas.height);

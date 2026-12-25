@@ -1,51 +1,62 @@
-<!-- What the learner does with their photo in the panel of the licence (see Robot driving licence in
-     specs.md): choose it, change it, enlarge it, take it away. It is moved on the card itself
-     (photo-frame.svelte). -->
+<!-- The ways to give a photo in the panel of the licence (see Robot driving licence in specs.md): a
+     file of the computer, or its camera; both stay once there is a photo, for another one. Under
+     them, the slider that enlarges it. It is moved and taken away on the card itself
+     (photo-frame.svelte), where the camera shows too (camera-view.svelte). -->
 <script lang="ts">
 	import { t } from '#lib/i18n.ts';
+	import type { Camera } from './camera.svelte.ts';
 	import type { ChosenPhoto } from './chosen-photo.svelte.ts';
+	import { PHOTO_TYPES } from './photo-file.ts';
 	import { FIRST_PLACE, LARGEST_ZOOM } from './photo-place.ts';
 
 	interface Props {
 		photo: ChosenPhoto;
+		camera: Camera;
 		/** The identifier of the note about the photo, for a screen reader. */
 		describedby: string;
+		/** Takes the photo of a file that the learner has chosen. */
+		onchoose: (file: Blob) => void;
+		/** Opens the camera. */
+		onopencamera: () => void;
+		/** The two buttons, for the one that gives them the focus. */
+		chooseButton?: HTMLButtonElement | undefined;
+		cameraButton?: HTMLButtonElement | undefined;
 	}
 
-	let { photo, describedby }: Props = $props();
+	let {
+		photo,
+		camera,
+		describedby,
+		onchoose,
+		onopencamera,
+		chooseButton = $bindable(),
+		cameraButton = $bindable()
+	}: Props = $props();
 
 	const id = $props.id();
 
 	let files = $state<HTMLInputElement>();
-	let chooseButton = $state<HTMLButtonElement>();
 
-	/** Reads the file chosen, and empties the field, so that the same file can be chosen again. */
+	/** Gives the file chosen, and empties the field, so that the same file can be chosen again. */
 	function choose(event: Event & { currentTarget: HTMLInputElement }) {
 		const file = event.currentTarget.files?.[0];
 		event.currentTarget.value = '';
-		if (file) void photo.choose(file);
-	}
-
-	/** Takes the photo away; the keyboard goes to the button that stays. */
-	function remove() {
-		photo.remove();
-		chooseButton?.focus();
+		if (file) onchoose(file);
 	}
 </script>
 
 <div role="group" aria-labelledby="{id}-title" aria-describedby={describedby}>
 	<p id="{id}-title">{t('licence-panel-photo')}</p>
-	<div class="buttons">
+	<!-- The bottom of the panel has the buttons of the camera while it is open. -->
+	<div class="buttons" hidden={camera.isOpen}>
 		<button bind:this={chooseButton} type="button" class="button" onclick={() => files?.click()}>
-			{photo.shown ? t('licence-panel-photo-change') : t('licence-panel-photo-choose')}
+			{t('licence-panel-photo-choose')}
 		</button>
-		{#if photo.shown}
-			<button type="button" class="button" onclick={remove}>
-				{t('licence-panel-photo-remove')}
-			</button>
-		{/if}
+		<button bind:this={cameraButton} type="button" class="button" onclick={onopencamera}>
+			{t('licence-panel-camera-open')}
+		</button>
 	</div>
-	{#if photo.shown}
+	{#if photo.shown && !camera.isOpen}
 		<label>
 			{t('licence-panel-photo-zoom')}
 			<input
@@ -60,7 +71,7 @@
 			/>
 		</label>
 	{/if}
-	<input bind:this={files} type="file" accept="image/*" hidden onchange={choose} />
+	<input bind:this={files} type="file" accept={PHOTO_TYPES} hidden onchange={choose} />
 </div>
 
 <style>
@@ -69,12 +80,15 @@
 		font-weight: var(--weight-strong);
 	}
 
-	/* Two places of the same width, whatever their texts say: a button keeps its size as its text
-	   changes. */
+	/* Two buttons of the same width, whatever their texts say. */
 	.buttons {
 		display: grid;
 		grid-template-columns: 1fr 1fr;
 		gap: var(--space-8);
+	}
+
+	.buttons[hidden] {
+		display: none;
 	}
 
 	.buttons > * {

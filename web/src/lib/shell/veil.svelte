@@ -24,6 +24,11 @@
 		alert?: boolean;
 		/** Whether it fades in, rather than being there at once. */
 		fades?: boolean;
+		/**
+		 * What Escape and a click on the veil do, for a panel that may have something to leave before
+		 * it closes, as the camera of the licence: the veil then closes by `open` alone.
+		 */
+		onleave?: () => void;
 		/** What it holds, only while it is open. */
 		children: Snippet;
 	}
@@ -34,6 +39,7 @@
 		describedby,
 		alert = false,
 		fades = false,
+		onleave = () => (open = false),
 		children
 	}: Props = $props();
 
@@ -63,7 +69,18 @@
 	 */
 	function onclick(event: MouseEvent) {
 		if (event.detail > 1) return;
-		if (pressedVeil && event.target === event.currentTarget) open = false;
+		if (pressedVeil && event.target === event.currentTarget) onleave();
+	}
+
+	/**
+	 * Escape closes the dialog by itself, unless the panel stays: the veil closes with it at once,
+	 * not a moment later when the browser says so. A field of a file in the panel says `cancel` too,
+	 * when the learner chooses none: that one closes nothing.
+	 */
+	function oncancel(event: Event) {
+		if (event.target !== event.currentTarget) return;
+		onleave();
+		if (open) event.preventDefault();
 	}
 
 	/**
@@ -76,9 +93,6 @@
 	}
 </script>
 
-<!-- Escape closes the dialog by itself: the veil closes with it at once, not a moment later when
-     the browser says so. A field of a file in the panel says `cancel` too, when the learner chooses
-     none: that one closes nothing. -->
 <dialog
 	bind:this={dialog}
 	class:fades
@@ -87,9 +101,7 @@
 	aria-describedby={describedby}
 	onpointerdown={(event) => (pressedVeil = event.target === event.currentTarget)}
 	{onclick}
-	oncancel={(event) => {
-		if (event.target === event.currentTarget) open = false;
-	}}
+	{oncancel}
 	{onclose}
 >
 	{#if open}

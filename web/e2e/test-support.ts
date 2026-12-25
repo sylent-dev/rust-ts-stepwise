@@ -538,6 +538,18 @@ export function sceneRobot(page: Page): Locator {
 	return titleScreen(page).locator('img.robot');
 }
 
+/** Hides the tab of the page, or shows it, as the browser says when another tab comes in front. */
+export async function hideTab(page: Page, hidden: boolean): Promise<void> {
+	await page.evaluate((hidden) => {
+		Object.defineProperty(document, 'hidden', { configurable: true, get: () => hidden });
+		Object.defineProperty(document, 'visibilityState', {
+			configurable: true,
+			get: () => (hidden ? 'hidden' : 'visible')
+		});
+		document.dispatchEvent(new Event('visibilitychange'));
+	}, hidden);
+}
+
 /** The signature of the title screen: the wordmark of Sylent, at its bottom. */
 export function signature(page: Page): Locator {
 	return page.getByRole('button', { name: 'Sylent' });

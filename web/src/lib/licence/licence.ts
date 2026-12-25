@@ -20,8 +20,8 @@ export interface Licence {
 	readonly name: string;
 }
 
-/** The longest name that the licence takes, in characters. */
-export const LONGEST_NAME = 40;
+/** The longest name that the licence takes, in characters: it stays large on the card. */
+export const LONGEST_NAME = 25;
 
 /**
  * The licence that the learner earns now, without a name yet, when every level of `levels` is done;
