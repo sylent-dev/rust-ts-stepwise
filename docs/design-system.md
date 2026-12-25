@@ -149,7 +149,7 @@ Two themes, chosen in the settings: **Day Desk**, light, by default, and **Night
 | `--home-rim` | `#f1f3f6` | `#20252d` | The solid edge that detaches a level and its maps from the path. |
 | `--home-tile-shown` | `#cdd4dc` | `#465060` | The map shown, among the maps of a level in its panel. |
 | `--home-locked` | `#eceff3` | `#2a303a` | A map of a level that is locked, in its panel. |
-| `--home-locked-stone` | `#dadee4` | `#363d49` | A level that is locked, on the path. |
+| `--home-locked-stone` | `#dadee4` | `#363d49` | A level that is locked, on the path, and the licence at its end until it is earned. |
 
 ### Truth tables of the manual
 
@@ -177,7 +177,7 @@ An example of *Errors* shows its error as the level screen does, in small (decid
 - In the color of the text of its element, the ring stands out on every fill without a rule per element: dark on the amber of **Let's go**, light on the theme chosen in the settings, white on the dark side of a goal.
 - Inside the edge, no zone cuts it: the zones meet without any line, and many buttons lie against the edge of theirs (the tabs of the map, **Legend**, **Let's go**).
 - A field and the editor show their cursor instead.
-- Two controls with room around them take the ring outside their edge: a slider, whose thumb the ring would cross at each end; the photo of the licence, 4 pixels away on the white of the card, where the ring would be lost among the lines of the photo and hide the sides that the learner places.
+- Three controls with room around them take the ring outside their edge: a slider, whose thumb the ring would cross at each end; the licence at the end of the path, 4 pixels away, where the ring would be lost on its dark title and its texts; the photo of the licence, 4 pixels away on the white of the card, where the ring would be lost among the lines of the photo and hide the sides that the learner places.
 - In a menu of the header, the row chosen with the keys takes the ring; the row under the pointer never does.
 - Rejected (decided on 2026-11-16, section *Keyboard focus* of the mock-up): a ring around the element, 2 pixels away, in the color of the text of the page, cut on the buttons that lie against an edge and lost on the dark side of a goal in Day Desk; the cyan and the amber, weak on the light zones of Day Desk, the amber lost on an amber button, and both already carrying a meaning.
 
@@ -370,7 +370,7 @@ Little moves in the interface, so that what moves is seen: the robot on the map 
 | Token | Value | Role |
 |---|---|---|
 | `--duration-fade` | `100ms` | What gives way under the pointer: the number of the level to play under the face of the robot, the shadow of a level done. A menu of the header that opens. |
-| `--duration-appear` | `200ms` | What appears, or goes back to rest: the face of the robot on the level to play, **Unlock** popping as the code is right, a bubble of the manual, the success panel, the panel About; the signature of the title screen, growing under the pointer; the paint leaving a main button; the fill of a choice of the settings, sliding to the other one. |
+| `--duration-appear` | `200ms` | What appears, or goes back to rest: the face of the robot on the level to play, **Unlock** popping as the code is right, a bubble of the manual, the success panel, the panel About; the signature of the title screen and the licence at the end of the path, growing under the pointer; the paint leaving a main button; the fill of a choice of the settings, sliding to the other one. |
 | `--duration-stroke` | `850ms` | The robot crossing a main button under the pointer, its paint behind it: **Let's go**, **Next level**, **Unlock**, the way back from the manual; once the pointer has moved over it, so that a button that appears under a pointer left still, as **Next level** on the success panel, isn't crossed on its own (decided on 2026-12-05). One look, the class `robot-crossing` of `web/src/lib/styles/`, whose size each button may give (step 21i2), and which crosses backward, from right to left, on the way back from the manual (`is-backward`, step 22a). |
 | `--duration-flash` | `1600ms` | What lights up to be noticed, then fades: the place reached in the manual; the status bar when the learner types in an editor that is locked, which holds its reason on the amber for most of that time, then fades under the state (decided on 2026-11-23: faded whole, its reason crossed the tone of the bar in Night Desk). |
 
@@ -404,7 +404,7 @@ A scene tells a small story in several moves. It keeps its durations and its del
 
 ### Less motion
 
-For a learner who asked their system for less motion (`prefers-reduced-motion`), nothing moves in the interface: a main button and the signature of the title screen only light up under the pointer, nothing pops, the panel About is there at once, the robot of the home screen stays still, the title screen and the success panel are there at once. A change of tone stays, since nothing moves: the flash, the bar of **Clear all progress**. The map has rules of its own (see [Animations](../specs.md#animations)).
+For a learner who asked their system for less motion (`prefers-reduced-motion`), nothing moves in the interface: a main button and the signature of the title screen only light up under the pointer, the licence at the end of the path keeps its size, nothing pops, the panel About is there at once, the robot of the home screen stays still, the title screen and the success panel are there at once. A change of tone stays, since nothing moves: the flash, the bar of **Clear all progress**. The map has rules of its own (see [Animations](../specs.md#animations)).
 
 ## Messages
 
@@ -419,7 +419,7 @@ A message that replaces the screen (see [Error handling](../specs.md#error-handl
 
 ### Voice
 
-- **You** is the learner: *your code*, *your program*, *your progress*. The two buttons of the licence alone say *my*, since the learner speaks there: **Get my robot driving licence**, **Download my licence**. The robot is *the robot*; it speaks for itself in a bubble only: the title of a goal, a sentence of the manual.
+- **You** is the learner: *your code*, *your program*, *your progress*. The licence alone says *my*, where the learner speaks: its two buttons, **Get my robot driving licence** and **Download my licence**, and its tip at the end of the path, **My licence**. The robot is *the robot*; it speaks for itself in a bubble only: the title of a goal, a sentence of the manual.
 - When Stepwise is the one that can't, it says so of itself: *"Stepwise could not load"*, *"Stepwise needs a larger window"*. When a program goes wrong, the sentence is about the program, the robot or the name, never about the learner: *"The robot bumped into a wall."*, *"The name `foward` does not exist."*
 - A negation is written in full: *is not*, *cannot*, *does not* (decided on 2026-11-25, rather than the contractions of speech). A learner whose first language is not English reads it more easily, Python writes its own errors so (*name 'x' is not defined*), and the console, in the font of the code, draws few apostrophes, whose shape stands out there: the one of *the robot’s cell* alone (2026-12-19). *Let’s go* keeps its own, which has no natural full form. The manual and the guide for the teachers too (decided on 2026-12-18).
 - The possessive `’s` goes with the robot, *of* with a thing: *the robot’s cell*, *the robot’s left*, *the edge of the map*; never *the cell of the robot*, a trace of French (decided on 2026-12-18).

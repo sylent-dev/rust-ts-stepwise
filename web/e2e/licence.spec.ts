@@ -1,6 +1,7 @@
 // The robot driving licence (see Robot driving licence in specs.md): earned once every level is
-// done, opened by the success panel of the level that completes them and of the last one, named by
-// the learner, and downloaded as a PDF of one page, made in the browser.
+// done, opened by the success panel of the level that completes them and of the last one, then by the
+// end of the path of the home screen, named by the learner, and downloaded as a PDF of one page, made
+// in the browser.
 import type { Locator, Page } from '@playwright/test';
 import {
 	colorAt,
@@ -20,6 +21,7 @@ import {
 	codeOf,
 	control,
 	expect,
+	LAST_LEVEL,
 	LEVELS,
 	levelsDone,
 	openLevelWith,
@@ -40,6 +42,34 @@ async function savedLicence(page: Page): Promise<unknown> {
 	return page.evaluate(
 		() => JSON.parse(localStorage.getItem('stepwise.licence') ?? 'null') as unknown
 	);
+}
+
+/** The licence at the end of the path of the home screen. */
+function pathLicence(page: Page): Locator {
+	return page.getByRole('button', { name: 'My licence' });
+}
+
+/** The gray card in its place until every level is done. */
+function pathUnearned(page: Page): Locator {
+	return page.getByRole('img', { name: 'Every level leads here.' });
+}
+
+/** Whether a name is written on the licence of the path: the ink where the card writes it. */
+function isNamed(card: Locator): Promise<boolean> {
+	return card.locator('canvas').evaluate((canvas: HTMLCanvasElement) => {
+		// Read from a copy: Chromium warns of a canvas of the page read again and again.
+		const copy = document.createElement('canvas');
+		copy.width = canvas.width;
+		copy.height = canvas.height;
+		const pen = copy.getContext('2d', { willReadFrequently: true });
+		if (!pen) return false;
+		pen.drawImage(canvas, 0, 0);
+		// The place of the name, in the units of the card, 960 wide.
+		const unit = canvas.width / 960;
+		const { data } = pen.getImageData(312 * unit, 160 * unit, 580 * unit, 40 * unit);
+		// Its red is enough: the paper is white, or nothing before it is drawn.
+		return data.some((red, at) => at % 4 === 0 && data[at + 3] === 255 && red < 100);
+	});
 }
 
 /** The color of the dots of the line to write a name on. */
@@ -132,6 +162,72 @@ test('The last level leads to the licence each time, another level done again to
 	await expect(licenceButton(other)).toHaveCount(0);
 });
 
+test('The path ends at a gray card while a level is left, even once a code has opened them all', async ({
+	page
+}) => {
+	await page.goto('');
+	const others = LEVELS.filter((name) => name !== LAST_LEVEL.name);
+	await saveProgress(page, {
+		...levelsDone(others),
+		[LAST_LEVEL.name]: { done: false, passed: {}, goalSeen: false, openedByCode: true }
+	});
+	await page.goto('levels');
+	await expect(pathUnearned(page)).toBeInViewport();
+	await expect(pathLicence(page)).toHaveCount(0);
+	expect(await savedLicence(page)).toBeNull();
+});
+
+test('Once every level is done, the end of the path opens the licence, and shows its name', async ({
+	page
+}) => {
+	await page.goto('');
+	await saveProgress(page, levelsDone(LEVELS));
+	await page.goto('levels');
+	const card = pathLicence(page);
+	await expect(card).toBeInViewport({ ratio: 1 });
+	await expect(pathUnearned(page)).toHaveCount(0);
+
+	// The keyboard reaches it after the path, before the panel of the level chosen.
+	await page.getByRole('radio', { checked: true }).focus();
+	await page.keyboard.press('Tab');
+	await expect(card).toBeFocused();
+	await page.keyboard.press('Enter');
+	await expect(licencePanel(page)).toBeVisible();
+	await expect(nameField(licencePanel(page))).toBeFocused();
+	await expect(card.locator('canvas')).toBeVisible();
+	expect(await isNamed(card)).toBe(false);
+	await page.keyboard.type('Zoé Moreau');
+	await expect.poll(() => isNamed(card)).toBe(true);
+	await page.keyboard.press('Escape');
+	await expect(licencePanel(page)).toBeHidden();
+	await expect(card).toBeFocused();
+	await page.keyboard.press('Tab');
+	await expect(page.getByRole('tab', { name: 'Map 1' })).toBeFocused();
+
+	// The pointer opens it too, and it grows under it, unless the learner asked for less motion.
+	await card.hover();
+	await expect(card).toHaveCSS('transform', 'matrix(1.06, 0, 0, 1.06, 0, 0)');
+	await page.emulateMedia({ reducedMotion: 'reduce' });
+	await expect(card).toHaveCSS('transform', 'none');
+	await card.click();
+	await expect(nameField(licencePanel(page))).toHaveValue('Zoé Moreau');
+});
+
+test('A learner who has the licence keeps it at the end of the path, a new level left to do', async ({
+	page
+}) => {
+	await page.goto('');
+	await saveProgress(page, levelsDone(LEVELS.filter((name) => name !== LAST_LEVEL.name)));
+	await page.evaluate((levels) => {
+		const licence = { earned: '2027-01-21', levels, chapters: 11, name: 'Zoé Moreau', version: 1 };
+		localStorage.setItem('stepwise.licence', JSON.stringify(licence));
+	}, LEVELS.length - 1);
+	await page.goto('levels');
+	await expect(pathLicence(page)).toBeInViewport();
+	await expect(pathUnearned(page)).toHaveCount(0);
+	await expect.poll(() => isNamed(pathLicence(page))).toBe(true);
+});
+
 test('A learner who had done every level earns the licence on the home screen, and Clear all progress takes it', async ({
 	page
 }) => {
@@ -140,6 +236,7 @@ test('A learner who had done every level earns the licence on the home screen, a
 	expect(await savedLicence(page)).toBeNull();
 	await page.goto('levels');
 	await expect.poll(() => savedLicence(page)).toMatchObject({ levels: LEVELS.length, name: '' });
+	await expect(pathLicence(page)).toBeVisible();
 
 	await page.getByRole('button', { name: 'Settings' }).click();
 	const clear = page.getByRole('button', { name: 'Clear all progress' });
@@ -148,6 +245,9 @@ test('A learner who had done every level earns the licence on the home screen, a
 	await clear.click();
 	await expect(page.getByRole('button', { name: 'Progress cleared' })).toBeVisible();
 	expect(await savedLicence(page)).toBeNull();
+	await page.keyboard.press('Escape');
+	await expect(pathUnearned(page)).toBeAttached();
+	await expect(pathLicence(page)).toHaveCount(0);
 });
 
 test('The licence closes when another tab clears the progress', async ({ page, context }) => {

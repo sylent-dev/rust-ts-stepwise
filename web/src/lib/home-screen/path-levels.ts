@@ -43,18 +43,24 @@ export function squaresPassed(
 }
 
 /**
- * Whether every level of a chapter is done, by their stable names: its number on its band takes
- * the amber of the path.
+ * Whether every one of these levels is done, by their stable names: those of a chapter, whose
+ * number on its band takes the amber of the path, or all of them, whose path is painted up to the
+ * licence.
  */
-export function chapterDone(progress: Progress, chapter: readonly string[]): boolean {
-	return chapter.every((name) => progressOf(progress, name).done);
+export function everyDone(progress: Progress, levels: readonly string[]): boolean {
+	return levels.every((name) => progressOf(progress, name).done);
 }
 
 /**
- * The last level open, up to which the path is painted, a ghost after it: the first level, at
- * least, which is always open.
+ * How many places of the path its paint reaches, a ghost after them: the stones up to the last
+ * level open, and the licence too once every level is done.
  */
-export function lastOpen(progress: Progress, levels: readonly string[]): number {
+export function paintedPlaces(progress: Progress, levels: readonly string[]): number {
+	return everyDone(progress, levels) ? levels.length + 1 : lastOpen(progress, levels);
+}
+
+/** The last level open: the first level, at least, which is always open. */
+function lastOpen(progress: Progress, levels: readonly string[]): number {
 	for (let number = levels.length; number > 1; number -= 1) {
 		if (isOpen(progress, levels, number)) return number;
 	}

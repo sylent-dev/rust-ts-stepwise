@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 import type { Progress } from '#lib/progress/progress.ts';
 import { level } from '#lib/progress/test-support.ts';
 import {
-	chapterDone,
+	everyDone,
 	firstChosen,
-	lastOpen,
+	paintedPlaces,
 	romanNumeral,
 	squaresPassed,
 	stoneState
@@ -55,22 +55,29 @@ describe('the squares of a level', () => {
 
 describe('a chapter done', () => {
 	it('has every level done', () => {
-		expect(chapterDone(done('first', 'second'), ['first', 'second'])).toBe(true);
-		expect(chapterDone(done('first', 'third'), ['first', 'second'])).toBe(false);
+		expect(everyDone(done('first', 'second'), ['first', 'second'])).toBe(true);
+		expect(everyDone(done('first', 'third'), ['first', 'second'])).toBe(false);
 	});
 
 	it('is not done once a level is only started', () => {
 		const progress = new Map([['first', level({ 1: 'forward()\n' })]]);
-		expect(chapterDone(progress, ['first'])).toBe(false);
+		expect(everyDone(progress, ['first'])).toBe(false);
 	});
 });
 
 describe('the path painted', () => {
 	it('reaches the last level open', () => {
-		expect(lastOpen(new Map(), LEVELS)).toBe(1);
-		expect(lastOpen(done('first', 'second'), LEVELS)).toBe(3);
-		expect(lastOpen(done('first', 'third'), LEVELS)).toBe(4);
-		expect(lastOpen(done(...LEVELS), LEVELS)).toBe(4);
+		expect(paintedPlaces(new Map(), LEVELS)).toBe(1);
+		expect(paintedPlaces(done('first', 'second'), LEVELS)).toBe(3);
+		expect(paintedPlaces(done('first', 'third'), LEVELS)).toBe(4);
+	});
+
+	it('goes on to the licence once every level is done, not once a code has opened them all', () => {
+		expect(paintedPlaces(done(...LEVELS), LEVELS)).toBe(5);
+		const opened = new Map([['fourth', level({}, false, false, { openedByCode: true })]]);
+		expect(paintedPlaces(opened, LEVELS)).toBe(4);
+		const left = new Map([...done('first', 'second', 'third'), ...opened]);
+		expect(paintedPlaces(left, LEVELS)).toBe(4);
 	});
 });
 

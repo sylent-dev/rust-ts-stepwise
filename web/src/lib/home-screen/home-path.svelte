@@ -1,6 +1,8 @@
 <!-- The path of the levels, on the left of the home screen (see Home screen in specs.md): the band
      of each chapter, with its number and its name; the line painted up to the last level open, a
-     ghost after it; the stone of each level, and the robot astride the stone of the level chosen.
+     ghost after it; the stone of each level, and the robot astride the stone of the level chosen;
+     at its end, the robot driving licence (path-licence.svelte), which the paint reaches once every
+     level is done.
      It is laid out from the list of the levels (path-layout.ts), and the screen scrolls once it no
      longer fits, opened on the level chosen. The path is one stop of Tab, the stone chosen: the
      arrows move the robot where they point and choose the level it reaches. The robot slides to
@@ -28,13 +30,14 @@
 	} from './path-layout.ts';
 	import type { PathLevel } from './path-level-files.ts';
 	import {
-		chapterDone,
-		lastOpen,
+		everyDone,
+		paintedPlaces,
 		romanNumeral,
 		squaresPassed,
 		stoneState,
 		type StoneState
 	} from './path-levels.ts';
+	import PathLicence from './path-licence.svelte';
 	import PathStone from './path-stone.svelte';
 
 	interface Props {
@@ -44,9 +47,12 @@
 		/** The number of the level chosen. */
 		chosen: number;
 		onchoose: (number: number) => void;
+		/** Whether the panel of the licence shows, which the end of the path opens. */
+		licenceOpen: boolean;
+		onlicence: () => void;
 	}
 
-	let { chapters, progress, chosen, onchoose }: Props = $props();
+	let { chapters, progress, chosen, onchoose, licenceOpen, onlicence }: Props = $props();
 
 	/** The levels, in their order. */
 	const levels = $derived(chapters.flatMap((chapter) => chapter.levels));
@@ -101,7 +107,7 @@
 						number: band.chapter + 1,
 						title: t(chapterMessage(chapter.chapter, 'title'))
 					}),
-					done: chapterDone(
+					done: everyDone(
 						progress,
 						chapter.levels.map(({ name }) => name)
 					)
@@ -110,8 +116,11 @@
 		})
 	);
 
-	/** The line of the path: painted up to the last level open, a ghost from there. */
-	const painted = $derived(lastOpen(progress, names));
+	/** The places that the line of the path goes through: every stone, then the licence. */
+	const stops = $derived([...layout.stones, layout.licence]);
+
+	/** How many of them the paint reaches, a ghost from there. */
+	const painted = $derived(paintedPlaces(progress, names));
 
 	/** The place of the level chosen, where the robot stands. */
 	const shown = $derived(layout.stones[chosen - 1]);
@@ -232,69 +241,66 @@
 </script>
 
 <div class="column" style:width="{PATH_WIDTH}px">
-	<div
-		class="path"
-		role="radiogroup"
-		aria-label={t('home-path-name')}
-		style:width="{PATH_WIDTH}px"
-		style:height="{layout.height}px"
-	>
-		{#each bands as band (band.chapter)}
-			<div
-				class="band"
-				class:done={band.done}
-				style:left="{band.left}px"
-				style:top="{band.top}px"
-				style:width="{band.width}px"
-				style:height="{band.height}px"
-			>
-				<!-- Some screen readers read Roman numerals letter by letter: they hear the number in
-				     figures. -->
-				<small aria-hidden="true">{band.number}</small>
-				<b aria-hidden="true">{band.name}</b>
-				<span id={bandId(band.chapter)} class="said">{band.said}</span>
-			</div>
-		{/each}
-		<svg class="line" aria-hidden="true">
-			<path class="ghost" d={pathThrough(layout.stones.slice(painted - 1))} />
-			<path d={pathThrough(layout.stones.slice(0, painted))} />
-		</svg>
-		{#each stones as stone (stone.place.number)}
-			<PathStone
-				bind:element={buttons[stone.place.number - 1]}
-				number={stone.place.number}
-				title={stone.title}
-				label={stone.label}
-				describedby={bandId(stone.place.chapter)}
-				state={stone.state}
-				mapCount={stone.level.mapCount}
-				passed={stone.passed}
-				x={stone.place.x}
-				y={stone.place.y}
-				titleLeft={titleOnLeft(stone.place)}
-				chosen={stone.place.number === chosen}
-				onchoose={(byPointer: boolean) => {
-					click(stone.place, stone.state, byPointer);
-				}}
-				onpointerenter={() => {
-					if (stone.place.number === chosen && stone.state === 'done') toss();
-				}}
-				onkeydown={(event: KeyboardEvent) => {
-					move(event, stone.place);
-				}}
-			/>
-		{/each}
-		{#if shown}
-			<div
-				bind:this={robot}
-				class="robot"
-				class:jumps
-				style:translate="{shown.x}px {shown.y - ROBOT_RISE}px"
-				style:--slide-time="{SLIDE_TIME}ms"
-			>
-				<img src={worldElements.robot} alt="" class:tossed {@attach landing} />
-			</div>
-		{/if}
+	<div class="path" style:width="{PATH_WIDTH}px" style:height="{layout.height}px">
+		<div class="levels" role="radiogroup" aria-label={t('home-path-name')}>
+			{#each bands as band (band.chapter)}
+				<div
+					class="band"
+					class:done={band.done}
+					style:left="{band.left}px"
+					style:top="{band.top}px"
+					style:width="{band.width}px"
+					style:height="{band.height}px"
+				>
+					<!-- Some screen readers read Roman numerals letter by letter: they hear the number in
+					     figures. -->
+					<small aria-hidden="true">{band.number}</small>
+					<b aria-hidden="true">{band.name}</b>
+					<span id={bandId(band.chapter)} class="said">{band.said}</span>
+				</div>
+			{/each}
+			<svg class="line" aria-hidden="true">
+				<path class="ghost" d={pathThrough(stops.slice(painted - 1))} />
+				<path d={pathThrough(stops.slice(0, painted))} />
+			</svg>
+			{#each stones as stone (stone.place.number)}
+				<PathStone
+					bind:element={buttons[stone.place.number - 1]}
+					number={stone.place.number}
+					title={stone.title}
+					label={stone.label}
+					describedby={bandId(stone.place.chapter)}
+					state={stone.state}
+					mapCount={stone.level.mapCount}
+					passed={stone.passed}
+					x={stone.place.x}
+					y={stone.place.y}
+					titleLeft={titleOnLeft(stone.place)}
+					chosen={stone.place.number === chosen}
+					onchoose={(byPointer: boolean) => {
+						click(stone.place, stone.state, byPointer);
+					}}
+					onpointerenter={() => {
+						if (stone.place.number === chosen && stone.state === 'done') toss();
+					}}
+					onkeydown={(event: KeyboardEvent) => {
+						move(event, stone.place);
+					}}
+				/>
+			{/each}
+			{#if shown}
+				<div
+					bind:this={robot}
+					class="robot"
+					class:jumps
+					style:translate="{shown.x}px {shown.y - ROBOT_RISE}px"
+					style:--slide-time="{SLIDE_TIME}ms"
+				>
+					<img src={worldElements.robot} alt="" class:tossed {@attach landing} />
+				</div>
+			{/if}
+		</div>
+		<PathLicence place={layout.licence} open={licenceOpen} onopen={onlicence} />
 	</div>
 </div>
 
@@ -313,6 +319,12 @@
 		isolation: isolate;
 		flex: none;
 		margin: auto 0;
+	}
+
+	/* The licence at the end is no choice among the levels: the group holds the levels alone, placed
+	   in the path as the licence is. */
+	.levels {
+		height: 100%;
 	}
 
 	/* A chapter: a light band behind its stones, as tall as its rows (path-layout.ts). */

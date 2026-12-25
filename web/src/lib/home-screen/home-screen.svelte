@@ -5,8 +5,9 @@
      level open that isn't done chosen, or the last one once every level is done; a click or an
      arrow on the path chooses another, a tile of the panel another of its maps, the code of a
      level typed in the panel of a level locked the level of the code, and only **Play** opens
-     it, on the map shown. Once **Clear all progress** has put every level back in its first state,
-     here or in another tab, the first level is chosen again. -->
+     it, on the map shown. The end of the path opens the panel of the robot driving licence. Once
+     **Clear all progress** has put every level back in its first state, here or in another tab, the
+     first level is chosen again. -->
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
@@ -14,6 +15,7 @@
 	import { t } from '#lib/i18n.ts';
 	import { mapQuery } from '#lib/levels/level-maps.ts';
 	import { chapterMessage, inChapters, levelMessage } from '#lib/levels/levels.ts';
+	import LicencePanel from '#lib/licence/licence-panel.svelte';
 	import {
 		currentProgress,
 		keepOpenedByCode,
@@ -57,6 +59,9 @@
 
 	/** The map that a tile has shown, with its level, until a stone is chosen. */
 	let pickedMap: PickedMap | undefined = $state();
+
+	/** Whether the panel of the licence shows. */
+	let licenceOpen = $state(false);
 
 	/** A level as a sentence names it: `18. Paint a square`. */
 	function levelText({ number, name }: PathLevel): string {
@@ -167,7 +172,15 @@
 	<div class="scroll" tabindex="-1">
 		<h1 class="said">{t('screen-home')}</h1>
 		<div class="center" style:width="{SMALLEST_WINDOW.width}px">
-			<HomePath bind:this={path} {chapters} {progress} {chosen} onchoose={choose} />
+			<HomePath
+				bind:this={path}
+				{chapters}
+				{progress}
+				{chosen}
+				onchoose={choose}
+				{licenceOpen}
+				onlicence={() => (licenceOpen = true)}
+			/>
 			{#if panel}
 				<div class="side">
 					<LevelPanel
@@ -191,6 +204,7 @@
 		</div>
 	</div>
 </main>
+<LicencePanel bind:open={licenceOpen} />
 
 <style>
 	main {
