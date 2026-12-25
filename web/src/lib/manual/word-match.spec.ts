@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+	everySpan,
 	fold,
 	foldQuery,
 	isForTexts,
@@ -7,7 +8,7 @@ import {
 	type Span,
 	wordSpans,
 	wordsOf
-} from './search-text.ts';
+} from './word-match.ts';
 
 /** The letters of `text` that each span holds. */
 const lettersOf = (text: string, spans: readonly Span[]) =>
@@ -17,7 +18,7 @@ describe('fold', () => {
 	it('reads the case, the accents, an underscore and an apostrophe as the search compares them', () => {
 		expect(fold('Turn_Left()')).toBe('turn left()');
 		expect(fold('Répéter À')).toBe('repeter a');
-		expect(fold('un mot')).toBe('un mot');
+		expect(fold('un\u00a0mot\u202f:')).toBe('un mot :');
 		expect(fold('l’objet')).toBe("l'objet");
 	});
 
@@ -29,6 +30,17 @@ describe('fold', () => {
 
 	it('reads the spaces around the letters typed and in a row as one', () => {
 		expect(foldQuery('  turn   LEFT ')).toBe('turn left');
+	});
+
+	it('leaves out the sign that ends a sentence, unless it is typed alone', () => {
+		expect(foldQuery('tourner à gauche\u202f!')).toBe('tourner a gauche');
+		expect(foldQuery('turn left...')).toBe('turn left');
+		expect(foldQuery('a !=')).toBe('a !=');
+		expect(foldQuery('?')).toBe('?');
+	});
+
+	it('reads an accent typed apart from its letter', () => {
+		expect(foldQuery('répéter'.normalize('NFD'))).toBe('repeter');
 	});
 });
 
@@ -56,7 +68,9 @@ describe('wordSpans', () => {
 		['ramasser', "ramasse l'objet", ['ramasse']],
 		['boucles', 'une boucle', ['boucle']],
 		['repeter', 'repete son bloc', ['repete']],
-		['renvoyer', 'renvoie une valeur', ['renvo']]
+		['renvoyer', 'renvoie une valeur', ['renvo']],
+		['lever', 'leve le pinceau', ['leve']],
+		['murs', 'le mur, les murs, murmure', ['mur', 'murs']]
 	])('finds the French word %s whatever its ending', (word, text, found) => {
 		expect(lettersOf(text, wordSpans(text, word, 'fr'))).toEqual(found);
 	});
@@ -64,18 +78,29 @@ describe('wordSpans', () => {
 	it.each([
 		['turning', 'it turns left', ['turn']],
 		['walls', 'a wall', ['wall']],
-		['erase', 'erasing the paint', ['eras']]
+		['erase', 'erasing the paint', ['eras']],
+		['maps', 'the map, mapped', ['map']],
+		['uses', 'a use, a user', ['use']]
 	])('finds the English word %s whatever its ending', (word, text, found) => {
 		expect(lettersOf(text, wordSpans(text, word, 'en'))).toEqual(found);
 	});
 
-	it('keeps the ending of a word that it would leave too short', () => {
-		expect(wordSpans('a use, a user', 'uses', 'en')).toEqual([]);
-		expect(wordSpans('mu, mur', 'mur', 'fr')).toEqual([{ start: 4, end: 7 }]);
+	it('finds a short stem only in the words of its family', () => {
+		expect(wordSpans('this, the third thing', 'this', 'en')).toEqual([{ start: 0, end: 4 }]);
+		expect(wordSpans('a commande, comme', 'comment', 'fr')).toEqual([]);
 	});
 
+	it('finds the words that go on after the letters typed, as they are typed', () => {
+		expect(lettersOf('maps and mapped', wordSpans('maps and mapped', 'map', 'en'))).toEqual([
+			'map',
+			'map'
+		]);
+	});
+});
+
+describe('everySpan', () => {
 	it('finds a sign of the code wherever it lies', () => {
-		expect(wordSpans('7%2 % 3', '%', 'en')).toEqual([
+		expect(everySpan('7%2 % 3', '%')).toEqual([
 			{ start: 1, end: 2 },
 			{ start: 4, end: 5 }
 		]);

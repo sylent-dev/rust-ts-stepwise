@@ -4,15 +4,17 @@
 import type { Language } from '#lib/i18n.ts';
 import type { Section } from './manual.ts';
 import type { ManualPlace } from './manual-link.ts';
-import { type Block, entryAnchors, type Entry, type Inline, type Part } from './manual-section.ts';
-import { type Piece, textOf } from './marked-text.ts';
-import { fold } from './search-text.ts';
+import { type Block, entryAnchors, type Entry, type Part } from './manual-section.ts';
+import { type Piece, piecesOf, textOf } from './text-pieces.ts';
+import { fold } from './word-match.ts';
 
 /** A text that the search looks into: as the list writes it, and as the search compares it. */
 export interface SearchedText {
 	readonly pieces: readonly Piece[];
 	/** Its letters folded, as many as those of its pieces. */
 	readonly folded: string;
+	/** The same, but for the letters of its words, each a space: its words of code alone. */
+	readonly foldedCode: string;
 }
 
 /** A name of what the search may find, and the place of the manual that it opens. */
@@ -43,27 +45,15 @@ export interface Findable extends ManualPlace {
 	readonly language: Language;
 }
 
-/** The pieces of a text, its words of code apart from its words, without its marks. */
-function piecesOf(inlines: readonly Inline[]): Piece[] {
-	return inlines.flatMap((inline): Piece[] => {
-		switch (inline.kind) {
-			case 'text':
-				return [{ text: inline.text, code: false }];
-			case 'code':
-				return [{ text: inline.text, code: true }];
-			case 'break':
-				return [{ text: ' ', code: false }];
-			case 'strong':
-			case 'emphasis':
-			case 'link':
-				return piecesOf(inline.children);
-		}
-	});
-}
-
 /** A text to look into, folded once for every search. */
 function searched(pieces: readonly Piece[]): SearchedText {
-	return { pieces, folded: fold(textOf(pieces)) };
+	return {
+		pieces,
+		folded: fold(textOf(pieces)),
+		foldedCode: pieces
+			.map(({ text, code }) => (code ? fold(text) : ' '.repeat(text.length)))
+			.join('')
+	};
 }
 
 /** The texts of a few blocks, each of their paragraphs and of the items of their lists. */

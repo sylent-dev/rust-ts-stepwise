@@ -2,13 +2,8 @@
 // code apart, cut around the letters found, whole for a name, or the lines around them for a text.
 // Pure, so it is tested without a page.
 
-import type { Span } from './search-text.ts';
-
-/** A piece of a text: a few words, or a word of code, which the list writes in its font. */
-export interface Piece {
-	readonly text: string;
-	readonly code: boolean;
-}
+import { type Piece, textOf } from './text-pieces.ts';
+import type { Span } from './word-match.ts';
 
 /**
  * A stretch of a text, of letters found or of others: one mark around the letters found, across
@@ -25,11 +20,6 @@ export interface Stretch {
  * a result.
  */
 const LEAD = 24;
-
-/** The letters of a text, its pieces joined. */
-export function textOf(pieces: readonly Piece[]): string {
-	return pieces.map(({ text }) => text).join('');
-}
 
 /** The pieces between the letters `start` and `end` of their text, cut where they fall. */
 function between(pieces: readonly Piece[], start: number, end: number): Piece[] {

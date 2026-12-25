@@ -76,7 +76,7 @@ paints = [{ color = "yellow", path = [[3, 1]] }]
 
 ## Define before calling
 
-A function is defined above the lines that call it, in the reading order of the program: a call above its definition is [an error](errors#call-above-function), found before the program runs. In the block of a function too: a function calls the functions defined above it, and itself.
+A function is defined above the lines that call it, in the reading order of the program: a call above its definition is [an error](errors#call-above-function), found before the program runs. In the block of a function too: a function calls the functions defined above it, and itself. Here, `step_back()` calls `turn_around()`, defined above it.
 
 ```stepwise
 function turn_around():

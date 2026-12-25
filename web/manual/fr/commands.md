@@ -90,7 +90,7 @@ robot = { at = [0, 1], facing = "east" }
 
 ### `stop_painting()`
 
-Lève le pinceau : le robot continue sans peindre.
+Lève le pinceau pour arrêter de peindre : le robot continue sans laisser de peinture.
 
 ```stepwise
 start_painting(yellow)
@@ -132,7 +132,7 @@ paints = [{ color = "red", path = [[0, 1], [1, 1], [2, 1], [3, 1], [4, 1]] }]
 
 ### `stop_erasing()`
 
-Lève la gomme : le robot continue sans effacer.
+Lève la gomme pour arrêter d’effacer : le robot continue, et la peinture reste.
 
 ```stepwise
 start_erasing()
@@ -157,7 +157,7 @@ Le robot porte un objet à la fois, dans le compartiment de son dos.
 
 ### `pick_up()`
 
-Ramasse l’objet posé sur la case du robot.
+Ramasse l’objet posé sur la case du robot : le robot le prend avec lui.
 
 ```stepwise
 forward()
@@ -178,7 +178,7 @@ items = [[2, 1]]
 
 ### `drop()`
 
-Dépose sur la case du robot l’objet qu’il porte.
+Dépose l’objet que le robot porte, pour le poser sur sa case.
 
 ```stepwise
 pick_up()

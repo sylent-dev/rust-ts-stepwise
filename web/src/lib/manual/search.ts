@@ -4,17 +4,20 @@
 
 import type { Language } from '#lib/i18n.ts';
 import type { ManualPlace } from './manual-link.ts';
-import { excerptOf, markedText, type Piece, type Stretch, textOf } from './marked-text.ts';
+import { excerptOf, markedText, type Stretch } from './marked-text.ts';
 import type { Findable, SearchedText } from './search-index.ts';
+import { type Piece, textOf } from './text-pieces.ts';
 import {
+	everySpan,
 	firstSpan,
 	foldQuery,
 	isForTexts,
+	isSign,
 	nearestSpans,
 	type Span,
 	wordSpans,
 	wordsOf
-} from './search-text.ts';
+} from './word-match.ts';
 
 /**
  * The command that the search suggests when it finds nothing, a word of the language, never
@@ -65,12 +68,26 @@ function inName({ folded }: SearchedText, { letters, words }: Query): Span[] | u
 	return spans.length < words.length ? undefined : spans;
 }
 
-/** The results of `findable` by its names, each of those that hold what is typed. */
-function byNames({ names, language }: Findable, query: Query): Result[] {
-	return names.flatMap(({ name, ...place }) => {
+/**
+ * The results of `findable` by its names: each of those that hold what is typed, or else its names
+ * together (*red yellow* for `red, yellow, blue`).
+ */
+function byNames({ names, heading, language, section, anchor }: Findable, query: Query): Result[] {
+	const each = names.flatMap(({ name, ...place }) => {
 		const spans = inName(name, query);
 		return spans ? [{ ...place, language, name: markedText(name.pieces, spans) }] : [];
 	});
+	if (each.length > 0) return each;
+	const spans = inName(heading, query);
+	return spans ? [{ section, anchor, language, name: markedText(heading.pieces, spans) }] : [];
+}
+
+/**
+ * Where a word typed lies in a text in `language`: a word whatever its ending, a sign of the code in
+ * its words of code alone, or `:` would be found in every sentence that holds one.
+ */
+function placesIn({ folded, foldedCode }: SearchedText, word: string, language: Language): Span[] {
+	return isSign(word) ? everySpan(foldedCode, word) : wordSpans(folded, word, language);
 }
 
 /**
@@ -83,8 +100,8 @@ function byTexts(findable: Findable, { words }: Query): Result | undefined {
 	const long = words.filter(isForTexts);
 	const lacking = long.filter((word) => !heading.folded.includes(word));
 	const needed = lacking.length > 0 ? lacking : long;
-	for (const { pieces, folded } of texts) {
-		const spans = nearestSpans(needed.map((word) => wordSpans(folded, word, language)));
+	for (const text of texts) {
+		const spans = nearestSpans(needed.map((word) => placesIn(text, word, language)));
 		if (!spans) continue;
 		const named = long.flatMap((word) => firstSpan(heading.folded, word) ?? []);
 		return {
@@ -92,7 +109,7 @@ function byTexts(findable: Findable, { words }: Query): Result | undefined {
 			anchor,
 			language,
 			name: markedText(heading.pieces, named),
-			excerpt: excerptOf(pieces, spans)
+			excerpt: excerptOf(text.pieces, spans)
 		};
 	}
 	return undefined;

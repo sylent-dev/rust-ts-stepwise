@@ -24,7 +24,7 @@ robot = { at = [0, 1], facing = "east" }
 
 ## `while`
 
-`while` exécute son bloc tant que sa condition est `true`. Sa ligne s’allume à chaque fois, avant le bloc, pour tester la condition, et une dernière fois, quand la condition est `false` : le programme continue alors après le bloc. Quand la condition est `false` dès le départ, le bloc ne s’exécute jamais. Ici, le robot tourne jusqu’à ce que la case bleue soit devant lui, puis il y entre.
+`while` répète son bloc tant que sa condition est `true`. Sa ligne s’allume à chaque fois, avant le bloc, pour tester la condition, et une dernière fois, quand la condition est `false` : le programme continue alors après le bloc. Quand la condition est `false` dès le départ, le bloc ne s’exécute jamais. Ici, le robot tourne jusqu’à ce que la case bleue soit devant lui, puis il y entre.
 
 ```stepwise
 while not front_is(blue):

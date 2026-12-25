@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { excerptOf, markedText, type Piece, type Stretch, textOf } from './marked-text.ts';
-import type { Span } from './search-text.ts';
+import { excerptOf, markedText, type Stretch } from './marked-text.ts';
+import { type Piece, textOf } from './text-pieces.ts';
+import type { Span } from './word-match.ts';
 
 const words = (text: string): Piece => ({ text, code: false });
 const code = (text: string): Piece => ({ text, code: true });

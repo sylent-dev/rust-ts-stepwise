@@ -2,9 +2,10 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { LANGUAGES, loadLanguage, t } from '#lib/i18n.ts';
 import { loadManual, sectionTitle, type Section, websiteManual } from './manual.ts';
 import { anchorsOf } from './manual-section.ts';
-import { type Piece, type Stretch, textOf } from './marked-text.ts';
+import type { Stretch } from './marked-text.ts';
 import { search, type Group, SUGGESTED_COMMAND } from './search.ts';
 import { type Findable, searchIndex } from './search-index.ts';
+import { type Piece, textOf } from './text-pieces.ts';
 
 let manual: readonly Section[];
 let index: Findable[];
@@ -102,6 +103,16 @@ describe('the names found', () => {
 		expect(cut('left turn')).toEqual(['[turn]_[left]()']);
 	});
 
+	it('are those of an entry together, when each holds a word typed alone', () => {
+		const [group, ...others] = names('red yellow');
+		expect(others).toEqual([]);
+		expect(group?.results.map(({ anchor, name }) => [anchor, read(name)])).toEqual([
+			['red', '[red], [yellow], blue']
+		]);
+		// One of them holds both: it is found alone.
+		expect(opened(names('left clear'))).toEqual(['commands#left_is_clear']);
+	});
+
 	it('write the words of code of their place in their font', () => {
 		expect(names('misspelled')[0]?.place).toEqual([
 			[{ text: '9. Errors', code: false }],
@@ -148,6 +159,8 @@ describe('the texts found', () => {
 		expect(texts('if')).toEqual([]);
 		expect(opened(texts('remainder of'))).toEqual(['variables#computing']);
 		expect(opened(texts('%'))).toContain('variables#computing');
+		// A sign of the sentences alone is none of the code.
+		expect(opened(texts(';'))).toEqual([]);
 		// The name alone, once a word too short follows it.
 		expect(opened(texts('loops on'))).toContain('loops');
 	});
@@ -215,7 +228,18 @@ describe('the words of a learner in French', () => {
 		['afficher', 'commands#print'],
 		['répéter', 'loops#repeat'],
 		['renvoyer', 'functions#return'],
-		['additionner', 'variables#computing']
+		['retourner une valeur', 'functions#return'],
+		['additionner', 'variables#computing'],
+		['créer une variable', 'variables#let'],
+		['créer une fonction', 'functions#function'],
+		['prendre un objet', 'commands#pick_up'],
+		['poser', 'commands#drop'],
+		['lever le pinceau', 'commands#stop_painting'],
+		['arrêter de peindre', 'commands#stop_painting'],
+		['arrêter d’effacer', 'commands#stop_erasing'],
+		['reculer', 'functions#define-before-calling'],
+		['répéter tant que', 'loops#while'],
+		['tourner à gauche ?', 'commands#turn_left']
 	])('%s leads to %s', (word, place) => {
 		const { names, texts } = search(french, word);
 		expect([...opened(names), ...opened(texts)]).toContain(place);

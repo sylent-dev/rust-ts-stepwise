@@ -6,9 +6,9 @@ const MANUAL_FILES = ["your-first-program", "commands", "indentation-and-blocks"
 
 // The words of the interface around the results, in the two languages.
 const MANUAL_SEARCH_WORDS = {
-  en: { field: "Search the manual", manual: "Manual", texts: "In the texts", count: count => `${count} ${count === 1 ? "result" : "results"}`,
+  en: { field: "Search the manual", manual: "Manual", texts: "In the explanations", count: count => `${count} ${count === 1 ? "result" : "results"}`,
     nothing: letters => `Nothing in the manual for “${letters}”.`, attempt: "Try the name of a command, such as <code>forward</code>, or a word such as <i>loop</i>." },
-  fr: { field: "Rechercher", manual: "Manuel", texts: "Dans les textes", count: count => `${count} ${count === 1 ? "résultat" : "résultats"}`,
+  fr: { field: "Rechercher", manual: "Manuel", texts: "Dans les explications", count: count => `${count} ${count === 1 ? "résultat" : "résultats"}`,
     nothing: letters => `Rien dans le manuel pour « ${letters} ».`, attempt: "Essaie le nom d’une commande, comme <code>forward</code>, ou un mot comme <i>boucle</i>." },
 };
 
@@ -63,23 +63,27 @@ const manualFold = text => Array.from(text, letter => {
 }).join("");
 
 // The endings that a word loses to be looked for in the texts, so that `ramasser` finds *ramasse* and
-// `boucles`, *boucle*; four letters stay at least (chosen by the owner on 2026-12-25, over the word as it
+// `boucles`, *boucle*; three letters stay at least, and under four what follows them in the text must be an
+// ending too: *murs* finds *mur*, *this* never *third* (chosen by the owner on 2026-12-25, over the word as it
 // is typed, which would miss `pick_up()` for *ramasser*).
-const MANUAL_ENDINGS = { fr: ["ees", "ent", "ant", "er", "ir", "re", "es", "ez", "ee", "e", "s", "x"], en: ["ing", "ed", "es", "e", "s"] };
+const MANUAL_ENDINGS = { fr: ["yer", "ees", "ant", "er", "ir", "re", "es", "ez", "ee", "e", "s", "x"], en: ["ing", "ed", "es", "e", "s"] };
 const manualStem = (word, language) => {
-  const ending = MANUAL_ENDINGS[language].find(one => word.endsWith(one) && word.length - one.length >= 4);
+  const ending = MANUAL_ENDINGS[language].find(one => word.endsWith(one) && word.length - one.length >= 3);
   return ending ? word.slice(0, -ending.length) : word;
 };
 
 const manualHasLetters = word => /[\p{L}\d]/u.test(word);
 
-// Where `word` starts the words of `text`, both folded: the letters they share. A sign (`%`) lies anywhere.
+// Where `word` starts the words of `text`, both folded: the letters they share. A sign (`%`) lies anywhere
+// in the words of code.
 function manualPlaces(text, word, language) {
   if (!manualHasLetters(word)) return [...text.matchAll(new RegExp(RegExp.escape?.(word) ?? word.replace(/[^\w\s]/g, "\\$&"), "g"))].map(({ index }) => [index, index + word.length]);
   const stem = manualStem(word, language);
   const places = [];
   for (let at = text.indexOf(stem); at >= 0; at = text.indexOf(stem, at + 1)) {
     if (at > 0 && manualHasLetters(text[at - 1])) continue;
+    const rest = text.slice(at + stem.length).match(/^[\p{L}\d]*/u)[0];
+    if (stem !== word && stem.length < 4 && !text.startsWith(word, at) && rest && !MANUAL_ENDINGS[language].includes(rest)) continue;
     let end = at + stem.length;
     while (end - at < word.length && text[end] === word[end - at]) end += 1;
     places.push([at, end]);
@@ -87,9 +91,11 @@ function manualPlaces(text, word, language) {
   return places;
 }
 
-// The shortest stretch of `text` that holds a place of every word, as its places.
+// The shortest stretch of `text`, its words of code between backticks, that holds a place of every word, as its places.
 function manualNearest(text, words, language) {
-  const all = words.map(word => manualPlaces(text, word, language));
+  const folded = manualFold(text.replaceAll("`", ""));
+  const code = text.split("`").map((piece, index) => index % 2 ? manualFold(piece) : " ".repeat(piece.length)).join("");
+  const all = words.map(word => manualPlaces(manualHasLetters(word) ? folded : code, word, language));
   if (!all.length || all.some(places => !places.length)) return null;
   const spans = all.flat().map(([from]) => all.map(places => places.find(([start]) => start >= from)))
     .filter(found => found.every(Boolean));
@@ -102,7 +108,9 @@ function manualNearest(text, words, language) {
 // its words, every word typed that the name lacks. A word of one or two letters is only looked for in the
 // names: in the texts, `if` and `à` are everywhere.
 function manualFind(query, language) {
-  const typed = manualFold(query.trim().replace(/\s+/g, " "));
+  // The sign that ends a sentence (*tourner ?*) is left out, unless it is typed alone.
+  const letters = query.normalize("NFC").trim();
+  const typed = manualFold((letters.replace(/[\s.?!…]+$/, "") || letters).replace(/\s+/g, " "));
   const words = [...new Set(typed.split(" "))];
   const long = words.filter(word => word.length > 2 || !manualHasLetters(word));
   const found = [];
@@ -114,12 +122,17 @@ function manualFind(query, language) {
       return words.every(word => text.includes(word)) ? [{ ...item, name, marks: words.map(word => [text.indexOf(word), text.indexOf(word) + word.length]) }] : [];
     });
     if (byName.length) { found.push(...byName); continue; }
-    if (!long.length) continue;
     const name = item.names.join(", ");
     const heading = manualFold(name.replaceAll("`", ""));
+    // Its names together: `red yellow` for *red, yellow, blue*.
+    if (words.every(word => heading.includes(word))) {
+      found.push({ ...item, name, marks: words.map(word => [heading.indexOf(word), heading.indexOf(word) + word.length]) });
+      continue;
+    }
+    if (!long.length) continue;
     const others = long.filter(word => !heading.includes(word));
     for (const text of item.texts) {
-      const places = manualNearest(manualFold(text.replaceAll("`", "")), others, language);
+      const places = manualNearest(text, others.length ? others : long, language);
       if (!places) continue;
       found.push({ ...item, name, marks: long.filter(word => heading.includes(word)).map(word => [heading.indexOf(word), heading.indexOf(word) + word.length]), text, places });
       break;

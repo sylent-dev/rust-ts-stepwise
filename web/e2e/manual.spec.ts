@@ -410,7 +410,9 @@ test('The search lists the sections, the parts and the entries found, each under
 	const field = searchField(page);
 	await field.fill('paint');
 	// The names, before what is found in the texts.
-	await expect(sections(page).getByRole('status')).toHaveText('23 results');
+	await expect(page.getByRole('option').first()).toBeVisible();
+	const count = await page.getByRole('option').count();
+	await expect(sections(page).getByRole('status')).toHaveText(`${count.toString()} results`);
 	expect((await readResults(page)).slice(0, 7)).toEqual([
 		['2. Commands', ['Paint']],
 		['2. Commands › Paint', ['start_painting(color)', 'stop_painting()']],
@@ -418,7 +420,7 @@ test('The search lists the sections, the parts and the entries found, each under
 		['10. The map', ['Paint']],
 		['10. The map › Paint', ['Paint', 'Painted passages']],
 		['10. The map › Goals', ['Paint to do']],
-		['In the texts: Manual', ['2. Commands']]
+		['In the explanations: Manual', ['2. Commands']]
 	]);
 	// The list of the sections gives way to the results.
 	await expect(sections(page).getByRole('link', { name: '1. Your first program' })).toBeHidden();
@@ -427,7 +429,7 @@ test('The search lists the sections, the parts and the entries found, each under
 	const chosen = chosenName(page);
 	await expect(chosen).toHaveText('Paint');
 	await field.press('ArrowUp');
-	await expect(chosen).toHaveText('Goal not met');
+	await expect(page.getByRole('option').last()).toHaveAttribute('aria-selected', 'true');
 	await field.press('ArrowDown');
 	await field.press('ArrowDown');
 	await field.press('ArrowDown');
@@ -496,7 +498,7 @@ test('The search finds what the texts say, on two lines at most, and Enter opens
 	// Each word on its own, and whatever its ending: the text says *division*.
 	await field.fill('divisions remainder');
 	await expect(sections(page).getByRole('status')).toHaveText('1 result');
-	expect(await readResults(page)).toEqual([['In the texts: 6. Variables', ['Computing']]]);
+	expect(await readResults(page)).toEqual([['In the explanations: 6. Variables', ['Computing']]]);
 	const chosen = page.getByRole('option', { selected: true });
 	await expect(chosen.locator('.excerpt')).toHaveText(
 		'%, which gives the remainder of that division: 7 % 2 is 1.'

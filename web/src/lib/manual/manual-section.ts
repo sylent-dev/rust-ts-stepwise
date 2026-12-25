@@ -168,25 +168,6 @@ export function nameAnchor(name: string): string {
 	return anchorOf(name.replace(/\(.*$/, ''));
 }
 
-/** The text of a heading without its marks, as the anchor and the search read it. */
-export function plainText(inlines: readonly Inline[]): string {
-	return inlines
-		.map((inline) => {
-			switch (inline.kind) {
-				case 'text':
-				case 'code':
-					return inline.text;
-				case 'break':
-					return ' ';
-				case 'strong':
-				case 'emphasis':
-				case 'link':
-					return plainText(inline.children);
-			}
-		})
-		.join('');
-}
-
 /** The anchors of an entry: its own, then those of its other names, which lead to it too. */
 export function entryAnchors({ anchor, heading }: Pick<Entry, 'anchor' | 'heading'>): string[] {
 	switch (heading.kind) {

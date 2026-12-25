@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { loadManual, type Section } from './manual.ts';
-import { plainText } from './manual-section.ts';
+import { plainText } from './text-pieces.ts';
 import { shownFrom, type ShownText, wholeSection } from './shown-text.ts';
 
 let commands: Section;
