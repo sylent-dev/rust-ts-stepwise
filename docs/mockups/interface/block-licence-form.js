@@ -18,7 +18,7 @@ const LICENCE_WRONG = {
   file: "Stepwise cannot open this file. Try a JPEG or a PNG photo.",
   none: "Stepwise cannot find a camera on this computer. Choose a photo instead.",
   refused: "Your browser blocks the camera. Allow it beside the address of this page, or choose a photo.",
-  busy: "The camera does not start. Close the other programs that use it, then try again.",
+  busy: "The camera does not respond. Close the other programs that use it, then try again.",
 };
 
 // What the camera sees, in the frame of the card: a drawn person stands for it until it runs.
