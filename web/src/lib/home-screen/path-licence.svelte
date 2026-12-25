@@ -27,17 +27,24 @@
 	/** What the card shows, once the learner has it. */
 	const card = $derived(licence && { licence, texts: cardTexts(licence), photo: undefined });
 
+	/** Whether the learner has it, whatever it says: a letter of their name changes nothing here. */
+	const earned = $derived(licence !== undefined);
+
 	/** What the card is drawn with. */
 	let parts = $state.raw<CardParts>();
 
-	// Loaded once there is a card to draw. Without it, the card stays white, and its panel, which
-	// needs the same, says that something went wrong.
+	/** Whether that could not load: the card is then white, and still opens its panel. */
+	let failed = $state(false);
+
+	// Loaded once there is a card to draw. The panel needs the same: it says that something went
+	// wrong.
 	$effect(() => {
-		if (!card || parts) return;
+		if (!earned) return;
 		loadCardParts().then(
 			(loaded) => (parts = loaded),
 			(error: unknown) => {
 				console.warn('licence: the card of the path could not be drawn', error);
+				failed = true;
 			}
 		);
 	});
@@ -55,12 +62,15 @@
 		<!-- Its tip is also its name for a screen reader: its drawing says nothing. -->
 		<button
 			type="button"
+			class:failed={failed && !parts}
 			title={t('home-licence')}
 			aria-haspopup="dialog"
 			aria-expanded={open}
 			onclick={onopen}
 		>
-			<CardCanvas {card} {parts} width={LICENCE.width} />
+			{#if parts}
+				<CardCanvas {card} {parts} width={LICENCE.width} finer={2} />
+			{/if}
 		</button>
 	{:else}
 		<div class="unearned" role="img" title={t('home-licence-unearned')}>?</div>
@@ -79,15 +89,20 @@
 		border-radius: inherit;
 	}
 
-	/* The white of the card until it is drawn. It grows a little under the pointer, by a transform,
-	   as the mock-up draws it, so that nothing moves around it. */
+	/* Nothing under the drawing, nor before it: a white behind it would flash as the screen opens,
+	   and show around its dark title in Night Desk. It grows a little under the pointer, by a
+	   transform, as the mock-up draws it, so that nothing moves around it. */
 	button {
 		display: block;
 		padding: 0;
 		border: 0;
-		background: var(--licence-card);
+		background: none;
 		color: var(--text);
 		transition: transform var(--duration-appear) var(--ease-appear);
+	}
+
+	.failed {
+		background: var(--licence-card);
 	}
 
 	/* Around the card: inside its edge, the ring would be lost on its dark title and its ribbon. */

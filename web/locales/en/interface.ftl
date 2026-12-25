@@ -77,7 +77,7 @@ home-stone = { $state ->
 # panel, then the one of the gray card with a question mark that keeps its place until then. Each is
 # also its name for a screen reader.
 home-licence = My licence
-home-licence-unearned = Every level leads here
+home-licence-unearned = Every level leads here.
 # The number of a chapter, over its name on its band, in small capitals: `CHAPTER IV`.
 # $number (String): its number, in Roman numerals.
 home-band-number = Chapter { $number }

@@ -4,7 +4,7 @@ import { level } from '#lib/progress/test-support.ts';
 import {
 	everyDone,
 	firstChosen,
-	lastOpen,
+	paintedPlaces,
 	romanNumeral,
 	squaresPassed,
 	stoneState
@@ -67,10 +67,17 @@ describe('a chapter done', () => {
 
 describe('the path painted', () => {
 	it('reaches the last level open', () => {
-		expect(lastOpen(new Map(), LEVELS)).toBe(1);
-		expect(lastOpen(done('first', 'second'), LEVELS)).toBe(3);
-		expect(lastOpen(done('first', 'third'), LEVELS)).toBe(4);
-		expect(lastOpen(done(...LEVELS), LEVELS)).toBe(4);
+		expect(paintedPlaces(new Map(), LEVELS)).toBe(1);
+		expect(paintedPlaces(done('first', 'second'), LEVELS)).toBe(3);
+		expect(paintedPlaces(done('first', 'third'), LEVELS)).toBe(4);
+	});
+
+	it('goes on to the licence once every level is done, not once a code has opened them all', () => {
+		expect(paintedPlaces(done(...LEVELS), LEVELS)).toBe(5);
+		const opened = new Map([['fourth', level({}, false, false, { openedByCode: true })]]);
+		expect(paintedPlaces(opened, LEVELS)).toBe(4);
+		const left = new Map([...done('first', 'second', 'third'), ...opened]);
+		expect(paintedPlaces(left, LEVELS)).toBe(4);
 	});
 });
 

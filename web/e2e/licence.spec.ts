@@ -51,7 +51,7 @@ function pathLicence(page: Page): Locator {
 
 /** The gray card in its place until every level is done. */
 function pathUnearned(page: Page): Locator {
-	return page.getByRole('img', { name: 'Every level leads here' });
+	return page.getByRole('img', { name: 'Every level leads here.' });
 }
 
 /** Whether a name is written on the licence of the path: the ink where the card writes it. */
@@ -194,6 +194,7 @@ test('Once every level is done, the end of the path opens the licence, and shows
 	await page.keyboard.press('Enter');
 	await expect(licencePanel(page)).toBeVisible();
 	await expect(nameField(licencePanel(page))).toBeFocused();
+	await expect(card.locator('canvas')).toBeVisible();
 	expect(await isNamed(card)).toBe(false);
 	await page.keyboard.type('Zoé Moreau');
 	await expect.poll(() => isNamed(card)).toBe(true);
@@ -210,6 +211,21 @@ test('Once every level is done, the end of the path opens the licence, and shows
 	await expect(card).toHaveCSS('transform', 'none');
 	await card.click();
 	await expect(nameField(licencePanel(page))).toHaveValue('Zoé Moreau');
+});
+
+test('A learner who has the licence keeps it at the end of the path, a new level left to do', async ({
+	page
+}) => {
+	await page.goto('');
+	await saveProgress(page, levelsDone(LEVELS.filter((name) => name !== LAST_LEVEL.name)));
+	await page.evaluate((levels) => {
+		const licence = { earned: '2027-01-21', levels, chapters: 11, name: 'Zoé Moreau', version: 1 };
+		localStorage.setItem('stepwise.licence', JSON.stringify(licence));
+	}, LEVELS.length - 1);
+	await page.goto('levels');
+	await expect(pathLicence(page)).toBeInViewport();
+	await expect(pathUnearned(page)).toHaveCount(0);
+	await expect.poll(() => isNamed(pathLicence(page))).toBe(true);
 });
 
 test('A learner who had done every level earns the licence on the home screen, and Clear all progress takes it', async ({

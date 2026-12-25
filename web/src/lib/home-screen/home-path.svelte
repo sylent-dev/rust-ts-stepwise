@@ -31,7 +31,7 @@
 	import type { PathLevel } from './path-level-files.ts';
 	import {
 		everyDone,
-		lastOpen,
+		paintedPlaces,
 		romanNumeral,
 		squaresPassed,
 		stoneState,
@@ -119,11 +119,8 @@
 	/** The places that the line of the path goes through: every stone, then the licence. */
 	const stops = $derived([...layout.stones, layout.licence]);
 
-	/**
-	 * How many of them the paint reaches, a ghost from there: up to the last level open, and to the
-	 * licence once every level is done.
-	 */
-	const painted = $derived(everyDone(progress, names) ? stops.length : lastOpen(progress, names));
+	/** How many of them the paint reaches, a ghost from there. */
+	const painted = $derived(paintedPlaces(progress, names));
 
 	/** The place of the level chosen, where the robot stands. */
 	const shown = $derived(layout.stones[chosen - 1]);

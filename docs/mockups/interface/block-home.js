@@ -271,7 +271,7 @@ function homeWindow({ chosen: level = HOME_TO_PLAY, tip, long = false, game = fa
           ${game ? `<path class="${allDone ? "" : "is-ghost"}" d="M${last.x} ${last.y}h${HOME_LICENCE.away}"/>` : ""}
         </svg>
         ${stones.map(stone => homeStone(stone, level, tip)).join("")}
-        ${game ? `<button type="button" class="home-licence ${allDone ? "" : "is-locked"}" style="left:${last.x + HOME_LICENCE.away}px;top:${last.y - HOME_LICENCE.height / 2}px" title="${allDone ? "My licence" : "Every level leads here"}">${allDone ? smallLicence() : "<span>?</span>"}</button>` : ""}
+        ${game ? `<button type="button" class="home-licence ${allDone ? "" : "is-locked"}" style="left:${last.x + HOME_LICENCE.away}px;top:${last.y - HOME_LICENCE.height / 2}px" title="${allDone ? "My licence" : "Every level leads here."}">${allDone ? smallLicence() : "<span>?</span>"}</button>` : ""}
         <img class="home-robot" src="world-elements/daylight/robot.svg" alt="" style="${homeRobotPlace(shown)}">
       </div></div>
       <div class="home-side">${homePanel(chapters, shown, code)}</div>

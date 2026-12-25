@@ -13,9 +13,11 @@
 		parts: CardParts | undefined;
 		/** Its width, in pixels of the page. */
 		width: number;
+		/** How many times finer than the screen it is drawn, for a card that grows. */
+		finer?: number;
 	}
 
-	let { card, parts, width }: Props = $props();
+	let { card, parts, width, finer = 1 }: Props = $props();
 
 	/** How much smaller than the units of its drawing it shows. */
 	const scale = $derived(width / CARD.width);
@@ -23,8 +25,8 @@
 	/** A whole number of pixels: between two of them, the browser would blur the drawing. */
 	const height = $derived(Math.floor(CARD.height * scale));
 
-	/** How many pixels of the screen a pixel of the page takes, its zoom included. */
-	const density = $derived(devicePixelRatio.current ?? 1);
+	/** How many points of the drawing a pixel of the page holds, the zoom of the page included. */
+	const density = $derived(finer * (devicePixelRatio.current ?? 1));
 
 	let canvas = $state<HTMLCanvasElement>();
 

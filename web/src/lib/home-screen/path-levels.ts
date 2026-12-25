@@ -52,10 +52,15 @@ export function everyDone(progress: Progress, levels: readonly string[]): boolea
 }
 
 /**
- * The last level open, up to which the path is painted, a ghost after it: the first level, at
- * least, which is always open.
+ * How many places of the path its paint reaches, a ghost after them: the stones up to the last
+ * level open, and the licence too once every level is done.
  */
-export function lastOpen(progress: Progress, levels: readonly string[]): number {
+export function paintedPlaces(progress: Progress, levels: readonly string[]): number {
+	return everyDone(progress, levels) ? levels.length + 1 : lastOpen(progress, levels);
+}
+
+/** The last level open: the first level, at least, which is always open. */
+function lastOpen(progress: Progress, levels: readonly string[]): number {
 	for (let number = levels.length; number > 1; number -= 1) {
 		if (isOpen(progress, levels, number)) return number;
 	}

@@ -31,7 +31,7 @@ const STONE_RADIUS = 22;
 /** How far above the center of a stone the robot stands, astride its top. */
 export const ROBOT_RISE = STONE_RADIUS;
 
-/** The size of the licence at the end of the path, which its card has at that width. */
+/** The size of the licence at the end of the path, in the proportions of its card. */
 export const LICENCE = { width: 176, height: 110 };
 
 /** How far from the center of the last stone the licence starts, on its row. */
