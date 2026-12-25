@@ -11,14 +11,14 @@ const LONGEST_NAME = 25;
 const WEBCAM_SECONDS = 3;
 const LICENCE_NOTE = "Both are optional, and never sent. Your name is saved in this browser. Without a name, the licence has a dotted line where you can write it by hand. Your photo is forgotten when you close this panel.";
 const LICENCE_PHOTO_NOTE = "On the licence, drag your photo to place it. It is never sent, and it is forgotten when you close this panel.";
-const WEBCAM_ASKING = "Your browser asks if Stepwise can use the camera: allow it.";
-const WEBCAM_NOTE = `Look at the camera: the photo is taken ${WEBCAM_SECONDS} seconds after you press the button. The camera turns off right after, and your photo is never sent.`;
+const WEBCAM_ASKING = "If your browser asks whether Stepwise can use the camera, allow it.";
+const WEBCAM_NOTE = `Press Take the photo, then look at the camera: the photo is taken ${WEBCAM_SECONDS} seconds later. The camera then turns off, and your photo is never sent.`;
 const LICENCE_WRONG = {
   large: "This photo is too large. Choose a smaller one.",
   file: "Stepwise cannot open this file. Try a JPEG or a PNG photo.",
   none: "Stepwise cannot find a camera on this computer. Choose a photo instead.",
-  refused: "Your browser blocks the camera. Allow it beside the address of this page, or choose a photo.",
-  busy: "The camera does not respond. Close the other programs that use it, then try again.",
+  refused: "The camera is blocked. Allow it beside the address of this page, or in the settings of this computer. You can also choose a photo.",
+  busy: "The camera does not respond. Check that it is connected and that no other application uses it, then try again.",
 };
 
 // What the camera sees, in the frame of the card: a drawn person stands for it until it runs.
