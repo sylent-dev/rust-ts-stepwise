@@ -43,11 +43,12 @@ export function squaresPassed(
 }
 
 /**
- * Whether every level of a chapter is done, by their stable names: its number on its band takes
- * the amber of the path.
+ * Whether every one of these levels is done, by their stable names: those of a chapter, whose
+ * number on its band takes the amber of the path, or all of them, whose path is painted up to the
+ * licence.
  */
-export function chapterDone(progress: Progress, chapter: readonly string[]): boolean {
-	return chapter.every((name) => progressOf(progress, name).done);
+export function everyDone(progress: Progress, levels: readonly string[]): boolean {
+	return levels.every((name) => progressOf(progress, name).done);
 }
 
 /**

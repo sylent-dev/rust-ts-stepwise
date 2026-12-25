@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { CARD } from '#lib/licence/card-drawing.ts';
 import {
 	layOutPath,
+	LICENCE,
 	pathKey,
 	pathThrough,
 	stoneFrom,
@@ -65,7 +67,6 @@ describe('the layout of the path', () => {
 			[69, 70]
 		]);
 		expect(rows(layout)).toContainEqual([46, 47]);
-		expect(layout.height).toBe(stone(layout, 70).y + 46);
 	});
 
 	it('gives each chapter one band, over its rows and to the ends where the path turns', () => {
@@ -74,6 +75,38 @@ describe('the layout of the path', () => {
 			{ chapter: 0, left: 48, top: 12, width: 204, height: 118 },
 			{ chapter: 1, left: 48, top: 142, width: 804, height: 248 }
 		]);
+	});
+});
+
+describe('the licence at the end of the path', () => {
+	it('follows the last stone on its row, whichever way the row goes', () => {
+		const right = layOutPath([3]);
+		expect(right.licence).toStrictEqual({ x: 390, y: 98, way: 1, left: 390, top: 43 });
+		const left = layOutPath([8, 3]);
+		expect(stone(left, 11)).toMatchObject({ x: 600, y: 228, way: -1 });
+		expect(left.licence).toStrictEqual({ x: 510, y: 228, way: -1, left: 334, top: 173 });
+	});
+
+	it('takes the next row when it would pass the bands, the path turning before it', () => {
+		// After a stone at 500, it ends at 766; after one at 600, it would end at 866, past 852.
+		expect(layOutPath([5]).licence).toMatchObject({ y: 98, left: 590 });
+		const layout = layOutPath([6]);
+		expect(layout.licence).toStrictEqual({ x: 800, y: 228, way: -1, left: 646, top: 173 });
+		expect(pathThrough([stone(layout, 6), layout.licence])).toBe(
+			'M600 98L800 98A65 65 0 0 1 800 228L800 228'
+		);
+		expect(layOutPath([8, 6]).licence).toMatchObject({ x: 100, y: 358, way: 1, left: 78 });
+	});
+
+	it('stands beside the level 70 of the game, the path going on under it', () => {
+		const layout = layOutPath(GAME);
+		const last = stone(layout, 70);
+		expect(layout.licence).toMatchObject({ x: last.x + 90, y: last.y, left: last.x + 90 });
+		expect(layout.height).toBeGreaterThan(layout.licence.top + LICENCE.height);
+	});
+
+	it('has the size of its card', () => {
+		expect(LICENCE.height).toBe(Math.floor((CARD.height * LICENCE.width) / CARD.width));
 	});
 });
 
@@ -113,7 +146,7 @@ describe('the line of the path', () => {
 		);
 	});
 
-	it('is nothing for fewer than two stones', () => {
+	it('is nothing for fewer than two places', () => {
 		expect(pathThrough(layOutPath([1]).stones)).toBe('');
 		expect(pathThrough([])).toBe('');
 	});

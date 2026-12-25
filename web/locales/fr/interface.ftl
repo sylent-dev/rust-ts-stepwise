@@ -47,6 +47,8 @@ home-stone = { $state ->
         [locked] { $level }, verrouillé
        *[open] { $level }, à jouer
     }
+home-licence = Mon permis
+home-licence-unearned = Tous les niveaux mènent ici
 home-band-number = Chapitre { $number }
 home-chapter = Chapitre { $number } · { $title }
 home-play = Jouer

@@ -2,9 +2,10 @@
 // rows, left to right then back, the path turning at the ends of the rows only. A chapter that
 // doesn't fit in the room left on its row starts the next row, the path running on to the end of
 // its row; one longer than a row starts a row and has rows of its own, in one tall band, and the
-// next chapter starts a row after it. Laid out from the number of levels of each chapter alone,
-// so that adding levels or chapters needs no new design; in the pixels of the path, which the
-// screen draws as they are. The reference is the mock-up, docs/mockups/interface/block-home.js.
+// next chapter starts a row after it. The path ends at the robot driving licence, after the last
+// stone. Laid out from the number of levels of each chapter alone, so that adding levels or
+// chapters needs no new design; in the pixels of the path, which the screen draws as they are. The
+// reference is the mock-up, docs/mockups/interface/block-home.js.
 
 import type { TabPress } from '#lib/shell/tab-keys.ts';
 
@@ -24,11 +25,17 @@ const ROW_END = 800;
 /** The width of the path, its bands and its half-turns within it. */
 export const PATH_WIDTH = 900;
 
-/**
- * How far above the center of a stone the robot stands, astride its top: half a stone of 44
- * pixels.
- */
-export const ROBOT_RISE = 22;
+/** Half a stone of 44 pixels. */
+const STONE_RADIUS = 22;
+
+/** How far above the center of a stone the robot stands, astride its top. */
+export const ROBOT_RISE = STONE_RADIUS;
+
+/** The size of the licence at the end of the path, which its card has at that width. */
+export const LICENCE = { width: 176, height: 110 };
+
+/** How far from the center of the last stone the licence starts, on its row. */
+const LICENCE_GAP = 90;
 
 /**
  * The room that the title of a stone takes on its right, from its center, as the mock-up keeps it:
@@ -39,8 +46,8 @@ const TITLE_ROOM = 260;
 /** The height of the first row, under the number and the name of its chapter. */
 const FIRST_ROW = 98;
 
-/** The room under the last row, for the squares of the maps under its stones. */
-const AFTER_LAST_ROW = 46;
+/** The room under the last row, for the licence, taller than a stone and the squares of its maps. */
+const AFTER_LAST_ROW = 80;
 
 /**
  * How far a band reaches past its stones: to each side; above them, for the number and the name
@@ -54,16 +61,26 @@ const BAND_UNDER = 32;
 /** The way a row goes: to the right, or back to the left. */
 type Way = 1 | -1;
 
-/** The stone of a level, by its center. */
-export interface Stone {
-	/** The number of its level, from 1. */
-	readonly number: number;
-	/** The place of its chapter among the chapters, from 0. */
-	readonly chapter: number;
+/** A place that the line of the path goes through. */
+export interface Stop {
 	readonly x: number;
 	readonly y: number;
 	/** The way its row goes, where the path turns after its last stone. */
 	readonly way: Way;
+}
+
+/** The stone of a level, by its center. */
+export interface Stone extends Stop {
+	/** The number of its level, from 1. */
+	readonly number: number;
+	/** The place of its chapter among the chapters, from 0. */
+	readonly chapter: number;
+}
+
+/** The licence at the end of the path: where the line stops, under the card, and its corner. */
+export interface PathEnd extends Stop {
+	readonly left: number;
+	readonly top: number;
 }
 
 /** The band of a chapter, behind its stones. */
@@ -76,16 +93,17 @@ export interface Band {
 	readonly height: number;
 }
 
-/** The path of the levels: their stones in the order of the levels, the bands, its height. */
+/** The path of the levels: their stones in the order of the levels, the bands, its end, its height. */
 export interface PathLayout {
 	readonly stones: readonly Stone[];
 	readonly bands: readonly Band[];
+	readonly licence: PathEnd;
 	readonly height: number;
 }
 
-/** The end of the rows where the path turns after a stone, on the side its row goes. */
-function turnAt(stone: Stone): number {
-	return stone.way > 0 ? ROW_END : ROW_START;
+/** The end of the rows where the path turns after a place, on the side its row goes. */
+function turnAt(stop: Stop): number {
+	return stop.way > 0 ? ROW_END : ROW_START;
 }
 
 /** The band behind `stones`, which reaches the ends of the rows where the path turns in it. */
@@ -102,6 +120,27 @@ function bandOf(chapter: number, stones: readonly Stone[]): Band {
 		width: Math.max(...xs) + BAND_SIDE - left,
 		height: last + BAND_UNDER - top
 	};
+}
+
+/**
+ * The licence after the last place of the path: on its row, no further than a band reaches, or, as
+ * a stone would stand there, at the end where the next row starts.
+ */
+function licenceAfter(last: Stop): PathEnd {
+	const room = Math.abs(turnAt(last) - last.x) + BAND_SIDE;
+	if (room >= LICENCE_GAP + LICENCE.width) {
+		const x = last.x + last.way * LICENCE_GAP;
+		return licenceAt({ x, y: last.y, way: last.way }, x);
+	}
+	const way = last.way > 0 ? -1 : 1;
+	const x = turnAt(last);
+	return licenceAt({ x, y: last.y + ROW_STEP, way }, x - way * STONE_RADIUS);
+}
+
+/** The licence where the line stops, its side towards the path at `side`. */
+function licenceAt(stop: Stop, side: number): PathEnd {
+	const left = stop.way > 0 ? side : side - LICENCE.width;
+	return { ...stop, left, top: stop.y - LICENCE.height / 2 };
 }
 
 /** Lays out the path of chapters of `chapters` levels each, in their order. */
@@ -142,16 +181,17 @@ export function layOutPath(chapters: readonly number[]): PathLayout {
 		stones.push(...own);
 		if (own.length > 0) bands.push(bandOf(chapter, own));
 	});
-	return { stones, bands, height: y + AFTER_LAST_ROW };
+	const licence = licenceAfter(stones.at(-1) ?? { x, y, way });
+	return { stones, bands, licence, height: licence.y + AFTER_LAST_ROW };
 }
 
 /**
- * The line of the path through `stones`, in their order, as the `d` of an SVG path: a line along
- * a row, and from the last stone of a row, on to its end, a half-turn and back to the first stone
- * of the next row, which stands at that end. Nothing for fewer than two stones.
+ * The line of the path through `stops`, in their order, as the `d` of an SVG path: a line along
+ * a row, and from the last place of a row, on to its end, a half-turn and back to the first place
+ * of the next row, which stands at that end. Nothing for fewer than two places.
  */
-export function pathThrough(stones: readonly Stone[]): string {
-	const [first, ...others] = stones;
+export function pathThrough(stops: readonly Stop[]): string {
+	const [first, ...others] = stops;
 	if (!first || others.length === 0) return '';
 	const radius = ROW_STEP / 2;
 	let line = `M${String(first.x)} ${String(first.y)}`;

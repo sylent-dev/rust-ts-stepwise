@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Progress } from '#lib/progress/progress.ts';
 import { level } from '#lib/progress/test-support.ts';
 import {
-	chapterDone,
+	everyDone,
 	firstChosen,
 	lastOpen,
 	romanNumeral,
@@ -55,13 +55,13 @@ describe('the squares of a level', () => {
 
 describe('a chapter done', () => {
 	it('has every level done', () => {
-		expect(chapterDone(done('first', 'second'), ['first', 'second'])).toBe(true);
-		expect(chapterDone(done('first', 'third'), ['first', 'second'])).toBe(false);
+		expect(everyDone(done('first', 'second'), ['first', 'second'])).toBe(true);
+		expect(everyDone(done('first', 'third'), ['first', 'second'])).toBe(false);
 	});
 
 	it('is not done once a level is only started', () => {
 		const progress = new Map([['first', level({ 1: 'forward()\n' })]]);
-		expect(chapterDone(progress, ['first'])).toBe(false);
+		expect(everyDone(progress, ['first'])).toBe(false);
 	});
 });
 
