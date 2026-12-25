@@ -124,8 +124,8 @@ function manualFind(query, language) {
     if (byName.length) { found.push(...byName); continue; }
     const name = item.names.join(", ");
     const heading = manualFold(name.replaceAll("`", ""));
-    // Its names together: `red yellow` for *red, yellow, blue*.
-    if (words.every(word => heading.includes(word))) {
+    // Its names together: `red yellow` for *red, yellow, blue*, whose commas are never found.
+    if (words.some(manualHasLetters) && words.every(word => heading.includes(word))) {
       found.push({ ...item, name, marks: words.map(word => [heading.indexOf(word), heading.indexOf(word) + word.length]) });
       continue;
     }

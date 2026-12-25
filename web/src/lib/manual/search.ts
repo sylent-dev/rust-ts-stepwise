@@ -77,7 +77,8 @@ function byNames({ names, heading, language, section, anchor }: Findable, query:
 		const spans = inName(name, query);
 		return spans ? [{ ...place, language, name: markedText(name.pieces, spans) }] : [];
 	});
-	if (each.length > 0) return each;
+	// The commas between the names are those of the list, no sign of the code to find.
+	if (each.length > 0 || query.words.every(isSign)) return each;
 	const spans = inName(heading, query);
 	return spans ? [{ section, anchor, language, name: markedText(heading.pieces, spans) }] : [];
 }

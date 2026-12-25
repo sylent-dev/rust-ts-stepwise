@@ -109,6 +109,8 @@ describe('the names found', () => {
 		expect(group?.results.map(({ anchor, name }) => [anchor, read(name)])).toEqual([
 			['red', '[red], [yellow], blue']
 		]);
+		// The commas that the list writes between them are never found.
+		expect(opened(names(','))).not.toContain('commands#red');
 		// One of them holds both: it is found alone.
 		expect(opened(names('left clear'))).toEqual(['commands#left_is_clear']);
 	});
