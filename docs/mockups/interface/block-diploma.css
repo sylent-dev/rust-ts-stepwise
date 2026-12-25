@@ -14,6 +14,12 @@
 .lic-photo { position: absolute; left: 40px; top: 142px; width: 232px; height: 298px; overflow: hidden; border-radius: 12px; }
 /* The frame of a manga, so that a white background never melts into the card. */
 .lic-photo:not(.is-robot)::after { content: ""; position: absolute; inset: 0; border: 3px solid var(--licence-ink); border-radius: 12px; pointer-events: none; }
+/* Two other ways to part them (the tab Photo frame, still open): a thin gray line, or the light gray of the
+   words that the learner drives with in place of the white of the manga. */
+:root[data-frame="gray"] .lic-photo:not(.is-robot)::after { border: 2px solid var(--licence-line); }
+:root[data-frame="tint"] .lic-photo:not(.is-robot)::after { content: none; }
+:root[data-frame="tint"] .lic-photo:not(.is-robot) { background: var(--licence-chip); }
+:root[data-frame="tint"] .lic-photo:not(.is-robot) img { mix-blend-mode: multiply; }
 .lic-photo img { position: relative; display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
 .lic-fields { position: absolute; left: 312px; top: 134px; display: grid; grid-template-columns: 1fr 1fr; gap: 14px 22px; width: 584px; }
 .lic-field :is(small, b) { display: block; white-space: nowrap; }
