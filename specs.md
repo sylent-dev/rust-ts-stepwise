@@ -167,6 +167,7 @@ The errors that depend on the values (a wall in front, a division by zero, a con
 | Level | `/levels/18` | The code editor with its controls, the map, the console and the variables panel; the goal opens from the header, the legend from a button on the map (see [Level screen](#level-screen)). |
 | Sandbox | `/sandbox` | The level screen without goal, on an open map. |
 | Manual | `/manual/commands` | The manual of the language, a page per section (see [Manual](#manual)). |
+| Journal | `/journal` | The journal of a session with a class: what it keeps, and the buttons that start it, export it and clear it. No screen leads there while it is off (see [Session journal](#session-journal)). |
 
 The address of a level holds its number, as the interface writes it (`18. Paint a square`): short to say and to share, and the same in every language of the interface. It counts the levels, so a level added later shifts the addresses with the numbers, and the address always says what the screen says. Nothing saved follows it: the progress, the code and the level codes stay under the stable name of each level (decided on 2026-11-17, rather than the stable name in the address: hardly anyone keeps a link to a level, which only opens for a learner who has unlocked it). The maps of a level share its page. An address that leads to none of these screens, mistyped or of a level after the last, shows a message with the way back (see [Error handling](#error-handling)).
 
@@ -416,6 +417,56 @@ A panel in the middle of the screen, over a veil, opened from the title screen, 
 
 A small panel in the middle of the screen, over a veil, opened by the signature of the title screen, by **About** in the header of the home screen or by **Help › About Stepwise**, on a level or in the sandbox; Escape, **×** or a click on the veil closes it. Under its title, *Made by Sylent* and the address of the website of the owner, `www.sylent.art`, its one link, which opens in another tab; then a sentence on how Stepwise is shared: the program is free software, the levels and the drawings are under Creative Commons, without warranty; and last, small and gray, the version and the day this website was built, *"Version 0.1.0 · 24 December 2026"*: the number changes with a release alone, and the website with each merge, so the day says where it stands (the owner, 2026-12-24). No link to the source code nor to the licenses, which the README and the repository give (decided by the owner on 2026-12-24). It rises a little as it opens, unlike the other panels (see [Motion](docs/design-system.md#motion)).
 
+### Session journal
+
+What happens in the game during a session with a class, written down in the browser, so that the owner sees where the game blocks beginners, and shows the class its own numbers at the end: the walls bumped into, the error met the most (the owner, 2026-12-28, for the test with a class of 2027-01-21). It tests the game, never the learners: nothing in it says who played, and the numbers shown are those of the whole class, never those of one learner, nor a ranking.
+
+- **Off by default**, and turned on by an address of its own, `/journal`, which no screen names nor leads to while it is off. Its page says in a few lines what the journal keeps and what it never keeps, so that a learner knows it before it starts, with **Start the journal**. Once started, it runs in every tab where Stepwise is open, a reload included, until it is cleared.
+- **While it runs**, a discreet mark says so on every screen, and leads to its page, which then has two buttons:
+  - **Export the journal** downloads its file. The journal goes on: a file exported later holds everything that the one before holds.
+  - **Clear the journal…** asks for a confirmation, then erases every event and turns the journal off, as at a first visit, so that a computer of a classroom keeps nothing. Clearing it is the one way to turn it off.
+- **Clear all progress** leaves the journal alone, which isn't progress, and clearing the journal leaves the progress alone.
+- **What it keeps** is a list of events, as they happen: the totals are computed afterwards, from the files, never in the game. Each event has an identifier of its own, its time and the stable name of the level (`first-steps`, never its number), or `sandbox`:
+
+  | Event | When | What it adds |
+  |---|---|---|
+  | `level-opened` | The screen of a level, or the sandbox, opens, a reload included. A level still locked, which shows its message, isn't opened. | |
+  | `level-done` | A level that wasn't done becomes done, every map passed: once, never again for a level already done. | |
+  | `program` | A program ends: one event for each, whatever its number of steps, so that **Instant** isn't slowed. | The map, whether **Run** or **Step** started it, when it started, how it ended, its errors, its steps, and the cells that the robot moved by. |
+  | `hint-shown` | The learner asks for the hint, and it shows. | |
+  | `manual-opened` | The manual opens, in the drawer or in its tab. Its links and its search, once it is open, add nothing. | Where it opened, and at which place (`loops#while`). Opened from the home screen, it has no level. |
+
+- **How a program ends**: `passed`; `goal-not-met`; `ended`, in the sandbox, which has no goal; `error`, while it runs; `refused` by the checks, without a step; or `stopped` by the learner before its end, by **Reset**, by another map or another screen, or by a page closed or reloaded. **Pause** ends nothing. The programs of the examples of the manual are none of the learner's, and aren't kept.
+- **An error** is kept as the code that the core gives it, never with the values that its message shows, which may come from the code of the learner: `bump` for a wall, `unknown-name` without the name. A program refused keeps the code of every error that the checks found, each once, in the order of the program.
+- **What it never keeps**: the name written on the licence, the code of the learner or any part of it, what `print` shows, a level code typed, and anything about the computer or its browser. Nothing is sent: the file leaves the browser by the hand of someone.
+- **File**: `stepwise-a7f3c2.json`, after the first six characters of the identifier of the session, drawn at random as the journal starts: two files of a class so hardly ever have the same name. It holds the version of its format, that identifier, whether the journal was full, and the events. The times are in UTC, as JSON usually writes them:
+
+  ```json
+  {
+    "format": 1,
+    "session": "a7f3c29e51b04d68",
+    "full": false,
+    "events": [
+      { "id": "5e0c1b7a", "at": "2027-01-21T13:04:10.120Z", "level": "first-steps", "type": "level-opened" },
+      {
+        "id": "c92f04d3",
+        "at": "2027-01-21T13:05:42.310Z",
+        "level": "first-steps",
+        "type": "program",
+        "map": 1,
+        "by": "run",
+        "startedAt": "2027-01-21T13:05:38.905Z",
+        "end": "error",
+        "errors": ["bump"],
+        "steps": 5,
+        "cells": 4
+      }
+    ]
+  }
+  ```
+
+- **Limit**: 3,000 events, about 600 kB, one every four seconds during three hours and a half; the browser keeps about 5 MB for the whole website, so the journal never takes the place of the progress. Once full, it keeps what it has and writes no more, and its page and its file say so: the start of a session tells the most about beginners, over the oldest events dropped.
+
 ### Interface language
 
 The interface is in English and in French (step 31 of the [roadmap](roadmap.md)). Every text of the interface, the error messages, the levels and the manual included, comes from translation files (English is the reference), so that a language is added without a change of the code.
@@ -531,6 +582,7 @@ Stepwise has no files of its own on the learner's computer: everything is kept i
 | Code | The code and the breakpoints of each level and of the sandbox. |
 | Licence | The day the [robot driving licence](#robot-driving-licence) was earned, the counts of the levels and of the chapters that day, and the name written on it; never the photo. |
 | Settings | The language, once chosen, the theme, the speed, **Sounds**, **Music**. |
+| Journal | Only once a [session journal](#session-journal) has started: its identifier and its events. |
 
 The levels and the manual are files of the website, written in the repository.
 
@@ -547,6 +599,7 @@ An error of the program starts with its family, as Python names its errors and w
 | An infinite loop | The program keeps running visibly until **Pause** or **Reset**; the page stays responsive. |
 | A recursion that never ends | Stopped at 200 nested calls with an error. |
 | The browser refuses `localStorage` (blocked by a setting of the browser or by a rule of the school, or full) | Stepwise works; a banner of one line across the whole width, at the top of the title screen and under the header of the home screen, of the level screen and of the sandbox, says *"Your progress cannot be saved in this browser and will be lost when you close or reload this page."* The manual shows none: it has no header, nothing is saved from it, and it opens in a tab of its own, where a banner just hidden on the level would come back (decided on 2026-11-18). It takes its height from the content (on the level screen, from the editor and the console; the map keeps its size). **×** hides it until the next visit, which is the next time the page is loaded: that choice can't be saved either, so the page remembers it only while it stays open, from a screen to the next (decided on 2026-11-18). When the storage fills up during a visit, the banner appears at the first save that fails. Pale amber, the soft tone of the accent, without icon: a warning, not an error. A private window isn't such a case: today's browsers save there and clear everything when the window closes, and a page can't tell that it is in one, so no banner shows and the progress is lost with the window (noted on 2026-11-18); the code of their level, which the teacher gives, brings the learner back to it (see [Levels and progression](#levels-and-progression)). |
+| The browser refuses to keep the [session journal](#session-journal) (blocked, or full) | The game goes on as if nothing had happened, without the banner of the progress, which may still be saved. The journal goes on in the memory of the page until it is reloaded or closed, and its page says to export it before. |
 | The file chosen as a photo isn't a picture, or one that this browser can't read | The card stays as it was; *"Stepwise cannot open this file. Try a JPEG or a PNG photo."* takes the place of the note under the buttons, until another file is chosen. |
 | Saved data that can't be read (damaged, or of an unknown version) | Ignored: the defaults are used, without error; the bad data stays until the next save replaces it. |
 | A level file that isn't valid | The level is shown as unavailable in its chapter; the other levels work. The reason is written to the console of the browser, in English, for the author of the level. The tests check every level file, so this shouldn't reach the website. |
