@@ -245,7 +245,7 @@ const homeRoman = number => [[10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"]
 // `settings` marks the link of the settings as open. The path of the game ends at the licence to drive the
 // robot (the owner, 2026-12-24, over the count of the header and one more link), a gray card until every
 // level is done.
-function homeWindow({ chosen: level = HOME_TO_PLAY, tip, long = false, game = false, partial = HOME_TO_PLAY, code = "empty", size = [1280, 720], done = HOME_TO_PLAY - 1, open = HOME_TO_PLAY, banner = "", overlay = "", settings = false } = {}) {
+function homeWindow({ chosen: level = HOME_TO_PLAY, tip, long = false, game = false, partial = HOME_TO_PLAY, code = "empty", size = [1280, 720], done = HOME_TO_PLAY - 1, open = HOME_TO_PLAY, banner = "", overlay = "", settings = false, journal = false } = {}) {
   homeDone = done;
   homeOpen = open;
   homePartial = partial;
@@ -258,6 +258,7 @@ function homeWindow({ chosen: level = HOME_TO_PLAY, tip, long = false, game = fa
     <header class="app-header">
       <a class="app-back" title="Title screen">${appWordmark(21)}</a>
       <span class="home-count">${done} of ${stones.length} levels done</span>
+      ${journal ? appJournalMark() : ""}
       <nav class="home-links">${["Sandbox", "Manual", "About", "Settings"].map(item => `<button type="button" class="app-menu ${settings && item === "Settings" ? "is-open" : ""}">${item}</button>`).join("")}</nav>
       <div class="app-progress"><i style="width:${(100 * done / stones.length).toFixed(1)}%"></i></div>
     </header>

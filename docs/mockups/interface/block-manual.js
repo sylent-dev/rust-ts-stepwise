@@ -145,11 +145,11 @@ const manualList = (query, { here, picked = 0, open = 2, language = "en" } = {})
 // so does the logo.
 // `query` is a search typed, `result` its result chosen with the arrows.
 // `open` is the number of the section shown, one of MANUAL_PAGES.
-function manualWindow({ size = [1280, 720], back = "18. Paint a square", query = "", result = 0, open = 2 } = {}) {
+function manualWindow({ size = [1280, 720], back = "18. Paint a square", query = "", result = 0, open = 2, journal = false } = {}) {
   const page = MANUAL_PAGES[open];
   return `<div class="app-window manual-window ${size[0] >= LARGE_FROM ? "is-large" : ""}" data-page="${open}" style="width:${size[0]}px;height:${size[1]}px">
     <div class="manual-body">
-      <aside class="manual-side">${back ? `<div class="manual-name">${appWordmark(21)}</div>` : `<a class="manual-name is-home" title="All levels">${appWordmark(21)}</a>`}${manualSearch(query)}<div class="manual-list">${manualList(query, { here: page.anchors[0], picked: result, open })}</div><button type="button" class="manual-back"><span>${back ? `Back to ${back}` : "Back to All levels"}</span></button></aside>
+      <aside class="manual-side">${back ? `<div class="manual-name">${appWordmark(21)}</div>` : `<a class="manual-name is-home" title="All levels">${appWordmark(21)}</a>`}${journal ? appJournalMark() : ""}${manualSearch(query)}<div class="manual-list">${manualList(query, { here: page.anchors[0], picked: result, open })}</div><button type="button" class="manual-back"><span>${back ? `Back to ${back}` : "Back to All levels"}</span></button></aside>
       <div class="manual-content"><div class="manual-laid-out"><article class="manual-text">${page.article()}</article></div></div>
       ${size[0] >= MANUAL_BUDDY_FROM ? manualBuddy() : ""}
     </div>
