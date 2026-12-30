@@ -1,0 +1,45 @@
+/* The mark of the session journal, at the right end of a header: gray, as high as what is clicked there. */
+.app-window .app-journal-mark { display: flex; align-items: center; justify-content: center; gap: var(--space-6); height: 30px; min-width: 30px; margin-left: auto; padding: 0 var(--space-8); background: none; border: 0; border-radius: var(--radius); color: var(--weak); font-size: var(--size-small); font-weight: var(--weight-control); }
+.app-window .app-journal-mark:is(:hover, .is-open) { background: var(--band-hover); color: var(--text); }
+.app-window .app-journal-mark:is(.is-icon, .is-dot) { padding: 0; }
+.app-journal-mark i, .journal-status i { flex: none; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+/* What stands at the right end of the header keeps its place, the mark just before it. */
+.app-window .app-journal-mark + .app-gear { margin-left: var(--space-4); }
+.app-journal-mark + .home-links { margin-left: var(--space-4); }
+/* On the title screen, before EN · FR, whose width never changes. */
+.title-stage > .app-journal-mark { position: absolute; z-index: 3; top: var(--space-12); right: calc(var(--space-12) + 30px + var(--space-8) + 72px + var(--space-4)); }
+/* In the manual, at the right end of the row of the name. */
+.manual-side { position: relative; }
+.manual-side > .app-journal-mark { position: absolute; top: 8px; right: var(--space-12); }
+
+/* The page of the journal: one column in the middle of the screen, read from top to bottom. */
+.journal-page { flex: 1; min-height: 0; display: grid; align-items: center; overflow: hidden auto; background: var(--surface); }
+.journal-column { box-sizing: border-box; width: 720px; margin: 0 auto; padding: var(--space-40) 0; }
+/* The headings of the window, never those of the page of the mock-up around it. */
+.app-window .journal-column h1 { margin: 0 0 var(--space-8); color: var(--text); font: var(--weight-strong) var(--size-display)/var(--line-title) var(--font-text); }
+.app-window .journal-list h2 { margin: 0 0 var(--space-12); color: var(--text); font: var(--weight-strong) var(--size-lead)/var(--line-title) var(--font-text); text-transform: none; letter-spacing: normal; }
+.journal-column p { margin: 0; }
+.journal-lead { font-size: var(--size-lead); line-height: var(--line-reading); }
+.journal-lead b { font-weight: var(--weight-strong); }
+
+.journal-buttons { display: flex; gap: var(--space-8); margin-top: var(--space-24); }
+.app-window .journal-buttons button { padding: var(--space-8) var(--space-16); }
+.app-window .journal-buttons button:disabled { color: var(--weak); opacity: .55; cursor: default; }
+/* Clear, apart from the two others, at the other end of the row. */
+.journal-buttons [data-journal="clear"] { margin-left: auto; }
+
+/* While it runs: its state, its buttons and its file, on a band of their own. */
+.journal-state { margin-top: var(--space-24); padding: var(--space-16) var(--space-16) var(--space-12); background: var(--band); border-radius: var(--radius); }
+.journal-status { display: flex; align-items: center; gap: var(--space-8); }
+.journal-status b { font-weight: var(--weight-strong); }
+.journal-status span { color: var(--weak); }
+.journal-state .journal-warning { margin-top: var(--space-12); padding: var(--space-8) var(--space-12); background: var(--accent-soft); border-radius: var(--radius); }
+.journal-state .journal-buttons { margin-top: var(--space-16); }
+.journal-state .journal-file { margin-top: var(--space-12); color: var(--weak); font-size: var(--size-small); }
+.app-window .journal-file code { color: var(--text); font: var(--weight-code) var(--size-code-in-text) var(--font-code); }
+
+.journal-lists { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-40); margin-top: var(--space-40); }
+.journal-list ul { display: grid; gap: var(--space-8); margin: 0; padding: 0; list-style: none; }
+.journal-list li { display: flex; gap: var(--space-8); line-height: var(--line-text); }
+.journal-list li svg { flex: none; margin-top: 2px; color: var(--weak); }
+.journal-column .journal-note { margin-top: var(--space-24); color: var(--weak); line-height: var(--line-text); }
