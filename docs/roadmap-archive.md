@@ -669,3 +669,7 @@ What the owner saw as their parents played for the first time (2026-12-24): noth
 ### 27j2. Search in the texts (#178)
 
 What the owner saw as their parents played for the first time (2026-12-24): the search of the manual knew only its names. It finds the words of its texts too, after its names, so that *tourner* leads to `turn_left()`; each word typed is looked for on its own (*tourner à gauche*); the look of a text found was chosen first on the mock-up. The word *répéter* is in the entry `repeat` of the French manual, where it was missing. A code review, a second one of its fixes, and one of the texts.
+
+### 27k1. Session journal: the mock-up and the specifications (#182)
+
+The journal of a session with a class, described and drawn before any code (asked by the owner on 2026-12-28): the page `/journal`, off, just started, running, full and with the storage refused, the confirmation of **Clear the journal…**, their texts in English and in French, and its mark on every screen, **● Journal** (chosen by the owner on 2026-12-30, on the mock-up, over the icon of a notebook and a dot alone). The numbers of the class, `/journal/class`, are described, to be drawn at 27k4. Step 27k split in four with the owner.
