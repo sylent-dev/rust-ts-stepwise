@@ -4,6 +4,9 @@
 // is a list and `range` a slider, both setting the CSS `variable` at once, without redrawing the page.
 const VARIANTS = {
   theme: { label: "Style", options: Object.fromEntries(Object.entries(INTERFACE_STYLES).map(([key, style]) => [key, style.title])), fallback: Object.keys(INTERFACE_STYLES)[0] },
+  // Step 27l, in the section The contents in the drawer of the manual.
+  contents: { label: "Contents of the drawer", options: { a: "A · Names alone", v1: "1 · Small cards", v2: "2 · Cards", v3: "3 · A picture per section", v4: "4 · Living cards", v5: "5 · Painted lines", v6: "6 · Album" }, fallback: "v2" },
+  looked: { label: "A word opens", options: { entry: "At its entry alone", section: "In its whole section" }, fallback: "entry" },
 };
 
 const params = new URLSearchParams(location.search);

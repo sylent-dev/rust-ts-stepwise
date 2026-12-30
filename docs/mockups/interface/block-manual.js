@@ -300,7 +300,8 @@ document.addEventListener("scroll", event => {
 // on the way aren't marked one after the other.
 document.addEventListener("click", event => {
   const link = event.target.closest?.(".manual-category");
-  if (!link) return;
+  // The list of the drawer follows its links itself (block-manual-drawer.js).
+  if (!link || link.dataset.place) return;
   const scroller = manualScroller(link);
   if (scroller.classList.contains("manual-content")) {
     scroller.dataset.asked = link.dataset.anchor;
@@ -324,7 +325,9 @@ function manualShowSearch(field, chosen = 0) {
   const { language } = (field.closest("[data-language]") ?? field).dataset;
   field.querySelector(".manual-clear").hidden = !query;
   const drawer = field.closest(".manual-drawer");
-  if (drawer) {
+  if (drawer?.dataset.contents) {
+    manualDrawerDraw(drawer, { picked: chosen });
+  } else if (drawer) {
     drawer.querySelector(".manual-drawer-results").hidden = !query.trim();
     drawer.querySelector(".manual-drawer-scroll").hidden = Boolean(query.trim());
     drawer.querySelector(".manual-drawer-results").innerHTML = query.trim() ? manualResults(query, chosen, language) : "";
@@ -336,6 +339,7 @@ function manualShowSearch(field, chosen = 0) {
 
 function manualOpen(result) {
   const box = result.closest(".manual-window, .manual-drawer");
+  if (box.dataset.contents) return manualDrawerOpen(box, result.dataset.place);
   const target = result.dataset.target && box.querySelector(`.manual-entry[data-entry="${result.dataset.target}"]`);
   if (!target) return;
   if (box.classList.contains("manual-drawer")) {

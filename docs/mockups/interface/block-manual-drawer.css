@@ -1,0 +1,32 @@
+/* The drawer of the manual with the contents of the manual in place of its text (step 27l, open), without a
+   title: the search and × on one band. */
+
+.has-contents .manual-drawer-search { flex: none; display: flex; align-items: center; gap: var(--space-8); height: 58px; box-sizing: border-box; padding: 0 var(--space-12) 0 var(--space-16); }
+.has-contents .manual-search { flex: 1; margin: 0; }
+.has-contents .manual-drawer-close { flex: none; padding: var(--space-8); border-radius: var(--radius); }
+.has-contents .manual-drawer-close:hover { background: var(--band-hover); color: var(--text); }
+/* The number of the level stands on the crossing of the header and the two columns, over the search. */
+
+.manual-drawer.has-contents [hidden] { display: none; }
+.manual-drawer-list { flex: 1; min-height: 0; overflow: hidden auto; padding-bottom: var(--space-16); background: var(--band); }
+.manual-drawer-read { flex: 1; min-height: 0; display: flex; flex-direction: column; background: var(--surface); }
+.has-contents .manual-drawer-scroll { flex: 1; min-height: 0; }
+.has-contents .manual-text { padding-top: var(--space-16); }
+.has-contents .manual-text :is(h1, h2, .manual-entry):first-child { margin-top: 0; }
+.has-contents .manual-text .manual-entry:first-child { padding-top: 0; border-top: 0; }
+.manual-example.is-code-alone .manual-code { border-radius: var(--radius); }
+
+/* The place over the text, which scrolls under it: its steps are links, told by their weight. */
+.manual-drawer-steps { flex: none; display: flex; align-items: center; gap: var(--space-6); height: 34px; padding: 0 var(--space-24); background: var(--surface); color: var(--weak); font-size: var(--size-small); border-bottom: 1px solid var(--hover); white-space: nowrap; }
+.manual-drawer-steps i { font-style: normal; opacity: .6; }
+.manual-drawer-steps code { font: var(--weight-code) var(--size-code-small) var(--font-code); color: inherit; }
+.manual-drawer-steps a { padding: var(--space-2) var(--space-6); margin: 0 calc(-1 * var(--space-6)); border-radius: var(--radius); color: var(--accent-text); font-weight: var(--weight-strong); cursor: pointer; }
+.manual-drawer-steps .manual-drawer-back { display: flex; align-items: center; gap: var(--space-4); margin-right: var(--space-8); color: var(--text); }
+.manual-drawer-back svg { transform: rotate(180deg); color: var(--weak); }
+.manual-drawer-steps a:hover { background: var(--hover); }
+
+/* The end of a section leads on to the next one. */
+.manual-next { display: flex; align-items: center; justify-content: space-between; gap: var(--space-12); margin-top: var(--space-40); padding: var(--space-12) var(--space-16); background: var(--band); border-radius: var(--radius); color: var(--text); cursor: pointer; }
+.manual-next:hover { background: var(--hover); }
+.manual-next small { display: block; color: var(--weak); font-size: var(--size-small); line-height: var(--line-text); }
+.manual-next b { font-weight: var(--weight-strong); }

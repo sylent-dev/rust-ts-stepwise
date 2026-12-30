@@ -21,6 +21,14 @@ const manualPlain = text => text.replace(/\{#[^}]*\}/g, "").replace(/\[([^\]]*)\
 const manualTarget = name => MANUAL_COMMANDS.flatMap(({ entries }) => entries)
   .find(({ names }) => names.some(one => one.split("(")[0] === name.replaceAll("`", "").split("(")[0]))?.id;
 
+// The anchors of a heading, as its address names them: the one written after it (`{#move}`), a name of the
+// language each (`front_is_clear()`), or its words joined.
+const manualAnchors = heading => {
+  const written = heading.match(/\{#([^}]*)\}/)?.[1];
+  const names = /^(`[^`]*`\s*)+$/.test(heading) ? heading.match(/`[^`]*`/g) : [heading];
+  return written ? [written] : names.map(name => name.toLowerCase().replace(/`|\([^)]*\)/g, "").replace(/[^\p{L}\d_]+/gu, "-").replace(/^-|-$/g, ""));
+};
+
 // What a file holds, in its order: its section (depth 0), its parts (1) and their entries (2), each with
 // its names, the paragraphs and the lists it says; neither the code of its examples nor its tables, whose
 // rows lead to the parts and to the entries that say the same.
@@ -36,7 +44,7 @@ function manualRead(markdown, number) {
       if (depth === 1) part = title;
       // An entry of several names: a word of code each, one after the other.
       const names = depth === 0 ? [section] : depth === 2 && /^(`[^`]*`\s*)+$/.test(title) ? title.match(/`[^`]*`/g) : [title];
-      items.push({ depth, section, part, names, texts: [], target: number === 2 && depth === 2 ? manualTarget(names[0]) : undefined });
+      items.push({ number, anchors: manualAnchors(heading[2]), depth, section, part, names, texts: [], target: number === 2 && depth === 2 ? manualTarget(names[0]) : undefined });
     } else if (line.trim() && !line.startsWith("|")) {
       items.at(-1).texts.push(manualPlain(line.replace(/^(-|\d+\.) /, "")));
     }
@@ -45,10 +53,12 @@ function manualRead(markdown, number) {
 }
 
 const MANUAL_INDEX = { en: [], fr: [] };
+// The files themselves, by language, in the order of the sections: the drawer shows their texts.
+const MANUAL_MARKDOWN = { en: [], fr: [] };
 const manualTextsLoaded = Promise.all(Object.keys(MANUAL_INDEX).map(language =>
   Promise.all(MANUAL_FILES.map((name, index) => fetch(`../../web/manual/${language}/${name}.md`)
     .then(answer => answer.ok ? answer.text() : "")
-    .then(markdown => manualRead(markdown, index + 1))))
+    .then(markdown => { MANUAL_MARKDOWN[language][index] = markdown; return manualRead(markdown, index + 1); })))
     .then(files => { MANUAL_INDEX[language] = files.flat(); })))
   // Opened as a file, the page says so (page.js) and finds nothing.
   .catch(() => {});
@@ -188,6 +198,10 @@ function manualExcerpt({ text, places }) {
 // Whether a name is a word of code alone, drawn in the font of the code.
 const manualIsCode = name => /^`[^`]*`$/.test(name);
 
+// The place that a result opens: its section, and its anchor for a part or an entry (`5#while`).
+const manualResultPlace = ({ depth, number, anchors, name }) => depth === 0 ? `${number}`
+  : `${number}#${anchors.find(anchor => anchor === manualAnchors(name)[0]) ?? anchors[0]}`;
+
 // The results: their number, the names, then the texts, in the order of the manual, each under its place:
 // the manual for a section, its section for a part, its section and its part for an entry (chosen by the
 // owner on 2026-12-10, over the results drawn as the list of the sections, easier to read and to move in).
@@ -201,7 +215,7 @@ function manualResults(query, picked = 0, language = "en") {
     const here = found.filter(item => placeOf(item).join(" › ") === place);
     return `<div class="manual-place">${placeOf(here[0]).map(name => manualMarked(name, [])).join("<i> › </i>")}</div>${here.map(item => {
       index += 1;
-      return `<a class="manual-result ${manualIsCode(item.name) ? "is-code" : ""} ${index === picked ? "is-chosen" : ""}" ${item.target ? `data-target="${item.target}"` : ""}>${manualMarked(item.name, item.marks)}${
+      return `<a class="manual-result ${manualIsCode(item.name) ? "is-code" : ""} ${index === picked ? "is-chosen" : ""}" ${item.target ? `data-target="${item.target}"` : ""} data-place="${manualResultPlace(item)}">${manualMarked(item.name, item.marks)}${
         item.text ? `<span class="manual-excerpt">${manualExcerpt(item)}</span>` : ""}</a>`;
     }).join("")}`;
   }).join("");

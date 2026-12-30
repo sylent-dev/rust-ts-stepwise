@@ -1,0 +1,85 @@
+/* The contents of the manual in its drawer (step 27l, open): the names alone, then six variants. */
+
+/* A tint per section, from the colors of the code and of the interface (4 and 6). */
+.manual-contents { --tint-1: var(--accent); --tint-2: var(--code-function); --tint-3: var(--code-keyword); --tint-4: var(--code-number); --tint-5: var(--new); --tint-6: color-mix(in srgb, var(--code-keyword) 50%, var(--error)); --tint-7: color-mix(in srgb, var(--accent) 45%, var(--passed)); --tint-8: var(--code-string); --tint-9: var(--error); --tint-10: var(--weak); }
+.manual-contents a { color: var(--text); cursor: pointer; }
+.manual-contents code { font: var(--weight-code) var(--size-code-small) var(--font-code); color: inherit; }
+
+/* The rows, in two grays that alternate; the title of a section opens it whole. */
+.contents-row { padding: var(--space-8) var(--space-16) var(--space-12); }
+.contents-row:nth-child(even) { background: var(--row-other); }
+.manual-contents { --row-other: var(--surface); }
+.contents-title { display: inline-block; margin-left: calc(-1 * var(--space-6)); padding: var(--space-2) var(--space-6); border-radius: var(--radius); font-weight: var(--weight-strong); }
+.contents-title:hover { background: var(--band-hover); }
+
+/* A · and 3 · The parts by their names, one after the other. */
+.contents-names { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); margin-left: var(--space-12); }
+.manual-contents .contents-names a { padding: 1px var(--space-6); border-radius: var(--radius); color: var(--weak); font-size: var(--size-small); }
+.manual-contents .contents-names a:hover { background: var(--band-hover); color: var(--text); }
+.manual-contents .contents-names a.is-here { color: var(--accent-text); font-weight: var(--weight-strong); }
+.is-names .contents-row { padding-block: var(--space-4) var(--space-6); }
+
+/* 1, 2 and 4 · A card per part, on a veil of the text that stands out on the two grays. */
+.contents-cards { display: grid; gap: var(--space-8); margin-top: var(--space-6); }
+.contents-card { position: relative; display: flex; align-items: center; min-width: 0; background: var(--code-chip); border-radius: var(--radius); font-size: var(--size-small); line-height: 1.25; transition: background var(--duration-appear); }
+.contents-card:hover { background: var(--hover); }
+.contents-card.is-here { box-shadow: inset 0 0 0 2px var(--accent); }
+.is-small-cards .contents-cards { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: var(--space-6); }
+.is-small-cards .contents-card { gap: var(--space-8); padding: var(--space-4) var(--space-8) var(--space-4) var(--space-6); }
+.is-small-cards .manual-picture { --side: 32px; }
+.is-cards .contents-cards { grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); }
+.is-cards .contents-card { flex-direction: column; gap: var(--space-6); padding: var(--space-12) var(--space-6) var(--space-8); text-align: center; }
+.is-cards .contents-card > span:last-child { display: flex; flex-wrap: wrap; flex: 1; align-items: center; justify-content: center; column-gap: .5ch; }
+.is-cards .manual-picture { --side: 46px; }
+
+/* 3 · A larger picture per section, at the start of its row. */
+.is-pictured .contents-row { display: flex; gap: var(--space-12); align-items: center; padding-block: var(--space-4); }
+.is-pictured .contents-row > div { flex: 1; min-width: 0; }
+.is-pictured .contents-names { margin-left: calc(-1 * var(--space-6)); }
+.is-pictured .contents-title { padding-block: 0; }
+.is-pictured .manual-picture { --side: 42px; }
+.contents-picture { flex: none; padding: var(--space-4); border-radius: var(--radius); }
+.contents-picture:hover { background: var(--band-hover); }
+
+/* 4 · The cards take the tint of their section, their picture larger on a stage, and come alive. */
+.is-living .contents-card { padding: 0 0 var(--space-8); overflow: hidden; }
+.is-living .contents-card::before { content: ""; position: absolute; inset: 0 0 auto; height: 76px; background: color-mix(in srgb, var(--tint) 13%, transparent); transition: background var(--duration-appear); }
+.is-living .contents-card:hover::before { background: color-mix(in srgb, var(--tint) 30%, transparent); }
+.is-living .manual-picture { --side: 54px; margin: 11px 0 var(--space-8); }
+.is-living .contents-title { color: color-mix(in srgb, var(--tint) 75%, var(--text)); }
+
+/* 5 · The lines: the floor of the map, the pale line, the paint and the robot that lays it. */
+.is-lines .contents-row { padding-bottom: var(--space-8); }
+.line-strip { position: relative; width: calc(var(--cell-side) * (1 + 2 * var(--parts))); height: calc(var(--cell-side) + 38px); margin-top: var(--space-6); }
+.line-strip .app-map { overflow: hidden; border-radius: var(--radius); box-shadow: none; }
+.line-track, .line-paint { position: absolute; left: calc(var(--cell-side) * .32); top: calc(var(--cell-side) * .32); height: calc(var(--cell-side) * .36); border-radius: 99px; background: var(--paint); }
+.line-track { right: calc(var(--cell-side) * .8); opacity: .22; }
+.line-paint { width: calc(var(--cell-side) * (.36 + 2 * var(--to))); transition: width .45s cubic-bezier(.35, .1, .3, 1); }
+.line-robot { position: absolute; z-index: 2; left: calc(var(--cell-side) * 2 * var(--to)); top: 0; transition: left .45s cubic-bezier(.35, .1, .3, 1); pointer-events: none; }
+.line-robot .app-cell { --cell: var(--cell-side); display: block; }
+.line-part { position: absolute; z-index: 1; left: calc(var(--cell-side) * (1 + 2 * var(--index))); top: 0; width: calc(var(--cell-side) * 2); height: 100%; display: flex; flex-direction: column; align-items: center; font-size: 12.5px; line-height: 1.2; text-align: center; }
+.line-stop { flex: none; display: grid; place-items: center; width: 38px; height: 38px; margin: 4px 0 var(--space-6); border-radius: 50%; background: var(--band); box-shadow: 0 0 0 2px var(--floor); transition: opacity .15s .25s; }
+.line-stop .manual-picture { --side: 25px; }
+.line-part:is(:hover, :focus-visible, .is-here) .line-stop { opacity: 0; }
+.line-name { margin: 0 -4px; color: var(--weak); }
+.line-part:is(:hover, .is-here) .line-name { color: var(--text); font-weight: var(--weight-control); }
+.line-name code { font-size: 12px; }
+@media (prefers-reduced-motion: reduce) { .line-paint, .line-robot { transition: none; } }
+
+/* 6 · The album: a cover in the tint of the section, its number and its picture very large. */
+.is-album { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-12); padding: var(--space-4) var(--space-16) 0; }
+.album-tile { padding-bottom: var(--space-6); overflow: hidden; background: var(--surface); border-radius: 8px; }
+.album-cover { position: relative; display: flex; align-items: flex-end; height: 92px; margin-bottom: var(--space-6); padding: var(--space-12); overflow: hidden; background: linear-gradient(120deg, color-mix(in srgb, var(--tint) 42%, var(--band)), color-mix(in srgb, var(--tint) 16%, var(--band))); box-sizing: border-box; }
+.album-cover b { position: absolute; left: 10px; top: 4px; color: var(--tint); font: 700 38px/1 var(--font-name); }
+.album-cover span:not(.manual-picture *, .manual-picture) { position: relative; z-index: 1; font: var(--weight-strong) var(--size-lead)/1.2 var(--font-text); }
+.album-cover > .manual-picture { --side: 76px; position: absolute; right: 10px; top: 8px; transform: rotate(6deg); transition: transform .3s cubic-bezier(.3, 1.6, .5, 1); }
+.album-cover:hover > .manual-picture { transform: rotate(-4deg) scale(1.15); }
+.album-part { display: flex; align-items: center; gap: var(--space-8); padding: 3px var(--space-12); font-size: var(--size-small); }
+.album-part:hover { background: color-mix(in srgb, var(--tint) 18%, transparent); }
+.album-part.is-here { box-shadow: inset 3px 0 0 var(--accent); }
+.album-part .manual-picture { --side: 24px; }
+.is-large .is-album { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+/* The six side by side, each drawer alone, as high as over a level. */
+.app-window.contents-board { width: 640px; height: 671px; }
+.contents-board .manual-drawer { top: 0; width: 100%; box-shadow: none; }
