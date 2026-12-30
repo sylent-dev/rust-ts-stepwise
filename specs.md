@@ -168,6 +168,7 @@ The errors that depend on the values (a wall in front, a division by zero, a con
 | Sandbox | `/sandbox` | The level screen without goal, on an open map. |
 | Manual | `/manual/commands` | The manual of the language, a page per section (see [Manual](#manual)). |
 | Journal | `/journal` | The journal of a session with a class: what it keeps, and the buttons that start it, export it and clear it. No screen leads there while it is off (see [Session journal](#session-journal)). |
+| Class | `/journal/class` | The numbers of a whole class, added up from the files of its journals, to show at the end of a session. No screen leads there (see [Numbers of the class](#numbers-of-the-class)). |
 
 The address of a level holds its number, as the interface writes it (`18. Paint a square`): short to say and to share, and the same in every language of the interface. It counts the levels, so a level added later shifts the addresses with the numbers, and the address always says what the screen says. Nothing saved follows it: the progress, the code and the level codes stay under the stable name of each level (decided on 2026-11-17, rather than the stable name in the address: hardly anyone keeps a link to a level, which only opens for a learner who has unlocked it). The maps of a level share its page. An address that leads to none of these screens, mistyped or of a level after the last, shows a message with the way back (see [Error handling](#error-handling)).
 
@@ -426,7 +427,7 @@ What happens in the game during a session with a class, written down in the brow
   - **Export the journal** downloads its file. The journal goes on: a file exported later holds everything that the one before holds.
   - **Clear the journal…** asks for a confirmation, then erases every event and turns the journal off, as at a first visit, so that a computer of a classroom keeps nothing. Clearing it is the one way to turn it off.
 - **Clear all progress** leaves the journal alone, which isn't progress, and clearing the journal leaves the progress alone.
-- **What it keeps** is a list of events, as they happen: the totals are computed afterwards, from the files, never in the game. Each event has an identifier of its own, its time and the stable name of the level (`first-steps`, never its number), or `sandbox`:
+- **What it keeps** is a list of events, as they happen: the totals are computed afterwards, from the files, by the page of the [numbers of the class](#numbers-of-the-class), never in the game. Each event has an identifier of its own, its time and the stable name of the level (`first-steps`, never its number), or `sandbox`:
 
   | Event | When | What it adds |
   |---|---|---|
@@ -466,6 +467,18 @@ What happens in the game during a session with a class, written down in the brow
   ```
 
 - **Limit**: 3,000 events, about 600 kB, one every four seconds during three hours and a half; the browser keeps about 5 MB for the whole website, so the journal never takes the place of the progress. Once full, it keeps what it has and writes no more, and its page and its file say so: the start of a session tells the most about beginners, over the oldest events dropped.
+
+### Numbers of the class
+
+At `/journal/class`, the owner gives the files of the [session journals](#session-journal) of a class, and the page adds them up and shows the numbers of the whole class, large enough to be projected at the end of the session (the owner, 2026-12-29).
+
+- **Its address is told by no screen**, not even by the page of the journal. It isn't a secret, since the code of Stepwise is public: a learner who finds it sees an empty page, the files being on the computer of the owner alone.
+- **The files**, several at once, are dropped on the page or chosen with a button. The browser reads them on the computer: nothing is sent, and nothing is kept once the page is closed or reloaded.
+- **Never one learner**: every number is the one of the whole class. No file is named, no list of the journals is shown, nothing compares two of them, and no number says the most nor the least of a single journal. A level opened by fewer than three journals isn't detailed, since the only learner to have gone that far would be recognized: the page only says how many such levels there are.
+- **The numbers to project**: the walls bumped into, and how often, one every so many seconds; the *star error*, the one met the most, the wall aside, which has its own number; the programs run; the steps run; the cells travelled; the levels done; the hints shown and the manual opened; the programs stopped before their end; the level that asked for the most programs.
+- **Where the game blocks**, under them, for the owner: for each level, in the order of the path, how many journals opened it and how many finished it, the programs run for each journal that opened it, the time between its opening and its end, the median of the class, its error met the most, and how many asked for its hint.
+- **The same journal given twice**, exported in the middle of the session then at its end, counts once: the files of one session are put together, each event counted once by its identifier.
+- **A file that isn't a journal**, damaged or of a format that this version doesn't know, is left out and the others count; the page says how many files were left out, and why.
 
 ### Interface language
 
