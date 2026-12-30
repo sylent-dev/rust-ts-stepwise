@@ -1,6 +1,6 @@
 // The texts of the manual in the drawer, drawn from the files of web/manual/ in the two languages, so
 // that each of the ten sections opens there, as long as it is: its parts, its entries, its tables and
-// its examples. The examples of 2. Commands play as on its page; the others show their map at its start.
+// its examples, which play with the steps that the core gave them (manual-traces.js).
 
 // ——— A sentence ———
 
@@ -39,14 +39,11 @@ function manualMapOf(description) {
   return { rows: rows.map(row => row.join("")), links, robot: [Number(x), Number(y), facing], items: cells(description.match(/^items = (.*)$/m)?.[1] ?? "") };
 }
 
-// An example: the one of 2. Commands that plays, by its entry; another one at rest, or its code alone
-// when it has no map.
-function manualTextExample(id, code, map, entry) {
-  const played = entry && MANUAL_ENTRIES[entry];
-  if (played) return manualExample(played);
+// An example: its code and the map where it plays, or its code alone when it has no map.
+function manualTextExample(id, code, map) {
   const lines = code.split("\n");
   if (!map) return `<div class="manual-example is-code-alone"><div class="manual-code"><pre>${lines.map(line => `<span class="manual-line">${highlightCode(line) || " "}</span>`).join("")}</pre></div></div>`;
-  manualRegister({ id, lines, map: manualMapOf(map), trace: [] });
+  manualRegister({ id, lines, map: manualMapOf(map), trace: MANUAL_TRACES[code] ?? [] });
   return manualExample(MANUAL_ENTRIES[id]);
 }
 
@@ -83,7 +80,10 @@ function manualTree(language, number) {
     if (fence === "map") return;
     if (fence !== undefined) {
       const map = blocks[index + 1]?.fence === "map" ? blocks[index + 1].body : null;
-      into.html += manualTextExample(`text-${language}-${number}-${index}`, body, map, number === 2 && entry ? manualTarget(entry.anchors[0]) : null);
+      const id = `text-${language}-${number}-${index}`;
+      into.html += manualTextExample(id, body, map);
+      // The first example that plays shows what a part, or an entry, is about.
+      if (map) for (const one of [part ?? section, into]) one.example ??= id;
     } else if (all.startsWith("|")) into.html += manualTable(all, number);
     else if (/^(- |\d+\. )/.test(all)) {
       const tag = all.startsWith("-") ? "ul" : "ol";

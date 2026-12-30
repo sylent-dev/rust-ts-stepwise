@@ -40,7 +40,7 @@ function manualDrawerDraw(drawer, { picked = 0 } = {}) {
   const number = Number(place.split("#")[0]);
   const list = drawer.querySelector(".manual-drawer-list");
   if (!list.hidden && list.querySelector(".manual-contents")) drawer.contentsTop = list.scrollTop;
-  list.innerHTML = query ? manualResults(query, picked, language) : listing ? manualContents(contents, language, "unread" in drawer.dataset ? null : `${number}#${here}`) : "";
+  list.innerHTML = query ? manualResults(query, picked, language) : listing ? manualContents(contents, language, "unread" in drawer.dataset ? null : `${number}#${here}`, drawer.read ??= new Set(CONTENTS_READ)) : "";
   list.hidden = !query && !listing;
   drawer.querySelector(".manual-drawer-read").hidden = Boolean(query) || listing;
   list.scrollTop = query ? 0 : drawer.contentsTop ?? 0;
@@ -73,7 +73,11 @@ function manualDrawerOpen(drawer, place, { whole = false } = {}) {
   drawer.dataset.here = manualFindPlace(section, anchor).part?.anchors[0] ?? "";
   drawer.dataset.asked = "yes";
   delete drawer.dataset.listing;
-  if (!("fresh" in drawer.dataset)) delete drawer.dataset.unread;
+  if (!("fresh" in drawer.dataset)) {
+    delete drawer.dataset.unread;
+    // The variant 9 of the contents paints what was opened.
+    if (drawer.dataset.here) drawer.read?.add(`${number}#${drawer.dataset.here}`);
+  }
   drawer.querySelector(".manual-search input").value = "";
   drawer.querySelector(".manual-clear").hidden = true;
   const article = drawer.querySelector(".manual-text");
