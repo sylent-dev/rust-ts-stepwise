@@ -1,6 +1,6 @@
-// Section: the session journal (step 27k1), first in the page while it is open.
+// Section: the session journal (step 27k1, decided on 2026-12-30): its mark on the screens, then its page.
 SECTIONS.push(["Session journal", () => `
-  <p class="motion-intro">To decide: the mark that says on every screen that the journal runs, with the tabs <b>Mark of the journal</b> at the top of the page. The pages of the journal are live: start it, export it (a sample file is downloaded), clear it.</p>
+  <p class="motion-intro">What happens in the game during a session with a class, written down in the browser and exported by hand. Its page, <code>/journal</code>, is told by no screen while the journal is off. The pages are live: start it, export it (a sample file is downloaded), clear it.</p>
   <h3>The mark on the screens</h3>
   <div class="page-row">
     <div class="page-slot"><span>1280 × 720, a level: before the gear</span>${readyWindow({ header: { journal: true } })}</div>

@@ -65,16 +65,12 @@ const JOURNAL_TEXTS = {
 };
 
 // The mark, a link to the page of the journal, at the right end of the header of every screen, before
-// what stands there already; in the manual, which has no header, beside the name. Three marks to
-// compare (the tabs Mark of the journal, page.js), gray, so that it is there without calling for a look.
-const JOURNAL_MARKS = {
-  word: texts => `<i></i>${texts.mark}`,
-  icon: () => ICONS.journal(17),
-  dot: () => "<i></i>",
-};
+// what stands there already; in the manual, which has no header, beside the name. A gray dot and a word,
+// there without calling for a look, and understood without a tip (the owner, 2026-12-30, over the icon
+// of a notebook and a dot alone).
 const appJournalMark = (language = "en", isOpen = false) => {
   const texts = JOURNAL_TEXTS[language];
-  return `<button type="button" class="app-journal-mark is-${chosen.mark} ${isOpen ? "is-open" : ""}" title="${texts.markTip}" aria-label="${texts.markTip}">${JOURNAL_MARKS[chosen.mark](texts)}</button>`;
+  return `<button type="button" class="app-journal-mark ${isOpen ? "is-open" : ""}" title="${texts.markTip}" aria-label="${texts.markTip}"><i></i>${texts.mark}</button>`;
 };
 
 // `state` is "off", "running", "full" or "refused"; `events` the number of events; `clearing` opens the

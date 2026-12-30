@@ -1,7 +1,6 @@
 /* The mark of the session journal, at the right end of a header: gray, as high as what is clicked there. */
-.app-window .app-journal-mark { display: flex; align-items: center; justify-content: center; gap: var(--space-6); height: 30px; min-width: 30px; margin-left: auto; padding: 0 var(--space-8); background: none; border: 0; border-radius: var(--radius); color: var(--weak); font-size: var(--size-small); font-weight: var(--weight-control); }
+.app-window .app-journal-mark { display: flex; align-items: center; gap: var(--space-6); height: 30px; margin-left: auto; padding: 0 var(--space-8); background: none; border: 0; border-radius: var(--radius); color: var(--weak); font-size: var(--size-small); font-weight: var(--weight-control); }
 .app-window .app-journal-mark:is(:hover, .is-open) { background: var(--band-hover); color: var(--text); }
-.app-window .app-journal-mark:is(.is-icon, .is-dot) { padding: 0; }
 .app-journal-mark i, .journal-status i { flex: none; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
 /* What stands at the right end of the header keeps its place, the mark just before it. */
 .app-window .app-journal-mark + .app-gear { margin-left: var(--space-4); }
