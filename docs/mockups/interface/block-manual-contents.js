@@ -28,6 +28,8 @@ const manualMenuPlace = row => {
 const MANUAL_MENU_REST = 120; // milliseconds
 let manualPointed = null, manualResting, manualPointerX = 0;
 const manualPointAt = row => {
+  row?.closest(".manual-index").classList.toggle("is-swept", manualPointed !== null);
+  if (!row) manualPointed?.closest(".manual-index").classList.remove("is-swept");
   manualPointed?.classList.remove("is-pointed");
   manualPointed = row;
   if (!row) return;
@@ -44,7 +46,17 @@ document.addEventListener("pointermove", event => {
   else manualPointAt(row);
 });
 
-// The sliders of the menu show the one of the section read.
-document.addEventListener("pointerover", event => {
-  if (event.target.closest?.("#tabs label")?.querySelector('[data-variant^="menu"]')) document.querySelectorAll(".manual-index .index-row.is-here").forEach(manualMenuPlace);
+// The sliders of the menu show the one of the section read, which appears again at each value.
+const manualMenuTune = shown => document.querySelectorAll(".manual-index .index-row.is-here").forEach(row => {
+  if (!shown && !row.classList.contains("is-tuned")) return;
+  row.classList.remove("is-tuned");
+  row.closest(".manual-index").classList.add("is-swept");
+  row.querySelector(".index-menu").offsetWidth;
+  row.closest(".manual-index").classList.remove("is-swept");
+  if (shown) row.classList.add("is-tuned"), manualMenuPlace(row);
 });
+const isMenuSlider = target => target.matches?.('[data-variant^="menu"]');
+document.addEventListener("pointerover", event => { if (isMenuSlider(event.target)) manualMenuTune(true); });
+document.addEventListener("input", event => { if (isMenuSlider(event.target)) manualMenuTune(true); });
+document.addEventListener("pointerout", event => { if (isMenuSlider(event.target) && !event.buttons) manualMenuTune(false); });
+document.addEventListener("pointerup", event => { if (!isMenuSlider(document.elementFromPoint(event.clientX, event.clientY) ?? event.target)) manualMenuTune(false); });

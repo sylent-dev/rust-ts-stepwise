@@ -5,10 +5,8 @@
 const VARIANTS = {
   theme: { label: "Style", options: Object.fromEntries(Object.entries(INTERFACE_STYLES).map(([key, style]) => [key, style.title])), fallback: Object.keys(INTERFACE_STYLES)[0] },
   // Step 27l, in the section The contents in the drawer of the manual.
-  menuAmber: { label: "Section in its menu: amber", range: { min: 0, max: 100, step: 5 }, unit: "%", variable: "--menu-amber", fallback: "100" },
-  menuGray: { label: "Menu: darker or lighter", range: { min: -12, max: 12, step: 1 }, variable: "--menu-gray", fallback: "0" },
-  menuPart: { label: "Part pointed at: darker or lighter", range: { min: -15, max: 15, step: 1 }, variable: "--menu-part", fallback: "-9" },
-  menuPartAmber: { label: "Part pointed at: amber", range: { min: 0, max: 100, step: 5 }, unit: "%", variable: "--menu-part-amber", fallback: "0" },
+  menuTime: { label: "Menu: time to appear", range: { min: 60, max: 500, step: 20 }, unit: "ms", variable: "--menu-time", fallback: "200" },
+  menuWay: { label: "Menu: distance from the left", range: { min: 0, max: 40, step: 2 }, unit: "px", variable: "--menu-way", fallback: "12" },
   dot: { label: "Dot on what the level teaches", options: { off: "Without", on: "With" }, fallback: "off" },
   hint: { label: "F1 in the status bar", options: { off: "Without", on: "With" }, fallback: "off" },
   rail: { label: "Width of the column", range: { min: 44, max: 68, step: 1 }, unit: "px", variable: "--list-rail", fallback: "58" },

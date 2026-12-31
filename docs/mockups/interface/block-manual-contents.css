@@ -22,29 +22,28 @@
 .manual-drawer:not([data-shows="list"]) .manual-index { width: var(--rail); overflow: visible; }
 .manual-drawer:not([data-shows="list"]) .index-title { opacity: 0; }
 
-/* The menu: the name of the section, on amber as the magnifier of the search, then its parts, the one under the
-   pointer on a gray darker than the menu (its place: block-manual-contents.js). Its colors are open, a slider
-   each: the amber over the gray of the search field, the lightness of the menu from the one of the other menus,
-   and the part pointed at from the menu. A text is dark or light after its background. The menu of the section
-   read shows while one of its sliders is used, its second part as if pointed at. */
-.index-menu { --menu: oklch(from var(--pop) calc(l + var(--menu-gray) / 100) c h); --pointed: color-mix(in oklab, var(--accent) var(--menu-part-amber), oklch(from var(--menu) calc(l + var(--menu-part) / 100) c h)); display: none; position: absolute; z-index: 3; left: 100%; top: 0; flex-direction: column; min-width: 190px; overflow: hidden; background: var(--menu); border-radius: var(--menu-corner); box-shadow: 0 6px 20px #0007; white-space: nowrap; }
-.manual-drawer:not([data-shows="list"]) .index-row.is-pointed > .index-menu { display: flex; }
-.has-chosen .index-row.is-pointed > .index-menu.index-menu { display: none; }
-:root:has(#tabs label:is(:hover, :active) [data-variant^="menu"]) .manual-drawer:not([data-shows="list"]) .index-row.is-here > .index-menu { display: flex; }
-.index-menu > .index-name { --behind: color-mix(in oklab, var(--accent) var(--menu-amber), var(--field)); display: flex; align-items: center; height: var(--row); padding: 0 var(--space-24) 0 var(--space-16); background: var(--behind); font-weight: var(--weight-strong); }
-.index-menu > .index-name:hover { --behind: color-mix(in oklab, var(--accent-hover) var(--menu-amber), var(--hover)); }
+/* The menu: the name of the section, on amber as the magnifier of the search, brighter under the pointer (the
+   owner, 2026-12-31, over the gray of the search field), then its parts, the one pointed at on that gray, darker
+   than the menu (its place: block-manual-contents.js). It fades in from the left and goes back the same way, in
+   six tenths of that time, as the menus of the header; from a picture to the next, it changes at once. */
+.index-menu { display: none; opacity: 0; translate: calc(var(--menu-way) * -1) 0; pointer-events: none; transition: opacity, translate, display allow-discrete; transition-duration: calc(var(--menu-time) * .6); transition-timing-function: var(--ease-appear); }
+.index-menu { position: absolute; z-index: 3; left: 100%; top: 0; flex-direction: column; min-width: 190px; overflow: hidden; background: var(--pop); border-radius: var(--menu-corner); box-shadow: 0 6px 20px #0007; white-space: nowrap; }
+.manual-drawer:not([data-shows="list"]) .manual-index:not(.has-chosen) .index-row.is-pointed > .index-menu, .manual-drawer:not([data-shows="list"]) .index-row.is-tuned > .index-menu { display: flex; opacity: 1; translate: 0 0; pointer-events: auto; transition-duration: var(--menu-time); }
+@starting-style { .manual-drawer:not([data-shows="list"]) .manual-index:not(.has-chosen) .index-row.is-pointed > .index-menu, .manual-drawer:not([data-shows="list"]) .index-row.is-tuned > .index-menu { opacity: 0; translate: calc(var(--menu-way) * -1) 0; } }
+.manual-index.is-swept .index-menu.index-menu.index-menu { transition: none; }
+.index-name { display: flex; align-items: center; height: var(--row); padding: 0 var(--space-24) 0 var(--space-16); background: var(--accent); font-weight: var(--weight-strong); }
+.index-name:hover { background: var(--accent-hover); }
+.manual-index .index-name { color: var(--on-accent); }
 .index-parts { padding: var(--space-8) 0; }
-.index-part { --behind: var(--menu); display: block; padding: var(--space-6) var(--space-24) var(--space-6) var(--space-16); background: var(--behind); font-size: var(--size-small); }
-.index-part:hover, :root:has(#tabs label:is(:hover, :active) [data-variant^="menu"]) .is-here > .index-menu .index-part:nth-child(2) { --behind: var(--pointed); }
-.manual-index :is(.index-name, .index-part) { --readable: oklch(from var(--behind) clamp(.22, (.62 - l) * 1000, .94) .01 260); color: var(--readable); }
+.index-part { display: block; padding: var(--space-6) var(--space-24) var(--space-6) var(--space-16); font-size: var(--size-small); }
+.index-part:hover { background: var(--field); }
 .manual-index .index-part.is-here { color: var(--accent-text); }
-.manual-index .index-part.is-here:hover { color: color-mix(in oklab, var(--readable) var(--menu-part-amber), var(--accent-text)); }
 
 /* An idea: a dot on the picture of a section that the level teaches, as the ones of a message not read. */
 .is-fresh .index-picture { position: relative; }
 :root[data-dot="on"] .is-fresh .index-picture::after { content: ""; position: absolute; left: calc(50% + var(--list-picture) / 2 - 5px); top: calc(50% - var(--list-picture) / 2 - 4px); width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px var(--column); }
 
-@media (prefers-reduced-motion: reduce) { .manual-index, .index-title { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { .manual-index, .index-title, .index-menu { transition: none !important; } }
 
 /* An idea: the status bar of the code names the word under the cursor, and the key that explains it. */
 :root:not([data-hint="on"]) .look-up-tip { display: none; }

@@ -133,13 +133,18 @@ document.addEventListener("click", event => {
   if (!drawer || !link || link.classList.contains("manual-result")) return;
   // Chosen, the list stays folded until the pointer leaves it.
   link.closest(".manual-index")?.classList.add("has-chosen");
+  link.closest(".manual-index")?.classList.remove("is-swept");
   const { shows, unread } = drawer.dataset;
   // In the whole list, the section being read: its text as it was left.
   if (shows === "list" && unread === undefined && link.dataset.place === manualDrawerSection(drawer)) manualDrawerResume(drawer);
   else manualDrawerOpen(drawer, link.dataset.place);
 });
 document.addEventListener("pointerover", event => {
-  for (const index of document.querySelectorAll(".manual-index.has-chosen")) if (!index.contains(event.target)) index.classList.remove("has-chosen");
+  for (const index of document.querySelectorAll(".manual-index.has-chosen")) if (!index.contains(event.target)) {
+    // The menu gone, the pointer is over the text without a move: no row is pointed at any more.
+    manualPointAt(null);
+    index.classList.remove("has-chosen");
+  }
 });
 
 // In the whole list, ↑ and ↓ go from a section to the next, Enter opens; Escape goes back to the text, if there
