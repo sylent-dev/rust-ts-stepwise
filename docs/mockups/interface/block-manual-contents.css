@@ -78,7 +78,3 @@
 .look-up-tip { margin-right: var(--space-16); color: var(--text); }
 .look-up-tip kbd { padding: 1px var(--space-6); margin-right: var(--space-6); border-radius: var(--radius); background: var(--accent); color: var(--on-accent); font: var(--weight-strong) 11px var(--font-text); }
 .look-up-tip code { font: var(--weight-code) 12px var(--font-code); }
-
-/* The variants side by side, each drawer alone, as high as over a level. */
-.app-window.contents-board { width: 640px; height: 671px; }
-.contents-board .manual-drawer { top: 0; width: 100%; box-shadow: none; }
