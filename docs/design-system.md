@@ -311,6 +311,7 @@ The alignments tuned by eye keep their value, written in their block with its re
 - The offer of the hint stands 2 pixels lower than the bubble of the goal, under the number of the level, tuned by the owner on the mock-up.
 - A stone and the robot of the home screen are placed by their center, and the caret of the editor by its middle: half their size, not a step.
 - What the robot says in the manual keeps distances in `em`, which follow the size of its text.
+- The dot of the session journal, in its mark and on its page, is 7 pixels wide, drawn by eye on the mock-up (2026-12-30).
 - The column of the pictures in the drawer of the manual is 58 pixels wide, its rows 61 high in the smallest window (44 at least), its pictures 34, as the magnifier above them, tuned by the owner on the mock-up (2026-12-31).
 
 ## Radii

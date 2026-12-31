@@ -133,7 +133,11 @@ How a text is written (its voice, its capitals, its punctuation, its numbers) is
 | The panel of the settings | **Settings** | **Réglages** | | French: never *Paramètres*, the parameters of a function. |
 | The two themes | **Day Desk**, **Night Desk** | **Jour**, **Nuit** | | French: two short and common words rather than a translation. |
 | A sound setting turned off or on | **Off**, **On** | **Désactivés**, **Activés**; **Désactivée**, **Activée** | | French: agreed with *les sons* and *la musique*. |
-| Taking away all the progress, the letters of a search | *clear* | *effacer* | | **Clear all progress**, **Clear the search**. French: the verb of the eraser too; they never meet. |
+| Taking away all the progress, the letters of a search, the session journal | *clear* | *effacer* | *delete* | **Clear all progress**, **Clear the search**, **Clear the journal…**; its events *are erased*. French: the verb of the eraser too; they never meet. |
+| What writes down what happens in the game during a session with a class | *session journal*, *journal* | *journal de séance*, *journal* | *log*, *diary*, *tracking* | The journal *starts*, *runs*, is *full* and is *cleared*; it *keeps* events. Its mark on the screens says **Journal** alone. French: it *démarre*, est *en cours*, est *plein* and *s’arrête* once cleared; it *note* what happens and *garde* events. |
+| A time when a class plays with its teacher | *session* | *séance* | *lesson* | French: the word of the teachers; never *session*, the one of a computer. |
+| One thing that the journal has written down | *event* | *événement* | *entry* | *128 events*. An *entry* is one of the manual. |
+| Giving the journal as a file | *export* | *exporter* | *download*, *save* | **Export the journal**. The licence is *downloaded*, since the learner keeps it; the file of the journal is for someone else. |
 | What a level brings | **New** | **Nouveautés**; **Nouveau** | | The column of the goal of a level; the mark of an element of the legend. French: two words for two uses, the title of a column and a mark, *Nouveau* written as French software writes its mark, whatever it marks. |
 
 ## Programming
