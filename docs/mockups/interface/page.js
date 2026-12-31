@@ -7,12 +7,16 @@ const VARIANTS = {
   // Step 27l, in the section The contents in the drawer of the manual.
   mark: { label: "The section read", options: { a: "A · One gray", b: "B · Amber alone", c: "C · Amber edge", d: "D · Amber on the line" }, fallback: "b" },
   parts: { label: "The parts", options: { menu: "In the menu alone", none: "Nowhere" }, fallback: "menu" },
+  looked: { label: "A word opens", options: { entry: "At its entry alone", section: "In its whole section" }, fallback: "entry" },
   rail: { label: "Width of the pictures", range: { min: 44, max: 64, step: 1 }, unit: "px", variable: "--list-rail", fallback: "52" },
   row: { label: "Height of a row", range: { min: 44, max: 61, step: 1 }, unit: "px", variable: "--list-row", fallback: "52" },
-  picture: { label: "Pictures", range: { min: 18, max: 38, step: 1 }, unit: "px", variable: "--list-picture", fallback: "28" },
+  picture: { label: "Pictures", range: { min: 18, max: 40, step: 1 }, unit: "px", variable: "--list-picture", fallback: "30" },
+  corner: { label: "Their corners", range: { min: 0, max: 14, step: 1 }, unit: "px", variable: "--picture-corner", fallback: "5" },
+  outline: { label: "Their outline", range: { min: 1, max: 5, step: 0.25 }, unit: "px", variable: "--picture-outline", fallback: "2.5" },
   gray: { label: "Gray", range: { min: 3, max: 20, step: 1 }, unit: "%", variable: "--list-gray", fallback: "8" },
-  looked: { label: "A word opens", options: { entry: "At its entry alone", section: "In its whole section" }, fallback: "entry" },
 };
+
+const SLIDERS = Object.keys(VARIANTS).filter(key => VARIANTS[key].range);
 
 const params = new URLSearchParams(location.search);
 const accepts = (variant, value) => variant.range
@@ -40,7 +44,8 @@ function render() {
     ? `<label class="group"><span>${variant.label}</span><select data-variant="${key}">${Object.entries(variant.options).map(([value, label]) =>
       `<option value="${value}" ${chosen[key] === value ? "selected" : ""}>${label}</option>`).join("")}</select></label>`
     : `<div class="group"><span>${variant.label}</span>${Object.entries(variant.options).map(([value, label]) =>
-      `<button type="button" data-variant="${key}" data-value="${value}" aria-pressed="${chosen[key] === value}">${label}</button>`).join("")}</div>`).join("");
+      `<button type="button" data-variant="${key}" data-value="${value}" aria-pressed="${chosen[key] === value}">${label}</button>`).join("")}</div>`).join("")
+    + (SLIDERS.length ? `<div class="group"><button type="button" data-reset>Reset the sliders</button></div>` : "");
   const style = INTERFACE_STYLES[chosen.theme];
   // A tab clicked draws the page again where it is read: the page keeps its height until the drawings
   // of the new one have theirs, so that the scroll is never brought back to the top.
@@ -62,6 +67,18 @@ document.getElementById("tabs").addEventListener("click", event => {
   chosen[variant] = value;
   keepInAddress();
   render();
+});
+// Every slider back to its first value, without redrawing the page.
+document.getElementById("tabs").addEventListener("click", event => {
+  if (!("reset" in event.target.dataset)) return;
+  for (const key of SLIDERS) {
+    chosen[key] = VARIANTS[key].fallback;
+    const slider = document.querySelector(`#tabs input[data-variant="${key}"]`);
+    slider.value = chosen[key];
+    slider.nextElementSibling.value = chosen[key] + (VARIANTS[key].unit ?? "");
+  }
+  keepInAddress();
+  applyVariables();
 });
 // A list fires "input" too; so does a slider, at every step of its move.
 document.getElementById("tabs").addEventListener("input", event => {

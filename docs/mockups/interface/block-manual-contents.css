@@ -14,8 +14,7 @@
 
 /* Pointed at, or chosen with the arrows: the gray, and the picture in white. */
 .index-row:hover > .index-link, .index-link.is-chosen { background: var(--gray); }
-:is(.index-row:hover, .index-row.is-here) > .index-link .manual-picture, .index-link.is-chosen .manual-picture { --pic-main: var(--text); --pic-soft: var(--weak); --pic-key: var(--text); }
-:is(.index-row:hover, .index-row.is-here) > .index-link .app-cell { filter: grayscale(1) !important; }
+:is(.index-row:hover, .index-row.is-here) > .index-link .manual-picture, .index-link.is-chosen .manual-picture { --pic-main: var(--text); --pic-soft: var(--weak); --pic-key: var(--text); --pic-outline: var(--weak); }
 .index-row.is-here > .index-link .index-title { color: var(--accent-text); font-weight: var(--weight-strong); }
 
 /* ——— Folded ——— */
@@ -40,8 +39,8 @@
 /* ——— The section read ——— */
 
 .manual-drawer[data-mark="a"] .is-here > .index-link { background: var(--gray); }
-.manual-drawer[data-mark="a"] .is-here > .index-link .manual-picture.manual-picture { --pic-key: var(--accent); }
-.manual-drawer[data-mark="b"] .is-here > .index-link .manual-picture.manual-picture { --pic-main: var(--accent); --pic-soft: color-mix(in srgb, var(--accent) 45%, transparent); --pic-key: var(--accent); }
+.manual-drawer[data-mark="a"] .is-here > .index-link .manual-picture.manual-picture { --pic-key: var(--accent-text); }
+.manual-drawer[data-mark="b"] .is-here > .index-link .manual-picture.manual-picture { --pic-outline: var(--accent-text); --pic-main: var(--accent-text); --pic-soft: color-mix(in srgb, var(--accent-text) 45%, transparent); --pic-key: var(--accent-text); }
 .manual-drawer[data-mark="c"] .is-here > .index-link { background: var(--gray); box-shadow: inset 3px 0 0 var(--accent); }
 .manual-drawer[data-mark="d"] .is-here::after { content: ""; position: absolute; inset: 0 -2px 0 auto; width: 3px; background: var(--accent); }
 .manual-drawer[data-mark="d"][data-shows="list"] .is-here::after { display: none; }

@@ -5,6 +5,9 @@ const drawerContentsWindow = (drawer, overrides = {}) => readyWindow({ ...overri
 
 SECTIONS.push(["The contents in the drawer of the manual", () => `
   <p class="motion-intro">The list shows whole when the drawer opens on no word, and each time its search takes the keyboard. Choose something in it, or type and press Enter: it folds on the left into a picture per section, and the text shows. The sliders at the top of the page change every drawer at once. Every drawer is live: click, scroll, type, press <b>↑ ↓</b>, <b>Enter</b> and <b>Esc</b> in the search.</p>
+  <h3>The ten pictures, on one grid: large, then at their size, at rest, pointed at and read</h3>
+  <div class="picture-sheet">${["is-big", "", "is-pointed", "is-read"].map(state => manualTrees("en").map(({ number, title }) =>
+    `<span class="${state}">${MANUAL_SECTION_PICTURES[number]()}${state === "is-big" ? title : ""}</span>`).join("")).join("")}</div>
   <h3>The whole list</h3>
   <div class="page-slot"><span>1280 × 720, F1 on no word, line 7</span>${drawerContentsWindow({}, { editor: { cursor: "Ln 7, Col 1" } })}</div>
   <h3>Folded beside the text, four ways to mark the section read: point at the pictures, then click in the search to unfold the list</h3>
