@@ -1,0 +1,74 @@
+/* The numbers of the class: the empty page, the numbers to project, which fill the window whatever its
+   size, then the levels under them. The sizes projected follow the window (cqh, the height of the page). */
+.class-page { flex: 1; min-height: 0; overflow: hidden auto; background: var(--surface); container-type: size; }
+.class-page p { margin: 0; }
+.class-window:focus { outline: none; }
+
+/* Before the files: one column in the middle, with the place to drop them. */
+.class-empty { box-sizing: border-box; display: grid; align-content: center; width: 720px; min-height: 100%; margin: 0 auto; padding: var(--space-40) 0; }
+.app-window .class-empty h1 { margin: 0 0 var(--space-24); color: var(--text); font: var(--weight-strong) var(--size-display)/var(--line-title) var(--font-text); }
+.class-drop { display: grid; justify-items: center; align-content: center; gap: var(--space-24); height: 240px; background: var(--band); border: 2px dashed var(--idle); border-radius: var(--radius); font-size: var(--size-lead); }
+.app-window .class-drop .app-primary { padding: var(--space-8) var(--space-16); }
+.class-empty .class-note { margin-top: var(--space-16); color: var(--weak); }
+.class-left-out { padding: var(--space-8) var(--space-12); background: var(--accent-soft); border-radius: var(--radius); }
+.class-empty .class-left-out { margin-top: var(--space-16); }
+
+/* The numbers to project: the whole window, their foot at the bottom. */
+.class-projected { display: grid; grid-template-rows: 1fr auto; height: 100cqh; }
+.class-foot { display: flex; align-items: center; gap: var(--space-16); padding: var(--space-12) var(--space-24); color: var(--weak); }
+.class-foot .class-left-out { color: var(--text); }
+.class-foot .app-chip:first-of-type { margin-left: auto; }
+.class-foot .app-chip + .app-chip { margin-left: calc(-1 * var(--space-8)); }
+.class-projected b { font-family: var(--font-name); font-weight: var(--weight-strong); font-variant-numeric: tabular-nums; }
+.class-projected em { font-style: normal; color: var(--weak); }
+.class-projected code { font: var(--weight-code) .92em var(--font-code); color: var(--error); }
+
+/* 1. The board. */
+.class-board { display: grid; grid-template-columns: 38cqw 1fr; min-height: 0; }
+.class-walls { display: grid; justify-items: center; align-content: center; background: var(--map-block); }
+.class-wall { display: flex; margin-bottom: 3cqh; }
+.class-walls b { font-size: 27cqh; line-height: 1; color: var(--accent-text); }
+.class-walls span { font-size: 4.4cqh; font-weight: var(--weight-strong); }
+.class-walls em { margin-top: 1cqh; font-size: 3cqh; }
+.class-tiles { display: grid; grid-template-columns: repeat(12, 1fr); align-content: space-evenly; gap: 2cqh 2cqw; padding: 2cqh 3cqw; }
+.class-tile { grid-column: span 3; display: grid; align-content: start; }
+.class-tile b { font-size: 8.4cqh; line-height: 1.1; }
+.class-tile span { font-size: 2.5cqh; line-height: 1.3; }
+.class-tile em { font-size: 2.3cqh; }
+.class-tile:nth-child(-n + 3) { grid-column: span 4; }
+.class-tile.is-text { grid-column: span 6; }
+.class-tile.is-text b { font-size: 4.6cqh; line-height: 1.3; }
+.class-tile.is-text span { color: var(--weak); }
+
+/* 2. One number at a time. */
+.class-one { display: grid; grid-template-rows: 1fr auto 1fr; justify-items: center; min-height: 0; padding: 0 4cqw; text-align: center; }
+.class-page .class-question { align-self: center; font: var(--weight-strong) 6cqh/1.25 var(--font-text); }
+.class-answer { display: grid; }
+.class-answer b { font-size: 38cqh; line-height: 1; color: var(--accent-text); }
+.class-answer.is-text b { display: grid; align-content: center; height: 38cqh; font-size: 13cqh; line-height: 1.1; }
+.class-answer.is-hidden b { color: var(--idle); }
+.class-answer.is-text.is-hidden b { font-size: 38cqh; line-height: 1; }
+.class-answer em { font-size: 4.4cqh; }
+.class-steps { align-self: center; display: grid; justify-items: center; gap: var(--space-16); }
+.app-window .class-steps .app-primary { min-width: 190px; padding: var(--space-8) var(--space-16); font-size: var(--size-lead); }
+.class-dots { display: flex; gap: var(--space-8); }
+.class-dots u { width: 9px; height: 9px; border-radius: 50%; background: var(--idle); }
+.class-dots .is-seen { background: var(--text); }
+
+/* 3. The robot tells. */
+.class-story { display: grid; grid-template-columns: 24cqw 1fr; align-items: center; gap: 4cqw; min-height: 0; padding: 0 6cqw 0 5cqw; }
+.class-story img { width: 100%; }
+.class-story p { font: 500 4.7cqh/1.4 var(--font-name); }
+.class-story p + p { margin-top: 2.6cqh; }
+.class-story b { color: var(--accent-text); }
+
+/* Where the game blocks, for the owner: the sizes of the interface. */
+.class-levels { padding: var(--space-40) var(--space-40) var(--space-40); background: var(--band); }
+.app-window .class-levels h2 { margin: 0 0 var(--space-16); color: var(--text); font: var(--weight-strong) var(--size-title)/var(--line-title) var(--font-text); text-transform: none; letter-spacing: normal; }
+.class-levels table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.class-levels th { padding: 0 var(--space-12) var(--space-8) 0; color: var(--weak); font-weight: var(--weight-control); text-align: left; }
+.class-levels td { padding: var(--space-6) var(--space-12) var(--space-6) 0; border: 0; }
+.class-levels td i { display: inline-block; width: 28px; color: var(--weak); font-style: normal; }
+.class-levels td code { font: var(--weight-code) var(--size-code-in-text) var(--font-code); }
+.class-share { display: inline-block; width: 90px; height: 6px; margin-right: var(--space-12); background: linear-gradient(to right, var(--weak) calc(var(--share) * 100%), var(--hover) 0); border-radius: var(--radius-mark); vertical-align: 1px; }
+.class-levels p { margin-top: var(--space-16); color: var(--weak); }
