@@ -49,9 +49,15 @@ export class SectionMenu {
 
 	/** The menu of `section` shows: in place of the one shown, if any. */
 	show(section: SectionName): void {
+		clearTimeout(this.#resting);
 		if (section === this.shown) return;
 		this.swaps = this.shown !== undefined;
 		this.shown = section;
+	}
+
+	/** The pointer comes to the list: a section chosen before, from the keyboard, holds no menu back. */
+	enter(): void {
+		this.#chosen = undefined;
 	}
 
 	/** The pointer leaves the pictures and their menus: the menu goes. */
@@ -66,7 +72,10 @@ export class SectionMenu {
 		this.close();
 	}
 
-	/** The menu goes: the keyboard leaves the list, as for the text of the section chosen. */
+	/**
+	 * The menu goes: the keyboard leaves the list, as for the text of the section chosen, or the
+	 * list shows whole.
+	 */
 	close(): void {
 		clearTimeout(this.#resting);
 		this.swaps = false;

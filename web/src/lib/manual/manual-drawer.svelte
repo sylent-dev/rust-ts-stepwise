@@ -73,16 +73,17 @@
 
 	const search = new ManualSearch(() => manual ?? [], id);
 
-	/** Whether the list of the sections is asked for: it shows whole, but beside results. */
-	let listing = $state(false);
+	/**
+	 * The list of the sections: folded beside the text, or asked for, as the drawer opens on it or
+	 * unfolded over the text, which an Escape then brings back.
+	 */
+	let list = $state<'folded' | 'opened' | 'over-text'>('folded');
 
-	/** Whether it has been unfolded over a text, which an Escape brings back. */
-	let overText = $state(false);
-
-	const whole = $derived(listing && !search.searching);
+	/** Whether it shows whole: asked for, no result standing beside it. */
+	const whole = $derived(list !== 'folded' && !search.searching);
 
 	/** Whether the text is in sight, and in reach: neither the list nor results stand over it. */
-	const reading = $derived(!listing && !search.searching);
+	const reading = $derived(list === 'folded' && !search.searching);
 
 	/** The part that the learner has scrolled the text to, since its place shows. */
 	let scrolledTo = $state<string>();
@@ -110,8 +111,7 @@
 		const current = view;
 		if (manual === undefined) return;
 		untrack(() => {
-			listing = current.keys === 'search';
-			overText = false;
+			list = current.keys === 'search' ? 'opened' : 'folded';
 			scrolledTo = undefined;
 			if (current.keys !== 'search') search.clear();
 			if (current.keys === 'code') return;
@@ -125,20 +125,20 @@
 
 	// An example that plays stops once its text goes out of sight, so that nothing sounds unseen.
 	$effect(() => {
-		if (!reading) ExampleRun.stopPlaying();
+		if (reading) return;
+		untrack(() => {
+			ExampleRun.stopPlaying();
+		});
 	});
 
 	/** The search takes the keyboard: the whole list again, over the text being read. */
 	function unfold() {
-		if (listing) return;
-		listing = true;
-		overText = true;
+		if (list === 'folded') list = 'over-text';
 	}
 
 	/** Back to the text, where the learner left it, the keyboard in it. */
 	function readOn() {
-		listing = false;
-		overText = false;
+		list = 'folded';
 		search.clear();
 		void tick().then(() => text?.focus());
 	}
@@ -173,17 +173,22 @@
 	 * Escape closes the drawer, wherever the keyboard is on the screen, but for an Escape that
 	 * something took before (the search, which empties itself), that closes something else of the
 	 * screen first (`escapeTaken`), that the keyboard repeats as the key stays down (the first
-	 * press closed the menu), or that ends a key that writes an accent in two presses. The whole
-	 * list unfolded over a text, the keyboard in the drawer, gives way to that text first. In the
-	 * code, it goes on to the code after it, where it is the Escape that lets Tab leave the
-	 * code, as the bubble of the goal leaves it. Nothing is heard under a panel, nor under a
-	 * message in place of the screen, where the drawer waits.
+	 * press closed the menu), or that ends a key that writes an accent in two presses. The
+	 * keyboard in the drawer, the letters typed go first, wherever it is there, then the whole
+	 * list unfolded over a text gives way to that text. In the code, it goes on to the code after
+	 * it, where it is the Escape that lets Tab leave the code, as the bubble of the goal leaves
+	 * it. Nothing is heard under a panel, nor under a message in place of the screen, where the
+	 * drawer waits.
 	 */
 	function onkeydown(event: KeyboardEvent) {
 		if (event.key !== 'Escape' || event === taken || event.defaultPrevented) return;
 		if (event.repeat || event.isComposing) return;
 		if (!screenInReach()) return;
-		if (overText && root?.contains(document.activeElement)) readOn();
+		const inDrawer = root?.contains(document.activeElement) ?? false;
+		if (inDrawer && search.query !== '') {
+			search.clear();
+			field?.focus();
+		} else if (inDrawer && list === 'over-text') readOn();
 		else onclose();
 	}
 </script>
@@ -209,7 +214,9 @@
 	{#if manual}
 		<div class="body">
 			<ManualIndex {manual} {whole} {here} onup={() => field?.focus()} bind:this={index} />
-			<div class="beside found" class:unseen={!search.searching}><SearchList {search} /></div>
+			<!-- Always there, empty as long as nothing is typed: its status, held from the start, says
+			     the first number of results too. -->
+			<div class="beside found"><SearchList {search} /></div>
 			{#if section && shown}
 				{#key view}
 					<!-- A region named by its place, which a screen reader says as F1 gives it the keyboard. -->

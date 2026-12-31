@@ -69,6 +69,32 @@ describe('SectionMenu', () => {
 		expect(menu.shown).toBe('loops');
 	});
 
+	it('shows the menu of a section chosen with the keyboard as the pointer comes to it', () => {
+		const menu = new SectionMenu();
+		menu.choose('loops');
+		menu.enter();
+		menu.point('loops', 20);
+		expect(menu.shown).toBe('loops');
+	});
+
+	it('stays on the picture that the keyboard is on, the pointer resting on another one', () => {
+		const menu = new SectionMenu();
+		menu.point('loops', 20);
+		menu.point('variables', 35);
+		menu.show('loops');
+		vi.advanceTimersByTime(REST);
+		expect(menu.shown).toBe('loops');
+	});
+
+	it('shows no menu once closed, even that of a picture on which the pointer was resting', () => {
+		const menu = new SectionMenu();
+		menu.point('loops', 20);
+		menu.point('variables', 35);
+		menu.close();
+		vi.advanceTimersByTime(REST);
+		expect(menu.shown).toBeUndefined();
+	});
+
 	it('shows the menu of the section chosen again once the pointer has left', () => {
 		const menu = new SectionMenu();
 		menu.point('loops', 20);

@@ -30,8 +30,10 @@
 
 	const menu = new SectionMenu();
 
-	/** The section whose menu shows: none while the list shows whole. */
-	const shown = $derived(whole ? undefined : menu.shown);
+	// No menu beside the whole list, nor a former one as it folds again.
+	$effect(() => {
+		if (whole) menu.close();
+	});
 
 	let root = $state<HTMLElement>();
 
@@ -59,17 +61,25 @@
 
 	// Measured once the menu shows, before it is drawn.
 	$effect(() => {
-		if (shown === undefined) return;
-		const row = root?.querySelector<HTMLElement>(`[data-section="${shown}"]`);
+		if (menu.shown === undefined) return;
+		const row = root?.querySelector<HTMLElement>(`[data-section="${menu.shown}"]`);
 		if (row) placed(row);
 	});
+
+	/**
+	 * Whether the keyboard is on a part of the menu shown, which then stays whatever the pointer
+	 * does: the keyboard would be lost with it.
+	 */
+	function holdsKeyboard(): boolean {
+		return root?.querySelector('.part:focus-visible') != null;
+	}
 
 	/**
 	 * The pointer over the row of a section: over its picture or its menu, never over its title,
 	 * which goes as the list folds. A finger, which rests on nothing, shows no menu.
 	 */
 	function onpointermove(event: PointerEvent, name: SectionName) {
-		if (whole || event.pointerType === 'touch') return;
+		if (whole || event.pointerType === 'touch' || holdsKeyboard()) return;
 		if (!(event.target instanceof Element && event.target.closest('.picture, .menu'))) return;
 		menu.point(name, event.clientX);
 	}
@@ -134,8 +144,11 @@
 	class:swaps={menu.swaps}
 	aria-label={t('manual-sections')}
 	bind:this={root}
+	onpointerenter={() => {
+		menu.enter();
+	}}
 	onpointerleave={() => {
-		menu.leave();
+		if (!holdsKeyboard()) menu.leave();
 	}}
 	{onfocusout}
 >
@@ -154,7 +167,7 @@
 				<a
 					class="section"
 					class:read
-					class:pointed={shown === section.name}
+					class:pointed={menu.shown === section.name}
 					href={resolve(manualPath({ section: section.name }))}
 					tabindex={stop === section.name ? 0 : -1}
 					aria-current={read ? 'page' : undefined}
@@ -171,7 +184,7 @@
 					<span class="picture"><SectionPicture name={section.name} /></span>
 					<span class="title">{sectionTitle(section)}</span>
 				</a>
-				<div class="menu" hidden={shown !== section.name}>
+				<div class="menu" hidden={menu.shown !== section.name}>
 					<!-- The same link as the picture, which a screen reader has read. -->
 					<a
 						class="name"
@@ -296,13 +309,15 @@
 	/* The menu slides in from the left as it fades in, and goes back the same way in six tenths of
 	   that time, as the menus of the header; it changes at once from a picture to the next (see
 	   Motion in docs/design-system.md). A browser that doesn't know these rules shows and hides it
-	   at once. Its corners, 2 pixels, and its way, 12, the room between a picture and the edge of
-	   its column, were tuned by the owner on the mock-up (2026-12-31). */
+	   at once; Firefox shows its way in alone, as for those menus. It stands at the edge of the
+	   column, where the list, still folding, may not be yet. Its corners, 2 pixels, and its way,
+	   12, the room between a picture and that edge, were tuned by the owner on the mock-up
+	   (2026-12-31). */
 	.menu {
 		position: absolute;
 		z-index: 3;
 		top: 0;
-		left: 100%;
+		left: var(--rail);
 		min-width: 190px;
 		overflow: hidden;
 		background: var(--pop);

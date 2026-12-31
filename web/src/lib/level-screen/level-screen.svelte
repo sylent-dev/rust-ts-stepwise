@@ -503,9 +503,9 @@
 	 * the entry of the word chosen in it, or on its search for a name of the program, which the
 	 * manual doesn't know. Otherwise, at the word of the language at the cursor of the code
 	 * (word-leads.ts), its text taking the keyboard; on anything else, a name of the program
-	 * included, on its search, at the place it showed last, or else at the start of the manual. Once
-	 * it is open, F1 closes it, but for a learner back in the code on another word
-	 * (`closesDrawer`).
+	 * included, on its search, over the whole list of the sections, the place it showed last under
+	 * it, if any. Once it is open, F1 closes it, but for a learner back in the code on another
+	 * word (`closesDrawer`).
 	 */
 	function lookUp() {
 		const menu = commandMenu.showing();

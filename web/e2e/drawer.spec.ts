@@ -5,11 +5,11 @@
 // the top of its text, a link to the next section at its end. A link of its text or of its list, and
 // a result of its search, show their place in the drawer. The list folds beside the text into its
 // pictures, whose menus lead to the parts, by the pointer as by the keys, and unfolds as the search
-// takes the keyboard. Escape closes it, from the code
-// as from the drawer, one thing at a time, and × too, the code taking the keyboard back; so does F1,
-// but for a learner back in the code on another word, which the drawer then shows; a program
-// that starts closes it, and so does another level. Its search keeps Ctrl+Z, which never undoes
-// in the code. At the speed **Instant**, so that a program ends at once.
+// takes the keyboard. Escape closes it, from the code as from the drawer, one thing at a time, and
+// × too, the code taking the keyboard back; so does F1, but for a learner back in the code on
+// another word, which the drawer then shows; a program that starts closes it, and so does another
+// level. Its search keeps Ctrl+Z, which never undoes in the code. At the speed **Instant**, so that
+// a program ends at once.
 import type { Locator, Page } from '@playwright/test';
 import {
 	codeOf,
@@ -230,6 +230,80 @@ test('Once a section is chosen, its picture shows no menu until the pointer has 
 	).toBeVisible();
 });
 
+test('The list, whole again, forgets the menu that showed beside its pictures', async ({
+	page
+}) => {
+	await openFirstLevel(page, CODE);
+	await lookUpLine(page, 4);
+	await expect(drawerSearchOf(page)).toBeFocused();
+	await page.keyboard.type('rep');
+	await expectList(page, 'folded');
+	const menus = sectionsOf(page).locator('.menu:visible');
+	const pictures = sectionsOf(page).locator('.picture');
+	await pictures.nth(3).hover();
+	await expect(menus.locator('a').first()).toHaveText('4. Conditions');
+
+	// The letters erased, then typed again, the pointer on another picture meanwhile.
+	for (let letter = 0; letter < 3; letter++) await page.keyboard.press('Backspace');
+	await expectList(page, 'whole');
+	await expect(menus).toHaveCount(0);
+	// Where a menu will stand: at the edge of the column, which the list, as it folds, goes back to.
+	await expect(sectionsOf(page).locator('.menu').first()).toHaveCSS('left', '58px');
+	await pictures.nth(6).hover();
+	await page.keyboard.type('rep');
+	await expectList(page, 'folded');
+	await expect(menus).toHaveCount(0);
+	await pictures.nth(7).hover();
+	await expect(menus.locator('a').first()).toHaveText('8. Conventions');
+});
+
+test('A section chosen with the keyboard shows its menu as soon as the pointer comes to its picture', async ({
+	page
+}) => {
+	await openFirstLevel(page, CODE);
+	await lookUpLine(page, 4);
+	await expect(drawerSearchOf(page)).toBeFocused();
+	await page.keyboard.press('ArrowDown');
+	await page.keyboard.press('ArrowDown');
+	await page.keyboard.press('Enter');
+	await expectList(page, 'folded');
+	await sectionLink(page, '2. Commands').hover();
+	await expect(partLink(page, 'Move')).toBeVisible();
+});
+
+test('The menu whose part has the keyboard stays, wherever the pointer goes', async ({ page }) => {
+	await openFirstLevel(page, CODE);
+	await lookUpLine(page, 1);
+	await expectList(page, 'folded');
+	// As it closes, a menu stays in sight for a moment: read from its attribute.
+	const names = sectionsOf(page).locator('.menu:not([hidden]) .name');
+	const pictures = sectionsOf(page).locator('.picture');
+	await drawerSearchOf(page).focus();
+	await page.keyboard.press('Escape');
+	await expect(drawerTextOf(page)).toBeFocused();
+	// The pointer from the right to the left: another menu would come at once, without a rest.
+	await pictures.nth(1).hover({ position: { x: 46, y: 30 } });
+	await sectionLink(page, '2. Commands').focus();
+	await page.keyboard.press('ArrowRight');
+	await expect(partLink(page, 'Move')).toBeFocused();
+
+	await pictures.nth(6).hover({ position: { x: 12, y: 12 } });
+	await expect(names).toHaveText('2. Commands');
+	await expect(partLink(page, 'Move')).toBeFocused();
+	await drawerTextOf(page).hover();
+	await expect(names).toHaveText('2. Commands');
+	await expect(partLink(page, 'Move')).toBeFocused();
+	await page.keyboard.press('ArrowDown');
+	await expect(partLink(page, 'Paint')).toBeFocused();
+
+	// Back on its picture, the pointer shows the menus again.
+	await page.keyboard.press('Escape');
+	await expect(sectionLink(page, '2. Commands')).toBeFocused();
+	await pictures.nth(6).hover();
+	await expect(names).toHaveText('7. Functions');
+	await expect(sectionLink(page, '2. Commands')).toBeFocused();
+});
+
 test('The arrows go from the search to the sections, to their parts and back, and Escape one thing at a time', async ({
 	page
 }) => {
@@ -349,6 +423,33 @@ test('Escape closes the drawer from the drawer as from the code, after the searc
 	await page.keyboard.press('Escape');
 	await expect(drawerOf(page)).toBeHidden();
 	await expect(codeOf(page)).toBeFocused();
+
+	// So does an Escape pressed elsewhere in the drawer: the letters, the whole list, the drawer.
+	await lookUpLine(page, 1);
+	await drawerSearchOf(page).click();
+	await page.keyboard.type('loop');
+	await expectList(page, 'folded');
+	await sectionLink(page, '2. Commands').focus();
+	await page.keyboard.press('Escape');
+	await expect(drawerSearchOf(page)).toHaveValue('');
+	await expect(drawerSearchOf(page)).toBeFocused();
+	await expectList(page, 'whole');
+	await page.keyboard.press('Escape');
+	await expect(drawerTextOf(page)).toBeFocused();
+	await page.keyboard.press('Escape');
+	await expect(drawerOf(page)).toBeHidden();
+});
+
+test('A screen reader knows the status of the search before the first letter, so that it says the first number of results', async ({
+	page
+}) => {
+	await openFirstLevel(page, CODE);
+	await lookUpLine(page, 4);
+	const status = drawerOf(page).getByRole('status');
+	await expect(status).toHaveCount(1);
+	await expect(status).toHaveText('');
+	await page.keyboard.type('repeat');
+	await expect(status).toHaveText(/results$/);
 });
 
 test('One Escape closes one thing: the command menu or the places of a statement in the code first, then the drawer', async ({
