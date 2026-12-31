@@ -11,9 +11,9 @@ import {
 	codeText,
 	control,
 	cursorOf,
-	editorSays,
 	expect,
 	expectCode,
+	followEditorSays,
 	LAST_LEVEL,
 	levelsDone,
 	lineOf,
@@ -222,6 +222,7 @@ test('A locked line of a starting code refuses every change and lights its padlo
 	await openLevel(page, number, [levelBefore]);
 	await expect(padlocks(page)).toHaveCount(4);
 	const code = await codeText(page);
+	const editorSaid = await followEditorSays(page);
 
 	// A click on a locked line lights its padlock alone; the bar says nothing.
 	await lineOf(page, 3).click();
@@ -231,7 +232,7 @@ test('A locked line of a starting code refuses every change and lights its padlo
 	// touch lit, a screen reader told why.
 	await page.keyboard.type('x');
 	await expect(litPadlocks(page)).toHaveCount(1);
-	await expect(editorSays(page)).toHaveText('Locked line: write your code above it.');
+	await expect.poll(editorSaid).toEqual(['Locked line: write your code above it.']);
 	await expect(stateOf(page)).toHaveText('Ready');
 	await writeOver(page, 'forward()\n');
 	await expect(litPadlocks(page)).toHaveCount(4);
