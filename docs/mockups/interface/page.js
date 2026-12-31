@@ -5,15 +5,10 @@
 const VARIANTS = {
   theme: { label: "Style", options: Object.fromEntries(Object.entries(INTERFACE_STYLES).map(([key, style]) => [key, style.title])), fallback: Object.keys(INTERFACE_STYLES)[0] },
   // Step 27l, in the section The contents in the drawer of the manual.
-  mark: { label: "The section read", options: { a: "A · One gray", b: "B · Amber alone", c: "C · Amber edge", d: "D · Amber on the line" }, fallback: "b" },
-  parts: { label: "The parts", options: { menu: "In the menu alone", none: "Nowhere" }, fallback: "menu" },
-  looked: { label: "A word opens", options: { entry: "At its entry alone", section: "In its whole section" }, fallback: "entry" },
-  rail: { label: "Width of the pictures", range: { min: 44, max: 64, step: 1 }, unit: "px", variable: "--list-rail", fallback: "52" },
-  row: { label: "Height of a row", range: { min: 44, max: 61, step: 1 }, unit: "px", variable: "--list-row", fallback: "52" },
-  picture: { label: "Pictures", range: { min: 18, max: 40, step: 1 }, unit: "px", variable: "--list-picture", fallback: "30" },
-  corner: { label: "Their corners", range: { min: 0, max: 14, step: 1 }, unit: "px", variable: "--picture-corner", fallback: "5" },
-  outline: { label: "Their outline", range: { min: 1, max: 5, step: 0.25 }, unit: "px", variable: "--picture-outline", fallback: "2.5" },
-  gray: { label: "Gray", range: { min: 3, max: 20, step: 1 }, unit: "%", variable: "--list-gray", fallback: "8" },
+  edge: { label: "Between the pictures and the text", options: { none: "1 · Nothing", column: "2 · A darker column", shadow: "3 · A soft shadow", sheet: "4 · A sheet in its frame" }, fallback: "sheet" },
+  variable: { label: "6. Variables", options: { box: "Open box", parcel: "Closed box", drawer: "Open drawer", chest: "Chest of drawers" }, fallback: "chest" },
+  function: { label: "7. Functions", options: { piece: "Piece", machine: "Machine", sign: "Sign", shortcut: "Shortcut" }, fallback: "piece" },
+  near: { label: "Amber under the pointer", range: { min: 20, max: 90, step: 5 }, unit: "%", variable: "--list-near", fallback: "55" },
 };
 
 const SLIDERS = Object.keys(VARIANTS).filter(key => VARIANTS[key].range);
