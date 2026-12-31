@@ -1,6 +1,7 @@
 // The file of the licence, which the learner downloads and prints (see Robot driving licence in
 // specs.md): its sheet, drawn at 300 dots per inch, as a PDF of one page, made in the browser.
 
+import { download } from '#lib/download.ts';
 import { LANGUAGE, t } from '#lib/i18n.ts';
 import type { CardContent } from './card-drawing.ts';
 import type { CardParts } from './card-parts.ts';
@@ -29,17 +30,7 @@ export async function licenceFile(card: CardContent, parts: CardParts): Promise<
 	return pdfOf(picture, { ...PAGE, title: card.texts.title, language: LANGUAGE });
 }
 
-/** How long the browser may take to start a download, in milliseconds. */
-const DOWNLOAD_START = 60_000;
-
 /** Downloads the file of a licence, under its name in the language of the page. */
 export function downloadLicence(file: Blob): void {
-	const address = URL.createObjectURL(file);
-	const link = document.createElement('a');
-	link.href = address;
-	link.download = t('licence-file');
-	link.click();
-	setTimeout(() => {
-		URL.revokeObjectURL(address);
-	}, DOWNLOAD_START);
+	download(file, t('licence-file'));
 }

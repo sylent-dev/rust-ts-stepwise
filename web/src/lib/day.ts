@@ -1,5 +1,5 @@
 // A day, and how a sentence writes it in the language of the page: the one of the robot driving
-// licence, and the one the website was built.
+// licence, the one the website was built, and the one a session journal started.
 
 import { LANGUAGE, t } from '#lib/i18n.ts';
 
@@ -8,6 +8,15 @@ export interface Day {
 	readonly year: string;
 	readonly month: string;
 	readonly day: string;
+}
+
+/** The day of a moment on the clock of the learner, never the one of another time zone. */
+export function dayOf(moment: Date): Day {
+	return {
+		year: String(moment.getFullYear()).padStart(4, '0'),
+		month: String(moment.getMonth() + 1).padStart(2, '0'),
+		day: String(moment.getDate()).padStart(2, '0')
+	};
 }
 
 /**
