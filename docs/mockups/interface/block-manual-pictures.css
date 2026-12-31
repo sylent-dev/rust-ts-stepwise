@@ -1,12 +1,12 @@
-/* The pictures of the list of the manual (step 27l, open): a square, its side given by the list. The inks, grays
-   at rest; what holds a picture gives others (`--pic-…`). */
+/* The pictures of the list of the manual: a square of 34 pixels, its outline and the size of what it holds chosen
+   by the owner on 2026-12-31, on sliders. The inks, grays at rest; what holds a picture gives others (`--pic-…`). */
 
-.manual-picture { --side: var(--list-picture); flex: none; display: block; width: var(--side); height: var(--side); }
+.manual-picture { --side: 34px; flex: none; display: block; width: var(--side); height: var(--side); }
 .manual-picture > svg { display: block; width: 100%; height: 100%; }
 .manual-picture > svg :is(rect, circle, path) { fill: var(--ink); }
 .manual-picture > svg .is-line { fill: none; stroke: var(--ink); stroke-linecap: round; stroke-linejoin: round; }
-.manual-picture > svg .picture-outline { fill: none; stroke: var(--pic-outline, color-mix(in srgb, var(--weak) 60%, transparent)); stroke-width: var(--picture-outline); rx: var(--picture-corner); }
-.picture-drawing { transform: scale(calc(var(--picture-drawing) / 100)); transform-origin: 24px 24px; }
+.manual-picture > svg .picture-outline { fill: none; stroke: var(--pic-outline, color-mix(in srgb, var(--weak) 60%, transparent)); stroke-width: 3.25; rx: 4px; }
+.picture-drawing { transform: scale(.7); transform-origin: 24px 24px; }
 .ink-main { --ink: var(--pic-main, var(--weak)); }
 .ink-soft { --ink: var(--pic-soft, color-mix(in srgb, var(--weak) 45%, transparent)); }
 .ink-key { --ink: var(--pic-key, color-mix(in srgb, var(--text) 55%, var(--weak))); }

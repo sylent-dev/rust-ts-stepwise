@@ -1,10 +1,10 @@
-/* The list of the manual in its drawer (step 27l, open), whole, then folded into its pictures: they stay in
-   place, on a column of their own, the titles go and the text shows beside them. The sizes were chosen by the
-   owner on 2026-12-31, on sliders, which stay until the whole is approved. No gray under the pointer (the same
-   day, over one from edge to edge): the picture and its title take the amber of the section read. */
+/* The list of the manual in its drawer, whole, then folded into its pictures: they stay in place, on a column of
+   their own, the titles go and the text shows beside them. The sizes were chosen by the owner on 2026-12-31, on
+   sliders: rows of 61 pixels, less in a low window. No gray under the pointer (the same day, over one from edge
+   to edge): the picture and its title take the amber of the section read. */
 
-.manual-drawer-body { --rail: var(--list-rail); --fold: .2s cubic-bezier(.3, .1, .2, 1); flex: 1; position: relative; min-height: 0; container-type: size; }
-.manual-index { --row: max(44px, min(var(--list-row), 10cqh)); position: absolute; z-index: 2; inset: 0 auto 0 0; display: flex; flex-direction: column; box-sizing: border-box; width: 100%; overflow: hidden auto; background: linear-gradient(to right, var(--column) var(--rail), var(--band) var(--rail)); transition: width var(--fold); }
+.manual-drawer-body { --fold: .2s cubic-bezier(.3, .1, .2, 1); flex: 1; position: relative; min-height: 0; container-type: size; }
+.manual-index { --row: max(44px, min(61px, 10cqh)); position: absolute; z-index: 2; inset: 0 auto 0 0; display: flex; flex-direction: column; box-sizing: border-box; width: 100%; overflow: hidden auto; background: linear-gradient(to right, var(--column) var(--rail), var(--band) var(--rail)); transition: width var(--fold); }
 .manual-index a { color: var(--text); cursor: pointer; }
 .manual-index code { font: var(--weight-code) var(--size-code-small) var(--font-code); color: inherit; }
 .index-row { flex: none; position: relative; height: var(--row); }
@@ -26,10 +26,10 @@
    owner, 2026-12-31, over the gray of the search field), then its parts, the one pointed at on that gray, darker
    than the menu (its place: block-manual-contents.js). It fades in from the left and goes back the same way, in
    six tenths of that time, as the menus of the header; from a picture to the next, it changes at once. */
-.index-menu { display: none; opacity: 0; translate: calc(var(--menu-way) * -1) 0; pointer-events: none; transition: opacity, translate, display allow-discrete; transition-duration: calc(var(--menu-time) * .6); transition-timing-function: var(--ease-appear); }
-.index-menu { position: absolute; z-index: 3; left: 100%; top: 0; flex-direction: column; min-width: 190px; overflow: hidden; background: var(--pop); border-radius: var(--menu-corner); box-shadow: 0 6px 20px #0007; white-space: nowrap; }
-.manual-drawer:not([data-shows="list"]) .manual-index:not(.has-chosen) .index-row.is-pointed > .index-menu, .manual-drawer:not([data-shows="list"]) .index-row.is-tuned > .index-menu { display: flex; opacity: 1; translate: 0 0; pointer-events: auto; transition-duration: var(--menu-time); }
-@starting-style { .manual-drawer:not([data-shows="list"]) .manual-index:not(.has-chosen) .index-row.is-pointed > .index-menu, .manual-drawer:not([data-shows="list"]) .index-row.is-tuned > .index-menu { opacity: 0; translate: calc(var(--menu-way) * -1) 0; } }
+.index-menu { display: none; opacity: 0; translate: -12px 0; pointer-events: none; transition: opacity, translate, display allow-discrete; transition-duration: calc(var(--duration-appear) * .6); transition-timing-function: var(--ease-appear); }
+.index-menu { position: absolute; z-index: 3; left: 100%; top: 0; flex-direction: column; min-width: 190px; overflow: hidden; background: var(--pop); border-radius: 2px; box-shadow: 0 6px 20px #0007; white-space: nowrap; }
+.manual-drawer:not([data-shows="list"]) .manual-index:not(.has-chosen) .index-row.is-pointed > .index-menu { display: flex; opacity: 1; translate: 0 0; pointer-events: auto; transition-duration: var(--duration-appear); }
+@starting-style { .manual-drawer:not([data-shows="list"]) .manual-index:not(.has-chosen) .index-row.is-pointed > .index-menu { opacity: 0; translate: -12px 0; } }
 .manual-index.is-swept .index-menu.index-menu.index-menu { transition: none; }
 .index-name { display: flex; align-items: center; height: var(--row); padding: 0 var(--space-24) 0 var(--space-16); background: var(--accent); font-weight: var(--weight-strong); }
 .index-name:hover { background: var(--accent-hover); }
@@ -39,14 +39,4 @@
 .index-part:hover { background: var(--field); }
 .manual-index .index-part.is-here { color: var(--accent-text); }
 
-/* An idea: a dot on the picture of a section that the level teaches, as the ones of a message not read. */
-.is-fresh .index-picture { position: relative; }
-:root[data-dot="on"] .is-fresh .index-picture::after { content: ""; position: absolute; left: calc(50% + var(--list-picture) / 2 - 5px); top: calc(50% - var(--list-picture) / 2 - 4px); width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px var(--column); }
-
 @media (prefers-reduced-motion: reduce) { .manual-index, .index-title, .index-menu { transition: none !important; } }
-
-/* An idea: the status bar of the code names the word under the cursor, and the key that explains it. */
-:root:not([data-hint="on"]) .look-up-tip { display: none; }
-.look-up-tip { margin-right: var(--space-16); color: var(--text); }
-.look-up-tip kbd { padding: 1px var(--space-6); margin-right: var(--space-6); border-radius: var(--radius); background: var(--accent); color: var(--on-accent); font: var(--weight-strong) 11px var(--font-text); }
-.look-up-tip code { font: var(--weight-code) 12px var(--font-code); }

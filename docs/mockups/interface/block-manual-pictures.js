@@ -1,4 +1,4 @@
-// The pictures of the list of the manual in its drawer (step 27l, open): one per section, a square of 48 units.
+// The pictures of the list of the manual in its drawer: one per section, a square of 48 units.
 // The same outline around each, so that they share one width and one height, and no robot (the owner,
 // 2026-12-31). Its inks, grays at rest (chosen by the owner on 2026-12-30): `main` the drawing, `soft` what
 // comes second, `key` the piece that says the idea; the outline has its own.
