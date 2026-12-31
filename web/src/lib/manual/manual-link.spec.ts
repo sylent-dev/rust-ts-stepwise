@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { manualPath, placeOf, placeOfAddress, writtenPlace } from './manual-link.ts';
+import { manualPath, opensLink, placeOf, placeOfAddress, writtenPlace } from './manual-link.ts';
 
 describe('a link to a place of the manual', () => {
 	it('leads to a section, a part or an entry of it, or the start of the manual', () => {
@@ -17,6 +17,10 @@ describe('a link to a place of the manual', () => {
 			section: 'conventions',
 			anchor: 'names-in-snake_case'
 		});
+	});
+
+	it('is opened by the main button and by the middle one, never by the right one', () => {
+		expect([0, 1, 2, 3].map(opensLink)).toEqual([true, true, false, false]);
 	});
 
 	it('writes a place as it reads it', () => {

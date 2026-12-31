@@ -32,6 +32,15 @@ export function writtenPlace({ section, anchor }: ManualPlace): string {
 }
 
 /**
+ * Whether a button of the mouse opens a link: the main one, which the keyboard counts as, or the
+ * middle one, which opens it in a tab and which a browser tells by `auxclick`, never by `click`.
+ * The right one, told by `auxclick` too, opens the menu of the browser.
+ */
+export function opensLink(button: number): boolean {
+	return button === 0 || button === 1;
+}
+
+/**
  * The place written as the address of the manual writes it (`writtenPlace`), as a level file names
  * it: `loops`, `loops#while`. The core has checked its form; the tests, that it exists.
  */

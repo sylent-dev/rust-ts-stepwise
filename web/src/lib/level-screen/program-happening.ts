@@ -24,6 +24,8 @@ function endOf(ending: Ending): { end: ProgramEnd; errors: readonly ErrorCode[] 
 			};
 		case 'stopped':
 			return { end: 'stopped', errors: [] };
+		case 'broken':
+			return { end: 'broken', errors: [] };
 	}
 }
 

@@ -91,6 +91,26 @@ describe('what the journal keeps of a program', () => {
 		expect(JSON.stringify(refused)).not.toMatch(/camil|foward/);
 	});
 
+	it('says that the application broke it, without an error of the program', () => {
+		const startedAt = new Date('2027-01-21T13:05:38.905Z');
+		const broken = {
+			by: 'step',
+			startedAt,
+			ending: { type: 'broken' },
+			steps: 4,
+			cells: 2
+		} as const;
+		expect(programHappening({ name: 'corridor', mapNumber: 1 }, broken)).toEqual({
+			...ON_THE_LEVEL,
+			by: 'step',
+			startedAt,
+			end: 'broken',
+			errors: [],
+			steps: 4,
+			cells: 2
+		});
+	});
+
 	it('says that a program of the sandbox ended, without a number of map', () => {
 		const ended = kept('forward()\n', sandboxPlayground(sandbox));
 		expect(JSON.parse(JSON.stringify(ended))).toEqual({

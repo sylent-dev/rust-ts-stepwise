@@ -64,6 +64,7 @@
 	import {
 		MANUAL_TAB,
 		type ManualPlace,
+		opensLink,
 		placeOfAddress,
 		writtenPlace
 	} from '#lib/manual/manual-link.ts';
@@ -518,11 +519,13 @@
 	}
 
 	/**
-	 * A click, or Enter, on a link of the screen that opens the manual in its tab, whichever block
-	 * holds it: the menu **Help**, an error, the goal, the legend, the command menu. The tab may
-	 * show the manual already, on another place of the same section, and tell nothing of it.
+	 * A click, the middle button or Enter on a link of the screen that opens the manual in its tab,
+	 * whichever block holds it: the menu **Help**, an error, the goal, the legend, the command menu.
+	 * The tab may show the manual already, on another place of the same section, and tell nothing of
+	 * it.
 	 */
-	function onclick({ target }: MouseEvent) {
+	function followManualLink({ target, button }: MouseEvent) {
+		if (!opensLink(button)) return;
 		const link =
 			target instanceof Element
 				? target.closest<HTMLAnchorElement>(`a[target="${MANUAL_TAB}"]`)
@@ -800,7 +803,12 @@
 <!-- The page closed, reloaded or left for another website ends the program, as **Reset** does: the
      session journal writes it down before the page goes. A page that the browser brings back as it
      was (Back) then shows the map at its start. -->
-<svelte:window {onpointermove} {onclick} onpagehide={() => program.current?.reset()} />
+<svelte:window
+	{onpointermove}
+	onclick={followManualLink}
+	onauxclick={followManualLink}
+	onpagehide={() => program.current?.reset()}
+/>
 <div class="level-screen" class:with-progress={progress !== undefined}>
 	<Header {progress} back="home">
 		<MenuBar menus={levelMenus(screen, commands, speed)} />

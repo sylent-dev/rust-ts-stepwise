@@ -8,7 +8,7 @@
 // 2026-12-31 in Chromium and Firefox), at most once per program.
 
 import { type Backend, openStore, type Store } from '#lib/storage/store.ts';
-import { eventOf, type Happening, isFull, withEvents } from './journal.ts';
+import { eventOf, type Happening, isFull, type Journal, withEvents } from './journal.ts';
 import { loadJournal, saveJournal } from './saved-journal.ts';
 
 export class Recorder {
@@ -20,10 +20,10 @@ export class Recorder {
 	/** How many times the browser has refused to save. */
 	#refusals = 0;
 	/**
-	 * The events that the browser has refused to keep, its storage full: they wait here, while the
-	 * page is open, for a save that it takes.
+	 * The events that the browser has refused to keep, its storage full, and their session: they
+	 * wait here, while the page is open, for a save that it takes. Nothing while none waits.
 	 */
-	#unsaved: readonly unknown[] = [];
+	#unsaved: Pick<Journal, 'session' | 'events'> | undefined;
 
 	/** `open` gives the storage of the browser, and may throw (see `openStore`). */
 	constructor(open: () => Backend) {
@@ -37,14 +37,19 @@ export class Recorder {
 		const journal = loadJournal(this.#store);
 		if (!journal) {
 			// Cleared since, maybe by another tab: what waited goes with it.
-			this.#unsaved = [];
+			this.#unsaved = undefined;
 			return;
 		}
 		if (isFull(journal)) return;
-		const next = withEvents(journal, [...this.#unsaved, eventOf(happening)]);
+		const { session } = journal;
+		// Cleared, then started again by another tab: what waited was of the session before.
+		const waiting = this.#unsaved?.session === session ? this.#unsaved.events : [];
+		const next = withEvents(journal, [...waiting, eventOf(happening)]);
 		const refusals = this.#refusals;
 		saveJournal(this.#store, next);
 		const saved = this.#refusals === refusals;
-		this.#unsaved = saved ? [] : next.events.slice(journal.events.length);
+		this.#unsaved = saved
+			? undefined
+			: { session, events: next.events.slice(journal.events.length) };
 	}
 }

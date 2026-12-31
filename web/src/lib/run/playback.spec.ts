@@ -1278,23 +1278,26 @@ describe('the frames of the page', () => {
 		});
 	});
 
-	it('tells no end of a run that threw, which nothing reads again', () => {
+	it('tells what a run that threw had done, and no other end once it is put back', () => {
 		const page = pageOf();
 		const ends: unknown[] = [];
 		const playback = play('forward()\nforward()\n', {
 			frames: page.frames,
-			// What reads a step throws, as an error of the bridge would.
+			// What reads the second step throws, as an error of the bridge would.
 			onAction: () => {
-				throw new Error('broken');
+				if (playback.steps === 2) throw new Error('broken');
 			},
+			onBroken: (_error, done) => ends.push(done),
 			onStopped: () => ends.push('stopped'),
 			onInterrupted: () => ends.push('interrupted')
 		});
 		playback.play();
-		expect(() => page.draw(0)).toThrow('broken');
+		expect(() => {
+			for (let time = 0; page.draw(time); time += 100);
+		}).toThrow('broken');
 		playback.reset();
 		playback.free();
-		expect(ends).toEqual([]);
+		expect(ends).toEqual([{ steps: 2, cells: 2 }]);
 	});
 
 	it('takes its frame back on Reset, and once freed', () => {

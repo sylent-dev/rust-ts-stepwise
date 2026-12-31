@@ -8,6 +8,7 @@ import { check, type Outcome, type ProgramError } from '#lib/core/core.ts';
 import type { CodeChange } from '#lib/editor/edits.ts';
 import type { Scene } from '#lib/map/scene.ts';
 import {
+	NOTHING_DONE,
 	Playback,
 	type PlaybackOptions,
 	type PlaybackStatus,
@@ -55,10 +56,14 @@ export type Starter = 'run' | 'step';
 
 /**
  * How a program ended: as its run stopped; refused by the checks, with their errors, nothing
- * having run; or stopped by the learner before its end.
+ * having run; stopped by the learner before its end; or broken by an error of the application
+ * (`onBroken`), never one of the program.
  */
 export type Ending =
-	Outcome | { type: 'refused'; errors: readonly ProgramError[] } | { type: 'stopped' };
+	| Outcome
+	| { type: 'refused'; errors: readonly ProgramError[] }
+	| { type: 'stopped' }
+	| { type: 'broken' };
 
 /** A program that has ended, whatever ended it: what started it, when, how it ended, what it did. */
 export interface EndedProgram extends RunTally {
@@ -66,9 +71,6 @@ export interface EndedProgram extends RunTally {
 	readonly startedAt: Date;
 	readonly ending: Ending;
 }
-
-/** What a program that never ran has done. */
-const NOTHING_DONE: RunTally = { steps: 0, cells: 0 };
 
 /** How a screen makes its program: as a `Playback`, and the sounds it plays. */
 export interface ProgramOptions extends Omit<
@@ -110,9 +112,9 @@ export interface ProgramOptions extends Omit<
 	 * Told each program that **Run** or **Step** started, once, as it ends, before `onStopped` and
 	 * `onTryEnded`: refused by the checks, stopped, or put back before its end by **Reset**, by
 	 * another map or by the screen that leaves. An error that has stopped it is how it ended, even
-	 * put back while the robot still shows it: the learner has seen it. An error of the bridge
-	 * (`onBroken`) tells nothing here. It may be told in the cleanup of an effect (`free`): what
-	 * hears it reads no signal.
+	 * put back while the robot still shows it: the learner has seen it. An error of the application
+	 * tells it before `onBroken`. It may be told in the cleanup of an effect (`free`): what hears
+	 * it reads no signal.
 	 */
 	onEnded?: (program: EndedProgram) => void;
 	/**
@@ -165,6 +167,7 @@ export class Program implements ProgramControls {
 			onTry,
 			onTryEnded,
 			onEnded,
+			onBroken,
 			log,
 			...options
 		}: ProgramOptions = {}
@@ -196,6 +199,10 @@ export class Program implements ProgramControls {
 				},
 				onInterrupted: (done, outcome) => {
 					this.#end(outcome?.type === 'failed' ? outcome : { type: 'stopped' }, done);
+				},
+				onBroken: (error, done) => {
+					this.#end({ type: 'broken' }, done);
+					onBroken?.(error, done);
 				},
 				onAction: (action, time, rate) => {
 					this.#play(actionSound(action, time, rate));

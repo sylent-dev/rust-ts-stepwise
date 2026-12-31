@@ -438,6 +438,33 @@ describe('the end of a program told to the screen', () => {
 		expect(ends).toEqual(['step · bump · 2 steps · 0 cells', 'step · stopped · 1 steps · 1 cells']);
 	});
 
+	it('says that an error of the application broke the program, once, before the screen says it', () => {
+		const told: string[] = [];
+		const ground = sandboxPlayground(sandbox);
+		// The run throws at its first step, as an error of the bridge would.
+		const start = (text: string) =>
+			Object.assign(ground.start(text), {
+				step: () => {
+					throw new Error('broken');
+				}
+			});
+		const program = programOf(
+			{ text: 'forward()\n' },
+			{
+				onEnded: ({ by, ending, steps }) =>
+					told.push(`${by} · ${ending.type} · ${String(steps)} steps`),
+				onTryEnded: () => told.push('try ended'),
+				onBroken: () => told.push('said')
+			},
+			{ ...ground, start }
+		);
+		program.runOrPause();
+		expect(() => page.draw(0)).toThrow('broken');
+		program.reset();
+		program.free();
+		expect(told).toEqual(['run · broken · 0 steps', 'said']);
+	});
+
 	it('comes before what the screen makes of it, with the time of the Run that started it', () => {
 		vi.useFakeTimers({ now: new Date('2027-01-21T13:05:38.905Z') });
 		try {

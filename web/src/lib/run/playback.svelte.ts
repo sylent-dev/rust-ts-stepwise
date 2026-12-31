@@ -57,6 +57,9 @@ export interface RunTally {
 	readonly cells: number;
 }
 
+/** What a run has done before its first step, or a program that never ran. */
+export const NOTHING_DONE: RunTally = { steps: 0, cells: 0 };
+
 export interface PlaybackOptions {
 	/**
 	 * The speed, in steps per second, `Infinity` for **Instant**: read at each frame, so that it
@@ -98,14 +101,15 @@ export interface PlaybackOptions {
 	 */
 	onAction?: (action: Action, time: number, rate: number) => void;
 	/**
-	 * Told that a step threw, at a frame or at a **Step**, with what it threw. A step never
-	 * throws: the errors of a program are its outcome, so this is an error of the bridge, or of
-	 * what reads a step here, which the screen can only say. The program no longer runs by then,
-	 * and the error goes on to who asked for the step, or to the browser, which writes it. What
-	 * it shows may be a step behind its run, whose step ran before it threw, and nothing reads the
-	 * run again, which may throw once more: the program is to leave, not to resume.
+	 * Told that a step threw, at a frame or at a **Step**, with what it threw and what the run had
+	 * done. A step never throws: the errors of a program are its outcome, so this is an error of
+	 * the bridge, or of what reads a step here, which the screen can only say. The program no
+	 * longer runs by then, `onInterrupted` tells nothing of it, and the error goes on to who asked
+	 * for the step, or to the browser, which writes it. What it shows may be a step behind its run,
+	 * whose step ran before it threw, and nothing reads the run again, which may throw once more:
+	 * the program is to leave, not to resume.
 	 */
-	onBroken?: (error: unknown) => void;
+	onBroken?: (error: unknown, done: RunTally) => void;
 	/**
 	 * The time an action takes at a speed, in steps per second, with full motion or less of it:
 	 * `actionTime` by default.
@@ -217,7 +221,7 @@ export class Playback implements Scene {
 	readonly #onStopped: ((outcome: Outcome, done: RunTally) => void) | undefined;
 	readonly #onInterrupted: ((done: RunTally, outcome: Outcome | undefined) => void) | undefined;
 	readonly #onAction: ((action: Action, time: number, rate: number) => void) | undefined;
-	readonly #onBroken: ((error: unknown) => void) | undefined;
+	readonly #onBroken: ((error: unknown, done: RunTally) => void) | undefined;
 	readonly #timeAt: (action: Action, rate: number, lessMotion: boolean) => number;
 	readonly #now: () => number;
 	readonly #lessMotion: () => boolean;
@@ -236,12 +240,15 @@ export class Playback implements Scene {
 	 */
 	#started = $state(false);
 	/**
-	 * Whether the end of the run was told, by `onStopped` or by `onInterrupted`. Written wherever
-	 * `#run` is. A plain field, as `#run`: `free` reads it.
+	 * Whether the end of the run was told, by `onStopped`, `onInterrupted` or `onBroken`. Written
+	 * wherever `#run` is. A plain field, as `#run`: `free` reads it.
 	 */
 	#endTold = false;
-	/** The cells that the robot moved by in the run: a plain field too, which `free` reads. */
-	#cells = 0;
+	/**
+	 * What the run has done so far, counted here, never read from the run, which nothing reads once
+	 * it threw. A plain field too, which `free` reads.
+	 */
+	#done = NOTHING_DONE;
 	/** Takes back the frame asked to the page; nothing while none is asked. */
 	#unasked: (() => void) | undefined;
 	/** The time of the frame before, for the pace; nothing before the first frame of a run. */
@@ -485,9 +492,8 @@ export class Playback implements Scene {
 			this.#sleep();
 			this.running = false;
 			this.motion = undefined;
-			// Its end can't be told: that would read the run again.
 			this.#endTold = true;
-			this.#onBroken?.(error);
+			this.#onBroken?.(error, this.#done);
 			throw error;
 		}
 	}
@@ -509,7 +515,7 @@ export class Playback implements Scene {
 		this.#run = run;
 		this.#started = true;
 		this.#endTold = false;
-		this.#cells = 0;
+		this.#done = NOTHING_DONE;
 		this.#pastBreakpoint = false;
 		this.#rewind();
 	}
@@ -550,7 +556,8 @@ export class Playback implements Scene {
 		const event = run.step();
 		this.#pastBreakpoint = false;
 		if (event === 'printed') this.#onPrinted?.(run.printed() ?? '');
-		if (event === 'moved') this.#cells += 1;
+		const { steps, cells } = this.#done;
+		this.#done = { steps: steps + 1, cells: event === 'moved' ? cells + 1 : cells };
 		return event;
 	}
 
@@ -680,9 +687,9 @@ export class Playback implements Scene {
 		this.#calls.read(run);
 		const outcome = run && run.line === undefined ? run.outcome() : undefined;
 		this.outcome = outcome;
-		if (run && outcome && !this.#endTold) {
+		if (outcome && !this.#endTold) {
 			this.#endTold = true;
-			this.#onStopped?.(outcome, this.#tally(run));
+			this.#onStopped?.(outcome, this.#done);
 		}
 	}
 
@@ -690,11 +697,6 @@ export class Playback implements Scene {
 	#tellInterrupted(): void {
 		const run = this.#run;
 		if (!run || this.#endTold) return;
-		this.#onInterrupted?.(this.#tally(run), run.line === undefined ? run.outcome() : undefined);
-	}
-
-	/** What `run` has done so far. */
-	#tally(run: Run): RunTally {
-		return { steps: run.steps, cells: this.#cells };
+		this.#onInterrupted?.(this.#done, run.line === undefined ? run.outcome() : undefined);
 	}
 }

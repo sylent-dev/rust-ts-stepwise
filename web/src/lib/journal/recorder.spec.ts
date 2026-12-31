@@ -112,6 +112,18 @@ describe('the recorder of the journal', () => {
 		expect(browser.levels()).toEqual(['another session']);
 	});
 
+	it('never writes the events refused in the journal of another session', () => {
+		const browser = browserWith(savedJournal());
+		const recorder = new Recorder(browser.open);
+		browser.full = true;
+		recorder.note(opened('refused'));
+		browser.full = false;
+		// Another tab clears the journal and starts another one, before this tab writes again.
+		browser.held[JOURNAL_KEY] = savedJournal({ session: '0123456789abcdef' });
+		recorder.note(opened('another session'));
+		expect(browser.levels()).toEqual(['another session']);
+	});
+
 	it('does nothing, without a word, in a browser that blocks its storage', () => {
 		const recorder = new Recorder(() => {
 			throw new Error('blocked');

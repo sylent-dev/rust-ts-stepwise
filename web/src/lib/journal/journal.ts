@@ -17,9 +17,11 @@ export const MOST_EVENTS = 3000;
 
 /**
  * How a program ended: every goal of its map met, or not; at its end in the sandbox, which has no
- * goal; on an error; refused by the checks, without a step; or stopped by the learner before.
+ * goal; on an error; refused by the checks, without a step; stopped by the learner before; or
+ * broken by an error of the application itself.
  */
-export type ProgramEnd = 'passed' | 'goal-not-met' | 'ended' | 'error' | 'refused' | 'stopped';
+export type ProgramEnd =
+	'passed' | 'goal-not-met' | 'ended' | 'error' | 'refused' | 'stopped' | 'broken';
 
 /** The code of an error, as the core gives it, never with the values that its message shows. */
 export type ErrorCode = ProgramErrorKind['code'] | RuntimeErrorKind['code'];

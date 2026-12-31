@@ -7,6 +7,7 @@
 	import { t } from '#lib/i18n.ts';
 	import { noteInJournal } from '#lib/journal/current-journal.ts';
 	import { earnLicence } from '#lib/licence/current-licence.svelte.ts';
+	import { opensLink } from '#lib/manual/manual-link.ts';
 	import { currentProgress } from '#lib/progress/current-progress.svelte.ts';
 	import { levelsDone } from '#lib/progress/progress.ts';
 	import SettingsButton from '#lib/settings/settings-button.svelte';
@@ -23,6 +24,11 @@
 			data.levels.map(({ name }) => name)
 		)
 	);
+
+	/** Writes down in the session journal that the learner opens the manual, by its link. */
+	function noteManual({ button }: MouseEvent) {
+		if (opensLink(button)) noteInJournal({ type: 'manual-opened', in: 'tab' });
+	}
 
 	/** Whether the panel **About Stepwise** shows. */
 	let showingAbout = $state(false);
@@ -42,12 +48,8 @@
 	<p class="done" aria-hidden="true">{t('progress-done', { ...progress })}</p>
 	<nav>
 		<a class="band-item" href={resolve('sandbox')}>{t('screen-sandbox')}</a>
-		<a
-			class="band-item"
-			href={resolve('manual')}
-			onclick={() => {
-				noteInJournal({ type: 'manual-opened', in: 'tab' });
-			}}>{t('screen-manual')}</a
+		<a class="band-item" href={resolve('manual')} onclick={noteManual} onauxclick={noteManual}
+			>{t('screen-manual')}</a
 		>
 		<button
 			type="button"

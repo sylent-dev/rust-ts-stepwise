@@ -13,6 +13,7 @@ import {
 	menuName,
 	openLevelWith,
 	openSandbox,
+	panelOf,
 	stateOf,
 	test,
 	writeCode
@@ -95,7 +96,7 @@ async function runCode(page: Page, code: string, ended: string | RegExp): Promis
 	await expect(stateOf(page)).toHaveText(ended);
 }
 
-/** Runs a program that never ends, at the normal speed, until it has turned at least once. */
+/** Runs a program that never ends, at the normal speed, until its control offers **Pause**. */
 async function runEndless(page: Page): Promise<void> {
 	await writeCode(page, ENDLESS);
 	await control(page, 'Run').click();
@@ -191,17 +192,25 @@ test.describe('A page that goes away while a program runs', () => {
 		await expect.poll(() => endsOf(other)).toEqual(['sandbox stopped']);
 	});
 
-	test('writes it once, a page brought back as it was showing the map at its start', async ({
+	// A browser that keeps the page whole (its back/forward cache) says so by the same event, then
+	// brings it back as it was: the browsers of the tests load it again instead, so the test sends
+	// the event itself. A page truly brought back is tried by hand.
+	test('leaves a page that works, its map at its start, should the browser bring it back', async ({
 		page
 	}) => {
 		await startJournal(page);
 		await openSandbox(page);
 		await runEndless(page);
-		await page.goto('about:blank');
-		await page.goBack();
-		await expect(codeOf(page)).toBeVisible();
+		await page.evaluate(() => {
+			window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true }));
+		});
 		await expect(stateOf(page)).toHaveText('Ready');
 		expect(await endsOf(page)).toEqual(['sandbox stopped']);
+		// Another program runs, and has an end of its own.
+		await control(page, 'Run').click();
+		await expect(control(page, 'Pause')).toBeVisible();
+		await control(page, 'Reset').click();
+		expect(await endsOf(page)).toEqual(['sandbox stopped', 'sandbox stopped']);
 	});
 });
 
@@ -243,6 +252,29 @@ test('The manual writes each place that the learner asks from the code, and wher
 			{ ...opened, level: 'sandbox', in: 'tab' },
 			{ ...opened, in: 'tab' }
 		]);
+});
+
+test('The manual opened with the middle button is written down too, from an error and from the home screen', async ({
+	page,
+	context
+}) => {
+	await startJournal(page);
+	await openSandbox(page);
+	await writeCode(page, 'foward()\n');
+	await control(page, 'Run').click();
+	for (const link of [
+		() => panelOf(page, 'Console').getByRole('link'),
+		() => page.getByRole('link', { name: 'Manual' })
+	]) {
+		const opening = context.waitForEvent('page');
+		await link().click({ button: 'middle' });
+		await (await opening).close();
+		if (page.url().endsWith('/sandbox')) await page.getByTitle('All levels').click();
+	}
+	const opened = { type: 'manual-opened', in: 'tab' };
+	await expect
+		.poll(() => eventsOfType(page, 'manual-opened'))
+		.toEqual([{ ...opened, level: 'sandbox', place: 'errors#misspelled-name' }, opened]);
 });
 
 test('A browser that refuses to keep the journal shows no banner, and loses nothing once it can', async ({
