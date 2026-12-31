@@ -7,7 +7,13 @@ import { ConsoleLog, type LogView } from '#lib/console/console-log.svelte.ts';
 import { check, type Outcome, type ProgramError } from '#lib/core/core.ts';
 import type { CodeChange } from '#lib/editor/edits.ts';
 import type { Scene } from '#lib/map/scene.ts';
-import { Playback, type PlaybackOptions, type PlaybackStatus } from '#lib/run/playback.svelte.ts';
+import {
+	NOTHING_DONE,
+	Playback,
+	type PlaybackOptions,
+	type PlaybackStatus,
+	type RunTally
+} from '#lib/run/playback.svelte.ts';
 import {
 	actionSound,
 	REFUSED_SOUND,
@@ -45,10 +51,31 @@ export interface ProgramControls {
 	reset(): void;
 }
 
+/** What starts a program from its beginning. */
+export type Starter = 'run' | 'step';
+
+/**
+ * How a program ended: as its run stopped; refused by the checks, with their errors, nothing
+ * having run; stopped by the learner before its end; or broken by an error of the application
+ * (`onBroken`), never one of the program.
+ */
+export type Ending =
+	| Outcome
+	| { type: 'refused'; errors: readonly ProgramError[] }
+	| { type: 'stopped' }
+	| { type: 'broken' };
+
+/** A program that has ended, whatever ended it: what started it, when, how it ended, what it did. */
+export interface EndedProgram extends RunTally {
+	readonly by: Starter;
+	readonly startedAt: Date;
+	readonly ending: Ending;
+}
+
 /** How a screen makes its program: as a `Playback`, and the sounds it plays. */
 export interface ProgramOptions extends Omit<
 	PlaybackOptions,
-	'onPrinted' | 'onStopped' | 'onAction'
+	'onPrinted' | 'onStopped' | 'onInterrupted' | 'onAction'
 > {
 	/** Where its sounds play; none by default. */
 	sounds?: RunSounds;
@@ -82,6 +109,15 @@ export interface ProgramOptions extends Omit<
 	 */
 	onTryEnded?: (passed: boolean) => void;
 	/**
+	 * Told each program that **Run** or **Step** started, once, as it ends, before `onStopped` and
+	 * `onTryEnded`: refused by the checks, stopped, or put back before its end by **Reset**, by
+	 * another map or by the screen that leaves. An error that has stopped it is how it ended, even
+	 * put back while the robot still shows it: the learner has seen it. An error of the application
+	 * tells it before `onBroken`. It may be told in the cleanup of an effect (`free`): what hears
+	 * it reads no signal.
+	 */
+	onEnded?: (program: EndedProgram) => void;
+	/**
 	 * Where its console log is written. The screen gives the one of its level, which the programs
 	 * of its maps share, so that showing another map keeps what the console says; a log of its own
 	 * by default.
@@ -108,8 +144,12 @@ export class Program implements ProgramControls {
 	readonly #onStopped: ((outcome: Outcome, code: string) => void) | undefined;
 	readonly #onTry: (() => void) | undefined;
 	readonly #onTryEnded: ((passed: boolean) => void) | undefined;
-	/** Whether the program played now is a try, which **Run** started: its end ends the try. */
-	#trying = false;
+	readonly #onEnded: ((program: EndedProgram) => void) | undefined;
+	/**
+	 * What started the program under way, and when, until its end is told; nothing otherwise. One
+	 * that **Run** started is a try. A plain field, never a signal: `free` reads it.
+	 */
+	#underWay: Pick<EndedProgram, 'by' | 'startedAt'> | undefined;
 
 	/**
 	 * The program of the map of `playground`, at rest. `text` gives the code of the editor as it
@@ -126,6 +166,8 @@ export class Program implements ProgramControls {
 			onStopped,
 			onTry,
 			onTryEnded,
+			onEnded,
+			onBroken,
 			log,
 			...options
 		}: ProgramOptions = {}
@@ -137,6 +179,7 @@ export class Program implements ProgramControls {
 		this.#onStopped = onStopped;
 		this.#onTry = onTry;
 		this.#onTryEnded = onTryEnded;
+		this.#onEnded = onEnded;
 		this.#log = log ?? new ConsoleLog();
 		this.log = this.#log;
 		this.#playback = new Playback(
@@ -146,14 +189,20 @@ export class Program implements ProgramControls {
 				onPrinted: (line) => {
 					this.#log.print(line);
 				},
-				onStopped: (outcome) => {
+				onStopped: (outcome, done) => {
+					const trying = this.#underWay?.by === 'run';
 					if (outcome.type === 'failed') this.#log.fail(outcome.error);
 					this.#play(stopSound(outcome));
+					this.#end(outcome, done);
 					this.#onStopped?.(outcome, this.#checked);
-					if (this.#trying) {
-						this.#trying = false;
-						this.#onTryEnded?.(outcome.type === 'passed');
-					}
+					if (trying) this.#onTryEnded?.(outcome.type === 'passed');
+				},
+				onInterrupted: (done, outcome) => {
+					this.#end(outcome?.type === 'failed' ? outcome : { type: 'stopped' }, done);
+				},
+				onBroken: (error, done) => {
+					this.#end({ type: 'broken' }, done);
+					onBroken?.(error, done);
 				},
 				onAction: (action, time, rate) => {
 					this.#play(actionSound(action, time, rate));
@@ -228,7 +277,6 @@ export class Program implements ProgramControls {
 	 * What the run played stops.
 	 */
 	reset(): void {
-		this.#trying = false;
 		this.#playback.reset();
 		this.#sounds?.stop();
 	}
@@ -290,11 +338,11 @@ export class Program implements ProgramControls {
 	 * played stops. A code taken is told to the screen (`onStart`). `by` says what asks for them:
 	 * **Run** starts a try, which a code refused ends at once; **Step** starts none.
 	 */
-	#check(by: 'run' | 'step'): boolean {
+	#check(by: Starter): boolean {
 		const text = this.#text();
 		if (text === undefined) return false;
 		const trying = by === 'run';
-		this.#trying = false;
+		this.#underWay = { by, startedAt: new Date() };
 		if (trying) this.#onTry?.();
 		this.#sounds?.stop();
 		this.#sounds?.wake();
@@ -303,13 +351,24 @@ export class Program implements ProgramControls {
 			this.#playback.reset();
 			this.#list(errors);
 			this.#play(REFUSED_SOUND);
+			this.#end({ type: 'refused', errors }, NOTHING_DONE);
 			if (trying) this.#onTryEnded?.(false);
 			return false;
 		}
 		this.#checked = text;
-		this.#trying = trying;
 		this.#onStart?.();
 		return true;
+	}
+
+	/**
+	 * Tells that the program under way has ended, once. It is forgotten only then: Firefox may cut
+	 * the code short here as its tab closes, and the next **Reset** then tells it again (see
+	 * `leavePage` in level-screen.svelte).
+	 */
+	#end(ending: Ending, { steps, cells }: RunTally): void {
+		if (!this.#underWay) return;
+		this.#onEnded?.({ ...this.#underWay, ending, steps, cells });
+		this.#underWay = undefined;
 	}
 
 	/** Lists the errors of the code in the console, and tells the screen. */

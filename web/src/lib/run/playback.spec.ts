@@ -216,6 +216,49 @@ describe('a program played on the map', () => {
 		expect(stopped).toEqual(['failed', 'failed', 'ended', 'ended', 'ended']);
 	});
 
+	it('tells with the end of a run its steps and the cells travelled, at Instant too', () => {
+		const told: unknown[] = [];
+		using playback = play('repeat 3:\n    forward()\nturn_left()\n', {
+			onStopped: (outcome, done) => told.push([outcome.type, done])
+		});
+		for (const speed of [NORMAL_SPEED, Infinity]) {
+			rate = speed;
+			playback.play();
+			for (let time = 0; playback.tick(time); time += 100);
+		}
+		const done = { steps: playback.steps, cells: 3 };
+		expect(told).toEqual([
+			['ended', done],
+			['ended', done]
+		]);
+	});
+
+	it('tells once that a run is put back or freed before its end, and never after it', () => {
+		const told: unknown[] = [];
+		const options: PlaybackOptions = {
+			onStopped: () => told.push('stopped'),
+			onInterrupted: (done, outcome) => told.push([done, outcome?.type])
+		};
+		const playback = play('forward()\nforward()\n', options);
+		playback.reset();
+		expect(told).toEqual([]);
+		playback.play();
+		playback.tick(0);
+		playback.reset();
+		playback.reset();
+		expect(told.splice(0)).toEqual([[{ steps: 1, cells: 1 }, undefined]]);
+		// The last action still plays: the run has stopped, and the map hasn't shown it yet.
+		playback.step();
+		playback.step();
+		playback.step();
+		playback.free();
+		expect(told.splice(0)).toEqual([[{ steps: 2, cells: 2 }, 'ended']]);
+		playback.play();
+		for (let time = 0; playback.tick(time); time += 100);
+		playback.free();
+		expect(told).toEqual(['stopped']);
+	});
+
 	it('moves the line on at once after a step without action', () => {
 		using playback = play('let steps = 1\nstop_painting()\nforward()\n');
 		playback.play();
@@ -1233,6 +1276,28 @@ describe('the frames of the page', () => {
 			asked: false,
 			told: 1
 		});
+	});
+
+	it('tells what a run that threw had done, and no other end once it is put back', () => {
+		const page = pageOf();
+		const ends: unknown[] = [];
+		const playback = play('forward()\nforward()\n', {
+			frames: page.frames,
+			// What reads the second step throws, as an error of the bridge would.
+			onAction: () => {
+				if (playback.steps === 2) throw new Error('broken');
+			},
+			onBroken: (_error, done) => ends.push(done),
+			onStopped: () => ends.push('stopped'),
+			onInterrupted: () => ends.push('interrupted')
+		});
+		playback.play();
+		expect(() => {
+			for (let time = 0; page.draw(time); time += 100);
+		}).toThrow('broken');
+		playback.reset();
+		playback.free();
+		expect(ends).toEqual([{ steps: 2, cells: 2 }]);
 	});
 
 	it('takes its frame back on Reset, and once freed', () => {

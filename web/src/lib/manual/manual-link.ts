@@ -23,13 +23,25 @@ export const MANUAL_TAB = 'stepwise-manual';
  * first section, for no place.
  */
 export function manualPath(place?: ManualPlace): 'manual' | `manual/${string}` {
-	if (place === undefined) return 'manual';
-	const { section, anchor } = place;
-	return anchor === undefined ? `manual/${section}` : `manual/${section}#${anchor}`;
+	return place === undefined ? 'manual' : `manual/${writtenPlace(place)}`;
+}
+
+/** A place as the address of the manual writes it after `/manual/`: `loops`, `loops#while`. */
+export function writtenPlace({ section, anchor }: ManualPlace): string {
+	return anchor === undefined ? section : `${section}#${anchor}`;
 }
 
 /**
- * The place written as the address of the manual writes it after `/manual/`, as a level file names
+ * Whether a button of the mouse opens a link: the main one, which the keyboard counts as, or the
+ * middle one, which opens it in a tab and which a browser tells by `auxclick`, never by `click`.
+ * The right one, told by `auxclick` too, opens the menu of the browser.
+ */
+export function opensLink(button: number): boolean {
+	return button === 0 || button === 1;
+}
+
+/**
+ * The place written as the address of the manual writes it (`writtenPlace`), as a level file names
  * it: `loops`, `loops#while`. The core has checked its form; the tests, that it exists.
  */
 export function placeOf(written: string): ManualPlace {

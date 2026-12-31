@@ -343,9 +343,25 @@ export function litPadlocks(page: Page): Locator {
 	return page.locator('.padlocks .padlock.lit');
 }
 
-/** What the editor says to a screen reader, in its live region. */
-export function editorSays(page: Page): Locator {
-	return page.locator('.cm-announced');
+/**
+ * Starts to write down what the editor says to a screen reader, in its live region, as each text
+ * comes: the editor takes a text away by itself after 200 ms, before a slow computer has read it.
+ * Gives what was written down since.
+ */
+export async function followEditorSays(page: Page): Promise<() => Promise<string[]>> {
+	const record = await page.evaluateHandle(() => {
+		const said: string[] = [];
+		const region = document.querySelector('.cm-announced');
+		if (!region) throw new Error('No code editor on the page.');
+		new MutationObserver((changes) => {
+			// Each text comes in a block of its own; what the editor leaves in its place has none.
+			for (const node of changes.flatMap(({ addedNodes }) => [...addedNodes])) {
+				if (node instanceof HTMLElement) said.push(node.textContent);
+			}
+		}).observe(region, { childList: true });
+		return said;
+	});
+	return () => record.jsonValue();
 }
 
 /** The number of a line in the margin, from 1. */
