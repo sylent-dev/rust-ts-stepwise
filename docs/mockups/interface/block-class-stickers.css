@@ -1,0 +1,24 @@
+/* 6. The stickers, on the ground of the home screen. */
+.stickers { display: grid; grid-template: repeat(6, minmax(0, 1fr)) / 1fr 1fr 1.45fr 1fr 1fr; gap: 1.6cqh 1.3cqw; padding: 3.4cqh 2.4cqw; background: var(--home-ground); background-image: linear-gradient(var(--home-line) 1px, transparent 1px), linear-gradient(90deg, var(--home-line) 1px, transparent 1px); background-size: 6cqh 6cqh; }
+.sticker { position: relative; grid-row: span 3; display: grid; transform: rotate(var(--tilt)); animation: sticker-stick .4s var(--ease-pop) var(--late) both; }
+@keyframes sticker-stick { from { transform: scale(1.8) rotate(calc(var(--tilt) * -5)); opacity: 0; } }
+.sticker > div { display: grid; align-content: center; justify-items: center; min-height: 0; padding: 0 1cqw; background: var(--fill); border: .7cqh solid #fff; border-radius: 3cqh; box-shadow: 0 .8cqh 2.4cqh #0006; color: var(--on-fill); text-align: center; transition: transform var(--duration-appear) var(--ease-pop); }
+.sticker .class-head { width: 11.5cqw; margin-top: -3cqh; }
+.sticker b { font: var(--weight-strong) 9.6cqh/1.05 var(--font-name); }
+.sticker b.is-name { font-size: 5.6cqh; }
+.sticker span:not(.class-head) { font: var(--weight-strong) 2.5cqh/1.2 var(--font-text); }
+.sticker.of-walls { grid-row: span 4; }
+.sticker.of-walls .class-head { width: 20cqw; }
+.sticker.of-walls b { font-size: 19cqh; line-height: .95; }
+.sticker.of-walls span:not(.class-head) { font-size: 3.6cqh; }
+.sticker.of-star { grid-row: 5 / 7; grid-column: 3; }
+.sticker.of-star > div { grid-template-columns: auto 1fr; column-gap: 1cqw; justify-items: start; text-align: left; }
+.sticker.of-star .class-head { grid-row: span 2; width: 9cqw; margin: 0; }
+.sticker.of-star b.is-name { font-size: 4.4cqh; align-self: end; }
+.sticker .class-said { position: absolute; z-index: 3; left: 50%; bottom: calc(100% - 4cqh); width: max-content; max-width: 22cqw; font-size: 2.7cqh; box-shadow: 0 .6cqh 2cqh #0007; transform: translateX(-50%) rotate(calc(-1 * var(--tilt))) scale(0); transform-origin: 50% 100%; transition: transform var(--duration-appear) var(--ease-pop); }
+.sticker:hover { z-index: 3; }
+.sticker:hover > div { transform: translateY(-1cqh) rotate(calc(-1.6 * var(--tilt))) scale(1.05); }
+.sticker:hover .class-said { transform: translateX(-50%) rotate(calc(-1 * var(--tilt))) scale(1); }
+.sticker:is(.of-programs, .of-steps, .of-walls, .of-cells, .of-done):hover .class-said { bottom: auto; top: calc(100% - 4cqh); transform-origin: 50% 0; }
+.sticker.of-programs .class-said { left: 70%; }
+.sticker.of-done .class-said, .sticker.of-hardest .class-said { left: 30%; }
