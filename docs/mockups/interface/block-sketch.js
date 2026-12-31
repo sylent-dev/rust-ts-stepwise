@@ -1,6 +1,6 @@
 // Still pictures in volume for a storyboard: outlines pushed along an axis, seen in perspective, without a 3D
 // engine. The robot is read from robot-solid.json; what a picture adds is drawn here, to agree on the story and
-// on its style before anything moves. A style (block-sketch-styles.js) says how each face is painted, what is
+// on its style before anything moves. A style (block-sketch-styles.js and its three families) says how each face is painted, what is
 // behind, how the eyes look and how a sound is written.
 const SKETCH = { width: 400, height: 260 };
 const roundedOutline = ({ size: [width, height], middle: [x, y], radius }) =>
@@ -21,7 +21,9 @@ const SKETCH_LIGHT = [-.45, .75, .48];
 
 // A view of the scene in a style: `turn` around the robot, `tilt` from the ground, in degrees; `shift` moves the
 // picture, in pixels.
-function sketchView({ style, turn, tilt, zoom = 4, at = [0, 10, 0], shift = [0, 0] }) {
+function sketchView({ style, turn, tilt: tiltAsked, zoom: zoomAsked = 4, at = [0, 10, 0], shift = [0, 0] }) {
+  const tilt = Math.max(tiltAsked * (style.low ?? 1), style.high ?? 0);
+  const zoom = zoomAsked * (style.zoom ?? 1);
   const [sinTurn, cosTurn, sinTilt, cosTilt] = [turn, tilt].flatMap(angle => [Math.sin(angle * Math.PI / 180), Math.cos(angle * Math.PI / 180)]);
   const look = ([x, y, z]) => {
     const [side, depth] = [x * cosTurn + z * sinTurn, z * cosTurn - x * sinTurn];
@@ -79,7 +81,12 @@ function sketchView({ style, turn, tilt, zoom = 4, at = [0, 10, 0], shift = [0, 
   // Where the ground stops, far behind the robot.
   const horizon = () => project([at[0] + sinTurn * 170, 0, at[2] - cosTurn * 170])[1];
   const shadow = (fill, more = "", grow = 0) => face(roundedOutline({ size: [44 + grow, 38 + grow], middle: [5, -4], radius: 9 }).map(([x, z]) => [x, 0, z]), fill, more);
-  return { style, solid, line, face, oval, grid, horizon, shadow, project, place, seen, turn, tilt };
+  // A drawing laid flat on a wall that faces the front: `x` to the right, `y` down, from its middle.
+  const onWall = ([x, y, z], content) => {
+    const [middle, right, down] = [[x, y, z], [x + 10, y, z], [x, y - 10, z]].map(project);
+    return `<g transform="matrix(${[right, down].flatMap(([a, b]) => [(a - middle[0]) / 10, (b - middle[1]) / 10]).concat(middle).map(value => value.toFixed(3)).join(" ")})">${content}</g>`;
+  };
+  return { style, solid, line, face, pathOf, oval, grid, horizon, shadow, project, place, seen, onWall, turn, tilt, far };
 }
 
 // The robot, its parts drawn from the farthest to the nearest. `open` is the angle of its hood, `apart` how far
@@ -113,6 +120,41 @@ function sketchRobot(view, { open = 0, apart = 0, up = 0, inside = "", flank = "
     : view.solid(parts.hood, raised());
   return track(farTrack, raised()) + (fromBehind ? front : "") + view.solid(parts.body, raised()) + (fromBehind ? "" : front) + top + flank + track(nearTrack, raised(slid)) + wheels;
 }
+// The garage, right behind the robot: a wall, its sign, the sheet of the inspection, and the door it has just come
+// through, rolled up on what is outside. A style gives their colors, and may make it the wall of a slab (`slab`), a
+// small house in the landscape (`house`) or a wall of planks with a window (`planks`).
+function sketchGarage(view, hasSheet) {
+  const { style } = view;
+  if (Math.abs(view.turn) > 45) return "";
+  const z = style.house ? -25 : -38;
+  const [half, top, high] = [29, 35, style.house ? 51 : style.slab ? 56 : 130];
+  const left = style.house ? 48 : style.slab ? 62 : 175;
+  // No farther toward the viewer than what the picture holds.
+  const right = Math.min(left, (view.far * .62 + 30) / Math.max(.2, Math.sin(Math.abs(view.turn) * Math.PI / 180)));
+  const inked = `stroke="${style.ink}" stroke-width="${Math.max(2.5, style.line * .7)}" stroke-linejoin="round"`;
+  const paintOf = (color, light) => style.paint(color, light).fill;
+  const rect = (from, to, low, up, at, color, more = "") => view.face([[from, low, at], [to, low, at], [to, up, at], [from, up, at]], color, more);
+  const { fill, over } = style.paint(style.wall, .3);
+  const wall = [[-left, 0, z], [-half, 0, z], [-half, top, z], [half, top, z], [half, 0, z], [right, 0, z], [right, high, z], ...style.house ? [[0, high + 13, z]] : [], [-left, high, z]];
+  // The house: its side, then its roof, which comes over the front a little.
+  const [back, ridge, eave] = [z - 44, high + 15, [left + 7, high - 1.5]];
+  const slope = side => view.face([[0, ridge, z + 5], [side * eave[0], eave[1], z + 5], [side * eave[0], eave[1], back], [0, ridge, back]], paintOf(style.door, side < 0 ? .7 : .3), inked);
+  const house = style.house ? view.face([[left, 0, z], [left, high, z], [left, high, back], [left, 0, back]], paintOf(style.wall, -.4), inked) + slope(1) + slope(-1) : "";
+  const gable = style.house ? view.face([[0, ridge, z + 5], [eave[0], eave[1], z + 5], [eave[0], eave[1] - 5, z + 5], [0, ridge - 5.5, z + 5], [-eave[0], eave[1] - 5, z + 5], [-eave[0], eave[1], z + 5]], paintOf(style.door, .4), inked) : "";
+  const outside = style.outside ? rect(-half, half, 0, top, z, style.outside) : "";
+  const thick = view.face([[-half, 0, z], [-half, top, z], [-half, top, z - 6], [-half, 0, z - 6]], paintOf(style.wall, -.5), inked);
+  const planks = style.planks ? Array.from({ length: 26 }, (_, index) => -left + index * 13).filter(x => x < right - 13).map((x, index) => {
+    const isOverDoor = x + 13 > -half && x < half;
+    return rect(x, x + 13, isOverDoor ? top : 0, high, z, mix("#93603c", "#c48f5c", chance(index, 100)), `stroke="${style.ink}" stroke-width="1" stroke-opacity=".45"`);
+  }).join("") + view.onWall([-58, 31, z + 1], style.planks) : "";
+  const slats = [top - 7.5, top - 5, top - 2.5, top].map((y, index) => rect(-half, half, y - 2.5, y, z + 1, paintOf(style.door ?? "#d5dbe3", index % 2 ? .6 : .3), `stroke="${style.ink}" stroke-width="1.6"`)).join("");
+  const signColor = style.sign ?? PAINTS.yellow;
+  const sign = view.onWall([0, top + 8, z + 1], `<rect x="-29" y="-6" width="58" height="12" rx="2.5" fill="${signColor}" stroke="${style.ink}" stroke-width="1.4"/><text y="2.2" text-anchor="middle" font-family="Fredoka" font-weight="600" font-size="6.2" fill="${style.signText ?? INK}">Contrôle technique</text>`);
+  // Its nine boxes are still empty: the robot is awaited.
+  const sheet = hasSheet ? view.onWall([half + 10, 22, z + 1], `<g stroke="${style.ink}" stroke-linejoin="round"><rect x="-5.5" y="-7" width="11" height="14" rx="1" fill="#fffdf6" stroke-width="1"/><rect x="-2.2" y="-8.4" width="4.4" height="2.6" rx=".8" fill="${signColor}" stroke-width=".8"/>${Array.from({ length: 9 }, (_, index) => `<rect x="${index % 3 * 3 - 4}" y="${Math.floor(index / 3) * 3.4 - 3.6}" width="2" height="2" fill="none" stroke-width=".55"/>`).join("")}</g>`) : "";
+  const filter = style.filter?.(style.wall);
+  return `<g ${filter ? `filter="url(#${filter})"` : ""}>${house}${outside}${thick}${view.face(wall, fill, inked)}${over ? view.face(wall, over) : ""}${planks}${gable}${slats}${sign}${sheet}</g>`;
+}
 // Where two things hit each other: a star, in the paint of the style.
 const sketchStar = (view, point, size) => {
   const [x, y] = view.project(point);
@@ -120,5 +162,5 @@ const sketchStar = (view, point, size) => {
   return `<path d="M${spikes.join("L")}Z" fill="${view.style.star ?? PAINTS.yellow}" stroke="${view.style.line ? view.style.ink : "#fff"}" stroke-width="${view.style.line * .8 || 3}" stroke-linejoin="round" ${view.style.line ? "" : `filter="url(#film-glow)"`}/>`;
 };
 // A picture whole: what is behind, the shadow, the scene, the sounds, and what the style lays over everything.
-const sketch = (view, scene, { mood = "calm", sounds = [], caption = "", panel = "" } = {}) => `<svg viewBox="0 0 ${SKETCH.width} ${SKETCH.height}" lang="fr">
-  <g ${view.style.whole ? `filter="url(#${view.style.whole})"` : ""}>${view.style.back(view, mood)}${scene}</g>${sounds.map(sound => view.style.say(sound)).join("")}${view.style.front?.(caption) ?? ""}${panel}</svg>`;
+const sketch = (view, scene, { mood = "calm", sounds = [], panel = "", isInGarage = true } = {}) => `<svg viewBox="0 0 ${SKETCH.width} ${SKETCH.height}" lang="fr">
+  <g ${view.style.whole ? `filter="url(#${view.style.whole})"` : ""}>${view.style.back(view, mood)}${isInGarage ? sketchGarage(view, !sounds.length) + view.shadow(view.style.shade ?? "#000", `opacity=".12"`) : ""}${scene}</g>${sounds.map(sound => view.style.say(sound)).join("")}${view.style.front?.() ?? ""}${panel}</svg>`;

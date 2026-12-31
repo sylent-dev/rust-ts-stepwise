@@ -5,7 +5,7 @@
 const VARIANTS = {
   theme: { label: "Style", options: Object.fromEntries(Object.entries(INTERFACE_STYLES).map(([key, style]) => [key, style.title])), fallback: Object.keys(INTERFACE_STYLES)[0] },
   numbers: { label: "Numbers of the class", near: "class", options: { back: "13 · Backs in", straight: "14 · Straight in" }, fallback: "straight" },
-  cartoon: { label: "Cartoon style", near: "story", options: { game: "36 · The game", manga: "37 · Manga", film: "38 · Animated film", old: "39 · 1930s", pop: "40 · 1960s comic", clear: "41 · Clear line", lively: "42 · The game, livelier" }, fallback: "lively" },
+  cartoon: { label: "Cartoon style", near: "story", options: { game: "36 · The game", lively: "42 · Livelier", diorama: "43 · Board game", night: "44 · Night", paper: "45 · Cut paper", manga: "37 · Manga", shonen: "46 · Shōnen", kawaii: "47 · Kawaii", pen: "48 · Pen and ink", meadow: "49 · Summer morning", workshop: "50 · Workshop", forest: "51 · Forest" }, fallback: "lively" },
   classband: { label: "Band", near: "class", options: { amber: "16 · Amber", quiet: "17 · Quiet", grade: "18 · Takes the color of the result" }, fallback: "quiet" },
   classplace: { label: "Place", near: "class", options: { cells: "19 · Words and nine cells", words: "20 · Words alone" }, fallback: "words" },
   classopinion: { label: "Opinion", near: "class", options: { stamp: "21 · A stamp", light: "22 · A light", none: "23 · In the report alone" }, fallback: "stamp" },

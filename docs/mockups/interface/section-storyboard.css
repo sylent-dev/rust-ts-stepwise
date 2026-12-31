@@ -6,6 +6,8 @@
 .story-style svg { display: block; width: 100%; }
 .story { margin-top: 12px; }
 .story figure { margin: 0; }
+/* Only the pictures on the screen are drawn: their filters are slow. */
+.story-style { content-visibility: auto; contain-intrinsic-size: auto 1280px auto 300px; }
 .story svg { display: block; width: 100%; }
 .story figcaption { margin-top: 8px; color: #ced4da; font: 14px/1.45 system-ui, sans-serif; }
 .story figcaption b { display: block; color: #fff; }
