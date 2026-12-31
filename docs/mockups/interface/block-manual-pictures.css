@@ -6,9 +6,11 @@
 .picture-robot .app-cell { --cell: calc(var(--side) * var(--part)); display: block; }
 .manual-picture text { font-family: var(--font-code); font-weight: 700; text-anchor: middle; }
 
-/* The three inks: grays at rest; lit, the drawing in white and its idea in amber. The robot stays in grays. */
+/* The three inks, grays at rest. The robot stays in grays. */
 .manual-picture { --pic-main: var(--weak); --pic-soft: color-mix(in srgb, var(--weak) 45%, transparent); --pic-key: color-mix(in srgb, var(--text) 55%, var(--weak)); }
-.is-lit .manual-picture { --pic-main: var(--text); --pic-soft: var(--weak); --pic-key: var(--accent); }
+/* Under the pointer, the whole picture in white; where the learner reads, its idea in amber. */
+:is(.index-row:hover > .index-icon, .index-part:hover, .is-here > .index-icon, .index-part.is-here) .manual-picture { --pic-main: var(--text); --pic-soft: var(--weak); --pic-key: var(--text); }
+:is(.index-row.is-here > .index-icon, .index-part.is-here) .manual-picture.manual-picture { --pic-key: var(--accent); }
 .manual-picture > svg :is(rect, circle, text, path) { fill: var(--ink); transition: fill .2s, stroke .2s; }
 .manual-picture > svg .is-line { fill: none; stroke: var(--ink); stroke-linecap: round; stroke-linejoin: round; }
 .ink-main { --ink: var(--pic-main); }
@@ -17,41 +19,6 @@
 .ink-red { --ink: var(--paint-red); }
 .ink-yellow { --ink: var(--paint-yellow); }
 .ink-blue { --ink: var(--paint-blue); }
-.manual-picture :is(img, .app-cell) { filter: grayscale(1) brightness(.72); transition: filter .2s; }
-.is-lit .manual-picture :is(img, .app-cell) { filter: grayscale(1); }
+.manual-picture :is(img, .app-cell) { filter: grayscale(1) brightness(.72); }
 :root[data-theme="day-desk"] .manual-picture :is(img, .app-cell) { filter: grayscale(1) opacity(.6); }
-:root[data-theme="day-desk"] .is-lit .manual-picture :is(img, .app-cell) { filter: grayscale(1); }
-
-/* A picture lit: the one piece of it that moves. */
-.manual-picture :is(.mv-right, .mv-left, .mv-down, .mv-pop, .mv-spin, .mv-shake, .mv-swing, .mv-wave, .mv-shorter) { transform-box: fill-box; transform-origin: center; }
-.is-lit .mv-right { animation: picture-right .9s ease-in-out infinite; }
-.is-lit .mv-left { animation: picture-left .9s ease-in-out infinite; }
-.is-lit .mv-down { animation: picture-down .9s ease-in-out infinite; }
-.is-lit .mv-spin { transform-box: view-box; animation: picture-spin 1.6s linear infinite; }
-.is-lit .mv-pop { animation: picture-pop .8s ease-in-out infinite; }
-.is-lit .mv-pop ~ .mv-pop { animation-delay: .12s; }
-.is-lit .mv-pop ~ .mv-pop ~ .mv-pop { animation-delay: .24s; }
-.is-lit .mv-blink { animation: picture-blink .9s ease-in-out infinite; }
-.is-lit .mv-blink ~ .mv-blink { animation-delay: .1s; }
-.is-lit .mv-blink ~ .mv-blink ~ .mv-blink { animation-delay: .2s; }
-.is-lit .mv-shake { animation: picture-shake .5s ease-in-out infinite; }
-.is-lit .mv-swing { transform-origin: 80% 15%; animation: picture-swing 1.1s ease-in-out infinite; }
-.is-lit .mv-wave { animation: picture-wave .8s ease-in-out infinite; }
-.is-lit .mv-shorter { transform-origin: left; animation: picture-shorter 1.1s ease-in-out infinite; }
-.is-lit .mv-draw { stroke-dasharray: 40; animation: picture-draw .9s ease-out infinite; }
-.is-lit .mv-around { stroke-dasharray: 9 9; animation: picture-around 1s linear infinite; }
-.manual-picture.manual-picture > svg .mv-light { transition: fill .3s; }
-.is-lit .manual-picture > svg .mv-light { fill: color-mix(in srgb, var(--accent) 45%, transparent); }
-@keyframes picture-right { 50% { transform: translateX(12%); } }
-@keyframes picture-left { 50% { transform: translateX(-12%); } }
-@keyframes picture-down { 50% { transform: translateY(10%); } }
-@keyframes picture-spin { to { transform: rotate(1turn); } }
-@keyframes picture-pop { 40% { transform: scale(1.22); } }
-@keyframes picture-blink { 50% { opacity: .25; } }
-@keyframes picture-shake { 25% { transform: translateX(-6%) rotate(-4deg); } 75% { transform: translateX(6%) rotate(4deg); } }
-@keyframes picture-swing { 25% { transform: rotate(-10deg); } 75% { transform: rotate(10deg); } }
-@keyframes picture-wave { 50% { transform: scaleY(.7) skewX(8deg); } }
-@keyframes picture-shorter { 50% { transform: scaleX(.7); } }
-@keyframes picture-draw { from { stroke-dashoffset: 40; } 70%, to { stroke-dashoffset: 0; } }
-@keyframes picture-around { to { stroke-dashoffset: -18; } }
-@media (prefers-reduced-motion: reduce) { .is-lit .manual-picture * { animation: none !important; } }
+.index-row:is(:hover, .is-here) .index-icon .app-cell, .index-part:is(:hover, .is-here) :is(img, .app-cell) { filter: grayscale(1) !important; }

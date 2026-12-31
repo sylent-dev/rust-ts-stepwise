@@ -5,7 +5,7 @@
 const VARIANTS = {
   theme: { label: "Style", options: Object.fromEntries(Object.entries(INTERFACE_STYLES).map(([key, style]) => [key, style.title])), fallback: Object.keys(INTERFACE_STYLES)[0] },
   // Step 27l, in the section The contents in the drawer of the manual.
-  contents: { label: "Contents of the drawer", options: { v7: "7 · Thin lines", v8: "8 · On the floor", v9: "9 · The manual to paint", v10: "10 · Your level first", v11: "11 · One road, live" }, fallback: "v11" },
+  contents: { label: "The list once folded", options: { v12: "12 · Icons alone", v13: "13 · Icons and names", v14: "14 · A menu of the parts", v15: "15 · The list comes back", v16: "16 · The parts under their section" }, fallback: "v14" },
   looked: { label: "A word opens", options: { entry: "At its entry alone", section: "In its whole section" }, fallback: "entry" },
 };
 

@@ -1,50 +1,51 @@
-// The drawer of the manual with the contents of the manual (step 27l), live: type in its search, click a
-// section, a part, a link of a text or a step of the place, scroll the text. Without a title: its search says
-// what it is (the owner, 2026-12-30). Two decisions are open, a group of tabs each: the look of its contents
-// (`contents`, block-manual-contents.js), and whether a word looked up opens at its entry alone or in its
-// whole section (`looked`).
+// The drawer of the manual with its list (step 27l), live: type in its search, click a section or a part,
+// scroll the text, press the arrows and Enter. Without a title: its search says what it is (the owner,
+// 2026-12-30). It shows its list as long as nothing is read, and each time its search takes the keyboard; the
+// list folds beside what is found, then beside what is read (the owner, 2026-12-31). Two decisions are open, a
+// group of tabs each: the list once folded (`contents`, block-manual-contents.js), and whether a word looked
+// up opens at its entry alone or in its whole section (`looked`).
 //
 // A place is written as the address of the manual writes it: `5` a section, `5#while` a part or an entry.
 
 const MANUAL_DRAWER_WORDS = {
-  en: { field: "Search the manual", next: "Next section", contents: "Contents" },
-  fr: { field: "Rechercher dans le manuel", next: "Section suivante", contents: "Sommaire" },
+  en: { field: "Search the manual", next: "Next section" },
+  fr: { field: "Rechercher dans le manuel", next: "Section suivante" },
 };
 
-// The place in the manual, over the text, which scrolls under it: back to the contents, then the section, a
-// link to the whole of it, and the part read, which follows the scroll.
-function manualDrawerPlace(language, section, here) {
-  const part = section.parts.find(({ anchors }) => anchors[0] === here);
-  return `<a class="manual-drawer-back" data-contents-open>${ICONS.chevron(12)}${MANUAL_DRAWER_WORDS[language].contents}</a><a data-place="${section.number}" data-whole>${section.title}</a>${part ? `<i> › </i><span>${part.title}</span>` : ""}`;
-}
-
-// ——— The drawer ———
-
-// `place` is what it opens at; none for F1 on no word, which shows the contents. `contents` and `looked`
-// follow the tabs of the page.
+// `place` is what it opens at; none for F1 on no word, which shows the list. `contents` and `looked` follow
+// the tabs of the page.
 function manualContentsDrawer({ place, language = "en", query = "", contents = chosen.contents, looked = chosen.looked } = {}) {
-  const words = MANUAL_DRAWER_WORDS[language];
-  return `<aside class="app-popup manual-drawer has-contents" data-contents="${contents}" data-looked="${looked}" data-language="${language}" data-place="${place ?? "1"}" ${place ? "" : "data-listing data-unread"} data-fresh>
-    <div class="manual-drawer-search">${manualSearch(query, language).replace(MANUAL_SEARCH_WORDS[language].field, words.field)}<button type="button" class="manual-drawer-close" title="Close (Esc)">${ICONS.close(15)}</button></div>
-    <div class="manual-drawer-list"></div>
-    <div class="manual-drawer-read"><div class="manual-drawer-steps"></div><div class="manual-drawer-scroll"><div class="manual-laid-out"><article class="manual-text"></article></div></div></div>
+  const field = manualSearch(query, language).replace(MANUAL_SEARCH_WORDS[language].field, MANUAL_DRAWER_WORDS[language].field);
+  return `<aside class="app-popup manual-drawer has-contents" data-contents="${contents}" data-looked="${looked}" data-language="${language}" data-shows="${place ? "text" : "list"}" data-place="${place ?? "1"}" ${place ? "" : "data-listing data-unread"} data-fresh>
+    <div class="manual-drawer-search">${field}<button type="button" class="manual-drawer-close" title="Close (Esc)">${ICONS.close(15)}</button></div>
+    <div class="manual-drawer-body">
+      ${manualIndex(contents, language)}
+      <div class="manual-drawer-list" hidden></div>
+      <div class="manual-drawer-read"><div class="manual-drawer-scroll"><div class="manual-drawer-place"></div><div class="manual-laid-out"><article class="manual-text"></article></div></div></div>
+    </div>
   </aside>`;
 }
 
-// What the drawer shows: the results of its search, its contents, or its text and its place. The contents
-// come back where they were scrolled.
+const manualDrawerField = drawer => drawer.querySelector(".manual-search input");
+const manualDrawerSection = drawer => drawer.dataset.place.split("#")[0];
+
+// What the drawer shows: what its search finds, its list, or its text.
 function manualDrawerDraw(drawer, { picked = 0 } = {}) {
-  const { contents, language, place, here } = drawer.dataset;
-  const listing = "listing" in drawer.dataset;
-  const query = drawer.querySelector(".manual-search input").value.trim();
-  const number = Number(place.split("#")[0]);
+  const query = manualDrawerField(drawer).value.trim();
   const list = drawer.querySelector(".manual-drawer-list");
-  if (!list.hidden && list.querySelector(".manual-contents")) drawer.contentsTop = list.scrollTop;
-  list.innerHTML = query ? manualResults(query, picked, language) : listing ? manualContents(contents, language, "unread" in drawer.dataset ? null : `${number}#${here}`, drawer.read ??= new Set(CONTENTS_READ)) : "";
-  list.hidden = !query && !listing;
-  drawer.querySelector(".manual-drawer-read").hidden = Boolean(query) || listing;
-  list.scrollTop = query ? 0 : drawer.contentsTop ?? 0;
-  drawer.querySelector(".manual-drawer-steps").innerHTML = manualDrawerPlace(language, manualTrees(language)[number - 1], here);
+  drawer.dataset.shows = query ? "results" : "listing" in drawer.dataset ? "list" : "text";
+  list.innerHTML = query ? manualResults(query, picked, drawer.dataset.language) : "";
+  list.hidden = !query;
+  list.scrollTop = 0;
+  manualDrawerMark(drawer);
+}
+
+// The section and the part that the learner reads, marked in the list, whole or folded.
+function manualDrawerMark(drawer) {
+  const { here } = drawer.dataset;
+  const number = "unread" in drawer.dataset ? null : manualDrawerSection(drawer);
+  for (const row of drawer.querySelectorAll(".index-row")) row.classList.toggle("is-here", row.dataset.section === number);
+  for (const part of drawer.querySelectorAll(".index-part")) part.classList.toggle("is-here", part.dataset.place === `${number}#${here}`);
 }
 
 // The part that the text of the drawer shows: the last one whose heading has gone up past the first third
@@ -52,45 +53,52 @@ function manualDrawerDraw(drawer, { picked = 0 } = {}) {
 function manualDrawerFollow(drawer) {
   if (drawer.dataset.asked) return;
   const scroller = drawer.querySelector(".manual-drawer-scroll");
-  const section = manualTrees(drawer.dataset.language)[Number(drawer.dataset.place.split("#")[0]) - 1];
-  const headings = [...scroller.querySelectorAll("h2[data-anchor]")];
-  const passed = headings.filter(heading => manualTop(scroller, heading) - scroller.scrollTop <= scroller.clientHeight / 3).at(-1);
-  // A text that starts at an entry has no heading for its part, which its place names.
-  const start = drawer.dataset.looked === "entry" ? manualFindPlace(section, drawer.dataset.place.split("#")[1]).part : null;
-  const here = passed ? passed.dataset.anchor.split(" ")[0] : start?.anchors[0] ?? "";
-  if (here === drawer.dataset.here) return;
-  drawer.dataset.here = here;
-  manualDrawerDraw(drawer);
+  const passed = [...scroller.querySelectorAll("h2[data-anchor]")]
+    .filter(heading => manualTop(scroller, heading) - scroller.scrollTop <= scroller.clientHeight / 3).at(-1);
+  // A text that starts at an entry has no heading for its part, which it was opened for.
+  const [number, anchor] = drawer.dataset.place.split("#");
+  const start = drawer.dataset.looked === "entry" ? manualFindPlace(manualTrees(drawer.dataset.language)[number - 1], anchor).part : null;
+  drawer.dataset.here = passed ? passed.dataset.anchor.split(" ")[0] : start?.anchors[0] ?? "";
+  manualDrawerMark(drawer);
 }
 
 // Opens `place`: from its entry or its part alone, or in its whole section, scrolled to it.
-function manualDrawerOpen(drawer, place, { whole = false } = {}) {
+function manualDrawerOpen(drawer, place) {
   const { language, looked } = drawer.dataset;
   const [number, anchor] = place.split("#");
-  const section = manualTrees(language)[number - 1];
-  const next = manualTrees(language)[number];
-  drawer.dataset.place = whole ? number : place;
-  drawer.dataset.here = manualFindPlace(section, anchor).part?.anchors[0] ?? "";
+  const [section, next] = [manualTrees(language)[number - 1], manualTrees(language)[number]];
+  const { part, entry } = manualFindPlace(section, anchor);
+  const alone = looked === "entry" && Boolean(part);
+  drawer.dataset.place = place;
+  drawer.dataset.here = part?.anchors[0] ?? "";
   drawer.dataset.asked = "yes";
   delete drawer.dataset.listing;
-  if (!("fresh" in drawer.dataset)) {
-    delete drawer.dataset.unread;
-    // The variant 9 of the contents paints what was opened.
-    if (drawer.dataset.here) drawer.read?.add(`${number}#${drawer.dataset.here}`);
-  }
-  drawer.querySelector(".manual-search input").value = "";
+  if (!("fresh" in drawer.dataset)) delete drawer.dataset.unread;
+  manualDrawerField(drawer).value = "";
+  // The text takes the keyboard back.
+  manualDrawerField(drawer).blur();
   drawer.querySelector(".manual-clear").hidden = true;
+  const over = drawer.querySelector(".manual-drawer-place");
+  over.hidden = !alone;
+  over.innerHTML = alone ? `<a data-place="${number}">${section.title}</a>${entry ? `<i> › </i>${part.title}` : ""}` : "";
   const article = drawer.querySelector(".manual-text");
   // The end of a section leads on to the next one.
-  article.innerHTML = manualSectionText(section, looked === "entry" ? anchor : undefined)
+  article.innerHTML = manualSectionText(section, alone ? anchor : undefined)
     + (next ? `<a class="manual-next" data-place="${next.number}"><span><small>${MANUAL_DRAWER_WORDS[language].next}</small><b>${next.title}</b></span>${ICONS.chevron(16)}</a>` : "");
   manualDrawerDraw(drawer);
   const scroller = drawer.querySelector(".manual-drawer-scroll");
-  const target = anchor && looked === "section" ? article.querySelector(`[data-anchor~="${CSS.escape(anchor)}"]`) : null;
+  const target = part && !alone ? article.querySelector(`[data-anchor~="${CSS.escape(anchor)}"]`) : null;
   // An entry stands just under the line over it, a part a little under the top.
   const isEntry = target?.classList.contains("manual-entry");
   scroller.scrollTop = target ? manualTop(scroller, target) + (isEntry ? 1 : -12) : 0;
   if (isEntry) target.classList.add("is-flash");
+}
+
+// Back to the text, where it was left.
+function manualDrawerResume(drawer) {
+  delete drawer.dataset.listing;
+  manualDrawerField(drawer).blur();
+  manualDrawerDraw(drawer);
 }
 
 // ——— Its life ———
@@ -99,27 +107,62 @@ function manualDrawerOpen(drawer, place, { whole = false } = {}) {
 new MutationObserver(() => {
   for (const drawer of document.querySelectorAll(".manual-drawer[data-fresh]")) {
     const listing = "listing" in drawer.dataset;
-    const query = drawer.querySelector(".manual-search input").value;
+    const query = manualDrawerField(drawer).value;
     manualDrawerOpen(drawer, drawer.dataset.place);
     delete drawer.dataset.fresh;
     if (listing) drawer.dataset.listing = "";
-    drawer.querySelector(".manual-search input").value = query;
+    manualDrawerField(drawer).value = query;
     drawer.querySelector(".manual-clear").hidden = !query;
     manualDrawerDraw(drawer);
   }
 }).observe(document.getElementById("sheet"), { childList: true });
 
+// The search takes the keyboard: the whole list again.
+document.addEventListener("focusin", event => {
+  const drawer = event.target.closest?.(".manual-search") && event.target.closest(".manual-drawer[data-contents]");
+  if (!drawer || "listing" in drawer.dataset) return;
+  drawer.dataset.listing = "";
+  manualDrawerDraw(drawer);
+});
+
 document.addEventListener("click", event => {
   const drawer = event.target.closest?.(".manual-drawer[data-contents]");
-  if (!drawer) return;
-  if (event.target.closest("[data-contents-open]")) {
-    drawer.dataset.listing = "";
-    manualDrawerDraw(drawer);
-    return;
-  }
-  const link = event.target.closest("a[data-place]");
-  if (link && !link.classList.contains("manual-result")) manualDrawerOpen(drawer, link.dataset.place, { whole: "whole" in link.dataset });
+  const link = event.target.closest?.("a[data-place]");
+  if (!drawer || !link || link.classList.contains("manual-result")) return;
+  // Chosen, the list stays folded until the pointer leaves it.
+  link.closest(".manual-index")?.classList.add("has-chosen");
+  const { shows, unread } = drawer.dataset;
+  // In the whole list, the section being read: its text as it was left.
+  if (shows === "list" && unread === undefined && link.dataset.place === manualDrawerSection(drawer)) manualDrawerResume(drawer);
+  else manualDrawerOpen(drawer, link.dataset.place);
 });
+document.addEventListener("pointerover", event => {
+  for (const index of document.querySelectorAll(".manual-index.has-chosen")) if (!index.contains(event.target)) index.classList.remove("has-chosen");
+});
+
+// In the whole list, ↑ and ↓ go from a section to the next, ← and → through its parts, Enter opens; Escape
+// goes back to the text, if there is one. Before the keys of the search (block-manual.js), which has none here.
+document.addEventListener("keydown", event => {
+  const drawer = event.target.closest?.(".manual-search") && event.target.closest('.manual-drawer[data-shows="list"]');
+  if (!drawer) return;
+  if (event.key === "Escape" && !("unread" in drawer.dataset)) { manualDrawerResume(drawer); return; }
+  const rows = [...drawer.querySelectorAll(".index-names")].map(names => [...names.querySelectorAll("a")]);
+  const chosen = drawer.querySelector(".index-names .is-chosen");
+  const row = rows.findIndex(links => links.includes(chosen));
+  const stop = rows[row]?.indexOf(chosen);
+  const next = {
+    ArrowDown: () => rows[(row + 1) % rows.length][0],
+    ArrowUp: () => rows[(row <= 0 ? rows.length : row) - 1][0],
+    ArrowRight: () => rows[row]?.[stop + 1],
+    ArrowLeft: () => rows[row]?.[stop - 1],
+  }[event.key]?.();
+  if (event.key === "Enter" && chosen) manualDrawerOpen(drawer, chosen.dataset.place);
+  if (!next && event.key !== "Enter") return;
+  event.preventDefault();
+  chosen?.classList.remove("is-chosen");
+  next?.classList.add("is-chosen");
+  next?.scrollIntoView({ block: "nearest" });
+}, true);
 
 document.addEventListener("scroll", event => {
   const drawer = event.target.closest?.(".manual-drawer[data-contents]");

@@ -1,120 +1,77 @@
-/* The contents of the manual in its drawer (step 27l, open): a line per section that the robot paints, in
-   five variants. One gray alone, the darkest, and amber for what is painted. */
+/* The list of the manual in its drawer (step 27l, open), whole, then folded into its pictures: they stay in
+   place, the names go and the text shows beside them. */
 
-.manual-contents { --road: var(--band-hover); --robot: 40px; --disc: 38px; --thick: 6px; }
-:root[data-theme="day-desk"] .manual-contents { --road: color-mix(in srgb, var(--weak) 28%, var(--band)); }
-.manual-contents a { color: var(--text); cursor: pointer; }
-.manual-contents code { font: var(--weight-code) 12px var(--font-code); color: inherit; }
-.manual-contents h4 { margin: 0; padding: var(--space-4) var(--space-16) var(--space-8); color: var(--weak); font: var(--weight-strong) var(--size-label) var(--font-text); letter-spacing: var(--tracking-label); text-transform: uppercase; }
+.manual-drawer-body { --rail: 52px; --row: clamp(54px, 10%, 66px); --fold: .2s cubic-bezier(.3, .1, .2, 1); flex: 1; position: relative; min-height: 0; container-type: inline-size; }
+.manual-drawer-body:has(.is-v13) { --rail: 64px; }
+.manual-index { position: absolute; z-index: 2; inset: 0 auto 0 0; display: flex; flex-direction: column; box-sizing: border-box; width: 100%; overflow: hidden auto; background: var(--band); transition: width var(--fold); }
+.index-row { flex: none; position: relative; display: flex; height: var(--row); }
+.manual-index a { color: var(--weak); cursor: pointer; }
+.manual-index code { font: var(--weight-code) var(--size-code-small) var(--font-code); color: inherit; }
+.index-icon { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; width: var(--rail); height: 100%; }
+.index-icon > span { display: grid; place-items: center; width: 38px; height: 38px; border-radius: var(--radius); }
+.index-icon .manual-picture { --side: 28px; }
+.index-row:hover > .index-icon > span { background: var(--band-hover); }
+.index-row.is-here > .index-icon > span { background: var(--chosen-soft); }
 
-/* ——— A stop: its disc, its picture, its name ——— */
+/* The names, clipped by the width that the list has left. */
+.index-names { flex: 1; min-width: 0; overflow: hidden; transition: opacity .12s; }
+.index-names > div { display: flex; flex-direction: column; justify-content: center; box-sizing: border-box; width: calc(100cqw - var(--rail)); height: 100%; padding: 0 var(--space-12) 0 var(--space-4); }
+.manual-index .index-title { align-self: flex-start; padding: 0 var(--space-6); border-radius: var(--radius); color: var(--text); font-weight: var(--weight-strong); }
+.index-parts { display: flex; flex-wrap: wrap; column-gap: var(--space-4); font-size: 13px; line-height: 18px; }
+.index-parts .index-part { padding: 0 var(--space-6); border-radius: var(--radius); }
+.index-parts code { font-size: 12.5px; }
+.index-names :is(.index-title, .index-part):is(:hover, .is-chosen) { background: var(--band-hover); color: var(--text); }
+.index-row.is-here .index-names .index-title, .manual-index .index-part.is-here { color: var(--accent-text); }
+.index-part.is-here { font-weight: var(--weight-strong); }
 
-.road-stop { position: absolute; z-index: 1; left: calc(var(--at) - var(--step) / 2); top: 0; width: var(--step); display: flex; flex-direction: column; align-items: center; text-align: center; }
-.road-disc { flex: none; position: relative; display: grid; place-items: center; width: var(--disc); height: var(--disc); border-radius: 50%; background: var(--band); box-shadow: 0 0 0 2px var(--road); transition: transform .28s cubic-bezier(.3, 1.7, .5, 1), box-shadow .2s; }
-.road-stop .manual-picture { --side: calc(var(--disc) * .66); }
-.road-name { margin-top: var(--space-6); color: var(--weak); font-size: 12px; line-height: 1.2; transition: color .2s, transform .28s; }
-/* The robot has gone into the disc: it takes its place, larger and lit. */
-.road-stop.is-lit { z-index: 3; }
-.road-stop.is-lit .road-disc { transform: scale(1.24); box-shadow: 0 0 0 2px var(--accent); }
-.road-stop.is-lit .road-name { color: var(--text); font-weight: var(--weight-control); transform: translateY(4px); }
-.road-stop.is-here .road-disc { box-shadow: 0 0 0 2px var(--text); }
-.road-stop.is-here .road-name { color: var(--text); }
+/* ——— Folded ——— */
 
-/* ——— 7 to 10 · A line: its track, its paint, its robot ——— */
+.manual-drawer:not([data-shows="list"]) .manual-index { width: var(--rail); overflow: visible; box-shadow: 1px 0 0 var(--hover); }
+.manual-drawer:not([data-shows="list"]) .index-names { opacity: 0; pointer-events: none; }
+.manual-drawer[data-shows="list"] :is(.index-tip, .index-short, .index-menu, .index-icons) { display: none; }
 
-.road { position: relative; height: calc(var(--disc) + 38px); --time: 0ms; }
-.road-track, .road-paint, .road-done { position: absolute; top: calc((var(--disc) - var(--thick)) / 2); height: var(--thick); border-radius: 99px; }
-.road-track { left: calc(var(--start) - var(--thick) / 2); width: calc(var(--end) - var(--start)); background: var(--road); }
-.road-paint { left: calc(var(--start) - var(--thick) / 2); width: calc(var(--x) - var(--start) + var(--thick)); background: var(--accent); transition: width var(--time) cubic-bezier(.4, .1, .4, 1); }
-.road-robot { position: absolute; z-index: 2; left: calc(var(--x) - var(--robot) / 2); top: calc((var(--disc) - var(--robot)) / 2); pointer-events: none; transform: scale(.2); opacity: 0; transition: left var(--time) cubic-bezier(.4, .1, .4, 1), transform .16s, opacity .16s; }
-.road-robot .app-cell, .road-parked .app-cell { --cell: var(--robot); display: block; }
-.road.is-driving .road-robot { transform: none; opacity: 1; }
-.road.is-driving.is-back .road-robot { transform: rotate(180deg); }
+/* 12 and 16 · The name under the pointer. */
+.index-tip { display: none; position: absolute; z-index: 3; left: calc(100% + var(--space-6)); top: 50%; padding: var(--space-4) var(--space-8); background: var(--pop); color: var(--text); border-radius: var(--radius); box-shadow: 0 2px 10px #0006; font-size: var(--size-small); line-height: var(--line-text); white-space: nowrap; transform: translateY(-50%); pointer-events: none; }
+.index-row:has(> .index-icon:hover) > .index-tip, .index-part:hover > .index-tip { display: block; }
 
-/* 7 and 10 · The name of the section beside its line, so that the whole manual takes little room. */
-:is(.is-v7, .is-v10) { --robot: 34px; --disc: 34px; }
-:is(.is-v7, .is-v10) .road-section { display: grid; grid-template-columns: 100px minmax(0, 1fr); padding: var(--space-6) var(--space-8) 0 var(--space-16); }
-:is(.is-v7, .is-v10) .road-title { min-height: 34px; display: flex; align-items: center; align-self: start; font-weight: var(--weight-strong); line-height: 1.2; }
-:is(.is-v7, .is-v10) .road { height: calc(var(--disc) + 34px); }
-/* The longest name, on the first stop, takes a little of the room of the second one, to hold on two lines. */
-:is(.is-v7, .is-v10) .road-stop[data-stop="1"] .road-name { margin-inline: -8px; }
-:is(.is-v7, .is-v10) .road-stop[data-stop="2"] .road-name { max-width: 74px; }
-.manual-contents .road-title:hover { color: var(--accent-text); }
+/* 13 · A short name under each picture. */
+.manual-drawer:not([data-shows="list"]) .is-v13 .index-icon { padding-bottom: 13px; box-sizing: border-box; }
+.is-v13 .index-icon > span { height: 32px; }
+.is-v13 .index-icon .manual-picture { --side: 26px; }
+.index-short { position: absolute; left: 0; bottom: 5px; width: var(--rail); color: var(--weak); font-size: 10.5px; line-height: 14px; text-align: center; pointer-events: none; }
+.index-row:is(:hover, .is-here) .index-short { color: var(--text); }
 
-/* 8 · On the lit floor: thick paint, as on the map, a robot waiting at the start of each line. */
-.is-v8 { --robot: 46px; --disc: 38px; --thick: 17px; }
-.is-v8 .road-section, .is-v9 .road-section { padding: var(--space-4) var(--space-16) 0; }
-.is-v8 .road-title, .is-v9 .road-title { display: inline-block; padding-bottom: var(--space-6); font-weight: var(--weight-strong); }
-.is-v8 .road { height: 86px; }
-.is-v8 .road .app-map { position: absolute; top: 0; left: 0; overflow: hidden; border-radius: var(--radius); box-shadow: none; }
-.is-v8 .road-stop { top: 4px; }
-.is-v8 .road-disc { box-shadow: 0 0 0 3px var(--floor); }
-.is-v8 .road-name { margin-top: var(--space-8); }
-.is-v8 :is(.road-track, .road-paint) { top: calc((46px - var(--thick)) / 2); }
-.is-v8 .road-track { background: #22293526; }
-.is-v8 .road-robot { top: 0; }
-.is-v8 .road[data-at="0"] .road-robot { transform: none; opacity: 1; }
-:root[data-theme="day-desk"] .is-v8 .road .app-map { box-shadow: 0 0 0 1px var(--road); }
+/* 14 · The menu of the parts, against the pictures so that the pointer reaches it without leaving them. */
+.index-menu { display: none; position: absolute; z-index: 3; left: 100%; top: 0; flex-direction: column; box-sizing: border-box; min-width: 200px; padding: var(--space-6); background: var(--pop); border-radius: 0 var(--radius) var(--radius) var(--radius); box-shadow: 4px 6px 18px #0007; white-space: nowrap; }
+.index-menu.is-low { top: auto; bottom: 0; border-radius: var(--radius) var(--radius) var(--radius) 0; }
+.index-row:hover > .index-menu { display: flex; }
+.has-chosen .index-row:hover > .index-menu { display: none; }
+.index-menu a { padding: var(--space-4) var(--space-8); border-radius: var(--radius); font-size: var(--size-small); }
+.index-menu .index-title { align-self: stretch; padding: var(--space-4) var(--space-8); font-size: var(--size-text); }
+.manual-index .index-menu .index-part { color: var(--text); }
+.manual-index .index-menu .index-part.is-here { color: var(--accent-text); }
+.index-menu a:hover { background: var(--hover); }
+.is-v14 .index-row:hover > .index-icon { background: var(--pop); }
 
-/* 9 · What is read stays painted: the line up to its disc, amber, its picture dark on it. */
-.is-v9 { --robot: 44px; --disc: 42px; --thick: 14px; }
-.is-v9 .road { height: 84px; }
-.is-v9 .road-title small { margin-left: var(--space-8); color: var(--weak); font: var(--weight-text) var(--size-small) var(--font-text); }
-.is-v9 .is-finished .road-title small { color: var(--accent-text); font-weight: var(--weight-strong); }
-.is-v9 .road-paint { background: color-mix(in srgb, var(--accent) 55%, var(--band)); }
-.is-v9 .road[data-at="0"] .road-paint { opacity: 0; }
-.road-done { left: calc(var(--from) - var(--thick) / 2); width: calc(var(--until) - var(--from) + var(--thick)); background: var(--accent); }
-.road-stop.is-read .road-disc { background: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
-.road-stop.is-read .manual-picture { --pic-main: var(--world-ink); --pic-soft: color-mix(in srgb, var(--world-ink) 45%, transparent); --pic-key: var(--world-ink); }
-.road-stop.is-read .manual-picture :is(img, .app-cell) { filter: grayscale(1) !important; }
-.road-stop.is-read .road-name { color: var(--text); }
-.road-parked { position: absolute; left: calc(var(--at) - var(--robot) / 2); top: -1px; }
-.road-parked .app-cell { animation: road-parked 2.4s ease-in-out infinite; }
-@keyframes road-parked { 0%, 80%, to { transform: none; } 88% { transform: rotate(-9deg); } 94% { transform: rotate(9deg); } }
-.road-progress { display: flex; align-items: center; gap: var(--space-12); padding: 0 var(--space-16) var(--space-12); }
-.road-progress span { position: relative; flex: 1; height: 6px; overflow: hidden; border-radius: 99px; background: var(--road); }
-.road-progress span::before { content: ""; position: absolute; inset: 0; width: calc(var(--done) * 100%); border-radius: 99px; background: var(--accent); }
-.road-progress small { color: var(--weak); font-size: var(--size-small); }
+/* 15 · The titles back over the text, after a moment, so that a pointer on its way opens nothing. */
+.manual-drawer:not([data-shows="list"]) .is-v15:hover:not(.has-chosen) { width: 250px; overflow: hidden; box-shadow: 6px 0 18px #0007; transition-delay: .12s; }
+.manual-drawer:not([data-shows="list"]) .is-v15:hover:not(.has-chosen) .index-names { opacity: 1; pointer-events: auto; transition-delay: .16s; }
+.manual-drawer:not([data-shows="list"]) .is-v15 .index-parts { display: none; }
 
-/* 10 · What helps now, each with its example on its map. */
-.first-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-12); margin: 0 var(--space-16) var(--space-16); }
-.first-card { display: flex; flex-direction: column; overflow: hidden; padding-bottom: var(--space-12); background: var(--surface); border-radius: var(--radius); box-shadow: 0 0 0 2px transparent; transition: box-shadow .2s, transform .28s cubic-bezier(.3, 1.7, .5, 1); }
-.first-card:is(:hover, :focus-visible) { box-shadow: 0 0 0 2px var(--accent); transform: translateY(-2px); }
-.preview-map { display: flex; justify-content: center; overflow: hidden; height: 118px; background: var(--floor); }
-.preview-map .app-map { zoom: .82; box-shadow: none; }
-.first-card small { margin: var(--space-8) var(--space-12) 0; color: var(--accent-text); font-size: 12px; }
-.first-card b { margin: 0 var(--space-12); font-weight: var(--weight-strong); }
-.is-large .first-cards { grid-template-columns: repeat(3, 260px); }
+/* 16 · The pictures closer together, to leave room for those of the parts read. */
+.is-v16 .index-row { transition: height var(--fold); }
+.manual-drawer:not([data-shows="list"]) .is-v16 .index-row { height: 37px; }
+.manual-drawer:not([data-shows="list"]) .is-v16 .index-row.is-here { height: calc(43px + var(--parts) * 26px); }
+.manual-drawer:not([data-shows="list"]) .is-v16 .index-icon { height: 37px; }
+.is-v16 .index-icon > span { height: 34px; }
+.index-icons { display: none; position: absolute; left: 0; top: 37px; width: var(--rail); }
+.index-row.is-here > .index-icons { display: block; }
+.index-icons .index-part { position: relative; display: grid; place-items: center; width: 34px; height: 26px; margin: 0 auto; border-radius: var(--radius); }
+.index-icons .index-part:hover { background: var(--band-hover); }
+.index-icons .index-part.is-here { background: var(--chosen-soft); }
+.index-icons .manual-picture { --side: 20px; }
 
-/* ——— 11 · One road ——— */
-
-.is-v11 { --step: 86px; --disc: 36px; --robot: 44px; width: 640px; margin: 0 auto; }
-.road-stage { position: sticky; z-index: 5; top: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; height: 144px; margin: 0 var(--space-16) var(--space-16); overflow: hidden; background: var(--surface); border-radius: var(--radius); box-shadow: 0 0 0 var(--space-16) var(--band); }
-.stage-code { position: relative; padding: var(--space-8) 0; }
-.stage-code pre { margin: 0; color: var(--text); font: var(--weight-code) 13px/18px var(--font-code); font-variant-ligatures: none; }
-.stage-code .manual-line, .stage-code .manual-words { min-height: 18px; }
-.stage-code small { position: absolute; left: var(--space-12); bottom: var(--space-6); color: var(--weak); font: var(--weight-code) 12px var(--font-code); }
-.stage-map .app-map { box-shadow: none; }
-.stage-idle { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: var(--space-24); }
-.stage-idle img { height: 64px; }
-.stage-idle p { position: relative; margin: 0; padding: var(--space-12) var(--space-16); background: var(--band); border-radius: var(--radius-bubble); font: var(--weight-strong) var(--size-title) var(--font-name); }
-.stage-idle p::before { content: ""; position: absolute; left: -10px; top: calc(50% - 8px); border: 8px solid transparent; border-left: 0; border-right: 11px solid var(--band); }
-.is-v11 .stage-words { grid-column: 1 / -1; align-self: center; max-height: 100%; padding: 0 var(--space-24); }
-.one-road { position: relative; }
-.one-road > svg { position: absolute; inset: 0; }
-.one-road > svg > path { fill: none; stroke-width: 13; stroke-linecap: round; }
-.one-road-track { stroke: var(--road); }
-.one-road-paint { stroke: var(--accent); }
-.one-road .road-stop { top: calc(var(--y) - var(--disc) / 2); }
-.one-road .is-station { --disc: 46px; }
-.is-station .road-disc { background: var(--text); color: var(--band); }
-.is-station .road-disc b { font: 700 22px var(--font-name); }
-.is-station .road-name { margin-top: 3px; color: var(--text); font-size: 13px; font-weight: var(--weight-strong); }
-.is-station.is-lit .road-disc { background: var(--accent); color: var(--on-accent); }
-.one-road .road-robot { left: calc(var(--x, 62px) - var(--robot) / 2); top: calc(var(--y, 36px) - var(--robot) / 2); transition: opacity .12s, scale .16s; transform: rotate(var(--turn, 0deg)); scale: .2; }
-.one-road.is-driving .road-robot { opacity: 1; scale: 1; }
-
-@media (prefers-reduced-motion: reduce) { .road-robot, .road-paint, .road-disc, .road-parked .app-cell { transition: none !important; animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .manual-index, .index-names, .index-row { transition: none !important; } }
 
 /* Before the drawer opens: the status bar of the code names the word under the cursor, and the key that
    explains it. */

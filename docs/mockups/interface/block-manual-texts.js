@@ -40,11 +40,15 @@ function manualMapOf(description) {
 }
 
 // An example: its code and the map where it plays, or its code alone when it has no map.
+// The longest line, in characters, that the code holds beside its map in the drawer of a window of 1280 pixels.
+const MANUAL_BESIDE_MAP = 33;
 function manualTextExample(id, code, map) {
   const lines = code.split("\n");
   if (!map) return `<div class="manual-example is-code-alone"><div class="manual-code"><pre>${lines.map(line => `<span class="manual-line">${highlightCode(line) || " "}</span>`).join("")}</pre></div></div>`;
   manualRegister({ id, lines, map: manualMapOf(map), trace: MANUAL_TRACES[code] ?? [] });
-  return manualExample(MANUAL_ENTRIES[id]);
+  // A line too long to stand beside the map of a drawer puts the map under the code, as in the application.
+  const long = Math.max(...lines.map(line => line.length)) > MANUAL_BESIDE_MAP;
+  return manualExample(MANUAL_ENTRIES[id]).replace('class="manual-example', `class="manual-example ${long ? "is-long" : ""}`);
 }
 
 // ——— A section ———
@@ -80,10 +84,7 @@ function manualTree(language, number) {
     if (fence === "map") return;
     if (fence !== undefined) {
       const map = blocks[index + 1]?.fence === "map" ? blocks[index + 1].body : null;
-      const id = `text-${language}-${number}-${index}`;
-      into.html += manualTextExample(id, body, map);
-      // The first example that plays shows what a part, or an entry, is about.
-      if (map) for (const one of [part ?? section, into]) one.example ??= id;
+      into.html += manualTextExample(`text-${language}-${number}-${index}`, body, map);
     } else if (all.startsWith("|")) into.html += manualTable(all, number);
     else if (/^(- |\d+\. )/.test(all)) {
       const tag = all.startsWith("-") ? "ul" : "ol";
