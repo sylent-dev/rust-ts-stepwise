@@ -5,6 +5,7 @@
 const VARIANTS = {
   theme: { label: "Style", options: Object.fromEntries(Object.entries(INTERFACE_STYLES).map(([key, style]) => [key, style.title])), fallback: Object.keys(INTERFACE_STYLES)[0] },
   // Step 27l, in the section The contents in the drawer of the manual.
+  name: { label: "Section in its menu", options: { amber: "Dark on amber", gray: "On the gray of the search" }, fallback: "amber" },
   dot: { label: "Dot on what the level teaches", options: { off: "Without", on: "With" }, fallback: "off" },
   hint: { label: "F1 in the status bar", options: { off: "Without", on: "With" }, fallback: "off" },
   rail: { label: "Width of the column", range: { min: 44, max: 68, step: 1 }, unit: "px", variable: "--list-rail", fallback: "58" },
@@ -14,7 +15,7 @@ const VARIANTS = {
   corner: { label: "Their corners", range: { min: 0, max: 14, step: 1 }, unit: "px", variable: "--picture-corner", fallback: "4" },
   outline: { label: "Their outline", range: { min: 1, max: 5, step: 0.25 }, unit: "px", variable: "--picture-outline", fallback: "3.25" },
   drawing: { label: "Drawings in the squares, in %", range: { min: 50, max: 150, step: 5 }, variable: "--picture-drawing", fallback: "70" },
-  menu: { label: "Corners of the menu", range: { min: 0, max: 20, step: 1 }, unit: "px", variable: "--menu-corner", fallback: "6" },
+  menu: { label: "Corners of the menu", range: { min: 0, max: 20, step: 1 }, unit: "px", variable: "--menu-corner", fallback: "2" },
 };
 
 const SLIDERS = Object.keys(VARIANTS).filter(key => VARIANTS[key].range);

@@ -22,14 +22,16 @@
 .manual-drawer:not([data-shows="list"]) .manual-index { width: var(--rail); overflow: visible; }
 .manual-drawer:not([data-shows="list"]) .index-title { opacity: 0; }
 
-/* The menu: the name of the section, on the gray of the search field, then its parts, the one under the pointer
-   on that same gray, darker than the menu (its place: block-manual-contents.js). It also shows while the slider
+/* The menu: the name of the section, on amber as the magnifier of the search (open: `name`, over the gray of the
+   search field), then its parts, the one under the pointer on that gray, darker than the menu (its place: block-manual-contents.js). It also shows while the slider
    of its corners is used, for the section read. */
 .index-menu { display: none; position: absolute; z-index: 3; left: 100%; top: 0; flex-direction: column; min-width: 190px; overflow: hidden; background: var(--pop); border-radius: var(--menu-corner); box-shadow: 0 6px 20px #0007; white-space: nowrap; }
 .manual-drawer:not([data-shows="list"]) .index-row.is-pointed > .index-menu { display: flex; }
 .has-chosen .index-row.is-pointed > .index-menu.index-menu { display: none; }
 :root:has(#tabs label:is(:hover, :active) [data-variant="menu"]) .manual-drawer:not([data-shows="list"]) .index-row.is-here > .index-menu { display: flex; }
 .index-name { display: flex; align-items: center; height: var(--row); padding: 0 var(--space-24) 0 var(--space-16); background: var(--field); font-weight: var(--weight-strong); }
+:root[data-name="amber"] .manual-index .index-name { background: var(--accent); color: var(--on-accent); }
+:root[data-name="amber"] .manual-index .index-name:hover { background: var(--accent-hover); }
 .index-parts { padding: var(--space-8) 0; }
 .index-part { display: block; padding: var(--space-6) var(--space-24) var(--space-6) var(--space-16); font-size: var(--size-small); }
 .index-part:hover { background: var(--field); }
