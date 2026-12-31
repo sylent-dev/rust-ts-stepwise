@@ -3,11 +3,13 @@
 // a journal just started in the browser. What an event holds and the limit of the journal are held
 // by the unit tests (src/lib/journal); here, the wiring of the screens, and what only a real
 // browser does: a page that goes away while a program runs.
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import {
 	codeOf,
 	control,
+	cursorOf,
 	drawerOf,
+	drawerTextOf,
 	expect,
 	levelsDone,
 	menuName,
@@ -220,15 +222,19 @@ test('The manual writes each place that the learner asks from the code, and wher
 	await startJournal(page);
 	await openSandbox(page);
 	await writeCode(page, 'repeat 2:\n    forward()\n');
-	/** F1 on the word at the cursor, which `keys` have put there from the start of the code. */
-	const lookUp = async (...keys: string[]) => {
+	/** F1 on the word at `cursor`, once `keys` have put it there from the start of the code. */
+	const lookUp = async (cursor: string, ...keys: string[]) => {
 		await codeOf(page).focus();
-		for (const key of ['ControlOrMeta+Home', ...keys, 'F1']) await page.keyboard.press(key);
+		for (const key of ['ControlOrMeta+Home', ...keys]) await page.keyboard.press(key);
+		await expect(cursorOf(page)).toHaveText(cursor);
+		await page.keyboard.press('F1');
 	};
-	await lookUp();
-	await expect(drawerOf(page)).toBeVisible();
+	await lookUp('Ln 1, Col 1');
+	// The text takes the keyboard once the manual has loaded: back in the code before, the learner
+	// would lose it again.
+	await expect(drawerTextOf(page)).toBeFocused();
 	// Another word, the drawer open; a link of the drawer adds nothing, nor does closing it.
-	await lookUp('ArrowDown', 'End', 'ArrowLeft', 'ArrowLeft', 'ArrowLeft');
+	await lookUp('Ln 2, Col 11', 'ArrowDown', 'End', 'ArrowLeft', 'ArrowLeft', 'ArrowLeft');
 	await drawerOf(page).getByRole('link', { name: 'Commands' }).first().click();
 	await page.keyboard.press('Escape');
 	await expect(drawerOf(page)).toBeHidden();
@@ -241,7 +247,7 @@ test('The manual writes each place that the learner asks from the code, and wher
 
 	// From the home screen, without a level.
 	await page.getByTitle('All levels').click();
-	await page.getByRole('link', { name: 'Manual' }).click();
+	await page.getByRole('link', { name: 'Manual', exact: true }).click();
 	await expect(page).toHaveURL(/manual/);
 	const opened = { type: 'manual-opened' };
 	await expect
@@ -262,15 +268,15 @@ test('The manual opened with the middle button is written down too, from an erro
 	await openSandbox(page);
 	await writeCode(page, 'foward()\n');
 	await control(page, 'Run').click();
-	for (const link of [
-		() => panelOf(page, 'Console').getByRole('link'),
-		() => page.getByRole('link', { name: 'Manual' })
-	]) {
+	/** Presses the middle button on `link`, and closes the tab that it opens. */
+	const openAside = async (link: Locator) => {
 		const opening = context.waitForEvent('page');
-		await link().click({ button: 'middle' });
+		await link.click({ button: 'middle' });
 		await (await opening).close();
-		if (page.url().endsWith('/sandbox')) await page.getByTitle('All levels').click();
-	}
+	};
+	await openAside(panelOf(page, 'Console').getByRole('link'));
+	await page.getByTitle('All levels').click();
+	await openAside(page.getByRole('link', { name: 'Manual', exact: true }));
 	const opened = { type: 'manual-opened', in: 'tab' };
 	await expect
 		.poll(() => eventsOfType(page, 'manual-opened'))

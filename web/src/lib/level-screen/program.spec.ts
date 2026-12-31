@@ -465,6 +465,31 @@ describe('the end of a program told to the screen', () => {
 		expect(told).toEqual(['run · broken · 0 steps', 'said']);
 	});
 
+	it('comes again on the next Reset when it was cut short, and only then', () => {
+		let cut = true;
+		const ends: string[] = [];
+		const program = programOf(
+			{ text: 'forward()\nforward()\n' },
+			{
+				onEnded: ({ ending }) => {
+					// A browser that closes the tab may stop the code there.
+					if (cut) throw new Error('cut short');
+					ends.push(ending.type);
+				}
+			}
+		);
+		program.runOrPause();
+		page.draw(0);
+		expect(() => {
+			program.reset();
+		}).toThrow('cut short');
+		cut = false;
+		program.reset();
+		program.reset();
+		program.free();
+		expect(ends).toEqual(['stopped']);
+	});
+
 	it('comes before what the screen makes of it, with the time of the Run that started it', () => {
 		vi.useFakeTimers({ now: new Date('2027-01-21T13:05:38.905Z') });
 		try {

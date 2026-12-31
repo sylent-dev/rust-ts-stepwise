@@ -42,6 +42,7 @@
      (bubbles.svelte.ts). -->
 <script lang="ts">
 	import { untrack } from 'svelte';
+	import { on } from 'svelte/events';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { differsFromStart, type LevelCode } from '#lib/code/code.ts';
@@ -478,6 +479,25 @@
 		);
 	});
 
+	/**
+	 * The page closes, reloads or is left for another website: its program ends, as **Reset** does,
+	 * so that the session journal writes it down before the page goes. A page that the browser brings
+	 * back as it was (Back) then shows the map at its start.
+	 */
+	function leavePage() {
+		program.current?.reset();
+	}
+
+	// Heard twice, the second time for nothing as a rule: on a slow computer, Firefox at times cuts
+	// short, without an error, the code that a closing tab runs, and still calls what listens next
+	// (14 closings out of 252, none out of 144 once heard twice, measured on 2026-12-31).
+	$effect(() => {
+		const stops = [true, false].map((capture) => on(window, 'pagehide', leavePage, { capture }));
+		return () => {
+			for (const stop of stops) stop();
+		};
+	});
+
 	/** Whether the confirmation of **Restore starting code** shows. */
 	let restoring = $state(false);
 
@@ -800,15 +820,7 @@
 </script>
 
 <ScreenShortcuts commands={Object.values(commands)} />
-<!-- The page closed, reloaded or left for another website ends the program, as **Reset** does: the
-     session journal writes it down before the page goes. A page that the browser brings back as it
-     was (Back) then shows the map at its start. -->
-<svelte:window
-	{onpointermove}
-	onclick={followManualLink}
-	onauxclick={followManualLink}
-	onpagehide={() => program.current?.reset()}
-/>
+<svelte:window {onpointermove} onclick={followManualLink} onauxclick={followManualLink} />
 <div class="level-screen" class:with-progress={progress !== undefined}>
 	<Header {progress} back="home">
 		<MenuBar menus={levelMenus(screen, commands, speed)} />

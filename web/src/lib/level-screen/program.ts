@@ -360,11 +360,15 @@ export class Program implements ProgramControls {
 		return true;
 	}
 
-	/** Tells that the program under way has ended, once. */
+	/**
+	 * Tells that the program under way has ended, once. It is forgotten only then: Firefox may cut
+	 * the code short here as its tab closes, and the next **Reset** then tells it again (see
+	 * `leavePage` in level-screen.svelte).
+	 */
 	#end(ending: Ending, { steps, cells }: RunTally): void {
-		const program = this.#underWay;
+		if (!this.#underWay) return;
+		this.#onEnded?.({ ...this.#underWay, ending, steps, cells });
 		this.#underWay = undefined;
-		if (program) this.#onEnded?.({ ...program, ending, steps, cells });
 	}
 
 	/** Lists the errors of the code in the console, and tells the screen. */
