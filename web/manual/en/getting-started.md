@@ -1,4 +1,4 @@
-# Your first program
+# Getting started
 
 A program is a list of instructions for the robot. Write it in the editor, then press **Run**: the robot follows it on the map.
 

@@ -18,7 +18,7 @@ describe('lookedUp', () => {
 
 		expect(lookedUp(undefined, last)).toStrictEqual({ place: last.place, keys: 'search' });
 		expect(lookedUp(undefined, undefined)).toStrictEqual({
-			place: { section: 'your-first-program' },
+			place: { section: 'getting-started' },
 			keys: 'search'
 		});
 	});

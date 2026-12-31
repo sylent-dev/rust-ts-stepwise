@@ -77,7 +77,7 @@ test('F1 on no word opens the drawer on its search, at the start of the manual, 
 	await lookUpLine(page, 4);
 	await expect(drawerOf(page)).toBeVisible();
 	await expect(drawerSearchOf(page)).toBeFocused();
-	await expect(drawerPlaceOf(page)).toHaveText('Manual › 1. Your first program');
+	await expect(drawerPlaceOf(page)).toHaveText('Manual › 1. Getting started');
 
 	await page.keyboard.press('Escape');
 	await lookUpLine(page, 1);

@@ -154,8 +154,8 @@ test('Help › Manual in a new tab opens the manual in a tab of its own, which g
 	await page.getByRole('menuitem', { name: 'Help', exact: true }).click();
 	const row = page.getByRole('menu').getByRole('menuitem', { name: 'Manual in a new tab' });
 	const [manual] = await Promise.all([context.waitForEvent('page'), row.click()]);
-	await expect(manual.getByRole('heading', { level: 1 })).toHaveText('1. Your first program');
-	await expect(manual).toHaveTitle('1. Your first program · Manual · Stepwise');
+	await expect(manual.getByRole('heading', { level: 1 })).toHaveText('1. Getting started');
+	await expect(manual).toHaveTitle('1. Getting started · Manual · Stepwise');
 	await expect(wayBack(manual)).toHaveText('Back to 1. First steps');
 	// The name leads nowhere: two tabs of Stepwise would follow.
 	await expect(sections(manual).getByText('Stepwise', { exact: true })).toBeVisible();
@@ -198,7 +198,7 @@ test('Every link of a level leads the one tab of the manual to its place, a new 
 		.getByRole('dialog', { name: 'First steps' })
 		.getByRole('link', { name: 'Read the manual' });
 	await readFirst.click();
-	await expect(manual).toHaveURL(/\/manual\/your-first-program$/);
+	await expect(manual).toHaveURL(/\/manual\/getting-started$/);
 
 	// The goal of the third level, to a part of the same section: the address changes its anchor
 	// alone, and the page marks the part all the same.
@@ -207,7 +207,7 @@ test('Every link of a level leads the one tab of the manual to its place, a new 
 		.getByRole('dialog', { name: 'Mixed-up lines' })
 		.getByRole('link', { name: 'Read the manual' })
 		.click();
-	await expect(manual).toHaveURL(/\/manual\/your-first-program#from-top-to-bottom$/);
+	await expect(manual).toHaveURL(/\/manual\/getting-started#from-top-to-bottom$/);
 	await expectHere(manual, 'From top to bottom');
 
 	// The legend, to another section.
@@ -271,8 +271,8 @@ test('An anchor of the address shows its entry, and the part in view is marked w
 	await expect(page).toHaveURL(/\/manual\/commands#write$/);
 
 	// Back to it from another section: the text shows that place again, marked.
-	await sections(page).getByRole('link', { name: '1. Your first program' }).click();
-	await expect(page.getByRole('heading', { level: 1 })).toHaveText('1. Your first program');
+	await sections(page).getByRole('link', { name: '1. Getting started' }).click();
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('1. Getting started');
 	await page.goBack();
 	await expect(page.getByRole('heading', { name: 'Write', level: 2 })).toBeInViewport();
 	await expectHere(page, 'Write');
@@ -299,7 +299,7 @@ test('A part that the text cannot bring up to its top is marked all the same, un
 }) => {
 	// A high window: the first section hardly scrolls.
 	await page.setViewportSize({ width: 1920, height: 1080 });
-	await page.goto('manual/your-first-program');
+	await page.goto('manual/getting-started');
 	await expectHere(page, 'One instruction per line');
 
 	// A key held for a shortcut while the text scrolls moves nothing: the part stays marked.
@@ -423,7 +423,7 @@ test('The search lists the sections, the parts and the entries found, each under
 		['In the explanations: Manual', ['2. Commands']]
 	]);
 	// The list of the sections gives way to the results.
-	await expect(sections(page).getByRole('link', { name: '1. Your first program' })).toBeHidden();
+	await expect(sections(page).getByRole('link', { name: '1. Getting started' })).toBeHidden();
 
 	// The first result is chosen; the arrows move the choice, the last one before the first.
 	const chosen = chosenName(page);
@@ -1003,7 +1003,7 @@ test('The lists of the column of the sections are no stop of Tab, even where the
 	expect(await list.evaluate((block) => block.scrollHeight > block.clientHeight)).toBe(true);
 	await searchField(page).focus();
 	await page.keyboard.press('Tab');
-	await expect(sections(page).getByRole('link', { name: '1. Your first program' })).toBeFocused();
+	await expect(sections(page).getByRole('link', { name: '1. Getting started' })).toBeFocused();
 
 	// The results, whose choice moves with the arrows of the field, then the way back.
 	await searchField(page).fill('a');
@@ -1034,10 +1034,10 @@ test('The column of the sections shows every section and every part of the open 
 
 test('The manual shows its first section at its own address', async ({ page }) => {
 	await page.goto('manual');
-	await expect(page.getByRole('heading', { level: 1 })).toHaveText('1. Your first program');
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('1. Getting started');
 	await expect(
 		page.getByRole('navigation', { name: 'Sections of the manual' }).getByRole('link', {
-			name: '1. Your first program'
+			name: '1. Getting started'
 		})
 	).toHaveAttribute('aria-current', 'page');
 });

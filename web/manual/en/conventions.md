@@ -95,7 +95,7 @@ robot = { at = [0, 1], facing = "east" }
 
 ## Comments
 
-A [comment](your-first-program#comments) says what the code cannot say by itself: what a few lines are for, or why they are written this way. The robot skips it; the next reader, a classmate, the teacher or you a week later, reads it first.
+A [comment](getting-started#comments) says what the code cannot say by itself: what a few lines are for, or why they are written this way. The robot skips it; the next reader, a classmate, the teacher or you a week later, reads it first.
 
 ```stepwise
 # Go around the wall, above it

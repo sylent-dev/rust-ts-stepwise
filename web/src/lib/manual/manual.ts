@@ -12,7 +12,7 @@ import type { ManualSection } from './manual-section.ts';
  * (`/manual/commands`).
  */
 export const SECTION_NAMES = [
-	'your-first-program',
+	'getting-started',
 	'commands',
 	'indentation-and-blocks',
 	'conditions',

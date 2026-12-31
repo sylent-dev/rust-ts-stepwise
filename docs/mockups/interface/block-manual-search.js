@@ -2,7 +2,7 @@
 // languages, so that every window searches the real texts; what it finds, the names first, then the
 // texts; and its results, under the field of block-manual.js.
 
-const MANUAL_FILES = ["your-first-program", "commands", "indentation-and-blocks", "conditions", "loops", "variables", "functions", "conventions", "errors", "the-map"];
+const MANUAL_FILES = ["getting-started", "commands", "indentation-and-blocks", "conditions", "loops", "variables", "functions", "conventions", "errors", "the-map"];
 
 // The words of the interface around the results, in the two languages.
 const MANUAL_SEARCH_WORDS = {
@@ -55,14 +55,9 @@ function manualRead(markdown, number) {
 const MANUAL_INDEX = { en: [], fr: [] };
 // The files themselves, by language, in the order of the sections: the drawer shows their texts.
 const MANUAL_MARKDOWN = { en: [], fr: [] };
-// The first section is named as the documentation of a package names its own (the owner, 2026-12-31, over *Your
-// first program*); in French, *Premiers pas* is the first level. Its files take the name when
-// the drawer is coded, and this goes.
-const MANUAL_FIRST_TITLE = { en: "Getting started", fr: "Prise en main" };
 const manualTextsLoaded = Promise.all(Object.keys(MANUAL_INDEX).map(language =>
   Promise.all(MANUAL_FILES.map((name, index) => fetch(`../../web/manual/${language}/${name}.md`)
     .then(answer => answer.ok ? answer.text() : "")
-    .then(markdown => index === 0 ? markdown.replace(/^# .*/, `# ${MANUAL_FIRST_TITLE[language]}`) : markdown)
     .then(markdown => { MANUAL_MARKDOWN[language][index] = markdown; return manualRead(markdown, index + 1); })))
     .then(files => { MANUAL_INDEX[language] = files.flat(); })))
   // Opened as a file, the page says so (page.js) and finds nothing.

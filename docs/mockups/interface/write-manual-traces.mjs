@@ -10,7 +10,7 @@ import { initSync, Sandbox } from "../../../web/src/lib/wasm/stepwise.js";
 const root = new URL("../../../", import.meta.url);
 initSync({ module: readFileSync(new URL("web/src/lib/wasm/stepwise_bg.wasm", root)) });
 
-const FILES = ["your-first-program", "commands", "indentation-and-blocks", "conditions", "loops", "variables", "functions", "conventions", "errors", "the-map"];
+const FILES = ["getting-started", "commands", "indentation-and-blocks", "conditions", "loops", "variables", "functions", "conventions", "errors", "the-map"];
 // An example that never ends stops here: enough to see it turn.
 const LONGEST = 24;
 // The events of the core, as the traces of the mock-up name them (block-manual-pages.js).

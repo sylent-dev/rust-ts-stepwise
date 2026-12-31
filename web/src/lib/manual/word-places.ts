@@ -10,7 +10,7 @@ import { placeOf, type ManualPlace } from './manual-link.ts';
 
 /** The place of each word, in the order of the type `Notion`. */
 export const WORD_PLACES = {
-	'#': 'your-first-program#comments',
+	'#': 'getting-started#comments',
 	'else if': 'conditions#else-if',
 	parameters: 'functions#parameters',
 	'=': 'variables#changing-a-value',

@@ -2,37 +2,37 @@ import { describe, expect, it } from 'vitest';
 import { anchorInSection } from './section-link.ts';
 
 const SITE = 'https://example.org/stepwise';
-const SECTION = '/stepwise/manual/your-first-program';
+const SECTION = '/stepwise/manual/getting-started';
 
 /** A link that opens in the same tab. */
 const to = (href: string) => ({ href, target: '' });
 
 describe('a link to a place of the section shown', () => {
 	it('gives its anchor, at the address of the section', () => {
-		const shown = `${SITE}/manual/your-first-program`;
+		const shown = `${SITE}/manual/getting-started`;
 		expect(anchorInSection(to(`${shown}#comments`), shown, SECTION)).toBe('comments');
 		expect(anchorInSection(to('#comments'), `${shown}#keys`, SECTION)).toBe('comments');
 	});
 
 	it('gives its anchor at the address of the manual, which shows the first section', () => {
 		const shown = `${SITE}/manual`;
-		const link = to(`${SITE}/manual/your-first-program#comments`);
+		const link = to(`${SITE}/manual/getting-started#comments`);
 		expect(anchorInSection(link, shown, SECTION)).toBe('comments');
 		expect(anchorInSection(to(`${shown}#comments`), shown, SECTION)).toBe('comments');
 	});
 
 	it('gives an empty anchor for the section itself, its top, at either address', () => {
-		const shown = `${SITE}/manual/your-first-program`;
+		const shown = `${SITE}/manual/getting-started`;
 		expect(anchorInSection(to(shown), `${shown}#comments`, SECTION)).toBe('');
 		expect(
-			anchorInSection(to(`${SITE}/manual/your-first-program`), `${SITE}/manual`, SECTION)
+			anchorInSection(to(`${SITE}/manual/getting-started`), `${SITE}/manual`, SECTION)
 		).toBe('');
 	});
 
 	it('gives nothing for another section, another website or another tab', () => {
-		const shown = `${SITE}/manual/your-first-program`;
+		const shown = `${SITE}/manual/getting-started`;
 		expect(anchorInSection(to(`${SITE}/manual/commands#forward`), shown, SECTION)).toBeUndefined();
-		const away = 'https://example.com/stepwise/manual/your-first-program#comments';
+		const away = 'https://example.com/stepwise/manual/getting-started#comments';
 		expect(anchorInSection(to(away), shown, SECTION)).toBeUndefined();
 		const tab = { href: `${shown}#comments`, target: 'stepwise-manual' };
 		expect(anchorInSection(tab, shown, SECTION)).toBeUndefined();
