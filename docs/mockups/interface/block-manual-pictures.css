@@ -1,23 +1,17 @@
 /* The pictures of the list of the manual (step 27l, open): a square, its side given by the list. The inks, grays
    at rest; what holds a picture gives others (`--pic-…`). */
 
-.manual-picture { --side: 28px; flex: none; display: block; width: var(--side); height: var(--side); }
+.manual-picture { --side: var(--list-picture); flex: none; display: block; width: var(--side); height: var(--side); }
 .manual-picture > svg { display: block; width: 100%; height: 100%; }
 .manual-picture > svg :is(rect, circle, path) { fill: var(--ink); }
 .manual-picture > svg .is-line { fill: none; stroke: var(--ink); stroke-linecap: round; stroke-linejoin: round; }
-.manual-picture > svg .picture-outline { fill: none; stroke: var(--pic-outline, color-mix(in srgb, var(--weak) 60%, transparent)); stroke-width: 2.5; rx: 5px; }
+.manual-picture > svg .picture-outline { fill: none; stroke: var(--pic-outline, color-mix(in srgb, var(--weak) 60%, transparent)); stroke-width: var(--picture-outline); rx: var(--picture-corner); }
 .ink-main { --ink: var(--pic-main, var(--weak)); }
 .ink-soft { --ink: var(--pic-soft, color-mix(in srgb, var(--weak) 45%, transparent)); }
 .ink-key { --ink: var(--pic-key, color-mix(in srgb, var(--text) 55%, var(--weak))); }
 
-/* The ten side by side, large, then at their size: at rest, pointed at, read. */
+/* The ten side by side, large, then at their size: at rest, then pointed at or read. */
 .picture-sheet { display: grid; grid-template-columns: repeat(10, 104px); justify-content: start; gap: var(--space-16) var(--space-8); width: max-content; padding: var(--space-24); background: var(--band); border-radius: var(--radius); color: var(--weak); font-size: var(--size-small); text-align: center; }
 .picture-sheet > span { display: grid; justify-items: center; align-content: start; gap: var(--space-8); }
 .picture-sheet .is-big .manual-picture { --side: 88px; }
-.picture-sheet { --near: color-mix(in oklab, var(--accent-text) var(--list-near), var(--weak)); }
-.picture-sheet .is-pointed { --pic-main: var(--near); --pic-soft: color-mix(in srgb, var(--near) 45%, transparent); --pic-key: var(--near); --pic-outline: var(--near); }
 .picture-sheet .is-read { --pic-main: var(--accent-text); --pic-soft: color-mix(in srgb, var(--accent-text) 45%, transparent); --pic-key: var(--accent-text); --pic-outline: var(--accent-text); }
-/* The ones still open, each with what it says. */
-.picture-choices { grid-template-columns: repeat(4, 220px); margin-bottom: var(--space-16); }
-.picture-choices > span { grid-template-columns: repeat(3, auto); align-items: center; justify-content: center; }
-.picture-choices b { grid-column: 1 / -1; color: var(--text); font-weight: var(--weight-control); }

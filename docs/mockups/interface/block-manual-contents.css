@@ -1,10 +1,10 @@
 /* The list of the manual in its drawer (step 27l, open), whole, then folded into its pictures: they stay in
    place, the titles go and the text shows beside them. The sizes were chosen by the owner on 2026-12-31, on
-   sliders. No gray under the pointer (the same day, over one from edge to edge): the picture and its title take
-   an amber on its way to the one of the section read. */
+   sliders, which stay until the whole is approved. No gray under the pointer (the same day, over one from edge
+   to edge): the picture and its title take the amber of the section read. */
 
-.manual-drawer-body { --rail: 52px; --near: color-mix(in oklab, var(--accent-text) var(--list-near), var(--weak)); --fold: .2s cubic-bezier(.3, .1, .2, 1); flex: 1; position: relative; min-height: 0; container-type: size; }
-.manual-index { --row: max(44px, min(61px, 10cqh)); position: absolute; z-index: 2; inset: 0 auto 0 0; display: flex; flex-direction: column; box-sizing: border-box; width: 100%; overflow: hidden auto; background: var(--band); transition: width var(--fold), background var(--fold); }
+.manual-drawer-body { --rail: var(--list-rail); --fold: .2s cubic-bezier(.3, .1, .2, 1); flex: 1; position: relative; min-height: 0; container-type: size; }
+.manual-index { --row: max(44px, min(var(--list-row), 10cqh)); position: absolute; z-index: 2; inset: 0 auto 0 0; display: flex; flex-direction: column; box-sizing: border-box; width: 100%; overflow: hidden auto; background: var(--band); transition: width var(--fold), background var(--fold); }
 .manual-index a { color: var(--text); cursor: pointer; }
 .manual-index code { font: var(--weight-code) var(--size-code-small) var(--font-code); color: inherit; }
 .index-row { flex: none; position: relative; height: var(--row); }
@@ -13,44 +13,40 @@
 .index-title { padding-left: var(--space-4); font-size: var(--size-lead); font-weight: var(--weight-control); transition: opacity .12s; }
 
 /* Pointed at, or chosen with the arrows, then read. */
-.index-row:hover > .index-link, .index-link.is-chosen { --pic-main: var(--near); --pic-soft: color-mix(in srgb, var(--near) 45%, transparent); --pic-key: var(--near); --pic-outline: var(--near); }
-.index-row.is-here > .index-link.index-link { --pic-main: var(--accent-text); --pic-soft: color-mix(in srgb, var(--accent-text) 45%, transparent); --pic-key: var(--accent-text); --pic-outline: var(--accent-text); }
-:is(.index-row:hover > .index-link, .index-link.is-chosen) .index-title, .index-menu a:hover { color: var(--near); }
-.index-row.is-here > .index-link .index-title, .manual-index .index-part.is-here { color: var(--accent-text); font-weight: var(--weight-strong); }
+.index-row:hover > .index-link, .index-link.is-chosen, .index-row.is-here > .index-link { --pic-main: var(--accent-text); --pic-soft: color-mix(in srgb, var(--accent-text) 45%, transparent); --pic-key: var(--accent-text); --pic-outline: var(--accent-text); }
+:is(.index-row:hover > .index-link, .index-link.is-chosen, .index-row.is-here > .index-link) .index-title, .manual-index .index-menu a:hover, .manual-index .index-part.is-here { color: var(--accent-text); }
+.index-row.is-here > .index-link .index-title, .index-part.is-here { font-weight: var(--weight-strong); }
 
 /* ——— Folded ——— */
 
 .manual-drawer:not([data-shows="list"]) .manual-index { width: var(--rail); overflow: visible; }
 .manual-drawer:not([data-shows="list"]) .index-title { opacity: 0; }
 
-/* The menu: the name of the section stands on the row of the picture, its parts under it, or over it at the
-   bottom of the drawer. */
+/* The menu: the name of the section, then its parts (its place: block-manual-contents.js). */
 .index-menu { display: none; position: absolute; z-index: 3; left: 100%; top: 0; flex-direction: column; min-width: 190px; background: var(--pop); border-radius: var(--radius); box-shadow: 0 6px 20px #0007; white-space: nowrap; }
-.index-menu.is-low { top: auto; bottom: 0; flex-direction: column-reverse; }
 .manual-drawer:not([data-shows="list"]) .index-row:hover > .index-menu { display: flex; }
 .has-chosen .index-row:hover > .index-menu.index-menu { display: none; }
 .index-name { display: flex; align-items: center; height: var(--row); padding: 0 var(--space-24) 0 var(--space-16); font-weight: var(--weight-strong); }
 .index-parts { padding: 0 0 var(--space-12); }
-.is-low .index-parts { padding: var(--space-12) 0 0; }
 .index-part { display: block; padding: var(--space-4) var(--space-24) var(--space-4) var(--space-16); font-size: var(--size-small); }
 
 /* ——— Between the pictures and the text ——— */
 
-.manual-drawer[data-edge="column"]:not([data-shows="list"]) .manual-index { background: var(--edge-column); }
-.manual-drawer[data-edge="shadow"]:not([data-shows="list"]) .manual-index::after { content: ""; position: absolute; inset: 0 0 0 auto; width: 16px; background: linear-gradient(to left, var(--edge-shadow), transparent); pointer-events: none; }
+:root[data-edge="column"] .manual-drawer:not([data-shows="list"]) .manual-index { background: var(--edge-column); }
+:root[data-edge="shadow"] .manual-drawer:not([data-shows="list"]) .manual-index::after { content: ""; position: absolute; inset: 0 0 0 auto; width: 16px; background: linear-gradient(to left, var(--edge-shadow), transparent); pointer-events: none; }
 :root { --edge-shadow: #00000052; --edge-column: #101318; }
 :root[data-theme="day-desk"] { --edge-shadow: #2229351f; --edge-column: #dce1e8; }
-.manual-drawer[data-edge="sheet"] :is(.manual-drawer-read, .manual-drawer-list) { background: var(--surface); border-top-left-radius: 10px; }
-.manual-drawer[data-edge="sheet"] .manual-code, .manual-drawer[data-edge="sheet"] .manual-next { background: var(--band); }
+:root[data-edge="sheet"] .manual-drawer.has-contents :is(.manual-drawer-read, .manual-drawer-list) { background: var(--surface); border-top-left-radius: 10px; }
+:root[data-edge="sheet"] .manual-drawer.has-contents .manual-code, :root[data-edge="sheet"] .manual-drawer.has-contents .manual-next { background: var(--band); }
 
 /* An idea: a dot on the picture of a section that the level teaches, as the ones of a message not read. */
 .is-fresh .index-picture { position: relative; }
-.is-fresh .index-picture::after { content: ""; position: absolute; left: calc(50% + 9px); top: calc(50% - 18px); width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px var(--band); }
+:root[data-dot="on"] .is-fresh .index-picture::after { content: ""; position: absolute; left: calc(50% + var(--list-picture) / 2 - 5px); top: calc(50% - var(--list-picture) / 2 - 4px); width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px var(--band); }
 
 @media (prefers-reduced-motion: reduce) { .manual-index, .index-title { transition: none !important; } }
 
-/* Before the drawer opens: the status bar of the code names the word under the cursor, and the key that
-   explains it. */
+/* An idea: the status bar of the code names the word under the cursor, and the key that explains it. */
+:root:not([data-hint="on"]) .look-up-tip { display: none; }
 .look-up-tip { margin-right: var(--space-16); color: var(--text); }
 .look-up-tip kbd { padding: 1px var(--space-6); margin-right: var(--space-6); border-radius: var(--radius); background: var(--accent); color: var(--on-accent); font: var(--weight-strong) 11px var(--font-text); }
 .look-up-tip code { font: var(--weight-code) 12px var(--font-code); }

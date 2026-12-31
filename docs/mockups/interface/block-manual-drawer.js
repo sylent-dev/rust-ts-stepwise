@@ -12,11 +12,11 @@ const MANUAL_DRAWER_WORDS = {
   fr: { field: "Rechercher dans le manuel", next: "Section suivante" },
 };
 
-// `place` is what it opens at; none for F1 on no word, which shows the list. `edge` follows the tabs of the
-// page; `fresh` is an idea (block-manual-contents.js).
-function manualContentsDrawer({ place, language = "en", query = "", edge = chosen.edge, fresh } = {}) {
+// `place` is what it opens at; none for F1 on no word, which shows the list. `fresh` is an idea
+// (block-manual-contents.js).
+function manualContentsDrawer({ place, language = "en", query = "", fresh } = {}) {
   const field = manualSearch(query, language).replace(MANUAL_SEARCH_WORDS[language].field, MANUAL_DRAWER_WORDS[language].field);
-  return `<aside class="app-popup manual-drawer has-contents" data-contents="list" data-edge="${edge}" data-language="${language}" data-shows="${place ? "text" : "list"}" data-place="${place ?? "1"}" ${place ? "" : "data-listing data-unread"} data-fresh>
+  return `<aside class="app-popup manual-drawer has-contents" data-contents="list" data-language="${language}" data-shows="${place ? "text" : "list"}" data-place="${place ?? "1"}" ${place ? "" : "data-listing data-unread"} data-fresh>
     <div class="manual-drawer-search">${field}<button type="button" class="manual-drawer-close" title="Close (Esc)">${ICONS.close(15)}</button></div>
     <div class="manual-drawer-body">
       ${manualIndex(language, fresh)}
@@ -97,18 +97,26 @@ function manualDrawerResume(drawer) {
 
 // ——— Its life ———
 
-// A drawer just drawn opens at its place, once it is in the page: its text is measured there.
-new MutationObserver(() => {
-  for (const drawer of document.querySelectorAll(".manual-drawer[data-fresh]")) {
+// A drawer just drawn opens at its place, once it is in the page: its text is measured there. A tab draws the
+// page again: each drawer goes on where the one it replaces was left.
+new MutationObserver(records => {
+  const left = records.flatMap(({ removedNodes }) => [...removedNodes]).flatMap(node => [...node.querySelectorAll?.(".manual-drawer[data-contents]") ?? []]);
+  document.querySelectorAll(".manual-drawer[data-fresh]").forEach((drawer, index) => {
+    const before = left[index];
+    if (before) {
+      drawer.dataset.place = before.dataset.place;
+      for (const state of ["listing", "unread"]) if (state in before.dataset) drawer.dataset[state] = ""; else delete drawer.dataset[state];
+    }
     const listing = "listing" in drawer.dataset;
-    const query = manualDrawerField(drawer).value;
+    const query = manualDrawerField(before ?? drawer).value;
     manualDrawerOpen(drawer, drawer.dataset.place);
     delete drawer.dataset.fresh;
     if (listing) drawer.dataset.listing = "";
     manualDrawerField(drawer).value = query;
     drawer.querySelector(".manual-clear").hidden = !query;
     manualDrawerDraw(drawer);
-  }
+    drawer.querySelector(".manual-drawer-scroll").scrollTop = before?.scrolled ?? 0;
+  });
 }).observe(document.getElementById("sheet"), { childList: true });
 
 // The search takes the keyboard: the whole list again.
@@ -155,7 +163,9 @@ document.addEventListener("keydown", event => {
 
 document.addEventListener("scroll", event => {
   const drawer = event.target.closest?.(".manual-drawer[data-contents]");
-  if (drawer && event.target.classList.contains("manual-drawer-scroll")) manualDrawerFollow(drawer);
+  if (!drawer || !event.target.classList.contains("manual-drawer-scroll")) return;
+  drawer.scrolled = event.target.scrollTop;
+  manualDrawerFollow(drawer);
 }, true);
 for (const type of ["pointerdown", "wheel", "keydown"]) window.addEventListener(type, () =>
   document.querySelectorAll(".manual-drawer[data-asked]").forEach(drawer => delete drawer.dataset.asked), { passive: true });

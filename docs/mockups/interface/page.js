@@ -5,10 +5,14 @@
 const VARIANTS = {
   theme: { label: "Style", options: Object.fromEntries(Object.entries(INTERFACE_STYLES).map(([key, style]) => [key, style.title])), fallback: Object.keys(INTERFACE_STYLES)[0] },
   // Step 27l, in the section The contents in the drawer of the manual.
-  edge: { label: "Between the pictures and the text", options: { none: "1 · Nothing", column: "2 · A darker column", shadow: "3 · A soft shadow", sheet: "4 · A sheet in its frame" }, fallback: "sheet" },
-  variable: { label: "6. Variables", options: { box: "Open box", parcel: "Closed box", drawer: "Open drawer", chest: "Chest of drawers" }, fallback: "chest" },
-  function: { label: "7. Functions", options: { piece: "Piece", machine: "Machine", sign: "Sign", shortcut: "Shortcut" }, fallback: "piece" },
-  near: { label: "Amber under the pointer", range: { min: 20, max: 90, step: 5 }, unit: "%", variable: "--list-near", fallback: "55" },
+  edge: { label: "Between the pictures and the text", options: { none: "Nothing", column: "A darker column", shadow: "A soft shadow", sheet: "A sheet in its frame" }, fallback: "sheet" },
+  dot: { label: "Dot on what the level teaches", options: { off: "Without", on: "With" }, fallback: "off" },
+  hint: { label: "F1 in the status bar", options: { off: "Without", on: "With" }, fallback: "off" },
+  rail: { label: "Width of the column", range: { min: 44, max: 68, step: 1 }, unit: "px", variable: "--list-rail", fallback: "52" },
+  row: { label: "Height of a row", range: { min: 44, max: 61, step: 1 }, unit: "px", variable: "--list-row", fallback: "61" },
+  picture: { label: "Pictures", range: { min: 18, max: 40, step: 1 }, unit: "px", variable: "--list-picture", fallback: "28" },
+  corner: { label: "Their corners", range: { min: 0, max: 14, step: 1 }, unit: "px", variable: "--picture-corner", fallback: "5" },
+  outline: { label: "Their outline", range: { min: 1, max: 5, step: 0.25 }, unit: "px", variable: "--picture-outline", fallback: "2.5" },
 };
 
 const SLIDERS = Object.keys(VARIANTS).filter(key => VARIANTS[key].range);
@@ -20,7 +24,14 @@ const accepts = (variant, value) => variant.range
 const chosen = Object.fromEntries(Object.entries(VARIANTS).map(([key, variant]) =>
   [key, accepts(variant, params.get(key)) ? params.get(key) : variant.fallback]));
 
-const keepInAddress = () => history.replaceState(null, "", "?" + new URLSearchParams(chosen) + location.hash);
+// The address keeps the choices, and the log of the server (serve.py, on this computer) gets them once they
+// settle, so that Claude Code reads there what the owner has left on the page.
+let settling;
+const keepInAddress = () => {
+  history.replaceState(null, "", "?" + new URLSearchParams(chosen) + location.hash);
+  clearTimeout(settling);
+  settling = setTimeout(() => fetch(location.href, { method: "HEAD" }).catch(() => {}), 600);
+};
 const applyVariables = () => {
   for (const [key, variant] of Object.entries(VARIANTS)) {
     if (variant.variable) document.documentElement.style.setProperty(variant.variable, chosen[key] + (variant.unit ?? ""));
