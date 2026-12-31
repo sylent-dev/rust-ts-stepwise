@@ -296,6 +296,12 @@ test('The menu whose part has the keyboard stays, wherever the pointer goes', as
 	await page.keyboard.press('ArrowDown');
 	await expect(partLink(page, 'Paint')).toBeFocused();
 
+	// Nor does the menu go as another window takes the keyboard, which leaves its link the active
+	// one: the event that a browser sends then, since Playwright keeps its pages in front.
+	await partLink(page, 'Paint').dispatchEvent('focusout');
+	await expect(names).toHaveText('2. Commands');
+	await expect(partLink(page, 'Paint')).toBeFocused();
+
 	// Back on its picture, the pointer shows the menus again.
 	await page.keyboard.press('Escape');
 	await expect(sectionLink(page, '2. Commands')).toBeFocused();

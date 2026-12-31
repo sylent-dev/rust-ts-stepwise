@@ -68,10 +68,13 @@
 
 	/**
 	 * Whether the keyboard is on a part of the menu shown, which then stays whatever the pointer
-	 * does: the keyboard would be lost with it.
+	 * does: the keyboard would be lost with it. While another window has it, no link matches
+	 * `:focus-visible`, but the part is still the one that it comes back to.
 	 */
 	function holdsKeyboard(): boolean {
-		return root?.querySelector('.part:focus-visible') != null;
+		const link = document.activeElement;
+		if (!link?.matches('.part') || !root?.contains(link)) return false;
+		return link.matches(':focus-visible') || !document.hasFocus();
 	}
 
 	/**
@@ -91,8 +94,12 @@
 		if (!whole && link instanceof HTMLElement && link.matches(':focus-visible')) menu.show(name);
 	}
 
-	/** The keyboard leaves the list: its menu goes. */
+	/**
+	 * The keyboard leaves the list: its menu goes. It stays when the window alone loses the
+	 * keyboard (Alt+Tab), its link being still the active one, which has it again on the way back.
+	 */
 	function onfocusout(event: FocusEvent) {
+		if (event.target === document.activeElement) return;
 		if (event.relatedTarget instanceof Node && root?.contains(event.relatedTarget)) return;
 		menu.close();
 	}
