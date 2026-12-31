@@ -9,9 +9,9 @@ export interface Link {
 
 /**
  * The anchor that `link` leads to in the section shown at the address `shown`, whose own address
- * is `sectionPath` (`/manual/your-first-program`): `''` for the section itself, its top; nothing
+ * is `sectionPath` (`/manual/getting-started`): `''` for the section itself, its top; nothing
  * for a link to another page, or one that opens another tab. `/manual` shows the first section,
- * whose links name it (`/manual/your-first-program#comments`): a link to either address is in the
+ * whose links name it (`/manual/getting-started#comments`): a link to either address is in the
  * section.
  */
 export function anchorInSection(

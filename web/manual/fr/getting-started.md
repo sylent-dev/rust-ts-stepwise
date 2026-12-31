@@ -1,4 +1,4 @@
-# Ton premier programme
+# Prise en main
 
 Un programme est une liste d’instructions pour le robot. Écris-le dans l’éditeur, puis appuie sur **Exécuter** : le robot le suit sur la carte.
 

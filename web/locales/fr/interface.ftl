@@ -594,6 +594,7 @@ manual-search = Rechercher dans le manuel
 manual-search-placeholder = Rechercher
 manual-search-clear = Effacer la recherche
 manual-drawer-close = Fermer
+manual-next-section = Section suivante
 manual-search-results = Résultats de la recherche
 manual-search-count =
     { $count ->

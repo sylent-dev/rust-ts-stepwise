@@ -32,6 +32,15 @@
 	--passed: #5fd0b0;
 	--on-passed: var(--world-ink);
 	--passed-soft: color-mix(in srgb, var(--passed) 28%, var(--band));
+	/* The list of the manual in its drawer: its column, a little grayer than the band; the inks of
+	   its pictures at rest, the drawing, what comes second in it, the piece that says the idea and
+	   the outline; and what comes second in a picture all in amber. */
+	--manual-column: color-mix(in srgb, var(--text) 2%, var(--band));
+	--picture-main: var(--weak);
+	--picture-second: color-mix(in srgb, var(--weak) 45%, transparent);
+	--picture-key: color-mix(in srgb, var(--text) 55%, var(--weak));
+	--picture-outline: color-mix(in srgb, var(--weak) 60%, transparent);
+	--picture-second-lit: color-mix(in srgb, var(--accent-text) 45%, transparent);
 	/* A danger, the red of the paint: Clear all progress as it fills. */
 	--danger: var(--paint-red);
 	--on-danger: #ffffff;

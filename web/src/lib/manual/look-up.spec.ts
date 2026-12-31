@@ -45,8 +45,8 @@ describe('wordPlaceAt', () => {
 	});
 
 	it('places a comment, from any of its characters', () => {
-		expect(placeAt('|# Paint a square')).toBe('manual/your-first-program#comments');
-		expect(placeAt('# Paint |a square')).toBe('manual/your-first-program#comments');
+		expect(placeAt('|# Paint a square')).toBe('manual/getting-started#comments');
+		expect(placeAt('# Paint |a square')).toBe('manual/getting-started#comments');
 	});
 
 	it('places no name, function of the program, number, text nor parenthesis', () => {

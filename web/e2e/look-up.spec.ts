@@ -137,20 +137,20 @@ test('Ctrl+click on a word of the language opens its entry in the drawer, the co
 
 	await clickWord(page, 4, 'forward');
 	await expect(drawerOf(page)).toBeVisible();
-	await expect(drawerPlaceOf(page)).toHaveText('Manual › 2. Commands › Move');
+	await expect(drawerPlaceOf(page)).toHaveText('2. Commands › Move');
 	await expect(drawerOf(page).getByRole('heading', { level: 3 }).first()).toHaveText('forward()');
 	await expect(codeOf(page)).toBeFocused();
 	await expect(cursorOf(page)).toHaveText('Ln 1, Col 4');
 
 	// Another word, the drawer open: it shows its place, and the code still keeps the keyboard.
 	await clickWord(page, 3, 'repeat');
-	await expect(drawerPlaceOf(page)).toHaveText('Manual › 5. Loops');
+	await expect(drawerPlaceOf(page)).toHaveText('5. Loops');
 	await expect(codeOf(page)).toBeFocused();
 
 	// From the search of the drawer, which holds the keyboard: the code takes it back.
 	await drawerSearchOf(page).click();
 	await clickWord(page, 1, 'let');
-	await expect(drawerPlaceOf(page)).toHaveText('Manual › 6. Variables');
+	await expect(drawerPlaceOf(page)).toHaveText('6. Variables');
 	await expect(codeOf(page)).toBeFocused();
 	await expect(cursorOf(page)).toHaveText('Ln 1, Col 4');
 
@@ -161,7 +161,7 @@ test('Ctrl+click on a word of the language opens its entry in the drawer, the co
 	await expect(commands).toBeVisible();
 	await clickWord(page, 3, 'repeat');
 	await expect(commands).toBeHidden();
-	await expect(drawerPlaceOf(page)).toHaveText('Manual › 5. Loops');
+	await expect(drawerPlaceOf(page)).toHaveText('5. Loops');
 	await expect(codeOf(page)).toBeFocused();
 	await expect(cursorOf(page)).toHaveText('Ln 6, Col 1');
 
@@ -222,7 +222,7 @@ test('F1 in the command menu opens the entry of the command chosen in the drawer
 	await expect(page.getByText('F1 manual')).toBeVisible();
 
 	await page.keyboard.press('F1');
-	await expect(drawerPlaceOf(page)).toHaveText('Manual › 2. Commands › Move');
+	await expect(drawerPlaceOf(page)).toHaveText('2. Commands › Move');
 	await expect(drawerOf(page).getByRole('heading', { level: 3 }).first()).toHaveText('forward()');
 	await expect(drawerTextOf(page)).toBeFocused();
 	await expect(commands).toBeHidden();
@@ -280,7 +280,7 @@ test('Ctrl+click on a locked line follows its word, and lights no padlock', asyn
 	// once, in the click itself, and stay lit for most of a second.
 	await clickWord(page, 5, 'forward');
 	expect(await litPadlocks(page).count()).toBe(0);
-	await expect(drawerPlaceOf(page)).toHaveText('Manual › 2. Commands › Move');
+	await expect(drawerPlaceOf(page)).toHaveText('2. Commands › Move');
 });
 
 test('The panel of the shortcuts lists Ctrl+click under Manual', async ({ page }) => {

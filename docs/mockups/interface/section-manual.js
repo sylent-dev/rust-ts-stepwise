@@ -2,15 +2,16 @@
 // page or click a part of the open section; each example plays on its small map.
 
 // The drawer: Ctrl+click on forward(), on line 5 of the sample code, the hand of the mouse on the name;
-// F1 on stop_painting(), on line 6, the cursor there.
+// F1 on repeat, on line 4, the cursor there.
 const manualDrawerWindow = () => readyWindow({
   editor: { underlines: [{ line: 5, col: 9, length: 9, kind: "link" }] },
-  overlay: `${manualDrawer()}<span class="manual-hand-place">${MANUAL_HAND}</span>`,
+  overlay: `${manualDrawer({ place: "2#forward" })}<span class="manual-hand-place">${MANUAL_HAND}</span>`,
 });
-const manualDrawerKeysWindow = () => readyWindow({
-  editor: { cursor: "Ln 6, Col 7" },
-  overlay: manualDrawer("stop_painting"),
-});
+const manualDrawerOver = (drawer, overrides = {}) => readyWindow({ ...overrides, overlay: manualDrawer(drawer) });
+
+// The ten pictures, large, then as they are at rest and read.
+const manualPictureSheet = () => `<div class="picture-sheet">${["is-big", "", "is-read"].map(state => manualTrees("en").map(({ number, title }) =>
+  `<span class="${state}">${MANUAL_SECTION_PICTURES[number]()}${state === "is-big" ? title : ""}</span>`).join("")).join("")}</div>`;
 
 // The searches of the texts, each with what it shows.
 const MANUAL_SEARCHES = [
@@ -31,13 +32,21 @@ SECTIONS.push(["Manual", () => `
     <div class="page-slot"><span>1280 × 720, loop typed: a section alone, under the manual, then the texts</span>${manualWindow({ query: "loop" })}</div>
     <div class="page-slot"><span>1280 × 720, a search that finds nothing</span>${manualWindow({ query: "pizza" })}</div>
     <div class="page-slot"><span>1280 × 720, opened from the home screen: the button and the logo lead back to it</span>${manualWindow({ back: null })}</div>
-    <div class="page-slot"><span>1280 × 720, Ctrl+click on forward(): the drawer over the map and the panels, the code still in view; the place at the top of the text, which scrolls with it</span>${manualDrawerWindow()}</div>
-    <div class="page-slot"><span>1280 × 720, F1 on stop_painting(), line 6: the entry and what follows it in its section, without what comes before it</span>${manualDrawerKeysWindow()}</div>
   </div>
+  <h3>The drawer beside the code</h3>
+  <p class="motion-intro">Point at the pictures, click them, scroll the text, click in the search to unfold the list, type, press <b>↑ ↓</b>, <b>Enter</b> and <b>Esc</b>.</p>
+  <div class="page-row">
+    <div class="page-slot"><span>1280 × 720, F1 on repeat, line 4: the drawer over the map and the panels, the code still in view; the entry and what follows it in its section, which the name over it opens whole; a picture shows the parts of its section in a menu</span>${manualDrawerOver({ place: "5#repeat" }, { editor: { cursor: "Ln 4, Col 5" } })}</div>
+    <div class="page-slot"><span>1280 × 720, F1 on no word, or Help › Manual beside the code: the whole list, which folds once a section is chosen</span>${manualDrawerOver()}</div>
+    <div class="page-slot"><span>1280 × 720, Ctrl+click on forward()</span>${manualDrawerWindow()}</div>
+    <div class="page-slot"><span>1280 × 720, color typed: what is found, beside the list folded</span>${manualDrawerOver({ place: "2#forward", query: "color" })}</div>
+    <div class="page-slot"><span>1280 × 720, in French: a section from its top</span>${manualDrawerOver({ place: "6", language: "fr" })}</div>
+    <div class="page-slot"><span>1920 × 1080: the drawer is 1152 pixels wide</span>${manualDrawerOver({ place: "5" }, { size: [1920, 1080] })}</div>
+  </div>
+  ${manualPictureSheet()}
   <h3>Search in the texts</h3>
   <div class="page-row">${MANUAL_SEARCHES.map(([query, language, label]) =>
     `<div class="page-slot" style="max-width:250px"><span>${query}: ${label}</span>${manualSearchColumn(query, language)}</div>`).join("")}
-    <div class="page-slot"><span>1280 × 720, the drawer over the level, color typed: its two lines are wider</span>${readyWindow({ overlay: manualDrawer("forward", "color") })}</div>
   </div>
   <h3>Examples and tables</h3>
   <div class="page-row">

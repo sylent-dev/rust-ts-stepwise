@@ -206,7 +206,8 @@ command-resume = Resume
 command-step = Step
 command-reset = Reset
 # In the menu Help: F1, which opens the drawer of the manual, over the map, at the word of the
-# language at the cursor of the code, or on its search, and closes it. Above `menu-manual-tab`: each says where the manual shows.
+# language at the cursor of the code, or on the list of its sections, and closes it. Above
+# `menu-manual-tab`: each says where the manual shows.
 command-look-up = Manual beside the code
 # In the menu Help, and the title of the legend that it opens.
 command-legend-of-the-map = Legend of the map
@@ -1021,15 +1022,18 @@ manual-back-home = Back to All levels
 manual-example-play = Run the example
 # The same button while the example plays: it stops it and puts its map back at its start.
 manual-example-stop = Stop and put the map back
-# The field of the search, at the top of the column of the sections: its name for a screen reader.
+# The field of the search, at the top of the column of the sections and of the drawer: its name for
+# a screen reader and, in the drawer, its text while it is empty, which says what the drawer is.
 manual-search = Search the manual
-# Its text while it is empty, in the width of the column: the name of the field, or its first word
-# alone in a language longer than English.
+# Its text while it is empty on the page of the manual, in the width of the column: the name of the
+# field, or its first word alone in a language longer than English.
 manual-search-placeholder = Search the manual
 # The cross at the end of the field, which empties it, as Escape does.
 manual-search-clear = Clear the search
 # The cross of the drawer of the manual on the level screen, which closes it, as Escape does.
 manual-drawer-close = Close
+# At the end of a section in the drawer, above the title of the next one, which it leads to.
+manual-next-section = Next section
 # The list of the results, for a screen reader.
 manual-search-results = Results of the search
 # The number of the results, above them.

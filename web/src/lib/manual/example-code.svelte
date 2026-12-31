@@ -67,7 +67,7 @@
 	.code {
 		grid-area: code;
 		position: relative;
-		background: var(--band);
+		background: var(--raised, var(--band));
 	}
 
 	pre {

@@ -7,8 +7,10 @@
      speaks the language of its section, English in a page whose language doesn't translate it
      yet, so that a screen reader reads it in English. Its width, never the window's, lays out its
      entries and their examples: the container `manual-text`, the same in the page and in the
-     drawer (see Narrow window in specs.md). -->
+     drawer (see Narrow window in specs.md). `--raised`, the gray of its codes and of the cells that
+     head a table, the one of a band by default, for a text on the surface of a page. -->
 <script lang="ts">
+	import type { Snippet } from 'svelte';
 	import InlineText from './inline-text.svelte';
 	import ManualEntry from './manual-entry.svelte';
 	import { type Section, sectionTitle } from './manual.ts';
@@ -21,9 +23,13 @@
 		section: Section;
 		/** What it shows of the section. */
 		shown: ShownText;
+		/** What stands above it, as wide as it: the place where the text of the drawer starts. */
+		above?: Snippet;
+		/** What stands at its end, in the language of the page: where the drawer leads on. */
+		end?: Snippet;
 	}
 
-	let { section, shown }: Props = $props();
+	let { section, shown, above, end }: Props = $props();
 </script>
 
 {#snippet part({ anchor, title, blocks, entries }: Part)}
@@ -35,6 +41,7 @@
 {/snippet}
 
 <div class="laid-out">
+	{@render above?.()}
 	<article lang={section.language}>
 		{#if shown.start.kind === 'section'}
 			<h1>{sectionTitle(section)}</h1>
@@ -52,6 +59,7 @@
 		{#each shown.after as one (one.anchor)}
 			{@render part(one)}
 		{/each}
+		{@render end?.()}
 	</article>
 </div>
 
@@ -72,11 +80,11 @@
 		line-height: var(--line-reading);
 	}
 
-	/* A text under 640 pixels, in a window under about 890: 24 pixels on its sides, as the other
-	   blocks of a narrow window. */
+	/* A text under 640 pixels, in a window under about 890 or in the drawer of a window of 1280: 16
+	   pixels on its sides, so that most codes keep their map beside them. */
 	@container manual-text (width < 640px) {
 		article {
-			padding-inline: var(--space-24);
+			padding-inline: var(--space-16);
 		}
 	}
 

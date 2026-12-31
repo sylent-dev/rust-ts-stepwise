@@ -54,6 +54,12 @@ export class ExampleRun {
 
 	#printed = $state.raw<readonly string[]>([]);
 
+	/** Stops the example that plays, if any, as its ■: its text goes out of sight. */
+	static stopPlaying(): void {
+		const last = ExampleRun.#lastPlayed;
+		if (last?.state === 'playing') last.stop();
+	}
+
 	readonly #sandbox: Sandbox;
 	readonly #playback: Playback;
 	readonly #sounds: RunSounds | undefined;

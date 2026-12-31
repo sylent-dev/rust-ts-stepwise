@@ -199,27 +199,6 @@ const manualSearchColumn = (query, language) => `<div class="app-window manual-w
   <aside class="manual-side">${manualSearch(query, language)}<div class="manual-list">${manualList(query, { open: 0, language })}</div></aside>
 </div>`;
 
-// The drawer over the level screen, opened by Ctrl+click or F1 on a word of the code: the search, then
-// the entry `id` of 2. Commands and what follows it in its section, the place in the manual at the top of
-// the text, which scrolls with it; what comes before the entry isn't in the drawer (decided on 2026-12-13,
-// over its whole section scrolled to the entry, the place fixed under the search and following the part
-// read). No Full page: Help › Manual in a new tab opens the page (the owner, 2026-12-13).
-// `query` is a search typed, whose results take the place of the text.
-const manualDrawer = (id = "forward", query = "") => {
-  const category = MANUAL_COMMANDS.find(({ entries }) => entries.some(entry => entry.id === id));
-  const entries = category.entries.slice(category.entries.findIndex(entry => entry.id === id));
-  const after = MANUAL_COMMANDS.slice(MANUAL_COMMANDS.indexOf(category) + 1);
-  return `<aside class="app-popup manual-drawer">
-  <div class="manual-drawer-head"><b>Manual</b><button type="button" class="manual-drawer-close" title="Close (Esc)">${ICONS.close(15)}</button></div>
-  <div class="manual-drawer-search">${manualSearch(query)}</div>
-  <div class="manual-drawer-results" ${query ? "" : "hidden"}>${query ? manualResults(query) : ""}</div>
-  <div class="manual-drawer-scroll" ${query ? "hidden" : ""}>
-    <div class="manual-drawer-place">Manual<i> › </i>2. ${MANUAL_SECTIONS[1]}<i> › </i>${category.category}</div>
-    <article class="manual-text">${entries.map(manualEntry).join("")}${after.map(manualCategory).join("")}</article>
-  </div>
-</aside>`;
-};
-
 // The hand of the mouse, Ctrl held over a name of the code.
 const MANUAL_HAND = '<svg class="manual-hand" width="17" height="21" viewBox="0 0 17 21" aria-hidden="true"><path d="M5.6 1.2c.9 0 1.6.7 1.6 1.6v5.7l.5-.1c.8-.2 1.6.2 1.9.9l.5-.1c.8-.2 1.6.2 1.9.9l.4-.1c.9-.1 1.8.5 1.9 1.4l.3 3.6c.2 2.9-2 5.4-4.9 5.4H8.6c-1.3 0-2.6-.6-3.4-1.7L1.6 13.6c-.5-.7-.4-1.7.3-2.2.7-.5 1.6-.4 2.2.2L4 11.4V2.8c0-.9.7-1.6 1.6-1.6Z" fill="#ffffff" stroke="#222935" stroke-width="1.2" stroke-linejoin="round"/></svg>';
 
@@ -318,16 +297,15 @@ window.addEventListener("keydown", event => {
 });
 
 // The search: the list follows what is typed, the arrows move in its results, Enter opens the one
-// chosen, Escape or × clears it. In the drawer, the results take the place of the entry.
+// chosen, Escape or × clears it. The drawer draws itself
+// (block-manual-drawer.js).
 function manualShowSearch(field, chosen = 0) {
   const query = field.querySelector("input").value;
   const { language } = (field.closest("[data-language]") ?? field).dataset;
   field.querySelector(".manual-clear").hidden = !query;
   const drawer = field.closest(".manual-drawer");
   if (drawer) {
-    drawer.querySelector(".manual-drawer-results").hidden = !query.trim();
-    drawer.querySelector(".manual-drawer-scroll").hidden = Boolean(query.trim());
-    drawer.querySelector(".manual-drawer-results").innerHTML = query.trim() ? manualResults(query, chosen, language) : "";
+    manualDrawerDraw(drawer, { picked: chosen });
   } else {
     const box = field.closest(".manual-window");
     box.querySelector(".manual-list").innerHTML = manualList(query, { here: box.querySelector(".manual-category.is-here")?.dataset.anchor, picked: chosen, open: Number(box.dataset.page), language });
@@ -336,12 +314,9 @@ function manualShowSearch(field, chosen = 0) {
 
 function manualOpen(result) {
   const box = result.closest(".manual-window, .manual-drawer");
+  if (box.classList.contains("manual-drawer")) return manualDrawerOpen(box, result.dataset.place);
   const target = result.dataset.target && box.querySelector(`.manual-entry[data-entry="${result.dataset.target}"]`);
   if (!target) return;
-  if (box.classList.contains("manual-drawer")) {
-    box.querySelector(".manual-drawer-results").hidden = true;
-    box.querySelector(".manual-drawer-scroll").hidden = false;
-  }
   const scroller = manualScroller(target);
   scroller.scrollTo({ top: manualTop(scroller, target) - 18, behavior: "smooth" });
   target.classList.remove("is-flash");

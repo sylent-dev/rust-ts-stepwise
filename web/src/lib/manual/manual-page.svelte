@@ -15,10 +15,13 @@
 	import BackButton from './back-button.svelte';
 	import InlineText from './inline-text.svelte';
 	import ManualRobot from './manual-robot.svelte';
-	import ManualSearch from './manual-search.svelte';
+	import { ManualSearch } from './manual-search.svelte.ts';
 	import ManualText from './manual-text.svelte';
 	import { type Section, sectionTitle } from './manual.ts';
 	import { manualPath } from './manual-link.ts';
+	import { partInView } from './part-in-view.ts';
+	import SearchField from './search-field.svelte';
+	import SearchList from './search-list.svelte';
 	import { anchorInSection } from './section-link.ts';
 	import { wholeSection } from './shown-text.ts';
 	import { closesTab, openerAddress, wayBack, wayBackPath, type MatchedPage } from './way-back.ts';
@@ -33,6 +36,9 @@
 	}
 
 	let { manual, section, levels }: Props = $props();
+
+	const id = $props.id();
+	const search = new ManualSearch(() => manual, id);
 
 	/** The page of the tab that opened the manual, as it was last read. */
 	let opener = $state.raw<MatchedPage | undefined>();
@@ -95,20 +101,10 @@
 	 */
 	let following = $state(true);
 
-	/**
-	 * Marks the part in view: the last one whose heading has gone up past the first third of the
-	 * block, or the last one once the block is scrolled to its end.
-	 */
+	/** Marks the part in view, the first one while the text is before it. */
 	function followScroll() {
 		if (!text || !following) return;
-		const headings = [...text.querySelectorAll<HTMLElement>('h2[id]')];
-		const atEnd = text.scrollTop + text.clientHeight >= text.scrollHeight - 2;
-		const line = text.getBoundingClientRect().top + text.clientHeight / 3;
-		const inView = atEnd
-			? headings.at(-1)
-			: (headings.filter((heading) => heading.getBoundingClientRect().top <= line).at(-1) ??
-				headings[0]);
-		here = inView?.id;
+		here = partInView(text) ?? section.text.parts[0]?.anchor;
 	}
 
 	/** The learner moves the text themselves: the part in view follows it again. */
@@ -254,7 +250,9 @@
 			<a class="name" href={resolve('levels')} title={t('screen-home')}><Wordmark /></a>
 		{/if}
 		<!-- The search, and under it the sections, or its results while letters are typed. -->
-		<ManualSearch {manual}>
+		<SearchField {search} placeholder={t('manual-search-placeholder')} />
+		<SearchList {search} />
+		{#if !search.searching}
 			<!-- Never a stop of Tab, which Firefox makes of a block that scrolls: its links are
 			     reached by the keyboard, and scroll it. -->
 			<div class="sections" tabindex="-1" bind:this={sections} bind:clientHeight={sectionsHeight}>
@@ -286,7 +284,7 @@
 					{/if}
 				{/each}
 			</div>
-		</ManualSearch>
+		{/if}
 		<BackButton label={backLabel} {closes} path={wayBackPath(back)} />
 	</nav>
 

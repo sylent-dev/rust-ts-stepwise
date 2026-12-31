@@ -695,7 +695,7 @@ mod manual {
             "loops#while",
             "commands#turn_left",
             "conventions#names-in-snake_case",
-            "your-first-program#from-top-to-bottom",
+            "getting-started#from-top-to-bottom",
         ] {
             assert_eq!(opening(place).unwrap().manual(), Some(place));
         }

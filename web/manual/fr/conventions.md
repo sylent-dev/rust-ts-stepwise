@@ -95,7 +95,7 @@ robot = { at = [0, 1], facing = "east" }
 
 ## Commentaires {#comments}
 
-Un [commentaire](your-first-program#comments) dit ce que le code ne peut pas dire tout seul : à quoi servent quelques lignes, ou pourquoi elles s’écrivent ainsi. Le robot l’ignore, mais la prochaine personne qui lit le programme commence par ses commentaires : quelqu’un de ta classe, ton enseignant ou ton enseignante, ou toi une semaine plus tard.
+Un [commentaire](getting-started#comments) dit ce que le code ne peut pas dire tout seul : à quoi servent quelques lignes, ou pourquoi elles s’écrivent ainsi. Le robot l’ignore, mais la prochaine personne qui lit le programme commence par ses commentaires : quelqu’un de ta classe, ton enseignant ou ton enseignante, ou toi une semaine plus tard.
 
 ```stepwise
 # Contourne le mur, par le haut

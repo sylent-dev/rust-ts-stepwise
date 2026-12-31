@@ -1,7 +1,6 @@
 // What the drawer of the manual shows on the level screen (see Manual in specs.md), and what takes
 // the keyboard as it shows it: the level screen holds it, the drawer draws it (manual-drawer.svelte).
 
-import { SECTION_NAMES } from './manual.ts';
 import type { ManualPlace } from './manual-link.ts';
 
 /**
@@ -11,20 +10,27 @@ import type { ManualPlace } from './manual-link.ts';
  */
 export type DrawerKeys = 'text' | 'search' | 'code';
 
-/** A place shown in the drawer: a new one each time it shows one, which the drawer follows. */
-export interface DrawerView {
-	readonly place: ManualPlace;
-	readonly keys: DrawerKeys;
+/** A block of the drawer that the keyboard goes to: its search, its list of the sections. */
+export interface KeyboardStop {
+	focus: () => void;
 }
 
 /**
+ * What the drawer shows: a new one each time it shows a place, which the drawer follows. Its
+ * place, or none as long as nothing has been read: the list of the sections alone. The list shows
+ * whole, over that place, while its search takes the keyboard.
+ */
+export type DrawerView =
+	| { readonly place: ManualPlace; readonly keys: DrawerKeys }
+	| { readonly place: undefined; readonly keys: 'search' };
+
+/**
  * What F1 shows: the place of the word at the cursor, `place`, its text taking the keyboard; for
- * no word, the search, at the place that the drawer showed `last`, or else at the start of the
- * manual.
+ * no word, the search and the whole list, over the place that the drawer showed `last`, if any.
  */
 export function lookedUp(place: ManualPlace | undefined, last: DrawerView | undefined): DrawerView {
 	if (place) return { place, keys: 'text' };
-	return { place: last?.place ?? { section: SECTION_NAMES[0] }, keys: 'search' };
+	return { place: last?.place, keys: 'search' };
 }
 
 /**
@@ -35,5 +41,5 @@ export function lookedUp(place: ManualPlace | undefined, last: DrawerView | unde
  */
 export function closesDrawer(place: ManualPlace | undefined, shown: DrawerView): boolean {
 	if (!place) return true;
-	return place.section === shown.place.section && place.anchor === shown.place.anchor;
+	return place.section === shown.place?.section && place.anchor === shown.place.anchor;
 }

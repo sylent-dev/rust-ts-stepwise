@@ -155,24 +155,6 @@ a.manual-name:hover { background: var(--band-hover); }
 .manual-cross { display: inline-flex; align-items: center; justify-content: center; width: 12px; height: var(--line-code); margin: 0 var(--space-6) 0 calc(-1 * var(--space-6)); vertical-align: top; color: var(--error); }
 .manual-line.is-error .manual-number { color: var(--error); font-weight: var(--weight-code-strong); }
 
-/* The drawer, over the map and the panels of the level screen, the code still in view. */
-.manual-drawer { top: 49px; right: 0; bottom: 0; width: 50%; display: flex; flex-direction: column; background: var(--surface); border: 0; border-radius: 0; box-shadow: var(--drawer-shadow); }
-.app-window.is-large .manual-drawer { width: calc(100% - var(--crossing)); }
-.manual-drawer-head { display: flex; align-items: center; gap: var(--space-12); height: 44px; padding: 0 var(--space-12) 0 var(--space-16); background: var(--band); color: var(--text); }
-.manual-drawer-head b { margin-right: auto; font: var(--weight-strong) var(--size-lead) var(--font-text); }
-.app-window .manual-drawer-close { display: flex; padding: var(--space-4); background: none; border: 0; color: var(--weak); }
-.manual-drawer-search { padding: var(--space-12) var(--space-4) 0; background: var(--band); }
-.manual-drawer-search .manual-search { margin: 0 var(--space-12) var(--space-12); }
-.manual-drawer-results { flex: 1; min-height: 0; overflow: auto; padding: var(--space-12) 0; background: var(--band); color: var(--text); }
-.manual-drawer-results[hidden], .manual-drawer-scroll[hidden] { display: none; }
-.manual-drawer-scroll { flex: 1; min-height: 0; overflow: hidden auto; }
-.manual-drawer-place { padding: var(--space-16) var(--space-24) 0; color: var(--weak); font-size: var(--size-small); }
-.manual-drawer-place i { font-style: normal; opacity: .6; }
-.manual-drawer .manual-text { padding: 0 var(--space-24) var(--space-40); }
-.manual-drawer .manual-entry:first-child { margin-top: var(--space-12); }
-/* The drawer is too narrow for the margin: the name goes above its entry. */
-.manual-drawer .manual-entry { grid-template-columns: minmax(0, 1fr); }
-.app-window .manual-drawer .manual-sign { flex-direction: row; gap: var(--space-4) var(--space-16); margin-bottom: var(--space-6); }
 .manual-hand { position: absolute; z-index: 3; pointer-events: none; }
 /* The hand on forward(), line 5 of the code: past the margin and eight spaces. */
 .manual-hand-place { position: absolute; z-index: 3; left: calc(52px + var(--space-12) + 12ch); top: 150px; font: var(--weight-code) var(--size-code) var(--font-code); pointer-events: none; }

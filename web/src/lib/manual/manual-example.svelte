@@ -33,7 +33,7 @@
 	import { EXAMPLE_CELL } from './example-cell.ts';
 	import ExampleConsole from './example-console.svelte';
 	import { wavePlace } from './example-lines.ts';
-	import { isLong } from './example-width.ts';
+	import { codeWidth } from './example-width.ts';
 	import { ExampleRun } from './example-run.svelte.ts';
 	import type { Example } from './manual-section.ts';
 
@@ -61,8 +61,8 @@
 
 	const state = $derived(run.current?.state ?? 'ready');
 
-	/** Whether its map goes under its code as soon as the text narrows. */
-	const long = $derived(isLong(example.code, example.end));
+	/** How wide its code is, which says from which width of the text its map goes under it. */
+	const width = $derived(codeWidth(example.code, example.end));
 
 	/** An error while running, as the console lists it. */
 	function listed(error: RuntimeError | undefined) {
@@ -91,7 +91,7 @@
 {:else if run.current}
 	{@const played = run.current.played}
 	{@const fails = example.end === 'fails'}
-	<div class="example" class:prints={run.current.prints && !fails} class:fails class:long>
+	<div class="example {width}" class:prints={run.current.prints && !fails} class:fails>
 		<ExampleCode
 			code={example.code}
 			end={example.end}
@@ -197,11 +197,12 @@
 
 	/* A text too narrow for the code and its map side by side: the map goes under the code,
 	   centered on its grey, the console under the map (decided on 2026-12-10, on the mock-up). A
-	   code refused keeps its console under it, without a map. Under 640 pixels of text, in a window
-	   under about 890, every example; under 840, in a window under about 1090, an example whose code
-	   is too wide to stand beside it there (`isLong`), as the long condition of `return`. */
+	   code refused keeps its console under it, without a map. Under 840 pixels of text, in a window
+	   under about 1090, an example whose code is too wide to stand beside it there (`codeWidth`),
+	   as the long condition of `return`; under 640, in a window under about 890 or in the drawer of
+	   a window of 1280, one a little too wide; under 568, every example. */
 	@container manual-text (width < 840px) {
-		.example.long:not(.refused) {
+		.example.long {
 			grid-template-rows: none;
 			grid-template-columns: minmax(0, 1fr);
 			grid-template-areas:
@@ -217,6 +218,22 @@
 	}
 
 	@container manual-text (width < 640px) {
+		.example.medium {
+			grid-template-rows: none;
+			grid-template-columns: minmax(0, 1fr);
+			grid-template-areas:
+				'code'
+				'map'
+				'console';
+		}
+
+		.medium .map {
+			justify-content: center;
+			padding-block: var(--space-12);
+		}
+	}
+
+	@container manual-text (width < 568px) {
 		.example:not(.refused) {
 			grid-template-rows: none;
 			grid-template-columns: minmax(0, 1fr);

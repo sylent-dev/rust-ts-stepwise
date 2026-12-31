@@ -1,0 +1,54 @@
+/* The drawer of the manual, over the map and the panels of the level screen, the code still in view: the search
+   and × on one band, the magnifier, 34 pixels wide, in the middle of the column of the pictures. On the darkest
+   gray, which tells the drawer from the editor: the code of the examples takes the gray of the editor. The
+   column of the pictures is a little grayer, up to the top (the owner, 2026-12-31, on sliders: its width and
+   its gray). */
+
+.manual-drawer { --rail: 58px; --column: color-mix(in srgb, var(--text) 2%, var(--band)); top: 49px; right: 0; bottom: 0; width: 50%; display: flex; flex-direction: column; background: linear-gradient(to right, var(--column) var(--rail), var(--band) var(--rail)); border: 0; border-radius: 0; box-shadow: var(--drawer-shadow); }
+.app-window.is-large .manual-drawer { width: calc(100% - var(--crossing)); }
+.manual-drawer [hidden] { display: none; }
+.manual-drawer-search { flex: none; display: flex; align-items: center; gap: var(--space-8); height: 58px; box-sizing: border-box; padding: 0 var(--space-12) 0 calc((var(--rail) - 34px) / 2); }
+.manual-drawer-search .manual-search { flex: 1; margin: 0; }
+.app-window .manual-drawer-close { flex: none; display: flex; padding: var(--space-8); background: none; border: 0; border-radius: var(--radius); color: var(--weak); }
+.app-window .manual-drawer-close:hover { background: var(--band-hover); color: var(--text); }
+
+/* The results stand where the text does, beside the list folded. */
+.manual-drawer-list, .manual-drawer-read { position: absolute; inset: 0 0 0 var(--rail); background: var(--band); }
+.manual-drawer-list { z-index: 1; overflow: hidden auto; padding: var(--space-8) 0 var(--space-16); }
+.manual-drawer-scroll { height: 100%; overflow: hidden auto; }
+.manual-drawer .manual-code { background: var(--surface); }
+.manual-example.is-code-alone .manual-code { border-radius: var(--radius); }
+
+/* The section of a text that starts further than its top, over it, as a link to the whole of it. */
+.manual-drawer-place { padding: var(--space-12) var(--space-24) 0; color: var(--weak); font-size: var(--size-small); }
+.manual-drawer-place i { font-style: normal; opacity: .6; }
+.manual-drawer-place a { color: var(--accent-text); font-weight: var(--weight-strong); cursor: pointer; }
+.manual-drawer-place a:hover { color: var(--text); }
+.manual-drawer-place code { font: var(--weight-code) var(--size-code-small) var(--font-code); }
+.manual-drawer .manual-text { padding: var(--space-12) var(--space-24) var(--space-40); }
+.manual-drawer .manual-text :is(h1, h2, .manual-entry):first-child { margin-top: 0; }
+.manual-drawer .manual-text .manual-entry:first-child { padding-top: 0; border-top: 0; }
+
+/* The end of a section leads on to the next one. */
+.manual-next { display: flex; align-items: center; justify-content: space-between; gap: var(--space-12); margin-top: var(--space-40); padding: var(--space-12) var(--space-16); background: var(--surface); border-radius: var(--radius); color: var(--text); cursor: pointer; }
+.manual-next:hover { background: var(--hover); }
+.manual-next small { display: block; color: var(--weak); font-size: var(--size-small); line-height: var(--line-text); }
+.manual-next b { font-weight: var(--weight-strong); }
+
+/* The widths of the text of the drawer, beside its list folded: the map stays beside the code down to 566
+   pixels, in a window of 1280, but for a line too long for it (`is-long`), which puts it under the code. */
+.manual-drawer-read { container: drawer-text / inline-size; }
+.manual-drawer .manual-laid-out { container: none; }
+@container drawer-text (width < 840px) {
+  .manual-entry { grid-template-columns: minmax(0, 1fr); }
+  .app-window .manual-text .manual-sign { flex-direction: row; flex-wrap: wrap; gap: var(--space-4) var(--space-16); margin-bottom: var(--space-6); }
+}
+@container drawer-text (width < 640px) {
+  .manual-drawer .manual-text { padding-inline: var(--space-16); }
+  .manual-drawer-place { padding-inline: var(--space-16); }
+  .manual-example.is-long { flex-direction: column; }
+  .is-long .manual-code { border-radius: var(--radius) var(--radius) 0 0; }
+  .is-long .manual-map { justify-content: center; padding-block: var(--space-12); border-radius: 0 0 var(--radius) var(--radius); }
+  .is-long:is(.has-console, .has-error) { grid-template-columns: minmax(0, 1fr); grid-template-areas: "code" "map" "console"; }
+  .is-long:is(.has-console, .has-error) .manual-map { border-radius: 0; }
+}

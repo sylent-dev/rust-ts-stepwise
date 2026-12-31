@@ -58,10 +58,10 @@ describe('wordLeadAt', () => {
 	});
 
 	it('finds a comment by its # alone, which it underlines alone', () => {
-		expect(leadAt('|# Paint a square')).toBe('manual/your-first-program#comments');
-		expect(leadAt('forward()  #| go')).toBe('manual/your-first-program#comments');
+		expect(leadAt('|# Paint a square')).toBe('manual/getting-started#comments');
+		expect(leadAt('forward()  #| go')).toBe('manual/getting-started#comments');
 		expect(leadAt('# Paint |a square')).toBeUndefined();
-		expect(leadAt('|# Paint a square', 'pointer')).toBe('manual/your-first-program#comments');
+		expect(leadAt('|# Paint a square', 'pointer')).toBe('manual/getting-started#comments');
 		expect(leadAt('#| Paint a square', 'pointer')).toBeUndefined();
 		expect(wordAt('|# Paint a square', 'pointer')).toBe('#');
 	});

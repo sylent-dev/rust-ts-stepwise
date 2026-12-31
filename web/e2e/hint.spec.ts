@@ -145,8 +145,8 @@ test('The word manual opens the manual at the place of the level, in a tab of it
 	// A screen reader hears that it opens another tab, out of the sentence that the offer says.
 	await expect(manualWord(page)).toHaveAccessibleDescription('(opens in another browser tab)');
 	const [manual] = await Promise.all([context.waitForEvent('page'), manualWord(page).click()]);
-	await expect(manual).toHaveURL(/\/manual\/your-first-program$/);
-	await expect(manual.getByRole('heading', { level: 1 })).toHaveText('1. Your first program');
+	await expect(manual).toHaveURL(/\/manual\/getting-started$/);
+	await expect(manual.getByRole('heading', { level: 1 })).toHaveText('1. Getting started');
 	// The manual answers nothing: the offer stays, and the code keeps the keyboard.
 	await expect(offerOf(page)).toBeVisible();
 	await expect(codeOf(page)).toBeFocused();

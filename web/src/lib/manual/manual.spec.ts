@@ -349,10 +349,10 @@ describe('the sections of the manual', () => {
 
 	it('fail for a file that is missing, or that the manual cannot read', async () => {
 		await expect(readManual(folder({}), 'en')).rejects.toThrow(
-			'manual: no file your-first-program.md'
+			'manual: no file getting-started.md'
 		);
 		await expect(readManual(folder({}), 'fr')).rejects.toThrow(
-			'manual: no file your-first-program.md'
+			'manual: no file getting-started.md'
 		);
 		const texts = Object.fromEntries(SECTION_NAMES.map((name) => [name, '## No title']));
 		await expect(readManual(folder(texts), 'en')).rejects.toThrow(

@@ -1,4 +1,4 @@
-<!-- A list of results of the search of the manual (manual-search.svelte): the names found, or what is
+<!-- A list of results of the search of the manual (search-list.svelte): the names found, or what is
      found in the texts, each under its place, the letters found marked, a text with the sentence that
      holds them on two lines. Each is a link to the place it opens, an option of the list that the
      search holds, which moves the one chosen. -->
