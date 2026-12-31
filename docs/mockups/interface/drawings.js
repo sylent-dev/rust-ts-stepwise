@@ -4,7 +4,7 @@
 
 const DRAWINGS = {};
 
-const drawingsLoaded = Promise.all(["robot", "robot-side", "robot-to-logo", "robot-to-logo-lit"].map(name =>
+const drawingsLoaded = Promise.all(["robot", "robot-to-logo", "robot-to-logo-lit"].map(name =>
   fetch(`world-elements/daylight/${name}.svg`)
     .then(answer => answer.ok ? answer.text() : "")
     .then(text => { DRAWINGS[name] = text; })))

@@ -1,4 +1,4 @@
-// The live window of the numbers of the class: each garage keeps the point where it was left when a tab of the
+// The live window of the numbers of the class: each way in keeps the point where it was left when a tab of the
 // page changes, and plays its film once, until it is asked again.
 const classLive = { filled: false, places: {}, film: undefined };
 const classPlace = () => classLive.places[chosen.numbers] ??= { step: 0, isSeen: false };
@@ -14,12 +14,12 @@ async function startClass() {
   classLive.film?.leave();
   classLive.film = undefined;
   const stage = classScreen()?.querySelector(".class-stage");
-  if (!stage) return;
+  if (!stage || !classLive.filled) return;
   const place = classPlace();
   showCheck(stage, place.step);
   if (place.isSeen || classStill()) return;
   stage.closest(".class-window").classList.add("is-playing");
-  const film = playFilm(stage, CLASS_LOOKS[chosen.numbers].film);
+  const film = playFilm(stage, CLASS_FILMS[chosen.numbers]);
   classLive.film = film;
   if (!await film.ended || classLive.film !== film) return;
   place.isSeen = true;
@@ -45,16 +45,17 @@ function countUp(place, value, lasts = 900) {
 
 // A step of the inspection, in the garage as it stands: the panel is written again, the garage goes to its part.
 function showCheck(stage, step) {
-  const look = CLASS_LOOKS[chosen.numbers];
-  const { check, shown, isReport } = classStep(step);
+  const { check, shown, isReport, isBye } = classStep(step);
   stage.classList.toggle("is-shown", shown);
   stage.classList.toggle("is-report", isReport);
-  stage.dataset.key = isReport ? "" : check.key;
+  stage.classList.toggle("is-bye", isBye);
+  stage.classList.toggle("is-first", step === CLASS_REPORT + 1);
+  stage.dataset.key = isReport || isBye ? "" : check.key;
+  if (isBye) { sayBye(stage, step === CLASS_REPORT + 1 ? CLASS_THANKS : CLASS_BYES[0]); return; }
   if (isReport) { stage.querySelector(".report").innerHTML = classReport(); return; }
   const panel = stage.querySelector(".check-panel");
-  panel.innerHTML = checkPanel(step, look.figures);
+  panel.innerHTML = checkPanel(step);
   panel.dataset.key = check.key;
-  look.show?.(stage, check.key, step);
   if (shown && !classStill()) stage.querySelectorAll(`[data-count="${check.value}"]`).forEach(place => { if (!place.firstElementChild) countUp(place, check.value); });
 }
 function moveClass(way) {
@@ -73,6 +74,12 @@ document.addEventListener("click", event => {
   if (action === "choose") { classLive.filled = true; drawClassLive(); }
   if (action === "again") { classLive.places[chosen.numbers] = undefined; drawClassLive(); }
   if (action === "next") { moveClass(1); classScreen().focus({ preventScroll: true }); }
+  // The head goes on, then says its other farewells, in turns.
+  if (action === "bye") {
+    if (classPlace().step < CLASS_STOPS - 1) moveClass(1);
+    else sayBye(screen, CLASS_BYES[classLive.bye = ((classLive.bye ?? 0) + 1) % CLASS_BYES.length]);
+    classScreen().focus({ preventScroll: true });
+  }
   if (action === "levels") screen.querySelector(".class-levels").scrollIntoView({ block: "nearest", behavior: "smooth" });
 });
 // The keys of a slide show, once the window has the keyboard.

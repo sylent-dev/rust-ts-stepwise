@@ -1,5 +1,5 @@
-/* The inspection: a point at a time, read from the back of a classroom, then the report whole. Each garage gives
-   the panel its place and its colors. */
+/* The inspection: a point at a time, read from the back of a classroom, then the report whole. The garage gives
+   the panel its place. */
 .check-panel { --panel: var(--licence-card); --on-panel: var(--world-ink); --panel-weak: var(--licence-weak); position: absolute; z-index: 2; box-sizing: border-box; display: grid; grid-template-rows: auto auto auto minmax(0, 1fr) auto auto; padding: 4cqh 3cqw 3.4cqh; background: var(--panel); border-radius: 2.4cqh; color: var(--on-panel); box-shadow: 0 1.4cqh 4cqh #0006; }
 .check-place { color: var(--panel-weak); font: var(--weight-strong) 2.7cqh/1.2 var(--font-text); }
 .app-window .check-panel h1 { margin: 0; color: var(--on-panel); font: var(--weight-strong) 8.6cqh/1.12 var(--font-name); letter-spacing: normal; }
@@ -48,12 +48,13 @@
 .scene-sound.is-large { font-size: 44px; }
 
 /* The report whole: a sheet of paper in the proportions of the licence, over its garage. */
-.report { position: absolute; z-index: 3; inset: 0; display: grid; place-items: center; background: #12161ccc; visibility: hidden; opacity: 0; transition: opacity .3s; }
+.report { position: absolute; z-index: 3; inset: 0; box-sizing: border-box; padding-right: 15cqw; display: grid; place-items: center; background: #12161ccc; visibility: hidden; opacity: 0; transition: opacity .3s; }
 .is-report .report { visibility: visible; opacity: 1; }
 .is-report .check-panel { visibility: hidden; }
 .report-sheet { position: relative; display: grid; grid-template-rows: auto 1fr auto; width: 142cqh; height: 90cqh; overflow: hidden; background: var(--licence-card); border-radius: 3.4cqh; color: var(--world-ink); font-family: var(--font-name); box-shadow: 0 2cqh 6cqh #0008; }
 .is-report .report-sheet { animation: report-lands .45s var(--ease-pop); }
 @keyframes report-lands { from { transform: translateY(12cqh) scale(.94); } }
+.app-window .report-next { position: absolute; right: 2cqw; bottom: 3.6cqh; padding: 1.7cqh 1.6cqw; font: var(--weight-strong) 3cqh/1 var(--font-text); }
 .report-head { display: flex; align-items: center; justify-content: space-between; padding: 2.2cqh 4cqh; background: var(--world-ink); color: #fff; font-size: 6cqh; font-weight: var(--weight-strong); line-height: 1.2; }
 .report-head img { height: 7.4cqh; }
 .report-sheet ol { display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); gap: 1.4cqh 3cqh; margin: 0; padding: 3cqh 4cqh 2cqh; list-style: none; }

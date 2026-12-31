@@ -7,24 +7,9 @@
 .class-window .is-worn { --grade: var(--paint-yellow); }
 .class-window .is-bad { --grade: var(--paint-red); }
 .class-window:focus { outline: none; }
-/* The front of the garage: its sign, its door, which holds what to do, and rolls up. The same in both themes, as
-   every garage: they are places of the world. */
-.garage-front { position: relative; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; justify-items: center; height: 100cqh; background: #98a3b2; background-image: linear-gradient(#7d879833 3px, transparent 3px), linear-gradient(90deg, #7d879833 3px, transparent 3px); background-size: 9cqw 6cqh; }
-.garage-sign { margin: 4cqh 0 3cqh; padding: 1.4cqh 3cqw; background: var(--paint-yellow); border: .7cqh solid var(--world-ink); border-radius: 1.6cqh; color: var(--world-ink); font: var(--weight-strong) 5.4cqh/1 var(--font-name); }
-.garage-door { width: 66cqw; overflow: hidden; background: #ffd25e; border: solid var(--world-ink); border-width: 1.2cqh 1.2cqh 0; }
-.garage-slats { display: grid; align-content: center; justify-items: center; height: 100%; background: repeating-linear-gradient(#eceff3 0 7.4cqh, #aab4c1 7.4cqh 8cqh); border-bottom: 1.6cqh solid var(--world-ink); box-sizing: border-box; color: var(--world-ink); text-align: center; transition: transform .35s var(--ease-pop); }
-.garage-front:not(.is-opening) .garage-door:hover .garage-slats { transform: translateY(-4%); }
-.app-window .garage-slats h1 { margin: 0 0 1cqh; color: var(--world-ink); font: var(--weight-strong) 6.6cqh/1.2 var(--font-name); }
-.garage-slats p { margin-bottom: 4cqh; font-size: 3cqh; font-weight: var(--weight-control); }
-.app-window .garage-slats .app-primary { padding: 1.8cqh 2.4cqw; font-size: 3cqh; }
-.garage-front .class-note { align-self: stretch; justify-self: stretch; padding: 1.6cqh; background: #444c5a; color: #fff; font-size: 2.2cqh; text-align: center; }
-.garage-front.is-opening { position: absolute; z-index: 4; inset: 0; height: auto; overflow: hidden; background: none; visibility: hidden; transform-origin: 50% 60%; }
-/* Rolled up, it opens on the garage: the wall is only around it. */
-.is-opening .garage-door { position: relative; background: none; box-shadow: 0 0 0 100cqw #98a3b2; }
-.is-opening :is(.garage-sign, .class-note) { position: relative; z-index: 1; }
 
 /* The numbers to project: the whole window, their foot at the bottom. */
-.class-stage { position: relative; min-height: 0; overflow: hidden; background: var(--world-ink); }
+.class-stage { position: relative; min-height: 0; overflow: hidden; background: var(--floor); }
 .class-projected { display: grid; grid-template-rows: minmax(0, 1fr) auto; height: 100cqh; overflow: hidden; }
 .class-foot { position: relative; z-index: 2; display: flex; align-items: center; gap: var(--space-8); padding: var(--space-8) var(--space-16); background: var(--band); color: var(--weak); }
 .class-foot span { margin-right: auto; }

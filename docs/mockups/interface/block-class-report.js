@@ -1,14 +1,16 @@
-// The inspection of the robot, whatever the garage: a point at a time, then the report whole; and the film
+// The inspection of the robot: a point at a time, then the report whole; and the film
 // before it, a list of moves over one length of time.
 
-const CLASS_STOPS = CLASS_CHECKS.length * 2 + 1;
-const classStep = step => ({ check: CLASS_CHECKS[Math.floor(step / 2)], shown: step % 2 === 1, isReport: step === CLASS_STOPS - 1 });
+// Two stops for a point, then the report, the thanks of the robot and its farewell.
+const CLASS_REPORT = CLASS_CHECKS.length * 2;
+const CLASS_STOPS = CLASS_REPORT + 3;
+const classStep = step => ({ check: CLASS_CHECKS[Math.floor(step / 2)], shown: step % 2 === 1, isReport: step === CLASS_REPORT, isBye: step > CLASS_REPORT });
 
 // One point of the inspection: the question first, for the class to guess, then the measure and the opinion.
-function checkPanel(step, figures = classDigits) {
+function checkPanel(step) {
   const { check, shown } = classStep(step);
   const at = Math.floor(step / 2);
-  const answer = !shown ? `<b class="is-unknown">?</b>` : check.name ? `<b class="is-name">${check.name}</b>` : `<b data-count="${check.value}">${figures(check.value)}</b>`;
+  const answer = !shown ? `<b class="is-unknown">?</b>` : check.name ? `<b class="is-name">${check.name}</b>` : `<b data-count="${check.value}">${classDigits(check.value)}</b>`;
   return `<p class="check-place">Point de contrôle ${at + 1} / ${CLASS_CHECKS.length}</p>
     <h1>${check.part}</h1>
     <p class="check-asks">${inFrench(check.asks)}</p>
@@ -25,7 +27,7 @@ const classReport = () => `<div class="report-sheet">
     `<li><small>${part}</small><b>${name ?? classDigits(value)}</b><span>${label}</span><em class="is-${grade}"><i></i>${opinion}</em></li>`).join("")}</ol>
   <div class="report-result"><p><b>${CLASS_DONE}</b> niveaux terminés</p><small>Tous ensemble, vous avez fait le jeu entier plus de 3 fois.</small></div>
   <div class="report-stamp">Favorable</div>
-</div>`;
+</div><button type="button" class="app-primary report-next" data-class="next">Fin du contrôle</button>`;
 
 // The parts of the robot seen from above, in the frame of robot.svg (64 by 64): what lights up on it when its
 // part is inspected.
@@ -60,9 +62,3 @@ function playFilm(stage, { lasts, moves }) {
 const movePop = "cubic-bezier(.3, 1.6, .5, 1)";
 // What pops at a moment, and goes a little later: a sound written on the scene.
 const popsAt = (selector, at, lasts, turn = -8) => [selector, [0, { transform: "scale(0)", opacity: 1 }], [at, { transform: "scale(0)", opacity: 1 }, movePop], [at + 160, { transform: `scale(1) rotate(${turn}deg)`, opacity: 1 }], [at + 430, { transform: `scale(1) rotate(${turn}deg)`, opacity: 1 }], [at + 560, { transform: `scale(1) rotate(${turn}deg)`, opacity: 0 }], [lasts, { transform: `scale(1) rotate(${turn}deg)`, opacity: 0 }]];
-// The door of every film: it rolls up first.
-const DOOR_LASTS = 800;
-const doorOpens = lasts => [
-  [".garage-front", [0, { opacity: 1, visibility: "visible" }], [DOOR_LASTS - 260, { opacity: 1, visibility: "visible", transform: "none" }, "ease-in"], [DOOR_LASTS + 160, { opacity: 0, visibility: "visible", transform: "scale(1.7)" }], [DOOR_LASTS + 161, { opacity: 0, visibility: "hidden", transform: "scale(1.7)" }], [lasts, { opacity: 0, visibility: "hidden", transform: "scale(1.7)" }]],
-  [".garage-slats", [0, { transform: "none" }, "ease-in"], [DOOR_LASTS - 200, { transform: "translateY(-101%)" }], [lasts, { transform: "translateY(-101%)" }]],
-];

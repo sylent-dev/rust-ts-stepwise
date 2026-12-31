@@ -1,57 +1,44 @@
-// 9. The garage from above, in the world of the game: the robot comes in, turns, backs into its bay, the arch reads
-// it, then the camera goes down to it and the report opens beside it.
-const GARAGE_ROWS = [
-  "################",
-  "#..............#",
-  "...............#",
-  "...............#",
-  "#..............#",
-  "#..............#",
-  "#..............#",
-  "################",
-];
-const GARAGE_BAY = { x: 400, y: 368 };
-const tyre = (x, y) => `<circle cx="${x}" cy="${y}" r="21" fill="${INK}"/><circle cx="${x}" cy="${y}" r="10" fill="#717782"/><circle cx="${x}" cy="${y}" r="4" fill="${INK}"/>`;
-const cone = (x, y) => `<rect x="${x - 11}" y="${y - 11}" width="22" height="22" rx="4" fill="${INK}"/><circle cx="${x}" cy="${y}" r="8" fill="${PAINTS.yellow}"/><circle cx="${x}" cy="${y}" r="3.6" fill="#fff"/>`;
-CLASS_LOOKS.garage = {
-  scene() {
-    const ground = groundOf(GARAGE_ROWS);
-    const { x, y } = GARAGE_BAY;
-    const furniture = `
-      <ellipse cx="610" cy="262" rx="46" ry="26" fill="${INK}" opacity=".1"/><ellipse cx="640" cy="280" rx="20" ry="12" fill="${INK}" opacity=".1"/>
-      <g><rect x="540" y="68" width="250" height="44" rx="4" fill="#9a7b4f"/><rect x="540" y="104" width="250" height="8" fill="#6f5734"/>
-        <path d="M565 88h44M640 80l26 16M700 82v14M716 82v14M732 82v14" stroke="${INK}" stroke-width="6" stroke-linecap="round"/><circle cx="760" cy="88" r="9" fill="${PAINTS.red}"/></g>
-      ${tyre(880, 100)}${tyre(926, 104)}${tyre(904, 144)}
-      <g><rect x="600" y="352" width="64" height="88" rx="8" fill="${PAINTS.red}"/><path d="M610 376h44M610 398h44M610 420h44" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".8"/></g>
-      <g><rect x="800" y="350" width="140" height="78" rx="6" fill="#c3cad4"/><rect x="820" y="362" width="66" height="44" rx="5" fill="${INK}"/><path d="M828 384h12l6-12 8 22 6-10h18" fill="none" stroke="#3fc3ff" stroke-width="3"/><rect x="900" y="372" width="26" height="34" rx="3" fill="#fff"/></g>
-      ${cone(292, 300)}${cone(508, 300)}`;
-    const bay = `<path d="M0 192H${x}V${y - 80}" fill="none" stroke="${PAINTS.yellow}" stroke-width="12" stroke-dasharray="30 20"/>
-      <rect x="${x - 76}" y="${y - 74}" width="152" height="150" rx="10" fill="${PAINTS.yellow}" fill-opacity=".16" stroke="${PAINTS.yellow}" stroke-width="7"/>`;
-    return `<svg class="garage-scene" viewBox="0 0 1024 506" preserveAspectRatio="xMidYMid slice"><g class="camera">
-      ${drawFloor(ground, KEPT)}${bay}${furniture}${wallsOf(ground)}
-      ${topShadow()}${topRobot()}
-      <g class="clamp is-left"><rect x="${x - 78}" y="${y - 26}" width="26" height="52" rx="6" fill="#717782" stroke="${INK}" stroke-width="4"/></g>
-      <g class="clamp is-right"><rect x="${x + 52}" y="${y - 26}" width="26" height="52" rx="6" fill="#717782" stroke="${INK}" stroke-width="4"/></g>
-      <g class="scan"><rect x="${x - 82}" y="0" width="164" height="10" rx="5" fill="#3fc3ff"/><rect x="${x - 82}" y="-60" width="164" height="60" fill="#3fc3ff" opacity=".18"/></g>
-      ${[0, 1, 2].map(index => `<g transform="translate(${x + 78 + index * 16} ${y - 60 + index * 46})"><g class="bip-${index}"><text class="scene-sound">bip</text></g></g>`).join("")}
-    </g></svg>`;
-  },
-  film: (() => {
-    const lasts = 7400;
-    const { x, y } = GARAGE_BAY;
-    const drives = (selector, [dx, dy] = [0, 0]) => {
-      const at = (left, top, turn) => ({ transform: `translate(${left + dx}px, ${top + dy}px) rotate(${turn}deg) scale(1.6)` });
-      return [selector, [0, at(-90, 192, 90)], [900, at(-90, 192, 90), "cubic-bezier(.25, .5, .35, 1)"], [2300, at(x + 22, 192, 90), "ease-in-out"], [2520, at(x, 192, 90)],
-        [2700, at(x, 192, 90), movePop], [3100, at(x, 192, 0)], [3350, at(x, 192, 0), "ease-in-out"], [4700, at(x, y + 4, 0), "ease-out"], [4850, at(x, y, 0)], [lasts, at(x, y, 0)]];
-    };
-    const closes = (side, from) => [`.clamp.is-${side}`, [0, { transform: `translateX(${from}px)` }], [4900, { transform: `translateX(${from}px)` }, "ease-in"], [5080, { transform: "none" }], [lasts, { transform: "none" }]];
-    const scans = top => ({ transform: `translateY(${top}px)`, opacity: 1 });
-    return { lasts, moves: [...doorOpens(lasts),
-      drives(".robot"), drives(".robot-shade", [-4, 4]), closes("left", -30), closes("right", 30),
-      popsAt(".bip-0", 3500, lasts), popsAt(".bip-1", 3950, lasts, 6), popsAt(".bip-2", 4400, lasts),
-      [".scan", [0, { ...scans(y - 90), opacity: 0 }], [5200, { ...scans(y - 90), opacity: 0 }], [5260, scans(y - 90), "ease-in-out"], [5900, scans(y + 80), "ease-in-out"], [6440, scans(y - 90)], [6500, { ...scans(y - 90), opacity: 0 }], [lasts, { ...scans(y - 90), opacity: 0 }]],
-      [".camera", [0, { transform: "translate(0px, 0px) scale(1)" }], [6400, { transform: "translate(0px, 0px) scale(1)" }, "cubic-bezier(.5, 0, .2, 1)"], [lasts, { transform: "translate(-1184px, -953px) scale(3.5)" }]],
-      [".check-panel", [0, { transform: "translateX(110%)" }], [6700, { transform: "translateX(110%)" }, "cubic-bezier(.2, .7, .2, 1)"], [lasts, { transform: "none" }]],
-    ] };
-  })(),
+// The garage of the inspection, seen from above, stripped to what the story needs: a floor, a bay, the robot. The
+// bay is where the files are dropped, then where the robot parks. The ways it comes in, still open, are films of
+// the same scene (`numbers` in page.js): from the empty page to the first point of the inspection.
+const GARAGE_BAY = { x: 512, y: 312 };
+const GARAGE_SHAPES = {
+  // The bay while it waits for the files, then around the robot.
+  drop: { x: "242px", y: "70px", width: "540px", height: "366px" },
+  bay: { x: "412px", y: "222px", width: "200px", height: "180px" },
+};
+const garageScene = () => `<svg class="garage-scene" viewBox="0 0 1024 506" preserveAspectRatio="xMidYMid slice"><g class="camera">
+  <rect class="bay-line" rx="12"/><path class="bay-gap" d="M430 402H594"/><path class="bay-gate" d="M430 402H594"/>
+  ${topShadow()}${topRobot()}
+  ${[0, 1].map(index => `<g transform="translate(${GARAGE_BAY.x + 118} ${GARAGE_BAY.y - 112 + index * 62})"><g class="bip-${index}"><text class="scene-sound">bip</text></g></g>`).join("")}
+</g></svg>`;
+
+// What every film shares: the words go, the bay tightens, the robot moves, then the camera and the point come in.
+function garageFilm({ lasts, parked, closed = parked, drive, more = [] }) {
+  const drives = (selector, shade) => [selector, ...drive.map(([at, [x, y, turn], easing]) =>
+    [at, { transform: `translate(${x - shade}px, ${y + shade}px) rotate(${turn}deg) scale(3)` }, easing])];
+  const holds = (selector, from, to, start, end, easing) => [selector, [0, from], [start, from, easing], [end, to], [lasts, to]];
+  return { lasts, moves: [
+    holds(".class-drop", { opacity: 1, visibility: "visible" }, { opacity: 0, visibility: "hidden" }, 0, 200),
+    holds(".bay-line", GARAGE_SHAPES.drop, GARAGE_SHAPES.bay, 150, 600, "cubic-bezier(.3, 1.3, .5, 1)"),
+    holds(".bay-line", { strokeDasharray: "26 14" }, { strokeDasharray: "26 0" }, closed, closed + 200, "ease-out"),
+    drives(".robot", 0), drives(".robot-shade", 5),
+    holds(".camera", { transform: "translate(0px, 0px) scale(1)" }, { transform: "translate(-543px, -200px) scale(1.45)" }, parked + 350, lasts, "cubic-bezier(.4, 0, .2, 1)"),
+    holds(".check-panel", { transform: "translateX(110%)" }, { transform: "none" }, parked + 450, lasts, "cubic-bezier(.2, .7, .2, 1)"),
+    ...more,
+  ] };
+}
+const { x: bayX, y: bayY } = GARAGE_BAY;
+const CLASS_FILMS = {
+  // 13. In from the left, a turn on the spot, and back into the bay.
+  back: garageFilm({ lasts: 4500, parked: 3300,
+    drive: [[0, [-120, 112, 90]], [450, [-120, 112, 90], "cubic-bezier(.3, .4, .3, 1)"], [1500, [bayX, 112, 90]], [1650, [bayX, 112, 90], movePop], [2050, [bayX, 112, 0]], [2200, [bayX, 112, 0], "cubic-bezier(.45, 0, .3, 1)"], [3300, [bayX, bayY, 0]], [4500, [bayX, bayY, 0]]],
+    more: [popsAt(".bip-0", 2300, 4500), popsAt(".bip-1", 2800, 4500, 6)] }),
+  // 14. Straight in from below, a little too far, and back to its place.
+  straight: garageFilm({ lasts: 3000, parked: 1800,
+    drive: [[0, [bayX, 620, 0]], [450, [bayX, 620, 0], "cubic-bezier(.2, .6, .3, 1)"], [1450, [bayX, bayY - 12, 0], "ease-in-out"], [1800, [bayX, bayY, 0]], [3000, [bayX, bayY, 0]]] }),
+  // 15. The bay is the garage itself: its gate slides, the robot comes in, the gate shuts behind it.
+  gate: garageFilm({ lasts: 3900, parked: 2700, closed: 400,
+    drive: [[0, [bayX, 620, 0]], [900, [bayX, 620, 0], "cubic-bezier(.3, .4, .3, 1)"], [2100, [bayX, bayY, 0]], [3900, [bayX, bayY, 0]]],
+    more: [[".bay-gap", [0, { opacity: 0 }], [600, { opacity: 0 }], [620, { opacity: 1 }], [3900, { opacity: 1 }]], [".bay-gate", [0, { opacity: 0, transform: "none" }], [560, { opacity: 0, transform: "none" }], [620, { opacity: 1, transform: "none" }, "ease-in-out"], [950, { opacity: 1, transform: "translateX(-176px)" }], [2150, { opacity: 1, transform: "translateX(-176px)" }, "ease-in-out"], [2550, { opacity: 1, transform: "none" }], [3900, { opacity: 1, transform: "none" }]]] }),
 };

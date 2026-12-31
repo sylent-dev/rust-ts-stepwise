@@ -1,8 +1,8 @@
 // The numbers of the class (step 27k4): the page /journal/class, which adds up the files of the
 // session journals of a class: its empty page, the numbers to project, then the progress of the class.
-// The ways to project the numbers, still open, have a script each (block-class-quiz.js…); the window
-// that plays them is block-class-live.js. The texts are in French, the language of the class, until a
-// way is chosen.
+// The garage is block-class-garage.js, the points and the report block-class-report.js, the farewell of
+// the robot block-class-bye.js, the window that plays them block-class-live.js. The texts are in
+// French, the language of the class, until the page is settled.
 
 // A class of 20 learners after one hour and three quarters, made up.
 const CLASS_SAMPLE = {
@@ -83,26 +83,18 @@ function classLevels() {
   return `<section class="class-levels"><h2>Progression et statistiques</h2><table><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table><p>Et ${CLASS_SAMPLE.fewLevels} niveaux ouverts par moins de 3 journaux, sans détail.</p></section>`;
 }
 
-// The door of the garage: the empty page, where the files are dropped; it rolls up once they are given.
-const garageDoor = isWaiting => `<div class="garage-front ${isWaiting ? "" : "is-opening"}" ${isWaiting ? "" : "aria-hidden=\"true\""}>
-  <div class="garage-sign">Contrôle technique</div>
-  <div class="garage-door"><div class="garage-slats">
-    <h1>Les chiffres de la classe</h1><p>Dépose ici les journaux de séance : le robot passe au contrôle.</p>
-    <button type="button" class="app-primary" data-class="choose" ${isWaiting ? "" : "tabindex=\"-1\""}>Choisir les fichiers</button></div></div>
+// What the empty page says, in the bay of the garage: where the files are dropped.
+const classDrop = isWaiting => `<div class="class-drop" ${isWaiting ? "" : "aria-hidden=\"true\""}><h1>Contrôle technique</h1><p>Dépose ici les journaux de la classe.</p>
+  <button type="button" class="app-primary" data-class="choose" ${isWaiting ? "" : "tabindex=\"-1\""}>Choisir les fichiers</button>
   <p class="class-note">${inFrench("Rien n’est envoyé : cette page lit les fichiers sur cet ordinateur, et ne garde rien une fois fermée.")}</p></div>`;
 
-// The ways to play the inspection: each script adds its own. `scene` draws the garage as it is once the robot is
-// parked, `film` gives the length and the moves of what comes before.
-const CLASS_LOOKS = {};
-
+// The same garage waits for the files, then inspects the robot.
 function classWindow({ filled = false, look, id = "" }) {
-  const content = filled
-    ? `<div class="class-projected"><div class="class-stage is-${look}">${CLASS_LOOKS[look].scene()}<div class="check-panel"></div><div class="report"></div>${garageDoor(false)}</div>
-        <div class="class-foot"><span>${CLASS_SAMPLE.journals} journaux</span><button type="button" class="app-chip class-skip" data-class="next">Passer la vidéo</button><button type="button" class="app-chip" data-class="again">Revoir depuis le début</button><button type="button" class="app-chip" data-class="levels">Progression et statistiques</button><button type="button" class="app-chip" data-class="add">Ajouter des fichiers</button></div>
-      </div>${classLevels()}`
-    : garageDoor(true);
+  const foot = `<div class="class-foot"><span>${CLASS_SAMPLE.journals} journaux</span>${[["next", "Passer la vidéo", "class-skip"], ["again", "Revoir depuis le début"], ["levels", "Progression et statistiques"], ["add", "Ajouter des fichiers"]]
+    .map(([action, label, kind = ""]) => `<button type="button" class="app-chip ${kind}" data-class="${action}">${label}</button>`).join("")}</div>`;
   return `<div class="app-window class-window" ${id ? `id="${id}"` : ""} lang="fr" tabindex="-1">
     <header class="app-header is-barless"><a class="app-back">${appWordmark(21)}</a></header>
-    <div class="class-page">${content}</div>
+    <div class="class-page"><div class="class-projected"><div class="class-stage is-${look} ${filled ? "" : "is-empty"}">
+      ${garageScene()}${classDrop(!filled)}<div class="check-panel"></div><div class="report"></div><div class="bye">${classBye()}</div></div>${filled ? foot : ""}</div>${filled ? classLevels() : ""}</div>
   </div>`;
 }

@@ -1,0 +1,19 @@
+/* The farewell of the robot, over the same floor, in the same bay. */
+.bye { position: absolute; z-index: 3; inset: 0; display: grid; justify-items: center; align-content: end; background: var(--floor); visibility: hidden; opacity: 0; transition: opacity .3s; }
+.is-bye .bye { visibility: visible; opacity: 1; }
+.is-bye .check-panel { visibility: hidden; }
+.bye-bubble { position: relative; grid-row: 1; margin-bottom: 7cqh !important; padding: .7em 1em; background: var(--world-ink); border-radius: 2.4cqh; color: #fff; font: var(--weight-strong) 6.2cqh/1.2 var(--font-name); white-space: nowrap; }
+.bye-bubble::after { content: ""; position: absolute; left: calc(50% - .5em); bottom: -.45em; border: .5em solid transparent; border-bottom: 0; border-top-color: var(--world-ink); }
+.is-bye .bye-bubble { animation: bye-pop .3s var(--ease-pop) both; }
+/* The first words wait for the head. */
+.is-bye.is-first .bye-bubble { animation-delay: 1.25s; }
+@keyframes bye-pop { from { transform: scale(.6); opacity: 0; } }
+.bye-bay { grid-row: 2; display: grid; place-items: center; width: 58cqh; height: 52cqh; margin-bottom: 9cqh; box-sizing: border-box; background: #ffb30026; border: 1.8cqh solid var(--paint-yellow); border-radius: 3cqh; }
+.is-gate .bye-bay { background: #fff; border-color: var(--world-ink); border-bottom-color: var(--paint-yellow); }
+.app-window .bye-head { width: 44cqh; height: 44cqh; padding: 0; background: none; border: 0; cursor: pointer; }
+.bye-head svg { display: block; width: 100%; height: 100%; }
+.bye-head .eye { fill: #3fc3ff; }
+.is-bye .bye-head .body { animation: head-body .5s .5s var(--ease-move) both; }
+.is-bye .bye-head .visor { animation: head-visor .5s .5s var(--ease-move) both; }
+.is-bye .bye-head :is(.bay, .eye) { animation: head-gone .3s .5s var(--ease-appear) both; }
+.is-bye .bye-head .line { stroke-dasharray: 1; animation: head-draw .35s .8s var(--ease-appear) both; }
