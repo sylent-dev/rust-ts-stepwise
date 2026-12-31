@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { manualPath, placeOf, placeOfAddress } from './manual-link.ts';
+import { manualPath, placeOf, placeOfAddress, writtenPlace } from './manual-link.ts';
 
 describe('a link to a place of the manual', () => {
 	it('leads to a section, a part or an entry of it, or the start of the manual', () => {
@@ -17,6 +17,12 @@ describe('a link to a place of the manual', () => {
 			section: 'conventions',
 			anchor: 'names-in-snake_case'
 		});
+	});
+
+	it('writes a place as it reads it', () => {
+		for (const written of ['loops', 'loops#while']) {
+			expect(writtenPlace(placeOf(written))).toBe(written);
+		}
 	});
 });
 

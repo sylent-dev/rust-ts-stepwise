@@ -5,6 +5,7 @@
 	import { resolve } from '$app/paths';
 	import HomeScreen from '#lib/home-screen/home-screen.svelte';
 	import { t } from '#lib/i18n.ts';
+	import { noteInJournal } from '#lib/journal/current-journal.ts';
 	import { earnLicence } from '#lib/licence/current-licence.svelte.ts';
 	import { currentProgress } from '#lib/progress/current-progress.svelte.ts';
 	import { levelsDone } from '#lib/progress/progress.ts';
@@ -41,7 +42,13 @@
 	<p class="done" aria-hidden="true">{t('progress-done', { ...progress })}</p>
 	<nav>
 		<a class="band-item" href={resolve('sandbox')}>{t('screen-sandbox')}</a>
-		<a class="band-item" href={resolve('manual')}>{t('screen-manual')}</a>
+		<a
+			class="band-item"
+			href={resolve('manual')}
+			onclick={() => {
+				noteInJournal({ type: 'manual-opened', in: 'tab' });
+			}}>{t('screen-manual')}</a
+		>
 		<button
 			type="button"
 			class="band-item"

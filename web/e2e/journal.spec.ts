@@ -1,0 +1,262 @@
+// The session journal (see Session journal in specs.md), while it runs: what the screens write
+// down, in the order it happens, as the browser keeps it. No screen starts it yet: each test puts
+// a journal just started in the browser. What an event holds and the limit of the journal are held
+// by the unit tests (src/lib/journal); here, the wiring of the screens, and what only a real
+// browser does: a page that goes away while a program runs.
+import type { Page } from '@playwright/test';
+import {
+	codeOf,
+	control,
+	drawerOf,
+	expect,
+	levelsDone,
+	menuName,
+	openLevelWith,
+	openSandbox,
+	stateOf,
+	test,
+	writeCode
+} from './test-support.ts';
+
+/** The key under which the browser keeps the journal. */
+const KEY = 'stepwise.journal';
+
+/** The first level, whose goal is three cells away on a corridor of five. */
+const FIRST = 'first-steps';
+
+/** A level of three maps, by its number, its stable name and the one of the level before it. */
+const THREE_MAPS = { number: 13, name: 'always-left', levelBefore: 'where-is-the-wall' };
+
+/** The programs of the first level. */
+const PASSING = 'forward()\nforward()\nforward()\n';
+const BUMPING = 'forward()\nforward()\nforward()\nforward()\nforward()\n';
+
+/** A program that never ends, whatever the map. */
+const ENDLESS = 'while true:\n    turn_left()\n';
+
+/** Puts a journal just started in the browser, before the test opens its screen. */
+async function startJournal(page: Page): Promise<void> {
+	await page.goto('levels');
+	await page.evaluate((key) => {
+		const journal = {
+			session: 'a7f3c29e51b04d68',
+			startedAt: '2027-01-21T13:02:00.000Z',
+			events: [],
+			version: 1
+		};
+		localStorage.setItem(key, JSON.stringify(journal));
+	}, KEY);
+}
+
+/** An event as the tests read it. */
+type Kept = Record<string, unknown>;
+
+/** The events that the browser keeps, but for their identifiers and their times. */
+async function eventsOf(page: Page): Promise<Kept[]> {
+	const events = await page.evaluate((key) => {
+		const saved = JSON.parse(localStorage.getItem(key) ?? '{"events":[]}') as {
+			events: Record<string, unknown>[];
+		};
+		return saved.events;
+	}, KEY);
+	return events.map((event) => {
+		const { id, at, startedAt, ...kept } = event;
+		expect(id).toMatch(/^[0-9a-f]{8}$/);
+		for (const time of kept.type === 'program' ? [at, startedAt] : [at]) {
+			expect(time).toMatch(/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/);
+		}
+		return kept;
+	});
+}
+
+/** The events of one type that the browser keeps. */
+async function eventsOfType(page: Page, type: string): Promise<Kept[]> {
+	return (await eventsOf(page)).filter((event) => event.type === type);
+}
+
+/** The first level opens, its goal seen and its progress as `saved` says. */
+async function openFirstLevel(
+	page: Page,
+	{ saved = {}, instant = true }: { saved?: Kept; instant?: boolean } = {}
+): Promise<void> {
+	await openLevelWith(page, 1, { [FIRST]: { goalSeen: true, ...saved } }, { instant });
+}
+
+/** Writes `code` and runs it, until the status bar says how it ended. */
+async function runCode(page: Page, code: string, ended: string | RegExp): Promise<void> {
+	await writeCode(page, code);
+	await control(page, 'Run').click();
+	await expect(stateOf(page)).toHaveText(ended);
+}
+
+/** Runs a program that never ends, at the normal speed, until it has turned at least once. */
+async function runEndless(page: Page): Promise<void> {
+	await writeCode(page, ENDLESS);
+	await control(page, 'Run').click();
+	await expect(control(page, 'Pause')).toBeVisible();
+}
+
+test('Nothing is written while the journal is off', async ({ page }) => {
+	await openFirstLevel(page);
+	await runCode(page, PASSING, /level done/);
+	expect(await page.evaluate((key) => localStorage.getItem(key), KEY)).toBeNull();
+});
+
+test('A level writes that it opens, how each program ends, its hint asked, and that it is done, once', async ({
+	page
+}) => {
+	await startJournal(page);
+	await openFirstLevel(page, { saved: { tries: 1 } });
+	await runCode(page, 'foward()\nforward()\n', 'Ready');
+	await runCode(page, BUMPING, /^Error at line/);
+	await page.getByRole('button', { name: 'hint', exact: true }).click();
+	await runCode(page, PASSING, /level done/);
+	const onLevel = { level: FIRST, type: 'program', map: 1, by: 'run' };
+	const passed = { ...onLevel, end: 'passed', errors: [], steps: 3, cells: 3 };
+	const events = [
+		{ level: FIRST, type: 'level-opened' },
+		{ ...onLevel, end: 'refused', errors: ['unknown-function'], steps: 0, cells: 0 },
+		{ ...onLevel, end: 'error', errors: ['bump'], steps: 5, cells: 4 },
+		{ level: FIRST, type: 'hint-shown' },
+		passed,
+		{ level: FIRST, type: 'level-done' }
+	];
+	await expect.poll(() => eventsOf(page)).toEqual(events);
+
+	// A level done already passes again without a word, and a reload opens it once more.
+	await page.reload();
+	await expect(codeOf(page)).toBeVisible();
+	await runCode(page, PASSING, /level done/);
+	await expect
+		.poll(() => eventsOf(page))
+		.toEqual([...events, { level: FIRST, type: 'level-opened' }, passed]);
+});
+
+test('A program that the learner stops is written down: by Reset, by another map, by another screen', async ({
+	page
+}) => {
+	const { number, name, levelBefore } = THREE_MAPS;
+	await startJournal(page);
+	await openLevelWith(page, number, { ...levelsDone([levelBefore]), [name]: { goalSeen: true } });
+	await runEndless(page);
+	await control(page, 'Reset').click();
+	await control(page, 'Run').click();
+	await page.getByRole('tab', { name: 'Map 2' }).click();
+	await control(page, 'Run').click();
+	await expect(control(page, 'Pause')).toBeVisible();
+	await page.getByTitle('All levels').click();
+	await expect(codeOf(page)).toHaveCount(0);
+	const stopped = { level: name, type: 'program', by: 'run', end: 'stopped', errors: [], cells: 0 };
+	await expect
+		.poll(async () => (await eventsOfType(page, 'program')).map(({ steps: _, ...kept }) => kept))
+		.toEqual([
+			{ ...stopped, map: 1 },
+			{ ...stopped, map: 1 },
+			{ ...stopped, map: 2 }
+		]);
+	// Showing another map opens no level.
+	expect(await eventsOfType(page, 'level-opened')).toEqual([{ level: name, type: 'level-opened' }]);
+});
+
+test.describe('A page that goes away while a program runs', () => {
+	/** The ends of the programs that the browser keeps. */
+	const endsOf = async (page: Page) =>
+		(await eventsOfType(page, 'program')).map(
+			({ level, end }) => `${String(level)} ${String(end)}`
+		);
+
+	test('writes that it stops as the page reloads', async ({ page }) => {
+		await startJournal(page);
+		await openSandbox(page);
+		await runEndless(page);
+		await page.reload();
+		await expect(codeOf(page)).toBeVisible();
+		expect(await endsOf(page)).toEqual(['sandbox stopped']);
+	});
+
+	test('writes that it stops as the tab closes', async ({ page, context }) => {
+		await startJournal(page);
+		await openSandbox(page);
+		await runEndless(page);
+		const other = await context.newPage();
+		await other.goto('levels');
+		await page.close({ runBeforeUnload: true });
+		await expect.poll(() => endsOf(other)).toEqual(['sandbox stopped']);
+	});
+
+	test('writes it once, a page brought back as it was showing the map at its start', async ({
+		page
+	}) => {
+		await startJournal(page);
+		await openSandbox(page);
+		await runEndless(page);
+		await page.goto('about:blank');
+		await page.goBack();
+		await expect(codeOf(page)).toBeVisible();
+		await expect(stateOf(page)).toHaveText('Ready');
+		expect(await endsOf(page)).toEqual(['sandbox stopped']);
+	});
+});
+
+test('The manual writes each place that the learner asks from the code, and where it opens', async ({
+	page
+}) => {
+	await startJournal(page);
+	await openSandbox(page);
+	await writeCode(page, 'repeat 2:\n    forward()\n');
+	/** F1 on the word at the cursor, which `keys` have put there from the start of the code. */
+	const lookUp = async (...keys: string[]) => {
+		await codeOf(page).focus();
+		for (const key of ['ControlOrMeta+Home', ...keys, 'F1']) await page.keyboard.press(key);
+	};
+	await lookUp();
+	await expect(drawerOf(page)).toBeVisible();
+	// Another word, the drawer open; a link of the drawer adds nothing, nor does closing it.
+	await lookUp('ArrowDown', 'End', 'ArrowLeft', 'ArrowLeft', 'ArrowLeft');
+	await drawerOf(page).getByRole('link', { name: 'Commands' }).first().click();
+	await page.keyboard.press('Escape');
+	await expect(drawerOf(page)).toBeHidden();
+
+	// In its tab, at its start.
+	const opening = page.waitForEvent('popup');
+	await menuName(page, 'Help').click();
+	await page.getByRole('menuitem', { name: 'Manual in a new tab' }).click();
+	await (await opening).close();
+
+	// From the home screen, without a level.
+	await page.getByTitle('All levels').click();
+	await page.getByRole('link', { name: 'Manual' }).click();
+	await expect(page).toHaveURL(/manual/);
+	const opened = { type: 'manual-opened' };
+	await expect
+		.poll(() => eventsOfType(page, 'manual-opened'))
+		.toEqual([
+			{ ...opened, level: 'sandbox', in: 'drawer', place: 'loops#repeat' },
+			{ ...opened, level: 'sandbox', in: 'drawer', place: 'commands#forward' },
+			{ ...opened, level: 'sandbox', in: 'tab' },
+			{ ...opened, in: 'tab' }
+		]);
+});
+
+test('A browser that refuses to keep the journal shows no banner, and loses nothing once it can', async ({
+	page
+}) => {
+	await startJournal(page);
+	await openFirstLevel(page);
+	await page.evaluate((key) => {
+		const setItem = Storage.prototype.setItem;
+		Object.assign(window, { full: true });
+		Storage.prototype.setItem = function (this: Storage, name: string, value: string) {
+			if (name === key && 'full' in window && window.full === true) throw new Error('full');
+			setItem.call(this, name, value);
+		};
+	}, KEY);
+	await runCode(page, BUMPING, /^Error at line/);
+	await expect(page.getByText(/cannot be saved in this browser/)).toHaveCount(0);
+	expect(await eventsOfType(page, 'program')).toEqual([]);
+	await page.evaluate(() => Object.assign(window, { full: false }));
+	await runCode(page, PASSING, /level done/);
+	await expect
+		.poll(async () => (await eventsOfType(page, 'program')).map(({ end }) => end))
+		.toEqual(['error', 'passed']);
+});

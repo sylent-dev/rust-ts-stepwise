@@ -56,11 +56,17 @@
 	import GoalBubble from '#lib/goal/goal-bubble.svelte';
 	import HintOffer from '#lib/goal/hint-offer.svelte';
 	import { t } from '#lib/i18n.ts';
+	import { noteInJournal } from '#lib/journal/current-journal.ts';
 	import LicencePanel from '#lib/licence/licence-panel.svelte';
 	import { closesDrawer, type DrawerView, lookedUp } from '#lib/manual/drawer-view.ts';
 	import { loadManual, type Section } from '#lib/manual/manual.ts';
 	import ManualDrawer from '#lib/manual/manual-drawer.svelte';
-	import type { ManualPlace } from '#lib/manual/manual-link.ts';
+	import {
+		MANUAL_TAB,
+		type ManualPlace,
+		placeOfAddress,
+		writtenPlace
+	} from '#lib/manual/manual-link.ts';
 	import { wordPlace } from '#lib/manual/word-places.ts';
 	import { PASSED_TIME } from '#lib/map/actions.ts';
 	import { loadFailed } from '#lib/page/startup.svelte.ts';
@@ -109,6 +115,7 @@
 	import { PanelTabs } from './panel-tabs.svelte.ts';
 	import Panels from './panels.svelte';
 	import type { Playground } from './playground.ts';
+	import { programHappening } from './program-happening.ts';
 	import { Program } from './program.ts';
 	import RunControls from './run-controls.svelte';
 	import type { SpeedSetting } from './speeds.ts';
@@ -243,6 +250,9 @@
 						onTryEnded: (passed) => {
 							if (!passed) tryFailed(ground.name);
 						},
+						onEnded: (ended) => {
+							noteInJournal(programHappening(ground, ended));
+						},
 						onListed: () => {
 							tabs.listed();
 						},
@@ -276,7 +286,10 @@
 				break;
 			case 'passed': {
 				const before = progress;
-				const passed = mapsPassedWith(keepPass(name, mapNumber, code, mapCount), code);
+				const wasDone = levelProgress(name).done;
+				const kept = keepPass(name, mapNumber, code, mapCount);
+				if (kept.done && !wasDone) noteInJournal({ type: 'level-done', level: name });
+				const passed = mapsPassedWith(kept, code);
 				levelDone = mapToTry(passed, mapCount) === undefined;
 				log?.note([passedNote(mapNumber, mapCount, passed)]);
 				if (levelDone) awaitSuccess(mapCount, code, before);
@@ -354,7 +367,9 @@
 
 	/** Keeps that the learner has asked for the hint of the level shown: it stays shown. */
 	function askHint() {
-		if (shownName !== undefined) keepHintShown(shownName);
+		if (shownName === undefined) return;
+		keepHintShown(shownName);
+		noteInJournal({ type: 'hint-shown', level: shownName });
 	}
 
 	/**
@@ -488,10 +503,42 @@
 	let drawerZone = $state<HTMLElement>();
 
 	/**
-	 * Opens the drawer of the manual on a view, or shows it there. A manual that can't be read is
-	 * an error that the application didn't foresee: the page says it.
+	 * Writes down in the session journal that the learner opens the manual, in the drawer or in its
+	 * tab, at `place`, or on its search or at its start without one; or asks for another place from
+	 * the level while it is open.
+	 */
+	function noteManual(where: 'drawer' | 'tab', place: ManualPlace | undefined) {
+		if (shownName === undefined) return;
+		noteInJournal({
+			type: 'manual-opened',
+			level: shownName,
+			in: where,
+			place: place && writtenPlace(place)
+		});
+	}
+
+	/**
+	 * A click, or Enter, on a link of the screen that opens the manual in its tab, whichever block
+	 * holds it: the menu **Help**, an error, the goal, the legend, the command menu. The tab may
+	 * show the manual already, on another place of the same section, and tell nothing of it.
+	 */
+	function onclick({ target }: MouseEvent) {
+		const link =
+			target instanceof Element
+				? target.closest<HTMLAnchorElement>(`a[target="${MANUAL_TAB}"]`)
+				: null;
+		if (!link) return;
+		noteManual('tab', placeOfAddress(link.href, new URL(resolve('manual'), location.href).href));
+	}
+
+	/**
+	 * Opens the drawer of the manual on a view, or shows it there, for a word of the code or a key
+	 * of the learner. A manual that can't be read is an error that the application didn't foresee:
+	 * the page says it.
 	 */
 	function showDrawer(view: DrawerView) {
+		// On its search, the place under it is the one read last, which the learner didn't ask.
+		noteManual('drawer', view.keys === 'search' ? undefined : view.place);
 		drawerView = view;
 		// Read once: the same promise each time, until the manual is there.
 		if (manual === undefined) void loadManual().then((read) => (manual = read), loadFailed);
@@ -582,6 +629,7 @@
 		untrack(() => {
 			const name = shownName;
 			const first = screen === 'level' && name !== undefined && !levelProgress(name).goalSeen;
+			if (name !== undefined) noteInJournal({ type: 'level-opened', level: name });
 			bubbles.levelArrived(first);
 			if (first) keepGoalSeen(name);
 			if (first || focusArrivingCode) {
@@ -749,7 +797,10 @@
 </script>
 
 <ScreenShortcuts commands={Object.values(commands)} />
-<svelte:window {onpointermove} />
+<!-- The page closed, reloaded or left for another website ends the program, as **Reset** does: the
+     session journal writes it down before the page goes. A page that the browser brings back as it
+     was (Back) then shows the map at its start. -->
+<svelte:window {onpointermove} {onclick} onpagehide={() => program.current?.reset()} />
 <div class="level-screen" class:with-progress={progress !== undefined}>
 	<Header {progress} back="home">
 		<MenuBar menus={levelMenus(screen, commands, speed)} />

@@ -23,13 +23,16 @@ export const MANUAL_TAB = 'stepwise-manual';
  * first section, for no place.
  */
 export function manualPath(place?: ManualPlace): 'manual' | `manual/${string}` {
-	if (place === undefined) return 'manual';
-	const { section, anchor } = place;
-	return anchor === undefined ? `manual/${section}` : `manual/${section}#${anchor}`;
+	return place === undefined ? 'manual' : `manual/${writtenPlace(place)}`;
+}
+
+/** A place as the address of the manual writes it after `/manual/`: `loops`, `loops#while`. */
+export function writtenPlace({ section, anchor }: ManualPlace): string {
+	return anchor === undefined ? section : `${section}#${anchor}`;
 }
 
 /**
- * The place written as the address of the manual writes it after `/manual/`, as a level file names
+ * The place written as the address of the manual writes it (`writtenPlace`), as a level file names
  * it: `loops`, `loops#while`. The core has checked its form; the tests, that it exists.
  */
 export function placeOf(written: string): ManualPlace {
