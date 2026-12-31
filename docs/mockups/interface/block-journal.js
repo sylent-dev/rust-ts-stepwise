@@ -110,6 +110,7 @@ function journalWindow({ state = "off", events = JOURNAL_SAMPLE_EVENTS, language
 const journalSampleFile = () => JSON.stringify({
   format: 1,
   session: JOURNAL_SESSION,
+  startedAt: "2027-01-21T13:02:00.000Z",
   full: false,
   events: [
     { id: "5e0c1b7a", at: "2027-01-21T13:04:10.120Z", level: "first-steps", type: "level-opened" },
