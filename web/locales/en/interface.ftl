@@ -1030,6 +1030,8 @@ manual-search-placeholder = Search the manual
 manual-search-clear = Clear the search
 # The cross of the drawer of the manual on the level screen, which closes it, as Escape does.
 manual-drawer-close = Close
+# At the end of a section in the drawer, above the title of the next one, which it leads to.
+manual-next-section = Next section
 # The list of the results, for a screen reader.
 manual-search-results = Results of the search
 # The number of the results, above them.

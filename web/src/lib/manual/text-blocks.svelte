@@ -140,7 +140,7 @@
 	}
 
 	td.result {
-		background: var(--band);
+		background: var(--raised, var(--band));
 	}
 
 	/* A table to look things up in (chosen by the owner on 2026-12-10, on the mock-up; see Tables to
@@ -158,7 +158,7 @@
 	}
 
 	.lookup tbody th {
-		background: var(--band);
+		background: var(--raised, var(--band));
 		font-weight: var(--weight-text);
 	}
 

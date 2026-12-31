@@ -13,12 +13,12 @@ describe('lookedUp', () => {
 		});
 	});
 
-	it('shows the search for no word, at the place shown last, or else at the start of the manual', () => {
+	it('shows the search for no word, over the place shown last, or else over nothing read', () => {
 		const last = { place: { section: 'commands', anchor: 'forward' }, keys: 'text' } as const;
 
 		expect(lookedUp(undefined, last)).toStrictEqual({ place: last.place, keys: 'search' });
 		expect(lookedUp(undefined, undefined)).toStrictEqual({
-			place: { section: 'getting-started' },
+			place: undefined,
 			keys: 'search'
 		});
 	});
@@ -36,6 +36,10 @@ describe('closesDrawer', () => {
 		expect(closesDrawer({ section: 'loops', anchor: 'repeat' }, shown)).toBe(false);
 		expect(closesDrawer({ section: 'commands', anchor: 'while' }, shown)).toBe(false);
 		expect(closesDrawer({ section: 'loops' }, shown)).toBe(false);
+	});
+
+	it('keeps it open for a word looked up while nothing has been read', () => {
+		expect(closesDrawer({ section: 'loops' }, { place: undefined, keys: 'search' })).toBe(false);
 	});
 
 	it('closes it for another word of the entry that it shows', () => {

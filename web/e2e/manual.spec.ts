@@ -84,14 +84,20 @@ async function expectScrolledTo(page: Page, anchor: string) {
  */
 const NAMES_ABOVE_UNDER = 840;
 
-/** The width of the text under which every code puts its map under it, as `NAMES_ABOVE_UNDER`. */
-const MAPS_UNDER_UNDER = 640;
+/**
+ * The width of the text under which its margins narrow, and a code a little wide, over 32
+ * characters, puts its map under it, as `NAMES_ABOVE_UNDER`.
+ */
+const NARROW_MARGINS_UNDER = 640;
 
-/** The width of the text under which its margins are the narrowest, as `NAMES_ABOVE_UNDER`. */
-const NARROWEST_MARGINS_UNDER = 568;
+/**
+ * The width of the text under which its margins are the narrowest, and every code puts its map
+ * under it, as `NAMES_ABOVE_UNDER`.
+ */
+const MAPS_UNDER_UNDER = 568;
 
 /** The widths of the text where its layout changes. */
-const TEXT_EDGES = [NAMES_ABOVE_UNDER, MAPS_UNDER_UNDER, NARROWEST_MARGINS_UNDER];
+const TEXT_EDGES = [NAMES_ABOVE_UNDER, NARROW_MARGINS_UNDER, MAPS_UNDER_UNDER];
 
 /** The width of the text, beside its scroll bar. */
 async function textWidth(page: Page) {
@@ -643,7 +649,16 @@ test('The layout of the manual holds at the edges of its text that the tests mea
 	await textOf(NAMES_ABOVE_UNDER - 1);
 	expect(await mapPlaces(longest)).toStrictEqual(['under']);
 
-	// Every other code beside its map.
+	// A code of 34 characters beside its map.
+	await page.goto('manual/conditions');
+	const middle = examples(page).filter({ hasText: 'open on the right' });
+	await expect(middle.locator('.map')).toBeVisible();
+	await textOf(NARROW_MARGINS_UNDER);
+	expect(await mapPlaces(middle)).toStrictEqual(['beside']);
+	await textOf(NARROW_MARGINS_UNDER - 1);
+	expect(await mapPlaces(middle)).toStrictEqual(['under']);
+
+	// Every shorter code beside its map.
 	await page.goto('manual/commands');
 	await expect(drawn).toBeVisible();
 	await textOf(MAPS_UNDER_UNDER);
@@ -651,11 +666,15 @@ test('The layout of the manual holds at the edges of its text that the tests mea
 	await textOf(MAPS_UNDER_UNDER - 1);
 	expect(new Set(await mapPlaces(examples(page)))).toStrictEqual(new Set(['under']));
 
-	// The margins of the text, 24 pixels, then 12.
+	// The margins of the text: 40 pixels, then 16, then 12.
 	const text = page.getByRole('main').locator('article');
-	await textOf(NARROWEST_MARGINS_UNDER);
-	await expect(text).toHaveCSS('padding-left', '24px');
-	await textOf(NARROWEST_MARGINS_UNDER - 1);
+	await textOf(NARROW_MARGINS_UNDER);
+	await expect(text).toHaveCSS('padding-left', '40px');
+	await textOf(NARROW_MARGINS_UNDER - 1);
+	await expect(text).toHaveCSS('padding-left', '16px');
+	await textOf(MAPS_UNDER_UNDER);
+	await expect(text).toHaveCSS('padding-left', '16px');
+	await textOf(MAPS_UNDER_UNDER - 1);
 	await expect(text).toHaveCSS('padding-left', '12px');
 });
 

@@ -472,14 +472,17 @@ export function drawerOf(page: Page): Locator {
 	return page.getByRole('complementary', { name: 'Manual', exact: true });
 }
 
-/** The block of the text of the drawer, which scrolls, the place in the manual at its top. */
+/** The block of the text of the drawer, which scrolls, named by its place in the manual. */
 export function drawerTextOf(page: Page): Locator {
-	return drawerOf(page).locator('.text:has(> .place)');
+	return drawerOf(page).getByRole('region');
 }
 
-/** The place in the manual, at the top of the text of the drawer. */
+/**
+ * The place in the manual where the text of the drawer starts, at its top: hidden over a whole
+ * section, whose title says it.
+ */
 export function drawerPlaceOf(page: Page): Locator {
-	return drawerTextOf(page).locator('> .place');
+	return drawerTextOf(page).locator('.laid-out > .place');
 }
 
 /** The field of the search of the drawer. */

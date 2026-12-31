@@ -108,9 +108,9 @@
 		// The cross at the end of the search of the manual: its icon of 13 pixels, as in the
 		// mock-up, in a square that fits in the field.
 		field: { icon: 13, side: '24px', fill: 'var(--hover)', ownTip: false },
-		// The cross of the drawer of the manual, on its band: its icon of 15 pixels, as in the
-		// mock-up.
-		drawer: { icon: 15, side: '24px', fill: 'var(--band-hover)', ownTip: false },
+		// The cross of the drawer of the manual, beside its search: its icon of 15 pixels, in a
+		// square almost as high as the field, as in the mock-up.
+		drawer: { icon: 15, side: '31px', fill: 'var(--band-hover)', ownTip: false },
 		// The cross of the photo: its icon of 12 pixels, as in the mock-up.
 		photo: { icon: 12, side: '24px', fill: 'var(--danger)', ownTip: false }
 	} as const satisfies Record<Zone, { icon: number; side: string; fill: string; ownTip: boolean }>;

@@ -1,13 +1,16 @@
 // The drawer of the manual on the level screen (see Manual in specs.md): F1, and **Help › Manual
 // beside the code**, open it over the map and the panels at the word of the language at the cursor
-// of the code, its text holding the keyboard, or on its search for no word. It shows the entry and
-// what follows it in its section, the place in the manual at the top of its text. A link of its
-// text and a result of its search show their place in the drawer. Escape closes it, from the code
+// of the code, its text holding the keyboard, or on its search for no word, over the whole list of
+// the sections. It shows the entry and what follows it in its section, the place in the manual at
+// the top of its text, a link to the next section at its end. A link of its text or of its list, and
+// a result of its search, show their place in the drawer. The list folds beside the text into its
+// pictures, whose menus lead to the parts, by the pointer as by the keys, and unfolds as the search
+// takes the keyboard. Escape closes it, from the code
 // as from the drawer, one thing at a time, and × too, the code taking the keyboard back; so does F1,
 // but for a learner back in the code on another word, which the drawer then shows; a program
 // that starts closes it, and so does another level. Its search keeps Ctrl+Z, which never undoes
 // in the code. At the speed **Instant**, so that a program ends at once.
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import {
 	codeOf,
 	codeText,
@@ -32,6 +35,28 @@ async function openFirstLevel(page: Page, code: string): Promise<void> {
 	await writeCode(page, code);
 }
 
+/** The list of the sections of the drawer. */
+function sectionsOf(page: Page): Locator {
+	return drawerOf(page).getByRole('navigation', { name: 'Sections of the manual' });
+}
+
+/** The link of the list to the section titled `title`, whether its title shows or its picture alone. */
+function sectionLink(page: Page, title: string): Locator {
+	return sectionsOf(page).getByRole('link', { name: title, exact: true });
+}
+
+/** The link to the part titled `title` in the menu that shows beside the pictures. */
+function partLink(page: Page, title: string): Locator {
+	return sectionsOf(page).locator('.menu').getByRole('link', { name: title, exact: true });
+}
+
+/** Waits until the list shows whole, as wide as the drawer, or folded into its pictures. */
+async function expectList(page: Page, shown: 'whole' | 'folded'): Promise<void> {
+	const width = () => sectionsOf(page).evaluate((list) => list.getBoundingClientRect().width);
+	if (shown === 'folded') await expect.poll(width).toBe(58);
+	else await expect.poll(width).toBeGreaterThan(500);
+}
+
 /**
  * Puts the cursor of the code at the start of the text of line `number`, from 1, presses F1, and
  * waits until the drawer has taken the keyboard, which it does once it has read the manual.
@@ -53,7 +78,7 @@ test('F1 on a word of the language opens the drawer at its entry, the place at t
 
 	await lookUpLine(page, 1);
 	await expect(drawerOf(page)).toBeVisible();
-	await expect(drawerPlaceOf(page)).toHaveText('Manual › 2. Commands › Move');
+	await expect(drawerPlaceOf(page)).toHaveText('2. Commands › Move');
 	// The entry and what follows it, without what comes before it: the lead of the section.
 	const entries = drawerOf(page).getByRole('heading', { level: 3 });
 	await expect(entries.first()).toHaveText('forward()');
@@ -64,28 +89,232 @@ test('F1 on a word of the language opens the drawer at its entry, the place at t
 
 	// Another word, from the code, from the top of its text: a part, which its heading names.
 	await lookUpLine(page, 3);
-	await expect(drawerPlaceOf(page)).toHaveText('Manual › 5. Loops');
+	await expect(drawerPlaceOf(page)).toHaveText('5. Loops');
 	await expect(drawerOf(page).getByRole('heading', { level: 2 }).first()).toHaveText('break');
 	await expect(drawerTextOf(page)).toBeFocused();
 	expect(await drawerTextOf(page).evaluate((text) => text.scrollTop)).toBe(0);
 });
 
-test('F1 on no word opens the drawer on its search, at the start of the manual, then at the place it showed last', async ({
+test('F1 on no word opens the drawer on its search, over the whole list of the sections, until one is chosen', async ({
 	page
 }) => {
 	await openFirstLevel(page, CODE);
 	await lookUpLine(page, 4);
-	await expect(drawerOf(page)).toBeVisible();
 	await expect(drawerSearchOf(page)).toBeFocused();
-	await expect(drawerPlaceOf(page)).toHaveText('Manual › 1. Getting started');
+	await expectList(page, 'whole');
+	// Nothing read yet: no text under the list.
+	await expect(drawerTextOf(page)).toHaveCount(0);
+	await expect(sectionsOf(page).locator('.section')).toHaveCount(10);
+	await sectionLink(page, '5. Loops').click();
+	await expectList(page, 'folded');
+	await expect(drawerOf(page).getByRole('heading', { level: 1 })).toHaveText('5. Loops');
+	await expect(drawerTextOf(page)).toBeFocused();
+	// The whole section: its title says its place.
+	await expect(drawerPlaceOf(page)).toBeHidden();
+	await expect(sectionLink(page, '5. Loops')).toHaveAttribute('aria-current', 'page');
 
-	await page.keyboard.press('Escape');
-	await lookUpLine(page, 1);
-	await expect(drawerPlaceOf(page)).toHaveText('Manual › 2. Commands › Move');
+	// Again on no word: the whole list over the section read, which one Escape closes.
 	await page.keyboard.press('Escape');
 	await lookUpLine(page, 4);
 	await expect(drawerSearchOf(page)).toBeFocused();
-	await expect(drawerPlaceOf(page)).toHaveText('Manual › 2. Commands › Move');
+	await expectList(page, 'whole');
+	await expect(drawerTextOf(page)).toBeHidden();
+	await expect(sectionLink(page, '5. Loops')).toHaveAttribute('aria-current', 'page');
+	await page.keyboard.press('Escape');
+	await expect(drawerOf(page)).toBeHidden();
+});
+
+test('The search taking the keyboard unfolds the list over the text, which Escape, or its section, brings back where it was left', async ({
+	page
+}) => {
+	await openFirstLevel(page, CODE);
+	await lookUpLine(page, 1);
+	await expectList(page, 'folded');
+	await drawerTextOf(page).evaluate((text) => {
+		text.scrollTop = 700;
+	});
+	const left = () => drawerTextOf(page).evaluate((text) => text.scrollTop);
+
+	await drawerSearchOf(page).click();
+	await expectList(page, 'whole');
+	await expect(drawerTextOf(page)).toBeHidden();
+	await page.keyboard.press('Escape');
+	await expectList(page, 'folded');
+	await expect(drawerTextOf(page)).toBeFocused();
+	expect(await left()).toBe(700);
+
+	await drawerSearchOf(page).click();
+	await expectList(page, 'whole');
+	await sectionLink(page, '2. Commands').click();
+	await expectList(page, 'folded');
+	expect(await left()).toBe(700);
+
+	// The picture of the section read, the list folded: its text from its start.
+	await sectionLink(page, '2. Commands').click();
+	await expect(drawerOf(page).getByRole('heading', { level: 1 })).toHaveText('2. Commands');
+	expect(await left()).toBe(0);
+});
+
+test('A picture under the pointer shows the menu of its section, its name first, which leads to its parts', async ({
+	page
+}) => {
+	await openFirstLevel(page, CODE);
+	await lookUpLine(page, 1);
+	await expectList(page, 'folded');
+	const menus = sectionsOf(page).locator('.menu:visible');
+	await expect(menus).toHaveCount(0);
+
+	await sectionLink(page, '5. Loops').hover();
+	await expect(menus).toHaveCount(1);
+	await expect(menus.locator('a')).toHaveText([
+		'5. Loops',
+		'repeat',
+		'while',
+		'break',
+		'A program that never ends'
+	]);
+	await partLink(page, 'while').click();
+	await expect(drawerPlaceOf(page)).toHaveText('5. Loops');
+	await expect(drawerOf(page).getByRole('heading', { level: 2 }).first()).toHaveText('while');
+	// Chosen: the menu goes, the pointer still over it.
+	await expect(menus).toHaveCount(0);
+
+	// The last section: its menu goes up as far as its parts need, inside the drawer.
+	await sectionLink(page, '10. The map').hover();
+	await expect(menus.locator('a').first()).toHaveText('10. The map');
+	const inside = () =>
+		menus.evaluate((menu) => {
+			const drawer = menu.closest('aside')?.getBoundingClientRect();
+			return drawer !== undefined && menu.getBoundingClientRect().bottom <= drawer.bottom;
+		});
+	await expect.poll(inside).toBe(true);
+
+	// The part read, marked in the menu of its section.
+	await sectionLink(page, '5. Loops').hover();
+	await expect(partLink(page, 'while')).toHaveAttribute('aria-current', 'location');
+	await drawerTextOf(page).hover();
+	await expect(menus).toHaveCount(0);
+});
+
+test('Once a section is chosen, its picture shows no menu until the pointer has gone to another one, whose menu shows', async ({
+	page
+}) => {
+	await openFirstLevel(page, CODE);
+	await lookUpLine(page, 4);
+	await expectList(page, 'whole');
+	const menus = sectionsOf(page).locator('.menu:visible');
+	const pictures = sectionsOf(page).locator('.picture');
+
+	// From the whole list, then from the menu of a picture.
+	await pictures.nth(2).click();
+	await expectList(page, 'folded');
+	await pictures.nth(2).hover({ position: { x: 12, y: 12 } });
+	await expect(menus).toHaveCount(0);
+	await pictures.nth(3).hover();
+	await expect(menus.locator('a').first()).toHaveText('4. Conditions');
+	await pictures.nth(2).hover();
+	await expect(menus.locator('a').first()).toHaveText('3. Indentation and blocks');
+
+	await pictures.nth(4).hover();
+	await partLink(page, 'break').click();
+	await expect(menus).toHaveCount(0);
+	await pictures.nth(5).hover();
+	await expect(menus.locator('a').first()).toHaveText('6. Variables');
+
+	// An example goes on playing under a menu.
+	await drawerTextOf(page).getByRole('button', { name: 'Run the example' }).first().click();
+	await pictures.nth(6).hover();
+	await expect(menus.locator('a').first()).toHaveText('7. Functions');
+	await expect(
+		drawerTextOf(page).getByRole('button', { name: 'Stop and put the map back' })
+	).toBeVisible();
+});
+
+test('The arrows go from the search to the sections, to their parts and back, and Escape one thing at a time', async ({
+	page
+}) => {
+	await openFirstLevel(page, CODE);
+	await lookUpLine(page, 4);
+	await expect(drawerSearchOf(page)).toBeFocused();
+	await page.keyboard.press('ArrowDown');
+	await expect(sectionLink(page, '1. Getting started')).toBeFocused();
+	await page.keyboard.press('ArrowUp');
+	await expect(drawerSearchOf(page)).toBeFocused();
+	await page.keyboard.press('ArrowDown');
+	await page.keyboard.press('ArrowDown');
+	await page.keyboard.press('Enter');
+	await expect(drawerOf(page).getByRole('heading', { level: 1 })).toHaveText('2. Commands');
+	await expect(drawerTextOf(page)).toBeFocused();
+
+	// Folded, a picture that the keyboard is on shows its menu.
+	await sectionLink(page, '2. Commands').focus();
+	await page.keyboard.press('ArrowDown');
+	await expect(sectionLink(page, '3. Indentation and blocks')).toBeFocused();
+	await page.keyboard.press('ArrowUp');
+	await expect(partLink(page, 'Move')).toBeVisible();
+	await page.keyboard.press('ArrowRight');
+	await expect(partLink(page, 'Move')).toBeFocused();
+	await page.keyboard.press('ArrowDown');
+	await expect(partLink(page, 'Paint')).toBeFocused();
+	await page.keyboard.press('Escape');
+	await expect(sectionLink(page, '2. Commands')).toBeFocused();
+	await page.keyboard.press('ArrowRight');
+	await page.keyboard.press('ArrowDown');
+	await page.keyboard.press('Enter');
+	await expect(drawerPlaceOf(page)).toHaveText('2. Commands');
+	await expect(drawerOf(page).getByRole('heading', { level: 2 }).first()).toHaveText('Paint');
+	await page.keyboard.press('Escape');
+	await expect(drawerOf(page)).toBeHidden();
+});
+
+test('The place over the text leads to its whole section, and the end of the text to the next one', async ({
+	page
+}) => {
+	await openFirstLevel(page, CODE);
+	await lookUpLine(page, 1);
+	await drawerPlaceOf(page).getByRole('link', { name: '2. Commands' }).click();
+	await expect(drawerOf(page).getByRole('heading', { level: 1 })).toHaveText('2. Commands');
+	const next = drawerTextOf(page).getByRole('link', { name: /^Next section/ });
+	await expect(next).toContainText('3. Indentation and blocks');
+	await next.click();
+	await expect(drawerOf(page).getByRole('heading', { level: 1 })).toHaveText(
+		'3. Indentation and blocks'
+	);
+
+	// The last section leads nowhere further.
+	await sectionLink(page, '10. The map').click();
+	await expect(drawerOf(page).getByRole('heading', { level: 1 })).toHaveText('10. The map');
+	await expect(next).toHaveCount(0);
+});
+
+test('In the drawer of the smallest window, a code keeps its map beside it, but for one too wide, and an example stops once its text goes', async ({
+	page
+}) => {
+	await openFirstLevel(page, CODE);
+	await lookUpLine(page, 2);
+	const examples = drawerTextOf(page).locator('div.example');
+	const first = examples.first();
+	await expect(first.locator('.map')).toBeVisible();
+	const beside = (example: Locator) =>
+		example.evaluate((block) => {
+			const code = block.querySelector('.code')?.getBoundingClientRect();
+			const map = block.querySelector('.map')?.getBoundingClientRect();
+			return code !== undefined && map !== undefined && map.left >= code.right;
+		});
+	expect(await beside(first)).toBe(true);
+
+	await first.getByRole('button', { name: 'Run the example' }).click();
+	const stop = first.locator('button[aria-label="Stop and put the map back"]');
+	await expect(stop).toBeVisible();
+	await drawerSearchOf(page).click();
+	await expect(stop).toHaveCount(0);
+
+	// A code of 34 characters, over the 32 that hold beside the map.
+	await sectionLink(page, '4. Conditions').click();
+	const wide = examples.filter({ hasText: 'open on the right' });
+	await expect(wide.locator('.map')).toBeVisible();
+	expect(await beside(wide)).toBe(false);
+	expect(await beside(first)).toBe(true);
 });
 
 test('Escape closes the drawer from the drawer as from the code, after the search it empties, and × too; the code takes the keyboard back', async ({
@@ -203,14 +432,14 @@ test('A link of the drawer and a result of its search show their place in the dr
 
 	await lookUpLine(page, 3);
 	await drawerOf(page).getByRole('link', { name: 'an error' }).click();
-	await expect(drawerPlaceOf(page)).toHaveText('Manual › 9. Errors');
+	await expect(drawerPlaceOf(page)).toHaveText('9. Errors');
 	await expect(drawerOf(page).getByRole('heading', { level: 2 }).first()).toHaveText('SyntaxError');
 	await expect(drawerTextOf(page)).toBeFocused();
 	expect(page.url()).toBe(address);
 
 	await drawerSearchOf(page).fill('turn_right');
 	await page.keyboard.press('Enter');
-	await expect(drawerPlaceOf(page)).toHaveText('Manual › 2. Commands › Move');
+	await expect(drawerPlaceOf(page)).toHaveText('2. Commands › Move');
 	await expect(drawerOf(page).getByRole('heading', { level: 3 }).first()).toHaveText(
 		'turn_right()'
 	);
@@ -291,9 +520,9 @@ test('Back in the code, F1 on another word shows it in the drawer, and on the wo
 	await openFirstLevel(page, CODE);
 	const title = drawerOf(page).getByRole('heading', { level: 2 }).first();
 	await lookUpLine(page, 1);
-	await expect(drawerPlaceOf(page)).toHaveText('Manual › 2. Commands › Move');
+	await expect(drawerPlaceOf(page)).toHaveText('2. Commands › Move');
 	await lookUpLine(page, 2);
-	await expect(drawerPlaceOf(page)).toHaveText('Manual › 5. Loops');
+	await expect(drawerPlaceOf(page)).toHaveText('5. Loops');
 	await expect(title).toHaveText('repeat');
 
 	for (const line of [2, 4]) {
@@ -312,12 +541,12 @@ test('F1 closes the drawer that has gone to another place, the keyboard neither 
 }) => {
 	await openFirstLevel(page, CODE);
 	await lookUpLine(page, 3);
-	await expect(drawerPlaceOf(page)).toHaveText('Manual › 5. Loops');
-	await drawerTextOf(page).getByRole('link').first().click();
-	await expect(drawerPlaceOf(page)).not.toHaveText('Manual › 5. Loops');
+	await expect(drawerPlaceOf(page)).toHaveText('5. Loops');
+	await drawerOf(page).getByRole('link', { name: 'an error' }).click();
+	await expect(drawerPlaceOf(page)).toHaveText('9. Errors');
 
 	// The band of the drawer takes no keyboard: it goes to the page.
-	await drawerOf(page).getByText('Manual', { exact: true }).first().click();
+	await drawerOf(page).click({ position: { x: 300, y: 4 } });
 	await expect(drawerTextOf(page)).not.toBeFocused();
 	await expect(codeOf(page)).not.toBeFocused();
 	await page.keyboard.press('F1');
@@ -332,7 +561,7 @@ test('Help › Manual beside the code does as F1, which the panel of the shortcu
 	await page.keyboard.press('Home');
 	await menuName(page, 'Help').click();
 	await page.getByRole('menuitem', { name: 'Manual beside the code' }).click();
-	await expect(drawerPlaceOf(page)).toHaveText('Manual › 5. Loops');
+	await expect(drawerPlaceOf(page)).toHaveText('5. Loops');
 	await expect(drawerOf(page).getByRole('heading', { level: 2 }).first()).toHaveText('repeat');
 	await expect(drawerTextOf(page)).toBeFocused();
 

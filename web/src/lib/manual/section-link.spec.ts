@@ -24,9 +24,9 @@ describe('a link to a place of the section shown', () => {
 	it('gives an empty anchor for the section itself, its top, at either address', () => {
 		const shown = `${SITE}/manual/getting-started`;
 		expect(anchorInSection(to(shown), `${shown}#comments`, SECTION)).toBe('');
-		expect(
-			anchorInSection(to(`${SITE}/manual/getting-started`), `${SITE}/manual`, SECTION)
-		).toBe('');
+		expect(anchorInSection(to(`${SITE}/manual/getting-started`), `${SITE}/manual`, SECTION)).toBe(
+			''
+		);
 	});
 
 	it('gives nothing for another section, another website or another tab', () => {

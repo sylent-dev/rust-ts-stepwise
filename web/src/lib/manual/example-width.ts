@@ -1,5 +1,5 @@
 // How wide the code of an example of the manual is, which says whether its map stands beside it
-// or under it in a narrow window (see Manual in specs.md). The sizes of the page are those of its
+// or under it in a narrow text (see Manual in specs.md). The sizes of the page are those of its
 // styles, written again here in pixels: the tests in a browser hold that no line is cut.
 
 import { EXAMPLE_CELL } from './example-cell.ts';
@@ -28,26 +28,35 @@ export const CROSS_ROOM = 12;
  */
 const NARROWEST_BESIDE = 840 - 2 * 40 - 194 - 8;
 
+/**
+ * The narrowest room of an example that may still keep its map beside its code: a text of 568
+ * pixels, less its margins of 16. The drawer of the manual, in a window of 1280 pixels, leaves its
+ * text a few more, whatever the scroll bar of the browser.
+ */
+const NARROWEST_DRAWER = 568 - 2 * 16;
+
 /** The width of the map of an example: five cells. */
 const MAP = 5 * EXAMPLE_CELL;
-
-/**
- * The widest code that an example holds beside its map wherever it stays there, down to a text of
- * 640 pixels: a wider one puts its map under its code from a text of 840.
- */
-const BESIDE_MAP = NARROWEST_BESIDE - MAP - 2 * CODE_MARGIN;
 
 /** The room of the number of a line, two figures, and of its gap. */
 const NUMBER_ROOM = 2 * CHARACTER + CODE_MARGIN;
 
 /**
- * Whether the code of an example is too wide to stand beside its map in the narrowest text that
- * keeps them so: its longest line, a tab as wide as four spaces, and the room of the numbers of an
- * example with an error, and of the cross of one that stops on it.
+ * How wide the code of an example is, by the texts that hold it beside its map: `short`, down to
+ * 568 pixels, as in the drawer; `medium`, down to 640; `long`, from 840 alone, under which it puts
+ * its map under it.
  */
-export function isLong(code: string, end: Example['end']): boolean {
+export type CodeWidth = 'short' | 'medium' | 'long';
+
+/**
+ * How wide the code of an example is: its longest line, a tab as wide as four spaces, and the room
+ * of the numbers of an example with an error, and of the cross of one that stops on it.
+ */
+export function codeWidth(code: string, end: Example['end']): CodeWidth {
 	const longest = Math.max(...code.split('\n').map((line) => line.replaceAll('\t', '    ').length));
 	const numbers = end === 'refused' || end === 'fails' ? NUMBER_ROOM : 0;
 	const cross = end === 'fails' ? CROSS_ROOM : 0;
-	return longest * CHARACTER + numbers + cross > BESIDE_MAP;
+	const width = longest * CHARACTER + numbers + cross + 2 * CODE_MARGIN;
+	if (width <= NARROWEST_DRAWER - MAP) return 'short';
+	return width <= NARROWEST_BESIDE - MAP ? 'medium' : 'long';
 }
