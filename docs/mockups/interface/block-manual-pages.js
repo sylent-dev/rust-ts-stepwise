@@ -3,7 +3,7 @@
 // block-manual.js: `trace` lists the steps of the example, [index of its line, action or null].
 // The actions: forward, left, right, paint:<r|y|b>, stop, erase, unerase, pick, drop, print:<text>.
 
-const MANUAL_SECTIONS = ["Your first program", "Commands", "Indentation and blocks", "Conditions", "Loops", "Variables", "Functions", "Conventions", "Errors", "The map"];
+const MANUAL_SECTIONS = ["Getting started", "Commands", "Indentation and blocks", "Conditions", "Loops", "Variables", "Functions", "Conventions", "Errors", "The map"];
 
 const MANUAL_FLOOR = [".....", ".....", "....."];
 const MANUAL_RED_ROW = [".....", "rrrrr", "....."];

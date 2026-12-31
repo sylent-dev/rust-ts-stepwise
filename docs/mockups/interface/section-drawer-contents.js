@@ -1,15 +1,15 @@
 // Section, open: the contents of the manual in its drawer (step 27l), always over a level, beside its code: the
-// whole list, the variants of the list once folded, then other cases of the one of the tabs. Every drawer is
+// whole list, the ways to mark the section read, then other cases of the one of the tabs. Every drawer is
 // live.
 const drawerContentsWindow = (drawer, overrides = {}) => readyWindow({ ...overrides, overlay: manualContentsDrawer(drawer) });
 
 SECTIONS.push(["The contents in the drawer of the manual", () => `
-  <p class="motion-intro">The list shows whole when the drawer opens on no word, and each time its search takes the keyboard. Choose something in it, or type and press Enter: it folds on the left into a picture per section, and the text shows. Every drawer is live: click, scroll, type, press <b>↑ ↓ ← →</b>, <b>Enter</b> and <b>Esc</b> in the search.</p>
-  <h3>The whole list, the same in every variant</h3>
+  <p class="motion-intro">The list shows whole when the drawer opens on no word, and each time its search takes the keyboard. Choose something in it, or type and press Enter: it folds on the left into a picture per section, and the text shows. The sliders at the top of the page change every drawer at once. Every drawer is live: click, scroll, type, press <b>↑ ↓</b>, <b>Enter</b> and <b>Esc</b> in the search.</p>
+  <h3>The whole list</h3>
   <div class="page-slot"><span>1280 × 720, F1 on no word, line 7</span>${drawerContentsWindow({}, { editor: { cursor: "Ln 7, Col 1" } })}</div>
-  <h3>Folded beside the text, from the quietest to the fullest: point at the pictures, then click in the search to unfold the list</h3>
-  <div class="page-row">${Object.entries(MANUAL_FOLDS).map(([contents, { title, text }]) => `
-    <div class="page-slot"><span><b>${title}</b>: ${text} (1280 × 720, F1 on repeat, line 4)</span>${drawerContentsWindow({ contents, place: "5#repeat" }, { editor: { cursor: "Ln 4, Col 5" } })}</div>`).join("")}
+  <h3>Folded beside the text, four ways to mark the section read: point at the pictures, then click in the search to unfold the list</h3>
+  <div class="page-row">${Object.entries(MANUAL_MARKS).map(([mark, { title, text }]) => `
+    <div class="page-slot"><span><b>${title}</b>: ${text} (1280 × 720, F1 on repeat, line 4)</span>${drawerContentsWindow({ mark, place: "5#repeat" }, { editor: { cursor: "Ln 4, Col 5" } })}</div>`).join("")}
   </div>
   <h3>Other cases: the variant of the tabs at the top of the page</h3>
   <div class="page-row">

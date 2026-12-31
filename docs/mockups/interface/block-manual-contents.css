@@ -1,77 +1,52 @@
 /* The list of the manual in its drawer (step 27l, open), whole, then folded into its pictures: they stay in
-   place, the names go and the text shows beside them. */
+   place, the titles go and the text shows beside them. One gray alone, from edge to edge (the owner,
+   2026-12-31), for the row pointed at, its picture once folded, and its menu. */
 
-.manual-drawer-body { --rail: 52px; --row: clamp(54px, 10%, 66px); --fold: .2s cubic-bezier(.3, .1, .2, 1); flex: 1; position: relative; min-height: 0; container-type: inline-size; }
-.manual-drawer-body:has(.is-v13) { --rail: 64px; }
-.manual-index { position: absolute; z-index: 2; inset: 0 auto 0 0; display: flex; flex-direction: column; box-sizing: border-box; width: 100%; overflow: hidden auto; background: var(--band); transition: width var(--fold); }
-.index-row { flex: none; position: relative; display: flex; height: var(--row); }
-.manual-index a { color: var(--weak); cursor: pointer; }
+.manual-drawer-body { --rail: var(--list-rail); --gray: color-mix(in srgb, var(--text) var(--list-gray), var(--band)); --fold: .2s cubic-bezier(.3, .1, .2, 1); flex: 1; position: relative; min-height: 0; container-type: size; }
+.manual-index { --row: max(44px, min(var(--list-row), 10cqh)); position: absolute; z-index: 2; inset: 0 auto 0 0; display: flex; flex-direction: column; box-sizing: border-box; width: 100%; overflow: hidden auto; background: var(--band); transition: width var(--fold); }
+.manual-index a { color: var(--text); cursor: pointer; }
 .manual-index code { font: var(--weight-code) var(--size-code-small) var(--font-code); color: inherit; }
-.index-icon { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; width: var(--rail); height: 100%; }
-.index-icon > span { display: grid; place-items: center; width: 38px; height: 38px; border-radius: var(--radius); }
-.index-icon .manual-picture { --side: 28px; }
-.index-row:hover > .index-icon > span { background: var(--band-hover); }
-.index-row.is-here > .index-icon > span { background: var(--chosen-soft); }
+.index-row { flex: none; position: relative; height: var(--row); }
+.index-link { display: flex; align-items: center; height: 100%; overflow: hidden; white-space: nowrap; }
+.index-picture { flex: none; display: grid; place-items: center; width: var(--rail); height: 100%; }
+.index-picture .manual-picture { --side: var(--list-picture); }
+.index-title { padding-left: var(--space-4); font-size: var(--size-lead); font-weight: var(--weight-control); transition: opacity .12s; }
 
-/* The names, clipped by the width that the list has left. */
-.index-names { flex: 1; min-width: 0; overflow: hidden; transition: opacity .12s; }
-.index-names > div { display: flex; flex-direction: column; justify-content: center; box-sizing: border-box; width: calc(100cqw - var(--rail)); height: 100%; padding: 0 var(--space-12) 0 var(--space-4); }
-.manual-index .index-title { align-self: flex-start; padding: 0 var(--space-6); border-radius: var(--radius); color: var(--text); font-weight: var(--weight-strong); }
-.index-parts { display: flex; flex-wrap: wrap; column-gap: var(--space-4); font-size: 13px; line-height: 18px; }
-.index-parts .index-part { padding: 0 var(--space-6); border-radius: var(--radius); }
-.index-parts code { font-size: 12.5px; }
-.index-names :is(.index-title, .index-part):is(:hover, .is-chosen) { background: var(--band-hover); color: var(--text); }
-.index-row.is-here .index-names .index-title, .manual-index .index-part.is-here { color: var(--accent-text); }
-.index-part.is-here { font-weight: var(--weight-strong); }
+/* Pointed at, or chosen with the arrows: the gray, and the picture in white. */
+.index-row:hover > .index-link, .index-link.is-chosen { background: var(--gray); }
+:is(.index-row:hover, .index-row.is-here) > .index-link .manual-picture, .index-link.is-chosen .manual-picture { --pic-main: var(--text); --pic-soft: var(--weak); --pic-key: var(--text); }
+:is(.index-row:hover, .index-row.is-here) > .index-link .app-cell { filter: grayscale(1) !important; }
+.index-row.is-here > .index-link .index-title { color: var(--accent-text); font-weight: var(--weight-strong); }
 
 /* ——— Folded ——— */
 
 .manual-drawer:not([data-shows="list"]) .manual-index { width: var(--rail); overflow: visible; box-shadow: 1px 0 0 var(--hover); }
-.manual-drawer:not([data-shows="list"]) .index-names { opacity: 0; pointer-events: none; }
-.manual-drawer[data-shows="list"] :is(.index-tip, .index-short, .index-menu, .index-icons) { display: none; }
+.manual-drawer:not([data-shows="list"]) .index-title { opacity: 0; }
 
-/* 12 and 16 · The name under the pointer. */
-.index-tip { display: none; position: absolute; z-index: 3; left: calc(100% + var(--space-6)); top: 50%; padding: var(--space-4) var(--space-8); background: var(--pop); color: var(--text); border-radius: var(--radius); box-shadow: 0 2px 10px #0006; font-size: var(--size-small); line-height: var(--line-text); white-space: nowrap; transform: translateY(-50%); pointer-events: none; }
-.index-row:has(> .index-icon:hover) > .index-tip, .index-part:hover > .index-tip { display: block; }
-
-/* 13 · A short name under each picture. */
-.manual-drawer:not([data-shows="list"]) .is-v13 .index-icon { padding-bottom: 13px; box-sizing: border-box; }
-.is-v13 .index-icon > span { height: 32px; }
-.is-v13 .index-icon .manual-picture { --side: 26px; }
-.index-short { position: absolute; left: 0; bottom: 5px; width: var(--rail); color: var(--weak); font-size: 10.5px; line-height: 14px; text-align: center; pointer-events: none; }
-.index-row:is(:hover, .is-here) .index-short { color: var(--text); }
-
-/* 14 · The menu of the parts, against the pictures so that the pointer reaches it without leaving them. */
-.index-menu { display: none; position: absolute; z-index: 3; left: 100%; top: 0; flex-direction: column; box-sizing: border-box; min-width: 200px; padding: var(--space-6); background: var(--pop); border-radius: 0 var(--radius) var(--radius) var(--radius); box-shadow: 4px 6px 18px #0007; white-space: nowrap; }
-.index-menu.is-low { top: auto; bottom: 0; border-radius: var(--radius) var(--radius) var(--radius) 0; }
-.index-row:hover > .index-menu { display: flex; }
-.has-chosen .index-row:hover > .index-menu { display: none; }
-.index-menu a { padding: var(--space-4) var(--space-8); border-radius: var(--radius); font-size: var(--size-small); }
-.index-menu .index-title { align-self: stretch; padding: var(--space-4) var(--space-8); font-size: var(--size-text); }
-.manual-index .index-menu .index-part { color: var(--text); }
-.manual-index .index-menu .index-part.is-here { color: var(--accent-text); }
+/* The menu, one shape with its picture: the name of the section stands on the row of the picture, its parts
+   under it, or over it at the bottom of the drawer. */
+.index-menu { display: none; position: absolute; z-index: 3; left: 100%; top: 0; flex-direction: column; min-width: 190px; background: var(--gray); box-shadow: 6px 6px 16px -4px #0007; white-space: nowrap; }
+.index-menu.is-low { top: auto; bottom: 0; flex-direction: column-reverse; }
+.manual-drawer:not([data-shows="list"]) .index-row:hover > .index-menu { display: flex; }
+.has-chosen .index-row:hover > .index-menu.index-menu { display: none; }
+.index-name { display: flex; align-items: center; height: var(--row); padding: 0 var(--space-24) 0 var(--space-8); font-weight: var(--weight-strong); }
+.index-parts { padding: 0 0 var(--space-8); }
+.is-low .index-parts { padding: var(--space-8) 0 0; }
+.index-part { display: block; padding: var(--space-4) var(--space-24) var(--space-4) var(--space-8); font-size: var(--size-small); }
 .index-menu a:hover { background: var(--hover); }
-.is-v14 .index-row:hover > .index-icon { background: var(--pop); }
+.manual-index .index-part.is-here { color: var(--accent-text); font-weight: var(--weight-strong); }
+:root[data-parts="none"] .index-parts { display: none; }
 
-/* 15 · The titles back over the text, after a moment, so that a pointer on its way opens nothing. */
-.manual-drawer:not([data-shows="list"]) .is-v15:hover:not(.has-chosen) { width: 250px; overflow: hidden; box-shadow: 6px 0 18px #0007; transition-delay: .12s; }
-.manual-drawer:not([data-shows="list"]) .is-v15:hover:not(.has-chosen) .index-names { opacity: 1; pointer-events: auto; transition-delay: .16s; }
-.manual-drawer:not([data-shows="list"]) .is-v15 .index-parts { display: none; }
+/* ——— The section read ——— */
 
-/* 16 · The pictures closer together, to leave room for those of the parts read. */
-.is-v16 .index-row { transition: height var(--fold); }
-.manual-drawer:not([data-shows="list"]) .is-v16 .index-row { height: 37px; }
-.manual-drawer:not([data-shows="list"]) .is-v16 .index-row.is-here { height: calc(43px + var(--parts) * 26px); }
-.manual-drawer:not([data-shows="list"]) .is-v16 .index-icon { height: 37px; }
-.is-v16 .index-icon > span { height: 34px; }
-.index-icons { display: none; position: absolute; left: 0; top: 37px; width: var(--rail); }
-.index-row.is-here > .index-icons { display: block; }
-.index-icons .index-part { position: relative; display: grid; place-items: center; width: 34px; height: 26px; margin: 0 auto; border-radius: var(--radius); }
-.index-icons .index-part:hover { background: var(--band-hover); }
-.index-icons .index-part.is-here { background: var(--chosen-soft); }
-.index-icons .manual-picture { --side: 20px; }
+.manual-drawer[data-mark="a"] .is-here > .index-link { background: var(--gray); }
+.manual-drawer[data-mark="a"] .is-here > .index-link .manual-picture.manual-picture { --pic-key: var(--accent); }
+.manual-drawer[data-mark="b"] .is-here > .index-link .manual-picture.manual-picture { --pic-main: var(--accent); --pic-soft: color-mix(in srgb, var(--accent) 45%, transparent); --pic-key: var(--accent); }
+.manual-drawer[data-mark="c"] .is-here > .index-link { background: var(--gray); box-shadow: inset 3px 0 0 var(--accent); }
+.manual-drawer[data-mark="d"] .is-here::after { content: ""; position: absolute; inset: 0 -2px 0 auto; width: 3px; background: var(--accent); }
+.manual-drawer[data-mark="d"][data-shows="list"] .is-here::after { display: none; }
 
-@media (prefers-reduced-motion: reduce) { .manual-index, .index-names, .index-row { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { .manual-index, .index-title { transition: none !important; } }
 
 /* Before the drawer opens: the status bar of the code names the word under the cursor, and the key that
    explains it. */

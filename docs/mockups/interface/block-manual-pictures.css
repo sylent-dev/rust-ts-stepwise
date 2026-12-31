@@ -1,24 +1,14 @@
-/* The pictures of the contents of the manual (step 27l, open): a square of the side its card gives. */
+/* The pictures of the list of the manual (step 27l, open): a square, its side given by the list. The three inks,
+   grays at rest; the robot stays in grays. */
 
-.manual-picture { --side: 48px; position: relative; flex: none; display: block; width: var(--side); height: var(--side); }
-.manual-picture > svg, .manual-picture > img { display: block; width: 100%; height: 100%; overflow: visible; }
-.picture-robot { position: absolute; left: calc(var(--side) * var(--at)); top: calc(var(--side) * (1 - var(--part)) / 2); }
-.picture-robot .app-cell { --cell: calc(var(--side) * var(--part)); display: block; }
-.manual-picture text { font-family: var(--font-code); font-weight: 700; text-anchor: middle; }
-
-/* The three inks, grays at rest. The robot stays in grays. */
-.manual-picture { --pic-main: var(--weak); --pic-soft: color-mix(in srgb, var(--weak) 45%, transparent); --pic-key: color-mix(in srgb, var(--text) 55%, var(--weak)); }
-/* Under the pointer, the whole picture in white; where the learner reads, its idea in amber. */
-:is(.index-row:hover > .index-icon, .index-part:hover, .is-here > .index-icon, .index-part.is-here) .manual-picture { --pic-main: var(--text); --pic-soft: var(--weak); --pic-key: var(--text); }
-:is(.index-row.is-here > .index-icon, .index-part.is-here) .manual-picture.manual-picture { --pic-key: var(--accent); }
-.manual-picture > svg :is(rect, circle, text, path) { fill: var(--ink); transition: fill .2s, stroke .2s; }
+.manual-picture { --side: 28px; --pic-main: var(--weak); --pic-soft: color-mix(in srgb, var(--weak) 45%, transparent); --pic-key: color-mix(in srgb, var(--text) 55%, var(--weak)); position: relative; flex: none; display: block; width: var(--side); height: var(--side); }
+.manual-picture > svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.manual-picture > svg :is(rect, circle, text, path) { fill: var(--ink); }
 .manual-picture > svg .is-line { fill: none; stroke: var(--ink); stroke-linecap: round; stroke-linejoin: round; }
+.manual-picture text { font-family: var(--font-code); font-weight: 700; text-anchor: middle; }
 .ink-main { --ink: var(--pic-main); }
 .ink-soft { --ink: var(--pic-soft); }
 .ink-key { --ink: var(--pic-key); }
-.ink-red { --ink: var(--paint-red); }
-.ink-yellow { --ink: var(--paint-yellow); }
-.ink-blue { --ink: var(--paint-blue); }
-.manual-picture :is(img, .app-cell) { filter: grayscale(1) brightness(.72); }
-:root[data-theme="day-desk"] .manual-picture :is(img, .app-cell) { filter: grayscale(1) opacity(.6); }
-.index-row:is(:hover, .is-here) .index-icon .app-cell, .index-part:is(:hover, .is-here) :is(img, .app-cell) { filter: grayscale(1) !important; }
+.picture-robot { position: absolute; left: calc(var(--side) * var(--at)); top: calc(var(--side) * (1 - var(--part)) / 2); }
+.picture-robot .app-cell { --cell: calc(var(--side) * var(--part)); display: block; filter: grayscale(1) brightness(.72); }
+:root[data-theme="day-desk"] .picture-robot .app-cell { filter: grayscale(1) opacity(.6); }

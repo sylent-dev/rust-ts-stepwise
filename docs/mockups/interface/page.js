@@ -5,7 +5,12 @@
 const VARIANTS = {
   theme: { label: "Style", options: Object.fromEntries(Object.entries(INTERFACE_STYLES).map(([key, style]) => [key, style.title])), fallback: Object.keys(INTERFACE_STYLES)[0] },
   // Step 27l, in the section The contents in the drawer of the manual.
-  contents: { label: "The list once folded", options: { v12: "12 · Icons alone", v13: "13 · Icons and names", v14: "14 · A menu of the parts", v15: "15 · The list comes back", v16: "16 · The parts under their section" }, fallback: "v14" },
+  mark: { label: "The section read", options: { a: "A · One gray", b: "B · Amber alone", c: "C · Amber edge", d: "D · Amber on the line" }, fallback: "b" },
+  parts: { label: "The parts", options: { menu: "In the menu alone", none: "Nowhere" }, fallback: "menu" },
+  rail: { label: "Width of the pictures", range: { min: 44, max: 64, step: 1 }, unit: "px", variable: "--list-rail", fallback: "52" },
+  row: { label: "Height of a row", range: { min: 44, max: 61, step: 1 }, unit: "px", variable: "--list-row", fallback: "52" },
+  picture: { label: "Pictures", range: { min: 18, max: 38, step: 1 }, unit: "px", variable: "--list-picture", fallback: "28" },
+  gray: { label: "Gray", range: { min: 3, max: 20, step: 1 }, unit: "%", variable: "--list-gray", fallback: "8" },
   looked: { label: "A word opens", options: { entry: "At its entry alone", section: "In its whole section" }, fallback: "entry" },
 };
 
