@@ -4,8 +4,8 @@ import { dayOf, dayText } from '#lib/day.ts';
 import { LANGUAGE, t } from '#lib/i18n.ts';
 
 /**
- * Since when a journal runs, as `now` sees it: `since 14:02`, and with its day when it started on
- * another one, `since 21 January 2027 at 14:02`. The hours go from 00 to 23 in every language.
+ * When a journal started, as `now` sees it: `started at 14:02`, and with its day when it is another
+ * one, `started on 21 January 2027 at 14:02`. The hours go from 00 to 23 in every language.
  */
 export function startedText(startedAt: Date, now: Date): string {
 	const time = new Intl.DateTimeFormat(LANGUAGE, {
@@ -14,6 +14,6 @@ export function startedText(startedAt: Date, now: Date): string {
 		hourCycle: 'h23'
 	}).format(startedAt);
 	return startedAt.toDateString() === now.toDateString()
-		? t('journal-since-time', { time })
-		: t('journal-since-day', { day: dayText(dayOf(startedAt)), time });
+		? t('journal-started-time', { time })
+		: t('journal-started-day', { day: dayText(dayOf(startedAt)), time });
 }

@@ -7,6 +7,7 @@
 	import { page } from '$app/state';
 	import { t } from '#lib/i18n.ts';
 	import { currentJournal } from './current-journal.svelte.ts';
+	import JournalDot from './journal-dot.svelte';
 
 	/** Whether the page of the journal is the one shown: its mark stays lit there. */
 	const here = $derived(page.route.id === '/journal');
@@ -21,7 +22,7 @@
 		aria-label={t('journal-mark-tip')}
 		aria-current={here ? 'page' : undefined}
 	>
-		<span class="dot"></span>
+		<JournalDot />
 		{t('journal-mark')}
 	</a>
 {/if}
@@ -40,14 +41,5 @@
 	.mark[aria-current] {
 		background: var(--band-hover);
 		color: var(--text);
-	}
-
-	/* A dot of the size of the one of the page, drawn by eye on the mock-up. */
-	.dot {
-		flex: none;
-		width: 7px;
-		height: 7px;
-		border-radius: 50%;
-		background: currentColor;
 	}
 </style>

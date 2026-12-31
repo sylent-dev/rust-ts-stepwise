@@ -905,20 +905,20 @@ journal-start = Start the journal
 # The state of the journal, in bold, before `journal-written` or `journal-nothing`.
 journal-running = The journal is running
 journal-full = The journal is full
-# Since when it runs, when it started today, then another day.
+# When it started: today, then another day.
 # $time (String): the hour and the minutes, `14:02`.
 # $day (String): the day, `app-day`: `21 January 2027`.
-journal-since-time = since { $time }
-journal-since-day = since { $day } at { $time }
-# $since (String): `journal-since-time` or `journal-since-day`.
+journal-started-time = started at { $time }
+journal-started-day = started on { $day } at { $time }
+# $started (String): `journal-started-time` or `journal-started-day`.
 # $count (Number): how many events it holds.
-journal-written = { $since } · { $count ->
+journal-written = { $started } · { $count ->
         [one] { $count } event
        *[other] { $count } events
     }
 journal-nothing = nothing written down yet: open a level
 # Under the state, when the journal is full, then when the browser refuses to keep it, full or not.
-journal-full-note = It keeps everything up to now, and writes down no more: export it.
+journal-full-note = It keeps what it has, and writes down no more: export it.
 journal-refused-note = This browser cannot keep the journal: export it before you close or reload this page.
 journal-export = Export the journal
 # $name (String): the name of the file, `stepwise-a7f3c2.json`, in the font of the code.

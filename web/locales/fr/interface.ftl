@@ -503,10 +503,10 @@ storage-refused-hide = Masquer jusqu’à la prochaine visite
 ## button **All levels** is `screen-home`.
 
 journal-title = Journal de séance
-journal-lead = Il note ce qui se passe dans le jeu pendant une séance, pour trouver où Stepwise bloque les débutants.
+journal-lead = Il note ce qui se passe dans le jeu pendant une séance, pour trouver où Stepwise bloque les élèves.
 journal-promise = C’est le jeu qu’on teste, pas toi.
 journal-keeps = Ce qu’il garde
-journal-keeps-levels = Les niveaux ouverts et les niveaux réussis
+journal-keeps-levels = Les niveaux que tu ouvres et ceux que tu réussis
 journal-keeps-programs = Les programmes que tu exécutes : leurs erreurs, leurs pas, leur fin
 journal-keeps-cells = Les cases parcourues par le robot
 journal-keeps-help = Les indices et le manuel, quand tu les ouvres
@@ -520,14 +520,14 @@ journal-note = Rien n’est envoyé : le journal reste dans ce navigateur, et n
 journal-start = Démarrer le journal
 journal-running = Le journal est en cours
 journal-full = Le journal est plein
-journal-since-time = depuis { $time }
-journal-since-day = depuis le { $day } à { $time }
-journal-written = { $since } · { $count ->
+journal-started-time = démarré à { $time }
+journal-started-day = démarré le { $day } à { $time }
+journal-written = { $started } · { $count ->
         [one] { $count } événement
        *[other] { $count } événements
     }
 journal-nothing = rien de noté pour l’instant : ouvre un niveau
-journal-full-note = Il garde tout jusqu’ici, et ne note plus rien : exporte-le.
+journal-full-note = Il garde ce qu’il a déjà noté, et ne note plus rien : exporte-le.
 journal-refused-note = Ce navigateur ne peut pas garder le journal : exporte-le avant de fermer ou de recharger cette page.
 journal-export = Exporter le journal
 journal-file = Son fichier : { $name }

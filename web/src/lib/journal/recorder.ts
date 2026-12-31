@@ -10,7 +10,7 @@
 // What the browser refuses to keep, blocked or full, waits here while the page is open: the events
 // that it refused of a journal that it holds, or the whole journal when it refused its start.
 
-import { type Backend, openStore, type Store } from '#lib/storage/store.ts';
+import { type Backend, hasFields, openStore, type Store } from '#lib/storage/store.ts';
 import {
 	eventOf,
 	type Happening,
@@ -33,6 +33,21 @@ interface Waiting {
 	readonly journal: Journal;
 	/** Whether they are all its events: the browser holds nothing of it, refused as it started. */
 	readonly whole: boolean;
+}
+
+/**
+ * Whether the last event that the browser holds is this program already, known by when it started:
+ * Firefox may cut the code of a closing tab short once the program is written, and its end is then
+ * told again (see `#end` in level-screen/program.ts).
+ */
+function isToldAgain(happening: Happening, held: Journal | undefined): boolean {
+	const last = held?.events.at(-1);
+	return (
+		happening.type === 'program' &&
+		hasFields(last) &&
+		last.type === 'program' &&
+		last.startedAt === happening.startedAt.toISOString()
+	);
 }
 
 export class Recorder {
@@ -67,7 +82,10 @@ export class Recorder {
 		forgetJournal(this.#store);
 	}
 
-	/** Writes down what happens now; nothing while no journal runs, nor once it is full. */
+	/**
+	 * Writes down what happens now; nothing while no journal runs, nor once it is full. A program
+	 * told again is written once.
+	 */
 	note(happening: Happening): void {
 		const held = loadJournal(this.#store);
 		const journal = this.#runningOver(held);
@@ -78,6 +96,7 @@ export class Recorder {
 		}
 		// Once it is full, it still tries again to save what waits.
 		if (isFull(journal) && !journal.refused) return;
+		if (isToldAgain(happening, held)) return;
 		this.#save(withEvents(journal, [eventOf(happening)]), held);
 	}
 

@@ -84,7 +84,7 @@ test('Started on its page, the journal marks every tab until it is cleared there
 
 	// What another tab writes is counted at once.
 	await other.getByRole('link', { name: 'Sandbox', exact: true }).click();
-	await expect(journalOf(page)).toContainText(/since \d\d:\d\d · 1 event\b/);
+	await expect(journalOf(page)).toContainText(/started at \d\d:\d\d · 1 event\b/);
 	await expect(button(page, 'Export the journal')).toBeEnabled();
 
 	await button(page, 'Clear the journal…').click();
@@ -117,7 +117,7 @@ test('The file holds what was written down, and the journal goes on', async ({ p
 	await expect(control(page, 'Pause')).toBeVisible();
 	// The mark leaves the sandbox, whose program it stops: the page counts it at once.
 	await markOf(page).click();
-	await expect(journalOf(page)).toContainText('since 21 January 2027 at');
+	await expect(journalOf(page)).toContainText('started on 21 January 2027 at');
 	await expect(journalOf(page)).toContainText('· 2 events');
 	const { name, file } = await exported(page);
 	expect(name).toBe('stepwise-a7f3c2.json');
@@ -154,6 +154,11 @@ test('A browser that blocks its storage keeps the journal while the page is open
 	await button(page, 'Start the journal').click();
 	await expect(journalOf(page).getByRole('status')).toHaveText(
 		'This browser cannot keep the journal: export it before you close or reload this page.'
+	);
+	// The block that takes the keyboard says it too: a screen reader reads it as the journal starts.
+	await expect(journalOf(page)).toBeFocused();
+	await expect(journalOf(page)).toHaveAccessibleDescription(
+		/^This browser cannot keep the journal/
 	);
 	// One warning for one browser: the banner of the progress is for the other screens.
 	const banner = page.getByText(/^Your progress cannot be saved/);

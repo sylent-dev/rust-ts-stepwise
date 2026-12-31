@@ -82,6 +82,27 @@ describe('the recorder of the journal', () => {
 		expect(browser.held).toEqual({});
 	});
 
+	it('writes once a program told again, and each of two programs that look alike', () => {
+		const browser = browserWith(savedJournal());
+		const recorder = new Recorder(browser.open);
+		/** A program stopped, started at this second. */
+		const stopped = (second: number): Happening => ({
+			type: 'program',
+			level: 'sandbox',
+			by: 'run',
+			startedAt: new Date(Date.UTC(2027, 0, 21, 13, 5, second)),
+			end: 'stopped',
+			errors: [],
+			steps: 3,
+			cells: 0
+		});
+		recorder.note(stopped(1));
+		recorder.note(stopped(1));
+		expect(browser.levels()).toHaveLength(1);
+		recorder.note(stopped(2));
+		expect(browser.levels()).toHaveLength(2);
+	});
+
 	it('writes no more once the journal is full, and keeps what it has', () => {
 		const events = Array.from({ length: MOST_EVENTS - 1 }, () => ({ level: 'old' }));
 		const browser = browserWith(savedJournal({ events }));

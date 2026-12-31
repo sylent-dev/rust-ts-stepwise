@@ -11,6 +11,7 @@
 	import Confirmation from '#lib/shell/confirmation.svelte';
 	import Header from '#lib/shell/header.svelte';
 	import { clearJournal, currentJournal, startJournal } from './current-journal.svelte.ts';
+	import JournalDot from './journal-dot.svelte';
 	import { journalFileName, journalFileText } from './journal-file.ts';
 	import { isFull } from './journal.ts';
 	import { startedText } from './started-text.ts';
@@ -109,20 +110,31 @@
 			<strong>{t('journal-promise')}</strong>
 		</p>
 		{#if journal}
-			<section class="state" tabindex="-1" aria-labelledby="{id}-status" bind:this={runningBlock}>
+			<section
+				class="state"
+				tabindex="-1"
+				aria-labelledby="{id}-status"
+				aria-describedby={warning === undefined ? undefined : `${id}-warning`}
+				bind:this={runningBlock}
+			>
 				<p class="status" id="{id}-status">
-					<span class="dot"></span>
+					<JournalDot />
 					<strong>{full ? t('journal-full') : t('journal-running')}</strong>
 					<span class="written">
 						{count === 0
 							? t('journal-nothing')
-							: t('journal-written', { since: startedText(journal.startedAt, new Date()), count })}
+							: t('journal-written', {
+									started: startedText(journal.startedAt, new Date()),
+									count
+								})}
 					</span>
 				</p>
-				<!-- Always in the page, empty while nothing is wrong: a screen reader announces what
-				     changes in a region it already knows, as when another tab fills the journal. -->
+				<!-- There as long as the journal runs, empty while nothing is wrong: a screen reader
+				     announces what changes in a region it already knows, as when another tab fills the
+				     journal. A warning there as the journal starts is read with the block, which takes
+				     the keyboard. -->
 				<div role="status">
-					{#if warning !== undefined}<p class="warning">{warning}</p>{/if}
+					{#if warning !== undefined}<p class="warning" id="{id}-warning">{warning}</p>{/if}
 				</div>
 				<div class="buttons">
 					<button
@@ -244,15 +256,6 @@
 		display: flex;
 		align-items: center;
 		gap: var(--space-8);
-	}
-
-	/* The dot of the mark, in the header above it. */
-	.dot {
-		flex: none;
-		width: 7px;
-		height: 7px;
-		border-radius: 50%;
-		background: currentColor;
 	}
 
 	.written {
