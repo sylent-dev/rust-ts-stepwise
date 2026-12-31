@@ -10,8 +10,8 @@ const isDark = color => luminance(color) < .09;
 const tierOf = (light, limits, values) => values[limits.findIndex(limit => light > limit)] ?? values.at(-1);
 
 // Eyes that look: an iris, a pupil turned toward the middle, a glint; wide open, the pupil shrinks.
-const lookingEye = ({ iris, pupil, wide = 3.7, high = 4, line = 5.5, more = () => "" }) => (view, [x, y, z], mood, way) => isLine(mood) ? eyeLines(view, [x, y, z], mood, way, iris, line)
-  : view.face(view.oval([x, y, z], wide, mood === "wow" ? high * 1.15 : high), iris) + view.face(view.oval([x - way * .5, y - .2, z], wide * (mood === "wow" ? .4 : .52), high * (mood === "wow" ? .5 : .68)), pupil)
+const lookingEye = ({ iris, pupil, wide = 3.7, high = 4, line = 5.5, gaze = [0, 0], more = () => "" }) => (view, [x, y, z], mood, way) => isLine(mood) ? eyeLines(view, [x, y, z], mood, way, iris, line)
+  : view.face(view.oval([x, y, z], wide, mood === "wow" ? high * 1.15 : high), iris) + view.face(view.oval([x - way * .5 + gaze[0], y - .2 + gaze[1], z], wide * (mood === "wow" ? .4 : .52), high * (mood === "wow" ? .5 : .68)), pupil)
     + view.face(view.oval([x - wide * .3, y + high * .4, z], wide * .29, high * .3), "#fff") + more(view, [x, y, z], mood, way);
 // Lines that run to the action, from the edges toward the middle; `color` gives the color of each.
 const rushing = ({ count, inner, wide, color, salt = 0, middle = [200, 134] }) => Array.from({ length: count }, (_, index) => {

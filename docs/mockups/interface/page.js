@@ -1,16 +1,18 @@
 // The tabs of the page and its sections. The address keeps the choices (?theme=…).
 
 // One control per open decision; `fallback` is the choice shown by default. Tabs by default; `select`
-// is a list and `range` a slider, both setting the CSS `variable` at once, without redrawing the page; a slider
-// that no variable can follow says what it `redraws`.
+// is a list and `range` a slider, both setting the CSS `variable` at once, without redrawing the page; a choice
+// that changes one block alone says how it `redraws` it.
 const VARIANTS = {
   theme: { label: "Style", options: Object.fromEntries(Object.entries(INTERFACE_STYLES).map(([key, style]) => [key, style.title])), fallback: Object.keys(INTERFACE_STYLES)[0] },
   numbers: { label: "Numbers of the class", near: "class", options: { back: "13 · Backs in", straight: "14 · Straight in" }, fallback: "straight" },
-  cartoon: { label: "Board", near: "story", options: { board: "43 · Amber", boardwhite: "52 · White", boardmanga: "53 · Manga", boardmangaamber: "54 · Manga on amber", boardpen: "55 · Pen and ink" }, fallback: "board" },
-  boardline: { label: "Board, border", near: "story", variable: "--board-line", unit: "px", range: { min: 0, max: 10, step: .5 }, fallback: "5" },
-  boardthick: { label: "Board, thickness", near: "story", redraws: () => redrawBoards(), range: { min: 2, max: 26, step: 1 }, fallback: "12" },
-  boardsoft: { label: "Shadow of the board, softness", near: "story", redraws: () => redrawBoards(), range: { min: 0, max: 30, step: 1 }, fallback: "14" },
-  boardsun: { label: "Sun, how far it comes in", near: "story", redraws: () => redrawBoards(), range: { min: .6, max: 2.8, step: .1 }, fallback: "2.3" },
+  filmcamera: { label: "Camera", near: "film", redraws: () => playPark(), options: { afar: "56 · From afar", map: "57 · From the map", facing: "58 · Facing the door", beside: "59 · Beside it" }, fallback: "afar" },
+  boardline: { label: "Board, border", near: "film", variable: "--board-line", unit: "px", range: { min: 0, max: 10, step: .5 }, fallback: "5" },
+  boardthick: { label: "Board, thickness", near: "film", redraws: () => redrawBoards(), range: { min: 2, max: 26, step: 1 }, fallback: "12" },
+  boardsoft: { label: "Shadow of the board, softness", near: "film", redraws: () => redrawBoards(), range: { min: 0, max: 30, step: 1 }, fallback: "14" },
+  filmpace: { label: "Film, speed", near: "film", unit: " ×", range: { min: .5, max: 1.6, step: .05 }, fallback: "1" },
+  boardsun: { label: "Sun, how far it comes in", near: "film", redraws: () => redrawBoards(), range: { min: .6, max: 2.8, step: .1 }, fallback: "2.3" },
+  boardhaze: { label: "Sun, softness", near: "film", redraws: () => redrawBoards(), range: { min: 0, max: 25, step: 1 }, fallback: "7" },
   classband: { label: "Band", near: "class", options: { amber: "16 · Amber", quiet: "17 · Quiet", grade: "18 · Takes the color of the result" }, fallback: "quiet" },
   classplace: { label: "Place", near: "class", options: { cells: "19 · Words and nine cells", words: "20 · Words alone" }, fallback: "words" },
   classopinion: { label: "Opinion", near: "class", options: { stamp: "21 · A stamp", light: "22 · A light", none: "23 · In the report alone" }, fallback: "stamp" },
@@ -92,7 +94,9 @@ document.addEventListener("click", event => {
   if (!variant || value === undefined) return;
   chosen[variant] = value;
   keepInAddress();
-  render();
+  if (!VARIANTS[variant].redraws) { render(); return; }
+  for (const tab of document.querySelectorAll(`button[data-variant="${variant}"]`)) tab.setAttribute("aria-pressed", tab.dataset.value === value);
+  VARIANTS[variant].redraws();
 });
 // The sliders of a block back to their first values, without redrawing the page.
 document.addEventListener("click", event => {

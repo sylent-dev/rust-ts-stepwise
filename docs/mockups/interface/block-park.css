@@ -1,0 +1,8 @@
+/* The film of the robot that parks (step 27k4): the canvas fills the stage, the panel uncovers itself over it, its
+   edge drawn in the color of the traces of the maps. */
+.class-stage.park-stage { background: #fff; }
+.park-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.park-edge { position: absolute; z-index: 3; top: 0; bottom: 0; width: 6px; margin-left: -6px; background: var(--accent); opacity: 0; }
+.park-time { width: 1280px; margin-top: 12px; }
+.park-time input { flex: 1; }
+.park-time button { min-width: 72px; }

@@ -12,6 +12,9 @@
 .story figcaption { margin-top: 8px; color: #ced4da; font: 14px/1.45 system-ui, sans-serif; }
 .story figcaption b { display: block; color: #fff; }
 
+.park-cameras { width: 1280px; margin: 0 0 16px; padding: 0; color: #ced4da; font: 14px/1.6 system-ui, sans-serif; list-style: none; }
+.park-cameras b { margin-right: 6px; color: #fff; }
+
 /* The fonts of the titles, side by side. */
 .title-fonts { display: grid; grid-template-columns: repeat(3, 416px); gap: 10px 16px; margin-bottom: 20px; }
 .title-fonts p { margin: 0; padding: 12px 16px; background: #2f3642; border-radius: 6px; color: #fff; font-size: 34px; font-weight: 700; line-height: 1.2; white-space: nowrap; }
