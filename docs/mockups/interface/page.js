@@ -8,12 +8,13 @@ const VARIANTS = {
   dot: { label: "Dot on what the level teaches", options: { off: "Without", on: "With" }, fallback: "off" },
   hint: { label: "F1 in the status bar", options: { off: "Without", on: "With" }, fallback: "off" },
   rail: { label: "Width of the column", range: { min: 44, max: 68, step: 1 }, unit: "px", variable: "--list-rail", fallback: "58" },
-  gray: { label: "Gray of the column", range: { min: 0, max: 20, step: 0.5 }, unit: "%", variable: "--list-gray", fallback: "5" },
+  gray: { label: "Gray of the column", range: { min: 0, max: 20, step: 0.5 }, unit: "%", variable: "--list-gray", fallback: "2" },
   row: { label: "Height of a row", range: { min: 44, max: 61, step: 1 }, unit: "px", variable: "--list-row", fallback: "61" },
-  picture: { label: "Squares", range: { min: 18, max: 40, step: 1 }, unit: "px", variable: "--list-picture", fallback: "28" },
-  corner: { label: "Their corners", range: { min: 0, max: 14, step: 1 }, unit: "px", variable: "--picture-corner", fallback: "1" },
-  outline: { label: "Their outline", range: { min: 1, max: 5, step: 0.25 }, unit: "px", variable: "--picture-outline", fallback: "2.5" },
-  drawing: { label: "Drawings in the squares, in %", range: { min: 70, max: 150, step: 5 }, variable: "--picture-drawing", fallback: "100" },
+  picture: { label: "Squares", range: { min: 18, max: 40, step: 1 }, unit: "px", variable: "--list-picture", fallback: "34" },
+  corner: { label: "Their corners", range: { min: 0, max: 14, step: 1 }, unit: "px", variable: "--picture-corner", fallback: "4" },
+  outline: { label: "Their outline", range: { min: 1, max: 5, step: 0.25 }, unit: "px", variable: "--picture-outline", fallback: "3.25" },
+  drawing: { label: "Drawings in the squares, in %", range: { min: 50, max: 150, step: 5 }, variable: "--picture-drawing", fallback: "70" },
+  menu: { label: "Corners of the menu", range: { min: 0, max: 20, step: 1 }, unit: "px", variable: "--menu-corner", fallback: "6" },
 };
 
 const SLIDERS = Object.keys(VARIANTS).filter(key => VARIANTS[key].range);

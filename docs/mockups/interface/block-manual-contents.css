@@ -1,7 +1,7 @@
 /* The list of the manual in its drawer (step 27l, open), whole, then folded into its pictures: they stay in
-   place, on a column of their own, the titles go and the text shows beside them. The sizes were chosen by the owner on 2026-12-31, on
-   sliders, which stay until the whole is approved. No gray under the pointer (the same day, over one from edge
-   to edge): the picture and its title take the amber of the section read. */
+   place, on a column of their own, the titles go and the text shows beside them. The sizes were chosen by the
+   owner on 2026-12-31, on sliders, which stay until the whole is approved. No gray under the pointer (the same
+   day, over one from edge to edge): the picture and its title take the amber of the section read. */
 
 .manual-drawer-body { --rail: var(--list-rail); --fold: .2s cubic-bezier(.3, .1, .2, 1); flex: 1; position: relative; min-height: 0; container-type: size; }
 .manual-index { --row: max(44px, min(var(--list-row), 10cqh)); position: absolute; z-index: 2; inset: 0 auto 0 0; display: flex; flex-direction: column; box-sizing: border-box; width: 100%; overflow: hidden auto; background: linear-gradient(to right, var(--column) var(--rail), var(--band) var(--rail)); transition: width var(--fold); }
@@ -13,8 +13,8 @@
 .index-title { padding-left: var(--space-16); font-size: var(--size-lead); font-weight: var(--weight-control); transition: opacity .12s; }
 
 /* Pointed at, or chosen with the arrows, then read. */
-.index-row:hover > .index-link, .index-link.is-chosen, .index-row.is-here > .index-link { --pic-main: var(--accent-text); --pic-soft: color-mix(in srgb, var(--accent-text) 45%, transparent); --pic-key: var(--accent-text); --pic-outline: var(--accent-text); }
-:is(.index-row:hover > .index-link, .index-link.is-chosen, .index-row.is-here > .index-link) .index-title, .manual-index .index-menu a:hover, .manual-index .index-part.is-here { color: var(--accent-text); }
+.index-row.is-pointed > .index-link, .index-link.is-chosen, .index-row.is-here > .index-link { --pic-main: var(--accent-text); --pic-soft: color-mix(in srgb, var(--accent-text) 45%, transparent); --pic-key: var(--accent-text); --pic-outline: var(--accent-text); }
+:is(.index-row.is-pointed > .index-link, .index-link.is-chosen, .index-row.is-here > .index-link) .index-title, .manual-index .index-name:hover, .manual-index .index-part.is-here { color: var(--accent-text); }
 .index-row.is-here > .index-link .index-title, .index-part.is-here { font-weight: var(--weight-strong); }
 
 /* ——— Folded ——— */
@@ -22,13 +22,17 @@
 .manual-drawer:not([data-shows="list"]) .manual-index { width: var(--rail); overflow: visible; }
 .manual-drawer:not([data-shows="list"]) .index-title { opacity: 0; }
 
-/* The menu: the name of the section, then its parts (its place: block-manual-contents.js). */
-.index-menu { display: none; position: absolute; z-index: 3; left: 100%; top: 0; flex-direction: column; min-width: 190px; background: var(--pop); border-radius: var(--radius); box-shadow: 0 6px 20px #0007; white-space: nowrap; }
-.manual-drawer:not([data-shows="list"]) .index-row:hover > .index-menu { display: flex; }
-.has-chosen .index-row:hover > .index-menu.index-menu { display: none; }
-.index-name { display: flex; align-items: center; height: var(--row); padding: 0 var(--space-24) 0 var(--space-16); font-weight: var(--weight-strong); }
-.index-parts { padding: 0 0 var(--space-12); }
-.index-part { display: block; padding: var(--space-4) var(--space-24) var(--space-4) var(--space-16); font-size: var(--size-small); }
+/* The menu: the name of the section, on the gray of the search field, then its parts, the one under the pointer
+   on that same gray, darker than the menu (its place: block-manual-contents.js). It also shows while the slider
+   of its corners is used, for the section read. */
+.index-menu { display: none; position: absolute; z-index: 3; left: 100%; top: 0; flex-direction: column; min-width: 190px; overflow: hidden; background: var(--pop); border-radius: var(--menu-corner); box-shadow: 0 6px 20px #0007; white-space: nowrap; }
+.manual-drawer:not([data-shows="list"]) .index-row.is-pointed > .index-menu { display: flex; }
+.has-chosen .index-row.is-pointed > .index-menu.index-menu { display: none; }
+:root:has(#tabs label:is(:hover, :active) [data-variant="menu"]) .manual-drawer:not([data-shows="list"]) .index-row.is-here > .index-menu { display: flex; }
+.index-name { display: flex; align-items: center; height: var(--row); padding: 0 var(--space-24) 0 var(--space-16); background: var(--field); font-weight: var(--weight-strong); }
+.index-parts { padding: var(--space-8) 0; }
+.index-part { display: block; padding: var(--space-6) var(--space-24) var(--space-6) var(--space-16); font-size: var(--size-small); }
+.index-part:hover { background: var(--field); }
 
 /* An idea: a dot on the picture of a section that the level teaches, as the ones of a message not read. */
 .is-fresh .index-picture { position: relative; }
