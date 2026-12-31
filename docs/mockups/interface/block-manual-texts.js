@@ -41,7 +41,7 @@ function manualMapOf(description) {
 
 // An example: its code and the map where it plays, or its code alone when it has no map.
 // The longest line, in characters, that the code holds beside its map in the drawer of a window of 1280 pixels.
-const MANUAL_BESIDE_MAP = 33;
+const MANUAL_BESIDE_MAP = 32;
 function manualTextExample(id, code, map) {
   const lines = code.split("\n");
   if (!map) return `<div class="manual-example is-code-alone"><div class="manual-code"><pre>${lines.map(line => `<span class="manual-line">${highlightCode(line) || " "}</span>`).join("")}</pre></div></div>`;

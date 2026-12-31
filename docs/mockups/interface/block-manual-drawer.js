@@ -33,11 +33,14 @@ const manualDrawerSection = drawer => drawer.dataset.place.split("#")[0];
 function manualDrawerDraw(drawer, { picked = 0 } = {}) {
   const query = manualDrawerField(drawer).value.trim();
   const list = drawer.querySelector(".manual-drawer-list");
+  const wasList = drawer.dataset.shows === "list";
   drawer.dataset.shows = query ? "results" : "listing" in drawer.dataset ? "list" : "text";
   list.innerHTML = query ? manualResults(query, picked, drawer.dataset.language) : "";
   list.hidden = !query;
   list.scrollTop = 0;
   manualDrawerMark(drawer);
+  // Folded by the keys, the list forgets the row that the pointer was on: its menu comes at the next move.
+  if (wasList && drawer.dataset.shows !== "list" && !drawer.querySelector(".manual-index.has-chosen") && drawer.contains(manualPointed)) manualPointAt(null);
 }
 
 // The section and the part that the learner reads, marked in the list, whole or folded.
@@ -131,7 +134,7 @@ document.addEventListener("click", event => {
   const drawer = event.target.closest?.(".manual-drawer");
   const link = event.target.closest?.("a[data-place]");
   if (!drawer || !link || link.classList.contains("manual-result")) return;
-  // Chosen, the list stays folded until the pointer leaves it.
+  // Chosen, a section shows no menu until the pointer goes to another one, or leaves the list.
   link.closest(".manual-index")?.classList.add("has-chosen");
   link.closest(".manual-index")?.classList.remove("is-swept");
   const { shows, unread } = drawer.dataset;

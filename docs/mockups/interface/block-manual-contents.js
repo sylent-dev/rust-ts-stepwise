@@ -34,12 +34,24 @@ const manualPointAt = row => {
   row.classList.add("is-pointed");
   manualMenuPlace(row);
 };
+// The pointer leaves the window, where it moves unseen.
+document.documentElement.addEventListener("pointerleave", () => {
+  clearTimeout(manualResting);
+  manualPointAt(null);
+});
 document.addEventListener("pointermove", event => {
   const row = event.target.closest?.(".manual-index .index-row") ?? null;
   const toTheMenu = event.clientX > manualPointerX && manualPointed && row && !row.closest('[data-shows="list"]');
   manualPointerX = event.clientX;
   clearTimeout(manualResting);
-  if (row === manualPointed) return;
-  if (toTheMenu) manualResting = setTimeout(() => manualPointAt(row), MANUAL_MENU_REST);
+  // A title, which goes as the list folds, opens nothing.
+  if (row === manualPointed || row && !row.closest('[data-shows="list"]') && !event.target.closest(".index-picture, .index-menu")) return;
+  // Another section than the one just chosen, whose menu alone is held back.
+  const chosen = row?.closest(".manual-index.has-chosen");
+  if (chosen) {
+    manualPointAt(null);
+    chosen.classList.remove("has-chosen");
+  }
+  if (toTheMenu && !chosen) manualResting = setTimeout(() => manualPointAt(row), MANUAL_MENU_REST);
   else manualPointAt(row);
 });
