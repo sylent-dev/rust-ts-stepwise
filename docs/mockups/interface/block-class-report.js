@@ -6,20 +6,6 @@ const CLASS_REPORT = CLASS_CHECKS.length * 2;
 const CLASS_STOPS = CLASS_REPORT + 3;
 const classStep = step => ({ check: CLASS_CHECKS[Math.floor(step / 2)], shown: step % 2 === 1, isReport: step === CLASS_REPORT, isBye: step > CLASS_REPORT });
 
-// One point of the inspection: the question first, for the class to guess, then the measure and the opinion.
-function checkPanel(step) {
-  const { check, shown } = classStep(step);
-  const at = Math.floor(step / 2);
-  const answer = !shown ? `<b class="is-unknown">?</b>` : check.name ? `<b class="is-name">${check.name}</b>` : `<b data-count="${check.value}">${classDigits(check.value)}</b>`;
-  return `<p class="check-place">Point de contrôle ${at + 1} / ${CLASS_CHECKS.length}</p>
-    <h1>${check.part}</h1>
-    <p class="check-asks">${inFrench(check.asks)}</p>
-    <div class="check-answer">${answer}<span>${shown ? check.label : "&nbsp;"}</span></div>
-    <p class="check-like">${shown ? inFrench(check.like) : "&nbsp;"}</p>
-    <div class="check-foot"><p class="check-opinion is-${check.grade} ${shown ? "" : "is-waiting"}"><i></i>${check.opinion}</p>
-      <button type="button" class="app-primary" data-class="next">${!shown ? "Contrôler" : at === CLASS_CHECKS.length - 1 ? "Voir le rapport" : "Point suivant"}</button></div>`;
-}
-
 // The report whole, a sheet of the same family as the licence to drive the robot, with its stamp.
 const classReport = () => `<div class="report-sheet">
   <div class="report-head"><span>Contrôle technique du robot</span><img src="world-elements/daylight/logo.svg" alt=""></div>
@@ -27,7 +13,7 @@ const classReport = () => `<div class="report-sheet">
     `<li><small>${part}</small><b>${name ?? classDigits(value)}</b><span>${label}</span><em class="is-${grade}"><i></i>${opinion}</em></li>`).join("")}</ol>
   <div class="report-result"><p><b>${CLASS_DONE}</b> niveaux terminés</p><small>Tous ensemble, vous avez fait le jeu entier plus de 3 fois.</small></div>
   <div class="report-stamp">Favorable</div>
-</div><button type="button" class="app-primary report-next" data-class="next">Fin du contrôle</button>`;
+</div><button type="button" class="goal-go check-go" data-class="next"><span>Fin du contrôle</span></button>`;
 
 // The parts of the robot seen from above, in the frame of robot.svg (64 by 64): what lights up on it when its
 // part is inspected.

@@ -1,23 +1,25 @@
-/* The garage: a plain floor and a bay. At rest, the robot is in its bay, on the left of the point read. */
+/* The garage: the grid of the maps. The camera shows the robot in the middle of the room that the panel of the
+   point leaves, then in the middle of the page for its farewell. */
+.class-stage {
+  --camera-point: translate(calc((512 * (1 - var(--class-panel) / 100) - 512 * var(--class-robot)) * 1px), calc((234 - 312 * var(--class-robot)) * 1px)) scale(var(--class-robot));
+  --camera-bye: translate(-256px, -138px) scale(1.5);
+}
 .garage-scene { position: absolute; inset: 0; width: 100%; height: 100%; }
-.garage-scene .camera { transform: translate(-543px, -200px) scale(1.45); }
+.garage-scene .camera { transform: var(--camera-point); }
+.class-stage:is(.is-report, .is-bye) .camera { transform: var(--camera-bye); }
+.class-stage:not(.is-empty, .is-filming) .camera { transition: transform .45s var(--ease-move); }
 .garage-scene .robot { transform: translate(512px, 312px) scale(3); }
 .garage-scene .robot-shade { transform: translate(507px, 317px) scale(3); }
-.garage-scene [class^="bip"], .bay-gate, .bay-gap { opacity: 0; }
-.bay-line { x: 412px; y: 222px; width: 200px; height: 180px; fill: #ffb30026; stroke: var(--paint-yellow); stroke-width: 7; stroke-dasharray: 26 0; }
-.bay-gate { fill: none; stroke: var(--paint-yellow); stroke-width: 9; stroke-linecap: round; }
-.is-gate .bay-line { fill: #fff; stroke: var(--world-ink); }
-.bay-gap { fill: none; stroke: var(--floor); stroke-width: 9; }
-.is-gate :is(.bay-gate, .bay-gap) { opacity: 1; }
-.check-panel { top: 3.6cqh; right: 2cqw; bottom: 3.6cqh; width: 57cqw; }
+.garage-scene [class^="bip"], .drop-zone { opacity: 0; }
 
-/* Empty, the page is the bay alone, where the files are dropped. */
+/* Empty, the page is the grid alone, with the cells where the files are dropped. */
 .is-empty .camera { transform: none; }
-.is-empty .bay-line { x: 242px; y: 70px; width: 540px; height: 366px; stroke-dasharray: 26 14; }
-.is-empty :is(.robot, .robot-shade, .bay-gate, .bay-gap, .check-panel) { visibility: hidden; }
+.is-empty :is(.robot, .robot-shade, .check-panel) { visibility: hidden; }
+.drop-zone { fill: #f4f6f8e6; stroke: var(--paint-yellow); stroke-width: 6; stroke-dasharray: 26 14.4; }
+.is-empty .drop-zone { opacity: 1; }
 .class-stage:not(.is-empty) .class-drop { visibility: hidden; }
-.class-drop { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; color: var(--world-ink); text-align: center; }
+.class-drop { position: absolute; inset: 0 0 auto; display: grid; align-content: center; justify-items: center; height: 85.4cqh; color: var(--world-ink); text-align: center; }
 .app-window .class-drop h1 { margin: 0; color: var(--world-ink); font: var(--weight-strong) 8.6cqh/1.15 var(--font-name); letter-spacing: normal; }
 .class-drop p { margin: 1cqh 0 4cqh; font: var(--weight-control) 3.6cqh/1.3 var(--font-text); }
 .app-window .class-drop .app-primary { padding: 2cqh 2.4cqw; font: var(--weight-strong) 3.2cqh/1 var(--font-text); }
-.class-drop .class-note { position: absolute; bottom: 3cqh; margin: 0; color: var(--licence-weak); font-size: 2.4cqh; }
+.class-drop .class-note { position: absolute; top: 91cqh; margin: 0; padding: .3em .8em; background: #f4f6f8e6; font-size: 2.4cqh; }

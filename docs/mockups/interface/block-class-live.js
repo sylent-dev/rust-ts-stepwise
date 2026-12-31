@@ -19,6 +19,7 @@ async function startClass() {
   showCheck(stage, place.step);
   if (place.isSeen || classStill()) return;
   stage.closest(".class-window").classList.add("is-playing");
+  stage.classList.add("is-filming");
   const film = playFilm(stage, CLASS_FILMS[chosen.numbers]);
   classLive.film = film;
   if (!await film.ended || classLive.film !== film) return;
@@ -26,6 +27,8 @@ async function startClass() {
   film.leave();
   classLive.film = undefined;
   stage.closest(".class-window").classList.remove("is-playing");
+  // The camera and the panel only slide once they are where the film left them.
+  requestAnimationFrame(() => stage.classList.remove("is-filming"));
 }
 function drawClassLive() {
   classScreen().outerHTML = classLiveWindow();
@@ -53,10 +56,7 @@ function showCheck(stage, step) {
   stage.dataset.key = isReport || isBye ? "" : check.key;
   if (isBye) { sayBye(stage, step === CLASS_REPORT + 1 ? CLASS_THANKS : CLASS_BYES[0]); return; }
   if (isReport) { stage.querySelector(".report").innerHTML = classReport(); return; }
-  const panel = stage.querySelector(".check-panel");
-  panel.innerHTML = checkPanel(step);
-  panel.dataset.key = check.key;
-  if (shown && !classStill()) stage.querySelectorAll(`[data-count="${check.value}"]`).forEach(place => { if (!place.firstElementChild) countUp(place, check.value); });
+  writeCheck(stage.querySelector(".check-panel"), step);
 }
 function moveClass(way) {
   const stage = classScreen().querySelector(".class-stage");

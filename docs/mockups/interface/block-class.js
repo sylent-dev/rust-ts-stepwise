@@ -1,6 +1,6 @@
 // The numbers of the class (step 27k4): the page /journal/class, which adds up the files of the
 // session journals of a class: its empty page, the numbers to project, then the progress of the class.
-// The garage is block-class-garage.js, the points and the report block-class-report.js, the farewell of
+// The garage is block-class-garage.js, a point block-class-check.js, the report block-class-report.js, the farewell of
 // the robot block-class-bye.js, the window that plays them block-class-live.js. The texts are in
 // French, the language of the class, until the page is settled.
 
@@ -95,6 +95,6 @@ function classWindow({ filled = false, look, id = "" }) {
   return `<div class="app-window class-window" ${id ? `id="${id}"` : ""} lang="fr" tabindex="-1">
     <header class="app-header is-barless"><a class="app-back">${appWordmark(21)}</a></header>
     <div class="class-page"><div class="class-projected"><div class="class-stage is-${look} ${filled ? "" : "is-empty"}">
-      ${garageScene()}${classDrop(!filled)}<div class="check-panel"></div><div class="report"></div><div class="bye">${classBye()}</div></div>${filled ? foot : ""}</div>${filled ? classLevels() : ""}</div>
+      ${garageScene()}${classDrop(!filled)}<div class="check-panel">${checkPanel()}</div><div class="report"></div><div class="bye">${byeBubble(CLASS_THANKS)}</div></div>${filled ? foot : ""}</div>${filled ? classLevels() : ""}</div>
   </div>`;
 }

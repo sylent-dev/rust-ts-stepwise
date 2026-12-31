@@ -4,7 +4,17 @@
 // is a list and `range` a slider, both setting the CSS `variable` at once, without redrawing the page.
 const VARIANTS = {
   theme: { label: "Style", options: Object.fromEntries(Object.entries(INTERFACE_STYLES).map(([key, style]) => [key, style.title])), fallback: Object.keys(INTERFACE_STYLES)[0] },
-  numbers: { label: "Numbers of the class", options: { back: "13 · Backs into its bay", straight: "14 · Straight in", gate: "15 · Through the gate" }, fallback: "back" },
+  numbers: { label: "Numbers of the class", near: "class", options: { back: "13 · Backs in", straight: "14 · Straight in" }, fallback: "back" },
+  classband: { label: "Band", near: "class", options: { amber: "16 · Amber", quiet: "17 · Quiet", grade: "18 · Takes the color of the result" }, fallback: "grade" },
+  classplace: { label: "Place", near: "class", options: { cells: "19 · Words and nine cells", words: "20 · Words alone" }, fallback: "cells" },
+  classopinion: { label: "Opinion", near: "class", options: { stamp: "21 · A stamp", light: "22 · A light", none: "23 · In the report alone" }, fallback: "stamp" },
+  ...Object.fromEntries([
+    ["classPanel", "--class-panel", "Panel, width", 40, 65, 1, 52], ["classRobot", "--class-robot", "Robot", 1, 2, 0.05, 1.45],
+    ["classBand", "--class-band", "Band, padding", 1, 8, 0.25, 3], ["classTitle", "--class-title", "Title", 5, 14, 0.25, 8], ["classTitleGap", "--class-title-gap", "Title → place", 0, 5, 0.25, 1],
+    ["classAsksGap", "--class-asks-gap", "Band → question", 1, 20, 0.5, 5], ["classAsks", "--class-asks", "Question", 3, 8, 0.25, 4.5], ["classNumberGap", "--class-number-gap", "Question → number", 0, 16, 0.5, 2],
+    ["classNumber", "--class-number", "Number", 14, 36, 0.5, 22], ["classLikeGap", "--class-like-gap", "Number → analogy", 0, 12, 0.5, 2], ["classOpinionGap", "--class-opinion-gap", "Analogy → opinion", 0, 12, 0.5, 3],
+    ["classGo", "--class-go", "Button, height", 44, 100, 1, 64],
+  ].map(([key, variable, label, min, max, step, fallback]) => [key, { label, near: "class", variable, range: { min, max, step }, fallback: String(fallback) }])),
 };
 
 const SLIDERS = Object.keys(VARIANTS).filter(key => VARIANTS[key].range);
@@ -33,17 +43,27 @@ const applyVariables = () => {
 // Each section script adds itself: [title, function returning its HTML], in the order of the page.
 const SECTIONS = [];
 
+// The controls: those of the whole page at its top, those of one block beside it (`near`), so that what they change
+// stays in sight.
+function controls(near) {
+  const keys = Object.keys(VARIANTS).filter(key => VARIANTS[key].near === near);
+  const drawn = key => {
+    const { label, range, select, options, unit = "" } = VARIANTS[key];
+    if (range) return `<label class="group"><span>${label}</span><input type="range" data-variant="${key}" min="${range.min}" max="${range.max}" step="${range.step}" value="${chosen[key]}"><output>${chosen[key]}${unit}</output></label>`;
+    if (select) return `<label class="group"><span>${label}</span><select data-variant="${key}">${Object.entries(options).map(([value, text]) =>
+      `<option value="${value}" ${chosen[key] === value ? "selected" : ""}>${text}</option>`).join("")}</select></label>`;
+    return `<div class="group"><span>${label}</span>${Object.entries(options).map(([value, text]) =>
+      `<button type="button" data-variant="${key}" data-value="${value}" aria-pressed="${chosen[key] === value}">${text}</button>`).join("")}</div>`;
+  };
+  const sliders = keys.filter(key => VARIANTS[key].range);
+  return keys.filter(key => !sliders.includes(key)).map(drawn).join("")
+    + (sliders.length ? `<hr>${sliders.map(drawn).join("")}<div class="group"><button type="button" data-reset>Reset the sliders</button></div>` : "");
+}
+
 function render() {
   for (const key of Object.keys(VARIANTS)) document.documentElement.dataset[key] = chosen[key];
   applyVariables();
-  document.getElementById("tabs").innerHTML = Object.entries(VARIANTS).map(([key, variant]) => variant.range
-    ? `<label class="group"><span>${variant.label}</span><input type="range" data-variant="${key}" min="${variant.range.min}" max="${variant.range.max}" step="${variant.range.step}" value="${chosen[key]}"><output>${chosen[key]}${variant.unit ?? ""}</output></label>`
-    : variant.select
-    ? `<label class="group"><span>${variant.label}</span><select data-variant="${key}">${Object.entries(variant.options).map(([value, label]) =>
-      `<option value="${value}" ${chosen[key] === value ? "selected" : ""}>${label}</option>`).join("")}</select></label>`
-    : `<div class="group"><span>${variant.label}</span>${Object.entries(variant.options).map(([value, label]) =>
-      `<button type="button" data-variant="${key}" data-value="${value}" aria-pressed="${chosen[key] === value}">${label}</button>`).join("")}</div>`).join("")
-    + (SLIDERS.length ? `<div class="group"><button type="button" data-reset>Reset the sliders</button></div>` : "");
+  document.getElementById("tabs").innerHTML = controls();
   const style = INTERFACE_STYLES[chosen.theme];
   // A tab clicked draws the page again where it is read: the page keeps its height until the drawings
   // of the new one have theirs, so that the scroll is never brought back to the top.
@@ -59,19 +79,19 @@ function render() {
   Promise.all([...sheet.querySelectorAll("img")].map(image => image.decode().catch(() => {}))).then(() => { sheet.style.minHeight = ""; });
 }
 
-document.getElementById("tabs").addEventListener("click", event => {
-  const { variant, value } = event.target.dataset;
+document.addEventListener("click", event => {
+  const { variant, value } = event.target.dataset ?? {};
   if (!variant || value === undefined) return;
   chosen[variant] = value;
   keepInAddress();
   render();
 });
 // Every slider back to its first value, without redrawing the page.
-document.getElementById("tabs").addEventListener("click", event => {
-  if (!("reset" in event.target.dataset)) return;
+document.addEventListener("click", event => {
+  if (!("reset" in (event.target.dataset ?? {}))) return;
   for (const key of SLIDERS) {
     chosen[key] = VARIANTS[key].fallback;
-    const slider = document.querySelector(`#tabs input[data-variant="${key}"]`);
+    const slider = document.querySelector(`input[data-variant="${key}"]`);
     slider.value = chosen[key];
     slider.nextElementSibling.value = chosen[key] + (VARIANTS[key].unit ?? "");
   }
@@ -79,8 +99,8 @@ document.getElementById("tabs").addEventListener("click", event => {
   applyVariables();
 });
 // A list fires "input" too; so does a slider, at every step of its move.
-document.getElementById("tabs").addEventListener("input", event => {
-  const { variant } = event.target.dataset;
+document.addEventListener("input", event => {
+  const { variant } = event.target.dataset ?? {};
   if (!variant) return;
   chosen[variant] = event.target.value;
   if (VARIANTS[variant].range) event.target.nextElementSibling.value = chosen[variant] + (VARIANTS[variant].unit ?? "");

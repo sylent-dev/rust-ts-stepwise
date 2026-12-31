@@ -3,9 +3,9 @@
    height of the page; cqw, its width). */
 .class-page { flex: 1; min-height: 0; overflow: hidden auto; background: var(--surface); container-type: size; }
 .class-page p { margin: 0; }
-.class-window .is-good { --grade: var(--passed); }
-.class-window .is-worn { --grade: var(--paint-yellow); }
-.class-window .is-bad { --grade: var(--paint-red); }
+.class-window .is-good { --grade: var(--passed); --grade-text: var(--passed-text); }
+.class-window .is-worn { --grade: var(--paint-yellow); --grade-text: var(--accent-text); }
+.class-window .is-bad { --grade: var(--paint-red); --grade-text: var(--error); }
 .class-window:focus { outline: none; }
 
 /* The numbers to project: the whole window, their foot at the bottom. */
