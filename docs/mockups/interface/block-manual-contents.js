@@ -44,7 +44,7 @@ document.addEventListener("pointermove", event => {
   else manualPointAt(row);
 });
 
-// The slider of the corners of the menu shows the one of the section read.
+// The sliders of the menu show the one of the section read.
 document.addEventListener("pointerover", event => {
-  if (event.target.closest?.("#tabs label")?.querySelector('[data-variant="menu"]')) document.querySelectorAll(".manual-index .index-row.is-here").forEach(manualMenuPlace);
+  if (event.target.closest?.("#tabs label")?.querySelector('[data-variant^="menu"]')) document.querySelectorAll(".manual-index .index-row.is-here").forEach(manualMenuPlace);
 });
