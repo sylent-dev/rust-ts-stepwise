@@ -50,18 +50,18 @@ const distanceLike = cells => {
 };
 
 // The points of the technical inspection of the robot, in their order: the numbers of the class, each on the
-// part of the vehicle that it wears out. For each: the part, what the class is asked, the number (`name`
+// part of the vehicle that it wears out. For each: the part, what is counted, the number (`name`
 // when the answer is a name), the words under it, what it is like, then the opinion of the garage and its grade (good, worn, bad).
 const CLASS_CHECKS = [
-  { key: "programs", part: "Moteur", asks: "Combien de programmes a-t-il exécutés ?", value: 912, label: "programmes exécutés", like: "Un toutes les 7 secondes, pendant toute la séance", opinion: "Tourne rond", grade: "good" },
-  { key: "steps", part: "Boîte de vitesses", asks: "Combien de pas, en tout ?", value: 41370, label: "pas exécutés", like: "À la vitesse normale : 5 h 45 de route, sans une pause", opinion: "Un pas à la fois", grade: "good" },
-  { key: "cells", part: "Chenilles", asks: "Combien de cases a-t-il parcourues ?", value: 12860, label: "cases parcourues", like: distanceLike(12860), opinion: "Usure normale", grade: "good" },
-  { key: "hints", part: "Phares", asks: "Combien d’indices avez-vous demandés ?", value: 64, label: "indices demandés", like: "Un indice pour 4 niveaux terminés", opinion: "Éclairent le chemin", grade: "good" },
-  { key: "manual", part: "Carnet d’entretien", asks: "Combien de fois avez-vous ouvert le manuel ?", value: 138, label: "coups d’œil au manuel", like: "7 fois par élève, en moyenne", opinion: "Bien tenu", grade: "good" },
-  { key: "stopped", part: "Freins", asks: "Combien de programmes avez-vous arrêtés avant la fin ?", value: 96, label: "arrêts avant la fin", like: "Un programme sur 10", opinion: "Répondent vite", grade: "good" },
-  { key: "hardest", part: "Banc d’essai", asks: "Quel niveau vous a demandé le plus de programmes ?", value: 118, name: "Chasse aux bugs", label: "118 programmes", like: "Un programme sur 8, pour lui tout seul", opinion: "A tenu la charge", grade: "worn" },
-  { key: "star", part: "Panne la plus fréquente", asks: "Quelle est votre erreur star ?", value: 87, name: "Un nom mal écrit", label: "NameError, 87 fois", like: "Le garage en voit passer tous les jours", opinion: "À surveiller", grade: "worn" },
-  { key: "walls", part: "Pare-chocs", asks: "Combien de murs a-t-il touchés ?", value: 214, label: "murs touchés", like: "Un toutes les 29 secondes", opinion: "À changer", grade: "bad" },
+  { key: "programs", part: "Moteur", counts: "Programmes exécutés", value: 912, label: "programmes exécutés", like: "Un toutes les 7 secondes, pendant toute la séance", opinion: "Tourne rond", grade: "good" },
+  { key: "steps", part: "Boîte de vitesses", counts: "Nombre de pas", value: 41370, label: "pas exécutés", like: "À la vitesse normale : 5 h 45 de route, sans une pause", opinion: "Un pas à la fois", grade: "good" },
+  { key: "cells", part: "Chenilles", counts: "Cases parcourues", value: 12860, label: "cases parcourues", like: distanceLike(12860), opinion: "Usure normale", grade: "good" },
+  { key: "hints", part: "Phares", counts: "Indices demandés", value: 64, label: "indices demandés", like: "Un indice pour 4 niveaux terminés", opinion: "Éclairent le chemin", grade: "good" },
+  { key: "manual", part: "Carnet d’entretien", counts: "Ouvertures du manuel", value: 138, label: "coups d’œil au manuel", like: "7 fois par élève, en moyenne", opinion: "Bien tenu", grade: "good" },
+  { key: "stopped", part: "Freins", counts: "Arrêts avant la fin", value: 96, label: "arrêts avant la fin", like: "Un programme sur 10", opinion: "Répondent vite", grade: "good" },
+  { key: "hardest", part: "Banc d’essai", counts: "Niveau le plus coriace", value: 118, name: "Chasse aux bugs", label: "118 programmes", like: "Un programme sur 8, pour lui tout seul", opinion: "A tenu la charge", grade: "worn" },
+  { key: "star", part: "Panne la plus fréquente", counts: "Erreur star", value: 87, name: "Un nom mal écrit", label: "NameError, 87 fois", like: "Le garage en voit passer tous les jours", opinion: "À surveiller", grade: "worn" },
+  { key: "walls", part: "Pare-chocs", counts: "Murs touchés", value: 214, label: "murs touchés", like: "Un toutes les 29 secondes", opinion: "À changer", grade: "bad" },
 ];
 const CLASS_DONE = 231;
 const classDigits = value => value.toLocaleString("fr");

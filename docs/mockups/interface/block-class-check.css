@@ -6,8 +6,9 @@
 
 /* The band of the part. */
 .check-band { flex: none; padding: calc(var(--class-band) * 1cqh) 2cqw; background: var(--control); color: var(--text); }
-.app-window .check-band h1 { margin: 0; color: inherit; font: var(--weight-strong) calc(var(--class-title) * 1cqh)/1.05 var(--font-name); letter-spacing: normal; }
+.app-window .check-band h1 { margin: 0; color: inherit; font: var(--weight-strong) calc(var(--class-title) * 1cqh)/1.05 var(--class-title-font), var(--font-name); letter-spacing: normal; }
 .check-place { margin-top: calc(var(--class-title-gap) * 1cqh) !important; font: var(--weight-control) 3.3cqh/1.2 var(--font-text); }
+:root[data-classcase="capitals"] .check-band h1 { text-transform: uppercase; }
 :root[data-classband="amber"] .check-band { background: var(--accent); color: var(--on-accent); }
 :root[data-classband="grade"] .check-band { transition: background .25s, color .25s; }
 :root[data-classband="grade"] .is-shown .check-band { background: var(--grade); color: var(--on-accent); }
@@ -20,9 +21,9 @@
 .check-cells .is-done { background: currentColor; opacity: 1; }
 .check-cells .is-here { opacity: 1; }
 
-/* The question, then what the inspection finds: its place is kept before it shows. */
-.check-body { flex: 1; min-height: 0; padding: calc(var(--class-asks-gap) * 1cqh) 3cqw 0; }
-.check-asks { font: var(--weight-control) calc(var(--class-asks) * 1cqh)/1.25 var(--font-text); text-wrap: balance; }
+/* What is counted, then what the inspection finds: its place is kept before it shows. */
+.check-body { flex: 1; min-height: 0; padding: calc(var(--class-counts-gap) * 1cqh) 3cqw 0; }
+.check-counts { font: var(--weight-control) calc(var(--class-counts) * 1cqh)/1.25 var(--font-text); text-wrap: balance; }
 .check-answer { margin-top: calc(var(--class-number-gap) * 1cqh) !important; font: var(--weight-strong) calc(var(--class-number) * 1cqh)/1 var(--font-name); font-variant-numeric: tabular-nums; }
 .check-answer.is-name { font-size: calc(var(--class-number) * .4cqh); line-height: 1.1; text-wrap: balance; }
 .check-label { font: var(--weight-strong) 3.8cqh/1.3 var(--font-name); }

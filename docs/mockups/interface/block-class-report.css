@@ -1,27 +1,13 @@
-/* The part inspected, lit on the robot: amber while the question is open, then the color of its grade. */
-.mark { fill: none; stroke: var(--paint-yellow); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; opacity: 0; }
-.mark:not(.of-steps, .of-cells, .of-stopped, .of-hardest, .of-walls) > :first-child { fill: #ffb30040; }
+/* The part inspected: the headlights come on; the engine hums and the bumper bumps once inspected. */
+.mark { opacity: 0; transition: opacity .3s; }
 .is-playing .mark { visibility: hidden; }
-.mark .mark-beam { fill: #ffd25e66; stroke: none; }
-.mark :is(.mark-skid, .mark-front) { fill: none; }
-.class-stage[data-key="programs"] .mark.of-programs,
-.class-stage[data-key="steps"] .mark.of-steps,
-.class-stage[data-key="cells"] .mark.of-cells,
-.class-stage[data-key="hints"] .mark.of-hints,
-.class-stage[data-key="manual"] .mark.of-manual,
-.class-stage[data-key="stopped"] .mark.of-stopped,
-.class-stage[data-key="hardest"] .mark.of-hardest,
-.class-stage[data-key="star"] .mark.of-star,
-.class-stage[data-key="walls"] .mark.of-walls { opacity: 1; animation: mark-pulse .7s ease-in-out infinite alternate; }
-.is-shown[data-key="programs"] .mark.of-programs, .is-shown[data-key="steps"] .mark.of-steps, .is-shown[data-key="cells"] .mark.of-cells, .is-shown[data-key="hints"] .mark.of-hints, .is-shown[data-key="manual"] .mark.of-manual, .is-shown[data-key="stopped"] .mark.of-stopped { stroke: #1fa585; animation: none; }
-.is-shown[data-key="walls"] .mark.of-walls { stroke: var(--paint-red); animation: none; }
-.is-shown[data-key="hardest"] .mark.of-hardest, .is-shown[data-key="star"] .mark.of-star { animation: none; }
+.mark-beam { fill: #ffd25e66; }
+.class-stage[data-key="hints"] .mark.of-hints { opacity: 1; }
 .is-shown .robot-body { transform-box: fill-box; transform-origin: center; }
 .class-stage.is-shown:is([data-key="programs"], [data-key="hardest"]) .robot-body { animation: robot-hum .12s linear 9 alternate; }
 .class-stage.is-shown[data-key="walls"] .robot-body { animation: robot-bump .42s ease-out 3; }
 @keyframes robot-hum { to { transform: translate(.6px, .8px); } }
 @keyframes robot-bump { 0% { transform: translateY(0); } 25% { transform: translateY(-3px); } 40% { transform: translateY(3px) rotate(3deg); } 100% { transform: none; } }
-@keyframes mark-pulse { from { opacity: .45; } }
 
 /* What a scene says aloud. */
 .scene-sound { fill: var(--world-ink); stroke: #fff; stroke-width: 7px; paint-order: stroke; stroke-linejoin: round; font: var(--weight-strong) 24px/1 var(--font-name); }

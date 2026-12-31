@@ -4,14 +4,17 @@
 // is a list and `range` a slider, both setting the CSS `variable` at once, without redrawing the page.
 const VARIANTS = {
   theme: { label: "Style", options: Object.fromEntries(Object.entries(INTERFACE_STYLES).map(([key, style]) => [key, style.title])), fallback: Object.keys(INTERFACE_STYLES)[0] },
-  numbers: { label: "Numbers of the class", near: "class", options: { back: "13 · Backs in", straight: "14 · Straight in" }, fallback: "back" },
-  classband: { label: "Band", near: "class", options: { amber: "16 · Amber", quiet: "17 · Quiet", grade: "18 · Takes the color of the result" }, fallback: "grade" },
-  classplace: { label: "Place", near: "class", options: { cells: "19 · Words and nine cells", words: "20 · Words alone" }, fallback: "cells" },
+  numbers: { label: "Numbers of the class", near: "class", options: { back: "13 · Backs in", straight: "14 · Straight in" }, fallback: "straight" },
+  cartoon: { label: "Cartoon style", near: "story", options: { game: "36 · The game", manga: "37 · Manga", film: "38 · Animated film", old: "39 · 1930s", pop: "40 · 1960s comic", clear: "41 · Clear line", lively: "42 · The game, livelier" }, fallback: "lively" },
+  classband: { label: "Band", near: "class", options: { amber: "16 · Amber", quiet: "17 · Quiet", grade: "18 · Takes the color of the result" }, fallback: "quiet" },
+  classplace: { label: "Place", near: "class", options: { cells: "19 · Words and nine cells", words: "20 · Words alone" }, fallback: "words" },
   classopinion: { label: "Opinion", near: "class", options: { stamp: "21 · A stamp", light: "22 · A light", none: "23 · In the report alone" }, fallback: "stamp" },
+  classfont: { label: "Font of the title", near: "class", select: true, variable: "--class-title-font", options: { "Fredoka": "24 · Fredoka, the names of the game", "Manrope": "25 · Manrope, the texts of the game", "Overpass": "26 · Overpass, road signs", "B612": "27 · B612, cockpits", "Barlow Condensed": "28 · Barlow Condensed, plates", "Barlow": "29 · Barlow, plates", "Saira": "30 · Saira", "Chakra Petch": "31 · Chakra Petch", "Oxanium": "32 · Oxanium", "Archivo": "33 · Archivo" }, fallback: "Overpass" },
+  classcase: { label: "Title in", near: "class", options: { written: "34 · Small letters", capitals: "35 · Capitals" }, fallback: "written" },
   ...Object.fromEntries([
     ["classPanel", "--class-panel", "Panel, width", 40, 65, 1, 52], ["classRobot", "--class-robot", "Robot", 1, 2, 0.05, 1.45],
     ["classBand", "--class-band", "Band, padding", 1, 8, 0.25, 3], ["classTitle", "--class-title", "Title", 5, 14, 0.25, 8], ["classTitleGap", "--class-title-gap", "Title → place", 0, 5, 0.25, 1],
-    ["classAsksGap", "--class-asks-gap", "Band → question", 1, 20, 0.5, 5], ["classAsks", "--class-asks", "Question", 3, 8, 0.25, 4.5], ["classNumberGap", "--class-number-gap", "Question → number", 0, 16, 0.5, 2],
+    ["classCountsGap", "--class-counts-gap", "Band → counted", 1, 20, 0.5, 5], ["classCounts", "--class-counts", "What is counted", 3, 8, 0.25, 4.5], ["classNumberGap", "--class-number-gap", "Counted → number", 0, 16, 0.5, 2],
     ["classNumber", "--class-number", "Number", 14, 36, 0.5, 22], ["classLikeGap", "--class-like-gap", "Number → analogy", 0, 12, 0.5, 2], ["classOpinionGap", "--class-opinion-gap", "Analogy → opinion", 0, 12, 0.5, 3],
     ["classGo", "--class-go", "Button, height", 44, 100, 1, 64],
   ].map(([key, variable, label, min, max, step, fallback]) => [key, { label, near: "class", variable, range: { min, max, step }, fallback: String(fallback) }])),

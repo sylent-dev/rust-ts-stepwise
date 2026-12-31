@@ -1,9 +1,9 @@
-// The panel of a point of the inspection, from the header to the status bar: its band, the question that the class
-// answers aloud, the number, and one button along its bottom, crossed by the robot as in the levels. It is drawn
+// The panel of a point of the inspection, from the header to the status bar: its band, what is counted, for the
+// class to guess, the number, and one button along its bottom, crossed by the robot as in the levels. It is drawn
 // once, and each step writes in it, so that the button stays under the pointer.
 const checkPanel = () => `<div class="check-band"><h1></h1><p class="check-place"></p>
     <div class="check-cells" aria-hidden="true">${CLASS_CHECKS.map(() => "<i></i>").join("")}</div></div>
-  <div class="check-body"><p class="check-asks"></p><p class="check-answer"></p><p class="check-label"></p><p class="check-like"></p><p class="check-opinion"><i></i><span></span></p></div>
+  <div class="check-body"><p class="check-counts"></p><p class="check-answer"></p><p class="check-label"></p><p class="check-like"></p><p class="check-opinion"><i></i><span></span></p></div>
   <button type="button" class="goal-go check-go" data-class="next"><span></span></button>`;
 function writeCheck(panel, step) {
   const { check, shown } = classStep(step);
@@ -13,9 +13,8 @@ function writeCheck(panel, step) {
   write("h1", check.part);
   write(".check-place", `Point de contrôle ${at + 1} / ${CLASS_CHECKS.length}`);
   panel.querySelectorAll(".check-cells i").forEach((cell, index) => { cell.className = index < at || index === at && shown ? "is-done" : index === at ? "is-here" : ""; });
-  // A verb and its pronoun stay on the same line: a word joiner after their hyphen.
-  write(".check-asks", inFrench(check.asks).replaceAll("-", "-\u2060"));
-  // The question says what the number counts: only an answer that is a name has words under it.
+  write(".check-counts", check.counts);
+  // What is counted is written above the number: only an answer that is a name has words under it.
   const answer = panel.querySelector(".check-answer");
   answer.className = `check-answer ${check.name ? "is-name" : ""}`;
   answer.textContent = check.name ?? classDigits(check.value);

@@ -15,20 +15,9 @@ const classReport = () => `<div class="report-sheet">
   <div class="report-stamp">Favorable</div>
 </div><button type="button" class="goal-go check-go" data-class="next"><span>Fin du contrôle</span></button>`;
 
-// The parts of the robot seen from above, in the frame of robot.svg (64 by 64): what lights up on it when its
-// part is inspected.
-const TOP_MARKS = {
-  programs: `<rect x="21" y="32" width="22" height="15" rx="3.5"/>`,
-  steps: `<rect x="16" y="14" width="32" height="36" rx="9"/>`,
-  cells: `<rect x="10" y="14" width="10" height="36" rx="4"/><rect x="44" y="14" width="10" height="36" rx="4"/>`,
-  hints: `<path class="mark-beam" d="M24 21 L10 -20 H31 L29 21Z M35 21 L33 -20 H54 L40 21Z"/><rect x="20" y="18" width="24" height="11" rx="5.5"/>`,
-  manual: `<path d="M23 34.5 Q28 32.5 32 34.5 Q36 32.5 41 34.5 V45 Q36 43 32 45 Q28 43 23 45Z M32 34.5 V45"/>`,
-  stopped: `<rect x="10" y="42" width="10" height="8" rx="3"/><rect x="44" y="42" width="10" height="8" rx="3"/><path class="mark-skid" d="M15 53V62M49 53V62"/>`,
-  hardest: `<circle cx="32" cy="32" r="29"/><path d="M32 3 V-2 M61 32 H66 M3 32 H-2 M32 61 V66"/>`,
-  star: `<path d="M32 33 L40 46.5 H24Z M32 38 V41.5 M32 44 V44.2"/>`,
-  walls: `<path class="mark-front" d="M17 15 Q18 11.5 24 11.5 H40 Q46 11.5 47 15"/><path d="M32 7 V2 M22 7.5 L19 3 M42 7.5 L45 3"/>`,
-};
-const topMarks = () => Object.entries(TOP_MARKS).map(([key, shapes]) => `<g class="mark of-${key}">${shapes}</g>`).join("");
+// What lights up on the robot seen from above, in the frame of robot.svg (64 by 64): its headlights alone. The
+// outlines and the veils over its other parts are set aside (the owner, 2026-12-31).
+const topMarks = () => `<g class="mark of-hints"><path class="mark-beam" d="M24 21 L10 -20 H31 L29 21Z M35 21 L33 -20 H54 L40 21Z"/></g>`;
 // The robot seen from above, its middle on the origin; it looks up at no turn.
 const topRobot = () => `<g class="robot"><g transform="translate(-32 -32)"><g class="robot-body"><image href="${element("robot")}" width="64" height="64"/></g>${topMarks()}</g></g>`;
 const topShadow = () => `<g class="robot-shade" opacity=".22"><image href="${element("robot-shadow")}" x="-32" y="-32" width="64" height="64"/></g>`;
