@@ -7,7 +7,6 @@ import {
 	colorAt,
 	completeTheGame,
 	countOf,
-	downloadFrom,
 	downloadSheet,
 	INK,
 	licenceButton,
@@ -20,6 +19,7 @@ import {
 import {
 	codeOf,
 	control,
+	downloadFrom,
 	expect,
 	LAST_LEVEL,
 	LEVELS,

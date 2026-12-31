@@ -15,6 +15,7 @@ import {
 	test,
 	writeCode
 } from './test-support.ts';
+import { saveJournal } from './journal-support.ts';
 
 test.use({ reducedMotion: 'reduce' });
 
@@ -60,7 +61,7 @@ function stone(page: Page, number: number): Locator {
 	return page.getByRole('radio', { name: new RegExp(`^${String(number)}\\. `) });
 }
 
-test('A passing click clears nothing; a click once the bar is full clears every level, the settings and the sandbox kept', async ({
+test('A passing click clears nothing; a click once the bar is full clears every level, the settings, the sandbox and the session journal kept', async ({
 	page
 }) => {
 	await page.goto('');
@@ -72,6 +73,9 @@ test('A passing click clears nothing; a click once the bar is full clears every 
 	await page.evaluate(() => {
 		localStorage.setItem('stepwise.settings', JSON.stringify({ theme: 'night-desk', version: 1 }));
 	});
+	// The session journal isn't progress: it goes on.
+	await saveJournal(page);
+	const journal = await held(page, 'journal');
 	await page.goto('levels');
 	// The home screen opens on the last level open that isn't done: the one opened by its code.
 	await expect(stone(page, 8)).toBeChecked();
@@ -97,6 +101,7 @@ test('A passing click clears nothing; a click once the bar is full clears every 
 		version: 1
 	});
 	expect(await held(page, 'settings')).toEqual({ theme: 'night-desk', version: 1 });
+	expect(await held(page, 'journal')).toEqual(journal);
 
 	// Nothing more to click: the bar is gone.
 	await button.hover();

@@ -4,7 +4,7 @@
 // underlines, the status bar, among three places of the page that are `status`), this file alone
 // knows the classes and the markup that the tests read.
 import { readdirSync, readFileSync } from 'node:fs';
-import { test as base, expect, type Locator, type Page } from '@playwright/test';
+import { test as base, type Download, expect, type Locator, type Page } from '@playwright/test';
 
 /**
  * The last level of the website, which moves as the levels are written: its number, which is the
@@ -210,6 +210,12 @@ export async function savedLevel(page: Page, name: string): Promise<unknown> {
 		const found: unknown = Object.entries(levels).find(([named]) => named === level)?.[1];
 		return found;
 	}, name);
+}
+
+/** Waits for the file that `act` downloads. */
+export async function downloadFrom(page: Page, act: () => Promise<void>): Promise<Download> {
+	const [download] = await Promise.all([page.waitForEvent('download'), act()]);
+	return download;
 }
 
 /** The code editor. */

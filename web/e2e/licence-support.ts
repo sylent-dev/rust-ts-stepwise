@@ -6,6 +6,7 @@ import { inflateSync } from 'node:zlib';
 import type { Download, Locator, Page } from '@playwright/test';
 import {
 	control,
+	downloadFrom,
 	expect,
 	LAST_LEVEL,
 	LEVELS,
@@ -59,12 +60,6 @@ export function licenceButton(panel: Locator): Locator {
 /** The panel of the licence. */
 export function licencePanel(page: Page): Locator {
 	return page.getByRole('dialog', { name: 'Your robot driving licence' });
-}
-
-/** Waits for the file that `act` downloads. */
-export async function downloadFrom(page: Page, act: () => Promise<void>): Promise<Download> {
-	const [download] = await Promise.all([page.waitForEvent('download'), act()]);
-	return download;
 }
 
 /** A picture, its points as three numbers each: red, green and blue. */
