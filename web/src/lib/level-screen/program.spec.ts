@@ -357,6 +357,110 @@ describe('the tries of the program of a level', () => {
 	});
 });
 
+describe('the end of a program told to the screen', () => {
+	/** A program of the sandbox, and each end that it tells: what started it, how, what it did. */
+	function endsOf(code: { text: string }) {
+		const ends: string[] = [];
+		const program = programOf(code, {
+			onEnded: ({ by, ending, steps, cells }) => {
+				const how = ending.type === 'failed' ? ending.error.kind.code : ending.type;
+				ends.push(`${by} · ${how} · ${String(steps)} steps · ${String(cells)} cells`);
+			}
+		});
+		return { program, ends };
+	}
+
+	it('comes once for each program, whatever started it, a code refused included', () => {
+		const code = { text: 'forward()\nforward()\n' };
+		const { program, ends } = endsOf(code);
+		program.runOrPause();
+		page.draw(0);
+		// Pause and Resume end nothing.
+		program.runOrPause();
+		program.runOrPause();
+		finish();
+		program.step();
+		program.runOrPause();
+		finish();
+		code.text = 'foward()\n';
+		program.runOrPause();
+		program.step();
+		program.reset();
+		program.free();
+		expect(ends).toEqual([
+			'run · ended · 2 steps · 2 cells',
+			'step · ended · 2 steps · 2 cells',
+			'run · refused · 0 steps · 0 cells',
+			'step · refused · 0 steps · 0 cells'
+		]);
+	});
+
+	it('comes as Reset stops the program, with what it had done, paused before its first step too', () => {
+		const { program, ends } = endsOf({ text: 'forward()\nturn_left()\nforward()\n' });
+		program.step();
+		program.reset();
+		program.runOrPause();
+		page.draw(0);
+		program.reset();
+		// At rest, there is no program to end.
+		program.reset();
+		program.free();
+		expect(ends).toEqual([
+			'step · stopped · 0 steps · 0 cells',
+			'run · stopped · 1 steps · 1 cells'
+		]);
+	});
+
+	it('comes as the screen frees a program that runs, once', () => {
+		const { program, ends } = endsOf({ text: 'forward()\nforward()\n' });
+		program.runOrPause();
+		page.draw(0);
+		program.free();
+		program.free();
+		expect(ends).toEqual(['run · stopped · 1 steps · 1 cells']);
+	});
+
+	it('gives the error of a robot that Reset cuts short as it bumps, and stopped for another end', () => {
+		const code = { text: 'turn_left()\nforward()\n' };
+		const { program, ends } = endsOf(code);
+		program.step();
+		program.step();
+		program.step();
+		// The bump plays: the console hasn't said it yet.
+		expect(program.status).toBe('paused');
+		program.reset();
+		expect(program.log.errors).toEqual([]);
+		code.text = 'forward()\n';
+		program.step();
+		program.step();
+		program.reset();
+		program.free();
+		expect(ends).toEqual(['step · bump · 2 steps · 0 cells', 'step · stopped · 1 steps · 1 cells']);
+	});
+
+	it('comes before what the screen makes of it, with the time of the Run that started it', () => {
+		vi.useFakeTimers({ now: new Date('2027-01-21T13:05:38.905Z') });
+		try {
+			const told: string[] = [];
+			const program = programOf(
+				{ text: 'forward()\n' },
+				{
+					onEnded: ({ startedAt }) => told.push(startedAt.toISOString()),
+					onStopped: () => told.push('stopped'),
+					onTryEnded: () => told.push('try ended')
+				}
+			);
+			program.runOrPause();
+			vi.setSystemTime(new Date('2027-01-21T13:05:42.310Z'));
+			finish();
+			expect(told).toEqual(['2027-01-21T13:05:38.905Z', 'stopped', 'try ended']);
+			program.free();
+		} finally {
+			vi.useRealTimers();
+		}
+	});
+});
+
 describe('the console of the program of a screen', () => {
 	/** What the console holds, its errors by their code and their line. */
 	function shown(program: Program) {

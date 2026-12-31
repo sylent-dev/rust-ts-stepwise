@@ -49,6 +49,14 @@ export interface PlaybackSource {
  */
 export type Frames = (frame: (time: number) => void) => () => void;
 
+/** What a run has done so far. */
+export interface RunTally {
+	/** The steps run, the one that stopped the program on an error included. */
+	readonly steps: number;
+	/** The cells that the robot moved by. */
+	readonly cells: number;
+}
+
 export interface PlaybackOptions {
 	/**
 	 * The speed, in steps per second, `Infinity` for **Instant**: read at each frame, so that it
@@ -71,10 +79,16 @@ export interface PlaybackOptions {
 	 */
 	onPrinted?: (line: string) => void;
 	/**
-	 * Told once per run how the program stopped, at its end or on an error, as `outcome` takes it:
-	 * once its last action has ended, the end of the run playing afterwards.
+	 * Told once per run how the program stopped, at its end or on an error, as `outcome` takes it,
+	 * with what it did: once its last action has ended, the end of the run playing afterwards.
 	 */
-	onStopped?: (outcome: Outcome) => void;
+	onStopped?: (outcome: Outcome, done: RunTally) => void;
+	/**
+	 * Told in place of `onStopped`, once per run too, that the program is put back or freed before
+	 * its end, with what it had done; and how it had stopped, when the map still played its last
+	 * action. `free` tells it in the cleanup of an effect: what hears it reads no signal.
+	 */
+	onInterrupted?: (done: RunTally, outcome: Outcome | undefined) => void;
 	/**
 	 * Told each action that the map shows, as it starts: the action of a step, the error of the
 	 * robot that stopped the program, then the end of the run; with the time it takes there, 0
@@ -200,7 +214,8 @@ export class Playback implements Scene {
 	readonly #frames: Frames;
 	readonly #breakpoints: () => ReadonlySet<number>;
 	readonly #onPrinted: ((line: string) => void) | undefined;
-	readonly #onStopped: ((outcome: Outcome) => void) | undefined;
+	readonly #onStopped: ((outcome: Outcome, done: RunTally) => void) | undefined;
+	readonly #onInterrupted: ((done: RunTally, outcome: Outcome | undefined) => void) | undefined;
 	readonly #onAction: ((action: Action, time: number, rate: number) => void) | undefined;
 	readonly #onBroken: ((error: unknown) => void) | undefined;
 	readonly #timeAt: (action: Action, rate: number, lessMotion: boolean) => number;
@@ -220,8 +235,13 @@ export class Playback implements Scene {
 	 * from one that hasn't started. Written wherever `#run` is.
 	 */
 	#started = $state(false);
-	/** Whether `onStopped` was told how the run stopped. Written wherever `#run` is. */
-	#stopTold = false;
+	/**
+	 * Whether the end of the run was told, by `onStopped` or by `onInterrupted`. Written wherever
+	 * `#run` is. A plain field, as `#run`: `free` reads it.
+	 */
+	#endTold = false;
+	/** The cells that the robot moved by in the run: a plain field too, which `free` reads. */
+	#cells = 0;
 	/** Takes back the frame asked to the page; nothing while none is asked. */
 	#unasked: (() => void) | undefined;
 	/** The time of the frame before, for the pace; nothing before the first frame of a run. */
@@ -248,6 +268,7 @@ export class Playback implements Scene {
 			breakpoints = () => NO_BREAKPOINTS,
 			onPrinted,
 			onStopped,
+			onInterrupted,
 			onAction,
 			onBroken,
 			timeAt = actionTime,
@@ -262,6 +283,7 @@ export class Playback implements Scene {
 		this.#breakpoints = breakpoints;
 		this.#onPrinted = onPrinted;
 		this.#onStopped = onStopped;
+		this.#onInterrupted = onInterrupted;
 		this.#onAction = onAction;
 		this.#onBroken = onBroken;
 		this.#timeAt = timeAt;
@@ -351,10 +373,11 @@ export class Playback implements Scene {
 	/** Ends the program and puts the map back to its start: nothing runs until **Run** or **Step**. */
 	reset(): void {
 		this.#sleep();
+		this.#tellInterrupted();
 		this.#run?.free();
 		this.#run = undefined;
 		this.#started = false;
-		this.#stopTold = false;
+		this.#endTold = false;
 		this.running = false;
 		this.atBreakpoint = false;
 		this.#pastBreakpoint = false;
@@ -367,10 +390,11 @@ export class Playback implements Scene {
 	 */
 	free(): void {
 		this.#sleep();
+		this.#tellInterrupted();
 		this.#run?.free();
 		this.#run = undefined;
 		this.#started = false;
-		this.#stopTold = false;
+		this.#endTold = false;
 	}
 
 	[Symbol.dispose](): void {
@@ -461,6 +485,8 @@ export class Playback implements Scene {
 			this.#sleep();
 			this.running = false;
 			this.motion = undefined;
+			// Its end can't be told: that would read the run again.
+			this.#endTold = true;
 			this.#onBroken?.(error);
 			throw error;
 		}
@@ -482,7 +508,8 @@ export class Playback implements Scene {
 		this.#run?.free();
 		this.#run = run;
 		this.#started = true;
-		this.#stopTold = false;
+		this.#endTold = false;
+		this.#cells = 0;
 		this.#pastBreakpoint = false;
 		this.#rewind();
 	}
@@ -515,14 +542,15 @@ export class Playback implements Scene {
 	/**
 	 * Runs one step of the program, and gives what it showed. The one place where a step runs, at
 	 * every speed: what comes out of a step beside its action is read here, so that **Instant**
-	 * never loses it: the line printed. The sounds follow the actions that the map shows
-	 * (`onAction`), not the steps. The line paused on has run: a breakpoint on the next one
-	 * pauses the program again.
+	 * never loses it: the line printed, the cell that the robot moved by. The sounds follow the
+	 * actions that the map shows (`onAction`), not the steps. The line paused on has run: a
+	 * breakpoint on the next one pauses the program again.
 	 */
 	#advance(run: Run): StepEvent {
 		const event = run.step();
 		this.#pastBreakpoint = false;
 		if (event === 'printed') this.#onPrinted?.(run.printed() ?? '');
+		if (event === 'moved') this.#cells += 1;
 		return event;
 	}
 
@@ -652,9 +680,21 @@ export class Playback implements Scene {
 		this.#calls.read(run);
 		const outcome = run && run.line === undefined ? run.outcome() : undefined;
 		this.outcome = outcome;
-		if (outcome && !this.#stopTold) {
-			this.#stopTold = true;
-			this.#onStopped?.(outcome);
+		if (run && outcome && !this.#endTold) {
+			this.#endTold = true;
+			this.#onStopped?.(outcome, this.#tally(run));
 		}
+	}
+
+	/** Tells `onInterrupted` that the run goes away, unless its end was told, before it is freed. */
+	#tellInterrupted(): void {
+		const run = this.#run;
+		if (!run || this.#endTold) return;
+		this.#onInterrupted?.(this.#tally(run), run.line === undefined ? run.outcome() : undefined);
+	}
+
+	/** What `run` has done so far. */
+	#tally(run: Run): RunTally {
+		return { steps: run.steps, cells: this.#cells };
 	}
 }
