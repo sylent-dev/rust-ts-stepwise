@@ -5,7 +5,6 @@ import { crc32, deflateSync } from 'node:zlib';
 import type { Locator, Page } from '@playwright/test';
 import {
 	countOf,
-	downloadFrom,
 	downloadSheet,
 	FRAME,
 	HALVES,
@@ -18,7 +17,7 @@ import {
 	pictureOf,
 	toneAt
 } from './licence-support.ts';
-import { control, expect, test } from './test-support.ts';
+import { control, downloadFrom, expect, test } from './test-support.ts';
 
 /** The photo that a page draws, twice as wide as high: the bytes of its file. */
 async function photoOf(page: Page, patches: readonly Patch[], type: string): Promise<Buffer> {

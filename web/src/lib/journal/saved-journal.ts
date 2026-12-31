@@ -6,7 +6,7 @@
 // Its events are read and written back as they are, whatever they hold: their shape is the one of
 // the file that the journal gives (`format`), which is checked where a file is read.
 
-import type { Store } from '#lib/storage/store.ts';
+import { keyOf, type Store } from '#lib/storage/store.ts';
 import type { Journal } from './journal.ts';
 
 /** The name the journal is saved under. */
@@ -14,6 +14,12 @@ const NAME = 'journal';
 
 /** The version of the shape of what is saved. */
 const VERSION = 1;
+
+/**
+ * The key of `localStorage` that holds the journal: another tab that starts it, writes in it or
+ * clears it changes it.
+ */
+export const JOURNAL_KEY = keyOf(NAME);
 
 /** The identifier of a session, as it is drawn: 16 signs from `0` to `f`. */
 const SESSION = /^[0-9a-f]{16}$/;
@@ -38,4 +44,9 @@ export function loadJournal(store: Store): Journal | undefined {
 /** Saves the journal. */
 export function saveJournal(store: Store, { session, startedAt, events }: Journal): void {
 	store.write(NAME, VERSION, { session, startedAt, events });
+}
+
+/** Removes the journal, with every event. */
+export function forgetJournal(store: Store): void {
+	store.remove(NAME);
 }

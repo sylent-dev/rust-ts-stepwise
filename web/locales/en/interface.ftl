@@ -879,6 +879,65 @@ storage-refused = Your progress cannot be saved in this browser and will be lost
 # The tip of the cross that hides the banner.
 storage-refused-hide = Hide until the next visit
 
+## The session journal (see Session journal in specs.md): its page, at `/journal`, which says what it
+## keeps, then starts it, exports it and clears it, and its mark on every screen while it runs. Its
+## button **All levels** is `screen-home`.
+
+journal-title = Session journal
+journal-lead = It writes down what happens in the game during a session, to find where Stepwise blocks beginners.
+# On a line of its own, in bold.
+journal-promise = It tests the game, not you.
+# The title of a list, then its lines.
+journal-keeps = What it keeps
+journal-keeps-levels = The levels opened and the levels done
+journal-keeps-programs = The programs you run: their errors, their steps, how they end
+journal-keeps-cells = The cells that the robot walks
+journal-keeps-help = The hints and the manual, when you open them
+journal-keeps-times = The time of each of these events
+# The title of the list beside it, then its lines.
+journal-never = What it never keeps
+journal-never-name = Your name
+journal-never-code = Your code
+journal-never-output = What your programs print
+journal-never-computer = Anything about your computer
+journal-note = Nothing is sent: the journal stays in this browser, and leaves it only in the file that you export.
+journal-start = Start the journal
+# The state of the journal, in bold, before `journal-written` or `journal-nothing`.
+journal-running = The journal is running
+journal-full = The journal is full
+# When it started: today, then another day.
+# $time (String): the hour and the minutes, `14:02`.
+# $day (String): the day, `app-day`: `21 January 2027`.
+journal-started-time = started at { $time }
+journal-started-day = started on { $day } at { $time }
+# $started (String): `journal-started-time` or `journal-started-day`.
+# $count (Number): how many events it holds.
+journal-written = { $started } · { $count ->
+        [one] { $count } event
+       *[other] { $count } events
+    }
+journal-nothing = nothing written down yet: open a level
+# Under the state, when the journal is full, then when the browser refuses to keep it, full or not.
+journal-full-note = It keeps what it has, and writes down no more: export it.
+journal-refused-note = This browser cannot keep the journal: export it before you close or reload this page.
+journal-export = Export the journal
+# $name (String): the name of the file, `stepwise-a7f3c2.json`, in the font of the code.
+journal-file = Its file: { $name }
+journal-clear = Clear the journal…
+# The confirmation: the question, what is lost for good, then the button that clears.
+journal-clear-question = Clear the journal?
+journal-clear-nothing = It has written down nothing yet, and will only be turned off.
+# $count (Number): how many events it holds.
+journal-clear-lost = { $count ->
+        [one] Its only event will be erased, and the journal will be turned off. This cannot be undone. Export it first if you still need it.
+       *[other] Its { $count } events will be erased, and the journal will be turned off. This cannot be undone. Export it first if you still need it.
+    }
+journal-clear-action = Clear the journal
+# The mark in the header of every screen while the journal runs, after a gray dot, and its tip, which
+# a screen reader hears in its place.
+journal-mark = Journal
+journal-mark-tip = The session journal is running
+
 ## The messages in place of the screen (see Error handling in specs.md). The page writes the
 ## first three itself (`src/app.html`), for a browser where the application can't start: they
 ## take no value.

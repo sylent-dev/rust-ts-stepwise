@@ -25,13 +25,14 @@ export const NEON_WORKSHOP: Track = { file: neonWorkshop, turn: (64 * 4 * 60) / 
 export const ENGINES_IDLING: Track = { file: enginesIdling, turn: (64 * 4 * 60) / 120 };
 
 /**
- * The track of each screen, by its route: one for the title screen and the home screen, one for
- * the levels and the sandbox, and none for the manual in its own tab, read in silence. A new
- * screen is refused until it says its track.
+ * The track of each screen, by its route: one for the title screen, the home screen and the page of
+ * the session journal, one for the levels and the sandbox, and none for the manual in its own tab,
+ * read in silence. A new screen is refused until it says its track.
  */
 const SCREEN_TRACKS = {
 	'/': NEON_WORKSHOP,
 	'/levels': NEON_WORKSHOP,
+	'/journal': NEON_WORKSHOP,
 	'/levels/[number]': ENGINES_IDLING,
 	'/sandbox': ENGINES_IDLING,
 	'/manual/[[section]]': undefined

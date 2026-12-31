@@ -4,7 +4,7 @@
 // of the day it was earned. Nothing here knows how it is saved (saved-licence.ts), written in a
 // language (card-texts.ts) nor drawn (card-drawing.ts).
 
-import type { Day } from '#lib/day.ts';
+import { type Day, dayOf } from '#lib/day.ts';
 import type { LevelEntry } from '#lib/levels/levels.ts';
 import { levelsDone, type Progress } from '#lib/progress/progress.ts';
 
@@ -37,13 +37,4 @@ export function earnedLicence(
 	if (total === 0 || done < total) return undefined;
 	const chapters = new Set(levels.map(({ chapter }) => chapter));
 	return { earned: dayOf(now), levels: total, chapters: chapters.size, name: '' };
-}
-
-/** The day of a moment on the clock of the learner, never the one of another time zone. */
-function dayOf(now: Date): Day {
-	return {
-		year: String(now.getFullYear()).padStart(4, '0'),
-		month: String(now.getMonth() + 1).padStart(2, '0'),
-		day: String(now.getDate()).padStart(2, '0')
-	};
 }

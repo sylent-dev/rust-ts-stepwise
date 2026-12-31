@@ -57,7 +57,7 @@
 	import GoalBubble from '#lib/goal/goal-bubble.svelte';
 	import HintOffer from '#lib/goal/hint-offer.svelte';
 	import { t } from '#lib/i18n.ts';
-	import { noteInJournal } from '#lib/journal/current-journal.ts';
+	import { noteInJournal } from '#lib/journal/current-journal.svelte.ts';
 	import LicencePanel from '#lib/licence/licence-panel.svelte';
 	import { closesDrawer, type DrawerView, lookedUp } from '#lib/manual/drawer-view.ts';
 	import { loadManual, type Section } from '#lib/manual/manual.ts';
@@ -867,7 +867,9 @@
 				}}
 			/>
 		{/if}
-		<SettingsButton gear />
+		{#snippet end()}
+			<SettingsButton gear />
+		{/snippet}
 	</Header>
 	<main>
 		<div class="code" class:beside-drawer={bubbles.drawer}>

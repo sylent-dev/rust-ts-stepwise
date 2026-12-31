@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { storeWith } from '#lib/storage/test-support.ts';
-import { loadJournal, saveJournal } from './saved-journal.ts';
-import { JOURNAL_KEY, savedJournal } from './test-support.ts';
+import { forgetJournal, JOURNAL_KEY, loadJournal, saveJournal } from './saved-journal.ts';
+import { savedJournal } from './test-support.ts';
 
 describe('the journal saved', () => {
 	it('is nothing before it starts', () => {
@@ -19,6 +19,12 @@ describe('the journal saved', () => {
 		});
 		if (journal) saveJournal(store, journal);
 		expect(held[JOURNAL_KEY]).toBe(savedJournal({ events }));
+	});
+
+	it('leaves nothing in the browser once it is forgotten', () => {
+		const { store, held } = storeWith(JOURNAL_KEY, savedJournal());
+		forgetJournal(store);
+		expect(held).toEqual({});
 	});
 
 	it.each([

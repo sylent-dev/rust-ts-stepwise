@@ -5,7 +5,7 @@
 	import { resolve } from '$app/paths';
 	import HomeScreen from '#lib/home-screen/home-screen.svelte';
 	import { t } from '#lib/i18n.ts';
-	import { noteInJournal } from '#lib/journal/current-journal.ts';
+	import { noteInJournal } from '#lib/journal/current-journal.svelte.ts';
 	import { earnLicence } from '#lib/licence/current-licence.svelte.ts';
 	import { opensLink } from '#lib/manual/manual-link.ts';
 	import { currentProgress } from '#lib/progress/current-progress.svelte.ts';
@@ -46,22 +46,24 @@
 <Header {progress} back="title">
 	<!-- A screen reader hears it from the bar of the progress. -->
 	<p class="done" aria-hidden="true">{t('progress-done', { ...progress })}</p>
-	<nav>
-		<a class="band-item" href={resolve('sandbox')}>{t('screen-sandbox')}</a>
-		<a class="band-item" href={resolve('manual')} onclick={noteManual} onauxclick={noteManual}
-			>{t('screen-manual')}</a
-		>
-		<button
-			type="button"
-			class="band-item"
-			aria-haspopup="dialog"
-			aria-expanded={showingAbout}
-			onclick={() => (showingAbout = true)}
-		>
-			{t('home-about')}
-		</button>
-		<SettingsButton />
-	</nav>
+	{#snippet end()}
+		<nav>
+			<a class="band-item" href={resolve('sandbox')}>{t('screen-sandbox')}</a>
+			<a class="band-item" href={resolve('manual')} onclick={noteManual} onauxclick={noteManual}
+				>{t('screen-manual')}</a
+			>
+			<button
+				type="button"
+				class="band-item"
+				aria-haspopup="dialog"
+				aria-expanded={showingAbout}
+				onclick={() => (showingAbout = true)}
+			>
+				{t('home-about')}
+			</button>
+			<SettingsButton />
+		</nav>
+	{/snippet}
 </Header>
 <AboutPanel bind:open={showingAbout} />
 <HomeScreen levels={data.levels} />
@@ -80,6 +82,5 @@
 	nav {
 		display: flex;
 		gap: var(--space-2);
-		margin-left: auto;
 	}
 </style>

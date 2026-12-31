@@ -10,6 +10,7 @@
 	import { goto } from '$app/navigation';
 	import { match, resolve } from '$app/paths';
 	import { t } from '#lib/i18n.ts';
+	import JournalMark from '#lib/journal/journal-mark.svelte';
 	import { levelMessage, type LevelEntry } from '#lib/levels/levels.ts';
 	import Wordmark from '#lib/shell/wordmark.svelte';
 	import BackButton from './back-button.svelte';
@@ -244,11 +245,14 @@
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions (the clicks of its links, which the keyboard activates as clicks) -->
 <div class="manual" onclick={followLink}>
 	<nav class="side" aria-label={t('manual-sections')}>
-		{#if closes}
-			<div class="name"><Wordmark /></div>
-		{:else}
-			<a class="name" href={resolve('levels')} title={t('screen-home')}><Wordmark /></a>
-		{/if}
+		<div class="top">
+			{#if closes}
+				<div class="name"><Wordmark /></div>
+			{:else}
+				<a class="name" href={resolve('levels')} title={t('screen-home')}><Wordmark /></a>
+			{/if}
+			<div class="journal"><JournalMark /></div>
+		</div>
 		<!-- The search, and under it the sections, or its results while letters are typed. -->
 		<SearchField {search} placeholder={t('manual-search-placeholder')} />
 		<SearchList {search} />
@@ -333,10 +337,22 @@
 		background: var(--band);
 	}
 
+	/* The row of the name, with the mark of the session journal at its right end while it runs, as in
+	   a header. */
+	.top {
+		position: relative;
+		flex: none;
+	}
+
+	.journal {
+		position: absolute;
+		top: var(--space-8);
+		right: var(--space-12);
+	}
+
 	/* The name, as high as a header with the bar of its progress, at the same place. Opened from
 	   the home screen, it leads back to it. */
 	.name {
-		flex: none;
 		display: flex;
 		align-items: center;
 		box-sizing: border-box;

@@ -1,8 +1,8 @@
 // The session journal (see Session journal in specs.md), while it runs: what the screens write
-// down, in the order it happens, as the browser keeps it. No screen starts it yet: each test puts
-// a journal just started in the browser. What an event holds and the limit of the journal are held
-// by the unit tests (src/lib/journal); here, the wiring of the screens, and what only a real
-// browser does: a page that goes away while a program runs.
+// down, in the order it happens, as the browser keeps it. Each test puts a journal just started in
+// the browser, rather than go through its page (journal-page.spec.ts). What an event holds and the
+// limit of the journal are held by the unit tests (src/lib/journal); here, the wiring of the
+// screens, and what only a real browser does: a page that goes away while a program runs.
 import type { Locator, Page } from '@playwright/test';
 import {
 	codeOf,
@@ -20,9 +20,7 @@ import {
 	test,
 	writeCode
 } from './test-support.ts';
-
-/** The key under which the browser keeps the journal. */
-const KEY = 'stepwise.journal';
+import { JOURNAL_KEY as KEY, saveJournal } from './journal-support.ts';
 
 /** The first level, whose goal is three cells away on a corridor of five. */
 const FIRST = 'first-steps';
@@ -36,20 +34,6 @@ const BUMPING = 'forward()\nforward()\nforward()\nforward()\nforward()\n';
 
 /** A program that never ends, whatever the map. */
 const ENDLESS = 'while true:\n    turn_left()\n';
-
-/** Puts a journal just started in the browser, before the test opens its screen. */
-async function startJournal(page: Page): Promise<void> {
-	await page.goto('levels');
-	await page.evaluate((key) => {
-		const journal = {
-			session: 'a7f3c29e51b04d68',
-			startedAt: '2027-01-21T13:02:00.000Z',
-			events: [],
-			version: 1
-		};
-		localStorage.setItem(key, JSON.stringify(journal));
-	}, KEY);
-}
 
 /** An event as the tests read it. */
 type Kept = Record<string, unknown>;
@@ -114,7 +98,7 @@ test('Nothing is written while the journal is off', async ({ page }) => {
 test('A level writes that it opens, how each program ends, its hint asked, and that it is done, once', async ({
 	page
 }) => {
-	await startJournal(page);
+	await saveJournal(page);
 	await openFirstLevel(page, { saved: { tries: 1 } });
 	await runCode(page, 'foward()\nforward()\n', 'Ready');
 	await runCode(page, BUMPING, /^Error at line/);
@@ -145,7 +129,7 @@ test('A program that the learner stops is written down: by Reset, by another map
 	page
 }) => {
 	const { number, name, levelBefore } = THREE_MAPS;
-	await startJournal(page);
+	await saveJournal(page);
 	await openLevelWith(page, number, { ...levelsDone([levelBefore]), [name]: { goalSeen: true } });
 	await runEndless(page);
 	await control(page, 'Reset').click();
@@ -176,7 +160,7 @@ test.describe('A page that goes away while a program runs', () => {
 		);
 
 	test('writes that it stops as the page reloads', async ({ page }) => {
-		await startJournal(page);
+		await saveJournal(page);
 		await openSandbox(page);
 		await runEndless(page);
 		await page.reload();
@@ -185,7 +169,7 @@ test.describe('A page that goes away while a program runs', () => {
 	});
 
 	test('writes that it stops as the tab closes', async ({ page, context }) => {
-		await startJournal(page);
+		await saveJournal(page);
 		await openSandbox(page);
 		await runEndless(page);
 		const other = await context.newPage();
@@ -200,7 +184,7 @@ test.describe('A page that goes away while a program runs', () => {
 	test('leaves a page that works, its map at its start, should the browser bring it back', async ({
 		page
 	}) => {
-		await startJournal(page);
+		await saveJournal(page);
 		await openSandbox(page);
 		await runEndless(page);
 		await page.evaluate(() => {
@@ -219,7 +203,7 @@ test.describe('A page that goes away while a program runs', () => {
 test('The manual writes each place that the learner asks from the code, and where it opens', async ({
 	page
 }) => {
-	await startJournal(page);
+	await saveJournal(page);
 	await openSandbox(page);
 	await writeCode(page, 'repeat 2:\n    forward()\n');
 	/** F1 on the word at `cursor`, once `keys` have put it there from the start of the code. */
@@ -264,7 +248,7 @@ test('The manual opened with the middle button is written down too, from an erro
 	page,
 	context
 }) => {
-	await startJournal(page);
+	await saveJournal(page);
 	await openSandbox(page);
 	await writeCode(page, 'foward()\n');
 	await control(page, 'Run').click();
@@ -286,7 +270,7 @@ test('The manual opened with the middle button is written down too, from an erro
 test('A browser that refuses to keep the journal shows no banner, and loses nothing once it can', async ({
 	page
 }) => {
-	await startJournal(page);
+	await saveJournal(page);
 	await openFirstLevel(page);
 	await page.evaluate((key) => {
 		// eslint-disable-next-line @typescript-eslint/unbound-method -- called on the storage below

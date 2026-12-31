@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { eventOf, isFull, type Journal, MOST_EVENTS, withEvents } from './journal.ts';
+import { eventOf, isFull, type Journal, MOST_EVENTS, newJournal, withEvents } from './journal.ts';
 
 /** A journal of `count` events, each its place in the list. */
 function journalOf(count: number): Journal {
@@ -36,6 +36,13 @@ describe('an event of the journal', () => {
 });
 
 describe('the journal', () => {
+	it('starts empty, under an identifier of its own', () => {
+		const [one, other] = [newJournal(), newJournal()];
+		expect(one.session).toMatch(/^[0-9a-f]{16}$/);
+		expect(one.session).not.toBe(other.session);
+		expect(one.events).toEqual([]);
+	});
+
 	it('adds events after its own', () => {
 		expect(withEvents(journalOf(2), ['new', 'newer']).events).toEqual([0, 1, 'new', 'newer']);
 	});
