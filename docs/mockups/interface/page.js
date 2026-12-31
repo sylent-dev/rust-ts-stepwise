@@ -1,11 +1,16 @@
 // The tabs of the page and its sections. The address keeps the choices (?theme=…).
 
 // One control per open decision; `fallback` is the choice shown by default. Tabs by default; `select`
-// is a list and `range` a slider, both setting the CSS `variable` at once, without redrawing the page.
+// is a list and `range` a slider, both setting the CSS `variable` at once, without redrawing the page; a slider
+// that no variable can follow says what it `redraws`.
 const VARIANTS = {
   theme: { label: "Style", options: Object.fromEntries(Object.entries(INTERFACE_STYLES).map(([key, style]) => [key, style.title])), fallback: Object.keys(INTERFACE_STYLES)[0] },
   numbers: { label: "Numbers of the class", near: "class", options: { back: "13 · Backs in", straight: "14 · Straight in" }, fallback: "straight" },
-  cartoon: { label: "Cartoon style", near: "story", options: { game: "36 · The game", lively: "42 · Livelier", diorama: "43 · Board game", night: "44 · Night", paper: "45 · Cut paper", manga: "37 · Manga", shonen: "46 · Shōnen", kawaii: "47 · Kawaii", pen: "48 · Pen and ink", meadow: "49 · Summer morning", workshop: "50 · Workshop", forest: "51 · Forest" }, fallback: "lively" },
+  cartoon: { label: "Board", near: "story", options: { board: "43 · Amber", boardwhite: "52 · White", boardmanga: "53 · Manga", boardmangaamber: "54 · Manga on amber", boardpen: "55 · Pen and ink" }, fallback: "board" },
+  boardline: { label: "Board, border", near: "story", variable: "--board-line", unit: "px", range: { min: 0, max: 10, step: .5 }, fallback: "5" },
+  boardthick: { label: "Board, thickness", near: "story", redraws: () => redrawBoards(), range: { min: 2, max: 26, step: 1 }, fallback: "12" },
+  boardsoft: { label: "Shadow of the board, softness", near: "story", redraws: () => redrawBoards(), range: { min: 0, max: 30, step: 1 }, fallback: "14" },
+  boardsun: { label: "Sun, how far it comes in", near: "story", redraws: () => redrawBoards(), range: { min: .6, max: 2.8, step: .1 }, fallback: "2.3" },
   classband: { label: "Band", near: "class", options: { amber: "16 · Amber", quiet: "17 · Quiet", grade: "18 · Takes the color of the result" }, fallback: "quiet" },
   classplace: { label: "Place", near: "class", options: { cells: "19 · Words and nine cells", words: "20 · Words alone" }, fallback: "words" },
   classopinion: { label: "Opinion", near: "class", options: { stamp: "21 · A stamp", light: "22 · A light", none: "23 · In the report alone" }, fallback: "stamp" },
@@ -60,7 +65,7 @@ function controls(near) {
   };
   const sliders = keys.filter(key => VARIANTS[key].range);
   return keys.filter(key => !sliders.includes(key)).map(drawn).join("")
-    + (sliders.length ? `<hr>${sliders.map(drawn).join("")}<div class="group"><button type="button" data-reset>Reset the sliders</button></div>` : "");
+    + (sliders.length ? `<hr>${sliders.map(drawn).join("")}<div class="group"><button type="button" data-reset="${near}">Reset the sliders</button></div>` : "");
 }
 
 function render() {
@@ -89,10 +94,12 @@ document.addEventListener("click", event => {
   keepInAddress();
   render();
 });
-// Every slider back to its first value, without redrawing the page.
+// The sliders of a block back to their first values, without redrawing the page.
 document.addEventListener("click", event => {
-  if (!("reset" in (event.target.dataset ?? {}))) return;
-  for (const key of SLIDERS) {
+  const { reset } = event.target.dataset ?? {};
+  if (!reset) return;
+  const keys = SLIDERS.filter(key => VARIANTS[key].near === reset);
+  for (const key of keys) {
     chosen[key] = VARIANTS[key].fallback;
     const slider = document.querySelector(`input[data-variant="${key}"]`);
     slider.value = chosen[key];
@@ -100,6 +107,7 @@ document.addEventListener("click", event => {
   }
   keepInAddress();
   applyVariables();
+  keys.forEach(key => VARIANTS[key].redraws?.());
 });
 // A list fires "input" too; so does a slider, at every step of its move.
 document.addEventListener("input", event => {
@@ -109,5 +117,6 @@ document.addEventListener("input", event => {
   if (VARIANTS[variant].range) event.target.nextElementSibling.value = chosen[variant] + (VARIANTS[variant].unit ?? "");
   keepInAddress();
   applyVariables();
+  VARIANTS[variant].redraws?.();
 });
 document.getElementById("file-warning").hidden = location.protocol !== "file:";

@@ -1,7 +1,7 @@
 // Still pictures in volume for a storyboard: outlines pushed along an axis, seen in perspective, without a 3D
 // engine. The robot is read from robot-solid.json; what a picture adds is drawn here, to agree on the story and
-// on its style before anything moves. A style (block-sketch-styles.js and its three families) says how each face is painted, what is
-// behind, how the eyes look and how a sound is written.
+// on its style before anything moves. A style (block-sketch-styles.js and its families) says how
+// each face is painted, what is behind and how the eyes look.
 const SKETCH = { width: 400, height: 260 };
 const roundedOutline = ({ size: [width, height], middle: [x, y], radius }) =>
   [[1, 1, 0], [-1, 1, 90], [-1, -1, 180], [1, -1, 270]].flatMap(([right, up, start]) => Array.from({ length: 7 }, (_, index) => {
@@ -20,10 +20,12 @@ const centerOf = points => points.reduce((sum, point) => sum.map((value, index) 
 const SKETCH_LIGHT = [-.45, .75, .48];
 
 // A view of the scene in a style: `turn` around the robot, `tilt` from the ground, in degrees; `shift` moves the
-// picture, in pixels.
-function sketchView({ style, turn, tilt: tiltAsked, zoom: zoomAsked = 4, at = [0, 10, 0], shift = [0, 0] }) {
+// picture, in pixels; `isWide` shows the scene whole, framed as the style says (`wide`), and
+// `near` is how much closer it sees the rest.
+function sketchView({ style, turn, tilt: tiltAsked, isWide = false, ...asked }) {
+  const { zoom: zoomAsked = 4, at = [0, 10, 0], shift = [0, 0] } = { ...asked, ...isWide && style.wide };
   const tilt = Math.max(tiltAsked * (style.low ?? 1), style.high ?? 0);
-  const zoom = zoomAsked * (style.zoom ?? 1);
+  const zoom = zoomAsked * (isWide ? 1 : style.near ?? 1);
   const [sinTurn, cosTurn, sinTilt, cosTilt] = [turn, tilt].flatMap(angle => [Math.sin(angle * Math.PI / 180), Math.cos(angle * Math.PI / 180)]);
   const look = ([x, y, z]) => {
     const [side, depth] = [x * cosTurn + z * sinTurn, z * cosTurn - x * sinTurn];
@@ -57,13 +59,13 @@ function sketchView({ style, turn, tilt: tiltAsked, zoom: zoomAsked = 4, at = [0
   // An outline pushed along an axis; `move` places its points (a hood that opens, a track slid aside).
   function solid(part, move = point => point, more = "") {
     const faces = facesOf(part, move);
-    const inked = style.line ? faces.map(({ points }) => face(points, style.ink, `stroke="${style.ink}" stroke-width="${style.line}" stroke-linejoin="round"`)).join("") : "";
+    const inked = style.line ? faces.map(({ points }) => face(points, style.ink, `stroke="${style.ink}" stroke-width="${style.line}" stroke-linejoin="round" ${more}`)).join("") : "";
     const painted = faces.map(({ points, normal }) => {
       const { fill, over } = style.paint(part.color, dotOf(look(normal), SKETCH_LIGHT));
       return face(points, fill, `stroke="${fill}" stroke-width=".7"`) + (over ? face(points, over) : "");
     }).join("");
     const filter = style.filter?.(part.color);
-    return `<g ${filter ? `filter="url(#${filter})"` : ""}>${inked}${painted}${more}</g>`;
+    return `<g ${filter ? `filter="url(#${filter})"` : ""}>${inked}${painted}</g>`;
   }
   const line = (points, color = style.ink, width = 3, more = "") => `<path d="${pathOf(points)}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round" ${more}/>`;
   // A curve closed on a plane that faces the front of the robot.
@@ -86,7 +88,7 @@ function sketchView({ style, turn, tilt: tiltAsked, zoom: zoomAsked = 4, at = [0
     const [middle, right, down] = [[x, y, z], [x + 10, y, z], [x, y - 10, z]].map(project);
     return `<g transform="matrix(${[right, down].flatMap(([a, b]) => [(a - middle[0]) / 10, (b - middle[1]) / 10]).concat(middle).map(value => value.toFixed(3)).join(" ")})">${content}</g>`;
   };
-  return { style, solid, line, face, pathOf, oval, grid, horizon, shadow, project, place, seen, onWall, turn, tilt, far };
+  return { style, solid, line, face, pathOf, oval, grid, horizon, shadow, project, place, seen, onWall, turn, tilt, far, zoom };
 }
 
 // The robot, its parts drawn from the farthest to the nearest. `open` is the angle of its hood, `apart` how far
@@ -120,18 +122,17 @@ function sketchRobot(view, { open = 0, apart = 0, up = 0, inside = "", flank = "
     : view.solid(parts.hood, raised());
   return track(farTrack, raised()) + (fromBehind ? front : "") + view.solid(parts.body, raised()) + (fromBehind ? "" : front) + top + flank + track(nearTrack, raised(slid)) + wheels;
 }
-// The garage, right behind the robot: a wall, its sign, the sheet of the inspection, and the door it has just come
-// through, rolled up on what is outside. A style gives their colors, and may make it the wall of a slab (`slab`), a
+// The garage, right behind the robot: a wall, the sheet of the inspection, and the door it has just come through,
+// rolled up on what is outside. A style gives their colors, and may make it the wall of a slab (`slab`), a
 // small house in the landscape (`house`) or a wall of planks with a window (`planks`).
-function sketchGarage(view, hasSheet) {
+const garageOf = style => ({ z: style.house ? -25 : -38, half: 29, top: 35, high: style.house ? 51 : style.slab ? 56 : 130, left: style.house ? 48 : style.slab ? 62 : 175 });
+const seesGarage = view => Math.abs(view.turn) <= (view.style.slab ? 80 : 45);
+function sketchGarage(view) {
   const { style } = view;
-  if (Math.abs(view.turn) > 45) return "";
-  const z = style.house ? -25 : -38;
-  const [half, top, high] = [29, 35, style.house ? 51 : style.slab ? 56 : 130];
-  const left = style.house ? 48 : style.slab ? 62 : 175;
+  const { z, half, top, high, left } = garageOf(style);
   // No farther toward the viewer than what the picture holds.
   const right = Math.min(left, (view.far * .62 + 30) / Math.max(.2, Math.sin(Math.abs(view.turn) * Math.PI / 180)));
-  const inked = `stroke="${style.ink}" stroke-width="${Math.max(2.5, style.line * .7)}" stroke-linejoin="round"`;
+  const inked = `stroke="${style.ink}" stroke-linejoin="round" ${style.slab ? `style="stroke-width: calc(var(--board-line) * .7)"` : `stroke-width="${Math.max(2.5, style.line * .7)}"`}`;
   const paintOf = (color, light) => style.paint(color, light).fill;
   const rect = (from, to, low, up, at, color, more = "") => view.face([[from, low, at], [to, low, at], [to, up, at], [from, up, at]], color, more);
   const { fill, over } = style.paint(style.wall, .3);
@@ -147,20 +148,25 @@ function sketchGarage(view, hasSheet) {
     const isOverDoor = x + 13 > -half && x < half;
     return rect(x, x + 13, isOverDoor ? top : 0, high, z, mix("#93603c", "#c48f5c", chance(index, 100)), `stroke="${style.ink}" stroke-width="1" stroke-opacity=".45"`);
   }).join("") + view.onWall([-58, 31, z + 1], style.planks) : "";
-  const slats = [top - 7.5, top - 5, top - 2.5, top].map((y, index) => rect(-half, half, y - 2.5, y, z + 1, paintOf(style.door ?? "#d5dbe3", index % 2 ? .6 : .3), `stroke="${style.ink}" stroke-width="1.6"`)).join("");
-  const signColor = style.sign ?? PAINTS.yellow;
-  const sign = view.onWall([0, top + 8, z + 1], `<rect x="-29" y="-6" width="58" height="12" rx="2.5" fill="${signColor}" stroke="${style.ink}" stroke-width="1.4"/><text y="2.2" text-anchor="middle" font-family="Fredoka" font-weight="600" font-size="6.2" fill="${style.signText ?? INK}">Contrôle technique</text>`);
+  const slats = (style.slab ? shutterSlats.map(y => [y, y + SHUTTER.slat]) : [7.5, 5, 2.5, 0].map(down => [top - down - 2.5, top - down])).map(([low, up], index) => rect(-half, half, low, up, z + 1, paintOf(style.door ?? "#d5dbe3", index % 2 ? .6 : .3), `stroke="${style.ink}" stroke-width="1.6"`)).join("");
   // Its nine boxes are still empty: the robot is awaited.
-  const sheet = hasSheet ? view.onWall([half + 10, 22, z + 1], `<g stroke="${style.ink}" stroke-linejoin="round"><rect x="-5.5" y="-7" width="11" height="14" rx="1" fill="#fffdf6" stroke-width="1"/><rect x="-2.2" y="-8.4" width="4.4" height="2.6" rx=".8" fill="${signColor}" stroke-width=".8"/>${Array.from({ length: 9 }, (_, index) => `<rect x="${index % 3 * 3 - 4}" y="${Math.floor(index / 3) * 3.4 - 3.6}" width="2" height="2" fill="none" stroke-width=".55"/>`).join("")}</g>`) : "";
+  const sheet = view.onWall([half + 10, 22, z + 1], `<g stroke="${style.ink}" stroke-linejoin="round"><rect x="-5.5" y="-7" width="11" height="14" rx="1" fill="#fffdf6" stroke-width="1"/><rect x="-2.2" y="-8.4" width="4.4" height="2.6" rx=".8" fill="${style.sign ?? PAINTS.yellow}" stroke-width=".8"/>${Array.from({ length: 9 }, (_, index) => `<rect x="${index % 3 * 3 - 4}" y="${Math.floor(index / 3) * 3.4 - 3.6}" width="2" height="2" fill="none" stroke-width=".55"/>`).join("")}</g>`);
   const filter = style.filter?.(style.wall);
-  return `<g ${filter ? `filter="url(#${filter})"` : ""}>${house}${outside}${thick}${view.face(wall, fill, inked)}${over ? view.face(wall, over) : ""}${planks}${gable}${slats}${sign}${sheet}</g>`;
+  return `<g ${filter ? `filter="url(#${filter})"` : ""}>${house}${outside}${thick}${view.face(wall, fill, inked)}${over ? view.face(wall, over) : ""}${planks}${gable}${slats}${sheet}</g>`;
 }
-// Where two things hit each other: a star, in the paint of the style.
-const sketchStar = (view, point, size) => {
+// Where two things hit each other: a star, in the paint of the style, as large as the scene is near, never lost.
+const sketchStar = (view, point, radius) => {
+  const size = Math.max(radius * view.zoom, 18);
   const [x, y] = view.project(point);
   const spikes = Array.from({ length: 18 }, (_, index) => { const [angle, far] = [index / 9 * Math.PI + .2, size * (index % 2 ? .5 : 1 + chance(index, 7) * .35)]; return `${(x + far * Math.cos(angle)).toFixed(1)} ${(y + far * Math.sin(angle)).toFixed(1)}`; });
   return `<path d="M${spikes.join("L")}Z" fill="${view.style.star ?? PAINTS.yellow}" stroke="${view.style.line ? view.style.ink : "#fff"}" stroke-width="${view.style.line * .8 || 3}" stroke-linejoin="round" ${view.style.line ? "" : `filter="url(#film-glow)"`}/>`;
 };
-// A picture whole: what is behind, the shadow, the scene, the sounds, and what the style lays over everything.
-const sketch = (view, scene, { mood = "calm", sounds = [], panel = "", isInGarage = true } = {}) => `<svg viewBox="0 0 ${SKETCH.width} ${SKETCH.height}" lang="fr">
-  <g ${view.style.whole ? `filter="url(#${view.style.whole})"` : ""}>${view.style.back(view, mood)}${isInGarage ? sketchGarage(view, !sounds.length) + view.shadow(view.style.shade ?? "#000", `opacity=".12"`) : ""}${scene}</g>${sounds.map(sound => view.style.say(sound)).join("")}${view.style.front?.() ?? ""}${panel}</svg>`;
+// A picture whole: what is behind, the garage, the scene, and what the style lays over everything. `casts` are the
+// solids of the scene that give a shade, beside the robot.
+const sketch = (view, scene, { mood = "calm", panel = "", isInGarage = true, casts = [] } = {}) => {
+  const { style } = view;
+  const hasGarage = seesGarage(view) && (isInGarage || Boolean(style.slab));
+  const garage = hasGarage ? sketchGarage(view) + (style.slab ? "" : view.shadow("#000", `opacity=".12"`)) : "";
+  return `<svg viewBox="0 0 ${SKETCH.width} ${SKETCH.height}" lang="fr">
+  <g ${style.whole ? `filter="url(#${style.whole})"` : ""}>${style.back(view, mood, { hasGarage, casts })}${garage}${scene}</g>${style.front?.() ?? ""}${panel}</svg>`;
+};

@@ -23,7 +23,6 @@ const gouache = ({ lamp, shade, warmth = .16, depth = .3, colors = {} }) => (col
 const softEye = lookingEye({ iris: "#7fd0ea", pupil: "#26343f", wide: 3.6, high: 3.9, line: 4.5, more: (view, [x, y, z]) => view.face(view.oval([x + 1.2, y - 1.6, z], .6, .6), "#fff", `opacity=".85"`) });
 const PAINTED = {
   ink: "#4b3a30", line: 3, far: 165, low: .42, whole: "gouache", eye: softEye, star: "#ffe9a3",
-  say: ({ text, size = 34, ...at }) => textAt(at, size * .8, "Fredoka", `font-weight="500" fill="#4b3a30" stroke="#fdf6e3" stroke-width="7" stroke-linejoin="round" paint-order="stroke"`, text),
 };
 // A summer morning: the garage is in a meadow, under big clouds.
 SKETCH_STYLES.meadow = {
@@ -67,6 +66,5 @@ SKETCH_STYLES.forest = {
       ${mood === "action" ? `<g opacity=".4">${rushing({ count: 34, inner: 150, wide: .008, color: () => "#dff7c9", salt: 132 })}</g>` : ""}${view.shadow("#06181c", `opacity=".6"`, 3)}`;
   },
   eye: (view, place, mood, way) => `<g filter="url(#glow)">${softEye(view, place, mood, way)}</g>`,
-  say: ({ text, size = 34, ...at }) => textAt(at, size * .8, "Fredoka", `font-weight="500" fill="#fff6d0" stroke="#15323a" stroke-width="7" stroke-linejoin="round" paint-order="stroke"`, text),
   front: () => `${paintedGrass(80, 248, ["#0f3034", "#1b4a48", "#2a6354"], 136, 32)}<g filter="url(#glow)">${paintedFlowers(24, 24, ["#f3ff9e", "#d6ff8a", "#fff2a0"], 140)}</g>${wholeRect("url(#cool-edge)")}${wholeRect("url(#paint-grain)", `opacity=".5"`)}`,
 };

@@ -1,12 +1,12 @@
 // What the cartoon styles of the storyboard share. A style says how a face is painted for the light it gets (from
-// -1 to 1), what is behind the robot, its eyes, and how a sound is written. The styles are in three families, a
-// file each: the game, the manga, and the pictures painted by hand.
-const eyeLines = (view, [x, y, z], mood, way, color, width) => mood === "squint"
-  ? view.line([[x + way * 2.8, y + 2.6, z], [x - way * 2.2, y, z], [x + way * 2.8, y - 2.6, z]], color, width)
-  : view.line(view.oval([x, y - 1.2, z], 2.9, 3, 20, 160), color, width);
+// -1 to 1), what is behind the robot, and its eyes. The styles are in families, a file each: the board, the game,
+// the manga, and the pictures painted by hand.
+// Eyes made of a line, thinner when the robot is seen from afar.
+const eyeLines = (view, [x, y, z], mood, way, color, width) => view.line(mood === "squint"
+  ? [[x + way * 2.8, y + 2.6, z], [x - way * 2.2, y, z], [x + way * 2.8, y - 2.6, z]]
+  : view.oval([x, y - 1.2, z], 2.9, 3, 20, 160), color, width * Math.min(1, view.zoom / 2.8));
 const isLine = mood => mood === "squint" || mood === "happy";
 const isDark = color => luminance(color) < .09;
-const textAt = ({ x, y, turn = -8 }, size, font, more, text) => `<text transform="translate(${x} ${y}) rotate(${turn})" text-anchor="middle" font-family="${font}" font-size="${size}" ${more}>${text}</text>`;
 const tierOf = (light, limits, values) => values[limits.findIndex(limit => light > limit)] ?? values.at(-1);
 
 // Eyes that look: an iris, a pupil turned toward the middle, a glint; wide open, the pupil shrinks.
