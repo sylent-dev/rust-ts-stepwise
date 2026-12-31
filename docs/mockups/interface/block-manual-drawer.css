@@ -1,13 +1,14 @@
-/* The drawer of the manual with its list (step 27l, open), without a title: the search and × on one band. */
+/* The drawer of the manual with its list (step 27l, open), without a title: the search and × on one band, the
+   magnifier, 34 pixels wide, in the middle of the column of the pictures. */
 
-.has-contents .manual-drawer-search { flex: none; display: flex; align-items: center; gap: var(--space-8); height: 58px; box-sizing: border-box; padding: 0 var(--space-12) 0 var(--space-16); }
+.has-contents .manual-drawer-search { flex: none; display: flex; align-items: center; gap: var(--space-8); height: 58px; box-sizing: border-box; padding: 0 var(--space-12) 0 calc((var(--list-rail) - 34px) / 2); background: none; }
 .has-contents .manual-search { flex: 1; margin: 0; }
 .has-contents .manual-drawer-close { flex: none; padding: var(--space-8); border-radius: var(--radius); }
 .has-contents .manual-drawer-close:hover { background: var(--band-hover); color: var(--text); }
 
 /* On the darkest gray, as the list, which tells the drawer from the editor: the code of the examples takes
    the gray of the editor. The results stand where the text does, beside the list folded. */
-.manual-drawer.has-contents { background: var(--band); }
+.manual-drawer.has-contents { --column: color-mix(in srgb, var(--text) var(--list-gray), var(--band)); background: linear-gradient(to right, var(--column) var(--list-rail), var(--band) var(--list-rail)); }
 .manual-drawer.has-contents [hidden] { display: none; }
 .has-contents .manual-code { background: var(--surface); }
 .manual-drawer-list, .manual-drawer-read { position: absolute; inset: 0 0 0 var(--rail); background: var(--band); }

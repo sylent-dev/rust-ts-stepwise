@@ -3,9 +3,10 @@
 // section, which stays where it was in the list; pointed at, a picture shows the parts of its section in a menu
 // (the owner, 2026-12-31, over the names alone, names under the pictures, the titles back over the text and a
 // picture per part). The picture of the section read is all in amber (over a gray, an amber edge, and an amber
-// line beside the text), as the one under the pointer. Still open, a control each, all of them on the one
-// drawer of the section: what tells the pictures from the text (`edge`), two ideas (`dot`, `hint`) and the
-// sizes.
+// line beside the text), as the one under the pointer. A column a little grayer tells the pictures from the
+// text, up to the top of the drawer, behind the search (the owner, 2026-12-31, over a line, the room alone, a
+// darker column under the search, a shadow and a lighter sheet for the text). Still open, a control each, all of
+// them on the one drawer of the section: two ideas (`dot`, `hint`), the sizes and the gray of the column.
 
 // `fresh` are the numbers of the sections that the level teaches, an idea: a dot on their picture (`dot`).
 const manualIndex = (language, fresh = []) => `<nav class="manual-index">${manualTrees(language).map(({ number, title, parts }) => `

@@ -6,6 +6,7 @@
 .manual-picture > svg :is(rect, circle, path) { fill: var(--ink); }
 .manual-picture > svg .is-line { fill: none; stroke: var(--ink); stroke-linecap: round; stroke-linejoin: round; }
 .manual-picture > svg .picture-outline { fill: none; stroke: var(--pic-outline, color-mix(in srgb, var(--weak) 60%, transparent)); stroke-width: var(--picture-outline); rx: var(--picture-corner); }
+.picture-drawing { transform: scale(calc(var(--picture-drawing) / 100)); transform-origin: 24px 24px; }
 .ink-main { --ink: var(--pic-main, var(--weak)); }
 .ink-soft { --ink: var(--pic-soft, color-mix(in srgb, var(--weak) 45%, transparent)); }
 .ink-key { --ink: var(--pic-key, color-mix(in srgb, var(--text) 55%, var(--weak))); }

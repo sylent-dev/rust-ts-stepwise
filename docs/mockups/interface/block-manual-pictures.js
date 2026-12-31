@@ -8,7 +8,8 @@ const picBar = (x, y, width, ink) => `<rect class="ink-${ink}" x="${x}" y="${y}"
 const picLine = (path, ink, width = 3.6) => `<path class="is-line ink-${ink}" stroke-width="${width}" d="${path}"/>`;
 const picDot = (x, y, radius, ink) => `<circle class="ink-${ink}" cx="${x}" cy="${y}" r="${radius}"/>`;
 
-const picture = body => `<span class="manual-picture"><svg viewBox="0 0 48 48" aria-hidden="true">${body}<rect class="picture-outline" x="2" y="2" width="44" height="44"/></svg></span>`;
+// `whole`: a drawing that goes to the outline, which keeps its size when the others are scaled.
+const picture = (body, whole = false) => `<span class="manual-picture"><svg viewBox="0 0 48 48" aria-hidden="true"><g class="${whole ? "" : "picture-drawing"}">${body}</g><rect class="picture-outline" x="2" y="2" width="44" height="44"/></svg></span>`;
 
 const MANUAL_SECTION_PICTURES = {
   // A program: its lines, one after the other.
@@ -25,5 +26,5 @@ const MANUAL_SECTION_PICTURES = {
   8: () => picture(picBar(11, 13, 17, "main") + picBar(11, 22, 9, "main") + picBar(11, 31, 9, "main") + picLine("M25 28.5l4.2 4.2L37 23", "key", 4)),
   9: () => picture(picLine("M24 13.5v11.5", "key", 4.6) + picDot(24, 33.5, 2.7, "key")),
   // The outline is the one of the map: its cells, and one that holds something.
-  10: () => picture(`<path class="is-line ink-soft" stroke-width="2" d="M17 4.5v39M31 4.5v39M4.5 17h39M4.5 31h39"/><rect class="ink-key" x="18" y="18" width="12" height="12"/>`),
+  10: () => picture(`<path class="is-line ink-soft" stroke-width="2" d="M17 4.5v39M31 4.5v39M4.5 17h39M4.5 31h39"/><rect class="ink-key" x="18" y="18" width="12" height="12"/>`, true),
 };
