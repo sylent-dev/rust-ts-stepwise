@@ -97,6 +97,9 @@ export function withEvents(journal: Journal, more: readonly unknown[]): Journal 
 	return { ...journal, events: [...journal.events, ...more].slice(0, MOST_EVENTS) };
 }
 
+/** The bytes of the identifier of a session: enough to tell apart the journals of every class. */
+const SESSION_ID_BYTES = 8;
+
 /** The bytes of the identifier of an event: enough to tell apart the events of one journal. */
 const EVENT_ID_BYTES = 4;
 
@@ -104,6 +107,11 @@ const EVENT_ID_BYTES = 4;
 function drawnId(bytes: number): string {
 	const drawn = crypto.getRandomValues(new Uint8Array(bytes));
 	return Array.from(drawn, (byte) => byte.toString(16).padStart(2, '0')).join('');
+}
+
+/** A journal that starts now, without an event. */
+export function newJournal(): Journal {
+	return { session: drawnId(SESSION_ID_BYTES), startedAt: new Date(), events: [] };
 }
 
 /** The event of something that happens now. */

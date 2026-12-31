@@ -1,12 +1,14 @@
-<!-- The header of a screen: one band with the name, then what the screen puts in it (its links or
-     its menus, the place of the level), and along its bottom the bar of the progress, on the
-     screens that draw it. Under it, the banner of a browser that refuses to save: on every screen
-     that has a header, so not on the manual. -->
+<!-- The header of a screen: one band with the name, then what the screen puts in it (its menus, the
+     place of the level), at its right end the mark of the session journal while it runs, then the
+     links or the gear of the screen, and along its bottom the bar of the progress, on the screens
+     that draw it. Under it, the banner of a browser that refuses to save: on every screen that has
+     a header, so not on the manual, but for the page of the journal. -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import { resolve } from '$app/paths';
 	import type { Path } from '$app/types';
 	import { t } from '#lib/i18n.ts';
+	import JournalMark from '#lib/journal/journal-mark.svelte';
 	import type { LevelsDone } from '#lib/progress/progress.ts';
 	import ProgressBar from './progress-bar.svelte';
 	import StorageBanner from './storage-banner.svelte';
@@ -20,6 +22,13 @@
 		 * screen, the home screen from a level and from the sandbox.
 		 */
 		back: 'title' | 'home';
+		/**
+		 * Whether the banner of a browser that refuses to save shows under it: not on the page of the
+		 * journal, which says what such a browser does to the journal.
+		 */
+		banner?: boolean;
+		/** What stands at its right end: the links of the home screen, the gear of a level. */
+		end?: Snippet;
 		children?: Snippet;
 	}
 
@@ -29,7 +38,7 @@
 		home: { to: 'levels', tip: t('screen-home') }
 	} as const satisfies Record<Props['back'], { to: Path; tip: string }>;
 
-	let { progress, back, children }: Props = $props();
+	let { progress, back, banner = true, end, children }: Props = $props();
 
 	const lead = $derived(leads[back]);
 </script>
@@ -37,9 +46,13 @@
 <header class:with-progress={progress !== undefined}>
 	<a class="back" href={resolve(lead.to)} title={lead.tip}><Wordmark /></a>
 	{@render children?.()}
+	<div class="end">
+		<JournalMark />
+		{@render end?.()}
+	</div>
 	{#if progress}<ProgressBar done={progress.done} total={progress.total} />{/if}
 </header>
-<StorageBanner />
+{#if banner}<StorageBanner />{/if}
 
 <style>
 	/* A header without the bar of the progress is 46 pixels high (styles/layout.css), its content
@@ -78,5 +91,12 @@
 
 	.back:hover {
 		background: var(--band-hover);
+	}
+
+	.end {
+		display: flex;
+		align-items: center;
+		gap: var(--space-4);
+		margin-left: auto;
 	}
 </style>

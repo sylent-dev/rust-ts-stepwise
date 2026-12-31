@@ -498,6 +498,50 @@ licence-panel-later = Pas maintenant
 storage-refused = Ce navigateur ne peut pas enregistrer ta progression : elle sera perdue quand tu fermeras ou rechargeras cette page.
 storage-refused-hide = Masquer jusqu’à la prochaine visite
 
+## The session journal (see Session journal in specs.md): its page, at `/journal`, which says what it
+## keeps, then starts it, exports it and clears it, and its mark on every screen while it runs. Its
+## button **All levels** is `screen-home`.
+
+journal-title = Journal de séance
+journal-lead = Il note ce qui se passe dans le jeu pendant une séance, pour trouver où Stepwise bloque les débutants.
+journal-promise = C’est le jeu qu’on teste, pas toi.
+journal-keeps = Ce qu’il garde
+journal-keeps-levels = Les niveaux ouverts et les niveaux réussis
+journal-keeps-programs = Les programmes que tu exécutes : leurs erreurs, leurs pas, leur fin
+journal-keeps-cells = Les cases parcourues par le robot
+journal-keeps-help = Les indices et le manuel, quand tu les ouvres
+journal-keeps-times = L’heure de chacun de ces événements
+journal-never = Ce qu’il ne garde jamais
+journal-never-name = Ton nom
+journal-never-code = Ton code
+journal-never-output = Ce que tes programmes affichent
+journal-never-computer = Des informations sur ton ordinateur
+journal-note = Rien n’est envoyé : le journal reste dans ce navigateur, et n’en sort que dans le fichier que tu exportes.
+journal-start = Démarrer le journal
+journal-running = Le journal est en cours
+journal-full = Le journal est plein
+journal-since-time = depuis { $time }
+journal-since-day = depuis le { $day } à { $time }
+journal-written = { $since } · { $count ->
+        [one] { $count } événement
+       *[other] { $count } événements
+    }
+journal-nothing = rien de noté pour l’instant : ouvre un niveau
+journal-full-note = Il garde tout jusqu’ici, et ne note plus rien : exporte-le.
+journal-refused-note = Ce navigateur ne peut pas garder le journal : exporte-le avant de fermer ou de recharger cette page.
+journal-export = Exporter le journal
+journal-file = Son fichier : { $name }
+journal-clear = Effacer le journal…
+journal-clear-question = Effacer le journal ?
+journal-clear-nothing = Il n’a encore rien noté : il s’arrêtera, sans rien perdre.
+journal-clear-lost = { $count ->
+        [one] Son seul événement sera effacé, et le journal s’arrêtera. Impossible de revenir en arrière. Exporte-le d’abord si tu en as encore besoin.
+       *[other] Ses { $count } événements seront effacés, et le journal s’arrêtera. Impossible de revenir en arrière. Exporte-le d’abord si tu en as encore besoin.
+    }
+journal-clear-action = Effacer le journal
+journal-mark = Journal
+journal-mark-tip = Le journal de séance est en cours
+
 ## The messages in place of the screen (see Error handling in specs.md). The page writes the
 ## first three itself (`src/app.html`), for a browser where the application can't start: they
 ## take no value.

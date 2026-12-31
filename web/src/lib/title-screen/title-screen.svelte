@@ -1,7 +1,7 @@
 <!-- The title screen, the first one, as games open (see Title screen in specs.md): the name of
      Stepwise, large, and one button, **Play** until the learner has opened a level, then
      **Continue**, both leading to the home screen; the gear of the settings in the top right
-     corner, **EN · FR** beside it, the signature of the owner at its bottom, the version in the
+     corner, **EN · FR** beside it, then the mark of the session journal while it runs, the signature of the owner at its bottom, the version in the
      corner beside it, and nothing else, so that it stays as light as it can. Each time it opens,
      its scene plays: the robot paints the name and becomes the head of the logo, then **Play**
      comes with the signature and the version, the grid of the ground fading in the whole time
@@ -13,6 +13,7 @@
 	import { resolve } from '$app/paths';
 	import { robotToLogoDrawing, worldElements } from '#lib/elements.ts';
 	import { t } from '#lib/i18n.ts';
+	import JournalMark from '#lib/journal/journal-mark.svelte';
 	import { currentProgress } from '#lib/progress/current-progress.svelte.ts';
 	import { openedALevel } from '#lib/progress/progress.ts';
 	import { reloadedFor } from '#lib/settings/current-settings.svelte.ts';
@@ -157,6 +158,7 @@
 		</svg>
 	{/if}
 	<div class="corner">
+		<JournalMark />
 		<LanguageCodes />
 		<SettingsButton gear />
 	</div>

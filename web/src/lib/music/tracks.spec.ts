@@ -14,9 +14,10 @@ describe('the tracks', () => {
 });
 
 describe('the track of a screen', () => {
-	it('is Neon workshop on the title screen and on the home screen', () => {
+	it('is Neon workshop on the title screen, on the home screen and on the page of the journal', () => {
 		expect(screenTrack('/')).toBe(NEON_WORKSHOP);
 		expect(screenTrack('/levels')).toBe(NEON_WORKSHOP);
+		expect(screenTrack('/journal')).toBe(NEON_WORKSHOP);
 	});
 
 	it('is Engines idling on the screen of a level and in the sandbox', () => {

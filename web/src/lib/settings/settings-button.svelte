@@ -41,7 +41,7 @@
 </script>
 
 {#if gear}
-	<div class="end" bind:this={opener}>
+	<div bind:this={opener}>
 		<IconButton
 			icon="gear"
 			label={t('settings-title')}
@@ -64,10 +64,3 @@
 	</button>
 {/if}
 <SettingsPanel bind:open={() => open, setOpen} {reopened} />
-
-<style>
-	/* The gear stands at the right end of its header; the title screen places it itself. */
-	.end {
-		margin-left: auto;
-	}
-</style>

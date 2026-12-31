@@ -6,8 +6,8 @@ import { hasFields, openStore } from '#lib/storage/store.ts';
 import { memoryBackend } from '#lib/storage/test-support.ts';
 import { type Happening, MOST_EVENTS } from './journal.ts';
 import { Recorder } from './recorder.ts';
-import { loadJournal } from './saved-journal.ts';
-import { JOURNAL_KEY, savedJournal } from './test-support.ts';
+import { JOURNAL_KEY, loadJournal } from './saved-journal.ts';
+import { savedJournal } from './test-support.ts';
 
 /** A level opened, told apart by its name. */
 function opened(level: string): Happening {
@@ -43,6 +43,17 @@ function browserWith(journal?: string) {
 	return browser;
 }
 
+/** The levels of the events of the journal that runs, as its page counts and exports them. */
+function levelsOf(recorder: Recorder): unknown[] | undefined {
+	return recorder.running()?.events.map((event) => (hasFields(event) ? event.level : event));
+}
+
+/** Another tab clears the journal: its key goes. */
+function clearInAnotherTab({ held }: { held: Record<string, string> }): void {
+	// eslint-disable-next-line @typescript-eslint/no-dynamic-delete -- what another tab removes is a key of what is held
+	delete held[JOURNAL_KEY];
+}
+
 describe('the recorder of the journal', () => {
 	it('writes nothing while no journal runs', () => {
 		const browser = browserWith();
@@ -66,8 +77,7 @@ describe('the recorder of the journal', () => {
 		browser.held[JOURNAL_KEY] = savedJournal();
 		recorder.note(opened('during'));
 		expect(browser.levels()).toEqual(['during']);
-		// eslint-disable-next-line @typescript-eslint/no-dynamic-delete -- another tab that clears the journal removes its key
-		delete browser.held[JOURNAL_KEY];
+		clearInAnotherTab(browser);
 		recorder.note(opened('after'));
 		expect(browser.held).toEqual({});
 	});
@@ -104,8 +114,7 @@ describe('the recorder of the journal', () => {
 		browser.full = true;
 		recorder.note(opened('refused'));
 		browser.full = false;
-		// eslint-disable-next-line @typescript-eslint/no-dynamic-delete -- another tab that clears the journal removes its key
-		delete browser.held[JOURNAL_KEY];
+		clearInAnotherTab(browser);
 		recorder.note(opened('off'));
 		browser.held[JOURNAL_KEY] = savedJournal();
 		recorder.note(opened('another session'));
@@ -124,12 +133,98 @@ describe('the recorder of the journal', () => {
 		expect(browser.levels()).toEqual(['another session']);
 	});
 
-	it('does nothing, without a word, in a browser that blocks its storage', () => {
+	it('starts a journal that every tab sees, and that a second start leaves alone', () => {
+		const browser = browserWith();
+		const [one, other] = [new Recorder(browser.open), new Recorder(browser.open)];
+		expect(one.running()).toBeUndefined();
+		one.start();
+		one.note(opened('a'));
+		other.start();
+		expect(levelsOf(other)).toEqual(['a']);
+		expect(other.running()).toMatchObject({ session: one.running()?.session, refused: false });
+	});
+
+	it('leaves nothing once it clears the journal, and starts another session', () => {
+		const browser = browserWith();
+		const recorder = new Recorder(browser.open);
+		recorder.start();
+		const before = recorder.running()?.session;
+		recorder.note(opened('a'));
+		recorder.clear();
+		expect(recorder.running()).toBeUndefined();
+		expect(browser.held).toEqual({});
+		recorder.start();
+		expect(recorder.running()?.session).not.toBe(before);
+		expect(levelsOf(recorder)).toEqual([]);
+	});
+
+	it('gives the events refused with the journal, and says so until the browser takes them', () => {
+		const browser = browserWith(savedJournal());
+		const recorder = new Recorder(browser.open);
+		recorder.note(opened('a'));
+		browser.full = true;
+		recorder.note(opened('b'));
+		expect(levelsOf(recorder)).toEqual(['a', 'b']);
+		expect(recorder.running()?.refused).toBe(true);
+		browser.full = false;
+		recorder.note(opened('c'));
+		expect(levelsOf(recorder)).toEqual(['a', 'b', 'c']);
+		expect(recorder.running()?.refused).toBe(false);
+	});
+
+	it('tries again to save the events refused of a journal full since', () => {
+		const events = Array.from({ length: MOST_EVENTS - 1 }, () => ({ level: 'old' }));
+		const browser = browserWith(savedJournal({ events }));
+		const recorder = new Recorder(browser.open);
+		browser.full = true;
+		recorder.note(opened('last'));
+		browser.full = false;
+		recorder.note(opened('too late'));
+		expect(browser.levels()).toHaveLength(MOST_EVENTS);
+		expect(browser.levels().at(-1)).toBe('last');
+		expect(recorder.running()?.refused).toBe(false);
+	});
+});
+
+describe('a journal that the browser refuses as it starts', () => {
+	it('goes on in the memory of the page when the storage is blocked, until it is cleared', () => {
 		const recorder = new Recorder(() => {
 			throw new Error('blocked');
 		});
-		expect(() => {
-			recorder.note(opened('first-steps'));
-		}).not.toThrow();
+		recorder.note(opened('before'));
+		expect(recorder.running()).toBeUndefined();
+		recorder.start();
+		recorder.note(opened('a'));
+		recorder.note(opened('b'));
+		expect(levelsOf(recorder)).toEqual(['a', 'b']);
+		expect(recorder.running()?.refused).toBe(true);
+		recorder.clear();
+		expect(recorder.running()).toBeUndefined();
+	});
+
+	it('is full at the same number of events in the memory of the page', () => {
+		const recorder = new Recorder(() => {
+			throw new Error('blocked');
+		});
+		recorder.start();
+		for (let count = 0; count <= MOST_EVENTS; count += 1) recorder.note(opened('a'));
+		expect(levelsOf(recorder)).toHaveLength(MOST_EVENTS);
+	});
+
+	it('is saved whole as soon as the storage has room, under the same session', () => {
+		const browser = browserWith();
+		browser.full = true;
+		const recorder = new Recorder(browser.open);
+		recorder.start();
+		recorder.note(opened('a'));
+		const { session, startedAt } = recorder.running() ?? {};
+		expect(browser.held).toEqual({});
+		browser.full = false;
+		recorder.note(opened('b'));
+		expect(browser.levels()).toEqual(['a', 'b']);
+		expect(recorder.running()).toMatchObject({ session, startedAt, refused: false });
+		// Saved now, it is cleared by another tab as any other.
+		clearInAnotherTab(browser);
+		expect(recorder.running()).toBeUndefined();
 	});
 });
