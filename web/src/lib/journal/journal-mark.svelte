@@ -13,7 +13,7 @@
 </script>
 
 {#if currentJournal()}
-	<!-- Its tip starts a sentence that holds its word: a screen reader hears the tip alone. -->
+	<!-- A screen reader hears its tip, a whole sentence, in place of its word. -->
 	<a
 		class="band-item mark"
 		href={resolve('journal')}
