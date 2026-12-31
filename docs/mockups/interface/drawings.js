@@ -4,10 +4,7 @@
 
 const DRAWINGS = {};
 
-// The emotions of the head of the robot, one for each number of the class (block-class.js).
-const EMOTIONS = ["curious", "excited", "tired", "whistling", "proud", "winking", "reading", "shocked", "determined", "star", "dizzy"];
-
-const drawingsLoaded = Promise.all(["robot", "robot-to-logo", "robot-to-logo-lit", ...EMOTIONS.map(name => `head-${name}`)].map(name =>
+const drawingsLoaded = Promise.all(["robot", "robot-side", "robot-to-logo", "robot-to-logo-lit"].map(name =>
   fetch(`world-elements/daylight/${name}.svg`)
     .then(answer => answer.ok ? answer.text() : "")
     .then(text => { DRAWINGS[name] = text; })))

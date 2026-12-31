@@ -3,51 +3,32 @@
    height of the page; cqw, its width). */
 .class-page { flex: 1; min-height: 0; overflow: hidden auto; background: var(--surface); container-type: size; }
 .class-page p { margin: 0; }
+.class-window .is-good { --grade: var(--passed); }
+.class-window .is-worn { --grade: var(--paint-yellow); }
+.class-window .is-bad { --grade: var(--paint-red); }
 .class-window:focus { outline: none; }
-/* The fills behind the robot: the paints, the teal of the item, the ink. */
-.class-window .is-yellow { --fill: var(--paint-yellow); --on-fill: var(--world-ink); }
-.class-window .is-blue { --fill: var(--paint-blue); --on-fill: #fff; }
-.class-window .is-red { --fill: var(--paint-red); --on-fill: #fff; }
-.class-window .is-teal { --fill: var(--passed); --on-fill: var(--world-ink); }
-.class-window .is-ink { --fill: var(--world-ink); --on-fill: #fff; }
-
-/* The head of the robot, and what moves in each emotion. */
-.class-head { display: inline-block; }
-.class-head svg { display: block; width: 100%; height: auto; overflow: visible; }
-.class-head :is(.orbit, .twinkle, .drop, .note, .idea) { transform-box: fill-box; transform-origin: center; }
-.is-dizzy .orbit { animation: class-orbit 1.6s var(--ease-move) infinite alternate; }
-.is-dizzy .spiral { transform-box: fill-box; transform-origin: center; animation: class-turn 2s linear infinite; }
-.is-tired .drop { animation: class-drop 1.8s ease-in infinite; }
-.is-whistling .note { animation: class-note 1.4s var(--ease-move) infinite alternate; }
-.is-winking .idea, .class-head .twinkle { animation: class-twinkle .9s var(--ease-move) infinite alternate; }
-@keyframes class-orbit { from { transform: translateX(-9px) rotate(-10deg); } to { transform: translateX(9px) rotate(10deg); } }
-@keyframes class-turn { to { transform: rotate(-360deg); } }
-@keyframes class-drop { 0%, 30% { transform: none; opacity: 1; } 90%, 100% { transform: translateY(26px); opacity: 0; } }
-@keyframes class-note { from { transform: translateY(2px) rotate(-8deg); } to { transform: translateY(-4px) rotate(8deg); } }
-@keyframes class-twinkle { from { transform: scale(.86); } to { transform: scale(1.12); } }
-@keyframes class-pop { from { transform: scale(0); } }
-@keyframes class-shake { 0%, 100% { transform: none; } 20% { transform: translateX(-3%) rotate(-3deg); } 40% { transform: translateX(3%) rotate(3deg); } 60% { transform: translateX(-2%) rotate(-2deg); } 80% { transform: translateX(1%); } }
-@keyframes class-bob { from { transform: translateY(1.5%) rotate(-2deg); } to { transform: translateY(-1.5%) rotate(2deg); } }
-
-/* Before the files: the robot waits, and opens its mouth under the pointer. */
-.class-empty { box-sizing: border-box; display: grid; align-content: center; width: 860px; min-height: 100%; margin: 0 auto; }
-.class-drop { display: grid; grid-template-columns: 300px 1fr; align-items: center; gap: var(--space-40); padding: var(--space-40); background: var(--band); border: 2px dashed var(--idle); border-radius: 18px; }
-.class-drop .class-head { grid-area: 1 / 1; animation: class-bob 1.6s var(--ease-move) infinite alternate; }
-.class-drop .is-excited, .class-drop:hover .is-curious { visibility: hidden; }
-.class-drop:hover .is-excited { visibility: visible; animation: class-pop var(--duration-appear) var(--ease-pop); }
-.class-drop:hover { border-color: var(--accent); }
-.app-window .class-drop h1 { margin: 0 0 var(--space-8); color: var(--text); font: var(--weight-strong) 34px/1.2 var(--font-name); }
-.class-drop p { margin-bottom: var(--space-24); font-size: var(--size-title); }
-.app-window .class-drop .app-primary { padding: var(--space-12) var(--space-24); font-size: var(--size-lead); }
-.class-drop small { margin-left: var(--space-12); color: var(--weak); font-size: var(--size-text); }
-.class-empty .class-note { margin-top: var(--space-16); color: var(--weak); }
+/* The front of the garage: its sign, its door, which holds what to do, and rolls up. The same in both themes, as
+   every garage: they are places of the world. */
+.garage-front { position: relative; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; justify-items: center; height: 100cqh; background: #98a3b2; background-image: linear-gradient(#7d879833 3px, transparent 3px), linear-gradient(90deg, #7d879833 3px, transparent 3px); background-size: 9cqw 6cqh; }
+.garage-sign { margin: 4cqh 0 3cqh; padding: 1.4cqh 3cqw; background: var(--paint-yellow); border: .7cqh solid var(--world-ink); border-radius: 1.6cqh; color: var(--world-ink); font: var(--weight-strong) 5.4cqh/1 var(--font-name); }
+.garage-door { width: 66cqw; overflow: hidden; background: #ffd25e; border: solid var(--world-ink); border-width: 1.2cqh 1.2cqh 0; }
+.garage-slats { display: grid; align-content: center; justify-items: center; height: 100%; background: repeating-linear-gradient(#eceff3 0 7.4cqh, #aab4c1 7.4cqh 8cqh); border-bottom: 1.6cqh solid var(--world-ink); box-sizing: border-box; color: var(--world-ink); text-align: center; transition: transform .35s var(--ease-pop); }
+.garage-front:not(.is-opening) .garage-door:hover .garage-slats { transform: translateY(-4%); }
+.app-window .garage-slats h1 { margin: 0 0 1cqh; color: var(--world-ink); font: var(--weight-strong) 6.6cqh/1.2 var(--font-name); }
+.garage-slats p { margin-bottom: 4cqh; font-size: 3cqh; font-weight: var(--weight-control); }
+.app-window .garage-slats .app-primary { padding: 1.8cqh 2.4cqw; font-size: 3cqh; }
+.garage-front .class-note { align-self: stretch; justify-self: stretch; padding: 1.6cqh; background: #444c5a; color: #fff; font-size: 2.2cqh; text-align: center; }
+.garage-front.is-opening { position: absolute; z-index: 4; inset: 0; height: auto; overflow: hidden; background: none; visibility: hidden; transform-origin: 50% 60%; }
+/* Rolled up, it opens on the garage: the wall is only around it. */
+.is-opening .garage-door { position: relative; background: none; box-shadow: 0 0 0 100cqw #98a3b2; }
+.is-opening :is(.garage-sign, .class-note) { position: relative; z-index: 1; }
 
 /* The numbers to project: the whole window, their foot at the bottom. */
+.class-stage { position: relative; min-height: 0; overflow: hidden; background: var(--world-ink); }
 .class-projected { display: grid; grid-template-rows: minmax(0, 1fr) auto; height: 100cqh; overflow: hidden; }
 .class-foot { position: relative; z-index: 2; display: flex; align-items: center; gap: var(--space-8); padding: var(--space-8) var(--space-16); background: var(--band); color: var(--weak); }
 .class-foot span { margin-right: auto; }
-/* What the robot says: ink on white in both themes, its corner toward the head. */
-.class-said { position: relative; display: block; padding: .7em 1em; background: #fff; border-radius: 1em; color: var(--world-ink); font-family: var(--font-name); font-weight: var(--weight-strong); line-height: 1.3; }
+.class-window:not(.is-playing) .class-skip { display: none; }
 
 /* The progress of the class. */
 .class-levels { padding: var(--space-24) var(--space-40) var(--space-40); background: var(--band); }
@@ -57,8 +38,7 @@
 .class-levels td { padding: var(--space-2) var(--space-12) var(--space-2) 0; border: 0; }
 .class-levels td i { display: inline-block; width: 28px; color: var(--weak); font-style: normal; }
 .class-levels td code { font: var(--weight-code) var(--size-code-in-text) var(--font-code); }
-.class-levels .class-head { width: 34px; margin-right: var(--space-8); vertical-align: middle; }
-.class-levels .class-head * { animation: none; }
+.class-light { display: inline-block; width: 10px; height: 10px; margin-right: var(--space-12); border-radius: 50%; background: var(--grade); }
 .class-share { display: inline-block; width: 90px; height: 6px; margin-right: var(--space-12); background: linear-gradient(to right, var(--weak) calc(var(--share) * 100%), var(--hover) 0); border-radius: var(--radius-mark); vertical-align: 1px; }
 .class-levels p { margin-top: var(--space-16); color: var(--weak); }
 

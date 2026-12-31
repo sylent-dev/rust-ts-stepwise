@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 150" width="200" height="150">
+<!-- The robot seen from its side, looking to the right: the shapes and the colors of robot.svg, its white body with its visor at the front and its bay at the back, on its two tracks, whose wheels turn. -->
+<rect class="track" x="8" y="88" width="184" height="54" rx="27" fill="#222935"/>
+<rect x="17" y="97" width="166" height="36" rx="18" fill="#444c5a"/>
+<g class="wheel"><circle cx="37" cy="115" r="14" fill="#d5dbe3" stroke="#222935" stroke-width="3"/><path d="M37 105V125M27 115H47" stroke="#222935" stroke-width="3" stroke-linecap="round"/></g>
+<g class="wheel"><circle cx="79" cy="119" r="10" fill="#d5dbe3" stroke="#222935" stroke-width="3"/><path d="M79 113V125" stroke="#222935" stroke-width="3" stroke-linecap="round"/></g>
+<g class="wheel"><circle cx="121" cy="119" r="10" fill="#d5dbe3" stroke="#222935" stroke-width="3"/><path d="M121 113V125" stroke="#222935" stroke-width="3" stroke-linecap="round"/></g>
+<g class="wheel"><circle cx="163" cy="115" r="14" fill="#d5dbe3" stroke="#222935" stroke-width="3"/><path d="M163 105V125M153 115H173" stroke="#222935" stroke-width="3" stroke-linecap="round"/></g>
+<rect x="170" y="66" width="15" height="20" rx="6" fill="#7d8798" stroke="#222935" stroke-width="3"/>
+<rect x="24" y="16" width="152" height="80" rx="22" fill="#ffffff" stroke="#222935" stroke-width="4"/>
+<rect x="37" y="34" width="56" height="38" rx="8" fill="#d5dbe3"/>
+<path d="M121 34H174V62H121A14 14 0 0 1 121 34Z" fill="#222935"/>
+<circle class="light" cx="154" cy="48" r="7.5" fill="#3fc3ff"/>
+</svg>
