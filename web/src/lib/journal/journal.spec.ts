@@ -20,8 +20,9 @@ describe('an event of the journal', () => {
 
 	it('is what happens, with an identifier and its time in UTC, as the file writes them', () => {
 		const event = eventOf({ type: 'level-opened', level: 'first-steps' });
+		expect(event.id).toMatch(/^[0-9a-f]{8}$/);
 		expect(JSON.parse(JSON.stringify(event))).toEqual({
-			id: expect.stringMatching(/^[0-9a-f]{8}$/) as string,
+			id: event.id,
 			at: '2027-01-21T13:04:10.120Z',
 			type: 'level-opened',
 			level: 'first-steps'

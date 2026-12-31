@@ -51,15 +51,21 @@ async function startJournal(page: Page): Promise<void> {
 /** An event as the tests read it. */
 type Kept = Record<string, unknown>;
 
+/** Whether what the browser keeps is a journal, a list of events. */
+function isJournal(saved: unknown): saved is { events: Kept[] } {
+	return (
+		typeof saved === 'object' && saved !== null && 'events' in saved && Array.isArray(saved.events)
+	);
+}
+
 /** The events that the browser keeps, but for their identifiers and their times. */
 async function eventsOf(page: Page): Promise<Kept[]> {
-	const events = await page.evaluate((key) => {
-		const saved = JSON.parse(localStorage.getItem(key) ?? '{"events":[]}') as {
-			events: Record<string, unknown>[];
-		};
-		return saved.events;
-	}, KEY);
-	return events.map((event) => {
+	const saved = await page.evaluate(
+		(key) => JSON.parse(localStorage.getItem(key) ?? 'null') as unknown,
+		KEY
+	);
+	if (!isJournal(saved)) throw new Error('The browser keeps no journal.');
+	return saved.events.map((event) => {
 		const { id, at, startedAt, ...kept } = event;
 		expect(id).toMatch(/^[0-9a-f]{8}$/);
 		for (const time of kept.type === 'program' ? [at, startedAt] : [at]) {
@@ -146,10 +152,11 @@ test('A program that the learner stops is written down: by Reset, by another map
 	await expect(control(page, 'Pause')).toBeVisible();
 	await page.getByTitle('All levels').click();
 	await expect(codeOf(page)).toHaveCount(0);
+	// The steps that it had run are left out: they depend on the computer.
 	const stopped = { level: name, type: 'program', by: 'run', end: 'stopped', errors: [], cells: 0 };
 	await expect
-		.poll(async () => (await eventsOfType(page, 'program')).map(({ steps: _, ...kept }) => kept))
-		.toEqual([
+		.poll(() => eventsOfType(page, 'program'))
+		.toMatchObject([
 			{ ...stopped, map: 1 },
 			{ ...stopped, map: 1 },
 			{ ...stopped, map: 2 }
@@ -244,6 +251,7 @@ test('A browser that refuses to keep the journal shows no banner, and loses noth
 	await startJournal(page);
 	await openFirstLevel(page);
 	await page.evaluate((key) => {
+		// eslint-disable-next-line @typescript-eslint/unbound-method -- called on the storage below
 		const setItem = Storage.prototype.setItem;
 		Object.assign(window, { full: true });
 		Storage.prototype.setItem = function (this: Storage, name: string, value: string) {

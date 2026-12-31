@@ -2,9 +2,11 @@
 // browser holds, and a browser that refuses loses nothing while the page is open.
 
 import { describe, expect, it } from 'vitest';
+import { hasFields, openStore } from '#lib/storage/store.ts';
 import { memoryBackend } from '#lib/storage/test-support.ts';
 import { type Happening, MOST_EVENTS } from './journal.ts';
 import { Recorder } from './recorder.ts';
+import { loadJournal } from './saved-journal.ts';
 import { JOURNAL_KEY, savedJournal } from './test-support.ts';
 
 /** A level opened, told apart by its name. */
@@ -29,10 +31,13 @@ function browserWith(journal?: string) {
 			}
 		}),
 		levels: (): unknown[] => {
-			const saved = JSON.parse(backend.held[JOURNAL_KEY] ?? '{"events":[]}') as {
-				events: { level?: string }[];
-			};
-			return saved.events.map(({ level }) => level);
+			const saved = loadJournal(
+				openStore(
+					() => backend,
+					() => {}
+				)
+			);
+			return saved?.events.map((event) => (hasFields(event) ? event.level : event)) ?? [];
 		}
 	};
 	return browser;
