@@ -11,6 +11,8 @@
 .park-stage .has-name .card-answer { margin-left: 0; font-size: min(calc(var(--cardnumber) * .58cqh), var(--fit)); }
 .card-answer > * { grid-area: 1 / 1; }
 .card-room { visibility: hidden; }
+.card-answer > ::before { content: attr(data-before); }
+.card-answer > ::after { content: attr(data-after); }
 .park-stage .card-like { margin-top: calc(var(--cardonlike) * 1cqh); color: #5b6675; font: 600 calc(var(--cardlike) * 1cqh)/var(--cardlikeline) var(--card-like-font), var(--font-text); }
 .check-panel:not(.is-shown) :is(.card-answer, .card-after, .card-like), .card-before, .card-answers, .check-panel:not(.has-name) .card-after { display: none; }
 .check-go .is-of-part { display: none; }
@@ -36,7 +38,7 @@
 [data-layout="riddle"] .has-unit :is(.card-part, .card-answers, .card-like) { grid-column: 1 / -1; }
 .park-stage[data-layout="riddle"] .check-panel.has-unit .card-answer { font-size: min(calc(var(--cardnumber) * 1.7cqh), calc(((var(--card-width) - 2 * var(--cardaside) - 1) * 1cqw - var(--unit-chars) * .5 * var(--unit)) / (var(--chars) * .57))); }
 [data-layout="riddle"] .has-unit .card-after { white-space: nowrap; }
-.park-stage[data-layout="riddle"] .has-unit.is-shown .card-answers { font-size: calc(var(--cardlead) * 1.1cqh); }
+.park-stage[data-layout="riddle"] .is-named.is-shown .card-answers { font-size: calc(var(--cardlead) * 1.1cqh); }
 
 /* 84: the number takes the place of what is counted, which goes under it; the part is a label at the bottom. */
 [data-layout="takeover"] .is-shown .card-answer { order: -2; margin-top: 0; font-size: min(calc(var(--cardnumber) * 1.3cqh), var(--fit)); }
@@ -135,6 +137,10 @@
 .card-layout .app-window.card-floor { width: 634px; padding-bottom: 14px; }
 .card-layout .card-floor .card-page { margin-top: -78px; }
 .card-layout .card-floor figure { width: 211px; }
+:root[data-cardtimes="none"] [data-gives="cardtimes none"] > p button,
+:root[data-cardtimes="cross"] [data-gives="cardtimes cross"] > p button,
+:root[data-cardtimes="answer"] [data-gives="cardtimes answer"] > p button,
+:root[data-cardtimes="same"] [data-gives="cardtimes same"] > p button,
 :root[data-cardlayout="riddle"] [data-gives="cardlayout riddle"] > p button,
 :root[data-cardlayout="swapped"] [data-gives="cardlayout swapped"] > p button,
 :root[data-cardlayout="takeover"] [data-gives="cardlayout takeover"] > p button,
@@ -142,3 +148,5 @@
 :root[data-cardlayout="sentence"] [data-gives="cardlayout sentence"] > p button,
 :root[data-cardlayout="button"] [data-gives="cardlayout button"] > p button,
 :root[data-cardlayout="comparison"] [data-gives="cardlayout comparison"] > p button { background: #ffb300; border-color: #ffb300; color: #1b1e22; }
+.card-set-aside { margin-top: 20px; }
+.card-set-aside summary { margin-bottom: 12px; color: #dee2e6; cursor: pointer; }
