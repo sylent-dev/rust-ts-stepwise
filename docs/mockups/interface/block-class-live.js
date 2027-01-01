@@ -38,7 +38,9 @@ function drawClassLive() {
 // Counts up to a number, fast then slower.
 function countUp(place, value, lasts = 900) {
   const start = performance.now();
+  place.dataset.counting = start;
   const tick = now => {
+    if (place.dataset.counting !== String(start)) return;
     const part = Math.min((now - start) / lasts, 1);
     place.textContent = classDigits(Math.round(value * (1 - (1 - part) ** 3)));
     if (part < 1 && place.isConnected) requestAnimationFrame(tick);

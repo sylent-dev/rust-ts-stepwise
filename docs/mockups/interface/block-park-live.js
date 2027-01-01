@@ -1,6 +1,7 @@
 // The window that plays the film of the robot that parks: its canvas, the card of the first point that comes up
-// from the bottom, and the controls that stop it and go back in it. The robot goes on looking around on the last image.
-const parkLive = { time: 0, isPlaying: true, checkedAt: undefined, frame: 0, last: 0 };
+// from the bottom, and the controls that stop it and go back in it. It plays once: then the robot stays where it is,
+// looking around, and the cards follow each other, two steps for each point, before and after its button.
+const parkLive = { time: 0, isPlaying: true, step: 0, checkedAt: undefined, frame: 0, last: 0 };
 const parkScreen = () => document.getElementById("park-live");
 
 const parkWindow = () => {
@@ -28,7 +29,7 @@ function showParkCard(screen, part, time) {
 }
 // The riddle shows its number at once: it counts up while the card comes in, from the time of the film alone.
 function countInFilm(panel, time) {
-  if (panel.parentElement.dataset.layout !== "riddle") return;
+  if (panel.parentElement.dataset.layout !== "riddle" || parkLive.step > 0) return;
   panel.querySelector(".card-number").textContent = classDigits(Math.round(CLASS_CHECKS[0].value * PARK_EASE.out(partAt(time, [PARK.card[0] + .25, PARK.ends - .2]))));
 }
 // The picture of a moment, in the size that its canvas has on the screen.
@@ -64,8 +65,15 @@ function runPark(now) {
   const gone = Math.min((now - parkLive.last) / 1000, .1);
   parkLive.last = now;
   if (bottom < 0 || top > innerHeight || !parkLive.isPlaying) return;
-  parkLive.time += gone * (parkLive.time < PARK.ends ? Number(chosen.filmpace) : 1);
+  const before = parkLive.time;
+  parkLive.time += gone * (before < PARK.ends ? Number(chosen.filmpace) : 1);
   drawParkNow();
+  if (before < PARK.ends && parkLive.time >= PARK.ends) focusCheck();
+}
+// Enter goes on from here, unless the owner is busy with something else on the page.
+function focusCheck() {
+  const screen = parkScreen();
+  if (document.activeElement === document.body || screen.contains(document.activeElement)) screen.querySelector(".check-go").focus({ preventScroll: true });
 }
 function startPark() {
   cancelAnimationFrame(parkLive.frame);
@@ -76,27 +84,39 @@ function startPark() {
   parkLive.last = performance.now();
   parkLive.frame = requestAnimationFrame(runPark);
 }
+// The card of the film before its button, to see what the button does once the layout has changed.
+function againBeforeButton() {
+  const step = parkLive.step - parkLive.step % 2;
+  Object.assign(parkLive, { step, checkedAt: undefined });
+  writeCard(parkScreen().querySelector(".check-panel"), step, { isStill: true });
+  drawParkNow();
+}
 function playPark(time = 0) {
-  Object.assign(parkLive, { time: classStill() ? PARK.ends : time, isPlaying: !classStill(), checkedAt: undefined });
+  Object.assign(parkLive, { time: classStill() ? PARK.ends : time, isPlaying: !classStill(), step: 0, checkedAt: undefined });
   startPark();
 }
 document.addEventListener("click", event => {
   const action = event.target.closest?.("[data-park]")?.dataset.park;
   if (action === "again") playPark();
-  if (action === "skip") playPark(PARK.ends);
+  if (action === "skip") { playPark(PARK.ends); focusCheck(); }
   if (action === "pause") { parkLive.isPlaying = !parkLive.isPlaying; drawParkNow(); }
-  // Its button shows the number; then it plays the film again, since the other points aren't there yet.
   if (!event.target.closest?.("#park-live [data-class='next']") || parkLive.time < PARK.ends) return;
-  if (parkLive.checkedAt !== undefined) { playPark(); return; }
-  parkLive.checkedAt = parkLive.time;
+  // After the last point comes the report: until it has this look, the film plays again.
+  const last = CLASS_CHECKS.length * 2 - 1;
+  if (parkLive.step === last) { playPark(); return; }
   const panel = parkScreen().querySelector(".check-panel");
-  inspectCard(panel, 1);
-  for (const words of panel.querySelectorAll(".check-go span")) words.textContent = "Revoir la vidéo";
+  const step = parkLive.step + 1;
+  const isInspected = step % 2 === 1;
+  Object.assign(parkLive, { step, checkedAt: isInspected ? parkLive.time : undefined });
+  (isInspected ? inspectCard : nextCard)(panel, step);
+  if (step === last) for (const words of panel.querySelectorAll(".check-go span")) words.textContent = "Revoir la vidéo";
   if (!parkLive.isPlaying) drawParkNow();
 });
+// A key held down doesn't run through the cards.
+document.addEventListener("keydown", event => { if (event.repeat && event.target.closest?.("#park-live .check-go")) event.preventDefault(); });
 document.addEventListener("input", event => {
   if (!event.target.closest?.(".park-time")) return;
-  Object.assign(parkLive, { time: Number(event.target.value), isPlaying: false, checkedAt: undefined });
+  Object.assign(parkLive, { time: Number(event.target.value), isPlaying: false, step: 0, checkedAt: undefined });
   writeCard(parkScreen().querySelector(".check-panel"), 0);
   drawParkNow();
 });

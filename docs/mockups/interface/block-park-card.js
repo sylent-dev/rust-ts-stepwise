@@ -14,7 +14,7 @@ const CARD_BORDERS = {
   ink: "77 · Ink, as the board", amber: "78 · Amber, as the button", gray: "79 · Gray, quiet",
   blue: "80 · Blue, as its eyes", sticker: "81 · White then ink, a sticker", under: "82 · Ink, thicker below",
 };
-const CARD_STATES = [["Before the button", 0], ["The most frequent error, point 8", 15], ["Once inspected", 1]];
+const CARD_STATES = [["Before the button", 0], ["The most frequent error, the last point", 17], ["Once inspected", 1]];
 // What the layouts say of each point beside CLASS_CHECKS: its sentence, around the number, and its button.
 const CARD_WORDS = {
   programs: ["Vous avez lancé", "programmes", "Contrôler le moteur"], steps: ["Votre robot a fait", "pas", "Contrôler la boîte de vitesses"],
@@ -48,8 +48,10 @@ function writeCard(panel, step, { isStill = classStill(), layout = panel.parentE
     ".card-room": answer, ".card-number": answer, ".card-answers span": name ?? check.label, ".card-like": inFrench(check.like), ".is-plain": shown ? next : "Contrôler", ".is-of-part": shown ? next : button,
   })) panel.querySelector(place).textContent = text;
   panel.querySelectorAll(".check-cells i").forEach((cell, index) => { cell.className = index < at || index === at && shown ? "is-done" : index === at ? "is-here" : ""; });
-  // In the riddle, the number is there from the start: it counts up as the card comes in.
-  if (shown && !check.name && !isStill && !isRiddle) countUp(panel.querySelector(".card-number"), check.value);
+  // In the riddle, the number is there from the start: it counts up as its card comes in, the first with the film.
+  const number = panel.querySelector(".card-number");
+  delete number.dataset.counting;
+  if (!isStill && (isRiddle ? !shown && step > 0 : shown && !isNamed)) countUp(number, check.value, 700);
 }
 // The card inspected: it grows upward, its button staying under the pointer, and each line goes from where it was to
 // its new place.
@@ -66,6 +68,16 @@ function inspectCard(panel, step) {
   }
 }
 
+// The next card, in the place of the one inspected: its lines come up one after the other, and its button doesn't move.
+function nextCard(panel, step) {
+  const high = panel.offsetHeight;
+  writeCard(panel, step);
+  if (classStill()) return;
+  panel.animate([{ height: `${high}px` }, { height: `${panel.offsetHeight}px` }], { duration: 260, easing: "ease-out" });
+  [...panel.querySelectorAll(".card-lines > *")].filter(line => line.offsetHeight).forEach((line, index) =>
+    line.animate([{ opacity: 0, transform: "translateY(28px)" }, { opacity: 1, transform: "none" }], { duration: 280, delay: index * 60, easing: "ease-out", fill: "backwards" }));
+}
+
 // A card out of the film: nothing in it can be clicked. `own` is what it keeps whatever is chosen on the page.
 const cardAlone = (step, own = {}) => {
   const place = document.createElement("div");
@@ -78,7 +90,7 @@ const cardFloor = (content, kind) => `<div class="app-window class-window card-f
 const cardStates = () => cardFloor(CARD_STATES.map(([name, step]) => `<figure>${cardAlone(step)}<figcaption lang="en">${name}</figcaption></figure>`).join(""), "is-large");
 const cardBorders = () => cardFloor(Object.entries(CARD_BORDERS).map(([key, name]) => `<figure data-gives="cardborder ${key}">${cardAlone(1, { border: key })}<figcaption lang="en"><button type="button">${name}</button></figcaption></figure>`).join(""), "is-small");
 const cardLayouts = () => `<div class="card-layouts">${Object.entries(CARD_LAYOUTS).map(([key, { name, text }]) => `<div class="card-layout" data-gives="cardlayout ${key}">
-  <p><button type="button">${name}</button> ${text}</p>${cardFloor([0, 1, 15].map(step => `<figure>${cardAlone(step, { layout: key })}</figure>`).join(""), "is-small")}</div>`).join("")}</div>`;
+  <p><button type="button">${name}</button> ${text}</p>${cardFloor([0, 1, 17].map(step => `<figure>${cardAlone(step, { layout: key })}</figure>`).join(""), "is-small")}</div>`).join("")}</div>`;
 
 // The choices of the card, on the page at once: the film goes on.
 function dressCards() {
@@ -91,8 +103,7 @@ function dressCards() {
     const panel = stage.querySelector(".check-panel");
     writeCard(panel, Number(panel.dataset.step), { isStill: true });
   }
-  // The card of the film is before its button again, to see what the button does in this layout.
-  if (parkLive.checkedAt !== undefined) playPark(PARK.ends);
+  againBeforeButton();
 }
 document.addEventListener("click", event => {
   const [key, value] = event.target.closest?.("[data-gives]")?.dataset.gives.split(" ") ?? [];
