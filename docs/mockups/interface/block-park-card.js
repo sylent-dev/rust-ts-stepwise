@@ -2,6 +2,7 @@
 // layouts and its borders to choose from, and the card alone, large, in its states. What was counted comes first, the
 // part of the vehicle after it. Its style is block-park-card.css.
 const CARD_LAYOUTS = {
+  riddle: { name: "89 · The riddle", text: "The number first. What does it count? The part is the clue, and the button writes the answer in the blank." },
   swapped: { name: "83 · Swapped", text: "What is counted is the title, the part a small line over it." },
   takeover: { name: "84 · The number takes over", text: "What is counted fills the card, then the number pushes it down and takes its place. The part is a label." },
   poster: { name: "85 · Poster", text: "White on ink, the number as wide as the card." },
@@ -23,26 +24,32 @@ const CARD_WORDS = {
   walls: ["Votre robot a touché", "murs", "Contrôler les pare-chocs"],
 };
 const cardPanel = () => `<div class="check-cells" aria-hidden="true">${CLASS_CHECKS.map(() => "<i></i>").join("")}</div><p class="check-place"></p>
-  <div class="card-lines"><p class="card-part"></p><p class="card-counts"></p><p class="card-before"></p><p class="card-answer"><span class="card-room"></span><span class="card-number"></span></p><p class="card-after"></p><p class="card-like"></p></div>
+  <div class="card-lines"><p class="card-part"></p><p class="card-counts"></p><p class="card-before"></p><p class="card-answer"><span class="card-room"></span><span class="card-number"></span></p><p class="card-after"></p><p class="card-answers"><span></span></p><p class="card-like"></p></div>
   <button type="button" class="goal-go check-go" data-class="next"><span class="is-plain"></span><span class="is-of-part"></span></button>`;
 // `isStill`: the number is written at once, without counting up to it.
-function writeCard(panel, step, { isStill = classStill() } = {}) {
+function writeCard(panel, step, { isStill = classStill(), layout = panel.parentElement.dataset.layout } = {}) {
   const { check, shown } = classStep(step);
   const at = Math.floor(step / 2);
   const [before, after, button] = CARD_WORDS[check.key];
   // An error is told by its name in Python, as the learners have met it.
-  const answer = check.key === "star" ? "NameError" : check.name ?? classDigits(check.value);
+  const name = check.key === "star" ? "NameError" : check.name;
+  // The riddle always shows a number, and its blank takes what it counts, or the name that it is about.
+  const isRiddle = layout === "riddle";
+  const isNamed = Boolean(name) && !isRiddle;
+  const answer = isNamed ? name : classDigits(check.value);
   const next = at === CLASS_CHECKS.length - 1 ? "Voir le rapport" : "Point suivant";
-  panel.className = `check-panel ${shown ? "is-shown" : ""} ${check.name ? "has-name" : ""}`;
+  panel.className = `check-panel ${shown ? "is-shown" : ""} ${isNamed ? "has-name" : name ? "has-unit" : ""}`;
+  panel.dataset.step = step;
   // The longest word holds in the width of the card, and so does any number on the way to the last one.
-  panel.style.setProperty("--chars", check.name ? Math.max(...answer.split(" ").map(word => word.length)) : answer.length);
-  panel.style.setProperty("--char-wide", check.name ? .61 : .57);
+  panel.style.setProperty("--chars", isNamed ? Math.max(...answer.split(" ").map(word => word.length)) : answer.length);
+  panel.style.setProperty("--char-wide", isNamed ? .61 : .57);
   for (const [place, text] of Object.entries({
-    ".check-place": `Point de contrôle ${at + 1} / ${CLASS_CHECKS.length}`, ".card-part": check.part, ".card-counts": check.counts, ".card-before": before, ".card-after": after,
-    ".card-room": answer, ".card-number": answer, ".card-like": inFrench(check.like), ".is-plain": shown ? next : "Contrôler", ".is-of-part": shown ? next : button,
+    ".check-place": `Point de contrôle ${at + 1} / ${CLASS_CHECKS.length}`, ".card-part": check.part, ".card-counts": check.counts, ".card-before": before, ".card-after": isNamed ? after : after.replace(/^\d+ /, ""),
+    ".card-room": answer, ".card-number": answer, ".card-answers span": name ?? check.label, ".card-like": inFrench(check.like), ".is-plain": shown ? next : "Contrôler", ".is-of-part": shown ? next : button,
   })) panel.querySelector(place).textContent = text;
   panel.querySelectorAll(".check-cells i").forEach((cell, index) => { cell.className = index < at || index === at && shown ? "is-done" : index === at ? "is-here" : ""; });
-  if (shown && !check.name && !isStill) countUp(panel.querySelector(".card-number"), check.value);
+  // In the riddle, the number is there from the start: it counts up as the card comes in.
+  if (shown && !check.name && !isStill && !isRiddle) countUp(panel.querySelector(".card-number"), check.value);
 }
 // The card inspected: it grows upward, its button staying under the pointer, and each line goes from where it was to
 // its new place.
@@ -63,7 +70,7 @@ function inspectCard(panel, step) {
 const cardAlone = (step, own = {}) => {
   const place = document.createElement("div");
   place.innerHTML = `<div class="check-panel">${cardPanel()}</div>`;
-  writeCard(place.firstElementChild, step, { isStill: true });
+  writeCard(place.firstElementChild, step, { isStill: true, layout: own.layout ?? chosen.cardlayout });
   return `<div class="park-stage" data-layout="${own.layout ?? chosen.cardlayout}" ${own.layout ? "data-own" : ""} ${own.border ? `data-border="${own.border}"` : ""} inert>${place.innerHTML}</div>`;
 };
 // The sizes of the card follow the page that holds it, here smaller than in the film.
@@ -79,7 +86,13 @@ function dressCards() {
     document.documentElement.dataset[key] = chosen[key];
     for (const tab of document.querySelectorAll(`button[data-variant="${key}"]`)) tab.setAttribute("aria-pressed", tab.dataset.value === chosen[key]);
   }
-  for (const stage of document.querySelectorAll(".park-stage:not([data-own])")) stage.dataset.layout = chosen.cardlayout;
+  for (const stage of document.querySelectorAll(".park-stage:not([data-own])")) {
+    stage.dataset.layout = chosen.cardlayout;
+    const panel = stage.querySelector(".check-panel");
+    writeCard(panel, Number(panel.dataset.step), { isStill: true });
+  }
+  // The card of the film is before its button again, to see what the button does in this layout.
+  if (parkLive.checkedAt !== undefined) playPark(PARK.ends);
 }
 document.addEventListener("click", event => {
   const [key, value] = event.target.closest?.("[data-gives]")?.dataset.gives.split(" ") ?? [];

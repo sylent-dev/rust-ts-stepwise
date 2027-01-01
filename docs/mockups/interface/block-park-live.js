@@ -26,6 +26,11 @@ function showParkCard(screen, part, time) {
     line.style.opacity = came < 1 ? came : "";
   });
 }
+// The riddle shows its number at once: it counts up while the card comes in, from the time of the film alone.
+function countInFilm(panel, time) {
+  if (panel.parentElement.dataset.layout !== "riddle") return;
+  panel.querySelector(".card-number").textContent = classDigits(Math.round(CLASS_CHECKS[0].value * PARK_EASE.out(partAt(time, [PARK.card[0] + .25, PARK.ends - .2]))));
+}
 // The picture of a moment, in the size that its canvas has on the screen.
 function paintPark(canvas, moment) {
   const { clientWidth, clientHeight } = canvas;
@@ -43,6 +48,7 @@ function drawParkNow() {
   const moment = parkAt(time, chosen.filmcamera, checkedAt === undefined ? undefined : time - checkedAt);
   paintPark(screen.querySelector("canvas"), moment);
   showParkCard(screen, moment.card, time);
+  countInFilm(screen.querySelector(".check-panel"), time);
   screen.classList.toggle("is-playing", time < PARK.ends);
   const bar = screen.parentElement.querySelector(".park-time");
   bar.querySelector("input").value = Math.min(time, PARK.ends);

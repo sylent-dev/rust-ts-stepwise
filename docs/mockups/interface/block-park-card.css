@@ -12,7 +12,7 @@
 .card-answer > * { grid-area: 1 / 1; }
 .card-room { visibility: hidden; }
 .park-stage .card-like { margin-top: calc(var(--cardonlike) * 1cqh); color: #5b6675; font: 600 calc(var(--cardlike) * 1cqh)/var(--cardlikeline) var(--card-like-font), var(--font-text); }
-.check-panel:not(.is-shown) :is(.card-answer, .card-after, .card-like), .card-before, .check-panel:not(.has-name) .card-after { display: none; }
+.check-panel:not(.is-shown) :is(.card-answer, .card-after, .card-like), .card-before, .card-answers, .check-panel:not(.has-name) .card-after { display: none; }
 .check-go .is-of-part { display: none; }
 :root[data-classcase="capitals"] :is(.card-counts, .card-before) { text-transform: uppercase; }
 .app-window .park-stage button.check-go { border-radius: 0 0 var(--round) var(--round); }
@@ -24,6 +24,18 @@
 
 /* How many times an error was met says as much as its name. */
 .park-stage .has-name .card-after { font: var(--cardleadweight) calc(var(--cardlead) * .9cqh)/1.15 var(--class-title-font), var(--font-name); }
+
+/* 89: the number and its clue from the start; the blank has the width of what comes in it. */
+[data-layout="riddle"] .card-counts { display: none; }
+.park-stage[data-layout="riddle"] .card-part { margin: 0; color: inherit; font: var(--cardleadweight) calc(var(--cardlead) * .76cqh)/1.1 var(--class-title-font), var(--font-name); }
+.park-stage[data-layout="riddle"] .check-panel .card-answer { display: inline-grid; font-size: min(calc(var(--cardnumber) * 1.7cqh), var(--fit)); }
+.park-stage[data-layout="riddle"] .check-panel.has-unit .card-after { display: block; font: var(--cardleadweight) calc(var(--cardlead) * .76cqh)/1.1 var(--class-title-font), var(--font-name); }
+.park-stage[data-layout="riddle"] .card-answers { display: block; margin-top: calc(var(--cardonwords) * 1.5cqh); border-bottom: .9cqh solid #ffb300; font: var(--cardleadweight) calc(var(--cardlead) * .84cqh)/1.15 var(--class-title-font), var(--font-name); }
+.park-stage[data-layout="riddle"] .has-unit .card-answers { font-size: calc(var(--cardlead) * 1.1cqh); }
+[data-layout="riddle"] .check-panel:not(.is-shown) .card-answers span { visibility: hidden; }
+[data-layout="riddle"] .is-shown .card-answers span { display: inline-block; animation: card-writes .45s var(--ease-move) both; }
+@keyframes card-writes { from { clip-path: inset(0 100% 0 0); } }
+@media (prefers-reduced-motion: reduce) { [data-layout="riddle"] .is-shown .card-answers span { animation: none; } }
 
 /* 84: the number takes the place of what is counted, which goes under it; the part is a label at the bottom. */
 [data-layout="takeover"] .is-shown .card-answer { order: -2; margin-top: 0; font-size: min(calc(var(--cardnumber) * 1.3cqh), var(--fit)); }
@@ -100,7 +112,7 @@
 .card-floor .park-stage { display: grid; justify-items: center; align-items: end; }
 /* The card before its button over the one once inspected, the longest beside them. */
 .card-floor.is-large { position: sticky; top: 60px; }
-.card-floor.is-large .card-page { display: grid; grid-template-columns: repeat(2, 366px); align-content: end; height: 532px; padding-top: 246px; }
+.card-floor.is-large .card-page { display: grid; grid-template-columns: repeat(2, 366px); align-content: end; height: 532px; padding-top: 296px; }
 .card-floor.is-large figure:nth-child(2) { grid-area: 1 / 2 / 3; align-self: end; }
 .card-floor.is-small figure { width: 213px; cursor: pointer; }
 .card-floor .check-panel { position: relative; inset: auto; }
@@ -122,6 +134,7 @@
 .card-layout .app-window.card-floor { width: 634px; padding-bottom: 14px; }
 .card-layout .card-floor .card-page { margin-top: -78px; }
 .card-layout .card-floor figure { width: 211px; }
+:root[data-cardlayout="riddle"] [data-gives="cardlayout riddle"] > p button,
 :root[data-cardlayout="swapped"] [data-gives="cardlayout swapped"] > p button,
 :root[data-cardlayout="takeover"] [data-gives="cardlayout takeover"] > p button,
 :root[data-cardlayout="poster"] [data-gives="cardlayout poster"] > p button,

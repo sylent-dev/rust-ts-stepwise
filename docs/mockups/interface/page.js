@@ -17,7 +17,7 @@ const VARIANTS = {
   filmpace: { label: "Film, speed", near: "film", unit: " ×", range: { min: .5, max: 1.6, step: .05 }, fallback: "1" },
   boardsun: { label: "Sun, how far it comes in", near: "film", redraws: () => redrawBoards(), range: { min: .6, max: 2.8, step: .1 }, fallback: "2.3" },
   boardhaze: { label: "Sun, softness", near: "film", redraws: () => redrawBoards(), range: { min: 0, max: 25, step: 1 }, fallback: "7" },
-  cardlayout: { label: "Layout", near: "card", redraws: () => dressCards(), options: Object.fromEntries(Object.entries(CARD_LAYOUTS).map(([key, { name }]) => [key, name])), fallback: "sentence" },
+  cardlayout: { label: "Layout", near: "card", redraws: () => dressCards(), options: Object.fromEntries(Object.entries(CARD_LAYOUTS).map(([key, { name }]) => [key, name])), fallback: "riddle" },
   cardborder: { label: "Border", near: "card", redraws: () => dressCards(), options: CARD_BORDERS, fallback: "gray" },
   classcase: { label: "Title in", near: "card", redraws: () => dressCards(), options: { written: "34 · Small letters", capitals: "35 · Capitals" }, fallback: "written" },
   ...Object.fromEntries([
