@@ -11,8 +11,8 @@ const parkWindow = () => {
   return `<div class="app-window class-window park-window" id="park-live" lang="fr" tabindex="-1">
     <header class="app-header is-barless"><a class="app-back">${appWordmark(21)}</a></header>
     <div class="class-page"><div class="class-projected"><div class="class-stage park-stage">
-      <canvas aria-hidden="true"></canvas><div class="check-panel">${cardPanel()}</div></div>
-      <div class="class-foot"><span></span><button type="button" class="app-chip" data-park="skip">Passer la vidéo</button><button type="button" class="app-chip" data-park="again">Revoir depuis le début</button></div></div></div>
+      <canvas aria-hidden="true"></canvas><div class="check-panel">${cardPanel()}</div></div><div class="levels-scroll" tabindex="0">${levelsView()}</div>
+      <div class="class-foot"><span></span><button type="button" class="app-chip" data-park="skip">Passer la vidéo</button><button type="button" class="app-chip" data-park="again">Revoir depuis le début</button><button type="button" class="app-chip levels-open" data-park="levels" data-says="levels"><span>Progression et statistiques</span><span>Revenir au contrôle</span></button></div></div></div>
   </div>
   <div class="page-tabs park-time"><button type="button" data-park="pause">Pause</button><button type="button" data-park="files">To the files</button><button type="button" data-park="report">To the report</button><button type="button" data-park="words">To its words</button><input type="range" min="0" max="${PARK.ends}" step=".01" value="0" aria-label="Moment of the film"><output>0.0 s</output></div>`;
 };
@@ -53,6 +53,7 @@ function drawParkNow() {
   showParkCard(screen, parkLive.start ? 1 : moment.card, time);
   countInFilm(screen.querySelector(".check-panel"), time);
   screen.classList.toggle("is-waiting", Boolean(parkLive.start));
+  screen.classList.toggle("is-read-in", parkLive.start === "ready");
   screen.querySelector(".class-foot span").textContent = parkLive.start === "arrives" ? "Aucun journal pour le moment" : `${CLASS_SAMPLE.journals} journaux`;
   screen.classList.toggle("is-playing", time < PARK.ends);
   const bar = screen.parentElement.querySelector(".park-time");
@@ -68,7 +69,7 @@ function runPark(now) {
   const { top, bottom } = screen.getBoundingClientRect();
   const gone = Math.min((now - parkLive.last) / 1000, .1);
   parkLive.last = now;
-  if (bottom < 0 || top > innerHeight || !parkLive.isPlaying) return;
+  if (bottom < 0 || top > innerHeight || !parkLive.isPlaying || parkLive.isReading) return;
   const before = parkLive.time;
   parkLive.time += gone * (before < PARK.ends ? Number(chosen.filmpace) : 1);
   drawParkNow();
@@ -124,6 +125,7 @@ function goToWords(index) {
 }
 document.addEventListener("click", event => {
   const action = event.target.closest?.("[data-park]")?.dataset.park;
+  if (action && (action === "levels" || parkLive.isReading)) readLevels(action === "levels" && !parkLive.isReading);
   if (action === "again") playPark();
   if (action === "skip") { playPark(PARK.ends); focusCheck(); }
   if (action === "report") goToReport();
