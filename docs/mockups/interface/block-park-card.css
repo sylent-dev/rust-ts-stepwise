@@ -31,6 +31,11 @@
 .park-stage[data-layout="riddle"] .check-panel .card-answer { display: inline-grid; font-size: min(calc(var(--cardnumber) * 1.7cqh), var(--fit)); }
 .park-stage[data-layout="riddle"] .check-panel.has-unit .card-after { display: block; font: var(--cardleadweight) calc(var(--cardlead) * .76cqh)/1.1 var(--class-title-font), var(--font-name); }
 .park-stage[data-layout="riddle"] .card-answers { display: block; margin-top: calc(var(--cardonwords) * 1.5cqh); border-bottom: .9cqh solid #ffb300; font: var(--cardleadweight) calc(var(--cardlead) * .84cqh)/1.15 var(--class-title-font), var(--font-name); }
+/* A number and its unit (« 87 fois ») are read in one go: on one line, the number as large as the unit lets it be. */
+[data-layout="riddle"] .has-unit .card-lines { --unit: calc(var(--cardlead) * .76cqh); display: grid; grid-template-columns: auto 1fr; column-gap: 1cqw; align-items: baseline; align-content: start; justify-items: start; }
+[data-layout="riddle"] .has-unit :is(.card-part, .card-answers, .card-like) { grid-column: 1 / -1; }
+.park-stage[data-layout="riddle"] .check-panel.has-unit .card-answer { font-size: min(calc(var(--cardnumber) * 1.7cqh), calc(((var(--card-width) - 2 * var(--cardaside) - 1) * 1cqw - var(--unit-chars) * .5 * var(--unit)) / (var(--chars) * .57))); }
+[data-layout="riddle"] .has-unit .card-after { white-space: nowrap; }
 .park-stage[data-layout="riddle"] .has-unit .card-answers { font-size: calc(var(--cardlead) * 1.1cqh); }
 [data-layout="riddle"] .check-panel:not(.is-shown) .card-answers span { visibility: hidden; }
 [data-layout="riddle"] .is-shown .card-answers span { display: inline-block; animation: card-writes .45s var(--ease-move) both; }

@@ -42,6 +42,7 @@ function writeCard(panel, step, { isStill = classStill(), layout = panel.parentE
   panel.dataset.step = step;
   // The longest word holds in the width of the card, and so does any number on the way to the last one.
   panel.style.setProperty("--chars", isNamed ? Math.max(...answer.split(" ").map(word => word.length)) : answer.length);
+  panel.style.setProperty("--unit-chars", after.replace(/^\d+ /, "").length);
   panel.style.setProperty("--char-wide", isNamed ? .61 : .57);
   for (const [place, text] of Object.entries({
     ".check-place": `Point de contrôle ${at + 1} / ${CLASS_CHECKS.length}`, ".card-part": check.part, ".card-counts": check.counts, ".card-before": before, ".card-after": isNamed ? after : after.replace(/^\d+ /, ""),
