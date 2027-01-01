@@ -16,6 +16,8 @@ function writeCheck(panel, step) {
   write(".check-counts", check.counts);
   // What is counted is written above the number: only an answer that is a name has words under it.
   const answer = panel.querySelector(".check-answer");
+  // The number before may still be counting up.
+  delete answer.dataset.counting;
   answer.className = `check-answer ${check.name ? "is-name" : ""}`;
   answer.textContent = check.name ?? classDigits(check.value);
   write(".check-label", check.name ? check.label : "");

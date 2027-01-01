@@ -60,7 +60,7 @@ const CLASS_CHECKS = [
   { key: "manual", part: "Carnet d’entretien", counts: "Ouvertures du manuel", value: 138, label: "coups d’œil au manuel", like: "7 fois par élève, en moyenne", opinion: "Bien tenu", grade: "good" },
   { key: "stopped", part: "Freins", counts: "Arrêts avant la fin", value: 96, label: "arrêts avant la fin", like: "Un programme sur 10", opinion: "Répondent vite", grade: "good" },
   { key: "walls", part: "Pare-chocs", counts: "Murs touchés", value: 214, label: "murs touchés", like: "Un toutes les 29 secondes", opinion: "À changer", grade: "bad" },
-  { key: "hardest", part: "Banc d’essai", counts: "Niveau le plus coriace", value: 118, name: "Chasse aux bugs", label: "118 programmes", like: "Un programme sur 8, pour lui tout seul", opinion: "A tenu la charge", grade: "worn" },
+  { key: "hardest", part: "Niveau le plus coriace", counts: "Le plus de programmes lancés", value: 118, name: "Chasse aux bugs", label: "118 programmes", like: "Un programme sur 8, pour lui tout seul", opinion: "A tenu la charge", grade: "worn" },
   { key: "star", part: "Panne la plus fréquente", counts: "Erreur star", value: 87, name: "NameError", label: "87 fois", like: "Le garage en voit passer tous les jours", opinion: "À surveiller", grade: "worn" },
 ];
 const CLASS_DONE = 231;
