@@ -7,7 +7,6 @@
 	import { t } from '#lib/i18n.ts';
 	import { COUNTING_TIME, isStill } from './card-motion.ts';
 	import type { ClassPoint } from './class-points.ts';
-	import PointStrokes from './point-strokes.svelte';
 	import { answerText, numberText, partMessage } from './texts.ts';
 
 	interface Props {
@@ -23,6 +22,7 @@
 
 	let { point, place, points, inspected }: Props = $props();
 
+	const part = $derived(t(partMessage(point.name)));
 	const number = $derived(numberText(point.value));
 	const answer = $derived(answerText(point));
 
@@ -34,13 +34,13 @@
 	$effect(() => {
 		void counted.set(point.value);
 	});
-	const counting = $derived(counted.current !== point.value);
+	// The answer never waits for the number, which is then there whole.
+	const counting = $derived(!inspected && counted.current !== point.value);
 </script>
 
 <div class="point">
-	<PointStrokes {points} here={place} done={inspected ? place + 1 : place} />
 	<span class="said">{t('class-point', { point: place + 1, points })}</span>
-	<h1 data-line>{t(partMessage(point.name))}</h1>
+	<h1 style:--chars={part.length} data-line>{part}</h1>
 	<!-- The number is there at once, for a screen reader and for its width: what counts up is drawn
 	     over it, and doesn’t shake where it is centered. -->
 	<p class="number" class:counting style:--chars={number.length} data-line>
@@ -58,7 +58,7 @@
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		padding: 2cqh var(--aside) 6cqh;
+		padding: 0 var(--aside) 6cqh;
 		text-align: center;
 		white-space: nowrap;
 	}
@@ -68,13 +68,14 @@
 		margin: 0;
 	}
 
+	/* Each text is as large as the owner tuned it, as long as it holds in the width of the card,
+	   whatever the shape of the window: a figure takes about 0.57 times its size, a letter 0.55. */
 	h1 {
 		margin-top: 6.5cqh;
-		font: var(--weight-projected) 4.6cqh/1.1 var(--font-projected);
+		font: var(--weight-projected) min(4.6cqh, calc(var(--room) / (var(--chars) * 0.55))) / 1.1
+			var(--font-projected);
 	}
 
-	/* As large as the owner tuned it, as long as it holds in the width of the card: a figure takes
-	   about 0.57 times its size. So does the answer, a letter taking about 0.55. */
 	.number {
 		position: relative;
 		margin-top: 4cqh;

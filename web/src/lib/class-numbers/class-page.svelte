@@ -58,10 +58,14 @@
 		(levelsShown ? levelsBlock : cardButton)?.focus();
 	}
 
-	/** Reads files: the card says what they hold, whatever the page showed. */
+	/**
+	 * Reads files: the card says what they hold, whatever the page showed. Files let go of stay held
+	 * until they are read, so that the card changes once.
+	 */
 	async function give(given: FileList | null | undefined): Promise<void> {
-		if (!given || given.length === 0) return;
-		const read = await readFiles(given);
+		const read = await readFiles(given ?? []);
+		held = false;
+		if (read.length === 0) return;
 		files = withFiles(files, read);
 		step = FILES_STEP;
 		await show(false);
@@ -93,7 +97,6 @@
 	function ondrop(event: DragEvent) {
 		if (!holdsFiles(event)) return;
 		event.preventDefault();
-		held = false;
 		void give(event.dataTransfer?.files);
 	}
 </script>

@@ -15,6 +15,18 @@ export const FILES_STEP: InspectionStep = { kind: 'files' };
 /** The first point, its number alone. */
 export const FIRST_POINT: InspectionStep = { kind: 'point', place: 0, inspected: false };
 
+/** How many points are inspected at a step, for an inspection of this many points. */
+export function inspectedAt(step: InspectionStep, points: number): number {
+	switch (step.kind) {
+		case 'files':
+			return 0;
+		case 'point':
+			return step.inspected ? step.place + 1 : step.place;
+		case 'report':
+			return points;
+	}
+}
+
 /** The step that comes after another, for an inspection of this many points. */
 export function stepAfter(step: InspectionStep, points: number): InspectionStep {
 	switch (step.kind) {

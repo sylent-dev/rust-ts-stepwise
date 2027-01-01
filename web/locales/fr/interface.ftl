@@ -543,8 +543,8 @@ journal-mark = Journal
 journal-mark-tip = Le journal de séance est en cours
 
 ## The numbers of the class (see Numbers of the class in specs.md): the page `/journal/class`, which the
-## teacher projects at the end of a session. Its card first asks for the files of the journals, then
-## says what it has read of them.
+## teacher projects at the end of a session. Its card first asks for the files of the journals, says
+## what it has read of them, then shows the class its numbers; a table for the teacher comes last.
 
 class-title = Chiffres de la classe
 class-card-title = Contrôle technique
@@ -596,8 +596,8 @@ class-count-programs = { $count ->
        *[other] programmes lancés
     }
 class-count-steps = { $count ->
-        [one] pas exécuté
-       *[other] pas exécutés
+        [one] instruction exécutée
+       *[other] instructions exécutées
     }
 class-count-cells = { $count ->
         [one] case parcourue
@@ -620,8 +620,8 @@ class-count-walls = { $count ->
        *[other] murs touchés
     }
 class-see-report = Voir le rapport
-class-report = Rapport du contrôle
-class-end = Fin du contrôle
+class-report = Rapport du contrôle technique
+class-end = Terminer le contrôle
 class-again = Revoir depuis le début
 class-levels = Progression et statistiques
 class-back = Revenir au contrôle

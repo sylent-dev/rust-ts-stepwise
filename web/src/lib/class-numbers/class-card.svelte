@@ -47,7 +47,8 @@
 		const changed = about !== wasAbout;
 		wasAbout = about;
 		const shown = untrack(() => card);
-		if (!changed || !shown) return;
+		// Hidden by the table of the levels, the card has nothing to move from.
+		if (!changed || !shown || shown.offsetHeight === 0) return;
 		const before = lookOf(shown);
 		const to = untrack(() => move);
 		void tick().then(() => {

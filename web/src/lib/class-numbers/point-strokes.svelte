@@ -7,7 +7,7 @@
 		/** How many are inspected. */
 		done: number;
 		/** The place of the point that the card shows, from 0; none on the report. */
-		here?: number;
+		here: number | undefined;
 	}
 
 	let { points, done, here }: Props = $props();
@@ -21,9 +21,9 @@
 
 <style>
 	.strokes {
-		align-self: stretch;
 		display: flex;
 		gap: 0.6cqh;
+		padding: 2cqh 2.4cqw 0;
 	}
 
 	i {

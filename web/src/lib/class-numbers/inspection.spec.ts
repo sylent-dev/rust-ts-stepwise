@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { FILES_STEP, FIRST_POINT, type InspectionStep, stepAfter } from './inspection.ts';
+import {
+	FILES_STEP,
+	FIRST_POINT,
+	inspectedAt,
+	type InspectionStep,
+	stepAfter
+} from './inspection.ts';
 
 describe('the inspection', () => {
 	it('shows each point twice, its number then its answer, then the report and the files again', () => {
@@ -14,5 +20,6 @@ describe('the inspection', () => {
 			{ kind: 'report' },
 			{ kind: 'files' }
 		]);
+		expect(seen.map((step) => inspectedAt(step, 2))).toEqual([0, 0, 1, 1, 2, 2, 0]);
 	});
 });

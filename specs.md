@@ -487,7 +487,7 @@ At `/journal/class`, the owner gives the files of the [session journals](#sessio
 - **The show** starts once the files are read, with **Start**: a short film (step 27k4b2), the robot that comes back into its garage, then nine cards, one number each, on the part of the robot that it wears out. Each gives the part, the clue, and the number, which counts up; the class guesses what it counts, **Inspect** says it under the number, and **Next point** goes on. In their order:
   - the programs run, those that the checks refuse included, as in the table (the owner, 2027-01-01);
   - the steps run;
-  - the cells crossed;
+  - the cells walked;
   - the hints asked for;
   - the manual opened;
   - the programs stopped before their end;
@@ -495,7 +495,7 @@ At `/journal/class`, the owner gives the files of the [session journals](#sessio
   - the level that took the most programs, all its learners together, so that most of the class has played it, where the table ranks the levels by the programs for each learner (the owner, 2027-01-01); never a level opened by fewer than three journals;
   - the family of errors met the most, by its name in Python, each program counting a family once, the wall aside, which has its own card.
 
-  The sandbox counts in all of them but the level. A card without a name to give is left out: a class that met no error. A report then lists them, and the robot has the last word (step 27k4b2). Files given in the middle of it lead back to their card, and **Start over** to the first point. Less motion asked, the film is left out, and the numbers are there at once.
+  The sandbox counts in all of them but the level. A card without a name to give is left out: a class that met no error. A report then lists them, and the robot has the last word (step 27k4b2). Files given in the middle of it lead back to their card, and **Back to the first point** shows the points again. Less motion asked, the film is left out, and the numbers are there at once.
 - **Progress and statistics**, a table for the owner, opened by a button of the status bar and never by itself, the show waiting where it stands: for each level, in the order of the path,
   - how many journals finished it, of those that opened it, as a bar and as `16 / 19`. A level counts as opened by a journal that holds any event of it, since one already on the screen as the journal started has no `level-opened`;
   - the programs run for each journal that opened it, in amber for the three levels that took the most;

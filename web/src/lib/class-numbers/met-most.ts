@@ -1,12 +1,21 @@
+/** What a class met the most, and how many times. */
+export interface MetMost<Met> {
+	/** One of them, the same as the others by its cause. */
+	readonly met: Met;
+	readonly times: number;
+}
+
 /**
- * Of what a class met, every time it met what it met the most; none when it met nothing. Two are
- * the same by their `cause`, the first by its name between two met as often, so that the order of
- * the files changes nothing.
+ * What a class met the most; nothing when it met nothing. Two are the same by their `cause`, and
+ * between two met as often, the first by its name, so that the order of the files changes nothing.
  */
-export function metMost<Met>(met: readonly Met[], causeOf: (one: Met) => string): readonly Met[] {
-	const [most] = [...Map.groupBy(met, causeOf)].sort(
-		([one, times], [other, otherTimes]) =>
-			otherTimes.length - times.length || (one < other ? -1 : 1)
+export function metMost<Met>(
+	all: readonly Met[],
+	causeOf: (one: Met) => string
+): MetMost<Met> | undefined {
+	const [most] = [...Map.groupBy(all, causeOf)].sort(
+		([one, met], [other, otherMet]) => otherMet.length - met.length || (one < other ? -1 : 1)
 	);
-	return most?.[1] ?? [];
+	const [met] = most?.[1] ?? [];
+	return most && met !== undefined ? { met, times: most[1].length } : undefined;
 }

@@ -7,10 +7,11 @@
 	import ClassCard from './class-card.svelte';
 	import type { ClassFiles } from './class-files.ts';
 	import type { ClassPoint } from './class-points.ts';
-	import { type InspectionStep, stepAfter } from './inspection.ts';
+	import { inspectedAt, type InspectionStep, stepAfter } from './inspection.ts';
+	import PointStrokes from './point-strokes.svelte';
 	import PointText from './point-text.svelte';
 	import ReportText from './report-text.svelte';
-	import { startOf } from './start.ts';
+	import { type Start, startOf } from './start.ts';
 	import StartText from './start-text.svelte';
 
 	interface Props {
@@ -47,7 +48,7 @@
 		none: t('class-choose-others'),
 		few: t('class-add'),
 		ready: t('class-start')
-	};
+	} satisfies Record<Start, string>;
 
 	const action = $derived.by(() => {
 		switch (step.kind) {
@@ -84,15 +85,28 @@
 	>
 		{#if step.kind === 'files'}
 			<StartText {files} {held} />
-		{:else if step.kind === 'report'}
-			<ReportText {points} />
 		{:else}
-			{@const point = points[step.place]}
-			{#key step.place}
-				{#if point}
-					<PointText {point} place={step.place} points={points.length} inspected={step.inspected} />
-				{/if}
-			{/key}
+			<!-- The same strokes from a point to the next: one that fills goes on to its end. -->
+			<PointStrokes
+				points={points.length}
+				done={inspectedAt(step, points.length)}
+				here={step.kind === 'point' ? step.place : undefined}
+			/>
+			{#if step.kind === 'report'}
+				<ReportText {points} />
+			{:else}
+				{@const point = points[step.place]}
+				{#key step.place}
+					{#if point}
+						<PointText
+							{point}
+							place={step.place}
+							points={points.length}
+							inspected={step.inspected}
+						/>
+					{/if}
+				{/key}
+			{/if}
 		{/if}
 	</ClassCard>
 </div>

@@ -167,8 +167,8 @@ describe('the levels of a class', () => {
 		const levels = [2, 9, 4, 1, 7].map((each, place) => ({
 			name: `level-${place}`,
 			// The level that took the fewest for each took the most of all.
-			programs: each * (each === 1 ? 20 : 3),
-			opened: each === 1 ? 20 : 3,
+			programs: each * (each === 1 ? 30 : 3),
+			opened: each === 1 ? 30 : 3,
 			done: 3,
 			time: 60_000,
 			hints: 0,

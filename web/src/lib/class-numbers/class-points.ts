@@ -13,14 +13,20 @@ import { metMost } from './met-most.ts';
 /** The error of a wall, which has a point of its own. */
 const WALL: ErrorCode = 'bump';
 
-/** The points that count something: the programs run, even refused by the checks; and so on. */
+/** The points that count something. */
 export const COUNTED_POINTS = [
+	// The programs run, those that the checks refuse included.
 	'programs',
+	// The steps of these programs, and the cells that the robot moved by.
 	'steps',
 	'cells',
+	// The hints that showed.
 	'hints',
+	// The times that the manual opened, or went to another word.
 	'manual',
+	// The programs that a learner stopped before their end.
 	'stops',
+	// The programs that a wall stopped.
 	'walls'
 ] as const;
 
@@ -83,12 +89,11 @@ function familiesOf({ errors }: ProgramHappening): ErrorFamily[] {
 
 /** The family of errors that the most programs met; none without an error. */
 function errorPoint(events: readonly JournalEvent[]): ClassPoint[] {
-	const met = metMost(
+	const most = metMost(
 		events.flatMap((event) => (event.type === 'program' ? familiesOf(event) : [])),
 		(family) => family
 	);
-	const [family] = met;
-	return family ? [{ name: 'error', value: met.length, family }] : [];
+	return most ? [{ name: 'error', value: most.times, family: most.met }] : [];
 }
 
 /**

@@ -89,7 +89,7 @@ function errorsOf(program: ProgramHappening): MetError[] {
  */
 function mostMetError(events: readonly JournalEvent[]): ManualPlace | undefined {
 	const errors = events.flatMap((event) => (event.type === 'program' ? errorsOf(event) : []));
-	return metMost(errors, ({ cause }) => cause)[0]?.place;
+	return metMost(errors, ({ cause }) => cause)?.met.place;
 }
 
 /** The numbers of a level, from the journals that opened it. */

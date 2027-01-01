@@ -70,12 +70,12 @@ async function openClass(page: Page): Promise<void> {
 const POINTS = [
 	['Engine', '48', 'programs run'],
 	['Gearbox', '192', 'steps run'],
-	['Tracks', '96', 'cells crossed'],
+	['Tracks', '96', 'cells walked'],
 	['Headlights', '2', 'hints asked for'],
-	['Service book', '0', 'looks at the manual'],
-	['Brakes', '0', 'stops before the end'],
+	['Maintenance book', '0', 'visits to the manual'],
+	['Brakes', '0', 'programs stopped early'],
 	['Bumper', '7', 'walls bumped into'],
-	['Toughest level', '36', 'Sunny square'],
+	['Hardest level', '36', 'Sunny square'],
 	['Most frequent breakdown', '32', 'SyntaxError']
 ] as const;
 
@@ -105,7 +105,7 @@ test('The inspection shows each number, then what it counts, then the report', a
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Inspection report');
 	await expect(cardOf(page).getByRole('term')).toHaveText([
 		...POINTS.slice(0, 7).map(([, , answer]) => answer),
-		'Toughest level',
+		'Hardest level',
 		'Most frequent breakdown'
 	]);
 	await expect(cardOf(page).getByRole('definition')).toHaveText([
@@ -133,23 +133,92 @@ test('The table leaves the inspection where it stands, which starts over or take
 	page
 }) => {
 	await openClass(page);
-	await expect(button(page, 'Start over')).toHaveCount(0);
+	await expect(button(page, 'Back to the first point')).toHaveCount(0);
 	await button(page, 'Start').click();
 	await button(page, 'Inspect').click();
 	await button(page, 'Next point').click();
 	await button(page, 'Progress and statistics').click();
 	await expect(cardOf(page)).toBeHidden();
-	await expect(button(page, 'Start over')).toHaveCount(0);
+	await expect(button(page, 'Back to the first point')).toHaveCount(0);
 	await button(page, 'Back to the inspection').click();
 	await expect(button(page, 'Inspect')).toBeFocused();
 	await expect(cardOf(page)).toHaveText(pointText(2, false));
 
-	await button(page, 'Start over').click();
+	await button(page, 'Back to the first point').click();
 	await expect(button(page, 'Inspect')).toBeFocused();
 	await expect(cardOf(page)).toHaveText(pointText(1, false));
 
 	await drag(page, 'drop', [await journalFile(5, [])]);
 	await expect(cardOf(page)).toHaveText(/5\s*journals ready\s*$/);
+});
+
+test('The card moves from the size that it had, and its strokes stay from a point to the next', async ({
+	page
+}) => {
+	await openClass(page);
+	await button(page, 'Start').click();
+	await expect(cardOf(page)).toHaveText(pointText(1, false));
+	const heights = await button(page, 'Inspect').evaluate(async (inspect: HTMLElement) => {
+		const card = inspect.closest('section');
+		inspect.click();
+		await new Promise(requestAnimationFrame);
+		const effect = card?.getAnimations()[0]?.effect;
+		const frames = effect instanceof KeyframeEffect ? effect.getKeyframes() : [];
+		return frames.map(({ height }) => Number.parseFloat(String(height)));
+	});
+	const [from = 0, to = 0] = heights;
+	expect(from).toBeGreaterThan(0);
+	expect(to).toBeGreaterThan(from);
+
+	const stroke = await page.locator('.strokes i').first().elementHandle();
+	await button(page, 'Next point').click();
+	await expect(cardOf(page)).toHaveText(pointText(2, false));
+	expect(await stroke.evaluate((element) => element.isConnected)).toBe(true);
+});
+
+/** The shapes of a window or of a projector, from wide to almost square. */
+const SHAPES = [
+	[1280, 720],
+	[1920, 1200],
+	[1280, 1024]
+] as const;
+
+test('The longest texts hold in the card, whatever the shape of the window', async ({ page }) => {
+	// A move under way keeps the size that it goes to, from before the window changes.
+	await page.emulateMedia({ reducedMotion: 'reduce' });
+	await openClass(page);
+	await button(page, 'Start').click();
+	for (let point = 1; point < POINTS.length; point += 1) {
+		await button(page, 'Inspect').click();
+		await button(page, 'Next point').click();
+	}
+	await button(page, 'Inspect').click();
+	for (const [width, height] of SHAPES) {
+		await page.setViewportSize({ width, height });
+		const outside = await cardOf(page).evaluate((card) => {
+			const room = card.getBoundingClientRect();
+			return [...card.querySelectorAll('[data-line]')].filter((line) => {
+				const text = document.createRange();
+				text.selectNodeContents(line);
+				const { left, right } = text.getBoundingClientRect();
+				return left < room.left || right > room.right;
+			}).length;
+		});
+		expect(outside, `${width} × ${height}`).toBe(0);
+	}
+
+	await button(page, 'See the report').click();
+	const [words, name] = [cardOf(page).getByRole('term'), cardOf(page).getByRole('definition')];
+	for (const [width, height] of SHAPES) {
+		await page.setViewportSize({ width, height });
+		const [before, after] = await Promise.all([
+			words.last().boundingBox(),
+			name.last().boundingBox()
+		]);
+		if (!before || !after) throw new Error('The report has its last line.');
+		const gap = after.x - before.x - before.width;
+		expect(gap, `${width} × ${height}`).toBeGreaterThan(10);
+	}
 });
 
 test('Nothing moves with less motion, the number being there at once', async ({ page }) => {
@@ -232,9 +301,16 @@ test('The files dropped anywhere on the window are read, a text dropped is not',
 	await drag(page, 'dragover', []);
 	await expect(cardOf(page)).toContainText('Drag the journals of the class here.');
 
+	// The card changes once: it never asks again for the files that it is reading.
 	await drag(page, 'dragover', files);
+	await cardOf(page).evaluate((card) => {
+		new MutationObserver(() => {
+			if (card.textContent.includes('Drag the journals')) card.setAttribute('data-asked', '');
+		}).observe(card, { childList: true, characterData: true, subtree: true });
+	});
 	await drag(page, 'drop', files);
 	await expect(cardOf(page)).toHaveText(/4\s*journals ready\s*$/);
+	await expect(cardOf(page)).not.toHaveAttribute('data-asked');
 
 	// Dropped on the table, they lead back to the card, which says what they hold.
 	await button(page, 'Progress and statistics').click();

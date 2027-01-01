@@ -76,6 +76,15 @@ describe('the points of a class', () => {
 		expect(pointOf(points, 'level')).toEqual({ name: 'level', value: 10, level: 'first-steps' });
 	});
 
+	it('name the first level of the path between two that took as many programs', () => {
+		const told: Told[] = [
+			[1, runs('sunny-square')],
+			[2, runs('first-steps')]
+		];
+		const points = pointsOf(told, told, told);
+		expect(pointOf(points, 'level')).toEqual({ name: 'level', value: 3, level: 'first-steps' });
+	});
+
 	it('never name a level that fewer than three opened, nor the sandbox', () => {
 		const alone: Told[] = Array.from({ length: 9 }, (_, minute) => [minute, runs('the-stairs')]);
 		const sandbox: Told[] = Array.from({ length: 9 }, (_, minute) => [minute, runs('sandbox')]);

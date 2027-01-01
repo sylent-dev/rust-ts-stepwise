@@ -81,8 +81,7 @@ export function lookOf(card: HTMLElement): CardLook {
 export function moveCard(card: HTMLElement, before: CardLook, move: CardMove): void {
 	// The size of a move under way is in `before`: the next one goes on from there.
 	for (const animation of card.getAnimations()) animation.cancel();
-	// A card hidden by the table of the levels has no size.
-	if (isStill() || card.offsetHeight === 0) return;
+	if (isStill()) return;
 	const { size, line, lineTiming, apart } = MOVES[move];
 	card.animate([before.size, sizeOf(card)], size);
 	const coming = [...card.querySelectorAll('[data-line]')].filter((one) => !before.lines.has(one));

@@ -3,7 +3,6 @@
 <script lang="ts">
 	import { t } from '#lib/i18n.ts';
 	import { type ClassPoint, isNamed } from './class-points.ts';
-	import PointStrokes from './point-strokes.svelte';
 	import { answerText, numberText, partMessage } from './texts.ts';
 
 	interface Props {
@@ -11,11 +10,12 @@
 	}
 
 	let { points }: Props = $props();
+
+	const title = t('class-report');
 </script>
 
 <div class="report">
-	<PointStrokes points={points.length} done={points.length} />
-	<h1 data-line>{t('class-report')}</h1>
+	<h1 style:--chars={title.length} data-line>{title}</h1>
 	<dl>
 		{#each points as point (point.name)}
 			{@const answer = answerText(point)}
@@ -38,12 +38,16 @@
 <style>
 	.report {
 		--aside: 2.4cqw;
-		padding: 2cqh var(--aside) 2.6cqh;
+		--room: calc(var(--card-width) - 2 * var(--aside));
+		/* The size of the words, which a window less wide makes smaller, to leave room for the names. */
+		--word-size: min(3.3cqh, 1.8cqw);
+		padding: 0 var(--aside) 2.6cqh;
 	}
 
 	h1 {
 		margin: 3cqh 0 0;
-		font: var(--weight-projected) 4.6cqh/1.1 var(--font-projected);
+		font: var(--weight-projected) min(4.6cqh, calc(var(--room) / (var(--chars) * 0.55))) / 1.1
+			var(--font-projected);
 		text-align: center;
 	}
 
@@ -65,7 +69,7 @@
 	dt {
 		/* Between the two weights of the projected cards, as the mock-up draws it. */
 		font-family: var(--font-projected);
-		font-size: 3.3cqh;
+		font-size: var(--word-size);
 		font-weight: 700;
 	}
 
@@ -81,8 +85,8 @@
 	/* The name of a level stays on the line of its words, whatever its length and the shape of the
 	   window: it has what they leave, a letter taking about half of its size. */
 	.name {
-		--room: calc(var(--card-width) - 2 * var(--aside) - 2cqw - var(--part-chars) * 0.53 * 3.3cqh);
-		font: var(--weight-projected) min(3.6cqh, calc(var(--room) / (var(--chars) * 0.6))) / 1
+		--left: calc(var(--room) - 2cqw - var(--part-chars) * 0.53 * var(--word-size));
+		font: var(--weight-projected) min(3.6cqh, calc(var(--left) / (var(--chars) * 0.6))) / 1
 			var(--font-projected);
 	}
 </style>
