@@ -40,7 +40,7 @@ function countUp(place, value, lasts = 900) {
   const start = performance.now();
   const tick = now => {
     const part = Math.min((now - start) / lasts, 1);
-    writeAnswer(place, classDigits(Math.round(value * (1 - (1 - part) ** 3))));
+    place.textContent = classDigits(Math.round(value * (1 - (1 - part) ** 3)));
     if (part < 1 && place.isConnected) requestAnimationFrame(tick);
   };
   tick(start);
