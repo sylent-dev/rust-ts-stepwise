@@ -25,8 +25,9 @@ describe('the track of a screen', () => {
 		expect(screenTrack('/sandbox')).toBe(ENGINES_IDLING);
 	});
 
-	it('is none for the manual in its own tab, nor for an address that leads nowhere', () => {
+	it('is none for the manual in its own tab, for the numbers of a class, nor for an address that leads nowhere', () => {
 		expect(screenTrack('/manual/[[section]]')).toBeUndefined();
+		expect(screenTrack('/journal/class')).toBeUndefined();
 		expect(screenTrack(null)).toBeUndefined();
 	});
 });

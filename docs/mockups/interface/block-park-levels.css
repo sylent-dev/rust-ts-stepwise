@@ -1,0 +1,26 @@
+/* The levels of the class (step 27k4): a page to read, in the colors of the theme. */
+.levels-scroll { grid-area: 1 / 1; z-index: 3; overflow: hidden auto; background: var(--surface); color: var(--text); }
+.levels-scroll:focus { outline: none; }
+.park-window:not(.is-reading) .levels-scroll { display: none; }
+.levels-page { max-width: 1120px; margin: 0 auto; padding: var(--space-24) var(--space-40) var(--space-12); }
+.app-window .levels-page h2 { margin: 0 0 var(--space-16); color: var(--text); font: var(--weight-strong) var(--size-display)/var(--line-title) var(--font-name); text-transform: none; letter-spacing: normal; }
+/* The table: the numbers on the right of their column, one line for each level. */
+.levels-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.levels-table th { padding: 0 var(--space-24) var(--space-8) 0; color: var(--weak); font-weight: var(--weight-control); line-height: 1.25; text-align: left; vertical-align: bottom; }
+.levels-table td { height: 30px; padding: 0 var(--space-24) 0 0; border: 0; border-top: 1px solid var(--progress-track); white-space: nowrap; }
+.levels-table :is(th, td):is(:nth-child(3), :nth-child(4), :nth-child(5)) { text-align: right; }
+.levels-table :is(th, td):last-child { padding-right: 0; padding-left: var(--space-16); }
+.levels-table td:last-child { color: var(--weak); }
+.levels-table td:first-child i { display: inline-block; width: 30px; color: var(--weak); font-style: normal; }
+.levels-table .is-hard td:nth-child(3) { color: var(--accent-text); font-weight: var(--weight-strong); }
+.levels-table td:last-child b { color: var(--text); font: var(--weight-code) var(--size-code-in-text) var(--font-code); }
+.levels-share { display: inline-block; width: 120px; height: 8px; margin-right: var(--space-12); background: linear-gradient(to right, var(--weak) calc(var(--share) * 100%), var(--progress-track) 0); border-radius: 4px; }
+.levels-page .levels-few { margin-top: var(--space-16); color: var(--weak); }
+
+/* Its button in the status bar keeps its size, whichever of its two names it says. */
+.levels-open { display: inline-grid; }
+.levels-open span { grid-area: 1 / 1; margin: 0; }
+.levels-open[data-says="levels"] span:last-child, .levels-open[data-says="back"] span:first-child { visibility: hidden; }
+.park-window.is-reading .class-foot button:not(.levels-open) { visibility: hidden; }
+.park-window.is-waiting .class-foot .levels-open { visibility: hidden; }
+.park-window.is-waiting.is-read-in .class-foot .levels-open { visibility: visible; }

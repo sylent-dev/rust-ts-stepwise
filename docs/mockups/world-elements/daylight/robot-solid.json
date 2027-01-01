@@ -1,0 +1,148 @@
+{
+  "about": "The robot in volume, for the film of its technical inspection (step 27k4). The frame is the one of robot.svg, its middle on the origin: x to the right, y up from the ground, z to the front. Each part is an outline pushed along an axis.",
+  "parts": {
+    "trackLeft": {
+      "axis": "x",
+      "from": -21,
+      "to": -13,
+      "outline": {
+        "size": [
+          34,
+          14
+        ],
+        "middle": [
+          0,
+          7
+        ],
+        "radius": 7
+      },
+      "color": "#3a4250"
+    },
+    "trackRight": {
+      "axis": "x",
+      "from": 13,
+      "to": 21,
+      "outline": {
+        "size": [
+          34,
+          14
+        ],
+        "middle": [
+          0,
+          7
+        ],
+        "radius": 7
+      },
+      "color": "#3a4250"
+    },
+    "body": {
+      "axis": "y",
+      "from": 5,
+      "to": 23,
+      "outline": {
+        "size": [
+          32,
+          36
+        ],
+        "middle": [
+          0,
+          0
+        ],
+        "radius": 8
+      },
+      "color": "#ffffff"
+    },
+    "visor": {
+      "axis": "x",
+      "from": -12.5,
+      "to": 12.5,
+      "outline": {
+        "size": [
+          14,
+          11
+        ],
+        "middle": [
+          12.2,
+          18.2
+        ],
+        "radius": 3
+      },
+      "color": "#2b3342"
+    },
+    "hood": {
+      "axis": "y",
+      "from": 23,
+      "to": 24,
+      "outline": {
+        "size": [
+          22,
+          15
+        ],
+        "middle": [
+          0,
+          -7.5
+        ],
+        "radius": 3
+      },
+      "color": "#d5dbe3"
+    },
+    "wheel": {
+      "axis": "x",
+      "from": 21,
+      "to": 21.8,
+      "outline": {
+        "size": [
+          8,
+          8
+        ],
+        "middle": [
+          10,
+          7
+        ],
+        "radius": 4
+      },
+      "color": "#c3cad4"
+    },
+    "bumper": {
+      "axis": "x",
+      "from": -12,
+      "to": 12,
+      "outline": {
+        "size": [
+          3.4,
+          4.2
+        ],
+        "middle": [
+          18.8,
+          8.6
+        ],
+        "radius": 1.6
+      },
+      "color": "#c3cad4"
+    },
+    "hub": {
+      "axis": "x",
+      "from": 21.8,
+      "to": 22.6,
+      "outline": {
+        "size": [
+          3,
+          3
+        ],
+        "middle": [
+          10,
+          7
+        ],
+        "radius": 1.5
+      },
+      "color": "#717782"
+    }
+  },
+  "eyes": {
+    "middle": [
+      5.5,
+      18.4
+    ],
+    "at": 19.4
+  }
+}

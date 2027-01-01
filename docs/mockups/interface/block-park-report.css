@@ -1,0 +1,13 @@
+/* The report that ends the inspection (step 27k4): the card, larger, with the nine results at once (97): what was
+   counted on the left, its number on the right, the names as the numbers. */
+.card-report, .is-reported .card-lines { display: none; }
+.park-stage .is-reported { width: 44cqw; }
+.park-stage .is-reported .card-report { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; padding: calc((var(--cardtop) + var(--cardprogress) + 3) * 1cqh) calc(var(--cardaside) * 1cqw) 2.6cqh; font-family: var(--card-answer-font), var(--font-name); }
+.report-title { text-align: center; font: 800 4.6cqh/1.1 var(--card-clue-font), var(--font-name); }
+.card-report ol { margin: 2.2cqh 0 0; padding: 0; list-style: none; }
+.card-report li { display: flex; align-items: baseline; justify-content: space-between; height: 6.5cqh; line-height: 6.4cqh; border-top: max(1px, .2cqh) solid rgb(34 41 53 / .12); white-space: nowrap; }
+.card-report li span { display: block; font-size: 3.3cqh; font-weight: 700; }
+.card-report li span::first-letter { text-transform: uppercase; }
+.card-report b { font: var(--weight-strong) 4.6cqh/1 var(--card-number-font), var(--font-name); }
+/* The name of a level stays on the line of its words, whatever its length. */
+.card-report .is-name { font: 800 min(3.6cqh, calc((44cqw - 2 * var(--cardaside) * 1cqw - 36cqh) / (var(--answer-chars) * .55)))/1 var(--card-answer-font), var(--font-name); }

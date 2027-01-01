@@ -103,10 +103,14 @@ const SESSION_ID_BYTES = 8;
 /** The bytes of the identifier of an event: enough to tell apart the events of one journal. */
 const EVENT_ID_BYTES = 4;
 
-/** An identifier of `bytes` bytes drawn at random, two signs from `0` to `f` for each. */
+/** Bytes as a text, two signs from `0` to `f` for each. */
+export function hexOf(bytes: Uint8Array): string {
+	return Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
+}
+
+/** An identifier of `bytes` bytes drawn at random. */
 function drawnId(bytes: number): string {
-	const drawn = crypto.getRandomValues(new Uint8Array(bytes));
-	return Array.from(drawn, (byte) => byte.toString(16).padStart(2, '0')).join('');
+	return hexOf(crypto.getRandomValues(new Uint8Array(bytes)));
 }
 
 /** A journal that starts now, without an event. */

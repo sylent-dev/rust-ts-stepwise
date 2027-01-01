@@ -4,9 +4,9 @@
 
 const DRAWINGS = {};
 
-const drawingsLoaded = Promise.all(["robot", "robot-to-logo", "robot-to-logo-lit"].map(name =>
-  fetch(`world-elements/daylight/${name}.svg`)
+const drawingsLoaded = Promise.all(["robot.svg", "robot-to-logo.svg", "robot-to-logo-lit.svg", "robot-solid.json"].map(file =>
+  fetch(`world-elements/daylight/${file}`)
     .then(answer => answer.ok ? answer.text() : "")
-    .then(text => { DRAWINGS[name] = text; })))
+    .then(text => { DRAWINGS[file.split(".")[0]] = text; })))
   // Opened as a file, the page says so (page.js) and draws itself without them.
   .catch(() => {});

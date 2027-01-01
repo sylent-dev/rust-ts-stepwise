@@ -8,6 +8,7 @@
 
 import { keyOf, type Store } from '#lib/storage/store.ts';
 import type { Journal } from './journal.ts';
+import { readJournal } from './read-journal.ts';
 
 /** The name the journal is saved under. */
 const NAME = 'journal';
@@ -21,24 +22,9 @@ const VERSION = 1;
  */
 export const JOURNAL_KEY = keyOf(NAME);
 
-/** The identifier of a session, as it is drawn: 16 signs from `0` to `f`. */
-const SESSION = /^[0-9a-f]{16}$/;
-
-/** A time as JSON writes it; nothing when it can't be read. */
-function timeFrom(saved: unknown): Date | undefined {
-	const time = typeof saved === 'string' ? new Date(saved) : undefined;
-	return time && !Number.isNaN(time.getTime()) ? time : undefined;
-}
-
 /** The journal saved in a store; nothing when none runs, or when it can't be read. */
 export function loadJournal(store: Store): Journal | undefined {
-	const saved = store.read(NAME, VERSION);
-	const session = saved?.session;
-	const startedAt = timeFrom(saved?.startedAt);
-	const events: unknown = saved?.events;
-	if (typeof session !== 'string' || !SESSION.test(session)) return undefined;
-	if (!startedAt || !Array.isArray(events)) return undefined;
-	return { session, startedAt, events };
+	return readJournal(store.read(NAME, VERSION));
 }
 
 /** Saves the journal. */

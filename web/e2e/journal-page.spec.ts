@@ -125,7 +125,7 @@ test('The file holds what was written down, and the journal goes on', async ({ p
 	const opened = { level: 'sandbox', type: 'level-opened' };
 	const stopped = { level: 'sandbox', type: 'program', end: 'stopped' };
 	expect(file).toMatchObject({
-		format: 1,
+		format: 2,
 		session: 'a7f3c29e51b04d68',
 		startedAt: '2027-01-21T13:02:00.000Z',
 		full: false,

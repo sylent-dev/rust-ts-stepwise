@@ -6,9 +6,17 @@
 // the manual writes them after `/manual/`; the tests check that each exists, that the example of
 // each entry of *Errors* leads to that entry, and that each entry is the place of an error.
 
-import type { ProgramError, RuntimeError, RuntimeErrorKind, ValueType } from '#lib/core/core.ts';
+import type {
+	ProgramError,
+	ProgramErrorKind,
+	RuntimeError,
+	RuntimeErrorKind,
+	ValueType
+} from '#lib/core/core.ts';
+import { ERROR_FAMILIES } from '#lib/errors/error-family.ts';
 import { errorSubject, type ErrorSubject } from '#lib/errors/error-text.ts';
 import { placeOf, type ManualPlace } from './manual-link.ts';
+import { anchorOf } from './manual-section.ts';
 
 /**
  * The place of each error, by the subject of its messages, in the order of the tables of the
@@ -158,4 +166,23 @@ export function runtimeErrorPlace({ kind }: RuntimeError): ManualPlace | undefin
 	const written =
 		kind.code === 'binary-operands' ? binaryOperandsPlace(kind) : ERROR_PLACES[kind.code];
 	return written === undefined ? undefined : placeOf(written);
+}
+
+/**
+ * The place of the manual that explains an error known by its code alone, as the session journal
+ * keeps it: every word of another language has the same one. Nothing for a mistake of the core.
+ */
+export function errorCodePlace(
+	code: ProgramErrorKind['code'] | RuntimeErrorKind['code']
+): ManualPlace | undefined {
+	const written = ERROR_PLACES[code === 'foreign-word' ? 'foreign-word-elif' : code];
+	return written === undefined ? undefined : placeOf(written);
+}
+
+/** The anchors of the parts of *Errors*, one for each family. */
+const FAMILY_ANCHORS: ReadonlySet<string> = new Set(ERROR_FAMILIES.map(anchorOf));
+
+/** Whether the place of an error is an entry of its own, rather than the part of its family. */
+export function isErrorEntry({ anchor }: ManualPlace): boolean {
+	return anchor !== undefined && !FAMILY_ANCHORS.has(anchor);
 }

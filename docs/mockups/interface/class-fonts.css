@@ -1,0 +1,27 @@
+/* The fonts tried for the card of the inspection, all under the SIL Open Font License, read from jsDelivr
+   for the time of the choice: those kept will be served by the website, as the others. */
+@font-face { font-family: "Overpass"; src: url("https://cdn.jsdelivr.net/npm/@fontsource/overpass@6/files/overpass-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Overpass"; src: url("https://cdn.jsdelivr.net/npm/@fontsource/overpass@6/files/overpass-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "B612"; src: url("https://cdn.jsdelivr.net/npm/@fontsource/b612@6/files/b612-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Barlow Condensed"; src: url("https://cdn.jsdelivr.net/npm/@fontsource/barlow-condensed@6/files/barlow-condensed-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Barlow Condensed"; src: url("https://cdn.jsdelivr.net/npm/@fontsource/barlow-condensed@6/files/barlow-condensed-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Barlow"; src: url("https://cdn.jsdelivr.net/npm/@fontsource/barlow@6/files/barlow-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Barlow"; src: url("https://cdn.jsdelivr.net/npm/@fontsource/barlow@6/files/barlow-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Saira"; src: url("https://cdn.jsdelivr.net/npm/@fontsource/saira@6/files/saira-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Saira"; src: url("https://cdn.jsdelivr.net/npm/@fontsource/saira@6/files/saira-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Chakra Petch"; src: url("https://cdn.jsdelivr.net/npm/@fontsource/chakra-petch@6/files/chakra-petch-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Chakra Petch"; src: url("https://cdn.jsdelivr.net/npm/@fontsource/chakra-petch@6/files/chakra-petch-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Oxanium"; src: url("https://cdn.jsdelivr.net/npm/@fontsource/oxanium@6/files/oxanium-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Oxanium"; src: url("https://cdn.jsdelivr.net/npm/@fontsource/oxanium@6/files/oxanium-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Archivo"; src: url("https://cdn.jsdelivr.net/npm/@fontsource/archivo@6/files/archivo-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Archivo"; src: url("https://cdn.jsdelivr.net/npm/@fontsource/archivo@6/files/archivo-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+/* The one kept, served by the website. */
+@font-face { font-family: "Nunito"; src: url("../../../web/static/fonts/nunito/nunito-latin.woff2") format("woff2"); font-weight: 200 1000; font-display: block; }
+@font-face { font-family: "Baloo 2"; src: url("https://cdn.jsdelivr.net/npm/@fontsource/baloo-2@6/files/baloo-2-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Baloo 2"; src: url("https://cdn.jsdelivr.net/npm/@fontsource/baloo-2@6/files/baloo-2-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Lexend"; src: url("https://cdn.jsdelivr.net/npm/@fontsource/lexend@6/files/lexend-latin-500-normal.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Lexend"; src: url("https://cdn.jsdelivr.net/npm/@fontsource/lexend@6/files/lexend-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Rubik"; src: url("https://cdn.jsdelivr.net/npm/@fontsource/rubik@6/files/rubik-latin-500-normal.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Rubik"; src: url("https://cdn.jsdelivr.net/npm/@fontsource/rubik@6/files/rubik-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Quicksand"; src: url("https://cdn.jsdelivr.net/npm/@fontsource/quicksand@6/files/quicksand-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Quicksand"; src: url("https://cdn.jsdelivr.net/npm/@fontsource/quicksand@6/files/quicksand-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-display: swap; }

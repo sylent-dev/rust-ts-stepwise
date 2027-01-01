@@ -123,7 +123,9 @@ describe('the page', () => {
 	it('preloads the files of the fonts that the styles name, each one on the disk', () => {
 		const onDisk = new Set(fontFiles);
 		expect(onDisk.size).toBeGreaterThan(0);
-		expect(captured(page, /href="%sveltekit\.assets%(\/fonts\/[^"]+)"/g)).toEqual(onDisk);
 		expect(captured(fonts, /url\('(\/fonts\/[^']+)'\)/g)).toEqual(onDisk);
+		// The one of the numbers of the class, which the learners never need, loads with its page.
+		const everywhere = new Set(fontFiles.filter((file) => !file.startsWith('/fonts/nunito/')));
+		expect(captured(page, /href="%sveltekit\.assets%(\/fonts\/[^"]+)"/g)).toEqual(everywhere);
 	});
 });

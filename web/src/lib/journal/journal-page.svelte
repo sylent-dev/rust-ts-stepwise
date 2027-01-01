@@ -79,11 +79,12 @@
 		void moveKeys();
 	}
 
-	/** Downloads the journal as it is now; it goes on. */
-	function exportFile() {
-		if (!journal) return;
-		const text = journalFileText(journal);
-		download(new Blob([text], { type: 'application/json' }), journalFileName(journal));
+	/** Downloads the journal as it is now; it goes on, and another tab may clear it meanwhile. */
+	async function exportFile() {
+		const exported = journal;
+		if (!exported) return;
+		const text = await journalFileText(exported);
+		download(new Blob([text], { type: 'application/json' }), journalFileName(exported));
 	}
 </script>
 
@@ -142,7 +143,7 @@
 						class="button"
 						class:is-main={count > 0}
 						disabled={count === 0}
-						onclick={exportFile}
+						onclick={() => void exportFile()}
 					>
 						{t('journal-export')}
 					</button>

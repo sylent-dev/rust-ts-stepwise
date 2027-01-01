@@ -192,7 +192,7 @@ When the system forces its own colors (`forced-colors`, the high contrast of Win
 
 ## Typography
 
-Three fonts, each with one role, and a few sizes, weights and line heights, each with a role too, so that a new screen picks one of them instead of adding its own. The section *Typography* of the mock-up shows each token with its samples. The files of the fonts and their licenses are in [Font sources](font-sources.md).
+Four fonts, each with one role, and a few sizes, weights and line heights, each with a role too, so that a new screen picks one of them instead of adding its own. The section *Typography* of the mock-up shows each token with its samples. The files of the fonts and their licenses are in [Font sources](font-sources.md).
 
 ### Names
 
@@ -207,9 +207,10 @@ Three fonts, each with one role, and a few sizes, weights and line heights, each
 | `--font-name` | Fredoka | The personality, kept rare so that it keeps its effect: the name, what the robot says, **Let's go**, the great moments. Always in `--weight-strong`. |
 | `--font-text` | Manrope | The interface: everything that is read or clicked. |
 | `--font-code` | Source Code Pro | The code: the editor, the console, the variables panel, the command menu, the examples of the manual. Never with ligatures (`font-variant-ligatures: none`). |
+| `--font-projected` | Nunito | What is projected to a class, the cards of its numbers, read from the back of the room: round as Fredoka, which keeps the large figures. In `--weight-projected` (chosen by the owner on 2027-01-01, on the mock-up). |
 
 - Each is followed by its generic family (`sans-serif`, `monospace`), for the characters its file doesn't have.
-- One file per font, with every weight, in `web/static/fonts/`. The page preloads the three files and waits for them (`font-display: block`): a text never shows in another font first, which would move the code of the editor and the name beside the logo.
+- One file per font, with every weight, in `web/static/fonts/`. The page preloads the three files of every screen and waits for them (`font-display: block`): a text never shows in another font first, which would move the code of the editor and the name beside the logo. Nunito loads with the page of the numbers of the class alone, which the learners never open.
 - Code is never set in Manrope, which draws `->` and `--` as one sign.
 - An arrow or a check mark is an icon, never a character: the files don't have them.
 
@@ -242,6 +243,7 @@ In pixels, as the whole layout: the zoom of the browser scales them together.
 | `--weight-strong` | `600` | What stands out: a title, a title in capitals, a main button, what is chosen or shown, a word of a sentence. The only weight of Fredoka. |
 | `--weight-code` | `600` | The code. |
 | `--weight-code-strong` | `800` | The code that stands out: the name of a command, the number of the line of the next step, a value that has just changed, the call in progress. |
+| `--weight-projected` | `800` | What is projected to a class, in Nunito. |
 
 - Rejected (decided on 2026-11-16): a bold (700) for two titles in capitals and the sections of the manual, an extra-bold (800) for the number of the level to play, a medium (500) for the one sentence of the robot in the manual, each hardly told from the semi-bold.
 
@@ -311,6 +313,7 @@ The alignments tuned by eye keep their value, written in their block with its re
 - The offer of the hint stands 2 pixels lower than the bubble of the goal, under the number of the level, tuned by the owner on the mock-up.
 - A stone and the robot of the home screen are placed by their center, and the caret of the editor by its middle: half their size, not a step.
 - What the robot says in the manual keeps distances in `em`, which follow the size of its text.
+- The card of the [numbers of the class](../specs.md#numbers-of-the-class) has none of the sizes of the scales: its texts, its spaces, its corners and its border are hundredths of the width and of the height of the stage (`cqw`, `cqh`), so that it is as large on every projector, tuned by the owner on the mock-up (2027-01-01).
 - The dot of the session journal, in its mark and on its page, is 7 pixels wide, drawn by eye on the mock-up (2026-12-30).
 - The column of the pictures in the drawer of the manual is 58 pixels wide, its rows 61 high in the smallest window (44 at least), its pictures 34, as the magnifier above them, tuned by the owner on the mock-up (2026-12-31).
 

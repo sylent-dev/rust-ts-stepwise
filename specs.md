@@ -445,11 +445,11 @@ What happens in the game during a session with a class, written down in the brow
 - **How a program ends**: `passed`; `goal-not-met`; `ended`, in the sandbox, which has no goal; `error`, while it runs; `refused` by the checks, without a step; `broken`, when an error of Stepwise itself stops it, whose message then takes the place of the screen, so that a breakdown during a session is known (decided on 2026-12-31); or `stopped` by the learner before its end, by **Reset**, by another map or another screen, or by a page closed, reloaded or left for another website, which shows the map at its start if the browser brings it back as it was. An error that has stopped the program is kept as `error`, even when **Reset** comes while the robot still shows it, before the console says it: the learner has seen the wall, which counts among those of the class (decided on 2026-12-31). **Pause** ends nothing. The programs of the examples of the manual are none of the learner's, and aren't kept.
 - **An error** is kept as the code that the core gives it, never with the values that its message shows, which may come from the code of the learner: `bump` for a wall, `unknown-name` without the name. A program refused keeps the code of every error that the checks found, each once, in the order of the program.
 - **What it never keeps**: the name written on the licence, the code of the learner or any part of it, what `print` shows, a level code typed, and anything about the computer or its browser. Nothing is sent: the file leaves the browser by the hand of someone.
-- **File**: `stepwise-a7f3c2.json`, after the first six characters of the identifier of the session, drawn at random as the journal starts: two files of a class so hardly ever have the same name. It holds the version of its format, that identifier, when the journal started (decided with the owner on 2026-12-31: a level already on the screen as it starts has no `level-opened`, and the numbers of the class need the start of the session), whether the journal was full, and the events. The times are in UTC, as JSON usually writes them:
+- **File**: `stepwise-a7f3c2.json`, after the first six characters of the identifier of the session, drawn at random as the journal starts: two files of a class so hardly ever have the same name. It holds the version of its format, 2, that identifier, when the journal started (decided with the owner on 2026-12-31: a level already on the screen as it starts has no `level-opened`, and the numbers of the class need the start of the session), whether the journal was full, the events, then a fingerprint of all of it, computed as it is exported, which tells a file changed by hand since (decided with the owner on 2027-01-01, format 1 having none): a number of errors made smaller leaves the file out of the [numbers of the class](#numbers-of-the-class). It stops a learner who opens the file and changes a number, never one who reads the code of Stepwise, which is public and says how it is computed. The times are in UTC, as JSON usually writes them:
 
   ```json
   {
-    "format": 1,
+    "format": 2,
     "session": "a7f3c29e51b04d68",
     "startedAt": "2027-01-21T13:02:00.000Z",
     "full": false,
@@ -468,7 +468,8 @@ What happens in the game during a session with a class, written down in the brow
         "steps": 5,
         "cells": 4
       }
-    ]
+    ],
+    "fingerprint": "3f0c…b81e"
   }
   ```
 
@@ -476,15 +477,22 @@ What happens in the game during a session with a class, written down in the brow
 
 ### Numbers of the class
 
-At `/journal/class`, the owner gives the files of the [session journals](#session-journal) of a class, and the page adds them up and shows the numbers of the whole class, large enough to be projected at the end of the session (the owner, 2026-12-29).
+At `/journal/class`, the owner gives the files of the [session journals](#session-journal) of a class, and the page adds them up: first a show, the numbers of the whole class projected at the end of the session, as the technical inspection of the robot that the class has driven for two hours; then a table for the owner, where the game blocks (the owner, 2026-12-29; drawn on the mock-up from 2026-12-31 to 2027-01-01).
 
 - **Its address is told by no screen**, not even by the page of the journal. It isn't a secret, since the code of Stepwise is public: a learner who finds it sees an empty page, the files being on the computer of the owner alone.
-- **The files**, several at once, are dropped on the page or chosen with a button. The browser reads them on the computer: nothing is sent, and nothing is kept once the page is closed or reloaded.
-- **Never one learner**: every number is the one of the whole class. No file is named, no list of the journals is shown, nothing compares two of them, and no number says the most nor the least of a single journal. A level opened by fewer than three journals isn't detailed, since the only learner to have gone that far would be recognized: the page only says how many such levels there are.
-- **The numbers to project**: the walls bumped into, and how often, one every so many seconds; the *star error*, the one met the most, the wall aside, which has its own number; the programs run; the steps run; the cells travelled; the levels done; the hints shown and the manual opened; the programs stopped before their end; the level that asked for the most programs.
-- **Where the game blocks**, under them, for the owner: for each level, in the order of the path, how many journals opened it and how many finished it, the programs run for each journal that opened it, the time between its opening and its end, the median of the class, its error met the most, and how many asked for its hint.
+- **The files**, several at once, are dropped anywhere on the window, whose dashed border then says so, or chosen with the button of the card, *Technical inspection*. The browser reads them on the computer: nothing is sent, and nothing is kept once the page is closed or reloaded. The card then says how many journals it has read, and files given later are added to them.
+- **Never one learner**: every number is the one of the whole class. No file is named, no list of the journals is shown, nothing compares two of them, and no number says the most nor the least of a single journal. Under three journals, the page shows no number at all, and asks for more files. A level opened by fewer than three journals isn't detailed, since the only learner to have gone that far would be recognized: the page only says how many such levels there are.
 - **The same journal given twice**, exported in the middle of the session then at its end, counts once: the files of one session are put together, each event counted once by its identifier.
-- **A file that isn't a journal**, damaged or of a format that this version doesn't know, is left out and the others count; the page says how many files were left out, and why.
+- **A file left out** never stops the others. The card says how many of those given last were, a sentence for each reason: a file that isn't a journal, or that is damaged; a journal of a format that this version doesn't know; a journal changed since its export, whose fingerprint is wrong. An event that this version doesn't know is skipped, its journal kept.
+- **The show** (step 27k4b): a short film, the robot that comes back into its garage, then nine cards, one number each, on the part of the robot that it wears out. Each asks the question first, **Inspect** shows the number, and **Next point** goes on, so that the class guesses before it knows: the programs run; the steps run; the cells travelled; the hints asked; the manual opened; the programs stopped before their end; the walls bumped into; the level that took the most programs; the family of errors met the most, by its name in Python, the wall aside, which has its own card. A report then lists the nine, and the robot has the last word. Less motion asked, the film is left out.
+- **Progress and statistics**, a table for the owner, opened by a button and never by itself: for each level, in the order of the path,
+  - how many journals finished it, of those that opened it, as a bar and as `16 / 19`. A level counts as opened by a journal that holds any event of it, since one already on the screen as the journal started has no `level-opened`;
+  - the programs run for each journal that opened it, in amber for the three levels that took the most;
+  - the time between its first opening, or the start of the journal for a level already on the screen, and its end: the median of the class, shown from three journals that finished it, a dash under that, since the time of one or two would be theirs (decided with the owner on 2027-01-01);
+  - how many asked for its hint;
+  - its error met the most, the wall included, by its family and by the title of its entry in the [manual](#manual), each program counting an error once. The errors that have no entry of their own count one by one, and show their family alone: added up, a family would pass before the error that blocks (decided with the owner on 2027-01-01).
+
+  The sandbox, which has no end, isn't there.
 
 ### Interface language
 

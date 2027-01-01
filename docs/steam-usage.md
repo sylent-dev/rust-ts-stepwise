@@ -24,3 +24,17 @@ What Steam asks for a store page, read in its public documentation on 2026-12-24
 ## Generative AI
 
 The [content survey](https://partner.steamgames.com/doc/gettingstarted/contentsurvey) asks to describe what was made with generative AI and ships with the game: artwork, sound, narrative, localization. Gains in efficiency are not its focus, and it doesn't name the code. Stepwise is made with Claude, its drawings, its music, its texts and its translation included: the answer is written with the owner, and says so.
+
+## A tool that makes the videos: Higgsfield
+
+Read in its public pages on 2027-01-01, for the trailer of step 33; nothing is subscribed nor connected.
+
+| Subject | What its pages say |
+|---|---|
+| Access | An MCP server, `https://mcp.higgsfield.ai/mcp`, signed in with an account and a paid subscription; in Claude Code each generation takes credits, none is free ([Connection](https://higgsfield.ai/creator-hub/help-center/integrations/how-do-i-connect-higgsfield-to-ai-agent)). |
+| Price by the month | Starter 19 USD for 270 credits, Plus 59 USD for 1,200, Ultra from 129 USD for 3,000 ([Pricing](https://higgsfield.ai/pricing.md)). A video would take 35 to 40 credits with the best models, so 6 or 7 for Starter (*to confirm*: read in the articles of others). |
+| Start of a video | From a picture given as its first image: the pictures of the storyboard of step 27k4 can be that picture (fifteen styles and a robot that runs into a wall, set aside since: `docs/mockups/interface/section-storyboard.js` at the commit 39111d37, in the history of its pull request). Whether the robot stays exact all along is to be tried. |
+| Rights | The company claims no ownership of what is made and doesn't restrict its commercial use (§4.4), but licenses the service for "personal or internal business purposes" (§1.2): to clear up before paying ([Terms](https://higgsfield.ai/terms-of-use-agreement)). |
+| Training | What is sent and what is made may train its models (§4.4), except for its enterprise customers; no setting to refuse was found. The drawings of the robot would be sent: the owner decides. |
+
+On Steam, the survey names the content that ships with the game. The press reports that the pictures and the videos of the store page count too since January 2026 (*to confirm* in the form itself).

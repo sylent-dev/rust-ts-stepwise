@@ -104,8 +104,8 @@ How a text is written (its voice, its capitals, its punctuation, its numbers) is
 | A group of levels | *chapter* | *chapitre* | | |
 | The state of a level | *open*, *locked* | *ouvert*, *verrouillé* | | **Unlock** with a level code. A screen reader hears *to play* for an open stone of the path, where *open* alone would sound like an order. French: **Déverrouiller** with a level code, *verrouillé* as a line of the editor; a screen reader hears *à jouer*. |
 | The two words that open a level (`GREEN-OWL`) | *level code* | *code de niveau* | | *code* alone in the field of a locked level, where nothing else is a code. French: *code* alone in the field. |
-| What the browser keeps | *progress* | *progression* | | |
-| Who plays, who teaches | *learner*, *teacher* | *élève*, *enseignant ou enseignante* | | A *classmate* is another learner. French: *les élèves*, which has no gender, and *Si tu es élève*, without an article; a *classmate* is *quelqu’un de ta classe* (*de leur classe* in the guide for the teachers), never *un camarade*, which has a gender; a text that names the teacher names both (*ton enseignant ou ton enseignante*), and the guide for the teachers says *vous* to them. |
+| What the browser keeps | *progress* | *progression* | | In **Progress and statistics**, how far a class went, read from its journals. |
+| Who plays, who teaches | *learner*, *teacher* | *élève*, *enseignant ou enseignante* | *student*, *player* | In the numbers of the class, a learner is one journal. A *classmate* is another learner. French: *les élèves*, which has no gender, and *Si tu es élève*, without an article; a *classmate* is *quelqu’un de ta classe* (*de leur classe* in the guide for the teachers), never *un camarade*, which has a gender; a text that names the teacher names both (*ton enseignant ou ton enseignante*), and the guide for the teachers says *vous* to them. |
 
 ## Menus, keys and settings
 
@@ -138,6 +138,10 @@ How a text is written (its voice, its capitals, its punctuation, its numbers) is
 | A time when a class plays with its teacher | *session* | *séance* | *lesson* | French: the word of the teachers; never *session*, the one of a computer. |
 | One thing that the journal has written down | *event* | *événement* | *entry* | *128 events*. An *entry* is one of the manual. |
 | Giving the journal as a file | *export* | *exporter* | *download*, *save* | **Export the journal**. The licence is *downloaded*, since the learner keeps it; the file of the journal is for someone else. |
+| The page of a class, its card and its table | *Numbers of the class*; *Technical inspection*; **Progress and statistics** | *Chiffres de la classe*; *Contrôle technique*; **Progression et statistiques** | *results*, *ranking* | The address that the owner alone types (`/journal/class`). The robot is inspected, never the class. French: the *contrôle technique* of a vehicle, after its *permis*. |
+| A file that the page does not count | *not counted* | *laissé de côté* | *left out*, *invalid*, *rejected* | *1 journal not counted: it was changed after its export.* A journal when the file is one, a file otherwise. English: never *left* beside a number, which also says how many remain; the documents write *left out*. |
+| What tells a journal changed by hand | *fingerprint* | *empreinte* | *signature*, *key* | In the documents alone: the page says what happened, *it was changed after its export*. |
+| The middle value of the times of a level | *median* | *médian* | *average* for a time | **Median time**: of the learners who finished the level, half took less. The programs of a learner are an average. |
 | What a level brings | **New** | **Nouveautés**; **Nouveau** | | The column of the goal of a level; the mark of an element of the legend. French: two words for two uses, the title of a column and a mark, *Nouveau* written as French software writes its mark, whatever it marks. |
 
 ## Programming
