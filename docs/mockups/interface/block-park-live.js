@@ -40,9 +40,9 @@ function paintPark(canvas, moment) {
   const [width, height] = [clientWidth, clientHeight].map(size => Math.round(size * sharp));
   if (canvas.width !== width || canvas.height !== height) Object.assign(canvas, { width, height });
   const context = canvas.getContext("2d");
-  const unit = width / SKETCH.width;
+  const unit = width / PARK_WIDTH;
   context.setTransform(unit, 0, 0, unit, 0, 0);
-  drawPark(context, [SKETCH.width, height / unit], moment);
+  drawPark(context, [PARK_WIDTH, height / unit], moment);
 }
 function drawParkNow() {
   const screen = parkScreen();
@@ -60,6 +60,11 @@ function drawParkNow() {
   bar.querySelector("input").value = Math.min(time, PARK.ends);
   bar.querySelector("output").value = `${Math.min(time, PARK.ends).toFixed(1)} s`;
   bar.querySelector("button").textContent = parkLive.isPlaying ? "Pause" : "Play";
+}
+// The sliders of the scene, on every picture of it at once.
+function redrawPark() {
+  drawParkNow();
+  paintStarts();
 }
 // It only runs while the window is on the screen.
 function runPark(now) {

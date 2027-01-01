@@ -1,30 +1,12 @@
-/* The numbers of the class: the empty page, the numbers to project, which fill the window whatever its
-   size, then the progress of the class under them. The sizes projected follow the window (cqh, the
-   height of the page; cqw, its width). */
-.class-page { flex: 1; min-height: 0; overflow: hidden auto; background: var(--surface); container-type: size; }
+/* The numbers of the class (step 27k4): the page fills the window whatever its size, its foot at the bottom. What is
+   projected follows the window (cqh, the height of the page; cqw, its width). */
+.class-page { flex: 1; min-height: 0; overflow: hidden; background: var(--surface); container-type: size; }
 .class-page p { margin: 0; }
-.class-window .is-good { --grade: var(--passed); --grade-text: var(--passed-text); }
-.class-window .is-worn { --grade: var(--paint-yellow); --grade-text: var(--accent-text); }
-.class-window .is-bad { --grade: var(--paint-red); --grade-text: var(--error); }
 .class-window:focus { outline: none; }
-
-/* The numbers to project: the whole window, their foot at the bottom. */
-.class-stage { position: relative; min-height: 0; overflow: hidden; background: var(--floor); }
 .class-projected { display: grid; grid-template-rows: minmax(0, 1fr) auto; height: 100cqh; overflow: hidden; }
-.class-foot { position: relative; z-index: 2; display: flex; align-items: center; gap: var(--space-8); padding: var(--space-8) var(--space-16); background: var(--band); color: var(--weak); }
-.class-foot span { margin-right: auto; }
-.class-window:not(.is-playing) .class-skip { display: none; }
-
-/* The progress of the class. */
-.class-levels { padding: var(--space-24) var(--space-40) var(--space-40); background: var(--band); }
-.app-window .class-levels h2 { margin: 0 0 var(--space-12); color: var(--text); font: var(--weight-strong) var(--size-display)/var(--line-title) var(--font-name); text-transform: none; letter-spacing: normal; }
-.class-levels table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-.class-levels th { padding: 0 var(--space-12) var(--space-8) 0; color: var(--weak); font-weight: var(--weight-control); text-align: left; }
-.class-levels td { padding: var(--space-2) var(--space-12) var(--space-2) 0; border: 0; }
-.class-levels td i { display: inline-block; width: 28px; color: var(--weak); font-style: normal; }
-.class-levels td code { font: var(--weight-code) var(--size-code-in-text) var(--font-code); }
-.class-light { display: inline-block; width: 10px; height: 10px; margin-right: var(--space-12); border-radius: 50%; background: var(--grade); }
-.class-share { display: inline-block; width: 90px; height: 6px; margin-right: var(--space-12); background: linear-gradient(to right, var(--weak) calc(var(--share) * 100%), var(--hover) 0); border-radius: var(--radius-mark); vertical-align: 1px; }
-.class-levels p { margin-top: var(--space-16); color: var(--weak); }
+.class-projected > .class-stage { grid-area: 1 / 1; }
+.class-stage { position: relative; min-height: 0; overflow: hidden; }
+.class-foot { grid-row: 2; position: relative; z-index: 2; display: flex; align-items: center; gap: var(--space-8); padding: var(--space-8) var(--space-16); background: var(--band); color: var(--weak); }
+.class-foot > span { margin-right: auto; }
 
 @media (prefers-reduced-motion: reduce) { .class-window *, .class-window *::before { animation: none !important; transition: none !important; } }

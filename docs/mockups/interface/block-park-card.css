@@ -2,7 +2,7 @@
    at the same place. Its sizes and its spaces are those of the sliders (page.js). */
 .park-stage { --stage-px: .078125cqw; }
 .park-stage .check-panel { --round: calc(var(--card-corners) * 1cqh); --line: calc(var(--card-line) * var(--stage-px));
-  inset: auto 3cqw 5cqh auto; width: calc(var(--card-width) * 1cqw); background: none; color: var(--world-ink); text-align: left; border-radius: var(--round); box-shadow: 0 1cqh 2cqh rgb(58 85 112 / .2), 0 3cqh 7cqh rgb(58 85 112 / .3); }
+  position: absolute; z-index: 2; inset: auto 3cqw 5cqh auto; box-sizing: border-box; display: flex; flex-direction: column; width: calc(var(--card-width) * 1cqw); background: none; color: var(--world-ink); text-align: left; border-radius: var(--round); box-shadow: 0 1cqh 2cqh rgb(58 85 112 / .2), 0 3cqh 7cqh rgb(58 85 112 / .3); }
 /* Its border, thicker below (82): ink under the card, which fades up its sides and is gone before its top. */
 .park-stage .check-panel::before { content: ""; position: absolute; z-index: -2; inset: calc(var(--line) * 2) calc(var(--line) * -1) calc(var(--line) * -4); border-radius: calc(var(--round) + var(--line)); background: linear-gradient(to top, var(--world-ink) calc(var(--line) * 4), #0000 var(--card-fade)); }
 .park-stage .check-panel::after { content: ""; position: absolute; z-index: -1; inset: 0; border-radius: var(--round); background: #fff; }
@@ -23,12 +23,17 @@
 .park-stage .card-answer { margin-top: calc(var(--cardonanswer) * 1cqh); font: var(--cardanswerweight) min(calc(var(--cardanswer) * 1cqh), calc((var(--card-width) - 2 * var(--cardaside)) * 1cqw / (var(--answer-chars) * .55)))/var(--cardanswerline) var(--card-answer-font), var(--font-name); }
 .check-panel:not(.is-shown) .card-answer { display: none; }
 :root[data-classcase="capitals"] .card-clue { text-transform: uppercase; }
-.app-window .park-stage button.check-go { border-radius: 0 0 var(--round) var(--round); }
+/* Its button along its bottom, crossed by the robot at the height of the button. */
+.app-window .park-stage button.check-go { --go: calc(64 * var(--stage-px)); flex: none; height: var(--go); font-size: calc(var(--go) * .42); border-radius: 0 0 var(--round) var(--round); }
+.park-stage .check-go::before { right: calc(100% + var(--go) * .5); }
+.park-stage .check-go::after { left: calc(var(--go) * -1.05); width: calc(var(--go) - 6px); height: calc(var(--go) - 6px); }
+.park-stage .check-go:hover::before { right: calc(var(--go) * -.5); }
+.park-stage .check-go:hover::after { left: calc(100% + 4px); }
 
 /* The progress: nine strokes along the top, as the stories of a phone; the stroke of a point fills once it is
    inspected. Its words are kept for the screen readers. */
 .park-stage .check-cells { position: absolute; top: calc(var(--cardtop) * 1cqh); left: calc(var(--cardaside) * 1cqw); right: calc(var(--cardaside) * 1cqw); display: flex; gap: .6cqh; margin: 0; }
-.park-stage .check-cells i { flex: 1; width: auto; height: calc(var(--cardprogress) * 1cqh); background: linear-gradient(#ffb300 0 0) 0 0 / 0 100% no-repeat rgb(34 41 53 / .16); border: 0; border-radius: 1cqh; opacity: 1; }
+.park-stage .check-cells i { flex: 1; height: calc(var(--cardprogress) * 1cqh); background: linear-gradient(#ffb300 0 0) 0 0 / 0 100% no-repeat rgb(34 41 53 / .16); border-radius: 1cqh; }
 .park-stage .check-cells .is-here { background-color: rgb(34 41 53 / .45); }
 .park-stage .check-cells .is-done { background-size: 100% 100%; transition: background-size .6s var(--ease-move); }
 .park-stage .check-place { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

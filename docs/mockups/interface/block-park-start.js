@@ -44,11 +44,12 @@ for (const kind of ["dragover", "dragleave", "drop"]) document.addEventListener(
 });
 
 // Its states, side by side.
+const paintStarts = () => document.querySelectorAll("[data-start] canvas").forEach(canvas => paintPark(canvas, parkAt(0)));
 const startStates = () => {
-  setTimeout(() => document.querySelectorAll("[data-start]").forEach(still => {
-    paintPark(still.querySelector("canvas"), parkAt(0));
-    writeStart(still.querySelector(".check-panel"), still.dataset.start);
-  }));
+  setTimeout(() => {
+    document.querySelectorAll("[data-start]").forEach(still => writeStart(still.querySelector(".check-panel"), still.dataset.start));
+    paintStarts();
+  });
   return `<div class="start-board">${Object.entries(PARK_STARTS).map(([key, { name }]) => `<div class="page-slot" data-start="${key}"><span>${name}</span>
     <div class="app-window class-window start-window" lang="fr" inert><div class="class-page"><div class="class-stage park-stage"><canvas></canvas><div class="check-panel">${cardPanel()}</div></div></div></div></div>`).join("")}</div>`;
 };

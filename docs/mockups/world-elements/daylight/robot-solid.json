@@ -1,5 +1,5 @@
 {
-  "about": "The robot in volume, for the storyboard of its technical inspection. The frame is the one of robot.svg, its middle on the origin: x to the right, y up from the ground, z to the front. Each part is an outline pushed along an axis.",
+  "about": "The robot in volume, for the film of its technical inspection (step 27k4). The frame is the one of robot.svg, its middle on the origin: x to the right, y up from the ground, z to the front. Each part is an outline pushed along an axis.",
   "parts": {
     "trackLeft": {
       "axis": "x",

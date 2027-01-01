@@ -76,6 +76,7 @@ The ideas, polish and edge cases found along the way that the current step doesn
 
 - The corners of the other panels in the middle of the screen (the settings, the keyboard shortcuts, a confirmation): square, where the success panel takes `--radius` (decided on 2026-12-05, step 21f2). To weigh with the polish, on the mock-up, whether they take it too.
 - A breakpoint drawn faintly in the margin under the pointer, as VS Code does, so that the click that sets one is seen (step 30b2): the goal of *Blue dots* said it until then, and since the goals say their task alone, nothing does; the column **New** of the level shows **Toggle breakpoint** with its key, on the line of the cursor.
+- A line under each number of the class that says what it is like (drawn at step 27k4, then set aside by the owner on 2026-12-31: it has to hold on one line, each time): the cells as a distance, a cell being 1 meter wide (100 m, the straight of a stadium; 330 m, the Eiffel Tower; 4,806 m, Mont Blanc; 8,849 m, Everest; 21,097 m, a half marathon; 42,195 m, a marathon; 100 km, from the Earth to space), the walls and the programs as one every so many seconds. The distances are to check before they are shown.
 
 ## Content
 

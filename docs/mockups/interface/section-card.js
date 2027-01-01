@@ -2,4 +2,4 @@
 SECTIONS.push(["The card of a point, and its settings", () => `
   <div class="card-desk"><div class="card-settings">${[["Border and fonts", "card"], ["Between the lines", "cardspaces"], ["Sizes", "cardsizes"]].map(([title, near]) => `<h4>${title}</h4><div class="page-tabs near-controls">${controls(near)}</div>`).join("")}</div>
   ${cardStates()}</div>
-  <p class="motion-intro">The film of the next section and its report follow these settings too.</p>`]);
+  <p class="motion-intro">The film and its report follow these settings too.</p>`]);

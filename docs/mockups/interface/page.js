@@ -7,16 +7,14 @@
 const CARD_FONTS = { "Fredoka": "24 · Fredoka, the names of the game", "Manrope": "25 · Manrope, the texts of the game", "Overpass": "26 · Overpass, road signs", "B612": "27 · B612, cockpits", "Barlow Condensed": "28 · Barlow Condensed, plates", "Barlow": "29 · Barlow, plates", "Saira": "30 · Saira", "Chakra Petch": "31 · Chakra Petch", "Oxanium": "32 · Oxanium", "Archivo": "33 · Archivo", "Nunito": "60 · Nunito, round and soft", "Baloo 2": "61 · Baloo 2, round and plump", "Lexend": "62 · Lexend, made to be read easily", "Rubik": "63 · Rubik, square with round corners", "Quicksand": "64 · Quicksand, round and thin" };
 const VARIANTS = {
   theme: { label: "Style", options: Object.fromEntries(Object.entries(INTERFACE_STYLES).map(([key, style]) => [key, style.title])), fallback: Object.keys(INTERFACE_STYLES)[0] },
-  numbers: { label: "Numbers of the class", near: "class", options: { back: "13 · Backs in", straight: "14 · Straight in" }, fallback: "straight" },
-  boardline: { label: "Board, border", near: "film", variable: "--board-line", unit: "px", range: { min: 0, max: 10, step: .25 }, fallback: "2.5" },
-  boardthick: { label: "Board, thickness", near: "film", redraws: () => redrawBoards(), range: { min: 2, max: 26, step: 1 }, fallback: "6" },
-  boardsoft: { label: "Shadow of the board, softness", near: "film", redraws: () => redrawBoards(), range: { min: 0, max: 30, step: 1 }, fallback: "14" },
-  robotline: { label: "Robot, border", near: "film", variable: "--robot-line", unit: "px", redraws: () => redrawBoards(), range: { min: 0, max: 8, step: .25 }, fallback: "0" },
-  garageline: { label: "Garage, border", near: "film", variable: "--garage-line", unit: "px", range: { min: 0, max: 8, step: .25 }, fallback: "1" },
+  boardline: { label: "Board, border", near: "film", unit: "px", redraws: () => redrawPark(), range: { min: 0, max: 10, step: .25 }, fallback: "2.5" },
+  boardthick: { label: "Board, thickness", near: "film", redraws: () => redrawPark(), range: { min: 2, max: 26, step: 1 }, fallback: "6" },
+  boardsoft: { label: "Shadow of the board, softness", near: "film", redraws: () => redrawPark(), range: { min: 0, max: 30, step: 1 }, fallback: "14" },
+  robotline: { label: "Robot, border", near: "film", unit: "px", redraws: () => redrawPark(), range: { min: 0, max: 8, step: .25 }, fallback: "0" },
+  garageline: { label: "Garage, border", near: "film", unit: "px", redraws: () => redrawPark(), range: { min: 0, max: 8, step: .25 }, fallback: "1" },
   filmpace: { label: "Film, speed", near: "film", unit: " ×", range: { min: .5, max: 1.6, step: .05 }, fallback: "1" },
-  boardsun: { label: "Sun, how far it comes in", near: "film", redraws: () => redrawBoards(), range: { min: .6, max: 2.8, step: .1 }, fallback: "2.3" },
-  boardhaze: { label: "Sun, softness", near: "film", redraws: () => redrawBoards(), range: { min: 0, max: 25, step: 1 }, fallback: "7" },
-  levelsview: { label: "The levels", near: "levels", redraws: () => dressLevels(), options: Object.fromEntries(Object.entries(LEVELS_VIEWS).map(([key, { name }]) => [key, name])), fallback: "first" },
+  boardsun: { label: "Sun, how far it comes in", near: "film", redraws: () => redrawPark(), range: { min: .6, max: 2.8, step: .1 }, fallback: "2.3" },
+  boardhaze: { label: "Sun, softness", near: "film", redraws: () => redrawPark(), range: { min: 0, max: 25, step: 1 }, fallback: "7" },
   cardalign: { label: "Align", near: "card", redraws: () => dressCards(), options: { left: "94 · Left", center: "95 · Center", right: "96 · Right" }, fallback: "center" },
   classcase: { label: "Clue in", near: "card", redraws: () => dressCards(), options: { written: "34 · Small letters", capitals: "35 · Capitals" }, fallback: "written" },
   ...Object.fromEntries([
@@ -36,16 +34,6 @@ const VARIANTS = {
     ["cardclue", "Clue", 2.5, 9, .1, 4.6], ["cardanswer", "Answer", 3, 10, .1, 4.6], ["cardnumber", "Number", 10, 24, .5, 12], ["cardprogress", "Progress, thickness", .4, 2.4, .1, 1],
     ["cardclueweight", "Clue, weight", 600, 800, 100, 800], ["cardanswerweight", "Answer, weight", 600, 800, 100, 800],
   ].map(([key, label, min, max, step, fallback]) => [key, { label, near: "cardsizes", variable: `--${key}`, range: { min, max, step }, fallback: String(fallback) }])),
-  classband: { label: "Band", near: "class", options: { amber: "16 · Amber", quiet: "17 · Quiet", grade: "18 · Takes the color of the result" }, fallback: "quiet" },
-  classplace: { label: "Place", near: "class", options: { cells: "19 · Words and nine cells", words: "20 · Words alone" }, fallback: "words" },
-  classopinion: { label: "Opinion", near: "class", options: { stamp: "21 · A stamp", light: "22 · A light", none: "23 · In the report alone" }, fallback: "stamp" },
-  ...Object.fromEntries([
-    ["classPanel", "--class-panel", "Panel, width", 40, 65, 1, 52], ["classRobot", "--class-robot", "Robot", 1, 2, 0.05, 1.45],
-    ["classBand", "--class-band", "Band, padding", 1, 8, 0.25, 3], ["classTitle", "--class-title", "Title", 5, 14, 0.25, 8], ["classTitleGap", "--class-title-gap", "Title → place", 0, 5, 0.25, 1],
-    ["classCountsGap", "--class-counts-gap", "Band → counted", 1, 20, 0.5, 5], ["classCounts", "--class-counts", "What is counted", 3, 8, 0.25, 4.5], ["classNumberGap", "--class-number-gap", "Counted → number", 0, 16, 0.5, 2],
-    ["classNumber", "--class-number", "Number", 14, 36, 0.5, 22], ["classLikeGap", "--class-like-gap", "Number → analogy", 0, 12, 0.5, 2], ["classOpinionGap", "--class-opinion-gap", "Analogy → opinion", 0, 12, 0.5, 3],
-    ["classGo", "--class-go", "Button, height", 44, 100, 1, 64],
-  ].map(([key, variable, label, min, max, step, fallback]) => [key, { label, near: "class", variable, range: { min, max, step }, fallback: String(fallback) }])),
 };
 
 const SLIDERS = Object.keys(VARIANTS).filter(key => VARIANTS[key].range);
