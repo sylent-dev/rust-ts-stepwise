@@ -484,8 +484,19 @@ At `/journal/class`, the owner gives the files of the [session journals](#sessio
 - **Never one learner**: every number is the one of the whole class. No file is named, no list of the journals is shown, nothing compares two of them, and no number says the most nor the least of a single journal. Under three journals, the page shows no number at all, and asks for more files. A level opened by fewer than three journals isn't detailed, since the only learner to have gone that far would be recognized: the page only says how many such levels there are.
 - **The same journal given twice**, exported in the middle of the session then at its end, counts once: the files of one session are put together, each event counted once by its identifier.
 - **A file left out** never stops the others. The card says how many of those given last were, a sentence for each reason: a file that isn't a journal, or that is damaged; a journal of a format that this version doesn't know; a journal changed since its export, whose fingerprint is wrong. An event that this version doesn't know is skipped, its journal kept.
-- **The show** (step 27k4b): a short film, the robot that comes back into its garage, then nine cards, one number each, on the part of the robot that it wears out. Each asks the question first, **Inspect** shows the number, and **Next point** goes on, so that the class guesses before it knows: the programs run; the steps run; the cells travelled; the hints asked; the manual opened; the programs stopped before their end; the walls bumped into; the level that took the most programs; the family of errors met the most, by its name in Python, the wall aside, which has its own card. A report then lists the nine, and the robot has the last word. Less motion asked, the film is left out.
-- **Progress and statistics**, a table for the owner, opened by a button and never by itself: for each level, in the order of the path,
+- **The show** starts once the files are read, with **Start**: a short film (step 27k4b2), the robot that comes back into its garage, then nine cards, one number each, on the part of the robot that it wears out. Each gives the part, the clue, and the number, which counts up; the class guesses what it counts, **Inspect** says it under the number, and **Next point** goes on. In their order:
+  - the programs run, those that the checks refuse included, as in the table (the owner, 2027-01-01);
+  - the steps run;
+  - the cells walked;
+  - the hints asked for;
+  - the manual opened;
+  - the programs stopped before their end;
+  - the walls bumped into;
+  - the level that took the most programs, all its learners together, so that most of the class has played it, where the table ranks the levels by the programs for each learner (the owner, 2027-01-01); never a level opened by fewer than three journals;
+  - the family of errors met the most, by its name in Python, each program counting a family once, the wall aside, which has its own card.
+
+  The sandbox counts in all of them but the level. A card without a name to give is left out: a class that met no error. A report then lists them, and the robot has the last word (step 27k4b2). Files given in the middle of it lead back to their card, and **Back to the first point** shows the points again. Less motion asked, the film is left out, and the numbers are there at once.
+- **Progress and statistics**, a table for the owner, opened by a button of the status bar and never by itself, the show waiting where it stands: for each level, in the order of the path,
   - how many journals finished it, of those that opened it, as a bar and as `16 / 19`. A level counts as opened by a journal that holds any event of it, since one already on the screen as the journal started has no `level-opened`;
   - the programs run for each journal that opened it, in amber for the three levels that took the most;
   - the time between its first opening, or the start of the journal for a level already on the screen, and its end: the median of the class, shown from three journals that finished it, a dash under that, since the time of one or two would be theirs (decided with the owner on 2027-01-01);

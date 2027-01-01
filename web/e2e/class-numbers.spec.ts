@@ -1,6 +1,7 @@
 // The page of the numbers of the class, at /journal/class (see Numbers of the class in specs.md): the
-// files of the journals given to it, chosen or dropped, why some are left out, then the table of the
-// levels. How the numbers are counted is in level-numbers.spec.ts.
+// files of the journals given to it, chosen or dropped, why some are left out, the inspection that
+// shows the class its numbers, then the table of the levels. How the numbers are counted is in
+// class-points.spec.ts and level-numbers.spec.ts.
 import { readFileSync } from 'node:fs';
 import type { Locator, Page } from '@playwright/test';
 import { type ClassFile, fileOf, journalFile } from './class-support.ts';
@@ -58,12 +59,185 @@ function smallClass(): Promise<ClassFile[]> {
 	]);
 }
 
+/** The page with the files of the small class read. */
+async function openClass(page: Page): Promise<void> {
+	await page.goto('journal/class');
+	await choose(page, 'Choose the files', await smallClass());
+	await expect(button(page, 'Start')).toBeFocused();
+}
+
+/** The points of the small class, as its cards say them: the clue, the number, the answer. */
+const POINTS = [
+	['Engine', '48', 'programs run'],
+	['Gearbox', '192', 'steps run'],
+	['Tracks', '96', 'cells walked'],
+	['Headlights', '2', 'hints asked for'],
+	['Maintenance book', '0', 'visits to the manual'],
+	['Brakes', '0', 'programs stopped early'],
+	['Bumper', '7', 'walls bumped into'],
+	['Hardest level', '36', 'Sunny square'],
+	['Most frequent breakdown', '32', 'SyntaxError']
+] as const;
+
+/** What the card says of a point, from 1, its answer once inspected. */
+function pointText(point: number, inspected: boolean): RegExp {
+	const [clue, number, answer] = POINTS[point - 1] ?? [];
+	const said = [`Point ${point} of 9`, clue, number, ...(inspected ? [answer] : [])];
+	return new RegExp(String.raw`^\s*${said.join(String.raw`\s*`)}\s*$`);
+}
+
+test('The inspection shows each number, then what it counts, then the report', async ({ page }) => {
+	await openClass(page);
+	const foot = async () => {
+		const box = await page.getByRole('main').getByRole('button').boundingBox();
+		return box && Math.round(box.y + box.height);
+	};
+	const atStart = await foot();
+	await page.keyboard.press('Enter');
+	for (let point = 1; point <= POINTS.length; point += 1) {
+		await expect(cardOf(page)).toHaveText(pointText(point, false));
+		await button(page, 'Inspect').click();
+		await expect(cardOf(page)).toHaveText(pointText(point, true));
+		expect(await foot()).toBe(atStart);
+		await button(page, point < POINTS.length ? 'Next point' : 'See the report').click();
+	}
+
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Inspection report');
+	await expect(cardOf(page).getByRole('term')).toHaveText([
+		...POINTS.slice(0, 7).map(([, , answer]) => answer),
+		'Hardest level',
+		'Most frequent breakdown'
+	]);
+	await expect(cardOf(page).getByRole('definition')).toHaveText([
+		...POINTS.slice(0, 7).map(([, number]) => number),
+		'Sunny square',
+		'SyntaxError'
+	]);
+	await button(page, 'End the inspection').click();
+	await expect(cardOf(page)).toHaveText(/4\s*journals ready\s*$/);
+	await expect(button(page, 'Start')).toBeFocused();
+});
+
+test('A double click and Enter held down go on by one card', async ({ page }) => {
+	await openClass(page);
+	await button(page, 'Start').dblclick();
+	await expect(cardOf(page)).toHaveText(pointText(1, false));
+	await page.keyboard.down('Enter');
+	await page.keyboard.down('Enter');
+	await page.keyboard.down('Enter');
+	await page.keyboard.up('Enter');
+	await expect(cardOf(page)).toHaveText(pointText(1, true));
+});
+
+test('The table leaves the inspection where it stands, which starts over or takes new files', async ({
+	page
+}) => {
+	await openClass(page);
+	await expect(button(page, 'Back to the first point')).toHaveCount(0);
+	await button(page, 'Start').click();
+	await button(page, 'Inspect').click();
+	await button(page, 'Next point').click();
+	await button(page, 'Progress and statistics').click();
+	await expect(cardOf(page)).toBeHidden();
+	await expect(button(page, 'Back to the first point')).toHaveCount(0);
+	await button(page, 'Back to the inspection').click();
+	await expect(button(page, 'Inspect')).toBeFocused();
+	await expect(cardOf(page)).toHaveText(pointText(2, false));
+
+	await button(page, 'Back to the first point').click();
+	await expect(button(page, 'Inspect')).toBeFocused();
+	await expect(cardOf(page)).toHaveText(pointText(1, false));
+
+	await drag(page, 'drop', [await journalFile(5, [])]);
+	await expect(cardOf(page)).toHaveText(/5\s*journals ready\s*$/);
+});
+
+test('The card moves from the size that it had, and its strokes stay from a point to the next', async ({
+	page
+}) => {
+	await openClass(page);
+	await button(page, 'Start').click();
+	await expect(cardOf(page)).toHaveText(pointText(1, false));
+	const heights = await button(page, 'Inspect').evaluate(async (inspect: HTMLElement) => {
+		const card = inspect.closest('section');
+		inspect.click();
+		await new Promise(requestAnimationFrame);
+		const effect = card?.getAnimations()[0]?.effect;
+		const frames = effect instanceof KeyframeEffect ? effect.getKeyframes() : [];
+		return frames.map(({ height }) => Number.parseFloat(String(height)));
+	});
+	const [from = 0, to = 0] = heights;
+	expect(from).toBeGreaterThan(0);
+	expect(to).toBeGreaterThan(from);
+
+	const stroke = await page.locator('.strokes i').first().elementHandle();
+	await button(page, 'Next point').click();
+	await expect(cardOf(page)).toHaveText(pointText(2, false));
+	expect(await stroke.evaluate((element) => element.isConnected)).toBe(true);
+});
+
+/** The shapes of a window or of a projector, from wide to almost square. */
+const SHAPES = [
+	[1280, 720],
+	[1920, 1200],
+	[1280, 1024]
+] as const;
+
+test('The longest texts hold in the card, whatever the shape of the window', async ({ page }) => {
+	// A move under way keeps the size that it goes to, from before the window changes.
+	await page.emulateMedia({ reducedMotion: 'reduce' });
+	await openClass(page);
+	await button(page, 'Start').click();
+	for (let point = 1; point < POINTS.length; point += 1) {
+		await button(page, 'Inspect').click();
+		await button(page, 'Next point').click();
+	}
+	await button(page, 'Inspect').click();
+	for (const [width, height] of SHAPES) {
+		await page.setViewportSize({ width, height });
+		const outside = await cardOf(page).evaluate((card) => {
+			const room = card.getBoundingClientRect();
+			return [...card.querySelectorAll('[data-line]')].filter((line) => {
+				const text = document.createRange();
+				text.selectNodeContents(line);
+				const { left, right } = text.getBoundingClientRect();
+				return left < room.left || right > room.right;
+			}).length;
+		});
+		expect(outside, `${width} × ${height}`).toBe(0);
+	}
+
+	await button(page, 'See the report').click();
+	const [words, name] = [cardOf(page).getByRole('term'), cardOf(page).getByRole('definition')];
+	for (const [width, height] of SHAPES) {
+		await page.setViewportSize({ width, height });
+		const [before, after] = await Promise.all([
+			words.last().boundingBox(),
+			name.last().boundingBox()
+		]);
+		if (!before || !after) throw new Error('The report has its last line.');
+		const gap = after.x - before.x - before.width;
+		expect(gap, `${width} × ${height}`).toBeGreaterThan(10);
+	}
+});
+
+test('Nothing moves with less motion, the number being there at once', async ({ page }) => {
+	await page.emulateMedia({ reducedMotion: 'reduce' });
+	await openClass(page);
+	for (const name of ['Start', 'Inspect', 'Next point']) {
+		await button(page, name).click();
+		expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
+	}
+	expect(await cardOf(page).textContent()).toMatch(pointText(2, false));
+});
+
 test('The files chosen give the levels of the class, and the way back to the card', async ({
 	page
 }) => {
 	await page.goto('journal/class');
 	await expect(page).toHaveTitle('Numbers of the class · Stepwise');
 	await expect(cardOf(page)).toContainText('Drag the journals of the class here.');
+	await expect(button(page, 'Progress and statistics')).toHaveCount(0);
 	await choose(page, 'Choose the files', await smallClass());
 	await expect(cardOf(page)).toHaveText(/4\s*journals ready\s*$/);
 	await button(page, 'Progress and statistics').click();
@@ -86,7 +260,7 @@ test('The files chosen give the levels of the class, and the way back to the car
 	await expect(page.getByText('1 other level, opened by fewer than 3 learners')).toBeVisible();
 
 	await button(page, 'Back to the inspection').click();
-	await expect(button(page, 'Progress and statistics')).toBeFocused();
+	await expect(button(page, 'Start')).toBeFocused();
 });
 
 test('The files left out are counted with their reason, and none is named', async ({ page }) => {
@@ -127,15 +301,22 @@ test('The files dropped anywhere on the window are read, a text dropped is not',
 	await drag(page, 'dragover', []);
 	await expect(cardOf(page)).toContainText('Drag the journals of the class here.');
 
+	// The card changes once: it never asks again for the files that it is reading.
 	await drag(page, 'dragover', files);
+	await cardOf(page).evaluate((card) => {
+		new MutationObserver(() => {
+			if (card.textContent.includes('Drag the journals')) card.setAttribute('data-asked', '');
+		}).observe(card, { childList: true, characterData: true, subtree: true });
+	});
 	await drag(page, 'drop', files);
 	await expect(cardOf(page)).toHaveText(/4\s*journals ready\s*$/);
+	await expect(cardOf(page)).not.toHaveAttribute('data-asked');
 
 	// Dropped on the table, they lead back to the card, which says what they hold.
 	await button(page, 'Progress and statistics').click();
 	await drag(page, 'drop', [fileOf('holiday.json', 'Hello')]);
 	await expect(cardOf(page)).toContainText(/4\s*journals ready\s*1 file not counted/);
-	await expect(button(page, 'Progress and statistics')).toBeFocused();
+	await expect(button(page, 'Start')).toBeFocused();
 });
 
 test('The file that the page of the journal exports is read, without a request', async ({

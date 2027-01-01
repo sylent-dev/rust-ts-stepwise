@@ -3,10 +3,11 @@
 // to have gone that far would be recognized.
 
 import type { Journal, JournalEvent, ProgramHappening } from '#lib/journal/journal.ts';
-import { readEvent } from '#lib/journal/read-event.ts';
+import { readEvents } from '#lib/journal/read-event.ts';
 import { errorCodePlace, isErrorEntry } from '#lib/manual/error-places.ts';
 import { type ManualPlace, writtenPlace } from '#lib/manual/manual-link.ts';
 import { FEWEST_JOURNALS } from './class-files.ts';
+import { metMost } from './met-most.ts';
 
 /** The numbers of a level, those of the journals that opened it. */
 export interface LevelNumbers {
@@ -16,7 +17,7 @@ export interface LevelNumbers {
 	readonly opened: number;
 	/** How many finished it. */
 	readonly done: number;
-	/** The programs run, on average, for each journal that opened it. */
+	/** The programs run, by all of them. */
 	readonly programs: number;
 	/** The median time to finish it, in milliseconds; none when fewer than three finished it. */
 	readonly time: number | undefined;
@@ -84,15 +85,11 @@ function errorsOf(program: ProgramHappening): MetError[] {
 
 /**
  * The place in the manual of the error met by the most programs. The errors that have only the part
- * of their family count one by one, or a whole family would pass before the error that blocks. The
- * first by its cause between two met as often, so that the order of the files changes nothing.
+ * of their family count one by one, or a whole family would pass before the error that blocks.
  */
 function mostMetError(events: readonly JournalEvent[]): ManualPlace | undefined {
 	const errors = events.flatMap((event) => (event.type === 'program' ? errorsOf(event) : []));
-	const [most] = [...Map.groupBy(errors, ({ cause }) => cause)].sort(
-		([one, met], [other, otherMet]) => otherMet.length - met.length || (one < other ? -1 : 1)
-	);
-	return most?.[1][0]?.place;
+	return metMost(errors, ({ cause }) => cause)?.met.place;
 }
 
 /** The numbers of a level, from the journals that opened it. */
@@ -105,7 +102,7 @@ function numbersOf(name: string, journals: readonly LevelJournal[]): LevelNumber
 		name,
 		opened: journals.length,
 		done: times.length,
-		programs: events.filter(({ type }) => type === 'program').length / journals.length,
+		programs: events.filter(({ type }) => type === 'program').length,
 		time: times.length < FEWEST_JOURNALS ? undefined : median(times),
 		hints: holding('hint-shown'),
 		error: mostMetError(events)
@@ -113,10 +110,9 @@ function numbersOf(name: string, journals: readonly LevelJournal[]): LevelNumber
 }
 
 /** The events of a journal that can be read, by their level, in the order of their times. */
-function eventsByLevel({ events }: Journal): Map<string | undefined, JournalEvent[]> {
-	const read = events.map(readEvent).filter((event) => event !== undefined);
+function eventsByLevel(journal: Journal): Map<string | undefined, JournalEvent[]> {
 	return Map.groupBy(
-		read.sort((one, other) => one.at.getTime() - other.at.getTime()),
+		readEvents(journal).sort((one, other) => one.at.getTime() - other.at.getTime()),
 		({ level }) => level
 	);
 }
@@ -143,11 +139,16 @@ export function classLevels(journals: readonly Journal[], names: readonly string
 	};
 }
 
+/** The programs run, on average, for each journal that opened a level. */
+export function programsEach({ programs, opened }: LevelNumbers): number {
+	return programs / opened;
+}
+
 /** How many levels are marked as those that took the most programs. */
 const HARDEST = 3;
 
 /** The names of the levels that took the most programs for each journal. */
 export function hardestLevels(levels: readonly LevelNumbers[]): ReadonlySet<string> {
-	const sorted = levels.toSorted((one, other) => other.programs - one.programs);
+	const sorted = levels.toSorted((one, other) => programsEach(other) - programsEach(one));
 	return new Set(sorted.slice(0, HARDEST).map(({ name }) => name));
 }

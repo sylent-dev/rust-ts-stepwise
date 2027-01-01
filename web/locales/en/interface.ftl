@@ -939,8 +939,8 @@ journal-mark = Journal
 journal-mark-tip = The session journal is running
 
 ## The numbers of the class (see Numbers of the class in specs.md): the page `/journal/class`, which the
-## teacher projects at the end of a session. Its card first asks for the files of the journals, then
-## says what it has read of them.
+## teacher projects at the end of a session. Its card first asks for the files of the journals, says
+## what it has read of them, then shows the class its numbers; a table for the teacher comes last.
 
 # The title of its tab.
 class-title = Numbers of the class
@@ -987,8 +987,67 @@ class-files = { $count ->
         [one] { $count } journal
        *[other] { $count } journals
     }
-# The button of the card that opens the table of the levels, and its title; then the button that
-# goes back to the card.
+# The button of the card once enough journals are read: it starts the inspection, for the class.
+class-start = Start
+# The points of the inspection, a card for each: a part of the robot and a number, the class guessing
+# what the number counts, then the answer under the number.
+# $point (Number): the place of the point, from 1.
+# $points (Number): how many points there are, 9 at most. For a screen reader.
+class-point = Point { $point } of { $points }
+class-inspect = Inspect
+class-next-point = Next point
+# The parts, each the clue of its number: the engine runs the programs, the gearbox their steps, the
+# tracks go over the cells, the headlights show the way as a hint does, the maintenance book is the
+# manual, the brakes stop a program, the bumper meets the walls. The last two are about a name, a
+# level and a family of errors (NameError).
+class-part-programs = Engine
+class-part-steps = Gearbox
+class-part-cells = Tracks
+class-part-hints = Headlights
+class-part-manual = Maintenance book
+class-part-stops = Brakes
+class-part-walls = Bumper
+class-part-level = Hardest level
+class-part-error = Most frequent breakdown
+# What the number over it counts: no number in the text. It starts a line of the report too, which
+# writes its first letter as a capital.
+# $count (Number): the number.
+class-count-programs = { $count ->
+        [one] program run
+       *[other] programs run
+    }
+class-count-steps = { $count ->
+        [one] step run
+       *[other] steps run
+    }
+class-count-cells = { $count ->
+        [one] cell walked
+       *[other] cells walked
+    }
+class-count-hints = { $count ->
+        [one] hint asked for
+       *[other] hints asked for
+    }
+class-count-manual = { $count ->
+        [one] visit to the manual
+       *[other] visits to the manual
+    }
+class-count-stops = { $count ->
+        [one] program stopped early
+       *[other] programs stopped early
+    }
+class-count-walls = { $count ->
+        [one] wall bumped into
+       *[other] walls bumped into
+    }
+# The button of the last point, the title of the report, which lists every point, and its button.
+class-see-report = See the report
+class-report = Inspection report
+class-end = End the inspection
+# At the bottom of the window: the points again, from the first.
+class-again = Back to the first point
+# The button that opens the table of the levels, for the teacher, and its title; then the same button,
+# which goes back to the card.
 class-levels = Progress and statistics
 class-back = Back to the inspection
 # The columns of the table. A learner is a journal.

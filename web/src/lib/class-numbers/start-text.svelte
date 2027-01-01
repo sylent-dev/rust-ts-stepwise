@@ -1,9 +1,8 @@
-<!-- The card that asks for the files of a class, then says what it has read of them (start.ts). No
-     file is named, as no learner is. -->
+<!-- What the card says before the inspection: it asks for the files of a class, then says what it has
+     read of them (start.ts). No file is named, as no learner is. -->
 <script lang="ts">
 	import { t } from '#lib/i18n.ts';
 	import { LEFT_OUT, type LeftOut } from '#lib/journal/journal-file.ts';
-	import ClassCard from './class-card.svelte';
 	import { type ClassFiles, FEWEST_JOURNALS } from './class-files.ts';
 	import { startOf } from './start.ts';
 	import { leftOutMessage } from './texts.ts';
@@ -12,25 +11,12 @@
 		files: ClassFiles;
 		/** Whether files are held over the window. */
 		held: boolean;
-		/** The button, for the one that gives it the focus. */
-		button?: HTMLButtonElement | undefined;
-		/** Asks the browser for files. */
-		onchoose: () => void;
-		/** Goes on to the numbers. */
-		onstart: () => void;
 	}
 
-	let { files, held, button = $bindable(), onchoose, onstart }: Props = $props();
+	let { files, held }: Props = $props();
 
 	const start = $derived(startOf(files));
 	const count = $derived(files.journals.length);
-
-	const actions = {
-		waiting: t('class-choose'),
-		none: t('class-choose-others'),
-		few: t('class-add'),
-		ready: t('class-levels')
-	};
 
 	/** What a card that has read files adds: how many it still needs, then why some are left out. */
 	const notes = $derived([
@@ -46,29 +32,20 @@
 	}
 </script>
 
-<ClassCard
-	bind:button
-	action={actions[start]}
-	onaction={() => {
-		if (start === 'ready') onstart();
-		else onchoose();
-	}}
->
-	<div class="start" class:is-read={start !== 'waiting'}>
-		<h1>{t('class-card-title')}</h1>
-		{#if held}
-			<p>{t('class-drop')}</p>
-			<small>{t('class-private')}</small>
-		{:else if start === 'waiting'}
-			<p>{t('class-ask')}</p>
-			<small>{t('class-private')}</small>
-		{:else}
-			<b>{count}</b>
-			<p>{start === 'ready' ? t('class-ready') : t('class-journals', { count })}</p>
-			{#each notes as note (note)}<small>{note}</small>{/each}
-		{/if}
-	</div>
-</ClassCard>
+<div class="start" class:is-read={start !== 'waiting'}>
+	<h1 data-line>{t('class-card-title')}</h1>
+	{#if held}
+		<p data-line>{t('class-drop')}</p>
+		<small data-line>{t('class-private')}</small>
+	{:else if start === 'waiting'}
+		<p data-line>{t('class-ask')}</p>
+		<small data-line>{t('class-private')}</small>
+	{:else}
+		<b data-line>{count}</b>
+		<p data-line>{start === 'ready' ? t('class-ready') : t('class-journals', { count })}</p>
+		{#each notes as note (note)}<small data-line>{note}</small>{/each}
+	{/if}
+</div>
 
 <style>
 	.start {

@@ -1,7 +1,8 @@
 <!-- The page of the numbers of the class, at `/journal/class`, which no screen names (see Numbers of
      the class in specs.md): the teacher gives the files of the session journals, dropped anywhere on
-     the window or chosen with the button of the card, then reads where the game blocked the class.
-     The files are read here, in the browser, and go with the page. -->
+     the window or chosen with the button of the card, shows the class its numbers, the technical
+     inspection of the robot, then reads where the game blocked the class, in a table. The files are
+     read here, in the browser, and go with the page. -->
 <script lang="ts">
 	import { tick } from 'svelte';
 	import { t } from '#lib/i18n.ts';
@@ -9,8 +10,12 @@
 	import type { Section } from '#lib/manual/manual.ts';
 	import Header from '#lib/shell/header.svelte';
 	import { type ClassFiles, NO_FILES, readFiles, withFiles } from './class-files.ts';
+	import { classPoints } from './class-points.ts';
+	import { FILES_STEP, FIRST_POINT, type InspectionStep } from './inspection.ts';
+	import Inspection from './inspection.svelte';
+	import { classLevels } from './level-numbers.ts';
 	import LevelsTable from './levels-table.svelte';
-	import StartCard from './start-card.svelte';
+	import { startOf } from './start.ts';
 
 	interface Props {
 		/** The levels of the website, in their order. */
@@ -23,7 +28,10 @@
 
 	let files: ClassFiles = $state.raw(NO_FILES);
 
-	/** Whether the numbers of the levels show, in place of the card. */
+	/** Where the inspection stands, which waits there while the table shows. */
+	let step: InspectionStep = $state.raw(FILES_STEP);
+
+	/** Whether the table of the levels shows, in place of the inspection. */
 	let reading = $state(false);
 
 	/** Whether files are held over the window. */
@@ -34,20 +42,39 @@
 	let levelsBlock: HTMLElement | undefined = $state();
 
 	const count = $derived(files.journals.length);
+	const ready = $derived(startOf(files) === 'ready');
+	const numbers = $derived(
+		classLevels(
+			files.journals,
+			levels.map(({ name }) => name)
+		)
+	);
+	const points = $derived(classPoints(files.journals, numbers.levels));
 
-	/** Shows the numbers of the levels or the card, the keyboard following on what has come. */
+	/** Shows the table of the levels or the card, the keyboard following on what has come. */
 	async function show(levelsShown: boolean): Promise<void> {
 		reading = levelsShown;
 		await tick();
 		(levelsShown ? levelsBlock : cardButton)?.focus();
 	}
 
-	/** Reads files: the card says what they hold, files dropped on the table too. */
+	/**
+	 * Reads files: the card says what they hold, whatever the page showed. Files let go of stay held
+	 * until they are read, so that the card changes once.
+	 */
 	async function give(given: FileList | null | undefined): Promise<void> {
-		if (!given || given.length === 0) return;
-		const read = await readFiles(given);
+		const read = await readFiles(given ?? []);
+		held = false;
+		if (read.length === 0) return;
 		files = withFiles(files, read);
+		step = FILES_STEP;
 		await show(false);
+	}
+
+	/** Shows the points again from the first. */
+	function startOver() {
+		step = FIRST_POINT;
+		cardButton?.focus();
 	}
 
 	/** Whether what is dragged over the window is files: a text is left to the browser. */
@@ -70,7 +97,6 @@
 	function ondrop(event: DragEvent) {
 		if (!holdsFiles(event)) return;
 		event.preventDefault();
-		held = false;
 		void give(event.dataTransfer?.files);
 	}
 </script>
@@ -84,25 +110,31 @@
 		<section class="levels" tabindex="0" aria-labelledby="class-levels" bind:this={levelsBlock}>
 			<div class="column">
 				<h1 id="class-levels">{t('class-levels')}</h1>
-				<LevelsTable journals={files.journals} {levels} {manual} />
+				<LevelsTable {numbers} {levels} {manual} />
 			</div>
 		</section>
-	{:else}
-		<div class="stage">
-			<StartCard
-				{files}
-				{held}
-				bind:button={cardButton}
-				onchoose={() => chooser?.click()}
-				onstart={() => void show(true)}
-			/>
-		</div>
 	{/if}
+	<Inspection
+		{files}
+		{held}
+		{points}
+		bind:step
+		hidden={reading}
+		bind:button={cardButton}
+		onchoose={() => chooser?.click()}
+	/>
 </main>
 <footer>
 	<p>{count === 0 ? t('class-no-files') : t('class-files', { count })}</p>
-	{#if reading}
-		<button type="button" class="button" onclick={() => void show(false)}>{t('class-back')}</button>
+	{#if step.kind !== 'files' && !reading}
+		<button type="button" class="button" onclick={startOver}>{t('class-again')}</button>
+	{/if}
+	{#if ready}
+		<!-- It keeps its size, whichever of its two names it says. -->
+		<button type="button" class="button two-names" onclick={() => void show(!reading)}>
+			<span class:unsaid={reading}>{t('class-levels')}</span>
+			<span class:unsaid={!reading}>{t('class-back')}</span>
+		</button>
 	{/if}
 </footer>
 <input
@@ -123,15 +155,6 @@
 	main {
 		position: relative;
 		display: grid;
-	}
-
-	/* What is projected: white in both themes, its card sized after it (class-card.svelte). */
-	.stage {
-		container-type: size;
-		display: grid;
-		place-items: center;
-		overflow: hidden;
-		background: var(--stage);
 	}
 
 	/* Files held over the window may be dropped anywhere: the whole of it says so. */
@@ -166,7 +189,7 @@
 	footer {
 		display: flex;
 		align-items: center;
-		justify-content: space-between;
+		gap: var(--space-8);
 		box-sizing: border-box;
 		height: var(--header-height);
 		padding: 0 var(--space-16);
@@ -175,6 +198,18 @@
 	}
 
 	p {
-		margin: 0;
+		margin: 0 auto 0 0;
+	}
+
+	.two-names {
+		display: inline-grid;
+	}
+
+	.two-names span {
+		grid-area: 1 / 1;
+	}
+
+	.unsaid {
+		visibility: hidden;
 	}
 </style>

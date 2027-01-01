@@ -9,8 +9,8 @@ const CLASS_SAMPLE = { journals: 20, fewLevels: 3 };
 // The points of the technical inspection of the robot, in their order, each on the part of the vehicle that its number
 // wears out: the part, the number, then what it counts, or the `name` that it is about.
 const CLASS_CHECKS = [
-  { part: "Moteur", value: 912, label: "programmes exécutés" },
-  { part: "Boîte de vitesses", value: 41370, label: "pas exécutés" },
+  { part: "Moteur", value: 912, label: "programmes lancés" },
+  { part: "Boîte de vitesses", value: 41370, label: "instructions exécutées" },
   { part: "Chenilles", value: 12860, label: "cases parcourues" },
   { part: "Phares", value: 64, label: "indices demandés" },
   { part: "Carnet d’entretien", value: 138, label: "coups d’œil au manuel" },

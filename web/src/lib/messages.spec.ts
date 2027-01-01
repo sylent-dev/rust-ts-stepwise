@@ -31,7 +31,8 @@ import { RUNTIME_ERROR_SUBJECTS } from '#lib/errors/runtime-error-text.ts';
 import { COMMAND_TEXTS, commandMessage } from '#lib/level-screen/level-commands.ts';
 import { ELEMENT_PARTS, elementMessage, MAP_ELEMENTS } from '#lib/legend/legend.ts';
 import { SAYINGS, sayingMessage } from '#lib/manual/sayings.ts';
-import { leftOutMessage } from '#lib/class-numbers/texts.ts';
+import { COUNTED_POINTS, POINTS } from '#lib/class-numbers/class-points.ts';
+import { countMessage, leftOutMessage, partMessage } from '#lib/class-numbers/texts.ts';
 import { LEFT_OUT } from '#lib/journal/journal-file.ts';
 import { chapters } from '#lib/core/core.ts';
 import { levelFile, loadTestCore } from '#lib/core/test-support.ts';
@@ -115,6 +116,8 @@ const FAMILIES: Readonly<Record<string, Family>> = {
 	},
 	givenMessage: { prefix: 'commands-given-', names: GIVEN_NAMES.map(givenMessage) },
 	leftOutMessage: { prefix: 'class-left-out-', names: LEFT_OUT.map(leftOutMessage) },
+	partMessage: { prefix: 'class-part-', names: POINTS.map(partMessage) },
+	countMessage: { prefix: 'class-count-', names: COUNTED_POINTS.map(countMessage) },
 	sayingMessage: { prefix: 'manual-saying-', names: SAYINGS.map(sayingMessage) },
 	errorMessage: {
 		prefix: 'error-',
