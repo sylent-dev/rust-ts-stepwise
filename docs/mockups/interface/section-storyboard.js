@@ -1,4 +1,4 @@
-// Section: the robot that parks for its inspection (step 27k4), open: its film, from two cameras, then what
+// Section: the robot that parks for its inspection (step 27k4), open: its film, then what
 // was set aside: a picture for each other point, and the styles.
 const HOOD = 105;
 // The pictures: each a function of a style. The robot parked in the garage, ready for its inspection, is the one
@@ -74,9 +74,8 @@ const styleRow = (key, name) => `<div class="story-style"><p><b>${name}</b></p>$
 // The blocks that the sliders of the board draw again, one by one.
 const BOARD_BLOCKS = [() => storyCards(STORY_PARTS, { ...SKETCH_STYLES.boardwhite, line: Number(chosen.robotline) })];
 SECTIONS.push(["The robot parks, ready for its inspection", () => `${sketchDefinitions()}
-  <p class="motion-intro">The board on white (52), filmed two ways. The shutter goes up, the robot comes in from behind, parks, and the shutter comes down halfway behind it; the camera goes from afar to the robot, the hood opens while the card of the first point comes up from the bottom. It plays once: the robot then stays parked, and the nine cards follow each other, by a click or Enter, its button first, then the next point. The bar under the window stops the film anywhere.</p>
+  <p class="motion-intro">The board on white (52), filmed from in front of the door (58). The shutter goes up, the robot comes in from behind, parks, and the shutter comes down halfway behind it; the camera goes from afar to the robot, the hood opens while the card of the first point comes up from the bottom. It plays once: the robot then stays parked, and the nine cards follow each other, by a click or Enter, its button first, then the next point. The bar under the window stops the film anywhere.</p>
   <div class="page-tabs near-controls">${controls("film")}</div>
-  <ul class="park-cameras">${Object.values(PARK_CAMERAS).map(({ name, text }) => `<li><b>${name}</b> ${text}</li>`).join("")}</ul>
   <div class="page-slot"><span>1280 × 720, live</span>${parkWindow()}</div>
   <details class="story-leads"><summary>Set aside: a picture for each other point, the other styles, and the lead for the teaser of the Steam page</summary>
     <div id="board-definitions">${boardDefinitions()}</div><div id="boards">${BOARD_BLOCKS.map(draw => `<div>${draw()}</div>`).join("")}</div>${Object.entries(SKETCH_LEADS).map(([key, name]) => styleRow(key, name)).join("")}

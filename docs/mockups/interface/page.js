@@ -8,7 +8,6 @@ const CARD_FONTS = { "Fredoka": "24 · Fredoka, the names of the game", "Manrope
 const VARIANTS = {
   theme: { label: "Style", options: Object.fromEntries(Object.entries(INTERFACE_STYLES).map(([key, style]) => [key, style.title])), fallback: Object.keys(INTERFACE_STYLES)[0] },
   numbers: { label: "Numbers of the class", near: "class", options: { back: "13 · Backs in", straight: "14 · Straight in" }, fallback: "straight" },
-  filmcamera: { label: "Camera", near: "film", redraws: () => playPark(), options: { map: "57 · From the map", facing: "58 · Facing the door" }, fallback: "facing" },
   boardline: { label: "Board, border", near: "film", variable: "--board-line", unit: "px", range: { min: 0, max: 10, step: .25 }, fallback: "2.5" },
   boardthick: { label: "Board, thickness", near: "film", redraws: () => redrawBoards(), range: { min: 2, max: 26, step: 1 }, fallback: "6" },
   boardsoft: { label: "Shadow of the board, softness", near: "film", redraws: () => redrawBoards(), range: { min: 0, max: 30, step: 1 }, fallback: "14" },

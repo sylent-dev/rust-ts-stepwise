@@ -2,7 +2,7 @@
 // of the first point that comes up from the bottom, and the controls that stop it and go back in it. It plays once:
 // then the robot stays where it is, looking around, and the cards follow each other, two steps for each point, before
 // and after its button; its report and its last words end it.
-const PARK_FRESH = { isWaiting: false, step: 0, checkedAt: undefined, talkedAt: undefined, promisedAt: undefined };
+const PARK_FRESH = { start: undefined, step: 0, checkedAt: undefined, talkedAt: undefined, promisedAt: undefined };
 const parkLive = { time: 0, isPlaying: true, frame: 0, last: 0, ...PARK_FRESH };
 const parkScreen = () => document.getElementById("park-live");
 
@@ -48,12 +48,12 @@ function drawParkNow() {
   const screen = parkScreen();
   const { time, checkedAt, talkedAt, promisedAt } = parkLive;
   const since = at => at === undefined ? undefined : classStill() ? Infinity : time - at;
-  const moment = parkAt(time, chosen.filmcamera, since(checkedAt), { talked: since(talkedAt), isHappy: promisedAt !== undefined && (classStill() || since(promisedAt) < 2.4) });
+  const moment = parkAt(time, since(checkedAt), { talked: since(talkedAt), isHappy: promisedAt !== undefined && (classStill() || since(promisedAt) < 2.4) });
   paintPark(screen.querySelector("canvas"), moment);
-  showParkCard(screen, parkLive.isWaiting ? 1 : moment.card, time);
+  showParkCard(screen, parkLive.start ? 1 : moment.card, time);
   countInFilm(screen.querySelector(".check-panel"), time);
-  screen.classList.toggle("is-waiting", parkLive.isWaiting);
-  screen.querySelector(".class-foot span").textContent = parkLive.isWaiting ? "Aucun journal pour le moment" : `${CLASS_SAMPLE.journals} journaux`;
+  screen.classList.toggle("is-waiting", Boolean(parkLive.start));
+  screen.querySelector(".class-foot span").textContent = parkLive.start === "arrives" ? "Aucun journal pour le moment" : `${CLASS_SAMPLE.journals} journaux`;
   screen.classList.toggle("is-playing", time < PARK.ends);
   const bar = screen.parentElement.querySelector(".park-time");
   bar.querySelector("input").value = Math.min(time, PARK.ends);
@@ -83,9 +83,9 @@ function focusCheck() {
 function startPark() {
   cancelAnimationFrame(parkLive.frame);
   if (!parkScreen()) return;
-  if (classStill() && !parkLive.isWaiting) Object.assign(parkLive, { time: PARK.ends, isPlaying: false });
+  if (classStill() && !parkLive.start) Object.assign(parkLive, { time: PARK.ends, isPlaying: false });
   const panel = parkScreen().querySelector(".check-panel");
-  if (parkLive.isWaiting) writeStart(panel);
+  if (parkLive.start) writeStart(panel, parkLive.start);
   else writeCard(panel, 0);
   drawParkNow();
   parkLive.last = performance.now();
@@ -129,7 +129,7 @@ document.addEventListener("click", event => {
   if (action === "report") goToReport();
   if (action === "words") goToWords(0);
   if (action === "files") { waitForFiles(); focusGo(); }
-  if (parkLive.isWaiting && (action === "pause" || event.target.closest?.("#park-live [data-class='next']"))) { takeFiles(); return; }
+  if (parkLive.start && (action === "pause" || event.target.closest?.("#park-live [data-class='next']"))) { goOnFromStart(); return; }
   if (action === "pause") { parkLive.isPlaying = !parkLive.isPlaying; drawParkNow(); }
   if (!event.target.closest?.("#park-live [data-class='next']") || parkLive.time < PARK.ends) return;
   if (parkLive.step === CLASS_REPORT - 1) { goToReport(); return; }

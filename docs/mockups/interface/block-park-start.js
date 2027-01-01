@@ -1,41 +1,54 @@
 // Before the film (step 27k4): the garage is closed, and the card asks for the files of the class, at the place that
-// it keeps to the end. They are dropped anywhere on the window, or chosen with its button. Its style is
+// it keeps to the end. They are dropped anywhere on the window, or chosen with its button; then it says how many journals it
+// has read, and the teacher starts the inspection when the class is ready. No file is ever named. Its style is
 // block-park-start.css.
-const PARK_START_TEXTS = { title: "Contrôle technique", asks: "Dépose ici les journaux de la classe.", drops: "Lâche les fichiers ici.", note: "Rien n’est envoyé : les fichiers restent sur cet ordinateur." };
-function writeStart(panel, { isOver = false } = {}) {
-  const { title, asks, drops, note } = PARK_START_TEXTS;
-  panel.className = "check-panel is-waiting";
-  panel.querySelector(".card-start").innerHTML = `<h1>${title}</h1><p>${isOver ? drops : asks}</p><small>${inFrench(note)}</small>`;
-  panel.querySelector(".check-go span").textContent = "Choisir les fichiers";
-  panel.closest(".park-stage").classList.toggle("is-over", isOver);
+const PARK_STARTS = {
+  arrives: { name: "On arriving", says: "Dépose ici les journaux de la classe.", note: "Rien n’est envoyé : les fichiers restent sur cet ordinateur.", button: "Choisir les fichiers" },
+  over: { name: "Files held over the window", says: "Lâche les fichiers ici.", note: "Rien n’est envoyé : les fichiers restent sur cet ordinateur.", button: "Choisir les fichiers" },
+  ready: { name: "Every file is a journal", number: 20, says: "journaux prêts", button: "Commencer", isReady: true },
+  some: { name: "Some are left out", number: 18, says: "journaux prêts", note: "2 fichiers laissés de côté : ce ne sont pas des journaux, ou ils sont abîmés.", button: "Commencer", isReady: true },
+  few: { name: "Too few for a class", number: 2, says: "journaux", note: "Il en faut au moins 3, pour que personne ne soit reconnu.", button: "Ajouter des fichiers" },
+  none: { name: "Not one journal", number: 0, says: "journal", note: "Un journal vient du jeu. Son nom ressemble à stepwise-a7f3c2.json.", button: "Choisir d’autres fichiers" },
+};
+function writeStart(panel, key) {
+  const { number, says, note, button } = PARK_STARTS[key];
+  panel.className = `check-panel is-waiting ${number === undefined ? "" : "is-read"}`;
+  panel.querySelector(".card-start").innerHTML = `<h1>Contrôle technique</h1>${number === undefined ? "" : `<b>${number}</b>`}<p>${says}</p>${note ? `<small>${inFrench(note)}</small>` : ""}`;
+  panel.querySelector(".check-go span").textContent = button;
+  panel.closest(".park-stage").classList.toggle("is-over", key === "over");
 }
 // The film waits on its first image.
 function waitForFiles() {
-  Object.assign(parkLive, { ...PARK_FRESH, time: 0, isPlaying: false, isWaiting: true });
+  Object.assign(parkLive, { ...PARK_FRESH, time: 0, isPlaying: false, start: "arrives" });
   startPark();
 }
-// The card goes down, then the shutter goes up.
-function takeFiles() {
-  const panel = parkScreen().querySelector(".check-panel");
-  parkScreen().querySelector(".park-stage").classList.remove("is-over");
-  if (classStill()) { playPark(); return; }
-  panel.animate([{ translate: "0 0" }, { translate: "0 calc(100% + 12cqh)" }], { duration: 340, easing: "cubic-bezier(.5, 0, .9, .5)", fill: "forwards" }).finished.then(move => { playPark(); move.cancel(); });
+// The files are read: whatever they are, the mock-up has its made-up class.
+function readFiles() {
+  parkLive.start = "ready";
+  changeCard(parkScreen().querySelector(".check-panel"), panel => writeStart(panel, "ready"), ".card-start > *");
+  drawParkNow();
+  focusGo();
 }
-// The files over the window, then dropped: whatever they are, the mock-up plays its made-up class.
+// The card goes down, then the shutter goes up.
+function startInspection() {
+  if (classStill()) { playPark(); return; }
+  parkScreen().querySelector(".check-panel").animate([{ translate: "0 0" }, { translate: "0 calc(100% + 12cqh)" }], { duration: 340, easing: "cubic-bezier(.5, 0, .9, .5)", fill: "forwards" }).finished.then(move => { playPark(); move.cancel(); });
+}
+const goOnFromStart = () => PARK_STARTS[parkLive.start].isReady ? startInspection() : readFiles();
 for (const kind of ["dragover", "dragleave", "drop"]) document.addEventListener(kind, event => {
   const screen = event.target.closest?.("#park-live");
-  if (!screen || !parkLive.isWaiting) return;
+  if (!screen || !parkLive.start) return;
   event.preventDefault();
-  if (kind === "drop") takeFiles();
-  else if (kind === "dragover" || !screen.contains(event.relatedTarget)) writeStart(screen.querySelector(".check-panel"), { isOver: kind === "dragover" });
+  if (kind === "drop") readFiles();
+  else if (kind === "dragover" || !screen.contains(event.relatedTarget)) writeStart(screen.querySelector(".check-panel"), kind === "dragover" ? "over" : parkLive.start);
 });
 
-// Its two states, side by side.
+// Its states, side by side.
 const startStates = () => {
-  setTimeout(() => document.querySelectorAll(".start-window .park-stage").forEach((stage, index) => {
-    paintPark(stage.querySelector("canvas"), parkAt(0, chosen.filmcamera));
-    writeStart(stage.querySelector(".check-panel"), { isOver: index === 1 });
+  setTimeout(() => document.querySelectorAll("[data-start]").forEach(still => {
+    paintPark(still.querySelector("canvas"), parkAt(0));
+    writeStart(still.querySelector(".check-panel"), still.dataset.start);
   }));
-  return `<div class="start-board">${["On arriving", "Files held over the window"].map(name => `<div class="page-slot"><span>${name}</span>
+  return `<div class="start-board">${Object.entries(PARK_STARTS).map(([key, { name }]) => `<div class="page-slot" data-start="${key}"><span>${name}</span>
     <div class="app-window class-window start-window" lang="fr" inert><div class="class-page"><div class="class-stage park-stage"><canvas></canvas><div class="check-panel">${cardPanel()}</div></div></div></div></div>`).join("")}</div>`;
 };
