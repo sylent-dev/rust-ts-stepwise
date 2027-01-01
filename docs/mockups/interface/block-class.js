@@ -61,7 +61,7 @@ const CLASS_CHECKS = [
   { key: "stopped", part: "Freins", counts: "Arrêts avant la fin", value: 96, label: "arrêts avant la fin", like: "Un programme sur 10", opinion: "Répondent vite", grade: "good" },
   { key: "walls", part: "Pare-chocs", counts: "Murs touchés", value: 214, label: "murs touchés", like: "Un toutes les 29 secondes", opinion: "À changer", grade: "bad" },
   { key: "hardest", part: "Banc d’essai", counts: "Niveau le plus coriace", value: 118, name: "Chasse aux bugs", label: "118 programmes", like: "Un programme sur 8, pour lui tout seul", opinion: "A tenu la charge", grade: "worn" },
-  { key: "star", part: "Panne la plus fréquente", counts: "Erreur star", value: 87, name: "Un nom mal écrit", label: "NameError, 87 fois", like: "Le garage en voit passer tous les jours", opinion: "À surveiller", grade: "worn" },
+  { key: "star", part: "Panne la plus fréquente", counts: "Erreur star", value: 87, name: "NameError", label: "87 fois", like: "Le garage en voit passer tous les jours", opinion: "À surveiller", grade: "worn" },
 ];
 const CLASS_DONE = 231;
 const classDigits = value => value.toLocaleString("fr");

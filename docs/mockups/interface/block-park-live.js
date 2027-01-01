@@ -9,7 +9,7 @@ const parkWindow = () => {
   setTimeout(startPark);
   return `<div class="app-window class-window park-window" id="park-live" lang="fr" tabindex="-1">
     <header class="app-header is-barless"><a class="app-back">${appWordmark(21)}</a></header>
-    <div class="class-page"><div class="class-projected"><div class="class-stage park-stage" data-layout="${chosen.cardlayout}">
+    <div class="class-page"><div class="class-projected"><div class="class-stage park-stage">
       <canvas aria-hidden="true"></canvas><div class="check-panel">${cardPanel()}</div></div>
       <div class="class-foot"><span>${CLASS_SAMPLE.journals} journaux</span><button type="button" class="app-chip" data-park="skip">Passer la vidéo</button><button type="button" class="app-chip" data-park="again">Revoir depuis le début</button></div></div></div>
   </div>
@@ -27,9 +27,9 @@ function showParkCard(screen, part, time) {
     line.style.opacity = came < 1 ? came : "";
   });
 }
-// The riddle shows its number at once: it counts up while the card comes in, from the time of the film alone.
+// The first number counts up while its card comes in, from the time of the film alone.
 function countInFilm(panel, time) {
-  if (panel.parentElement.dataset.layout !== "riddle" || parkLive.step > 0) return;
+  if (parkLive.step > 0) return;
   panel.querySelector(".card-number").textContent = classDigits(Math.round(CLASS_CHECKS[0].value * PARK_EASE.out(partAt(time, [PARK.card[0] + .25, PARK.ends - .2]))));
 }
 // The picture of a moment, in the size that its canvas has on the screen.
@@ -84,13 +84,6 @@ function startPark() {
   parkLive.last = performance.now();
   parkLive.frame = requestAnimationFrame(runPark);
 }
-// The card of the film before its button, to see what the button does once the layout has changed.
-function againBeforeButton() {
-  const step = parkLive.step - parkLive.step % 2;
-  Object.assign(parkLive, { step, checkedAt: undefined });
-  writeCard(parkScreen().querySelector(".check-panel"), step, { isStill: true });
-  drawParkNow();
-}
 function playPark(time = 0) {
   Object.assign(parkLive, { time: classStill() ? PARK.ends : time, isPlaying: !classStill(), step: 0, checkedAt: undefined });
   startPark();
@@ -109,7 +102,7 @@ document.addEventListener("click", event => {
   const isInspected = step % 2 === 1;
   Object.assign(parkLive, { step, checkedAt: isInspected ? parkLive.time : undefined });
   (isInspected ? inspectCard : nextCard)(panel, step);
-  if (step === last) for (const words of panel.querySelectorAll(".check-go span")) words.textContent = "Revoir la vidéo";
+  if (step === last) panel.querySelector(".check-go span").textContent = "Revoir la vidéo";
   if (!parkLive.isPlaying) drawParkNow();
 });
 // A key held down doesn't run through the cards.

@@ -3,79 +3,17 @@
 .park-stage { --stage-px: .078125cqw; }
 .park-stage .check-panel { --round: calc(var(--card-corners) * 1cqh); --line: calc(var(--card-line) * var(--line-px, var(--stage-px))); --shade: 0 1cqh 2cqh rgb(58 85 112 / .2), 0 3cqh 7cqh rgb(58 85 112 / .3);
   inset: auto 3cqw 5cqh auto; width: calc(var(--card-width) * 1cqw); background: #fff; color: var(--world-ink); text-align: left; border-radius: var(--round); outline: var(--line) solid var(--world-ink); box-shadow: var(--shade); }
-.park-stage .card-lines { --fit: calc((var(--card-width) - 2 * var(--cardaside)) * 1cqw / (var(--chars) * var(--char-wide))); flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; align-items: flex-start; padding: calc((var(--cardtop) + var(--cardprogress) + var(--cardontitle)) * 1cqh) calc(var(--cardaside) * 1cqw) calc(var(--cardongo) * 1cqh); }
+.park-stage .card-lines { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; align-items: flex-start; padding: calc((var(--cardtop) + var(--cardprogress) + var(--cardontitle)) * 1cqh) calc(var(--cardaside) * 1cqw) calc(var(--cardongo) * 1cqh); }
 .card-lines > * { transform-origin: 0 0; text-wrap: balance; }
-.park-stage :is(.card-counts, .card-before, .card-after) { font: var(--cardsmallweight) calc(var(--cardsmall) * 1cqh)/1.2 var(--class-counts-font), var(--font-text); }
-.park-stage .card-part { order: -1; margin-bottom: calc(var(--cardonwords) * 1cqh); color: #5b6675; font: 600 calc(var(--cardsmall) * .9cqh)/1.2 var(--class-counts-font), var(--font-text); }
-.park-stage .card-answer { display: inline-grid; margin: calc(var(--cardonnumber) * 1cqh) 0 0 -.03em; font: var(--weight-strong) min(calc(var(--cardnumber) * 1cqh), var(--fit))/1 var(--card-number-font), var(--font-name); font-variant-numeric: tabular-nums; }
-.park-stage .has-name .card-answer { margin-left: 0; font-size: min(calc(var(--cardnumber) * .58cqh), var(--fit)); }
-.card-answer > * { grid-area: 1 / 1; }
-.card-room { visibility: hidden; }
-.card-answer > ::before { content: attr(data-before); }
-.card-answer > ::after { content: attr(data-after); }
+.park-stage .card-clue { font: var(--cardclueweight) calc(var(--cardclue) * 1cqh)/1.1 var(--card-clue-font), var(--font-name); }
+/* As large as its slider says, within the width of the card. */
+.park-stage .card-number { margin: calc(var(--cardonnumber) * 1cqh) 0 0 -.03em; font: var(--weight-strong) min(calc(var(--cardnumber) * 1.7cqh), calc((var(--card-width) - 2 * var(--cardaside)) * 1cqw / (var(--chars) * .57)))/1 var(--card-number-font), var(--font-name); }
+.park-stage .card-answer { margin-top: calc(var(--cardonanswer) * 1cqh); font: var(--cardanswerweight) calc(var(--cardanswer) * 1cqh)/var(--cardanswerline) var(--card-answer-font), var(--font-name); }
+.park-stage .is-named .card-answer { font-size: calc(var(--cardanswer) * 1.3cqh); }
 .park-stage .card-like { margin-top: calc(var(--cardonlike) * 1cqh); color: #5b6675; font: 600 calc(var(--cardlike) * 1cqh)/var(--cardlikeline) var(--card-like-font), var(--font-text); }
-.check-panel:not(.is-shown) :is(.card-answer, .card-after, .card-like), .card-before, .card-answers, .check-panel:not(.has-name) .card-after { display: none; }
-.check-go .is-of-part { display: none; }
-:root[data-classcase="capitals"] :is(.card-counts, .card-before) { text-transform: uppercase; }
+.check-panel:not(.is-shown) :is(.card-answer, .card-like) { display: none; }
+:root[data-classcase="capitals"] .card-clue { text-transform: uppercase; }
 .app-window .park-stage button.check-go { border-radius: 0 0 var(--round) var(--round); }
-
-/* The large words of each layout. */
-:is([data-layout="swapped"], [data-layout="button"]) .card-counts,
-:is([data-layout="takeover"], [data-layout="poster"], [data-layout="comparison"]) .check-panel:not(.is-shown) .card-counts,
-[data-layout="sentence"] :is(.card-before, .card-after) { font: var(--cardleadweight) calc(var(--cardlead) * 1cqh)/var(--cardtitleline) var(--class-title-font), var(--font-name) !important; }
-
-/* How many times an error was met says as much as its name. */
-.park-stage .has-name .card-after { font: var(--cardleadweight) calc(var(--cardlead) * .9cqh)/1.15 var(--class-title-font), var(--font-name); }
-
-/* 89: the number and its clue alone; the card grows with the answer. */
-[data-layout="riddle"] .card-counts { display: none; }
-.park-stage[data-layout="riddle"] .card-part { margin: 0; color: inherit; font: var(--cardleadweight) calc(var(--cardlead) * .76cqh)/1.1 var(--class-title-font), var(--font-name); }
-.park-stage[data-layout="riddle"] .check-panel .card-answer { display: inline-grid; font-size: min(calc(var(--cardnumber) * 1.7cqh), var(--fit)); }
-.park-stage[data-layout="riddle"] .check-panel.has-unit .card-after { display: block; font: var(--cardleadweight) calc(var(--cardlead) * .76cqh)/1.1 var(--class-title-font), var(--font-name); }
-.park-stage[data-layout="riddle"] .is-shown .card-answers { display: block; margin-top: calc(var(--cardonwords) * 1.5cqh); font: var(--cardleadweight) calc(var(--cardlead) * .84cqh)/1.15 var(--class-title-font), var(--font-name); }
-/* A number and its unit (« 87 fois ») are read in one go: on one line, the number as large as the unit lets it be. */
-[data-layout="riddle"] .has-unit .card-lines { --unit: calc(var(--cardlead) * .76cqh); display: grid; grid-template-columns: auto 1fr; column-gap: 1cqw; align-items: baseline; align-content: start; justify-items: start; }
-[data-layout="riddle"] .has-unit :is(.card-part, .card-answers, .card-like) { grid-column: 1 / -1; }
-.park-stage[data-layout="riddle"] .check-panel.has-unit .card-answer { font-size: min(calc(var(--cardnumber) * 1.7cqh), calc(((var(--card-width) - 2 * var(--cardaside) - 1) * 1cqw - var(--unit-chars) * .5 * var(--unit)) / (var(--chars) * .57))); }
-[data-layout="riddle"] .has-unit .card-after { white-space: nowrap; }
-.park-stage[data-layout="riddle"] .is-named.is-shown .card-answers { font-size: calc(var(--cardlead) * 1.1cqh); }
-
-/* 84: the number takes the place of what is counted, which goes under it; the part is a label at the bottom. */
-[data-layout="takeover"] .is-shown .card-answer { order: -2; margin-top: 0; font-size: min(calc(var(--cardnumber) * 1.3cqh), var(--fit)); }
-[data-layout="takeover"] .is-shown.has-name .card-answer { font-size: min(calc(var(--cardnumber) * .7cqh), var(--fit)); }
-[data-layout="takeover"] .is-shown .card-counts { margin-top: calc(var(--cardonnumber) * .4cqh); }
-[data-layout="takeover"] .has-name .card-after { order: -1; }
-.park-stage[data-layout="takeover"] .card-part { order: 9; margin: calc((var(--cardonwords) + 1.2) * 1cqh) 0 0; padding: .2em .7em .25em; background: #e9edf3; border-radius: 99px; font-size: calc(var(--cardsmall) * .76cqh); }
-
-/* 85: the number as wide as the card, on ink. */
-[data-layout="poster"] .check-panel { background: var(--world-ink); color: #fff; }
-.park-stage[data-layout="poster"] :is(.card-part, .card-like) { color: #b6c0ce; }
-.park-stage[data-layout="poster"] .card-answer, .park-stage[data-layout="poster"] .has-name .card-answer { color: #ffb300; font-size: min(calc(var(--cardnumber) * 2.6cqh), var(--fit)); }
-[data-layout="poster"] .card-after { order: 1; }
-[data-layout="poster"] .card-like { order: 2; }
-.park-stage[data-layout="poster"] .check-cells i { background-color: rgb(255 255 255 / .22); }
-.park-stage[data-layout="poster"] .check-cells .is-here { background-color: rgb(255 255 255 / .6); }
-
-/* 86: the blank keeps the room of the number, from before the button. */
-[data-layout="sentence"] .card-counts { display: none; }
-[data-layout="sentence"] .check-panel .card-before, [data-layout="sentence"] .check-panel .card-after { display: block; }
-.park-stage[data-layout="sentence"] .check-panel .card-answer { display: inline-grid; margin-bottom: calc(var(--cardonnumber) * 1cqh); border-bottom: .9cqh solid #ffb300; }
-[data-layout="sentence"] .check-panel:not(.is-shown) .card-number { visibility: hidden; }
-
-/* 87: the part is said by the button. */
-[data-layout="button"] .card-part, [data-layout="button"] .check-go .is-plain { display: none; }
-[data-layout="button"] .check-go .is-of-part { display: inline; font-size: .84em; }
-
-/* 88: the number in the line of what is counted, and what it is like in large. */
-[data-layout="comparison"] .is-shown .card-lines { display: grid; grid-template-columns: auto 1fr; align-items: baseline; align-content: start; column-gap: .9cqw; }
-[data-layout="comparison"] :is(.card-part, .card-like) { grid-column: 1 / -1; }
-.park-stage[data-layout="comparison"] .check-panel .card-answer { order: -1; margin: 0; font-size: min(calc(var(--cardlead) * 1.3cqh), var(--fit)); }
-[data-layout="comparison"] .card-part { order: -2; }
-.park-stage[data-layout="comparison"] .has-name .card-after { font: var(--cardsmallweight) calc(var(--cardsmall) * 1cqh)/1.2 var(--class-counts-font), var(--font-text); }
-[data-layout="comparison"] .card-after { grid-column: 1 / -1; }
-[data-layout="comparison"] .card-like { order: 1; }
-[data-layout="comparison"] .is-shown.has-name .card-counts { display: none; }
-.park-stage[data-layout="comparison"] .card-like { color: inherit; font: var(--cardleadweight) calc(var(--cardlead) * .92cqh)/var(--cardtitleline) var(--class-title-font), var(--font-name); }
 
 /* The progress: nine strokes along the top, as the stories of a phone; the stroke of a point fills once it is
    inspected. Its words are kept for the screen readers. */
@@ -115,38 +53,15 @@
 .card-floor .park-stage { display: grid; justify-items: center; align-items: end; }
 /* The card before its button over the one once inspected, the longest beside them. */
 .card-floor.is-large { position: sticky; top: 60px; }
-.card-floor.is-large .card-page { display: grid; grid-template-columns: repeat(2, 366px); align-content: end; height: 532px; padding-top: 296px; }
+.card-floor.is-large .card-page { display: grid; grid-template-columns: repeat(2, 366px); align-content: end; height: 532px; padding-top: 222px; }
 .card-floor.is-large figure:nth-child(2) { grid-area: 1 / 2 / 3; align-self: end; }
 .card-floor.is-small figure { width: 213px; cursor: pointer; }
 .card-floor .check-panel { position: relative; inset: auto; }
 .card-floor figcaption { display: grid; place-items: center; height: 56px; color: #46505f; font: 600 14px/1.3 system-ui, sans-serif; text-align: center; }
 .card-floor figcaption button { padding: 5px 8px; background: #fff; border: 1px solid #c3cad4; border-radius: 6px; font: 600 12px/1.3 system-ui, sans-serif; }
-:root[data-cardborder="amber"] [data-gives="cardborder amber"] figcaption button,
-:root[data-cardborder="gray"] [data-gives="cardborder gray"] figcaption button,
-:root[data-cardborder="blue"] [data-gives="cardborder blue"] figcaption button,
-:root[data-cardborder="sticker"] [data-gives="cardborder sticker"] figcaption button,
-:root[data-cardborder="under"] [data-gives="cardborder under"] figcaption button,
-:root[data-cardborder="ink"] [data-gives="cardborder ink"] figcaption button { background: #222935; color: #fff; }
-
-/* The layouts: two in a row, each before the button, once inspected, then with the name of an error. */
-.card-layouts { display: grid; grid-template-columns: repeat(2, 634px); gap: 18px 12px; }
-.card-layout { cursor: pointer; }
-.card-layout > p { height: 46px; margin: 0 0 8px; color: #ced4da; font: 14px/1.45 system-ui, sans-serif; }
-.card-layout button { margin-right: 6px; }
-.card-layout > p button { padding: 4px 9px; background: #2f3642; border: 1px solid #4a5360; border-radius: 6px; color: #fff; font: 600 14px/1.3 system-ui, sans-serif; cursor: pointer; }
-.card-layout .app-window.card-floor { width: 634px; padding-bottom: 14px; }
-.card-layout .card-floor .card-page { margin-top: -78px; }
-.card-layout .card-floor figure { width: 211px; }
-:root[data-cardtimes="none"] [data-gives="cardtimes none"] > p button,
-:root[data-cardtimes="cross"] [data-gives="cardtimes cross"] > p button,
-:root[data-cardtimes="answer"] [data-gives="cardtimes answer"] > p button,
-:root[data-cardtimes="same"] [data-gives="cardtimes same"] > p button,
-:root[data-cardlayout="riddle"] [data-gives="cardlayout riddle"] > p button,
-:root[data-cardlayout="swapped"] [data-gives="cardlayout swapped"] > p button,
-:root[data-cardlayout="takeover"] [data-gives="cardlayout takeover"] > p button,
-:root[data-cardlayout="poster"] [data-gives="cardlayout poster"] > p button,
-:root[data-cardlayout="sentence"] [data-gives="cardlayout sentence"] > p button,
-:root[data-cardlayout="button"] [data-gives="cardlayout button"] > p button,
-:root[data-cardlayout="comparison"] [data-gives="cardlayout comparison"] > p button { background: #ffb300; border-color: #ffb300; color: #1b1e22; }
-.card-set-aside { margin-top: 20px; }
-.card-set-aside summary { margin-bottom: 12px; color: #dee2e6; cursor: pointer; }
+:root[data-cardborder="amber"] [data-card-border="amber"] figcaption button,
+:root[data-cardborder="gray"] [data-card-border="gray"] figcaption button,
+:root[data-cardborder="blue"] [data-card-border="blue"] figcaption button,
+:root[data-cardborder="sticker"] [data-card-border="sticker"] figcaption button,
+:root[data-cardborder="under"] [data-card-border="under"] figcaption button,
+:root[data-cardborder="ink"] [data-card-border="ink"] figcaption button { background: #222935; color: #fff; }
