@@ -1,16 +1,7 @@
 /* The film of the robot that parks (step 27k4): the canvas fills the stage, and the card of the point comes up
-   beside the robot. Its sizes are tuned with the sliders of the card (page.js). */
-.class-stage.park-stage { --stage-px: .078125cqw; background: #fff; }
+   beside the robot. Its style is block-park-card.css. */
+.class-stage.park-stage { background: #fff; }
 .park-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .park-time { width: 1280px; margin-top: 12px; }
 .park-time input { flex: 1; }
 .park-time button { min-width: 72px; }
-
-/* The pairs of fonts, side by side: each is a small card, a click gives it to the real one. */
-.font-pairs { display: grid; grid-template-columns: repeat(4, 311px); gap: 12px; }
-.font-pairs button { padding: 16px 12px; background: #fff; border: 0; border-radius: 12px; color: #222935; text-align: center; cursor: pointer; }
-.font-pairs button:hover { outline: 3px solid #ffb300; }
-.font-pairs small { display: block; margin-bottom: 10px; color: #5b6675; font: 13px/1.4 system-ui, sans-serif; }
-.font-pairs b { display: block; font-size: 33px; font-weight: 700; line-height: 1.1; }
-.font-pairs i, .font-pairs span { display: block; margin-top: 4px; color: #5b6675; font-size: 15px; font-style: normal; font-weight: 600; }
-.font-pairs span { margin-top: 14px; color: #222935; font-size: 19px; }

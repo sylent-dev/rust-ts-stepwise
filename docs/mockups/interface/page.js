@@ -3,7 +3,7 @@
 // One control per open decision; `fallback` is the choice shown by default. Tabs by default; `select`
 // is a list and `range` a slider, both setting the CSS `variable` at once, without redrawing the page; a choice
 // that changes one block alone says how it `redraws` it.
-// The fonts tried on the card of the inspection, the same numbers in its three lists.
+// The fonts tried on the card of the inspection, the same numbers in its four lists.
 const CARD_FONTS = { "Fredoka": "24 · Fredoka, the names of the game", "Manrope": "25 · Manrope, the texts of the game", "Overpass": "26 · Overpass, road signs", "B612": "27 · B612, cockpits", "Barlow Condensed": "28 · Barlow Condensed, plates", "Barlow": "29 · Barlow, plates", "Saira": "30 · Saira", "Chakra Petch": "31 · Chakra Petch", "Oxanium": "32 · Oxanium", "Archivo": "33 · Archivo", "Nunito": "60 · Nunito, round and soft", "Baloo 2": "61 · Baloo 2, round and plump", "Lexend": "62 · Lexend, made to be read easily", "Rubik": "63 · Rubik, square with round corners", "Quicksand": "64 · Quicksand, round and thin" };
 const VARIANTS = {
   theme: { label: "Style", options: Object.fromEntries(Object.entries(INTERFACE_STYLES).map(([key, style]) => [key, style.title])), fallback: Object.keys(INTERFACE_STYLES)[0] },
@@ -17,17 +17,23 @@ const VARIANTS = {
   filmpace: { label: "Film, speed", near: "film", unit: " ×", range: { min: .5, max: 1.6, step: .05 }, fallback: "1" },
   boardsun: { label: "Sun, how far it comes in", near: "film", redraws: () => redrawBoards(), range: { min: .6, max: 2.8, step: .1 }, fallback: "2.3" },
   boardhaze: { label: "Sun, softness", near: "film", redraws: () => redrawBoards(), range: { min: 0, max: 25, step: 1 }, fallback: "7" },
-  cardlook: { label: "Card", near: "card", redraws: () => drawParkCard(), options: Object.fromEntries(Object.entries(CARD_LOOKS).map(([key, { name }]) => [key, name])), fallback: "callout" },
-  cardprogress: { label: "Progress", near: "card", redraws: () => drawParkCard(), options: { boxes: "75 · The nine boxes", words: "76 · Point de contrôle 1 / 9" }, fallback: "boxes" },
-  cardstate: { label: "Shown", near: "cards", redraws: () => drawCardBoard(), options: { before: "Before the button", after: "Once inspected", longest: "With the longest title" }, fallback: "after" },
-  classcase: { label: "Title in", near: "card", redraws: () => drawParkCard(), options: { written: "34 · Small letters", capitals: "35 · Capitals" }, fallback: "written" },
-  classfont: { label: "Title, font", near: "card", select: true, variable: "--class-title-font", options: CARD_FONTS, fallback: "Fredoka" },
-  classplacefont: { label: "Point de contrôle, font", near: "card", select: true, variable: "--class-place-font", options: CARD_FONTS, fallback: "Nunito" },
-  classcountsfont: { label: "Programmes exécutés, font", near: "card", select: true, variable: "--class-counts-font", options: CARD_FONTS, fallback: "Nunito" },
+  cardborder: { label: "Border", near: "card", redraws: () => dressCards(), options: CARD_BORDERS, fallback: "ink" },
+  classcase: { label: "Title in", near: "card", redraws: () => dressCards(), options: { written: "34 · Small letters", capitals: "35 · Capitals" }, fallback: "written" },
   ...Object.fromEntries([
-    ["cardline", "--card-line", "Card, border", 0, 8, .25, 2], ["cardwidth", "--card-width", "Card, width", 24, 48, 1, 33], ["cardtitle", "--card-title", "Title, size", 4, 11, .25, 6.75], ["cardplace", "--card-place", "Point de contrôle, size", 2, 6, .1, 3.2],
-    ["cardcounts", "--card-counts", "Programmes exécutés, size", 2.5, 7, .1, 4.1], ["cardnumber", "--card-number", "Number, size", 10, 24, .5, 15], ["cardgap", "--card-gap", "Spaces", .4, 2, .05, .85],
-  ].map(([key, variable, label, min, max, step, fallback]) => [key, { label, near: "card", variable, redraws: () => drawParkCard(), range: { min, max, step }, fallback: String(fallback) }])),
+    ["classfont", "--class-title-font", "Title, font", "Fredoka"], ["classcountsfont", "--class-counts-font", "What is counted, font", "Nunito"],
+    ["cardnumberfont", "--card-number-font", "Number, font", "Fredoka"], ["cardlikefont", "--card-like-font", "Last lines, font", "Nunito"],
+  ].map(([key, variable, label, fallback]) => [key, { label, near: "card", select: true, variable, options: CARD_FONTS, fallback }])),
+  cardline: { label: "Card, border", near: "card", variable: "--card-line", range: { min: 0, max: 8, step: .25 }, fallback: "2" },
+  cardround: { label: "Card, corners", near: "card", variable: "--card-corners", range: { min: 0, max: 6, step: .1 }, fallback: "2.4" },
+  cardwidth: { label: "Card, width", near: "card", variable: "--card-width", redraws: () => drawParkNow(), range: { min: 24, max: 38, step: .5 }, fallback: "33" },
+  ...Object.fromEntries([
+    ["cardtop", "Top → progress", 0, 5, .1, 2], ["cardontitle", "Progress → title", 0, 8, .1, 2.2], ["cardoncounts", "Title → counted", 0, 8, .1, 2.6], ["cardonnumber", "Counted → number", 0, 8, .1, 1.2],
+    ["cardonlike", "Number → last lines", 0, 8, .1, 1], ["cardongo", "Last lines → button", 0, 8, .1, 3], ["cardaside", "Left edge → text", 1, 5, .1, 2.4],
+    ["cardtitleline", "Title, between its two lines", .8, 1.6, .05, 1.05], ["cardlikeline", "Last lines, between them", .9, 2, .05, 1.3],
+  ].map(([key, label, min, max, step, fallback]) => [key, { label, near: "cardspaces", variable: `--${key}`, range: { min, max, step }, fallback: String(fallback) }])),
+  ...Object.fromEntries([
+    ["cardtitle", "Title", 4, 11, .25, 6.75], ["cardcounts", "What is counted", 2.5, 7, .1, 4.1], ["cardnumber", "Number", 10, 24, .5, 15], ["cardlike", "Last lines", 2, 5, .1, 2.9], ["cardprogress", "Progress, thickness", .4, 2.4, .1, 1],
+  ].map(([key, label, min, max, step, fallback]) => [key, { label, near: "cardsizes", variable: `--${key}`, range: { min, max, step }, fallback: String(fallback) }])),
   classband: { label: "Band", near: "class", options: { amber: "16 · Amber", quiet: "17 · Quiet", grade: "18 · Takes the color of the result" }, fallback: "quiet" },
   classplace: { label: "Place", near: "class", options: { cells: "19 · Words and nine cells", words: "20 · Words alone" }, fallback: "words" },
   classopinion: { label: "Opinion", near: "class", options: { stamp: "21 · A stamp", light: "22 · A light", none: "23 · In the report alone" }, fallback: "stamp" },

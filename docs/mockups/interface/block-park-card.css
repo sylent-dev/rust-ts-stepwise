@@ -1,0 +1,54 @@
+/* The card of a point of the inspection (step 27k4), in the film and alone: as high as what it says, its foot always
+   at the same place, written from the left. Its sizes and its spaces are those of the sliders (page.js). */
+.park-stage { --stage-px: .078125cqw; }
+.park-stage .check-panel { --round: calc(var(--card-corners) * 1cqh); --line: calc(var(--card-line) * var(--line-px, var(--stage-px))); --shade: 0 1cqh 2cqh rgb(58 85 112 / .2), 0 3cqh 7cqh rgb(58 85 112 / .3);
+  inset: auto 3cqw 5cqh auto; width: calc(var(--card-width) * 1cqw); background: #fff; color: var(--world-ink); text-align: left; border-radius: var(--round); outline: var(--line) solid var(--world-ink); box-shadow: var(--shade); }
+.park-stage .check-band { padding: calc((var(--cardtop) + var(--cardprogress) + var(--cardontitle)) * 1cqh) calc(var(--cardaside) * 1cqw) 0; background: none; color: inherit; }
+.app-window .park-stage .check-band h1 { font-size: calc(var(--cardtitle) * 1cqh); line-height: var(--cardtitleline); text-wrap: balance; }
+.park-stage .check-body { overflow: hidden; padding: calc(var(--cardoncounts) * 1cqh) calc(var(--cardaside) * 1cqw) calc(var(--cardongo) * 1cqh); }
+.park-stage .check-counts { font-size: calc(var(--cardcounts) * 1cqh); font-weight: 600; }
+.park-stage .check-answer { margin: calc(var(--cardonnumber) * 1cqh) 0 0 -.03em !important; font-family: var(--card-number-font), var(--font-name); font-size: calc(var(--cardnumber) * 1cqh); }
+.park-stage .check-answer.is-name { margin-left: 0 !important; font-size: calc(var(--cardnumber) * .42cqh); }
+.park-stage .check-label { font-family: var(--card-like-font), var(--font-text); }
+.park-stage .check-like { margin-top: calc(var(--cardonlike) * 1cqh) !important; color: #5b6675; font: 600 calc(var(--cardlike) * 1cqh)/var(--cardlikeline) var(--card-like-font), var(--font-text); }
+.park-stage .check-panel:not(.is-shown) :is(.check-answer, .check-label, .check-like) { display: none; }
+.park-stage .check-opinion { display: none; }
+.app-window .park-stage button.check-go { border-radius: 0 0 var(--round) var(--round); }
+
+/* The progress: nine strokes along the top, as the stories of a phone; the stroke of a point fills once it is
+   inspected. Its words are kept for the screen readers. */
+.park-stage .check-cells { position: absolute; top: calc(var(--cardtop) * 1cqh); left: calc(var(--cardaside) * 1cqw); right: calc(var(--cardaside) * 1cqw); display: flex; gap: .6cqh; margin: 0; }
+.park-stage .check-cells i { flex: 1; width: auto; height: calc(var(--cardprogress) * 1cqh); background: linear-gradient(#ffb300 0 0) 0 0 / 0 100% no-repeat rgb(34 41 53 / .16); border: 0; border-radius: 1cqh; opacity: 1; }
+.park-stage .check-cells .is-here { background-color: rgb(34 41 53 / .45); }
+.park-stage .check-cells .is-done { background-size: 100% 100%; transition: background-size .6s var(--ease-move); }
+.park-stage .check-place { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (prefers-reduced-motion: reduce) { .park-stage .check-cells .is-done { transition: none; } }
+
+/* Its borders to choose from: one for the page, or one of its own for a card of the board. */
+:is(:root[data-cardborder="amber"] .park-stage:not([data-border]), .park-stage[data-border="amber"]) .check-panel { outline-color: #ffb300; }
+:is(:root[data-cardborder="gray"] .park-stage:not([data-border]), .park-stage[data-border="gray"]) .check-panel { outline-color: #aab4c3; }
+:is(:root[data-cardborder="blue"] .park-stage:not([data-border]), .park-stage[data-border="blue"]) .check-panel { outline-color: #3fc3ff; }
+:is(:root[data-cardborder="sticker"] .park-stage:not([data-border]), .park-stage[data-border="sticker"]) .check-panel { outline: 0; box-shadow: 0 0 0 calc(var(--line) * 3) #fff, 0 0 0 calc(var(--line) * 4) var(--world-ink), var(--shade); }
+:is(:root[data-cardborder="under"] .park-stage:not([data-border]), .park-stage[data-border="under"]) .check-panel { box-shadow: 0 calc(var(--line) * 3) 0 var(--line) var(--world-ink), var(--shade); }
+
+/* The card alone, on the floor of the garage: three at once, a little smaller than in the film, then the borders. */
+.card-controls { margin: 14px 0 6px; color: #dee2e6; font: 600 14px/1.4 system-ui, sans-serif; }
+.app-window.card-floor { height: auto; margin-top: 14px; border: 0; background: #e3e8f0 linear-gradient(#cdd6e6 2px, #0000 0) 0 0 / 64px 64px; background-image: linear-gradient(#cfd8e8 2px, #0000 0), linear-gradient(90deg, #cfd8e8 2px, #0000 0); background-size: 64px 64px; }
+.card-page { display: flex; align-items: end; width: 1120px; height: 596px; margin-top: -90px; container-type: size; }
+.card-floor.is-small .card-page { width: 592px; height: 315px; margin-top: -30px; }
+.card-page p { margin: 0; }
+/* The borders of the small cards are as thick as in the film, to be compared. */
+.card-floor.is-small { --line-px: 1px; }
+.card-floor figure { flex: none; margin: 0; }
+.card-floor .park-stage { display: grid; justify-items: center; align-items: end; }
+.card-floor.is-large figure { width: 426px; }
+.card-floor.is-small figure { width: 213px; cursor: pointer; }
+.card-floor .check-panel { position: relative; inset: auto; }
+.card-floor figcaption { display: grid; place-items: center; height: 56px; color: #46505f; font: 600 14px/1.3 system-ui, sans-serif; text-align: center; }
+.card-floor figcaption button { padding: 5px 8px; background: #fff; border: 1px solid #c3cad4; border-radius: 6px; font: 600 12px/1.3 system-ui, sans-serif; }
+:root[data-cardborder="amber"] [data-card-border="amber"] figcaption button,
+:root[data-cardborder="gray"] [data-card-border="gray"] figcaption button,
+:root[data-cardborder="blue"] [data-card-border="blue"] figcaption button,
+:root[data-cardborder="sticker"] [data-card-border="sticker"] figcaption button,
+:root[data-cardborder="under"] [data-card-border="under"] figcaption button,
+:root[data-cardborder="ink"] [data-card-border="ink"] figcaption button { background: #222935; color: #fff; }

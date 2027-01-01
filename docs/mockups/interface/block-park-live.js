@@ -27,12 +27,6 @@ function showParkCard(screen, part, time) {
     line.style.opacity = came < 1 ? came : "";
   });
 }
-// The card alone has changed: its tabs, its lists and its sliders; the camera makes room for it.
-function drawParkCard() {
-  for (const key of ["classcase", "cardprogress"]) document.documentElement.dataset[key] = chosen[key];
-  drawParkNow();
-  drawCardBoard();
-}
 // The picture of a moment, in the size that its canvas has on the screen.
 function paintPark(canvas, moment) {
   const { clientWidth, clientHeight } = canvas;
@@ -48,11 +42,8 @@ function drawParkNow() {
   const screen = parkScreen();
   const { time, checkedAt } = parkLive;
   const moment = parkAt(time, chosen.filmcamera, checkedAt === undefined ? undefined : time - checkedAt);
-  const stage = screen.querySelector(".park-stage");
-  stage.dataset.look = chosen.cardlook;
-  paintPark(stage.querySelector("canvas"), moment);
+  paintPark(screen.querySelector("canvas"), moment);
   showParkCard(screen, moment.card, time);
-  drawCardLead(stage, moment);
   screen.classList.toggle("is-playing", time < PARK.ends);
   const bar = screen.parentElement.querySelector(".park-time");
   bar.querySelector("input").value = Math.min(time, PARK.ends);
@@ -77,7 +68,6 @@ function startPark() {
   if (classStill()) Object.assign(parkLive, { time: PARK.ends, isPlaying: false });
   writeCheck(parkScreen().querySelector(".check-panel"), 0);
   drawParkNow();
-  drawCardBoard();
   parkLive.last = performance.now();
   parkLive.frame = requestAnimationFrame(runPark);
 }
@@ -99,7 +89,7 @@ document.addEventListener("click", event => {
   const before = panel.offsetHeight;
   writeCheck(panel, 1);
   panel.querySelector(".check-go span").textContent = "Revoir la vidéo";
-  if (!classStill()) panel.animate([{ height: `${before}px` }, { height: `${panel.offsetHeight}px` }], { duration: 380, easing: "cubic-bezier(.3, 1.3, .5, 1)" }).onfinish = drawParkNow;
+  if (!classStill()) panel.animate([{ height: `${before}px` }, { height: `${panel.offsetHeight}px` }], { duration: 380, easing: "cubic-bezier(.3, 1.3, .5, 1)" });
   if (!parkLive.isPlaying) drawParkNow();
 });
 document.addEventListener("input", event => {
@@ -107,15 +97,4 @@ document.addEventListener("input", event => {
   Object.assign(parkLive, { time: Number(event.target.value), isPlaying: false, checkedAt: undefined });
   writeCheck(parkScreen().querySelector(".check-panel"), 0);
   drawParkNow();
-});
-// A pair of fonts clicked goes to the three lists of the card.
-document.addEventListener("click", event => {
-  const pair = event.target.closest?.("[data-fonts]")?.dataset.fonts.split("|");
-  if (!pair) return;
-  ["classfont", "classplacefont", "classcountsfont"].forEach((key, index) => {
-    chosen[key] = pair[Math.min(index, 1)];
-    document.querySelector(`select[data-variant="${key}"]`).value = chosen[key];
-  });
-  keepInAddress();
-  applyVariables();
 });
