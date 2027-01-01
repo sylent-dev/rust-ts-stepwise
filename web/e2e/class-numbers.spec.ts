@@ -63,7 +63,7 @@ test('The files chosen give the levels of the class, and the way back to the car
 }) => {
 	await page.goto('journal/class');
 	await expect(page).toHaveTitle('Numbers of the class · Stepwise');
-	await expect(cardOf(page)).toContainText('Drop the journals of the class here.');
+	await expect(cardOf(page)).toContainText('Drag the journals of the class here.');
 	await choose(page, 'Choose the files', await smallClass());
 	await expect(cardOf(page)).toHaveText(/4\s*journals ready\s*$/);
 	await button(page, 'Progress and statistics').click();
@@ -102,10 +102,12 @@ test('The files left out are counted with their reason, and none is named', asyn
 
 	// Each file given again counts once, and the files are added to those before.
 	await choose(page, 'Choose other files', [one, one, changed, older, holiday]);
-	await expect(cardOf(page)).toContainText(/1\s*journal\s*1 file left out: it is not a journal/);
-	await expect(cardOf(page)).toContainText('1 journal left out: it comes from another version');
-	await expect(cardOf(page)).toContainText('1 journal left out: it was changed after its export.');
-	await expect(cardOf(page)).toContainText('At least 3 are needed');
+	await expect(cardOf(page)).toContainText(/1\s*journal\s*At least 3 journals are needed/);
+	await expect(cardOf(page)).toContainText('1 journal not counted: it comes from another version');
+	await expect(cardOf(page)).toContainText(
+		'1 journal not counted: it was changed after its export.'
+	);
+	await expect(cardOf(page)).toContainText('1 file not counted: it is not a journal');
 	await expect(cardOf(page)).not.toContainText('holiday');
 	await expect(button(page, 'Progress and statistics')).toHaveCount(0);
 
@@ -119,11 +121,11 @@ test('The files dropped anywhere on the window are read, a text dropped is not',
 	const files = await smallClass();
 	await page.goto('journal/class');
 	await drag(page, 'dragover', files);
-	await expect(cardOf(page)).toContainText('Let go of the files here.');
+	await expect(cardOf(page)).toContainText('Drop the files here.');
 	await drag(page, 'dragleave', files);
-	await expect(cardOf(page)).toContainText('Drop the journals of the class here.');
+	await expect(cardOf(page)).toContainText('Drag the journals of the class here.');
 	await drag(page, 'dragover', []);
-	await expect(cardOf(page)).toContainText('Drop the journals of the class here.');
+	await expect(cardOf(page)).toContainText('Drag the journals of the class here.');
 
 	await drag(page, 'dragover', files);
 	await drag(page, 'drop', files);
@@ -132,7 +134,7 @@ test('The files dropped anywhere on the window are read, a text dropped is not',
 	// Dropped on the table, they lead back to the card, which says what they hold.
 	await button(page, 'Progress and statistics').click();
 	await drag(page, 'drop', [fileOf('holiday.json', 'Hello')]);
-	await expect(cardOf(page)).toContainText(/4\s*journals ready\s*1 file left out/);
+	await expect(cardOf(page)).toContainText(/4\s*journals ready\s*1 file not counted/);
 	await expect(button(page, 'Progress and statistics')).toBeFocused();
 });
 
@@ -152,6 +154,6 @@ test('The file that the page of the journal exports is read, without a request',
 	const requests: string[] = [];
 	page.on('request', (request) => requests.push(request.url()));
 	await choose(page, 'Choose the files', [fileOf(download.suggestedFilename(), text)]);
-	await expect(cardOf(page)).toContainText(/1\s*journal\s*At least 3 are needed/);
+	await expect(cardOf(page)).toContainText(/1\s*journal\s*At least 3 journals are needed/);
 	expect(requests).toEqual([]);
 });

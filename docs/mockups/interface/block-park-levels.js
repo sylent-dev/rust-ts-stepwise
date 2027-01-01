@@ -28,7 +28,7 @@ const levelsTable = () => {
       <td><span class="levels-share" style="--share: ${finished / opened}"></span>${finished} / ${opened}</td>
       <td>${inTenths(programs)}</td><td>${seconds === undefined ? "–" : inMinutes(seconds)}</td><td>${hints}</td><td>${errorOf(error)}</td></tr>`;
   };
-  return `<table class="levels-table"><thead><tr><th>Niveau</th><th>Terminé</th><th>Programmes<br>par élève</th><th>Temps<br>médian</th><th>Indice<br>demandé</th><th>Erreur la plus fréquente</th></tr></thead><tbody>${LEVELS_SAMPLE.map(row).join("")}</tbody></table>`;
+  return `<table class="levels-table"><thead><tr><th>Niveau</th><th>Réussi</th><th>Programmes<br>par élève</th><th>Temps<br>médian</th><th>Indice<br>demandé</th><th>Erreur la plus fréquente</th></tr></thead><tbody>${LEVELS_SAMPLE.map(row).join("")}</tbody></table>`;
 };
 const levelsView = () => `<div class="levels-page"><h2>Progression et statistiques</h2>${levelsTable()}
   <p class="levels-few">${CLASS_SAMPLE.fewLevels} autres niveaux, ouverts par moins de 3 élèves, ne sont pas détaillés.</p></div>`;

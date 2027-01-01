@@ -80,8 +80,8 @@
 <Header back="home" banner={false} />
 <main class:held>
 	{#if reading}
-		<!-- It takes the keyboard, which scrolls it. -->
-		<section class="levels" tabindex="-1" aria-labelledby="class-levels" bind:this={levelsBlock}>
+		<!-- svelte-ignore a11y_no_noninteractive_tabindex (a block that scrolls is reached by Tab, so that the keyboard scrolls it) -->
+		<section class="levels" tabindex="0" aria-labelledby="class-levels" bind:this={levelsBlock}>
 			<div class="column">
 				<h1 id="class-levels">{t('class-levels')}</h1>
 				<LevelsTable journals={files.journals} {levels} {manual} />
@@ -148,11 +148,6 @@
 		overflow: hidden auto;
 		min-height: 0;
 		background: var(--surface);
-	}
-
-	/* It takes the keyboard by itself, with nothing to show on the whole block. */
-	.levels:focus-visible {
-		outline: none;
 	}
 
 	/* As wide as the mock-up draws it, on a large screen too. */

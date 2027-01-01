@@ -1,7 +1,7 @@
 /* The fonts of the interface: one file per font, with every weight, in static/fonts/, each
-   beside its license (docs/font-sources.md). The page preloads the three of every screen (app.html) and waits for them
-   (font-display: block): a text never shows in another font first, which would move the code of
-   the editor and the name beside the logo. */
+   beside its license (docs/font-sources.md). The page preloads the three of every screen
+   (app.html) and waits for them (font-display: block): a text never shows in another font first,
+   which would move the code of the editor and the name beside the logo. */
 @font-face {
 	font-family: 'Fredoka';
 	src: url('/fonts/fredoka/fredoka-latin.woff2') format('woff2');

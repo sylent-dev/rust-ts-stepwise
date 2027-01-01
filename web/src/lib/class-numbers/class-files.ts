@@ -31,11 +31,17 @@ export interface ClassFiles {
 /** No file yet. */
 export const NO_FILES: ClassFiles = { journals: [], leftOut: [] };
 
-/** The journal of a file, or why it is left out: a folder can't be read. */
+/**
+ * The journal of a file, or why it is left out. Whatever it holds, it never stops the others: a
+ * folder can't be read, nor a file made to fail, by lists one in the other without end.
+ */
 async function readFile(file: GivenFile): Promise<Journal | LeftOut> {
 	if (file.size > LARGEST_FILE) return 'no-journal';
-	const text = await file.text().catch(() => undefined);
-	return text === undefined ? 'no-journal' : readJournalFile(text);
+	try {
+		return await readJournalFile(await file.text());
+	} catch {
+		return 'no-journal';
+	}
 }
 
 /** Reads the files given together. */

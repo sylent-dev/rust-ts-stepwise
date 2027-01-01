@@ -27,7 +27,8 @@ export const ENGINES_IDLING: Track = { file: enginesIdling, turn: (64 * 4 * 60) 
 /**
  * The track of each screen, by its route: one for the title screen, the home screen and the page of
  * the session journal, one for the levels and the sandbox, and none for the manual in its own tab,
- * read in silence, nor for the numbers of a class, over which the teacher speaks. A new screen is refused until it says its track.
+ * read in silence, nor for the numbers of a class, over which the teacher speaks. A new screen is
+ * refused until it says its track.
  */
 const SCREEN_TRACKS = {
 	'/': NEON_WORKSHOP,

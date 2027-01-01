@@ -73,8 +73,14 @@ describe('the numbers of a level', () => {
 			[6, finishes(LEVEL)],
 			[8, opens(LEVEL)]
 		];
-		expect(numbersOf(back, back, back)?.time).toBe(6 * 60_000);
-		expect(numbersOf(already, already, already)?.time).toBe(6 * 60_000);
+		const reloaded: Told[] = [
+			[2, runs(LEVEL)],
+			[5, opens(LEVEL)],
+			[6, finishes(LEVEL)]
+		];
+		for (const told of [back, already, reloaded]) {
+			expect(numbersOf(told, told, told)?.time).toBe(6 * 60_000);
+		}
 	});
 
 	it('name the error met by the most programs, each counted once in a program', () => {
@@ -88,6 +94,31 @@ describe('the numbers of a level', () => {
 			[open]
 		);
 		expect(numbers?.error).toEqual({ section: 'errors', anchor: 'wall-in-the-way' });
+	});
+
+	it('count one by one the errors that have only their family, and together those of an entry', () => {
+		const open: Told = [0, opens(LEVEL)];
+		const colon: Told[] = [
+			[1, runs(LEVEL, 'expected-colon')],
+			[2, runs(LEVEL, 'expected-colon')]
+		];
+		const family: Told[] = [
+			[1, runs(LEVEL, 'single-quote')],
+			[2, runs(LEVEL, 'unclosed-text')],
+			[3, runs(LEVEL, 'after-colon')]
+		];
+		const misspelled: Told[] = [
+			[1, runs(LEVEL, 'unknown-name')],
+			[2, runs(LEVEL, 'unknown-function')],
+			[3, runs(LEVEL, 'unknown-name', 'unknown-function')]
+		];
+		expect(numbersOf(colon, family, [open])?.error?.anchor).toBe('missing-colon');
+		expect(numbersOf(colon, misspelled, [open])?.error?.anchor).toBe('misspelled-name');
+	});
+
+	it('name a family when its error met the most has no entry of its own', () => {
+		const quote: Told[] = [[1, runs(LEVEL, 'single-quote')]];
+		expect(numbersOf(quote, quote, quote)?.error?.anchor).toBe('syntaxerror');
 	});
 
 	it('name the same error between two met as often, whatever the order of the files', () => {

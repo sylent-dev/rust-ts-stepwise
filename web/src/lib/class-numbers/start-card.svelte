@@ -32,12 +32,12 @@
 		ready: t('class-levels')
 	};
 
-	/** What a card that has read files adds: why some are left out, then what it still needs. */
+	/** What a card that has read files adds: how many it still needs, then why some are left out. */
 	const notes = $derived([
+		...(start === 'few' ? [t('class-few', { fewest: FEWEST_JOURNALS })] : []),
 		...LEFT_OUT.map((reason) => ({ reason, count: countOf(reason) }))
 			.filter((left) => left.count > 0)
 			.map((left) => t(leftOutMessage(left.reason), { count: left.count })),
-		...(start === 'few' ? [t('class-few', { fewest: FEWEST_JOURNALS })] : []),
 		...(start === 'none' ? [t('class-none')] : [])
 	]);
 

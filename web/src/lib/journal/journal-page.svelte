@@ -79,11 +79,12 @@
 		void moveKeys();
 	}
 
-	/** Downloads the journal as it is now; it goes on. */
+	/** Downloads the journal as it is now; it goes on, and another tab may clear it meanwhile. */
 	async function exportFile() {
-		if (!journal) return;
-		const text = await journalFileText(journal);
-		download(new Blob([text], { type: 'application/json' }), journalFileName(journal));
+		const exported = journal;
+		if (!exported) return;
+		const text = await journalFileText(exported);
+		download(new Blob([text], { type: 'application/json' }), journalFileName(exported));
 	}
 </script>
 

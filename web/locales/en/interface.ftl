@@ -948,8 +948,8 @@ class-title = Numbers of the class
 # inspection that every vehicle goes through.
 class-card-title = Technical inspection
 # No file yet; then files held over the window.
-class-ask = Drop the journals of the class here.
-class-drop = Let go of the files here.
+class-ask = Drag the journals of the class here.
+class-drop = Drop the files here.
 class-private = Nothing is sent: the files stay on this computer.
 class-choose = Choose the files
 # Under the number of the journals, in large figures: enough for a class, then too few.
@@ -961,7 +961,7 @@ class-journals = { $count ->
     }
 # Too few journals: what the card needs, then its button.
 # $fewest (Number): the fewest journals that a number is shown for, 3.
-class-few = At least { $fewest } are needed, so that nobody can be recognized.
+class-few = At least { $fewest } journals are needed, so that nobody can be recognized.
 class-add = Add files
 # Not one journal: what a journal looks like, then the button.
 class-none = A journal comes from the game. Its name looks like stepwise-a7f3c2.json.
@@ -969,16 +969,16 @@ class-choose-others = Choose other files
 # Why files are left out, a sentence for each reason.
 # $count (Number): how many files.
 class-left-out-no-journal = { $count ->
-        [one] 1 file left out: it is not a journal, or it is damaged.
-       *[other] { $count } files left out: they are not journals, or they are damaged.
+        [one] { $count } file not counted: it is not a journal, or it is damaged.
+       *[other] { $count } files not counted: they are not journals, or they are damaged.
     }
 class-left-out-other-format = { $count ->
-        [one] 1 journal left out: it comes from another version of Stepwise.
-       *[other] { $count } journals left out: they come from another version of Stepwise.
+        [one] { $count } journal not counted: it comes from another version of Stepwise.
+       *[other] { $count } journals not counted: they come from another version of Stepwise.
     }
 class-left-out-changed = { $count ->
-        [one] 1 journal left out: it was changed after its export.
-       *[other] { $count } journals left out: they were changed after their export.
+        [one] { $count } journal not counted: it was changed after its export.
+       *[other] { $count } journals not counted: they were changed after their export.
     }
 # At the bottom of the window: how many journals the page holds.
 class-no-files = No journal yet
@@ -1007,8 +1007,8 @@ class-minutes = { $minutes } min { $seconds }
 # $count (Number): how many levels.
 # $fewest (Number): the fewest learners that a level is detailed for, 3.
 class-few-levels = { $count ->
-        [one] 1 other level, opened by fewer than { $fewest } learners, is not detailed.
-       *[other] { $count } other levels, opened by fewer than { $fewest } learners, are not detailed.
+        [one] { $count } other level, opened by fewer than { $fewest } learners, is not shown.
+       *[other] { $count } other levels, opened by fewer than { $fewest } learners, are not shown.
     }
 
 ## The messages in place of the screen (see Error handling in specs.md). The page writes the

@@ -562,18 +562,18 @@ class-add = Ajouter des fichiers
 class-none = Un journal vient du jeu. Son nom ressemble à stepwise-a7f3c2.json.
 class-choose-others = Choisir d’autres fichiers
 class-left-out-no-journal = { $count ->
-        [one] 1 fichier laissé de côté : ce n’est pas un journal, ou il est abîmé.
+        [one] { $count } fichier laissé de côté : ce n’est pas un journal, ou il est abîmé.
        *[other] { $count } fichiers laissés de côté : ce ne sont pas des journaux, ou ils sont abîmés.
     }
 class-left-out-other-format = { $count ->
-        [one] 1 journal laissé de côté : il vient d’une autre version de Stepwise.
+        [one] { $count } journal laissé de côté : il vient d’une autre version de Stepwise.
        *[other] { $count } journaux laissés de côté : ils viennent d’une autre version de Stepwise.
     }
 class-left-out-changed = { $count ->
-        [one] 1 journal laissé de côté : il a été modifié après son export.
+        [one] { $count } journal laissé de côté : il a été modifié après son export.
        *[other] { $count } journaux laissés de côté : ils ont été modifiés après leur export.
     }
-class-no-files = Aucun journal pour le moment
+class-no-files = Aucun journal pour l’instant
 class-files = { $count ->
         [one] { $count } journal
        *[other] { $count } journaux
@@ -581,15 +581,15 @@ class-files = { $count ->
 class-levels = Progression et statistiques
 class-back = Revenir au contrôle
 class-level = Niveau
-class-done = Terminé
+class-done = Réussi
 class-programs = Programmes par élève
 class-time = Temps médian
 class-hints = Indice demandé
 class-error = Erreur la plus fréquente
-class-seconds = { $seconds } s
-class-minutes = { $minutes } min { $seconds }
+class-seconds = { $seconds } s
+class-minutes = { $minutes } min { $seconds }
 class-few-levels = { $count ->
-        [one] 1 autre niveau, ouvert par moins de { $fewest } élèves, n’est pas détaillé.
+        [one] { $count } autre niveau, ouvert par moins de { $fewest } élèves, n’est pas détaillé.
        *[other] { $count } autres niveaux, ouverts par moins de { $fewest } élèves, ne sont pas détaillés.
     }
 

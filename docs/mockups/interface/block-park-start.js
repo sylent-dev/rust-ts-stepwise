@@ -7,7 +7,7 @@ const PARK_STARTS = {
   over: { name: "Files held over the window", says: "Lâche les fichiers ici.", note: "Rien n’est envoyé : les fichiers restent sur cet ordinateur.", button: "Choisir les fichiers" },
   ready: { name: "Every file is a journal", number: 20, says: "journaux prêts", button: "Commencer", isReady: true },
   some: { name: "Some are left out, a line for each reason", number: 17, says: "journaux prêts", notes: ["2 fichiers laissés de côté : ce ne sont pas des journaux, ou ils sont abîmés.", "1 journal laissé de côté : il a été modifié après son export."], button: "Commencer", isReady: true },
-  few: { name: "Too few for a class", number: 2, says: "journaux", note: "Il en faut au moins 3, pour que personne ne soit reconnu.", button: "Ajouter des fichiers" },
+  few: { name: "Too few for a class", number: 2, says: "journaux", notes: ["Il en faut au moins 3, pour que personne ne soit reconnu.", "1 fichier laissé de côté : ce n’est pas un journal, ou il est abîmé."], button: "Ajouter des fichiers" },
   none: { name: "Not one journal", number: 0, says: "journal", notes: ["1 fichier laissé de côté : ce n’est pas un journal, ou il est abîmé.", "Un journal vient du jeu. Son nom ressemble à stepwise-a7f3c2.json."], button: "Choisir d’autres fichiers" },
 };
 function writeStart(panel, key) {

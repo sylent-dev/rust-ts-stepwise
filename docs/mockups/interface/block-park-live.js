@@ -54,7 +54,7 @@ function drawParkNow() {
   countInFilm(screen.querySelector(".check-panel"), time);
   screen.classList.toggle("is-waiting", Boolean(parkLive.start));
   screen.classList.toggle("is-read-in", parkLive.start === "ready");
-  screen.querySelector(".class-foot span").textContent = parkLive.start === "arrives" ? "Aucun journal pour le moment" : `${CLASS_SAMPLE.journals} journaux`;
+  screen.querySelector(".class-foot span").textContent = parkLive.start === "arrives" ? "Aucun journal pour l’instant" : `${CLASS_SAMPLE.journals} journaux`;
   screen.classList.toggle("is-playing", time < PARK.ends);
   const bar = screen.parentElement.querySelector(".park-time");
   bar.querySelector("input").value = Math.min(time, PARK.ends);

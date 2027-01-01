@@ -37,6 +37,16 @@ describe('the files of a class', () => {
 		expect(await readFiles([unread, folder])).toEqual(['no-journal', 'no-journal']);
 	});
 
+	it('are read whatever one of them holds, a journal made to fail included', async () => {
+		const journal = journalOf(1, []);
+		const [good] = await exported(journal);
+		const deep = JSON.stringify({ ...journal, format: 2, events: 'DEEP' }).replace(
+			'"DEEP"',
+			'['.repeat(20_000) + ']'.repeat(20_000)
+		);
+		expect(good && (await readFiles([fileOf(deep), good]))).toEqual(['no-journal', journal]);
+	});
+
 	it('add those given later, and say why the last ones alone are left out', () => {
 		const [one, other] = [journalOf(1, []), journalOf(2, [])];
 		const first = withFiles(NO_FILES, [one, 'changed']);
