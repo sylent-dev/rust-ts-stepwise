@@ -202,8 +202,9 @@
 <script src="interface/section-keys.js"></script>
 <script>Promise.all([drawingsLoaded, diplomaLoaded, manualTextsLoaded]).then(() => {
   render();
+  goToPlace();
   // The name is aligned on the measured capitals of its font: draw again once the fonts have loaded.
-  document.fonts.ready.then(render);
+  document.fonts.ready.then(() => { render(); goToPlace(); });
 });</script>
 </body>
 </html>

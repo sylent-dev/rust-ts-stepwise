@@ -20,7 +20,7 @@ const VARIANTS = {
   cardborder: { label: "Border", near: "card", redraws: () => dressCards(), options: CARD_BORDERS, fallback: "ink" },
   classcase: { label: "Title in", near: "card", redraws: () => dressCards(), options: { written: "34 · Small letters", capitals: "35 · Capitals" }, fallback: "written" },
   ...Object.fromEntries([
-    ["classfont", "--class-title-font", "Title, font", "Fredoka"], ["classcountsfont", "--class-counts-font", "What is counted, font", "Nunito"],
+    ["classfont", "--class-title-font", "Title, font", "Fredoka"], ["classcountsfont", "--class-counts-font", "Counted, font", "Nunito"],
     ["cardnumberfont", "--card-number-font", "Number, font", "Fredoka"], ["cardlikefont", "--card-like-font", "Last lines, font", "Nunito"],
   ].map(([key, variable, label, fallback]) => [key, { label, near: "card", select: true, variable, options: CARD_FONTS, fallback }])),
   cardline: { label: "Card, border", near: "card", variable: "--card-line", range: { min: 0, max: 8, step: .25 }, fallback: "2" },
@@ -33,6 +33,7 @@ const VARIANTS = {
   ].map(([key, label, min, max, step, fallback]) => [key, { label, near: "cardspaces", variable: `--${key}`, range: { min, max, step }, fallback: String(fallback) }])),
   ...Object.fromEntries([
     ["cardtitle", "Title", 4, 11, .25, 6.75], ["cardcounts", "What is counted", 2.5, 7, .1, 4.1], ["cardnumber", "Number", 10, 24, .5, 15], ["cardlike", "Last lines", 2, 5, .1, 2.9], ["cardprogress", "Progress, thickness", .4, 2.4, .1, 1],
+    ["cardtitleweight", "Title, weight", 600, 800, 100, 600], ["cardcountsweight", "What is counted, weight", 600, 800, 100, 600],
   ].map(([key, label, min, max, step, fallback]) => [key, { label, near: "cardsizes", variable: `--${key}`, range: { min, max, step }, fallback: String(fallback) }])),
   classband: { label: "Band", near: "class", options: { amber: "16 · Amber", quiet: "17 · Quiet", grade: "18 · Takes the color of the result" }, fallback: "quiet" },
   classplace: { label: "Place", near: "class", options: { cells: "19 · Words and nine cells", words: "20 · Words alone" }, fallback: "words" },
@@ -63,6 +64,24 @@ const keepInAddress = () => {
   clearTimeout(settling);
   settling = setTimeout(() => fetch(location.href, { method: "HEAD" }).catch(() => {}), 600);
 };
+// A page opened before the mock-up changed reads it again when the owner comes back to it: its address keeps the
+// choices. `touch interface.html` tells it, whatever the file that changed.
+const readOn = Date.parse(document.lastModified);
+window.addEventListener("focus", async () => {
+  const answer = await fetch(location.pathname, { method: "HEAD" }).catch(() => undefined);
+  if (Date.parse(answer?.headers.get("Last-Modified")) > readOn) location.reload();
+});
+// The sections are drawn too late for the browser to go by itself to the one of the address, or back to where a page
+// read again was: done after each of the first drawings, unless the owner has scrolled in between.
+const isReadAgain = performance.getEntriesByType("navigation")[0]?.type === "reload";
+window.addEventListener("pagehide", () => sessionStorage.setItem("mockup-scrolled", scrollY));
+let placedAt;
+function goToPlace() {
+  if (placedAt !== undefined && scrollY !== placedAt) return;
+  if (isReadAgain) window.scrollTo(0, Number(sessionStorage.getItem("mockup-scrolled")));
+  else if (location.hash) document.querySelector(location.hash)?.scrollIntoView();
+  placedAt = scrollY;
+}
 const applyVariables = () => {
   for (const [key, variant] of Object.entries(VARIANTS)) {
     if (variant.variable) document.documentElement.style.setProperty(variant.variable, chosen[key] + (variant.unit ?? ""));
