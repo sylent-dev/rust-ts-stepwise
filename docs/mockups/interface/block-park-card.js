@@ -2,7 +2,7 @@
 // layouts and its borders to choose from, and the card alone, large, in its states. What was counted comes first, the
 // part of the vehicle after it. Its style is block-park-card.css.
 const CARD_LAYOUTS = {
-  riddle: { name: "89 · The riddle", text: "The number first. What does it count? The part is the clue, and the button writes the answer in the blank." },
+  riddle: { name: "89 · The riddle", text: "The number first. What does it count? The part is the clue, and the card grows with the answer." },
   swapped: { name: "83 · Swapped", text: "What is counted is the title, the part a small line over it." },
   takeover: { name: "84 · The number takes over", text: "What is counted fills the card, then the number pushes it down and takes its place. The part is a label." },
   poster: { name: "85 · Poster", text: "White on ink, the number as wide as the card." },
@@ -24,7 +24,7 @@ const CARD_WORDS = {
   walls: ["Votre robot a touché", "murs", "Contrôler les pare-chocs"],
 };
 const cardPanel = () => `<div class="check-cells" aria-hidden="true">${CLASS_CHECKS.map(() => "<i></i>").join("")}</div><p class="check-place"></p>
-  <div class="card-lines"><p class="card-part"></p><p class="card-counts"></p><p class="card-before"></p><p class="card-answer"><span class="card-room"></span><span class="card-number"></span></p><p class="card-after"></p><p class="card-answers"><span></span></p><p class="card-like"></p></div>
+  <div class="card-lines"><p class="card-part"></p><p class="card-counts"></p><p class="card-before"></p><p class="card-answer"><span class="card-room"></span><span class="card-number"></span></p><p class="card-after"></p><p class="card-answers"></p><p class="card-like"></p></div>
   <button type="button" class="goal-go check-go" data-class="next"><span class="is-plain"></span><span class="is-of-part"></span></button>`;
 // `isStill`: the number is written at once, without counting up to it.
 function writeCard(panel, step, { isStill = classStill(), layout = panel.parentElement.dataset.layout } = {}) {
@@ -33,7 +33,7 @@ function writeCard(panel, step, { isStill = classStill(), layout = panel.parentE
   const [before, after, button] = CARD_WORDS[check.key];
   // An error is told by its name in Python, as the learners have met it.
   const name = check.key === "star" ? "NameError" : check.name;
-  // The riddle always shows a number, and its blank takes what it counts, or the name that it is about.
+  // The riddle always shows a number; its answer is what it counts, or the name that it is about.
   const isRiddle = layout === "riddle";
   const isNamed = Boolean(name) && !isRiddle;
   const answer = isNamed ? name : classDigits(check.value);
@@ -46,7 +46,7 @@ function writeCard(panel, step, { isStill = classStill(), layout = panel.parentE
   panel.style.setProperty("--char-wide", isNamed ? .61 : .57);
   for (const [place, text] of Object.entries({
     ".check-place": `Point de contrôle ${at + 1} / ${CLASS_CHECKS.length}`, ".card-part": check.part, ".card-counts": check.counts, ".card-before": before, ".card-after": isNamed ? after : after.replace(/^\d+ /, ""),
-    ".card-room": answer, ".card-number": answer, ".card-answers span": name ?? check.label, ".card-like": inFrench(check.like), ".is-plain": shown ? next : "Contrôler", ".is-of-part": shown ? next : button,
+    ".card-room": answer, ".card-number": answer, ".card-answers": name ?? check.label, ".card-like": inFrench(check.like), ".is-plain": shown ? next : "Contrôler", ".is-of-part": shown ? next : button,
   })) panel.querySelector(place).textContent = text;
   panel.querySelectorAll(".check-cells i").forEach((cell, index) => { cell.className = index < at || index === at && shown ? "is-done" : index === at ? "is-here" : ""; });
   // In the riddle, the number is there from the start: it counts up as its card comes in, the first with the film.
