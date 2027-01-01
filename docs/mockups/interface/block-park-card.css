@@ -1,13 +1,21 @@
 /* The card of a point of the inspection (step 27k4), in the film and alone: as high as what it says, its foot always
-   at the same place, written from the left. Its sizes and its spaces are those of the sliders (page.js). */
+   at the same place. Its sizes and its spaces are those of the sliders (page.js). */
 .park-stage { --stage-px: .078125cqw; }
 .park-stage .check-panel { --round: calc(var(--card-corners) * 1cqh); --line: calc(var(--card-line) * var(--line-px, var(--stage-px))); --shade: 0 1cqh 2cqh rgb(58 85 112 / .2), 0 3cqh 7cqh rgb(58 85 112 / .3);
   inset: auto 3cqw 5cqh auto; width: calc(var(--card-width) * 1cqw); background: #fff; color: var(--world-ink); text-align: left; border-radius: var(--round); outline: var(--line) solid var(--world-ink); box-shadow: var(--shade); }
-.park-stage .card-lines { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; align-items: flex-start; padding: calc((var(--cardtop) + var(--cardprogress) + var(--cardontitle)) * 1cqh) calc(var(--cardaside) * 1cqw) calc(var(--cardongo) * 1cqh); }
+.park-stage .card-lines { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; align-items: var(--across); text-align: var(--across); padding: calc((var(--cardtop) + var(--cardprogress) + var(--cardontitle)) * 1cqh) calc(var(--cardaside) * 1cqw) calc(var(--cardongo) * 1cqh); }
+:root { --across: center; }
+:root[data-cardalign="left"] { --across: start; }
+:root[data-cardalign="right"] { --across: end; }
 .card-lines > * { transform-origin: 0 0; text-wrap: balance; }
 .park-stage .card-clue { font: var(--cardclueweight) calc(var(--cardclue) * 1cqh)/1.1 var(--card-clue-font), var(--font-name); }
 /* As large as its slider says, within the width of the card. */
-.park-stage .card-number { margin: calc(var(--cardonnumber) * 1cqh) 0 0 -.03em; font: var(--weight-strong) min(calc(var(--cardnumber) * 1.7cqh), calc((var(--card-width) - 2 * var(--cardaside)) * 1cqw / (var(--chars) * .57)))/1 var(--card-number-font), var(--font-name); }
+.park-stage .card-number { margin: calc(var(--cardonnumber) * 1cqh) 0 0; font: var(--weight-strong) min(calc(var(--cardnumber) * 1.7cqh), calc((var(--card-width) - 2 * var(--cardaside)) * 1cqw / (var(--chars) * .57)))/1 var(--card-number-font), var(--font-name); }
+.card-number::before { content: attr(data-room); display: block; height: 0; overflow: hidden; visibility: hidden; }
+.card-number span { display: flex; width: 0; white-space: nowrap; }
+/* Its first digit under the first letter of the clue. */
+:root[data-cardalign="left"] .park-stage .card-number { margin-left: -.03em; }
+:root[data-cardalign="right"] .card-number span { justify-content: flex-end; margin-left: auto; }
 .park-stage .card-answer { margin-top: calc(var(--cardonanswer) * 1cqh); font: var(--cardanswerweight) calc(var(--cardanswer) * 1cqh)/var(--cardanswerline) var(--card-answer-font), var(--font-name); }
 .check-panel:not(.is-shown) .card-answer { display: none; }
 :root[data-classcase="capitals"] .card-clue { text-transform: uppercase; }

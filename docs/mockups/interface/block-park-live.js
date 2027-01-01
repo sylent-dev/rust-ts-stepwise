@@ -30,7 +30,7 @@ function showParkCard(screen, part, time) {
 // The first number counts up while its card comes in, from the time of the film alone.
 function countInFilm(panel, time) {
   if (parkLive.step > 0) return;
-  panel.querySelector(".card-number").textContent = classDigits(Math.round(CLASS_CHECKS[0].value * PARK_EASE.out(partAt(time, [PARK.card[0] + .25, PARK.ends - .2]))));
+  panel.querySelector(".card-number span").textContent = classDigits(Math.round(CLASS_CHECKS[0].value * PARK_EASE.out(partAt(time, [PARK.card[0] + .25, PARK.ends - .2]))));
 }
 // The picture of a moment, in the size that its canvas has on the screen.
 function paintPark(canvas, moment) {

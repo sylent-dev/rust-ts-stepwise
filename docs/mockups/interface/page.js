@@ -18,6 +18,7 @@ const VARIANTS = {
   boardsun: { label: "Sun, how far it comes in", near: "film", redraws: () => redrawBoards(), range: { min: .6, max: 2.8, step: .1 }, fallback: "2.3" },
   boardhaze: { label: "Sun, softness", near: "film", redraws: () => redrawBoards(), range: { min: 0, max: 25, step: 1 }, fallback: "7" },
   cardborder: { label: "Border", near: "card", redraws: () => dressCards(), options: CARD_BORDERS, fallback: "under" },
+  cardalign: { label: "Align", near: "card", redraws: () => dressCards(), options: { left: "94 · Left", center: "95 · Center", right: "96 · Right" }, fallback: "center" },
   classcase: { label: "Clue in", near: "card", redraws: () => dressCards(), options: { written: "34 · Small letters", capitals: "35 · Capitals" }, fallback: "written" },
   ...Object.fromEntries([
     ["cardcluefont", "--card-clue-font", "Clue, font", "Barlow Condensed"], ["cardanswerfont", "--card-answer-font", "Answer, font", "Barlow Condensed"],
@@ -28,7 +29,7 @@ const VARIANTS = {
   cardwidth: { label: "Card, width", near: "card", variable: "--card-width", redraws: () => drawParkNow(), range: { min: 24, max: 38, step: .5 }, fallback: "33" },
   ...Object.fromEntries([
     ["cardtop", "Top → progress", 0, 5, .1, 2], ["cardontitle", "Progress → clue", 0, 8, .1, 2.2], ["cardonnumber", "Clue → number", -5, 8, .1, 4], ["cardonanswer", "Number → answer", -5, 8, .1, -2],
-    ["cardongo", "Text → button", 0, 8, .1, 3], ["cardaside", "Left edge → text", 1, 5, .1, 2.4],
+    ["cardongo", "Text → button", 0, 8, .1, 3], ["cardaside", "Edges → text", 1, 5, .1, 2.4],
     ["cardanswerline", "Answer, between its lines", .8, 1.6, .05, 1.15],
   ].map(([key, label, min, max, step, fallback]) => [key, { label, near: "cardspaces", variable: `--${key}`, range: { min, max, step }, fallback: String(fallback) }])),
   ...Object.fromEntries([
