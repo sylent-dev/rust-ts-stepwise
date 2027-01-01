@@ -23,8 +23,8 @@ const VARIANTS = {
     ["cardcluefont", "--card-clue-font", "Clue, font", "Barlow Condensed"], ["cardanswerfont", "--card-answer-font", "Answer, font", "Barlow Condensed"],
     ["cardnumberfont", "--card-number-font", "Number, font", "Fredoka"],
   ].map(([key, variable, label, fallback]) => [key, { label, near: "card", select: true, variable, options: CARD_FONTS, fallback }])),
+  cardround: { label: "Border radius", near: "card", variable: "--card-corners", range: { min: 0, max: 10, step: .1 }, fallback: "2.4" },
   cardline: { label: "Card, border", near: "card", variable: "--card-line", range: { min: 0, max: 8, step: .25 }, fallback: "2" },
-  cardround: { label: "Card, corners", near: "card", variable: "--card-corners", range: { min: 0, max: 6, step: .1 }, fallback: "2.4" },
   cardwidth: { label: "Card, width", near: "card", variable: "--card-width", redraws: () => drawParkNow(), range: { min: 24, max: 38, step: .5 }, fallback: "33" },
   ...Object.fromEntries([
     ["cardtop", "Top → progress", 0, 5, .1, 2], ["cardontitle", "Progress → clue", 0, 8, .1, 2.2], ["cardonnumber", "Clue → number", -5, 8, .1, 4], ["cardonanswer", "Number → answer", -5, 8, .1, -2],

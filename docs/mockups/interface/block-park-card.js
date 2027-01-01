@@ -30,8 +30,10 @@ function writeCard(panel, step, { isStill = classStill() } = {}) {
   if (!isStill && !shown && step > 0) countUp(number, check.value, 700);
 }
 // The card inspected: it grows upward, its button staying under the pointer, and each line goes from where it was to
-// its new place.
+// its new place. Once there is room, the answer comes down from under the number, which hides what isn't out yet.
 const CARD_GROWS = { duration: 420, easing: "cubic-bezier(.3, 1.25, .5, 1)" };
+const ANSWER_COMES = { duration: 480, delay: 240, easing: "cubic-bezier(.2, .7, .2, 1)", fill: "backwards" };
+const ANSWER_FROM = [{ opacity: 0, transform: "translateY(-100%)", clipPath: "inset(100% -1em -.3em -1em)" }, { opacity: 1, transform: "none", clipPath: "inset(0 -1em -.3em -1em)" }];
 function inspectCard(panel, step) {
   const linesOf = () => new Map([...panel.querySelectorAll(".card-lines > *")].filter(line => line.offsetHeight).map(line => [line, { left: line.offsetLeft, top: line.offsetTop, size: parseFloat(getComputedStyle(line).fontSize) }]));
   const [lines, high] = [linesOf(), panel.offsetHeight];
@@ -40,7 +42,7 @@ function inspectCard(panel, step) {
   panel.animate([{ height: `${high}px` }, { height: `${panel.offsetHeight}px` }], CARD_GROWS);
   for (const [line, { left, top, size }] of linesOf()) {
     const was = lines.get(line);
-    line.animate(was ? [{ transform: `translate(${was.left - left}px, ${was.top - top}px) scale(${was.size / size})` }, { transform: "none" }] : [{ opacity: 0 }, { opacity: 1 }], was ? CARD_GROWS : { duration: 260, delay: 120, fill: "backwards" });
+    line.animate(was ? [{ transform: `translate(${was.left - left}px, ${was.top - top}px) scale(${was.size / size})` }, { transform: "none" }] : ANSWER_FROM, was ? CARD_GROWS : ANSWER_COMES);
   }
 }
 
