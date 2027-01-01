@@ -16,7 +16,7 @@ function writeCard(panel, step, { isStill = classStill() } = {}) {
   const at = Math.floor(step / 2);
   const isLast = at === CLASS_CHECKS.length - 1;
   const number = panel.querySelector(".card-number");
-  panel.className = `check-panel ${shown ? "is-shown" : ""} ${check.name ? "is-named" : ""}`;
+  panel.className = `check-panel ${shown ? "is-shown" : ""}`;
   panel.dataset.step = step;
   // Any number on the way to the last one holds in the width of the card.
   panel.style.setProperty("--chars", classDigits(check.value).length);

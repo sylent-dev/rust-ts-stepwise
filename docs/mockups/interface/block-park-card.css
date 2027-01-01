@@ -9,7 +9,6 @@
 /* As large as its slider says, within the width of the card. */
 .park-stage .card-number { margin: calc(var(--cardonnumber) * 1cqh) 0 0 -.03em; font: var(--weight-strong) min(calc(var(--cardnumber) * 1.7cqh), calc((var(--card-width) - 2 * var(--cardaside)) * 1cqw / (var(--chars) * .57)))/1 var(--card-number-font), var(--font-name); }
 .park-stage .card-answer { margin-top: calc(var(--cardonanswer) * 1cqh); font: var(--cardanswerweight) calc(var(--cardanswer) * 1cqh)/var(--cardanswerline) var(--card-answer-font), var(--font-name); }
-.park-stage .is-named .card-answer { font-size: calc(var(--cardanswer) * 1.3cqh); }
 .check-panel:not(.is-shown) .card-answer { display: none; }
 :root[data-classcase="capitals"] .card-clue { text-transform: uppercase; }
 .app-window .park-stage button.check-go { border-radius: 0 0 var(--round) var(--round); }
