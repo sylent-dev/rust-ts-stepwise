@@ -10,8 +10,7 @@
 .park-stage .card-number { margin: calc(var(--cardonnumber) * 1cqh) 0 0 -.03em; font: var(--weight-strong) min(calc(var(--cardnumber) * 1.7cqh), calc((var(--card-width) - 2 * var(--cardaside)) * 1cqw / (var(--chars) * .57)))/1 var(--card-number-font), var(--font-name); }
 .park-stage .card-answer { margin-top: calc(var(--cardonanswer) * 1cqh); font: var(--cardanswerweight) calc(var(--cardanswer) * 1cqh)/var(--cardanswerline) var(--card-answer-font), var(--font-name); }
 .park-stage .is-named .card-answer { font-size: calc(var(--cardanswer) * 1.3cqh); }
-.park-stage .card-like { margin-top: calc(var(--cardonlike) * 1cqh); color: #5b6675; font: 600 calc(var(--cardlike) * 1cqh)/var(--cardlikeline) var(--card-like-font), var(--font-text); }
-.check-panel:not(.is-shown) :is(.card-answer, .card-like) { display: none; }
+.check-panel:not(.is-shown) .card-answer { display: none; }
 :root[data-classcase="capitals"] .card-clue { text-transform: uppercase; }
 .app-window .park-stage button.check-go { border-radius: 0 0 var(--round) var(--round); }
 

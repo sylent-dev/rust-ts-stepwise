@@ -8,7 +8,7 @@ const CARD_BORDERS = {
 };
 const CARD_STATES = [["Before the button", 0], ["The most frequent error, the last point", 17], ["Once inspected", 1]];
 const cardPanel = () => `<div class="check-cells" aria-hidden="true">${CLASS_CHECKS.map(() => "<i></i>").join("")}</div><p class="check-place"></p>
-  <div class="card-lines"><p class="card-clue"></p><p class="card-number"></p><p class="card-answer"></p><p class="card-like"></p></div>
+  <div class="card-lines"><p class="card-clue"></p><p class="card-number"></p><p class="card-answer"></p></div>
   <button type="button" class="goal-go check-go" data-class="next"><span></span></button>`;
 // `isStill`: the number is written at once, without counting up to it.
 function writeCard(panel, step, { isStill = classStill() } = {}) {
@@ -22,7 +22,7 @@ function writeCard(panel, step, { isStill = classStill() } = {}) {
   panel.style.setProperty("--chars", classDigits(check.value).length);
   for (const [place, text] of Object.entries({
     ".check-place": `Point de contrôle ${at + 1} / ${CLASS_CHECKS.length}`, ".card-clue": check.part, ".card-number": classDigits(check.value), ".card-answer": check.name ?? check.label,
-    ".card-like": inFrench(check.like), ".check-go span": !shown ? "Contrôler" : isLast ? "Voir le rapport" : "Point suivant",
+    ".check-go span": !shown ? "Contrôler" : isLast ? "Voir le rapport" : "Point suivant",
   })) panel.querySelector(place).textContent = text;
   panel.querySelectorAll(".check-cells i").forEach((cell, index) => { cell.className = index < at || index === at && shown ? "is-done" : index === at ? "is-here" : ""; });
   // The number counts up as its card comes in, the first one with the film.
