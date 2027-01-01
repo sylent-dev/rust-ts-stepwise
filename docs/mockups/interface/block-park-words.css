@@ -1,0 +1,17 @@
+/* The words of the robot (step 27k4): the card becomes its speech bubble, its tail toward the eyes of the robot. */
+.card-words, .card-tail, .is-talking :is(.card-lines, .check-cells), .is-talking.is-last .check-go { display: none; }
+.park-stage .is-talking .card-words { display: block; margin: auto 0; padding: 4.6cqh 1.8cqw 5cqh; text-align: center; text-wrap: balance; font: 800 6.8cqh/1.18 var(--card-answer-font), var(--font-name); }
+.park-stage .is-talking .card-tail { display: block; position: absolute; z-index: -1; right: calc(100% - 1px); top: 3.4cqh; width: 4.4cqw; height: 7cqh; filter: drop-shadow(0 .8cqh 1cqh rgb(58 85 112 / .3)); }
+.card-tail::before { content: ""; position: absolute; inset: 0; background: #fff; clip-path: polygon(100% 0, 0 38%, 100% 100%); }
+/* Its last word has no button: the bubble goes up to its eyes. */
+.park-stage .is-talking.is-last { bottom: 38cqh; }
+.park-stage .is-last .card-words { padding-block: 4.6cqh 5cqh; font-size: 8.6cqh; }
+
+/* The three moments of each way. */
+.words-row { display: grid; grid-template-columns: repeat(3, 418px); gap: 8px 13px; margin-bottom: 20px; cursor: pointer; }
+.words-row > p { grid-column: 1 / -1; margin: 0; color: #dee2e6; }
+.words-row p button { margin-right: 6px; padding: 5px 10px; background: #2b3035; border: 1px solid #495057; border-radius: 6px; color: #dee2e6; font: inherit; cursor: pointer; }
+:root[data-parkend="beside"] [data-words="beside"] > p button,
+:root[data-parkend="face"] [data-words="face"] > p button { background: #ffb300; border-color: #ffb300; color: #222935; }
+.app-window.words-window { width: 418px; height: 206px; }
+.words-window .class-stage { height: 100cqh; }

@@ -17,7 +17,7 @@ const VARIANTS = {
   filmpace: { label: "Film, speed", near: "film", unit: " ×", range: { min: .5, max: 1.6, step: .05 }, fallback: "1" },
   boardsun: { label: "Sun, how far it comes in", near: "film", redraws: () => redrawBoards(), range: { min: .6, max: 2.8, step: .1 }, fallback: "2.3" },
   boardhaze: { label: "Sun, softness", near: "film", redraws: () => redrawBoards(), range: { min: 0, max: 25, step: 1 }, fallback: "7" },
-  cardreport: { label: "Report", near: "report", redraws: () => dressReport(), options: Object.fromEntries(Object.entries(CARD_REPORTS).map(([key, { name }]) => [key, name])), fallback: "list" },
+  parkend: { label: "Its last words", near: "words", redraws: () => dressWords(), options: Object.fromEntries(Object.entries(PARK_ENDS).map(([key, { name }]) => [key, name])), fallback: "face" },
   cardalign: { label: "Align", near: "card", redraws: () => dressCards(), options: { left: "94 · Left", center: "95 · Center", right: "96 · Right" }, fallback: "center" },
   classcase: { label: "Clue in", near: "card", redraws: () => dressCards(), options: { written: "34 · Small letters", capitals: "35 · Capitals" }, fallback: "written" },
   ...Object.fromEntries([

@@ -75,7 +75,7 @@ const styleRow = (key, name) => `<div class="story-style"><p><b>${name}</b></p>$
 const BOARD_BLOCKS = [() => storyCards(STORY_PARTS, { ...SKETCH_STYLES.boardwhite, line: Number(chosen.robotline) })];
 SECTIONS.push(["The robot parks, ready for its inspection", () => `${sketchDefinitions()}
   <p class="motion-intro">The board on white (52), filmed two ways. The shutter goes up, the robot comes in from behind, parks, and the shutter comes down halfway behind it; the camera goes from afar to the robot, the hood opens while the card of the first point comes up from the bottom. It plays once: the robot then stays parked, and the nine cards follow each other, by a click or Enter, its button first, then the next point. The bar under the window stops the film anywhere.</p>
-  <div class="page-tabs near-controls">${controls("report")}${controls("film")}</div>
+  <div class="page-tabs near-controls">${controls("words")}${controls("film")}</div>
   <ul class="park-cameras">${Object.values(PARK_CAMERAS).map(({ name, text }) => `<li><b>${name}</b> ${text}</li>`).join("")}</ul>
   <div class="page-slot"><span>1280 × 720, live</span>${parkWindow()}</div>
   <details class="story-leads"><summary>Set aside: a picture for each other point, the other styles, and the lead for the teaser of the Steam page</summary>

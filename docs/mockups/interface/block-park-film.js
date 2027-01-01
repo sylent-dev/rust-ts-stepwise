@@ -6,6 +6,8 @@ const PARK_START = -98;
 const PARK_EASE = { move: part => part < .5 ? 4 * part ** 3 : 1 - (2 - 2 * part) ** 3 / 2, out: part => 1 - (1 - part) ** 3, pop: part => 1 + 2.4 * (part - 1) ** 3 + 1.4 * (part - 1) ** 2 };
 const partAt = (time, [from, to]) => Math.min(Math.max((time - from) / (to - from), 0), 1);
 
+// Where the robot says its last words from: its eyes, face to face with the class.
+const parkFace = () => ({ ...parkClose(), turn: -17, tilt: 9, zoom: 4.3, at: [0, 15, 12] });
 // Where every film ends: near the robot, in the middle of the room that the card leaves.
 const parkClose = () => ({ turn: -30, tilt: 32, zoom: 3, at: [0, 17, -2], far: 420, side: -2 * (Number(chosen.cardwidth) + 3) });
 const PARK_CAMERAS = {
@@ -36,9 +38,11 @@ function parkCamera(time, name) {
   return { ...Object.fromEntries(["turn", "tilt", "zoom", "far", "side"].map(key => [key, along(shot => shot[key])])), at: [0, 1, 2].map(axis => along(shot => shot.at[axis])) };
 }
 
+const mixed = (from, to, part) => Array.isArray(from) ? from.map((value, index) => mixed(value, to[index], part)) : from + (to - from) * part;
 // A moment of the film. `checked` is how long ago its point was checked. Once parked, the robot stays still, as in any
-// inspection: only its eyes live.
-function parkAt(time, name, checked = Infinity) {
+// inspection: only its eyes live. `talked` is how long ago its last words started: its hood closes, and it looks at
+// the class, filmed as `end` says.
+function parkAt(time, name, checked = Infinity, { talked = 0, isHappy = false, end = chosen.parkend } = {}) {
   const { move, out, pop } = PARK_EASE;
   const [from, to] = PARK.drives;
   // It comes in at an even speed, then brakes.
@@ -55,12 +59,16 @@ function parkAt(time, name, checked = Infinity) {
   // The shutter goes all the way up, then stops halfway behind it: the sun comes in between its slats.
   const low = 31 * move(partAt(time, PARK.opens)) - (31 - SHUTTER.low) * move(partAt(time, PARK.shuts));
   const gazes = [[0, [0, 0]], [3.3, [0, 0]], [3.9, [.9, .5]], [5, [.9, .5]], [5.3, [0, 1.3]], [5.8, [0, 1.3]], [6.2, [.7, 0]]];
+  const turned = move(partAt(talked, [.2, .8]));
+  const camera = parkCamera(time, name);
+  const face = end === "face" ? parkFace() : camera;
+  const comes = move(partAt(talked, [.1, 1.5]));
   return {
-    camera: parkCamera(time, name), low, card: partAt(time, PARK.card),
+    camera: Object.fromEntries(Object.entries(camera).map(([key, value]) => [key, mixed(value, face[key], comes)])), low, card: partAt(time, PARK.card),
     robot: {
-      z, lean, lid, open: open ? 105 * pop(open) : 0,
+      z, lean, lid, open: open ? 105 * pop(open) * (1 - move(partAt(talked, [.1, .7]))) : 0,
       up: isDriving ? .3 * Math.abs(Math.sin(z * .8)) : 0,
-      gaze: [0, 1].map(axis => alongKeys(gazes.map(([at, gaze]) => [at, gaze[axis]]), time)), mood: checked < 1.1 || time > 5.2 && time < 6 ? "wow" : "open",
+      gaze: mixed([0, 1].map(axis => alongKeys(gazes.map(([at, gaze]) => [at, gaze[axis]]), time)), [.35, 0], turned), mood: isHappy ? "happy" : checked < 1.1 || time > 5.2 && time < 6 ? "wow" : "open",
     },
   };
 }
