@@ -1,6 +1,6 @@
 // The second family of the storyboard: manga.
 SKETCH_STYLES.manga = {
-  ink: "#0c0c0f", line: 6.5, far: 105, ridge: "#fff",
+  ink: "#0c0c0f", line: 6.5, far: 105,
   paint: (color, light) => color === PAINTS.yellow ? { fill: PAINTS.yellow, over: light > .5 ? "" : "url(#tone-light)" }
     : isDark(color) ? { fill: light > .6 ? "#3a3a42" : "#0c0c0f" } : { fill: "#fff", over: tierOf(light, [.5, .1], ["", "url(#tone-light)", "url(#tone-dark)"]) },
   back: (view, mood) => `<rect width="400" height="260" fill="#fff"/>${mood === "action"
@@ -34,7 +34,7 @@ SKETCH_STYLES.shonen = {
 // Kawaii: pastels, a plum ink, eyes full of stars, pink cheeks.
 SKETCH_STYLES.kawaii = {
   ...SKETCH_STYLES.manga,
-  ink: "#6d4070", line: 5.5, far: 150, ridge: "#8d6aa8", wall: "#ffd9e6", door: "#c9efe9", outside: "#bfe9ff", star: "#fff27a",
+  ink: "#6d4070", line: 5.5, far: 150, wall: "#ffd9e6", door: "#c9efe9", outside: "#bfe9ff", star: "#fff27a",
   paint: (color, light) => {
     const base = { "#ffffff": "#fffafc", "#3a4250": "#c3a6e6", "#2b3342": "#5d4a86", "#c3cad4": "#ffd0e0", "#d5dbe3": "#a9e8df", "#7d8798": "#ff9dbf", "#717782": "#ff9dbf", "#444c5a": "#b8a5ea", [PAINTS.yellow]: "#ffe06b" }[color] ?? color;
     return { fill: mix(base, "#b06ac0", tierOf(light, [.5, .1], [0, .1, .22])) };
@@ -46,7 +46,7 @@ SKETCH_STYLES.kawaii = {
 // Pen and ink: hatching line by line, a gray wash, a touch of amber: the slow manga, for adults.
 SKETCH_STYLES.pen = {
   ...SKETCH_STYLES.manga,
-  ink: "#17161a", line: 3, far: 120, ridge: "#f5f0e4", whole: "pen-hand", wall: "#e6dfd0", door: "#d2c9b6", outside: "#f8f4ea", star: "#f5f0e4",
+  ink: "#17161a", line: 3, far: 120, whole: "pen-hand", wall: "#e6dfd0", door: "#d2c9b6", outside: "#f8f4ea", star: "#f5f0e4",
   paint: (color, light) => color === PAINTS.yellow ? { fill: "#eeb23c", over: light > .5 ? "" : "url(#hatch-light)" }
     : isDark(color) ? { fill: light > .55 ? "#4d4b50" : "#29282d", over: "url(#hatch-white)" }
       : { fill: mix(luminance(color) > .8 ? "#fbf8f0" : "#d3cdc0", "#8d8880", tierOf(light, [.5, .1], [0, .16, .3])), over: tierOf(light, [.5, .1], ["", "url(#hatch-light)", "url(#hatch-cross)"]) },

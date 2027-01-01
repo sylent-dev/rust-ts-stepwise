@@ -36,7 +36,7 @@ const SUNNY_FLOOR = "#fffcf2";
 SKETCH_STYLES.board = boardOf(SKETCH_STYLES.lively, { ground: () => wholeRect("#ffcf5c"), under: softUnder("#8a5200"), lines: "#d0d8e2", sun: SUNNY_FLOOR, shade: softShade }, { wall: "#e3e8ee" });
 SKETCH_STYLES.boardwhite = boardOf(SKETCH_STYLES.lively, { ...SKETCH_STYLES.board.board, ground: () => wholeRect("#ffffff"), under: softUnder("#4a5a78") }, { wall: "#e3e8ee" });
 const mangaBoard = { under: printedUnder("board-dots"), lines: "#b9b9c0", sun: "#fff", shade: { fill: "url(#tone-light)", contact: "url(#tone-shadow)" } };
-SKETCH_STYLES.boardmanga = boardOf(SKETCH_STYLES.manga, { ...mangaBoard, ground: () => wholeRect("#ffffff") }, { wall: "#ffffff", ridge: "#fff" });
+SKETCH_STYLES.boardmanga = boardOf(SKETCH_STYLES.manga, { ...mangaBoard, ground: () => wholeRect("#ffffff") }, { wall: "#ffffff" });
 SKETCH_STYLES.boardmangaamber = boardOf(SKETCH_STYLES.manga, { ...mangaBoard, ground: () => wholeRect(PAINTS.yellow) }, { wall: "#ffffff" });
 SKETCH_STYLES.boardpen = boardOf(SKETCH_STYLES.pen, { ground: () => wholeRect("#f7f3e8"), under: printedUnder("board-hatch"), lines: "#c3bdae", sun: "#fffdf6", shade: { fill: "url(#hatch-sun)", contact: "url(#hatch-shadow)" } }, { whole: "pen-hand", line: 3 });
 

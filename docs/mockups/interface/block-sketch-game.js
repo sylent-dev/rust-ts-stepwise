@@ -1,6 +1,6 @@
 // The first family of the storyboard: the robot of the levels, in volume.
 SKETCH_STYLES.game = {
-  ink: INK, line: 6, far: 190, ridge: "#222935", wall: "#c3cad4",
+  ink: INK, line: 6, far: 190, wall: "#c3cad4",
   paint: (color, light) => ({ fill: mix(color, INK, tierOf(light, [.55, .1], [0, .12, .26])) }),
   back: view => `<rect width="400" height="260" fill="#f4f6f8"/>${view.grid("#d9e0e9")}${view.shadow(INK, `opacity=".16"`)}`,
   eye: (view, place, mood, way) => isLine(mood) ? eyeLines(view, place, mood, way, "#3fc3ff", 5) : view.face(view.oval(place, ...(mood === "wow" ? [3.7, 3.9] : [3, 3])), "#3fc3ff"),
@@ -15,7 +15,7 @@ SKETCH_STYLES.lively = {
 // The garage at night: two lamps, an amber one and a blue one, and the lights of the robot.
 SKETCH_STYLES.night = {
   ...SKETCH_STYLES.lively,
-  ink: "#06080c", line: 5.5, ridge: "#06080c", wall: "#2b3648", door: "#1c2430", outside: "#2459d6", star: PAINTS.yellow,
+  ink: "#06080c", line: 5.5, wall: "#2b3648", door: "#1c2430", outside: "#2459d6", star: PAINTS.yellow,
   paint: (color, light) => {
     const base = mix(color, "#0f1626", isDark(color) ? .3 : .34);
     return { fill: light > .55 ? mix(base, "#ffc44d", .34) : light > .1 ? base : mix(base, "#1f4fe0", .62) };
@@ -27,7 +27,7 @@ SKETCH_STYLES.night = {
 // Cut paper: sheets laid on each other, without ink, in the three paints of the game.
 SKETCH_STYLES.paper = {
   ...SKETCH_STYLES.lively,
-  ink: "#222935", line: 0, far: 210, ridge: "#6b7587", wall: "#f0dcc0", door: "#e4533f", outside: "#8fc9ea", star: PAINTS.yellow, filter: () => "paper-lift", whole: "paper-cut",
+  ink: "#222935", line: 0, far: 210, wall: "#f0dcc0", door: "#e4533f", outside: "#8fc9ea", star: PAINTS.yellow, filter: () => "paper-lift", whole: "paper-cut",
   paint: (color, light) => {
     const base = { "#ffffff": "#fffaf0", "#3a4250": "#33415c", "#2b3342": "#28344d", "#c3cad4": "#d9d3c7", "#d5dbe3": "#ffb300", "#7d8798": "#e4533f", "#444c5a": "#2459d6" }[color] ?? color;
     return { fill: mix(base, "#5a3d2b", tierOf(light, [.55, .1], [0, .1, .22])) };

@@ -101,12 +101,12 @@ function sketchView({ style, turn, tilt: tiltAsked, isWide = false, ...asked }) 
 }
 
 // The robot, its parts drawn from the farthest to the nearest. `open` is the angle of its hood, `apart` how far
-// the track on the side of the viewer has slid, `inside` what is under the hood, `above` what comes out of it, `mood` how it looks; `run` is how
-// far its tracks have run, and `body` the view of what leans when it brakes (all but its tracks).
+// the track on the side of the viewer has slid, `inside` what is under the hood, `above` what comes out of it, `mood`
+// how it looks, and `body` the view of what leans when it brakes (all but its tracks).
 const BAY = { half: 10, front: 0, back: -14, low: 9 };
 let solidRobot;
 const robotSolid = () => solidRobot ??= JSON.parse(DRAWINGS["robot-solid"]);
-function sketchRobot(view, { open = 0, apart = 0, up = 0, inside = "", above = "", flank = "", mood = "open", run = 0, body = view } = {}) {
+function sketchRobot(view, { open = 0, apart = 0, up = 0, inside = "", above = "", flank = "", mood = "open", body = view } = {}) {
   const { parts, eyes } = robotSolid();
   const raised = move => point => { const [x, y, z] = move ? move(point) : point; return [x, y + up, z]; };
   const angle = open * Math.PI / 180;
@@ -114,16 +114,6 @@ function sketchRobot(view, { open = 0, apart = 0, up = 0, inside = "", above = "
   const lifted = ([x, y, z]) => [x, 23 + (y - 23) * Math.cos(angle) + (z + 15) * Math.sin(angle), -15 + (z + 15) * Math.cos(angle) - (y - 23) * Math.sin(angle)];
   const side = view.turn > 0 ? -1 : 1;
   const slid = ([x, y, z]) => [x + side * apart, y, z];
-  // The ridges of a track, one after the other around it.
-  const ridges = (from, to, move) => Array.from({ length: 22 }, (_, index) => {
-    const around = 40 + 14 * Math.PI;
-    const along = (((index / 22 * around + run) % around) + around) % around;
-    const [z, y, normal] = along < 20 ? [along - 10, 14, [0, 1, 0]] : along < 20 + 7 * Math.PI ? (a => [10 + 7 * Math.sin(a), 7 + 7 * Math.cos(a), [0, Math.cos(a), Math.sin(a)]])((along - 20) / 7)
-      : along < 40 + 7 * Math.PI ? [30 + 7 * Math.PI - along, 0, [0, -1, 0]] : (a => [-10 - 7 * Math.sin(a), 7 - 7 * Math.cos(a), [0, -Math.cos(a), -Math.sin(a)]])((along - 40 - 7 * Math.PI) / 7);
-    const ends = [from, to].map(x => move([x, y, z * 1]));
-    return view.seen(normal, ends[0]) ? view.line(ends, view.style.ridge, view.style.ridgeLine ?? 2.4) : "";
-  }).join("");
-  const track = (part, move) => view.solid(part, move) + ridges(part.from + .6, part.to - .6, move);
   const [farTrack, nearTrack] = side > 0 ? [parts.trackLeft, parts.trackRight] : [parts.trackRight, parts.trackLeft];
   const wheels = [-10, 0, 10].map(z => [parts.wheel, parts.hub].map(part => view.solid(part, raised(([x, y, old]) => [side * (x + apart), y, old - 10 + z]))).join("")).join("");
   const [x, y] = eyes.middle;
@@ -142,7 +132,7 @@ function sketchRobot(view, { open = 0, apart = 0, up = 0, inside = "", above = "
     + body.line([...rim(23.1), rim(23.1)[0]], view.style.ink, Math.max(1, view.style.line * .5));
   const hidesAbove = view.seen([0, Math.cos(angle), -Math.sin(angle)], lifted([0, 24, -7.5]));
   const top = open ? bay() + (hidesAbove ? above + hood : hood + above) : hood;
-  return track(farTrack, raised()) + (fromBehind ? front : "") + body.solid(parts.body, raised()) + (fromBehind ? "" : front) + top + flank + track(nearTrack, raised(slid)) + wheels;
+  return view.solid(farTrack, raised()) + (fromBehind ? front : "") + body.solid(parts.body, raised()) + (fromBehind ? "" : front) + top + flank + view.solid(nearTrack, raised(slid)) + wheels;
 }
 // Boxes, tubes, and the engine, which fits whole under the hood.
 const boxOf = ([x, y, z], [width, height, depth], color) => ({ axis: "y", from: y, to: y + height, outline: { size: [width, depth], middle: [x, z], radius: 1 }, color });

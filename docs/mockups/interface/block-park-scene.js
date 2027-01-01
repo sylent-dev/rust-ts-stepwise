@@ -77,7 +77,7 @@ function drawPark(context, size, { camera: shot, low, robot }) {
   // From afar the ink is thinner, or it would fill the robot.
   const lineScale = Math.min(1, .34 + shot.zoom * .22);
   const base = SKETCH_STYLES.boardwhite;
-  const style = { ...base, line: Number(chosen.robotline) * lineScale, ridgeLine: 2.4 * lineScale, lineScale, eye: lookingEye({ iris: "#3fc3ff", pupil: INK, high: 4 * (1 - robot.lid * .92), gaze: robot.gaze }) };
+  const style = { ...base, line: Number(chosen.robotline) * lineScale, lineScale, eye: lookingEye({ iris: "#3fc3ff", pupil: INK, high: 4 * (1 - robot.lid * .92), gaze: robot.gaze }) };
   const view = canvasView(context, camera, style);
   const { board } = style;
   context.clearRect(0, 0, ...size);
