@@ -20,6 +20,7 @@ function writeCard(panel, step, { isStill = classStill() } = {}) {
   panel.dataset.step = step;
   // Any number on the way to the last one holds in the width of the card.
   panel.style.setProperty("--chars", classDigits(check.value).length);
+  panel.style.setProperty("--answer-chars", (check.name ?? check.label).length);
   for (const [place, text] of Object.entries({
     ".check-place": `Point de contrôle ${at + 1} / ${CLASS_CHECKS.length}`, ".card-clue": check.part, ".card-number span": classDigits(check.value), ".card-answer": check.name ?? check.label,
     ".check-go span": !shown ? "Contrôler" : isLast ? "Voir le rapport" : "Point suivant",

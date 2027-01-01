@@ -21,19 +21,19 @@ const VARIANTS = {
   cardalign: { label: "Align", near: "card", redraws: () => dressCards(), options: { left: "94 · Left", center: "95 · Center", right: "96 · Right" }, fallback: "center" },
   classcase: { label: "Clue in", near: "card", redraws: () => dressCards(), options: { written: "34 · Small letters", capitals: "35 · Capitals" }, fallback: "written" },
   ...Object.fromEntries([
-    ["cardcluefont", "--card-clue-font", "Clue, font", "Barlow Condensed"], ["cardanswerfont", "--card-answer-font", "Answer, font", "Barlow Condensed"],
+    ["cardcluefont", "--card-clue-font", "Clue, font", "Nunito"], ["cardanswerfont", "--card-answer-font", "Answer, font", "Nunito"],
     ["cardnumberfont", "--card-number-font", "Number, font", "Fredoka"],
   ].map(([key, variable, label, fallback]) => [key, { label, near: "card", select: true, variable, options: CARD_FONTS, fallback }])),
   cardround: { label: "Border radius", near: "card", variable: "--card-corners", range: { min: 0, max: 10, step: .1 }, fallback: "2.4" },
   cardline: { label: "Card, border", near: "card", variable: "--card-line", range: { min: 0, max: 8, step: .25 }, fallback: "2" },
   cardwidth: { label: "Card, width", near: "card", variable: "--card-width", redraws: () => drawParkNow(), range: { min: 24, max: 38, step: .5 }, fallback: "33" },
   ...Object.fromEntries([
-    ["cardtop", "Top → progress", 0, 5, .1, 2], ["cardontitle", "Progress → clue", 0, 8, .1, 2.2], ["cardonnumber", "Clue → number", -5, 8, .1, 4], ["cardonanswer", "Number → answer", -5, 8, .1, -2],
-    ["cardongo", "Text → button", 0, 8, .1, 3], ["cardaside", "Edges → text", 1, 5, .1, 2.4],
+    ["cardtop", "Top → progress", 0, 5, .1, 2], ["cardontitle", "Progress → clue", 0, 8, .1, 6.5], ["cardonnumber", "Clue → number", -5, 8, .1, 4], ["cardonanswer", "Number → answer", -5, 8, .1, -.5],
+    ["cardongo", "Text → button", 0, 8, .1, 6], ["cardaside", "Edges → text", 1, 5, .1, 2.4],
     ["cardanswerline", "Answer, between its lines", .8, 1.6, .05, 1.15],
   ].map(([key, label, min, max, step, fallback]) => [key, { label, near: "cardspaces", variable: `--${key}`, range: { min, max, step }, fallback: String(fallback) }])),
   ...Object.fromEntries([
-    ["cardclue", "Clue", 2.5, 9, .1, 5.5], ["cardanswer", "Answer", 3, 10, .1, 5.3], ["cardnumber", "Number", 10, 24, .5, 12], ["cardprogress", "Progress, thickness", .4, 2.4, .1, 1],
+    ["cardclue", "Clue", 2.5, 9, .1, 4.6], ["cardanswer", "Answer", 3, 10, .1, 4.6], ["cardnumber", "Number", 10, 24, .5, 12], ["cardprogress", "Progress, thickness", .4, 2.4, .1, 1],
     ["cardclueweight", "Clue, weight", 600, 800, 100, 800], ["cardanswerweight", "Answer, weight", 600, 800, 100, 800],
   ].map(([key, label, min, max, step, fallback]) => [key, { label, near: "cardsizes", variable: `--${key}`, range: { min, max, step }, fallback: String(fallback) }])),
   classband: { label: "Band", near: "class", options: { amber: "16 · Amber", quiet: "17 · Quiet", grade: "18 · Takes the color of the result" }, fallback: "quiet" },

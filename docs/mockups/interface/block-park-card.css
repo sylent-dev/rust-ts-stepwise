@@ -16,7 +16,8 @@
 /* Its first digit under the first letter of the clue. */
 :root[data-cardalign="left"] .park-stage .card-number { margin-left: -.03em; }
 :root[data-cardalign="right"] .card-number span { justify-content: flex-end; margin-left: auto; }
-.park-stage .card-answer { margin-top: calc(var(--cardonanswer) * 1cqh); font: var(--cardanswerweight) calc(var(--cardanswer) * 1cqh)/var(--cardanswerline) var(--card-answer-font), var(--font-name); }
+/* So is the answer: the name of a level stays on one line. */
+.park-stage .card-answer { margin-top: calc(var(--cardonanswer) * 1cqh); font: var(--cardanswerweight) min(calc(var(--cardanswer) * 1cqh), calc((var(--card-width) - 2 * var(--cardaside)) * 1cqw / (var(--answer-chars) * .55)))/var(--cardanswerline) var(--card-answer-font), var(--font-name); }
 .check-panel:not(.is-shown) .card-answer { display: none; }
 :root[data-classcase="capitals"] .card-clue { text-transform: uppercase; }
 .app-window .park-stage button.check-go { border-radius: 0 0 var(--round) var(--round); }
