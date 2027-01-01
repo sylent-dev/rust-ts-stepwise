@@ -6,26 +6,20 @@
 	import { levelMessage, type LevelEntry } from '#lib/levels/levels.ts';
 	import InlineText from '#lib/manual/inline-text.svelte';
 	import type { Section } from '#lib/manual/manual.ts';
-	import type { Journal } from '#lib/journal/journal.ts';
 	import { FEWEST_JOURNALS } from './class-files.ts';
-	import { classLevels, hardestLevels } from './level-numbers.ts';
+	import { type ClassLevels, hardestLevels, programsEach } from './level-numbers.ts';
 	import { averageText, errorName, timeText } from './texts.ts';
 
 	interface Props {
-		journals: readonly Journal[];
+		/** The numbers of the levels that the class opened. */
+		numbers: ClassLevels;
 		/** The levels of the website, in their order. */
 		levels: readonly LevelEntry[];
 		manual: readonly Section[];
 	}
 
-	let { journals, levels, manual }: Props = $props();
+	let { numbers, levels, manual }: Props = $props();
 
-	const numbers = $derived(
-		classLevels(
-			journals,
-			levels.map(({ name }) => name)
-		)
-	);
 	const hardest = $derived(hardestLevels(numbers.levels));
 	const numberOf = $derived(new Map(levels.map(({ name, number }) => [name, number])));
 </script>
@@ -53,7 +47,7 @@
 				<td>
 					<span class="share" style:--share={level.done / level.opened}></span>{level.done} / {level.opened}
 				</td>
-				<td>{averageText(level.programs)}</td>
+				<td>{averageText(programsEach(level))}</td>
 				<td>{level.time === undefined ? '–' : timeText(level.time)}</td>
 				<td>{level.hints}</td>
 				<td>

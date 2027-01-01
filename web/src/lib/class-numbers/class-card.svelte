@@ -1,12 +1,15 @@
 <!-- The card that the page of the numbers of the class projects (see Numbers of the class in
      specs.md): a white sheet, the same in both themes, as high as what it says, its button along its
-     bottom. Its sizes follow the window, so that it is read from the back of a classroom: `cqw` and
-     `cqh` are a hundredth of the width and of the height of the stage that holds it, which is a
-     container. They were tuned by eye by the owner on the mock-up, and aren't on the scale of the
-     design system (see Exceptions in docs/design-system.md). -->
+     bottom. It is the same card from the files to the report, which moves from what it said to what
+     it says (card-motion.ts), so that its button keeps the keyboard. Its sizes follow the window, so
+     that it is read from the back of a classroom: `cqw` and `cqh` are a hundredth of the width and
+     of the height of the stage that holds it, which is a container. They were tuned by eye by the
+     owner on the mock-up, and aren't on the scale of the design system (see Exceptions in
+     docs/design-system.md). -->
 <script lang="ts">
-	import type { Snippet } from 'svelte';
+	import { type Snippet, tick, untrack } from 'svelte';
 	import BarButton from '#lib/shell/bar-button.svelte';
+	import { type CardMove, lookOf, moveCard } from './card-motion.ts';
 
 	interface Props {
 		/** The button, for the one that gives it the focus. */
@@ -14,32 +17,85 @@
 		/** The text of the button. */
 		action: string;
 		onaction: () => void;
-		/** What the card says. */
+		/** What the card is about: it moves when this changes, and only then. */
+		about: unknown;
+		/** How it moves to what it says now. */
+		move: CardMove;
+		/** Whether it is as wide as the report. */
+		wide?: boolean;
+		/** What the card says, each of its lines marked by `data-line`. */
 		children: Snippet;
 	}
 
-	let { button = $bindable(), action, onaction, children }: Props = $props();
+	let {
+		button = $bindable(),
+		action,
+		onaction,
+		about,
+		move,
+		wide = false,
+		children
+	}: Props = $props();
+
+	let card: HTMLElement | undefined = $state();
+
+	/** What the card was about, before a change. */
+	let wasAbout: unknown;
+
+	// Before the page changes: the card still shows what it said.
+	$effect.pre(() => {
+		const changed = about !== wasAbout;
+		wasAbout = about;
+		const shown = untrack(() => card);
+		if (!changed || !shown) return;
+		const before = lookOf(shown);
+		const to = untrack(() => move);
+		void tick().then(() => {
+			moveCard(shown, before, to);
+		});
+	});
+
+	/** A double click goes on by one card, as a click: the class has to read each. */
+	function onclick({ detail }: MouseEvent) {
+		if (detail <= 1) onaction();
+	}
+
+	/** So does Enter held down, which would click again at each of its repeats. */
+	function onkeydown(event: KeyboardEvent) {
+		if (event.repeat && event.key === 'Enter') event.preventDefault();
+	}
 </script>
 
-<section class="card">
+<section class="card" class:wide bind:this={card}>
 	<!-- A screen reader hears what the card says as it changes. -->
 	<div class="says" role="status">{@render children()}</div>
-	<div class="foot"><BarButton bind:element={button} onclick={onaction}>{action}</BarButton></div>
+	<div class="foot">
+		<BarButton bind:element={button} {onclick} {onkeydown}>{action}</BarButton>
+	</div>
 </section>
 
 <style>
 	.card {
+		--card-width: 33cqw;
 		--round: 1cqh;
 		--line: 0.176cqw;
 		position: relative;
 		isolation: isolate;
 		box-sizing: border-box;
-		width: 33cqw;
+		display: flex;
+		flex-direction: column;
+		width: var(--card-width);
+		/* Its foot stays at the same place, whatever its height. */
+		margin-bottom: 5cqh;
 		border-radius: var(--round);
 		box-shadow:
 			0 1cqh 2cqh var(--stage-shadow-near),
 			0 3cqh 7cqh var(--stage-shadow-far);
 		color: var(--world-ink);
+	}
+
+	.wide {
+		--card-width: 44cqw;
 	}
 
 	/* Its border is ink under the card, thicker below, which fades up its sides and is gone before
@@ -60,6 +116,13 @@
 		background: linear-gradient(to top, var(--world-ink) calc(var(--line) * 4), transparent 80%);
 	}
 
+	/* While the card takes its new size, it cuts what it says, never its button. */
+	.says {
+		flex: 1;
+		min-height: 0;
+		overflow: hidden;
+	}
+
 	/* The button of the other panels, larger: the robot that crosses it follows its height. */
 	.foot {
 		--bar-height: 5cqw;
@@ -67,6 +130,7 @@
 		--crossing-size: calc(var(--bar-height) - 6px);
 		--crossing-start: calc(var(--bar-height) * 1.05);
 		--crossing-lead: calc(var(--bar-height) / 2);
+		flex: none;
 		overflow: hidden;
 		border-radius: 0 0 var(--round) var(--round);
 	}

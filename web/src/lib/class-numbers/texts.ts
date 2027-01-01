@@ -1,15 +1,39 @@
-// What the page of the numbers of the class writes of a value: why a file is left out, how long a
-// level took, what an error is named.
+// What the page of the numbers of the class writes of a value: why a file is left out, what a point
+// of the inspection says, how long a level took, what an error is named.
 
 import { LANGUAGE, t } from '#lib/i18n.ts';
 import type { LeftOut } from '#lib/journal/journal-file.ts';
+import { levelMessage } from '#lib/levels/levels.ts';
 import type { Section } from '#lib/manual/manual.ts';
 import type { ManualPlace } from '#lib/manual/manual-link.ts';
 import type { Inline } from '#lib/manual/manual-section.ts';
+import type { ClassPoint, CountedPoint, PointName } from './class-points.ts';
 
 /** The name of the message that says why files are left out: `class-left-out-changed`. */
 export function leftOutMessage(reason: LeftOut): string {
 	return `class-left-out-${reason}`;
+}
+
+/** The name of the message of the part of the robot that a point wears out: `class-part-steps`. */
+export function partMessage(name: PointName): string {
+	return `class-part-${name}`;
+}
+
+/** The name of the message of what a point counts: `class-count-steps`. */
+export function countMessage(name: CountedPoint): string {
+	return `class-count-${name}`;
+}
+
+/** What a point answers once inspected: what its number counts, or the name that it is about. */
+export function answerText(point: ClassPoint): string {
+	if (point.name === 'level') return t(levelMessage(point.level, 'title'));
+	if (point.name === 'error') return point.family;
+	return t(countMessage(point.name), { count: point.value });
+}
+
+/** A whole number, as the language writes it: `41,370` in English, `41 370` in French. */
+export function numberText(value: number): string {
+	return new Intl.NumberFormat(LANGUAGE).format(value);
 }
 
 /** An average, to one digit after the comma: `6,2` in French, `6.2` in English. */

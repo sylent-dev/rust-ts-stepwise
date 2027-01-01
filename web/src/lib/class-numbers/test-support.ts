@@ -1,7 +1,7 @@
 // What the tests of the numbers of the class share: the journal of a learner, told in minutes. Used
 // by the tests alone.
 
-import type { ErrorCode, Happening, Journal } from '#lib/journal/journal.ts';
+import type { ErrorCode, Happening, Journal, ProgramHappening } from '#lib/journal/journal.ts';
 
 /** When every journal of the tests starts. */
 const STARTED_AT = new Date('2027-01-21T13:00:00.000Z');
@@ -42,7 +42,7 @@ export function finishes(level: string): Happening {
 }
 
 /** A program runs in a level, with the errors that end it, if any. */
-export function runs(level: string, ...errors: ErrorCode[]): Happening {
+export function runs(level: string, ...errors: ErrorCode[]): ProgramHappening {
 	return {
 		type: 'program',
 		level,

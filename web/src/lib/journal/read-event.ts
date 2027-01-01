@@ -8,6 +8,7 @@ import { type Fields, hasFields } from '#lib/storage/store.ts';
 import type {
 	ErrorCode,
 	Happening,
+	Journal,
 	JournalEvent,
 	ProgramEnd,
 	ProgramHappening
@@ -101,4 +102,9 @@ export function readEvent(value: unknown): JournalEvent | undefined {
 	const at = readTime(value.at);
 	const happening = isKnownType(value.type) ? READERS[value.type](value) : undefined;
 	return at && happening ? { id: value.id, at, ...happening } : undefined;
+}
+
+/** The events of a journal that can be read, in the order they were written. */
+export function readEvents({ events }: Journal): JournalEvent[] {
+	return events.map(readEvent).filter((event) => event !== undefined);
 }

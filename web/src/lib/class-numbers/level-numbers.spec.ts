@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { classLevels, hardestLevels, type LevelNumbers } from './level-numbers.ts';
+import { classLevels, hardestLevels, type LevelNumbers, programsEach } from './level-numbers.ts';
 import { finishes, journalOf, opens, runs, type Told } from './test-support.ts';
 
 const LEVEL = 'first-steps';
@@ -37,7 +37,7 @@ describe('the numbers of a level', () => {
 		expect(numbers).toMatchObject({ opened: 3, done: 1, hints: 1 });
 	});
 
-	it('give the programs on average, for everyone who opened it', () => {
+	it('give the programs, and their average for everyone who opened it', () => {
 		const numbers = numbersOf(
 			[
 				[1, runs(LEVEL)],
@@ -47,7 +47,8 @@ describe('the numbers of a level', () => {
 			[[1, runs(LEVEL)]],
 			[[0, opens(LEVEL)]]
 		);
-		expect(numbers?.programs).toBeCloseTo(4 / 3);
+		expect(numbers?.programs).toBe(4);
+		expect(numbers && programsEach(numbers)).toBeCloseTo(4 / 3);
 	});
 
 	it('give the time in the middle of those who finished it, between two the mean of both', () => {
@@ -162,12 +163,13 @@ describe('the levels of a class', () => {
 		expect(classLevels([], [LEVEL])).toEqual({ levels: [], fewLevels: 0 });
 	});
 
-	it('mark the three that took the most programs', () => {
-		const levels = [2, 9, 4, 1, 7].map((programs, place) => ({
+	it('mark the three that took the most programs for each journal', () => {
+		const levels = [2, 9, 4, 1, 7].map((each, place) => ({
 			name: `level-${place}`,
-			opened: 3,
+			// The level that took the fewest for each took the most of all.
+			programs: each * (each === 1 ? 20 : 3),
+			opened: each === 1 ? 20 : 3,
 			done: 3,
-			programs,
 			time: 60_000,
 			hints: 0,
 			error: undefined

@@ -578,6 +578,51 @@ class-files = { $count ->
         [one] { $count } journal
        *[other] { $count } journaux
     }
+class-start = Commencer
+class-point = Point de contrôle { $point } sur { $points }
+class-inspect = Contrôler
+class-next-point = Point suivant
+class-part-programs = Moteur
+class-part-steps = Boîte de vitesses
+class-part-cells = Chenilles
+class-part-hints = Phares
+class-part-manual = Carnet d’entretien
+class-part-stops = Freins
+class-part-walls = Pare-chocs
+class-part-level = Niveau le plus coriace
+class-part-error = Panne la plus fréquente
+class-count-programs = { $count ->
+        [one] programme lancé
+       *[other] programmes lancés
+    }
+class-count-steps = { $count ->
+        [one] pas exécuté
+       *[other] pas exécutés
+    }
+class-count-cells = { $count ->
+        [one] case parcourue
+       *[other] cases parcourues
+    }
+class-count-hints = { $count ->
+        [one] indice demandé
+       *[other] indices demandés
+    }
+class-count-manual = { $count ->
+        [one] coup d’œil au manuel
+       *[other] coups d’œil au manuel
+    }
+class-count-stops = { $count ->
+        [one] arrêt avant la fin
+       *[other] arrêts avant la fin
+    }
+class-count-walls = { $count ->
+        [one] mur touché
+       *[other] murs touchés
+    }
+class-see-report = Voir le rapport
+class-report = Rapport du contrôle
+class-end = Fin du contrôle
+class-again = Revoir depuis le début
 class-levels = Progression et statistiques
 class-back = Revenir au contrôle
 class-level = Niveau
