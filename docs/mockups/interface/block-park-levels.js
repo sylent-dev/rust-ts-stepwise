@@ -10,10 +10,11 @@ const LEVELS_SAMPLE = [
   ["Le carré d’or", 15, 14, 4.4, 435, "name", 6], ["Oups, mauvaise rangée", 14, 12, 4.9, 480, "wall", 7], ["Où est le mur ?", 12, 10, 5.3, 515, "colon", 6],
   ["Toujours à gauche", 10, 8, 5.8, 590, "equals", 5], ["Le fil rouge", 7, 4, 5.1, 540, "equals", 3], ["Décapage", 4, 2, 4.5, undefined, "indent", 1],
 ].map(([title, opened, finished, programs, seconds, error, hints], index) => ({ number: index + 1, title, opened, finished, programs, seconds, error, hints }));
-// An error has its name in Python, as on the card, then what caused it, since two of them have the same name.
+// An error has its name in Python, as on the card, then the title of its entry in the manual, since two of them have the
+// same name.
 const LEVELS_ERRORS = {
-  wall: ["RobotError", "un mur devant le robot"], colon: ["SyntaxError", "un « : » manquant"], equals: ["SyntaxError", "« = » au lieu de « == »"],
-  indent: ["IndentationError", "un mauvais décalage"], name: ["NameError", "un nom mal écrit"],
+  wall: ["RobotError", "Un mur devant le robot"], colon: ["SyntaxError", "Un : manquant"], equals: ["SyntaxError", "= là où == compare"],
+  indent: ["IndentationError", "Un mauvais nombre d’espaces"], name: ["NameError", "Un nom mal écrit"],
 };
 const inTenths = value => value.toLocaleString("fr", { minimumFractionDigits: 1 });
 const inMinutes = seconds => seconds < 60 ? `${seconds} s` : `${Math.floor(seconds / 60)} min ${String(seconds % 60).padStart(2, "0")}`;

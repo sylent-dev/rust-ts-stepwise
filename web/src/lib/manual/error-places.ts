@@ -6,7 +6,13 @@
 // the manual writes them after `/manual/`; the tests check that each exists, that the example of
 // each entry of *Errors* leads to that entry, and that each entry is the place of an error.
 
-import type { ProgramError, RuntimeError, RuntimeErrorKind, ValueType } from '#lib/core/core.ts';
+import type {
+	ProgramError,
+	ProgramErrorKind,
+	RuntimeError,
+	RuntimeErrorKind,
+	ValueType
+} from '#lib/core/core.ts';
 import { errorSubject, type ErrorSubject } from '#lib/errors/error-text.ts';
 import { placeOf, type ManualPlace } from './manual-link.ts';
 
@@ -157,5 +163,16 @@ export function checkErrorPlace({ kind }: ProgramError): ManualPlace {
 export function runtimeErrorPlace({ kind }: RuntimeError): ManualPlace | undefined {
 	const written =
 		kind.code === 'binary-operands' ? binaryOperandsPlace(kind) : ERROR_PLACES[kind.code];
+	return written === undefined ? undefined : placeOf(written);
+}
+
+/**
+ * The place of the manual that explains an error known by its code alone, as the session journal
+ * keeps it: every word of another language has the same one. Nothing for a mistake of the core.
+ */
+export function errorCodePlace(
+	code: ProgramErrorKind['code'] | RuntimeErrorKind['code']
+): ManualPlace | undefined {
+	const written = ERROR_PLACES[code === 'foreign-word' ? 'foreign-word-elif' : code];
 	return written === undefined ? undefined : placeOf(written);
 }

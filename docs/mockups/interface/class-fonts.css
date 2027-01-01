@@ -15,8 +15,8 @@
 @font-face { font-family: "Oxanium"; src: url("https://cdn.jsdelivr.net/npm/@fontsource/oxanium@6/files/oxanium-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-display: swap; }
 @font-face { font-family: "Archivo"; src: url("https://cdn.jsdelivr.net/npm/@fontsource/archivo@6/files/archivo-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-display: swap; }
 @font-face { font-family: "Archivo"; src: url("https://cdn.jsdelivr.net/npm/@fontsource/archivo@6/files/archivo-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-display: swap; }
-@font-face { font-family: "Nunito"; src: url("https://cdn.jsdelivr.net/npm/@fontsource/nunito@6/files/nunito-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-display: swap; }
-@font-face { font-family: "Nunito"; src: url("https://cdn.jsdelivr.net/npm/@fontsource/nunito@6/files/nunito-latin-800-normal.woff2") format("woff2"); font-weight: 800; font-display: swap; }
+/* The one kept, served by the website. */
+@font-face { font-family: "Nunito"; src: url("../../../web/static/fonts/nunito/nunito-latin.woff2") format("woff2"); font-weight: 200 1000; font-display: block; }
 @font-face { font-family: "Baloo 2"; src: url("https://cdn.jsdelivr.net/npm/@fontsource/baloo-2@6/files/baloo-2-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-display: swap; }
 @font-face { font-family: "Baloo 2"; src: url("https://cdn.jsdelivr.net/npm/@fontsource/baloo-2@6/files/baloo-2-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-display: swap; }
 @font-face { font-family: "Lexend"; src: url("https://cdn.jsdelivr.net/npm/@fontsource/lexend@6/files/lexend-latin-500-normal.woff2") format("woff2"); font-weight: 500; font-display: swap; }

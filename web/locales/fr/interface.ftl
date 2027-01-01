@@ -542,6 +542,57 @@ journal-clear-action = Effacer le journal
 journal-mark = Journal
 journal-mark-tip = Le journal de séance est en cours
 
+## The numbers of the class (see Numbers of the class in specs.md): the page `/journal/class`, which the
+## teacher projects at the end of a session. Its card first asks for the files of the journals, then
+## says what it has read of them.
+
+class-title = Chiffres de la classe
+class-card-title = Contrôle technique
+class-ask = Dépose ici les journaux de la classe.
+class-drop = Lâche les fichiers ici.
+class-private = Rien n’est envoyé : les fichiers restent sur cet ordinateur.
+class-choose = Choisir les fichiers
+class-ready = journaux prêts
+class-journals = { $count ->
+        [one] journal
+       *[other] journaux
+    }
+class-few = Il en faut au moins { $fewest }, pour que personne ne soit reconnu.
+class-add = Ajouter des fichiers
+class-none = Un journal vient du jeu. Son nom ressemble à stepwise-a7f3c2.json.
+class-choose-others = Choisir d’autres fichiers
+class-left-out-no-journal = { $count ->
+        [one] 1 fichier laissé de côté : ce n’est pas un journal, ou il est abîmé.
+       *[other] { $count } fichiers laissés de côté : ce ne sont pas des journaux, ou ils sont abîmés.
+    }
+class-left-out-other-format = { $count ->
+        [one] 1 journal laissé de côté : il vient d’une autre version de Stepwise.
+       *[other] { $count } journaux laissés de côté : ils viennent d’une autre version de Stepwise.
+    }
+class-left-out-changed = { $count ->
+        [one] 1 journal laissé de côté : il a été modifié après son export.
+       *[other] { $count } journaux laissés de côté : ils ont été modifiés après leur export.
+    }
+class-no-files = Aucun journal pour le moment
+class-files = { $count ->
+        [one] { $count } journal
+       *[other] { $count } journaux
+    }
+class-levels = Progression et statistiques
+class-back = Revenir au contrôle
+class-level = Niveau
+class-done = Terminé
+class-programs = Programmes par élève
+class-time = Temps médian
+class-hints = Indice demandé
+class-error = Erreur la plus fréquente
+class-seconds = { $seconds } s
+class-minutes = { $minutes } min { $seconds }
+class-few-levels = { $count ->
+        [one] 1 autre niveau, ouvert par moins de { $fewest } élèves, n’est pas détaillé.
+       *[other] { $count } autres niveaux, ouverts par moins de { $fewest } élèves, ne sont pas détaillés.
+    }
+
 ## The messages in place of the screen (see Error handling in specs.md). The page writes the
 ## first three itself (`src/app.html`), for a browser where the application can't start: they
 ## take no value.

@@ -78,14 +78,15 @@
 <style>
 	/* An amber bar along the whole bottom, against its sides, 50 pixels high as the mock-up draws
 	   it; the robot that crosses it is the class `robot-crossing` (styles/crossing.css), at its
-	   size by default. */
+	   size by default. What holds it may give the height of the bar (`--bar-height`) and the size
+	   of its text (`--bar-size`), with those of its robot: the card projected to a class. */
 	button {
 		display: block;
 		width: 100%;
-		height: 50px;
+		height: var(--bar-height, 50px);
 		padding: 0;
 		border: 0;
-		font: var(--weight-strong) var(--size-title) var(--font-name);
+		font: var(--weight-strong) var(--bar-size, var(--size-title)) var(--font-name);
 	}
 
 	button[aria-disabled='true'] {

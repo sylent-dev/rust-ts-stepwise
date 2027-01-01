@@ -938,6 +938,79 @@ journal-clear-action = Clear the journal
 journal-mark = Journal
 journal-mark-tip = The session journal is running
 
+## The numbers of the class (see Numbers of the class in specs.md): the page `/journal/class`, which the
+## teacher projects at the end of a session. Its card first asks for the files of the journals, then
+## says what it has read of them.
+
+# The title of its tab.
+class-title = Numbers of the class
+# The title of the card: the robot, a vehicle that the class has a licence for, goes through the
+# inspection that every vehicle goes through.
+class-card-title = Technical inspection
+# No file yet; then files held over the window.
+class-ask = Drop the journals of the class here.
+class-drop = Let go of the files here.
+class-private = Nothing is sent: the files stay on this computer.
+class-choose = Choose the files
+# Under the number of the journals, in large figures: enough for a class, then too few.
+class-ready = journals ready
+# $count (Number): how many journals, 0, 1 or 2.
+class-journals = { $count ->
+        [one] journal
+       *[other] journals
+    }
+# Too few journals: what the card needs, then its button.
+# $fewest (Number): the fewest journals that a number is shown for, 3.
+class-few = At least { $fewest } are needed, so that nobody can be recognized.
+class-add = Add files
+# Not one journal: what a journal looks like, then the button.
+class-none = A journal comes from the game. Its name looks like stepwise-a7f3c2.json.
+class-choose-others = Choose other files
+# Why files are left out, a sentence for each reason.
+# $count (Number): how many files.
+class-left-out-no-journal = { $count ->
+        [one] 1 file left out: it is not a journal, or it is damaged.
+       *[other] { $count } files left out: they are not journals, or they are damaged.
+    }
+class-left-out-other-format = { $count ->
+        [one] 1 journal left out: it comes from another version of Stepwise.
+       *[other] { $count } journals left out: they come from another version of Stepwise.
+    }
+class-left-out-changed = { $count ->
+        [one] 1 journal left out: it was changed after its export.
+       *[other] { $count } journals left out: they were changed after their export.
+    }
+# At the bottom of the window: how many journals the page holds.
+class-no-files = No journal yet
+# $count (Number): how many journals.
+class-files = { $count ->
+        [one] { $count } journal
+       *[other] { $count } journals
+    }
+# The button of the card that opens the table of the levels, and its title; then the button that
+# goes back to the card.
+class-levels = Progress and statistics
+class-back = Back to the inspection
+# The columns of the table. A learner is a journal.
+class-level = Level
+class-done = Done
+class-programs = Programs per learner
+class-time = Median time
+class-hints = Asked for the hint
+class-error = Most frequent error
+# A length of time, under a minute, then from one minute.
+# $seconds (Number, String): the seconds, in two figures after the minutes: `1 min 05`.
+# $minutes (Number): the minutes.
+class-seconds = { $seconds } s
+class-minutes = { $minutes } min { $seconds }
+# Under the table.
+# $count (Number): how many levels.
+# $fewest (Number): the fewest learners that a level is detailed for, 3.
+class-few-levels = { $count ->
+        [one] 1 other level, opened by fewer than { $fewest } learners, is not detailed.
+       *[other] { $count } other levels, opened by fewer than { $fewest } learners, are not detailed.
+    }
+
 ## The messages in place of the screen (see Error handling in specs.md). The page writes the
 ## first three itself (`src/app.html`), for a browser where the application can't start: they
 ## take no value.

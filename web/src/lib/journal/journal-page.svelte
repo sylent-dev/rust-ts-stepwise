@@ -80,9 +80,9 @@
 	}
 
 	/** Downloads the journal as it is now; it goes on. */
-	function exportFile() {
+	async function exportFile() {
 		if (!journal) return;
-		const text = journalFileText(journal);
+		const text = await journalFileText(journal);
 		download(new Blob([text], { type: 'application/json' }), journalFileName(journal));
 	}
 </script>
@@ -142,7 +142,7 @@
 						class="button"
 						class:is-main={count > 0}
 						disabled={count === 0}
-						onclick={exportFile}
+						onclick={() => void exportFile()}
 					>
 						{t('journal-export')}
 					</button>

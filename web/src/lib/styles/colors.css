@@ -82,6 +82,12 @@
 	--licence-chip: #e3e7ec;
 	--licence-band: #eceff3;
 	--licence-shadow: #22293555;
+	/* What is projected to a class, white in both themes, as the wall it is projected on: the
+	   stage and its cards, what comes second there, and the two shadows of a card, near and far. */
+	--stage: #ffffff;
+	--stage-weak: #5b6675;
+	--stage-shadow-near: #3a557033;
+	--stage-shadow-far: #3a55704d;
 }
 
 :root[data-theme='night-desk'] {

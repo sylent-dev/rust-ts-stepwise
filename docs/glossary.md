@@ -138,6 +138,11 @@ How a text is written (its voice, its capitals, its punctuation, its numbers) is
 | A time when a class plays with its teacher | *session* | *séance* | *lesson* | French: the word of the teachers; never *session*, the one of a computer. |
 | One thing that the journal has written down | *event* | *événement* | *entry* | *128 events*. An *entry* is one of the manual. |
 | Giving the journal as a file | *export* | *exporter* | *download*, *save* | **Export the journal**. The licence is *downloaded*, since the learner keeps it; the file of the journal is for someone else. |
+| The page of a class, its card and its table | *Numbers of the class*; *Technical inspection*; **Progress and statistics** | *Chiffres de la classe*; *Contrôle technique*; **Progression et statistiques** | *results*, *ranking* | The address that the owner alone types (`/journal/class`). The robot is inspected, never the class. French: the *contrôle technique* of a vehicle, after its *permis*. |
+| A file that the page does not count | *left out* | *laissé de côté* | *invalid*, *rejected* | *1 journal left out: it was changed after its export.* A journal when the file is one, a file otherwise. |
+| What tells a journal changed by hand | *fingerprint* | *empreinte* | *signature*, *key* | In the documents alone: the page says what happened, *it was changed after its export*. |
+| The middle of a class | *median* | *médian* | *average* for a time | **Median time**, half of the class took less. The programs of a learner are an average. |
+| Someone who plays, in the numbers of the class | *learner* | *élève* | *student*, *player* | The word for the teacher; a text for the learner says *you*. |
 | What a level brings | **New** | **Nouveautés**; **Nouveau** | | The column of the goal of a level; the mark of an element of the legend. French: two words for two uses, the title of a column and a mark, *Nouveau* written as French software writes its mark, whatever it marks. |
 
 ## Programming
