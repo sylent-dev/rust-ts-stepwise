@@ -23,7 +23,6 @@ SKETCH_STYLES.night = {
   back: (view, mood) => `${wholeRect("#121824")}${view.grid("#33415a", .8, 2.2)}<ellipse cx="120" cy="215" rx="190" ry="60" fill="#ffb300" opacity=".26" filter="url(#wide-blur)"/><ellipse cx="330" cy="200" rx="130" ry="60" fill="#2459d6" opacity=".55" filter="url(#wide-blur)"/>
     ${mood === "action" ? `<g filter="url(#glow)" opacity=".85">${rushing({ count: 30, inner: 150, wide: .008, color: index => index % 2 ? "#ffb300" : "#4d86ff" })}</g>` : ""}${view.shadow("#000", `opacity=".6"`)}`,
   eye: (view, place, mood, way) => `<g filter="url(#glow)">${lookingEye({ iris: "#5fd2ff", pupil: "#0b1b33" })(view, place, mood, way)}</g>`,
-  sign: "#ffb300",
 };
 // Cut paper: sheets laid on each other, without ink, in the three paints of the game.
 SKETCH_STYLES.paper = {

@@ -44,7 +44,7 @@
 @keyframes check-stamp { from { transform: rotate(-4deg) scale(2.6); opacity: 0; } }
 
 /* The button along the bottom, crossed by the robot at the height of the button. */
-.app-window button.check-go { flex: none; height: calc(var(--class-go) * 1px); font-size: calc(var(--class-go) * .42px); }
-.check-go::before { right: calc(100% + var(--class-go) * .5px); }
-.check-go::after { left: calc(var(--class-go) * -1.05px); width: calc(var(--class-go) * 1px - 6px); height: calc(var(--class-go) * 1px - 6px); }
-.check-go:hover::before { right: calc(var(--class-go) * -.5px); }
+.app-window button.check-go { flex: none; height: calc(var(--class-go) * var(--stage-px, 1px)); font-size: calc(var(--class-go) * .42 * var(--stage-px, 1px)); }
+.check-go::before { right: calc(100% + var(--class-go) * .5 * var(--stage-px, 1px)); }
+.check-go::after { left: calc(var(--class-go) * -1.05 * var(--stage-px, 1px)); width: calc(var(--class-go) * var(--stage-px, 1px) - 6px); height: calc(var(--class-go) * var(--stage-px, 1px) - 6px); }
+.check-go:hover::before { right: calc(var(--class-go) * -.5 * var(--stage-px, 1px)); }

@@ -1,7 +1,7 @@
 // The film of the robot that parks: when each thing happens, in seconds, and the ways of filming it. A moment is
 // computed from its time alone, so that the film can be stopped, gone back in, or left on its last image, where the
 // robot goes on looking around.
-const PARK = { opens: [.5, 1.5], drives: [1.1, 3.2], shuts: [3.7, 4.7], hood: [5.1, 5.75], card: [5.7, 6.35], ends: 7.2 };
+const PARK = { opens: [.5, 1.5], drives: [1.1, 3.2], shuts: [3.7, 4.7], hood: [5.1, 5.75], card: [5.1, 5.75], ends: 6.6 };
 const PARK_START = -98;
 const PARK_EASE = { move: part => part < .5 ? 4 * part ** 3 : 1 - (2 - 2 * part) ** 3 / 2, out: part => 1 - (1 - part) ** 3, pop: part => 1 + 2.4 * (part - 1) ** 3 + 1.4 * (part - 1) ** 2 };
 const partAt = (time, [from, to]) => Math.min(Math.max((time - from) / (to - from), 0), 1);
@@ -9,14 +9,10 @@ const partAt = (time, [from, to]) => Math.min(Math.max((time - from) / (to - fro
 // Where every film ends: near the robot, in the middle of the room that the card leaves.
 const parkClose = () => ({ turn: -30, tilt: 32, zoom: 3, at: [0, 17, -2], far: 420, side: -2 * (Number(chosen.cardwidth) + 3) });
 const PARK_CAMERAS = {
-  afar: { name: "56 · From afar", text: "The board whole, as a toy on a table. The camera turns a little around it, then goes to the robot.",
-    keys: [[0, { turn: -14, tilt: 24, zoom: 1.15, at: [0, 14, -8], far: 620, side: 0 }], [3.6, { turn: -33, tilt: 28, zoom: 1.32, at: [0, 11, -4], far: 560, side: 0 }]] },
   map: { name: "57 · From the map", text: "Seen from straight above, as a level. The robot comes in, and the map tips over: it was in volume all along.",
     keys: [[0, { turn: 0, tilt: 89, zoom: .93, at: [0, 0, -31], far: 900, side: 0 }], [1.7, { turn: 0, tilt: 87, zoom: .96, at: [0, 0, -31], far: 620, side: 0 }], [3.7, { turn: -31, tilt: 30, zoom: 1.4, at: [0, 11, -6], far: 560, side: 0 }]] },
   facing: { name: "58 · Facing the door", text: "Low, in front of the door. The shutter goes up, the light comes in, and the robot comes toward the viewer.",
     keys: [[0, { turn: -7, tilt: 9, zoom: 1.45, at: [0, 17, -20], far: 330, side: 0 }], [3.3, { turn: -13, tilt: 11, zoom: 1.95, at: [0, 18, -6], far: 330, side: 0 }]] },
-  beside: { name: "59 · Beside it", text: "From the side, with the robot from behind the garage until it stops, then around it to its front.",
-    keys: [[0, { turn: -80, tilt: 17, zoom: 1.3, at: [0, 16, -66], far: 560, side: 0 }], [2.6, { turn: -72, tilt: 17, zoom: 1.6, at: [0, 14, -14], far: 560, side: 0 }], [4, { turn: -50, tilt: 24, zoom: 1.85, at: [0, 14, -2], far: 500, side: 0 }]] },
 };
 // A value that goes through its keys without a jerk, and never past them.
 function alongKeys(keys, time) {
@@ -58,13 +54,13 @@ function parkAt(time, name, checked = Infinity) {
   const open = partAt(time, PARK.hood);
   // The shutter goes all the way up, then stops halfway behind it: the sun comes in between its slats.
   const low = 31 * move(partAt(time, PARK.opens)) - (31 - SHUTTER.low) * move(partAt(time, PARK.shuts));
-  const gazes = [[0, [0, 0]], [3.3, [0, 0]], [3.9, [.9, .5]], [5, [.9, .5]], [5.3, [0, 1.3]], [6.3, [0, 1.3]], [6.7, [.7, 0]]];
+  const gazes = [[0, [0, 0]], [3.3, [0, 0]], [3.9, [.9, .5]], [5, [.9, .5]], [5.3, [0, 1.3]], [5.8, [0, 1.3]], [6.2, [.7, 0]]];
   return {
     camera: parkCamera(time, name), low, card: partAt(time, PARK.card),
     robot: {
       z, lean, lid, run: -z, open: open ? 105 * pop(open) : 0,
       up: isDriving ? .3 * Math.abs(Math.sin(z * .8)) : 0,
-      gaze: [0, 1].map(axis => alongKeys(gazes.map(([at, gaze]) => [at, gaze[axis]]), time)), mood: checked < 1.1 || time > 5.2 && time < 6.2 ? "wow" : "open",
+      gaze: [0, 1].map(axis => alongKeys(gazes.map(([at, gaze]) => [at, gaze[axis]]), time)), mood: checked < 1.1 || time > 5.2 && time < 6 ? "wow" : "open",
     },
   };
 }

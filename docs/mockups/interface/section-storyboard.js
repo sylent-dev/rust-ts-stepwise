@@ -1,4 +1,4 @@
-// Section: the robot that parks for its inspection (step 27k4), open: its film, from four cameras, then the other
+// Section: the robot that parks for its inspection (step 27k4), open: its film, from two cameras, the cards to choose from, then the other
 // points of the inspection in still pictures, before they move, and the styles set aside.
 const HOOD = 105;
 // The pictures: each a function of a style. The robot parked in the garage, ready for its inspection, is the one
@@ -75,11 +75,15 @@ const FONT_PAIRS = [["Fredoka", "Nunito"], ["Fredoka", "Manrope"], ["Fredoka", "
 // The blocks that the sliders of the board draw again, one by one.
 const BOARD_BLOCKS = [() => storyCards(STORY_PARTS, { ...SKETCH_STYLES.boardwhite, line: Number(chosen.robotline) })];
 SECTIONS.push(["The robot parks, ready for its inspection", () => `${sketchDefinitions()}
-  <p class="motion-intro">The board on white (52), filmed four ways. The shutter goes up, the robot comes in from behind, parks, and the shutter comes down halfway behind it; the camera goes from afar to the robot, the hood opens, and the card of the first point comes up from the bottom. From then on the robot stays still, as in any inspection: its button makes the card grow with the number, and the robot looks at it. The bar under the window stops the film anywhere.</p>
+  <p class="motion-intro">The board on white (52), filmed two ways. The shutter goes up, the robot comes in from behind, parks, and the shutter comes down halfway behind it; the camera goes from afar to the robot, the hood opens while the card of the first point comes up from the bottom. From then on the robot stays still, as in any inspection: its button makes the card grow with the number, and the robot looks at it. The bar under the window stops the film anywhere.</p>
   <div class="page-tabs near-controls">${controls("film")}</div>
   <ul class="park-cameras">${Object.values(PARK_CAMERAS).map(({ name, text }) => `<li><b>${name}</b> ${text}</li>`).join("")}</ul>
   <div class="page-slot"><span>1280 × 720, live</span>${parkWindow()}</div>
-  <h3>The card</h3>
+  <h3>The card, in eight looks</h3>
+  <p class="motion-intro">A click on a card puts it in the film, from the moment it comes up. The controls under the board change them all at once.</p>
+  <div class="page-tabs near-controls">${controls("cards")}</div>
+  ${cardBoard()}
+  <h3>The settings of the card</h3>
   <div class="page-tabs near-controls">${controls("card")}</div>
   <p class="motion-intro">Pairs of fonts, a click gives one to the card: Fredoka for the title first, with the text fonts that go with it, then two titles instead of it.</p>
   <div class="font-pairs" lang="fr">${FONT_PAIRS.map(([title, text]) => `<button type="button" data-fonts="${title}|${text}"><small>${title} + ${text}</small><b style="font-family: '${title}'">Boîte de vitesses</b><i style="font-family: '${text}'">Point de contrôle 2 / 9</i><span style="font-family: '${text}'">Nombre de pas</span></button>`).join("")}</div>

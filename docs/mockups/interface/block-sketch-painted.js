@@ -27,7 +27,7 @@ const PAINTED = {
 // A summer morning: the garage is in a meadow, under big clouds.
 SKETCH_STYLES.meadow = {
   ...PAINTED,
-  ridge: "#3f4a4d", house: true, wall: "#f0e4c9", door: "#c25f4e", outside: "#5b4a45", sign: "#f3c24a",
+  ridge: "#3f4a4d", house: true, wall: "#f0e4c9", door: "#c25f4e", outside: "#5b4a45",
   paint: gouache({ lamp: "#fff3c9", shade: "#5f83a8" }),
   back: (view, mood) => {
     const y = Math.min(170, Math.max(34, view.horizon()));
@@ -41,7 +41,7 @@ const workshopWindow = `<g stroke="#5d3a28"><rect x="-17" y="-12" width="34" hei
 // The end of an afternoon in a wooden workshop: a low sun comes in, dust floats in it.
 SKETCH_STYLES.workshop = {
   ...PAINTED,
-  ridge: "#33302e", wall: "#a8744a", door: "#7d4f33", outside: "url(#sunset-sky)", planks: workshopWindow, sign: "#f2d9a0", star: "#ffe08a",
+  ridge: "#33302e", wall: "#a8744a", door: "#7d4f33", outside: "url(#sunset-sky)", planks: workshopWindow, star: "#ffe08a",
   paint: gouache({ lamp: "#ffd48a", shade: "#6a4a63", warmth: .34, depth: .42 }),
   back: (view, mood) => {
     const y = Math.min(170, Math.max(34, view.horizon()));
@@ -56,7 +56,7 @@ SKETCH_STYLES.workshop = {
 // The forest at night: mist between the trunks, fireflies, and the two eyes of the robot.
 SKETCH_STYLES.forest = {
   ...PAINTED,
-  ink: "#15272b", ridge: "#101d22", house: true, wall: "#5d7a6c", door: "#2f4a4c", outside: "#ffcf6b", sign: "#ffd982", star: "#eaffb0",
+  ink: "#15272b", ridge: "#101d22", house: true, wall: "#5d7a6c", door: "#2f4a4c", outside: "#ffcf6b", star: "#eaffb0",
   paint: gouache({ lamp: "#d4f0c0", shade: "#0f3a4c", warmth: .12, depth: .62, colors: { "#ffffff": "#cfe0d0", "#c3cad4": "#93aca2", "#d5dbe3": "#8aa89f", "#444c5a": "#4f6b5c", "#3a4250": "#38505a", "#2b3342": "#223842" } }),
   back: (view, mood) => {
     const y = Math.min(170, Math.max(34, view.horizon()));

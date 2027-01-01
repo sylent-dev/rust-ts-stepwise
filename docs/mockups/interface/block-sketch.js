@@ -150,7 +150,7 @@ const tubeOf = (axis, [a, b], radius, from, to, color) => ({ axis, from, to, out
 const STEEL = "#7d8798";
 const sketchEngine = view => view.solid(boxOf([0, BAY.low, -7.4], [17.5, 9.5, 11.6], STEEL))
   + [[-4.3, -10.2], [4.3, -10.2], [-4.3, -4.8], [4.3, -4.8]].map(place => view.solid(tubeOf("y", place, 2.5, 18.5, 22.4, PAINTS.yellow))).join("");
-// The garage, right behind the robot: a wall, the sheet of the inspection, and the door it has just come through,
+// The garage, right behind the robot: a wall, and the door it has just come through,
 // rolled up on what is outside. A style gives their colors, and may make it the wall of a slab (`slab`), a
 // small house in the landscape (`house`) or a wall of planks with a window (`planks`).
 const garageOf = style => ({ z: style.house ? -25 : -38, half: 29, top: 35, high: style.house ? 51 : style.slab ? 56 : 130, left: style.house ? 48 : style.slab ? 62 : 175 });
@@ -177,10 +177,8 @@ function sketchGarage(view) {
     return rect(x, x + 13, isOverDoor ? top : 0, high, z, mix("#93603c", "#c48f5c", chance(index, 100)), `stroke="${style.ink}" stroke-width="1" stroke-opacity=".45"`);
   }).join("") + view.onWall([-58, 31, z + 1], style.planks) : "";
   const slats = (style.slab ? slatsFrom(SHUTTER.low, top).map(y => [y, y + SHUTTER.slat]) : [7.5, 5, 2.5, 0].map(down => [top - down - 2.5, top - down])).map(([low, up], index) => rect(-half, half, low, up, z + 1, paintOf(style.door ?? "#d5dbe3", index % 2 ? .6 : .3), `stroke="${style.ink}" stroke-width="1.6"`)).join("");
-  // Its nine boxes are still empty: the robot is awaited.
-  const sheet = view.onWall([half + 10, 22, z + 1], `<g stroke="${style.ink}" stroke-linejoin="round"><rect x="-5.5" y="-7" width="11" height="14" rx="1" fill="#fffdf6" stroke-width="1"/><rect x="-2.2" y="-8.4" width="4.4" height="2.6" rx=".8" fill="${style.sign ?? PAINTS.yellow}" stroke-width=".8"/>${Array.from({ length: 9 }, (_, index) => `<rect x="${index % 3 * 3 - 4}" y="${Math.floor(index / 3) * 3.4 - 3.6}" width="2" height="2" fill="none" stroke-width=".55"/>`).join("")}</g>`);
   const filter = style.filter?.(style.wall);
-  return `<g ${filter ? `filter="url(#${filter})"` : ""}>${house}${outside}${thick}${view.face(wall, fill, inked)}${over ? view.face(wall, over) : ""}${planks}${gable}${slats}${sheet}</g>`;
+  return `<g ${filter ? `filter="url(#${filter})"` : ""}>${house}${outside}${thick}${view.face(wall, fill, inked)}${over ? view.face(wall, over) : ""}${planks}${gable}${slats}</g>`;
 }
 // Where two things hit each other: a star, in the paint of the style, as large as the scene is near, never lost.
 const sketchStar = (view, point, radius) => {

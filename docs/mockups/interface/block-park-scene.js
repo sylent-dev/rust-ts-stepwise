@@ -54,7 +54,7 @@ function canvasView(context, camera, style, { move = point => point, plane } = {
   return { style, face, line, solid, within, oval: ovalOf, seen: (normal, center) => camera.seen(normal, move(center)), turn: camera.turn, zoom: camera.zoom, trace, paint, draw };
 }
 
-// The wall, its door and its shutter, with the sheet that waits for the inspection.
+// The wall, its door and its shutter.
 function drawParkWall(view, { low }) {
   const { z, half, top, high, left, deep } = PARK_GARAGE;
   const { style } = view;
@@ -68,11 +68,7 @@ function drawParkWall(view, { low }) {
   const slats = slatsFrom(low, top).map((y, index) => view.face(across(-half, half, y, Math.min(top, y + SHUTTER.slat), z - 2), paintOf(style.door ?? "#d5dbe3", index % 2 ? .6 : .3), { ink: style.ink, line: Math.min(1.5, Number(chosen.garageline)) * style.lineScale })).join("");
   const front = view.face([[-left, 0, z], [-half, 0, z], [-half, top, z], [half, top, z], [half, 0, z], [left, 0, z], [left, high, z], [-left, high, z]], paintOf(style.wall, .3), inked);
   const edges = side(left, 0, high, 1) + side(-left, 0, high, -1) + (isAbove ? view.face([[-left, high, z], [left, high, z], [left, high, back], [-left, high, back]], paintOf(style.wall, .7), inked) : "");
-  const [x, y] = [half + 10, 22];
-  const thin = width => ({ ink: style.ink, line: Math.min(width * view.zoom, .9 + Number(chosen.garageline) * .6) });
-  const sheet = view.face(across(x - 5.5, x + 5.5, y - 7, y + 7, z + .5), "#fffdf6", thin(1)) + view.face(across(x - 2.2, x + 2.2, y + 5.8, y + 8.4, z + .6), PAINTS.yellow, thin(.8))
-    + Array.from({ length: 9 }, (_, index) => { const [a, b] = [x - 4 + index % 3 * 3, y + 1.6 - Math.floor(index / 3) * 3.4]; return view.face(across(a, a + 2, b, b + 2, z + .6), "#fffdf6", thin(.55)); }).join("");
-  view.draw(inside + slats + edges + front + sheet);
+  view.draw(inside + slats + edges + front);
 }
 
 // One image. `size` is the picture, 400 units wide; `shot` what parkAt (block-park-film.js) says of the moment.

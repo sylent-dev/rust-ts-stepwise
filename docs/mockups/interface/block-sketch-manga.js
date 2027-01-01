@@ -34,7 +34,7 @@ SKETCH_STYLES.shonen = {
 // Kawaii: pastels, a plum ink, eyes full of stars, pink cheeks.
 SKETCH_STYLES.kawaii = {
   ...SKETCH_STYLES.manga,
-  ink: "#6d4070", line: 5.5, far: 150, ridge: "#8d6aa8", wall: "#ffd9e6", door: "#c9efe9", outside: "#bfe9ff", sign: "#ff7fae", star: "#fff27a",
+  ink: "#6d4070", line: 5.5, far: 150, ridge: "#8d6aa8", wall: "#ffd9e6", door: "#c9efe9", outside: "#bfe9ff", star: "#fff27a",
   paint: (color, light) => {
     const base = { "#ffffff": "#fffafc", "#3a4250": "#c3a6e6", "#2b3342": "#5d4a86", "#c3cad4": "#ffd0e0", "#d5dbe3": "#a9e8df", "#7d8798": "#ff9dbf", "#717782": "#ff9dbf", "#444c5a": "#b8a5ea", [PAINTS.yellow]: "#ffe06b" }[color] ?? color;
     return { fill: mix(base, "#b06ac0", tierOf(light, [.5, .1], [0, .1, .22])) };

@@ -21,7 +21,7 @@ function showParkCard(screen, part, time) {
   panel.style.visibility = part > 0 ? "" : "hidden";
   panel.style.translate = part < 1 ? `0 calc(${1 - PARK_EASE.pop(part)} * (100% + 12cqh))` : "";
   [".check-band h1", ".check-place", ".check-cells", ".check-counts"].forEach((place, index) => {
-    const came = PARK_EASE.out(partAt(time, [PARK.card[0] + .2 + index * .09, PARK.card[0] + .6 + index * .09]));
+    const came = PARK_EASE.out(partAt(time, [PARK.card[0] + .04 + index * .07, PARK.card[0] + .34 + index * .07]));
     const line = panel.querySelector(place);
     line.style.translate = came < 1 ? `0 ${(1 - came) * 18}px` : "";
     line.style.opacity = came < 1 ? came : "";
@@ -29,24 +29,30 @@ function showParkCard(screen, part, time) {
 }
 // The card alone has changed: its tabs, its lists and its sliders; the camera makes room for it.
 function drawParkCard() {
-  document.documentElement.dataset.cardlook = chosen.cardlook;
-  document.documentElement.dataset.classcase = chosen.classcase;
+  for (const key of ["classcase", "cardprogress"]) document.documentElement.dataset[key] = chosen[key];
   drawParkNow();
+  drawCardBoard();
 }
-function drawParkNow() {
-  const screen = parkScreen();
-  const canvas = screen.querySelector("canvas");
+// The picture of a moment, in the size that its canvas has on the screen.
+function paintPark(canvas, moment) {
   const { clientWidth, clientHeight } = canvas;
   const sharp = devicePixelRatio;
   const [width, height] = [clientWidth, clientHeight].map(size => Math.round(size * sharp));
   if (canvas.width !== width || canvas.height !== height) Object.assign(canvas, { width, height });
   const context = canvas.getContext("2d");
   const unit = width / SKETCH.width;
-  const { time, checkedAt } = parkLive;
-  const moment = parkAt(time, chosen.filmcamera, checkedAt === undefined ? undefined : time - checkedAt);
   context.setTransform(unit, 0, 0, unit, 0, 0);
   drawPark(context, [SKETCH.width, height / unit], moment);
+}
+function drawParkNow() {
+  const screen = parkScreen();
+  const { time, checkedAt } = parkLive;
+  const moment = parkAt(time, chosen.filmcamera, checkedAt === undefined ? undefined : time - checkedAt);
+  const stage = screen.querySelector(".park-stage");
+  stage.dataset.look = chosen.cardlook;
+  paintPark(stage.querySelector("canvas"), moment);
   showParkCard(screen, moment.card, time);
+  drawCardLead(stage, moment);
   screen.classList.toggle("is-playing", time < PARK.ends);
   const bar = screen.parentElement.querySelector(".park-time");
   bar.querySelector("input").value = Math.min(time, PARK.ends);
@@ -69,8 +75,9 @@ function startPark() {
   cancelAnimationFrame(parkLive.frame);
   if (!parkScreen()) return;
   if (classStill()) Object.assign(parkLive, { time: PARK.ends, isPlaying: false });
-  writeCheck(parkScreen().querySelector(".check-panel"), parkLive.checkedAt === undefined ? 0 : 1);
+  writeCheck(parkScreen().querySelector(".check-panel"), 0);
   drawParkNow();
+  drawCardBoard();
   parkLive.last = performance.now();
   parkLive.frame = requestAnimationFrame(runPark);
 }
@@ -92,7 +99,7 @@ document.addEventListener("click", event => {
   const before = panel.offsetHeight;
   writeCheck(panel, 1);
   panel.querySelector(".check-go span").textContent = "Revoir la vidéo";
-  if (!classStill()) panel.animate([{ height: `${before}px` }, { height: `${panel.offsetHeight}px` }], { duration: 380, easing: "cubic-bezier(.3, 1.3, .5, 1)" });
+  if (!classStill()) panel.animate([{ height: `${before}px` }, { height: `${panel.offsetHeight}px` }], { duration: 380, easing: "cubic-bezier(.3, 1.3, .5, 1)" }).onfinish = drawParkNow;
   if (!parkLive.isPlaying) drawParkNow();
 });
 document.addEventListener("input", event => {
