@@ -1,0 +1,36 @@
+/* The report that ends the inspection (step 27k4): the card, larger, with the nine results at once. */
+.card-report, .is-reported .card-lines { display: none; }
+.park-stage .is-reported .card-report { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; padding: calc((var(--cardtop) + var(--cardprogress) + 3) * 1cqh) calc(var(--cardaside) * 1cqw) 2.6cqh; }
+.report-title { text-align: center; font: 800 4.6cqh/1.1 var(--card-clue-font), var(--font-name); }
+.card-report ol { display: grid; margin: 2.2cqh 0 0; padding: 0; list-style: none; }
+.card-report :is(.result-clue, .result-answer) { font-family: var(--card-answer-font), var(--font-name); }
+.card-report .result-number { font-family: var(--card-number-font), var(--font-name); font-weight: var(--weight-strong); }
+
+/* 97: what was counted on the left, its number on the right, the names as the numbers. */
+.park-stage .is-reported[data-report="list"] { width: 44cqw; }
+[data-report="list"] li { display: flex; align-items: baseline; justify-content: space-between; height: 6.5cqh; line-height: 6.4cqh; border-top: max(1px, .2cqh) solid rgb(34 41 53 / .12); white-space: nowrap; }
+[data-report="list"] li:not(.is-named) .result-answer { order: -1; }
+[data-report="list"] li:not(.is-named) .result-clue, [data-report="list"] .is-named .result-number { display: none; }
+[data-report="list"] li span { display: block; font-size: 3.3cqh; font-weight: 700; }
+[data-report="list"] li span::first-letter { text-transform: uppercase; }
+[data-report="list"] .result-number { font-size: 4.6cqh; }
+/* The name of a level stays on the line of its words, whatever its length. */
+[data-report="list"] .is-named .result-answer { font-size: min(3.6cqh, calc((44cqw - 2 * var(--cardaside) * 1cqw - 36cqh) / (var(--answer-chars) * .55))); font-weight: 800; }
+
+/* 98: nine small cards, each as the one of its point. */
+.park-stage .is-reported[data-report="sheet"] { width: 94cqw; }
+[data-report="sheet"] ol { margin-top: 1.6cqh; grid-template-columns: repeat(3, 1fr); gap: 1.2cqh; }
+[data-report="sheet"] li { display: grid; justify-items: center; padding: 1.1cqh 1cqw 1.2cqh; background: #eef1f6; border-radius: calc(var(--round) * .7); white-space: nowrap; }
+[data-report="sheet"] .result-clue { color: #4d5867; font-size: 2.8cqh; font-weight: 700; line-height: 1.2; }
+[data-report="sheet"] .result-number { margin-top: .3cqh; font-size: 8.6cqh; line-height: 1; }
+[data-report="sheet"] .result-answer { font-size: 3.3cqh; font-weight: 800; line-height: 1.2; }
+
+/* The two side by side. */
+.report-board { display: grid; grid-template-columns: repeat(2, 634px); gap: 12px; }
+.report-board figure { margin: 0; cursor: pointer; }
+.report-board figcaption { margin-bottom: 10px; color: #dee2e6; }
+.report-board figcaption button { margin-right: 6px; padding: 5px 10px; background: #2b3035; border: 1px solid #495057; border-radius: 6px; color: #dee2e6; font: inherit; cursor: pointer; }
+:root[data-cardreport="list"] [data-card-report="list"] figcaption button,
+:root[data-cardreport="sheet"] [data-card-report="sheet"] figcaption button { background: #ffb300; border-color: #ffb300; color: #222935; }
+.app-window.report-window { width: 634px; height: 313px; }
+.report-window .class-stage { height: 100cqh; }

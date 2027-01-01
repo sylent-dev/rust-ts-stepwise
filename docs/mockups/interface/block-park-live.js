@@ -13,7 +13,7 @@ const parkWindow = () => {
       <canvas aria-hidden="true"></canvas><div class="check-panel">${cardPanel()}</div></div>
       <div class="class-foot"><span>${CLASS_SAMPLE.journals} journaux</span><button type="button" class="app-chip" data-park="skip">Passer la vidéo</button><button type="button" class="app-chip" data-park="again">Revoir depuis le début</button></div></div></div>
   </div>
-  <div class="page-tabs park-time"><button type="button" data-park="pause">Pause</button><input type="range" min="0" max="${PARK.ends}" step=".01" value="0" aria-label="Moment of the film"><output>0.0 s</output></div>`;
+  <div class="page-tabs park-time"><button type="button" data-park="pause">Pause</button><button type="button" data-park="report">To the report</button><input type="range" min="0" max="${PARK.ends}" step=".01" value="0" aria-label="Moment of the film"><output>0.0 s</output></div>`;
 };
 
 // The card comes up from the bottom, past its place a little, then what it says, one line after the other.
@@ -88,21 +88,33 @@ function playPark(time = 0) {
   Object.assign(parkLive, { time: classStill() ? PARK.ends : time, isPlaying: !classStill(), step: 0, checkedAt: undefined });
   startPark();
 }
+// The report in the film, from the card of the last point.
+function goToReport() {
+  const panel = parkScreen().querySelector(".check-panel");
+  if (parkLive.time < PARK.ends || parkLive.step !== CLASS_REPORT - 1) {
+    playPark(PARK.ends);
+    writeCard(panel, CLASS_REPORT - 1, { isStill: true });
+  }
+  Object.assign(parkLive, { step: CLASS_REPORT, checkedAt: undefined });
+  showReport(panel);
+  panel.querySelector(".check-go span").textContent = "Revoir la vidéo";
+  focusCheck();
+}
 document.addEventListener("click", event => {
   const action = event.target.closest?.("[data-park]")?.dataset.park;
   if (action === "again") playPark();
   if (action === "skip") { playPark(PARK.ends); focusCheck(); }
+  if (action === "report") goToReport();
   if (action === "pause") { parkLive.isPlaying = !parkLive.isPlaying; drawParkNow(); }
   if (!event.target.closest?.("#park-live [data-class='next']") || parkLive.time < PARK.ends) return;
-  // After the last point comes the report: until it has this look, the film plays again.
-  const last = CLASS_CHECKS.length * 2 - 1;
-  if (parkLive.step === last) { playPark(); return; }
+  if (parkLive.step === CLASS_REPORT - 1) { goToReport(); return; }
+  // After the report come the words of the robot: until they have this look, the film plays again.
+  if (parkLive.step === CLASS_REPORT) { playPark(); return; }
   const panel = parkScreen().querySelector(".check-panel");
   const step = parkLive.step + 1;
   const isInspected = step % 2 === 1;
   Object.assign(parkLive, { step, checkedAt: isInspected ? parkLive.time : undefined });
   (isInspected ? inspectCard : nextCard)(panel, step);
-  if (step === last) panel.querySelector(".check-go span").textContent = "Revoir la vidéo";
   if (!parkLive.isPlaying) drawParkNow();
 });
 // A key held down doesn't run through the cards.

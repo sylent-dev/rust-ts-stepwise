@@ -1,14 +1,9 @@
 // The card of a point of the inspection (step 27k4), its progress along its top (70). A riddle
 // (89): the part of the vehicle is the clue of the number, and the card grows with the answer, what was counted or the
-// name that the number is about (90). Here, the card alone, large, in its states, and its borders to choose from. Its
-// style is block-park-card.css.
-const CARD_BORDERS = {
-  ink: "77 · Ink, as the board", amber: "78 · Amber, as the button", gray: "79 · Gray, quiet",
-  blue: "80 · Blue, as its eyes", sticker: "81 · White then ink, a sticker", under: "82 · Ink, thicker below",
-};
+// name that the number is about (90). Here, the card alone, large, in its states. Its style is block-park-card.css.
 const CARD_STATES = [["Before the button", 0], ["The most frequent error, the last point", 17], ["Once inspected", 1]];
 const cardPanel = () => `<div class="check-cells" aria-hidden="true">${CLASS_CHECKS.map(() => "<i></i>").join("")}</div><p class="check-place"></p>
-  <div class="card-lines"><p class="card-clue"></p><p class="card-number"><span></span></p><p class="card-answer"></p></div>
+  <div class="card-lines"><p class="card-clue"></p><p class="card-number"><span></span></p><p class="card-answer"></p></div><div class="card-report"></div>
   <button type="button" class="goal-go check-go" data-class="next"><span></span></button>`;
 // `isStill`: the number is written at once, without counting up to it.
 function writeCard(panel, step, { isStill = classStill() } = {}) {
@@ -59,29 +54,20 @@ function nextCard(panel, step) {
     line.animate([{ opacity: 0, transform: "translateY(28px)" }, { opacity: 1, transform: "none" }], { duration: 280, delay: index * 60, easing: "ease-out", fill: "backwards" }));
 }
 
-// A card out of the film: nothing in it can be clicked. `border` is its own, whatever is chosen on the page.
-const cardAlone = (step, border) => {
+// A card out of the film: nothing in it can be clicked.
+const cardAlone = step => {
   const place = document.createElement("div");
   place.innerHTML = `<div class="check-panel">${cardPanel()}</div>`;
   writeCard(place.firstElementChild, step, { isStill: true });
-  return `<div class="park-stage" ${border ? `data-border="${border}"` : ""} inert>${place.innerHTML}</div>`;
+  return `<div class="park-stage" inert>${place.innerHTML}</div>`;
 };
 // The sizes of the card follow the page that holds it, here smaller than in the film.
-const cardFloor = (content, kind) => `<div class="app-window class-window card-floor ${kind}" lang="fr"><div class="card-page">${content}</div></div>`;
-const cardStates = () => cardFloor(CARD_STATES.map(([name, step]) => `<figure>${cardAlone(step)}<figcaption lang="en">${name}</figcaption></figure>`).join(""), "is-large");
-const cardBorders = () => cardFloor(Object.entries(CARD_BORDERS).map(([key, name]) => `<figure data-card-border="${key}">${cardAlone(1, key)}<figcaption lang="en"><button type="button">${name}</button></figcaption></figure>`).join(""), "is-small");
+const cardStates = () => `<div class="app-window class-window card-floor" lang="fr"><div class="card-page">${CARD_STATES.map(([name, step]) => `<figure>${cardAlone(step)}<figcaption lang="en">${name}</figcaption></figure>`).join("")}</div></div>`;
 
 // The tabs of the card, on the page at once: the film goes on.
 function dressCards() {
-  for (const key of ["cardborder", "cardalign", "classcase"]) {
+  for (const key of ["cardalign", "classcase"]) {
     document.documentElement.dataset[key] = chosen[key];
     for (const tab of document.querySelectorAll(`button[data-variant="${key}"]`)) tab.setAttribute("aria-pressed", tab.dataset.value === chosen[key]);
   }
 }
-document.addEventListener("click", event => {
-  const border = event.target.closest?.("[data-card-border]")?.dataset.cardBorder;
-  if (!border) return;
-  chosen.cardborder = border;
-  keepInAddress();
-  dressCards();
-});
