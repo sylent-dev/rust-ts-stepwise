@@ -27,8 +27,8 @@ const VARIANTS = {
   cardround: { label: "Card, corners", near: "card", variable: "--card-corners", range: { min: 0, max: 6, step: .1 }, fallback: "2.4" },
   cardwidth: { label: "Card, width", near: "card", variable: "--card-width", redraws: () => drawParkNow(), range: { min: 24, max: 38, step: .5 }, fallback: "33" },
   ...Object.fromEntries([
-    ["cardtop", "Top → progress", 0, 5, .1, 2], ["cardontitle", "Progress → clue", 0, 8, .1, 2.2], ["cardonnumber", "Clue → number", 0, 8, .1, 1.2], ["cardonanswer", "Number → answer", 0, 8, .1, .6],
-    ["cardonlike", "Answer → last lines", 0, 8, .1, 1], ["cardongo", "Last lines → button", 0, 8, .1, 3], ["cardaside", "Left edge → text", 1, 5, .1, 2.4],
+    ["cardtop", "Top → progress", 0, 5, .1, 2], ["cardontitle", "Progress → clue", 0, 8, .1, 2.2], ["cardonnumber", "Clue → number", -5, 8, .1, 1.2], ["cardonanswer", "Number → answer", -5, 8, .1, .6],
+    ["cardonlike", "Answer → last lines", -5, 8, .1, 1], ["cardongo", "Last lines → button", 0, 8, .1, 3], ["cardaside", "Left edge → text", 1, 5, .1, 2.4],
     ["cardanswerline", "Answer, between its lines", .8, 1.6, .05, 1.15], ["cardlikeline", "Last lines, between them", .9, 2, .05, 1.3],
   ].map(([key, label, min, max, step, fallback]) => [key, { label, near: "cardspaces", variable: `--${key}`, range: { min, max, step }, fallback: String(fallback) }])),
   ...Object.fromEntries([
