@@ -3,21 +3,32 @@
 // One control per open decision; `fallback` is the choice shown by default. Tabs by default; `select`
 // is a list and `range` a slider, both setting the CSS `variable` at once, without redrawing the page; a choice
 // that changes one block alone says how it `redraws` it.
+// The fonts tried on the card of the inspection, the same numbers in its three lists.
+const CARD_FONTS = { "Fredoka": "24 · Fredoka, the names of the game", "Manrope": "25 · Manrope, the texts of the game", "Overpass": "26 · Overpass, road signs", "B612": "27 · B612, cockpits", "Barlow Condensed": "28 · Barlow Condensed, plates", "Barlow": "29 · Barlow, plates", "Saira": "30 · Saira", "Chakra Petch": "31 · Chakra Petch", "Oxanium": "32 · Oxanium", "Archivo": "33 · Archivo", "Nunito": "60 · Nunito, round and soft", "Baloo 2": "61 · Baloo 2, round and plump", "Lexend": "62 · Lexend, made to be read easily", "Rubik": "63 · Rubik, square with round corners", "Quicksand": "64 · Quicksand, round and thin" };
 const VARIANTS = {
   theme: { label: "Style", options: Object.fromEntries(Object.entries(INTERFACE_STYLES).map(([key, style]) => [key, style.title])), fallback: Object.keys(INTERFACE_STYLES)[0] },
   numbers: { label: "Numbers of the class", near: "class", options: { back: "13 · Backs in", straight: "14 · Straight in" }, fallback: "straight" },
-  filmcamera: { label: "Camera", near: "film", redraws: () => playPark(), options: { afar: "56 · From afar", map: "57 · From the map", facing: "58 · Facing the door", beside: "59 · Beside it" }, fallback: "afar" },
-  boardline: { label: "Board, border", near: "film", variable: "--board-line", unit: "px", range: { min: 0, max: 10, step: .5 }, fallback: "5" },
+  filmcamera: { label: "Camera", near: "film", redraws: () => playPark(), options: { afar: "56 · From afar", map: "57 · From the map", facing: "58 · Facing the door", beside: "59 · Beside it" }, fallback: "map" },
+  boardline: { label: "Board, border", near: "film", variable: "--board-line", unit: "px", range: { min: 0, max: 10, step: .25 }, fallback: "0.5" },
   boardthick: { label: "Board, thickness", near: "film", redraws: () => redrawBoards(), range: { min: 2, max: 26, step: 1 }, fallback: "12" },
   boardsoft: { label: "Shadow of the board, softness", near: "film", redraws: () => redrawBoards(), range: { min: 0, max: 30, step: 1 }, fallback: "14" },
+  robotline: { label: "Robot, border", near: "film", variable: "--robot-line", unit: "px", redraws: () => redrawBoards(), range: { min: 0, max: 8, step: .25 }, fallback: "1.5" },
+  garageline: { label: "Garage, border", near: "film", variable: "--garage-line", unit: "px", range: { min: 0, max: 8, step: .25 }, fallback: "0.5" },
   filmpace: { label: "Film, speed", near: "film", unit: " ×", range: { min: .5, max: 1.6, step: .05 }, fallback: "1" },
   boardsun: { label: "Sun, how far it comes in", near: "film", redraws: () => redrawBoards(), range: { min: .6, max: 2.8, step: .1 }, fallback: "2.3" },
   boardhaze: { label: "Sun, softness", near: "film", redraws: () => redrawBoards(), range: { min: 0, max: 25, step: 1 }, fallback: "7" },
+  cardlook: { label: "Card", near: "card", redraws: () => drawParkCard(), options: { theme: "65 · The theme", board: "66 · White, as the board", sheet: "67 · The sheet of the wall" }, fallback: "sheet" },
+  classcase: { label: "Title in", near: "card", redraws: () => drawParkCard(), options: { written: "34 · Small letters", capitals: "35 · Capitals" }, fallback: "written" },
+  classfont: { label: "Title, font", near: "card", select: true, variable: "--class-title-font", options: CARD_FONTS, fallback: "Fredoka" },
+  classplacefont: { label: "Point de contrôle, font", near: "card", select: true, variable: "--class-place-font", options: CARD_FONTS, fallback: "Nunito" },
+  classcountsfont: { label: "Programmes exécutés, font", near: "card", select: true, variable: "--class-counts-font", options: CARD_FONTS, fallback: "Nunito" },
+  ...Object.fromEntries([
+    ["cardwidth", "--card-width", "Card, width", 24, 48, 1, 33], ["cardtitle", "--card-title", "Title, size", 4, 11, .25, 6.75], ["cardplace", "--card-place", "Point de contrôle, size", 2, 6, .1, 3.2],
+    ["cardcounts", "--card-counts", "Programmes exécutés, size", 2.5, 7, .1, 4.1], ["cardnumber", "--card-number", "Number, size", 10, 24, .5, 15], ["cardgap", "--card-gap", "Spaces", .4, 2, .05, .85],
+  ].map(([key, variable, label, min, max, step, fallback]) => [key, { label, near: "card", variable, redraws: () => drawParkCard(), range: { min, max, step }, fallback: String(fallback) }])),
   classband: { label: "Band", near: "class", options: { amber: "16 · Amber", quiet: "17 · Quiet", grade: "18 · Takes the color of the result" }, fallback: "quiet" },
   classplace: { label: "Place", near: "class", options: { cells: "19 · Words and nine cells", words: "20 · Words alone" }, fallback: "words" },
   classopinion: { label: "Opinion", near: "class", options: { stamp: "21 · A stamp", light: "22 · A light", none: "23 · In the report alone" }, fallback: "stamp" },
-  classfont: { label: "Font of the title", near: "class", select: true, variable: "--class-title-font", options: { "Fredoka": "24 · Fredoka, the names of the game", "Manrope": "25 · Manrope, the texts of the game", "Overpass": "26 · Overpass, road signs", "B612": "27 · B612, cockpits", "Barlow Condensed": "28 · Barlow Condensed, plates", "Barlow": "29 · Barlow, plates", "Saira": "30 · Saira", "Chakra Petch": "31 · Chakra Petch", "Oxanium": "32 · Oxanium", "Archivo": "33 · Archivo" }, fallback: "Overpass" },
-  classcase: { label: "Title in", near: "class", options: { written: "34 · Small letters", capitals: "35 · Capitals" }, fallback: "written" },
   ...Object.fromEntries([
     ["classPanel", "--class-panel", "Panel, width", 40, 65, 1, 52], ["classRobot", "--class-robot", "Robot", 1, 2, 0.05, 1.45],
     ["classBand", "--class-band", "Band, padding", 1, 8, 0.25, 3], ["classTitle", "--class-title", "Title", 5, 14, 0.25, 8], ["classTitleGap", "--class-title-gap", "Title → place", 0, 5, 0.25, 1],

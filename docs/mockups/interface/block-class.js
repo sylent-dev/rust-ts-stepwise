@@ -54,7 +54,7 @@ const distanceLike = cells => {
 // when the answer is a name), the words under it, what it is like, then the opinion of the garage and its grade (good, worn, bad).
 const CLASS_CHECKS = [
   { key: "programs", part: "Moteur", counts: "Programmes exécutés", value: 912, label: "programmes exécutés", like: "Un toutes les 7 secondes, pendant toute la séance", opinion: "Tourne rond", grade: "good" },
-  { key: "steps", part: "Boîte de vitesses", counts: "Nombre de pas", value: 41370, label: "pas exécutés", like: "À la vitesse normale : 5 h 45 de route, sans une pause", opinion: "Un pas à la fois", grade: "good" },
+  { key: "steps", part: "Boîte de vitesses", counts: "Nombre de pas", value: 41370, label: "pas exécutés", like: "À la vitesse normale : 5\u00a0h\u00a045 de route, sans une pause", opinion: "Un pas à la fois", grade: "good" },
   { key: "cells", part: "Chenilles", counts: "Cases parcourues", value: 12860, label: "cases parcourues", like: distanceLike(12860), opinion: "Usure normale", grade: "good" },
   { key: "hints", part: "Phares", counts: "Indices demandés", value: 64, label: "indices demandés", like: "Un indice pour 4 niveaux terminés", opinion: "Éclairent le chemin", grade: "good" },
   { key: "manual", part: "Carnet d’entretien", counts: "Ouvertures du manuel", value: 138, label: "coups d’œil au manuel", like: "7 fois par élève, en moyenne", opinion: "Bien tenu", grade: "good" },

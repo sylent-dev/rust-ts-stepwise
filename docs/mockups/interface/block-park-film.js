@@ -1,13 +1,13 @@
 // The film of the robot that parks: when each thing happens, in seconds, and the ways of filming it. A moment is
 // computed from its time alone, so that the film can be stopped, gone back in, or left on its last image, where the
-// robot goes on living.
-const PARK = { opens: [.5, 1.5], drives: [1.1, 3.2], shuts: [3.7, 4.7], hood: [5.1, 5.75], panel: [5.25, 5.95], ends: 6.8 };
+// robot goes on looking around.
+const PARK = { opens: [.5, 1.5], drives: [1.1, 3.2], shuts: [3.7, 4.7], hood: [5.1, 5.75], card: [5.7, 6.35], ends: 7.2 };
 const PARK_START = -98;
 const PARK_EASE = { move: part => part < .5 ? 4 * part ** 3 : 1 - (2 - 2 * part) ** 3 / 2, out: part => 1 - (1 - part) ** 3, pop: part => 1 + 2.4 * (part - 1) ** 3 + 1.4 * (part - 1) ** 2 };
 const partAt = (time, [from, to]) => Math.min(Math.max((time - from) / (to - from), 0), 1);
 
-// Where every film ends: near the robot, in the middle of the room that the panel leaves.
-const parkClose = () => ({ turn: -30, tilt: 33, zoom: 2.95, at: [0, 17, -2], far: 420, side: -2 * Number(chosen.classPanel) });
+// Where every film ends: near the robot, in the middle of the room that the card leaves.
+const parkClose = () => ({ turn: -30, tilt: 32, zoom: 3, at: [0, 17, -2], far: 420, side: -2 * (Number(chosen.cardwidth) + 3) });
 const PARK_CAMERAS = {
   afar: { name: "56 · From afar", text: "The board whole, as a toy on a table. The camera turns a little around it, then goes to the robot.",
     keys: [[0, { turn: -14, tilt: 24, zoom: 1.15, at: [0, 14, -8], far: 620, side: 0 }], [3.6, { turn: -33, tilt: 28, zoom: 1.32, at: [0, 11, -4], far: 560, side: 0 }]] },
@@ -40,8 +40,9 @@ function parkCamera(time, name) {
   return { ...Object.fromEntries(["turn", "tilt", "zoom", "far", "side"].map(key => [key, along(shot => shot[key])])), at: [0, 1, 2].map(axis => along(shot => shot.at[axis])) };
 }
 
-// A moment of the film. `raced` is how long ago the engine was asked to race.
-function parkAt(time, name, raced = Infinity) {
+// A moment of the film. `checked` is how long ago its point was checked. Once parked, the robot stays still, as in any
+// inspection: only its eyes live.
+function parkAt(time, name, checked = Infinity) {
   const { move, out, pop } = PARK_EASE;
   const [from, to] = PARK.drives;
   // It comes in at an even speed, then brakes.
@@ -51,21 +52,19 @@ function parkAt(time, name, raced = Infinity) {
   const isDriving = time > from && drive < .92;
   // Its nose goes down while it brakes, then it swings back on its tracks.
   const since = time - to + .15;
-  const lean = since < 0 ? 4.5 * move(partAt(time, [from + .5 * (to - from), to - .15])) : 4.5 * Math.exp(-5 * since) * Math.cos(13 * since);
+  const lean = since > 1.2 ? 0 : since < 0 ? 4.5 * move(partAt(time, [from + .5 * (to - from), to - .15])) : 4.5 * Math.exp(-5 * since) * Math.cos(13 * since);
   const blinks = [3.75, 4.9, 8.2, 11.5, 11.8, 15.4].map(at => at + (time > 16 ? Math.floor(time / 16) * 16 : 0));
   const lid = Math.max(0, ...blinks.map(at => 1 - Math.abs(time - at) / .09));
   const open = partAt(time, PARK.hood);
-  const race = raced < 1.5 ? Math.sin(Math.min(1, raced / .2, (1.5 - raced) / .4) * Math.PI / 2) : 0;
-  const pistons = [0, 2, 1, 3].map(index => (1.2 + race * 3.4) * (.5 + .5 * Math.sin(time * (7 + 0 * race) + (raced < 1.5 ? raced * 34 : 0) + index * Math.PI / 2)));
   // The shutter goes all the way up, then stops halfway behind it: the sun comes in between its slats.
   const low = 31 * move(partAt(time, PARK.opens)) - (31 - SHUTTER.low) * move(partAt(time, PARK.shuts));
   const gazes = [[0, [0, 0]], [3.3, [0, 0]], [3.9, [.9, .5]], [5, [.9, .5]], [5.3, [0, 1.3]], [6.3, [0, 1.3]], [6.7, [.7, 0]]];
   return {
-    camera: parkCamera(time, name), low, panel: partAt(time, PARK.panel),
+    camera: parkCamera(time, name), low, card: partAt(time, PARK.card),
     robot: {
-      z, lean, lid, run: -z, open: open ? 105 * pop(open) : 0, lift: pop(partAt(time, [PARK.hood[0] + .15, PARK.hood[1] + .1])), pistons,
-      up: isDriving ? .3 * Math.abs(Math.sin(z * .8)) : open ? (.12 + race * .5) * Math.sin(time * 40) : 0,
-      gaze: [0, 1].map(axis => alongKeys(gazes.map(([at, gaze]) => [at, gaze[axis]]), time)), mood: race > .3 || time > 5.2 && time < 6.2 ? "wow" : "open",
+      z, lean, lid, run: -z, open: open ? 105 * pop(open) : 0,
+      up: isDriving ? .3 * Math.abs(Math.sin(z * .8)) : 0,
+      gaze: [0, 1].map(axis => alongKeys(gazes.map(([at, gaze]) => [at, gaze[axis]]), time)), mood: checked < 1.1 || time > 5.2 && time < 6.2 ? "wow" : "open",
     },
   };
 }

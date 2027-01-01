@@ -49,8 +49,9 @@ function canvasView(context, camera, style, { move = point => point, plane } = {
     for (const { points, normal } of faces) (colors[style.paint(part.color, dotOf(camera.look(normal), SKETCH_LIGHT)).fill] ??= []).push(points);
     for (const [color, shapes] of Object.entries(colors)) paint(shapes, color, { line: .7 });
   });
+  const within = (points, content, mark = "") => `${mark}${keep(() => { context.save(); context.beginPath(); trace(points.map(move)); context.clip(); })}${content}${mark}${keep(() => context.restore())}`;
   const draw = names => { for (const name of names.split(" ")) if (name) strokes[name](); };
-  return { style, face, line, solid, oval: ovalOf, seen: (normal, center) => camera.seen(normal, move(center)), turn: camera.turn, zoom: camera.zoom, trace, paint, draw };
+  return { style, face, line, solid, within, oval: ovalOf, seen: (normal, center) => camera.seen(normal, move(center)), turn: camera.turn, zoom: camera.zoom, trace, paint, draw };
 }
 
 // The wall, its door and its shutter, with the sheet that waits for the inspection.
@@ -59,16 +60,16 @@ function drawParkWall(view, { low }) {
   const { style } = view;
   const back = z - deep;
   const paintOf = (color, light) => style.paint(color, light).fill;
-  const inked = { ink: style.ink, line: Number(chosen.boardline) * .7 * style.lineScale };
+  const inked = { ink: style.ink, line: Number(chosen.garageline) * style.lineScale };
   const across = (from, to, down, up, at = z) => [[from, down, at], [to, down, at], [to, up, at], [from, up, at]];
   const side = (x, down, up, way) => view.seen([way, 0, 0], [x, up / 2, z]) ? view.face([[x, down, z], [x, up, z], [x, up, back], [x, down, back]], paintOf(style.wall, -.4), inked) : "";
   const isAbove = view.seen([0, 1, 0], [0, high, z]);
   const inside = side(-half, 0, top, 1) + side(half, 0, top, -1);
-  const slats = slatsFrom(low, top).map((y, index) => view.face(across(-half, half, y, Math.min(top, y + SHUTTER.slat), z - 2), paintOf(style.door ?? "#d5dbe3", index % 2 ? .6 : .3), { ink: style.ink, line: 1.5 * style.lineScale })).join("");
+  const slats = slatsFrom(low, top).map((y, index) => view.face(across(-half, half, y, Math.min(top, y + SHUTTER.slat), z - 2), paintOf(style.door ?? "#d5dbe3", index % 2 ? .6 : .3), { ink: style.ink, line: Math.min(1.5, Number(chosen.garageline)) * style.lineScale })).join("");
   const front = view.face([[-left, 0, z], [-half, 0, z], [-half, top, z], [half, top, z], [half, 0, z], [left, 0, z], [left, high, z], [-left, high, z]], paintOf(style.wall, .3), inked);
   const edges = side(left, 0, high, 1) + side(-left, 0, high, -1) + (isAbove ? view.face([[-left, high, z], [left, high, z], [left, high, back], [-left, high, back]], paintOf(style.wall, .7), inked) : "");
   const [x, y] = [half + 10, 22];
-  const thin = width => ({ ink: style.ink, line: width * view.zoom });
+  const thin = width => ({ ink: style.ink, line: Math.min(width * view.zoom, .9 + Number(chosen.garageline) * .6) });
   const sheet = view.face(across(x - 5.5, x + 5.5, y - 7, y + 7, z + .5), "#fffdf6", thin(1)) + view.face(across(x - 2.2, x + 2.2, y + 5.8, y + 8.4, z + .6), PAINTS.yellow, thin(.8))
     + Array.from({ length: 9 }, (_, index) => { const [a, b] = [x - 4 + index % 3 * 3, y + 1.6 - Math.floor(index / 3) * 3.4]; return view.face(across(a, a + 2, b, b + 2, z + .6), "#fffdf6", thin(.55)); }).join("");
   view.draw(inside + slats + edges + front + sheet);
@@ -80,7 +81,7 @@ function drawPark(context, size, { camera: shot, low, robot }) {
   // From afar the ink is thinner, or it would fill the robot.
   const lineScale = Math.min(1, .34 + shot.zoom * .22);
   const base = SKETCH_STYLES.boardwhite;
-  const style = { ...base, line: base.line * lineScale, ridgeLine: 2.4 * lineScale, lineScale, eye: lookingEye({ iris: "#3fc3ff", pupil: INK, high: 4 * (1 - robot.lid * .92), gaze: robot.gaze }) };
+  const style = { ...base, line: Number(chosen.robotline) * lineScale, ridgeLine: 2.4 * lineScale, lineScale, eye: lookingEye({ iris: "#3fc3ff", pupil: INK, high: 4 * (1 - robot.lid * .92), gaze: robot.gaze }) };
   const view = canvasView(context, camera, style);
   const { board } = style;
   context.clearRect(0, 0, ...size);
@@ -131,8 +132,8 @@ function drawPark(context, size, { camera: shot, low, robot }) {
   const drawRobot = plane => {
     const [tracks, body] = [placed, leaning].map(move => canvasView(context, camera, style, { move, plane }));
     // Both write in the same order: the strokes of the body are told apart by a letter.
-    const both = { ...body, ...Object.fromEntries(["solid", "face", "line"].map(name => [name, (...all) => `b${body[name](...all)}`])) };
-    const order = sketchRobot(tracks, { ...robot, body: both, up: 0, inside: robot.open ? sketchEngine(both, robot.pistons, robot.lift) : "" });
+    const both = { ...body, ...Object.fromEntries(["solid", "face", "line"].map(name => [name, (...all) => `b${body[name](...all)}`])), within: (points, content) => body.within(points, content, "b") };
+    const order = sketchRobot(tracks, { ...robot, body: both, up: 0, inside: robot.open ? sketchEngine(both) : "" });
     for (const name of order.split(" ")) if (name) (name[0] === "b" ? body.draw(name.slice(1)) : tracks.draw(name));
   };
   const { z, half } = PARK_GARAGE;

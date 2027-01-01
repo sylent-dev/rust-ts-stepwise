@@ -1,6 +1,6 @@
-// The window that plays the film of the robot that parks: its canvas, the panel of the first point that comes in
-// from the left to the right, and the controls that stop it and go back in it. The robot stays alive on the last image.
-const parkLive = { time: 0, isPlaying: true, racedAt: undefined, frame: 0, last: 0 };
+// The window that plays the film of the robot that parks: its canvas, the card of the first point that comes up
+// from the bottom, and the controls that stop it and go back in it. The robot goes on looking around on the last image.
+const parkLive = { time: 0, isPlaying: true, checkedAt: undefined, frame: 0, last: 0 };
 const parkScreen = () => document.getElementById("park-live");
 
 const parkWindow = () => {
@@ -9,26 +9,29 @@ const parkWindow = () => {
   return `<div class="app-window class-window park-window" id="park-live" lang="fr" tabindex="-1">
     <header class="app-header is-barless"><a class="app-back">${appWordmark(21)}</a></header>
     <div class="class-page"><div class="class-projected"><div class="class-stage park-stage">
-      <canvas aria-hidden="true"></canvas><div class="check-panel">${checkPanel()}</div><i class="park-edge"></i></div>
+      <canvas aria-hidden="true"></canvas><div class="check-panel">${checkPanel()}</div></div>
       <div class="class-foot"><span>${CLASS_SAMPLE.journals} journaux</span><button type="button" class="app-chip" data-park="skip">Passer la vidéo</button><button type="button" class="app-chip" data-park="again">Revoir depuis le début</button></div></div></div>
   </div>
   <div class="page-tabs park-time"><button type="button" data-park="pause">Pause</button><input type="range" min="0" max="${PARK.ends}" step=".01" value="0" aria-label="Moment of the film"><output>0.0 s</output></div>`;
 };
 
-// The panel uncovers itself from its left edge to its right one, then what it says comes in the same way, one line after the other.
-function showParkPanel(screen, part, time) {
+// The card comes up from the bottom, past its place a little, then what it says, one line after the other.
+function showParkCard(screen, part, time) {
   const panel = screen.querySelector(".check-panel");
-  const shown = PARK_EASE.out(part);
-  panel.style.clipPath = part < 1 ? `inset(0 ${100 - shown * 100}% 0 0)` : "";
-  const edge = screen.querySelector(".park-edge");
-  edge.style.opacity = part > 0 && part < 1 ? 1 : 0;
-  edge.style.left = `calc(100% - var(--class-panel) * ${1 - shown} * 1cqw)`;
-  [".check-band h1", ".check-place", ".check-counts", ".check-go"].forEach((place, index) => {
-    const came = PARK_EASE.out(partAt(time, [PARK.panel[0] + .22 + index * .1, PARK.panel[0] + .72 + index * .1]));
+  panel.style.visibility = part > 0 ? "" : "hidden";
+  panel.style.translate = part < 1 ? `0 calc(${1 - PARK_EASE.pop(part)} * (100% + 12cqh))` : "";
+  [".check-band h1", ".check-place", ".check-cells", ".check-counts"].forEach((place, index) => {
+    const came = PARK_EASE.out(partAt(time, [PARK.card[0] + .2 + index * .09, PARK.card[0] + .6 + index * .09]));
     const line = panel.querySelector(place);
-    line.style.translate = came < 1 ? `${-(1 - came) * 60}px 0` : "";
+    line.style.translate = came < 1 ? `0 ${(1 - came) * 18}px` : "";
     line.style.opacity = came < 1 ? came : "";
   });
+}
+// The card alone has changed: its tabs, its lists and its sliders; the camera makes room for it.
+function drawParkCard() {
+  document.documentElement.dataset.cardlook = chosen.cardlook;
+  document.documentElement.dataset.classcase = chosen.classcase;
+  drawParkNow();
 }
 function drawParkNow() {
   const screen = parkScreen();
@@ -39,11 +42,11 @@ function drawParkNow() {
   if (canvas.width !== width || canvas.height !== height) Object.assign(canvas, { width, height });
   const context = canvas.getContext("2d");
   const unit = width / SKETCH.width;
-  const { time, racedAt } = parkLive;
-  const moment = parkAt(time, chosen.filmcamera, racedAt === undefined ? undefined : time - racedAt);
+  const { time, checkedAt } = parkLive;
+  const moment = parkAt(time, chosen.filmcamera, checkedAt === undefined ? undefined : time - checkedAt);
   context.setTransform(unit, 0, 0, unit, 0, 0);
   drawPark(context, [SKETCH.width, height / unit], moment);
-  showParkPanel(screen, moment.panel, time);
+  showParkCard(screen, moment.card, time);
   screen.classList.toggle("is-playing", time < PARK.ends);
   const bar = screen.parentElement.querySelector(".park-time");
   bar.querySelector("input").value = Math.min(time, PARK.ends);
@@ -66,13 +69,13 @@ function startPark() {
   cancelAnimationFrame(parkLive.frame);
   if (!parkScreen()) return;
   if (classStill()) Object.assign(parkLive, { time: PARK.ends, isPlaying: false });
-  writeCheck(parkScreen().querySelector(".check-panel"), parkLive.racedAt === undefined ? 0 : 1);
+  writeCheck(parkScreen().querySelector(".check-panel"), parkLive.checkedAt === undefined ? 0 : 1);
   drawParkNow();
   parkLive.last = performance.now();
   parkLive.frame = requestAnimationFrame(runPark);
 }
 function playPark(time = 0) {
-  Object.assign(parkLive, { time: classStill() ? PARK.ends : time, isPlaying: !classStill(), racedAt: undefined });
+  Object.assign(parkLive, { time: classStill() ? PARK.ends : time, isPlaying: !classStill(), checkedAt: undefined });
   startPark();
 }
 document.addEventListener("click", event => {
@@ -80,18 +83,32 @@ document.addEventListener("click", event => {
   if (action === "again") playPark();
   if (action === "skip") playPark(PARK.ends);
   if (action === "pause") { parkLive.isPlaying = !parkLive.isPlaying; drawParkNow(); }
-  // Its button races the engine and shows the number; then it plays the film again, since the other points aren't there yet.
+  // Its button shows the number; then it plays the film again, since the other points aren't there yet.
   if (!event.target.closest?.("#park-live [data-class='next']") || parkLive.time < PARK.ends) return;
-  if (parkLive.racedAt !== undefined) { playPark(); return; }
-  parkLive.racedAt = parkLive.time;
+  if (parkLive.checkedAt !== undefined) { playPark(); return; }
+  parkLive.checkedAt = parkLive.time;
+  // The card grows upward: its button stays under the pointer.
   const panel = parkScreen().querySelector(".check-panel");
+  const before = panel.offsetHeight;
   writeCheck(panel, 1);
   panel.querySelector(".check-go span").textContent = "Revoir la vidéo";
+  if (!classStill()) panel.animate([{ height: `${before}px` }, { height: `${panel.offsetHeight}px` }], { duration: 380, easing: "cubic-bezier(.3, 1.3, .5, 1)" });
   if (!parkLive.isPlaying) drawParkNow();
 });
 document.addEventListener("input", event => {
   if (!event.target.closest?.(".park-time")) return;
-  Object.assign(parkLive, { time: Number(event.target.value), isPlaying: false, racedAt: undefined });
+  Object.assign(parkLive, { time: Number(event.target.value), isPlaying: false, checkedAt: undefined });
   writeCheck(parkScreen().querySelector(".check-panel"), 0);
   drawParkNow();
+});
+// A pair of fonts clicked goes to the three lists of the card.
+document.addEventListener("click", event => {
+  const pair = event.target.closest?.("[data-fonts]")?.dataset.fonts.split("|");
+  if (!pair) return;
+  ["classfont", "classplacefont", "classcountsfont"].forEach((key, index) => {
+    chosen[key] = pair[Math.min(index, 1)];
+    document.querySelector(`select[data-variant="${key}"]`).value = chosen[key];
+  });
+  keepInAddress();
+  applyVariables();
 });
