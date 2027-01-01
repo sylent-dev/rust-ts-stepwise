@@ -1,0 +1,14 @@
+/* Before the film (step 27k4): the card that asks for the files of the class, over the garage closed. */
+.card-start, .is-waiting :is(.card-lines, .check-cells) { display: none; }
+.park-stage .is-waiting .card-start { display: grid; justify-items: center; gap: 2.4cqh; margin: auto 0; padding: 6cqh 2cqw 5.4cqh; text-align: center; text-wrap: balance; font-family: var(--card-answer-font), var(--font-name); }
+.app-window .card-start h1 { margin: 0; color: inherit; font: 800 5.6cqh/1.15 var(--card-clue-font), var(--font-name); letter-spacing: normal; }
+.card-start p { font-size: 3.9cqh; font-weight: 700; line-height: 1.25; }
+.card-start small { color: #5b6675; font-size: 2.7cqh; font-weight: 600; line-height: 1.35; }
+/* The whole window takes the files: it says so once they are over it. */
+.park-stage::after { content: ""; position: absolute; z-index: 1; inset: 1.6cqh; border: .9cqh dashed #ffb300; border-radius: 1.6cqh; opacity: 0; transition: opacity .15s; pointer-events: none; }
+.park-stage.is-over::after { opacity: 1; }
+.park-window.is-waiting .class-foot button { visibility: hidden; }
+
+.start-board { display: grid; grid-template-columns: repeat(2, 634px); gap: 12px; }
+.app-window.start-window { width: 634px; height: 313px; }
+.start-window .class-stage { height: 100cqh; }

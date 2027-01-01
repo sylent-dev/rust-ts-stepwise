@@ -3,7 +3,7 @@
 // name that the number is about (90). Here, the card alone, large, in its states. Its style is block-park-card.css.
 const CARD_STATES = [["Before the button", 0], ["The most frequent error, the last point", 17], ["Once inspected", 1]];
 const cardPanel = () => `<div class="check-cells" aria-hidden="true">${CLASS_CHECKS.map(() => "<i></i>").join("")}</div><p class="check-place"></p>
-  <div class="card-lines"><p class="card-clue"></p><p class="card-number"><span></span></p><p class="card-answer"></p></div><div class="card-report"></div><p class="card-words"></p><i class="card-tail"></i>
+  <div class="card-lines"><p class="card-clue"></p><p class="card-number"><span></span></p><p class="card-answer"></p></div><div class="card-report"></div><p class="card-words"></p><i class="card-tail"></i><div class="card-start"></div>
   <button type="button" class="goal-go check-go" data-class="next"><span></span></button>`;
 // `isStill`: the number is written at once, without counting up to it.
 function writeCard(panel, step, { isStill = classStill() } = {}) {

@@ -1,20 +1,20 @@
-// The window that plays the film of the robot that parks: its canvas, the card of the first point that comes up
-// from the bottom, and the controls that stop it and go back in it. It plays once: then the robot stays where it is,
-// looking around, and the cards follow each other, two steps for each point, before and after its button.
-const PARK_FRESH = { step: 0, checkedAt: undefined, talkedAt: undefined, promisedAt: undefined };
+// The window that plays the film of the robot that parks, once the files of the class are given: its canvas, the card
+// of the first point that comes up from the bottom, and the controls that stop it and go back in it. It plays once:
+// then the robot stays where it is, looking around, and the cards follow each other, two steps for each point, before
+// and after its button; its report and its last words end it.
+const PARK_FRESH = { isWaiting: false, step: 0, checkedAt: undefined, talkedAt: undefined, promisedAt: undefined };
 const parkLive = { time: 0, isPlaying: true, frame: 0, last: 0, ...PARK_FRESH };
 const parkScreen = () => document.getElementById("park-live");
 
 const parkWindow = () => {
-  // The film starts once the window is in the page.
-  setTimeout(startPark);
+  setTimeout(waitForFiles);
   return `<div class="app-window class-window park-window" id="park-live" lang="fr" tabindex="-1">
     <header class="app-header is-barless"><a class="app-back">${appWordmark(21)}</a></header>
     <div class="class-page"><div class="class-projected"><div class="class-stage park-stage">
       <canvas aria-hidden="true"></canvas><div class="check-panel">${cardPanel()}</div></div>
-      <div class="class-foot"><span>${CLASS_SAMPLE.journals} journaux</span><button type="button" class="app-chip" data-park="skip">Passer la vidéo</button><button type="button" class="app-chip" data-park="again">Revoir depuis le début</button></div></div></div>
+      <div class="class-foot"><span></span><button type="button" class="app-chip" data-park="skip">Passer la vidéo</button><button type="button" class="app-chip" data-park="again">Revoir depuis le début</button></div></div></div>
   </div>
-  <div class="page-tabs park-time"><button type="button" data-park="pause">Pause</button><button type="button" data-park="report">To the report</button><button type="button" data-park="words">To its words</button><input type="range" min="0" max="${PARK.ends}" step=".01" value="0" aria-label="Moment of the film"><output>0.0 s</output></div>`;
+  <div class="page-tabs park-time"><button type="button" data-park="pause">Pause</button><button type="button" data-park="files">To the files</button><button type="button" data-park="report">To the report</button><button type="button" data-park="words">To its words</button><input type="range" min="0" max="${PARK.ends}" step=".01" value="0" aria-label="Moment of the film"><output>0.0 s</output></div>`;
 };
 
 // The card comes up from the bottom, past its place a little, then what it says, one line after the other.
@@ -50,8 +50,10 @@ function drawParkNow() {
   const since = at => at === undefined ? undefined : classStill() ? Infinity : time - at;
   const moment = parkAt(time, chosen.filmcamera, since(checkedAt), { talked: since(talkedAt), isHappy: promisedAt !== undefined && (classStill() || since(promisedAt) < 2.4) });
   paintPark(screen.querySelector("canvas"), moment);
-  showParkCard(screen, moment.card, time);
+  showParkCard(screen, parkLive.isWaiting ? 1 : moment.card, time);
   countInFilm(screen.querySelector(".check-panel"), time);
+  screen.classList.toggle("is-waiting", parkLive.isWaiting);
+  screen.querySelector(".class-foot span").textContent = parkLive.isWaiting ? "Aucun journal pour le moment" : `${CLASS_SAMPLE.journals} journaux`;
   screen.classList.toggle("is-playing", time < PARK.ends);
   const bar = screen.parentElement.querySelector(".park-time");
   bar.querySelector("input").value = Math.min(time, PARK.ends);
@@ -81,8 +83,10 @@ function focusCheck() {
 function startPark() {
   cancelAnimationFrame(parkLive.frame);
   if (!parkScreen()) return;
-  if (classStill()) Object.assign(parkLive, { time: PARK.ends, isPlaying: false });
-  writeCard(parkScreen().querySelector(".check-panel"), 0);
+  if (classStill() && !parkLive.isWaiting) Object.assign(parkLive, { time: PARK.ends, isPlaying: false });
+  const panel = parkScreen().querySelector(".check-panel");
+  if (parkLive.isWaiting) writeStart(panel);
+  else writeCard(panel, 0);
   drawParkNow();
   parkLive.last = performance.now();
   parkLive.frame = requestAnimationFrame(runPark);
@@ -124,6 +128,8 @@ document.addEventListener("click", event => {
   if (action === "skip") { playPark(PARK.ends); focusCheck(); }
   if (action === "report") goToReport();
   if (action === "words") goToWords(0);
+  if (action === "files") { waitForFiles(); focusGo(); }
+  if (parkLive.isWaiting && (action === "pause" || event.target.closest?.("#park-live [data-class='next']"))) { takeFiles(); return; }
   if (action === "pause") { parkLive.isPlaying = !parkLive.isPlaying; drawParkNow(); }
   if (!event.target.closest?.("#park-live [data-class='next']") || parkLive.time < PARK.ends) return;
   if (parkLive.step === CLASS_REPORT - 1) { goToReport(); return; }
