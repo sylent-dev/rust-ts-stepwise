@@ -65,7 +65,7 @@ function parkAt(time, checked = Infinity, { talked = 0, isHappy = false } = {}) 
     robot: {
       z, lean, lid, open: open ? 105 * pop(open) * (1 - move(partAt(talked, [.1, .7]))) : 0,
       up: isDriving ? .3 * Math.abs(Math.sin(z * .8)) : 0,
-      gaze: mixed([0, 1].map(axis => alongKeys(gazes.map(([at, gaze]) => [at, gaze[axis]]), time)), [.35, 0], turned), mood: isHappy ? "happy" : checked < 1.1 || time > 5.2 && time < 6 ? "wow" : "open",
+      gaze: mixed([0, 1].map(axis => alongKeys(gazes.map(([at, gaze]) => [at, gaze[axis]]), time)), [.35, 0], turned), mood: isHappy ? "happy" : checked < 1.1 || time > 5.2 && time < 6 ? "wide" : "open",
     },
   };
 }
