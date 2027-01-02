@@ -5,7 +5,7 @@
 	import { cubicOut } from 'svelte/easing';
 	import { Tween } from 'svelte/motion';
 	import { t } from '#lib/i18n.ts';
-	import { COUNTING_TIME, isStill } from './card-motion.ts';
+	import { countingOf, isStill } from './card-motion.ts';
 	import type { ClassPoint } from './class-points.ts';
 	import { answerText, numberText, partMessage } from './texts.ts';
 
@@ -28,7 +28,7 @@
 
 	// svelte-ignore state_referenced_locally (the block is made again for another point)
 	const counted = new Tween(isStill() ? point.value : 0, {
-		duration: COUNTING_TIME,
+		...countingOf(place),
 		easing: cubicOut
 	});
 	$effect(() => {

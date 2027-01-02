@@ -3,37 +3,8 @@
 // One control per open decision; `fallback` is the choice shown by default. Tabs by default; `select`
 // is a list and `range` a slider, both setting the CSS `variable` at once, without redrawing the page; a choice
 // that changes one block alone says how it `redraws` it.
-// The fonts tried on the card of the inspection, the same numbers in its four lists.
-const CARD_FONTS = { "Fredoka": "24 · Fredoka, the names of the game", "Manrope": "25 · Manrope, the texts of the game", "Overpass": "26 · Overpass, road signs", "B612": "27 · B612, cockpits", "Barlow Condensed": "28 · Barlow Condensed, plates", "Barlow": "29 · Barlow, plates", "Saira": "30 · Saira", "Chakra Petch": "31 · Chakra Petch", "Oxanium": "32 · Oxanium", "Archivo": "33 · Archivo", "Nunito": "60 · Nunito, round and soft", "Baloo 2": "61 · Baloo 2, round and plump", "Lexend": "62 · Lexend, made to be read easily", "Rubik": "63 · Rubik, square with round corners", "Quicksand": "64 · Quicksand, round and thin" };
 const VARIANTS = {
   theme: { label: "Style", options: Object.fromEntries(Object.entries(INTERFACE_STYLES).map(([key, style]) => [key, style.title])), fallback: Object.keys(INTERFACE_STYLES)[0] },
-  boardline: { label: "Board, border", near: "film", unit: "px", redraws: () => redrawPark(), range: { min: 0, max: 10, step: .25 }, fallback: "2.5" },
-  boardthick: { label: "Board, thickness", near: "film", redraws: () => redrawPark(), range: { min: 2, max: 26, step: 1 }, fallback: "6" },
-  boardsoft: { label: "Shadow of the board, softness", near: "film", redraws: () => redrawPark(), range: { min: 0, max: 30, step: 1 }, fallback: "14" },
-  robotline: { label: "Robot, border", near: "film", unit: "px", redraws: () => redrawPark(), range: { min: 0, max: 8, step: .25 }, fallback: "0" },
-  garageline: { label: "Garage, border", near: "film", unit: "px", redraws: () => redrawPark(), range: { min: 0, max: 8, step: .25 }, fallback: "1" },
-  filmpace: { label: "Film, speed", near: "film", unit: " ×", range: { min: .5, max: 1.6, step: .05 }, fallback: "1" },
-  boardsun: { label: "Sun, how far it comes in", near: "film", redraws: () => redrawPark(), range: { min: .6, max: 2.8, step: .1 }, fallback: "2.3" },
-  boardhaze: { label: "Sun, softness", near: "film", redraws: () => redrawPark(), range: { min: 0, max: 25, step: 1 }, fallback: "7" },
-  cardalign: { label: "Align", near: "card", redraws: () => dressCards(), options: { left: "94 · Left", center: "95 · Center", right: "96 · Right" }, fallback: "center" },
-  classcase: { label: "Clue in", near: "card", redraws: () => dressCards(), options: { written: "34 · Small letters", capitals: "35 · Capitals" }, fallback: "written" },
-  ...Object.fromEntries([
-    ["cardcluefont", "--card-clue-font", "Clue, font", "Nunito"], ["cardanswerfont", "--card-answer-font", "Answer, font", "Nunito"],
-    ["cardnumberfont", "--card-number-font", "Number, font", "Fredoka"],
-  ].map(([key, variable, label, fallback]) => [key, { label, near: "card", select: true, variable, options: CARD_FONTS, fallback }])),
-  cardround: { label: "Border radius", near: "card", variable: "--card-corners", range: { min: 0, max: 10, step: .1 }, fallback: "1" },
-  cardline: { label: "Border", near: "card", variable: "--card-line", range: { min: 0, max: 8, step: .25 }, fallback: "2.25" },
-  cardfade: { label: "Border, gone at", near: "card", variable: "--card-fade", unit: "%", range: { min: 10, max: 100, step: 5 }, fallback: "80" },
-  cardwidth: { label: "Card, width", near: "card", variable: "--card-width", redraws: () => drawParkNow(), range: { min: 24, max: 38, step: .5 }, fallback: "33" },
-  ...Object.fromEntries([
-    ["cardtop", "Top → progress", 0, 5, .1, 2], ["cardontitle", "Progress → clue", 0, 8, .1, 6.5], ["cardonnumber", "Clue → number", -5, 8, .1, 4], ["cardonanswer", "Number → answer", -5, 8, .1, -.5],
-    ["cardongo", "Text → button", 0, 8, .1, 6], ["cardaside", "Edges → text", 1, 5, .1, 2.4],
-    ["cardanswerline", "Answer, between its lines", .8, 1.6, .05, 1.15],
-  ].map(([key, label, min, max, step, fallback]) => [key, { label, near: "cardspaces", variable: `--${key}`, range: { min, max, step }, fallback: String(fallback) }])),
-  ...Object.fromEntries([
-    ["cardclue", "Clue", 2.5, 9, .1, 4.6], ["cardanswer", "Answer", 3, 10, .1, 4.6], ["cardnumber", "Number", 10, 24, .5, 12], ["cardprogress", "Progress, thickness", .4, 2.4, .1, 1],
-    ["cardclueweight", "Clue, weight", 600, 800, 100, 800], ["cardanswerweight", "Answer, weight", 600, 800, 100, 800],
-  ].map(([key, label, min, max, step, fallback]) => [key, { label, near: "cardsizes", variable: `--${key}`, range: { min, max, step }, fallback: String(fallback) }])),
 };
 
 const SLIDERS = Object.keys(VARIANTS).filter(key => VARIANTS[key].range);

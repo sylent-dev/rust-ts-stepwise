@@ -63,11 +63,3 @@ const cardAlone = step => {
 };
 // The sizes of the card follow the page that holds it, here smaller than in the film.
 const cardStates = () => `<div class="app-window class-window card-floor" lang="fr"><div class="card-page">${CARD_STATES.map(([name, step]) => `<figure>${cardAlone(step)}<figcaption lang="en">${name}</figcaption></figure>`).join("")}</div></div>`;
-
-// The tabs of the card, on the page at once: the film goes on.
-function dressCards() {
-  for (const key of ["cardalign", "classcase"]) {
-    document.documentElement.dataset[key] = chosen[key];
-    for (const tab of document.querySelectorAll(`button[data-variant="${key}"]`)) tab.setAttribute("aria-pressed", tab.dataset.value === chosen[key]);
-  }
-}

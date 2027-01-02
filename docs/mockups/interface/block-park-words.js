@@ -2,7 +2,7 @@
 // its eyes (100), and the card becomes its speech bubble, whose button is what the class answers. Its style is
 // block-park-words.css; the moves are those of parkAt (block-park-film.js).
 const PARK_WORDS = [
-  { says: "Merci à tous pour votre attention !", reply: "Merci à toi !" },
+  { says: "Merci pour votre attention !", reply: "Merci à toi !" },
   { says: "La prochaine fois, prenez plus soin de moi !", reply: "Promis !" },
   { says: "À bientôt !" },
 ];

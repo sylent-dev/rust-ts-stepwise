@@ -1,28 +1,29 @@
 <!-- The card that the page of the numbers of the class projects (see Numbers of the class in
      specs.md): a white sheet, the same in both themes, as high as what it says, its button along its
-     bottom. It is the same card from the files to the report, which moves from what it said to what
-     it says (card-motion.ts), so that its button keeps the keyboard. Its sizes follow the window, so
-     that it is read from the back of a classroom: `cqw` and `cqh` are a hundredth of the width and
-     of the height of the stage that holds it, which is a container. They were tuned by eye by the
-     owner on the mock-up, and aren't on the scale of the design system (see Exceptions in
-     docs/design-system.md). -->
+     bottom. It is the same card from the first point to the last words of the robot, whose bubble it
+     becomes: it moves from what it said to what it says (card-motion.ts), so that its button keeps
+     the keyboard. Its sizes follow the window, so that it is read from the back of a classroom:
+     `cqw` and `cqh` are a hundredth of the width and of the height of the stage that holds it, which
+     is a container. They were tuned by eye by the owner on the mock-up, and aren't on the scale of
+     the design system (see Exceptions in docs/design-system.md). -->
 <script lang="ts">
 	import { type Snippet, tick, untrack } from 'svelte';
 	import BarButton from '#lib/shell/bar-button.svelte';
+	import { ignoreHeldEnter } from '#lib/shell/held-enter.ts';
 	import { type CardMove, lookOf, moveCard } from './card-motion.ts';
 
 	interface Props {
 		/** The button, for the one that gives it the focus. */
 		button?: HTMLButtonElement | undefined;
-		/** The text of the button. */
-		action: string;
+		/** The text of the button; without one, the card has no button, and stands higher. */
+		action: string | undefined;
 		onaction: () => void;
 		/** What the card is about: it moves when this changes, and only then. */
 		about: unknown;
 		/** How it moves to what it says now. */
 		move: CardMove;
-		/** Whether it is as wide as the report. */
-		wide?: boolean;
+		/** The card of a number, the report, which is wider, or what the robot says. */
+		look?: 'card' | 'report' | 'bubble';
 		/** What the card says, each of its lines marked by `data-line`. */
 		children: Snippet;
 	}
@@ -33,7 +34,7 @@
 		onaction,
 		about,
 		move,
-		wide = false,
+		look = 'card',
 		children
 	}: Props = $props();
 
@@ -56,27 +57,26 @@
 		});
 	});
 
-	/** A double click goes on by one card, as a click: the class has to read each. */
+	/** A double click goes on by one card, as Enter held down: the class has to read each. */
 	function onclick({ detail }: MouseEvent) {
 		if (detail <= 1) onaction();
 	}
-
-	/** So does Enter held down, which would click again at each of its repeats. */
-	function onkeydown(event: KeyboardEvent) {
-		if (event.repeat && event.key === 'Enter') event.preventDefault();
-	}
 </script>
 
-<section class="card" class:wide bind:this={card}>
+<section class={['card', look]} class:raised={action === undefined} bind:this={card}>
+	{#if look === 'bubble'}<i class="tail" aria-hidden="true"></i>{/if}
 	<!-- A screen reader hears what the card says as it changes. -->
 	<div class="says" role="status">{@render children()}</div>
-	<div class="foot">
-		<BarButton bind:element={button} {onclick} {onkeydown}>{action}</BarButton>
-	</div>
+	{#if action !== undefined}
+		<div class="foot">
+			<BarButton bind:element={button} {onclick} onkeydown={ignoreHeldEnter}>{action}</BarButton>
+		</div>
+	{/if}
 </section>
 
 <style>
 	.card {
+		/* The film leaves this place to it (BESIDE_CARD in garage/film.ts). */
 		--card-width: 33cqw;
 		--round: 1cqh;
 		--line: 0.176cqw;
@@ -95,8 +95,32 @@
 		color: var(--world-ink);
 	}
 
-	.wide {
+	.report {
 		--card-width: 44cqw;
+	}
+
+	/* The last words have no button: they go up to the eyes of the robot. */
+	.raised {
+		margin-bottom: 38cqh;
+	}
+
+	/* The tail of the bubble, toward the eyes of the robot. */
+	.tail {
+		position: absolute;
+		z-index: -1;
+		top: 3.4cqh;
+		right: calc(100% - 1px);
+		width: 4.4cqw;
+		height: 7cqh;
+		filter: drop-shadow(0 0.8cqh 1cqh var(--stage-shadow-far));
+	}
+
+	.tail::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		background: var(--stage);
+		clip-path: polygon(100% 0, 0 38%, 100% 100%);
 	}
 
 	/* Its border is ink under the card, thicker below, which fades up its sides and is gone before

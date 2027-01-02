@@ -622,6 +622,14 @@ class-count-walls = { $count ->
 class-see-report = Voir le rapport
 class-report = Rapport du contrôle technique
 class-end = Terminer le contrôle
+# *vous* : le robot parle à toute la classe, alors que le jeu dit *tu* à un élève seul. La classe
+# lui répond *toi*.
+class-says-thanks = Merci pour votre attention !
+class-reply-thanks = Merci à toi !
+class-says-care = La prochaine fois, prenez plus soin de moi !
+class-reply-care = Promis !
+class-says-goodbye = À bientôt !
+class-skip = Passer la vidéo
 class-again = Revoir depuis le début
 class-levels = Progression et statistiques
 class-back = Revenir au contrôle

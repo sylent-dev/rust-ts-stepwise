@@ -33,7 +33,7 @@ const LEAVES_ITS_FOLDER = leavesItsFolder(String.raw`(\.\./)+app\.html\?raw`);
 
 // The drawings of the world elements live with their sheet, outside `web/`.
 const LEAVES_BUT_FOR_A_DRAWING = leavesItsFolder(
-	String.raw`\.\./\.\./\.\./docs/mockups/world-elements/daylight/[^/]+\.svg(\?raw)?`
+	String.raw`\.\./\.\./\.\./docs/mockups/world-elements/daylight/[^/]+\.(svg(\?raw)?|json)`
 );
 
 // The tracks of the music live with their workshop, outside `web/`.

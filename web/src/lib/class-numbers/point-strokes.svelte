@@ -13,7 +13,7 @@
 	let { points, done, here }: Props = $props();
 </script>
 
-<div class="strokes" aria-hidden="true">
+<div class="strokes" aria-hidden="true" data-line>
 	{#each { length: points }, place (place)}
 		<i class:is-here={place === here} class:is-done={place < done}></i>
 	{/each}

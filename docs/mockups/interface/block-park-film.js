@@ -8,8 +8,9 @@ const partAt = (time, [from, to]) => Math.min(Math.max((time - from) / (to - fro
 
 // Where the robot says its last words from: its eyes, face to face with the class.
 const parkFace = () => ({ ...parkClose(), turn: -17, tilt: 9, zoom: 4.3, at: [0, 15, 12] });
-// Where the film ends: near the robot, in the middle of the room that the card leaves.
-const parkClose = () => ({ turn: -30, tilt: 32, zoom: 3, at: [0, 17, -2], far: 420, side: -2 * (Number(chosen.cardwidth) + 3) });
+// Where the film ends: near the robot, in the middle of the room that the card leaves, 33 hundredths of the width and its
+// margin of 3.
+const parkClose = () => ({ turn: -30, tilt: 32, zoom: 3, at: [0, 17, -2], far: 420, side: -72 });
 // Low, in front of the door (58): the shutter goes up, the light comes in, and the robot comes toward the viewer.
 const PARK_SHOTS = [[0, { turn: -7, tilt: 9, zoom: 1.3, at: [0, 17, -20], far: 330 }], [3.3, { turn: -13, tilt: 11, zoom: 1.95, at: [0, 18, -6], far: 330 }]];
 // A value that goes through its keys without a jerk, and never past them.
@@ -36,15 +37,19 @@ function parkCamera(time) {
 }
 
 const mixed = (from, to, part) => Array.isArray(from) ? from.map((value, index) => mixed(value, to[index], part)) : from + (to - from) * part;
+// The robot comes in at an even speed until this part of its time, for this part of its way, then brakes: `out` starts at
+// three times an even speed, so that this way is the one where its speed doesn't jump.
+const PARK_EVEN = .55;
+const PARK_EVEN_WAY = 3 * PARK_EVEN / (1 + 2 * PARK_EVEN);
+
 // A moment of the film. `checked` is how long ago its point was checked. Once parked, the robot stays still, as in any
 // inspection: only its eyes live. `talked` is how long ago its last words started: its hood closes, and it looks at
 // the class, face to face.
 function parkAt(time, checked = Infinity, { talked = 0, isHappy = false } = {}) {
   const { move, out, pop } = PARK_EASE;
   const [from, to] = PARK.drives;
-  // It comes in at an even speed, then brakes.
   const drive = partAt(time, PARK.drives);
-  const gone = drive < .55 ? drive / .55 * .72 : .72 + .28 * out((drive - .55) / .45);
+  const gone = drive < PARK_EVEN ? drive / PARK_EVEN * PARK_EVEN_WAY : PARK_EVEN_WAY + (1 - PARK_EVEN_WAY) * out((drive - PARK_EVEN) / (1 - PARK_EVEN));
   const z = PARK_START * (1 - gone);
   const isDriving = time > from && drive < .92;
   // Its nose goes down while it brakes, then it swings back on its tracks.
@@ -65,7 +70,7 @@ function parkAt(time, checked = Infinity, { talked = 0, isHappy = false } = {}) 
     robot: {
       z, lean, lid, open: open ? 105 * pop(open) * (1 - move(partAt(talked, [.1, .7]))) : 0,
       up: isDriving ? .3 * Math.abs(Math.sin(z * .8)) : 0,
-      gaze: mixed([0, 1].map(axis => alongKeys(gazes.map(([at, gaze]) => [at, gaze[axis]]), time)), [.35, 0], turned), mood: isHappy ? "happy" : checked < 1.1 || time > 5.2 && time < 6 ? "wow" : "open",
+      gaze: mixed([0, 1].map(axis => alongKeys(gazes.map(([at, gaze]) => [at, gaze[axis]]), time)), [.35, 0], turned), mood: isHappy ? "happy" : checked < 1.1 || time > 5.2 && time < 6 ? "wide" : "open",
     },
   };
 }

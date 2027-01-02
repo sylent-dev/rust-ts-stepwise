@@ -43,6 +43,12 @@ export { default as robotToLogoLitDrawing } from '../../../docs/mockups/world-el
 export { default as sylentWordmarkDrawing } from '../../../docs/mockups/world-elements/daylight/sylent-wordmark.svg?raw';
 
 /**
+ * The robot in volume, for the film of its technical inspection (garage/): its parts, its eyes and
+ * its engine as numbers, in place of an image, since the film shows it from every side.
+ */
+export { default as robotSolid } from '../../../docs/mockups/world-elements/daylight/robot-solid.json';
+
+/**
  * The drawings that the map stacks in a cell, each a square of 64 units drawn for one cell (see
  * Look of the world in specs.md); the map draws the walls itself, from its cells (map/walls.ts). The
  * robot looks north; its eyes at the end of a run, its pincer and the item it carries are drawn over

@@ -2,6 +2,7 @@
 // of the design tokens, the font, once it has loaded, and the drawings of the robot.
 
 import { licenceRobot, logo } from '#lib/elements.ts';
+import { readToken } from '#lib/styles/read-token.ts';
 
 /**
  * The colors of the card and of its sheet, by what they are for: paper, the same in both themes (see
@@ -52,16 +53,6 @@ export async function loadCardParts(): Promise<CardParts> {
 		document.fonts.load(`1em ${font}`).catch(() => [])
 	]);
 	return { font, colors, logo: logoImage, robot: robotImage };
-}
-
-/**
- * The value of a design token. One that is missing is an error: a canvas would ignore its empty
- * value, and draw with the color before it.
- */
-function readToken(styles: CSSStyleDeclaration, name: `--${string}`): string {
-	const value = styles.getPropertyValue(name).trim();
-	if (value === '') throw new Error(`licence: no design token ${name}`);
-	return value;
 }
 
 /** The colors of the card, as the design tokens give them. */

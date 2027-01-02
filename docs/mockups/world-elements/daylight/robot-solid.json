@@ -1,19 +1,13 @@
 {
-  "about": "The robot in volume, for the film of its technical inspection (step 27k4). The frame is the one of robot.svg, its middle on the origin: x to the right, y up from the ground, z to the front. Each part is an outline pushed along an axis.",
+  "about": "The robot in volume, for the film of its technical inspection (step 27k4). The frame is the one of robot.svg, its middle on the origin: x to the right, y up from the ground, z to the front. Each part is an outline pushed along an axis; a wheel and a cylinder are drawn once for each of their places, moved by that much. The hood turns around the line at the height and the depth of its hinge. An eye is an oval on the front; the size of its pupil, and the place and the size of its glint, are parts of its own size. Wide open, its iris stretches upward and its pupil shrinks. Happy, it is an arc, in degrees, as thick as its line.",
   "parts": {
     "trackLeft": {
       "axis": "x",
       "from": -21,
       "to": -13,
       "outline": {
-        "size": [
-          34,
-          14
-        ],
-        "middle": [
-          0,
-          7
-        ],
+        "size": [34, 14],
+        "middle": [0, 7],
         "radius": 7
       },
       "color": "#3a4250"
@@ -23,14 +17,8 @@
       "from": 13,
       "to": 21,
       "outline": {
-        "size": [
-          34,
-          14
-        ],
-        "middle": [
-          0,
-          7
-        ],
+        "size": [34, 14],
+        "middle": [0, 7],
         "radius": 7
       },
       "color": "#3a4250"
@@ -40,14 +28,8 @@
       "from": 5,
       "to": 23,
       "outline": {
-        "size": [
-          32,
-          36
-        ],
-        "middle": [
-          0,
-          0
-        ],
+        "size": [32, 36],
+        "middle": [0, 0],
         "radius": 8
       },
       "color": "#ffffff"
@@ -57,14 +39,8 @@
       "from": -12.5,
       "to": 12.5,
       "outline": {
-        "size": [
-          14,
-          11
-        ],
-        "middle": [
-          12.2,
-          18.2
-        ],
+        "size": [14, 11],
+        "middle": [12.2, 18.2],
         "radius": 3
       },
       "color": "#2b3342"
@@ -74,14 +50,8 @@
       "from": 23,
       "to": 24,
       "outline": {
-        "size": [
-          22,
-          15
-        ],
-        "middle": [
-          0,
-          -7.5
-        ],
+        "size": [22, 15],
+        "middle": [0, -7.5],
         "radius": 3
       },
       "color": "#d5dbe3"
@@ -91,14 +61,8 @@
       "from": 21,
       "to": 21.8,
       "outline": {
-        "size": [
-          8,
-          8
-        ],
-        "middle": [
-          10,
-          7
-        ],
+        "size": [8, 8],
+        "middle": [10, 7],
         "radius": 4
       },
       "color": "#c3cad4"
@@ -108,14 +72,8 @@
       "from": -12,
       "to": 12,
       "outline": {
-        "size": [
-          3.4,
-          4.2
-        ],
-        "middle": [
-          18.8,
-          8.6
-        ],
+        "size": [3.4, 4.2],
+        "middle": [18.8, 8.6],
         "radius": 1.6
       },
       "color": "#c3cad4"
@@ -125,24 +83,69 @@
       "from": 21.8,
       "to": 22.6,
       "outline": {
-        "size": [
-          3,
-          3
-        ],
-        "middle": [
-          10,
-          7
-        ],
+        "size": [3, 3],
+        "middle": [10, 7],
         "radius": 1.5
       },
       "color": "#717782"
     }
   },
   "eyes": {
-    "middle": [
-      5.5,
-      18.4
-    ],
-    "at": 19.4
+    "middle": [5.5, 18.4],
+    "at": 19.4,
+    "size": [3.7, 4],
+    "iris": "#3fc3ff",
+    "pupil": { "color": "#222935", "inward": 0.5, "up": -0.2 },
+    "glint": { "color": "#ffffff", "place": [-0.3, 0.4], "size": [0.29, 0.3] },
+    "open": { "stretch": 1, "pupil": [0.52, 0.68] },
+    "wide": { "stretch": 1.15, "pupil": [0.4, 0.5] },
+    "happy": { "size": [2.9, 3], "up": -1.2, "arc": [20, 160], "line": 1.28 }
+  },
+  "wheelPlaces": [
+    [0, 0, -20],
+    [0, 0, -10],
+    [0, 0, 0]
+  ],
+  "hinge": [23, -15],
+  "engine": {
+    "bay": {
+      "left": -10,
+      "right": 10,
+      "front": 0,
+      "back": -14,
+      "low": 9,
+      "top": 23.1,
+      "backWall": "#444c5a",
+      "sideWall": "#3a4250",
+      "ground": "#222935"
+    },
+    "block": {
+      "axis": "y",
+      "from": 9,
+      "to": 18.5,
+      "outline": {
+        "size": [17.5, 11.6],
+        "middle": [0, -7.4],
+        "radius": 1
+      },
+      "color": "#7d8798"
+    },
+    "cylinder": {
+      "axis": "y",
+      "from": 18.5,
+      "to": 22.4,
+      "outline": {
+        "size": [5, 5],
+        "middle": [0, 0],
+        "radius": 2.5
+      },
+      "color": "#ffb300"
+    },
+    "cylinderPlaces": [
+      [-4.3, 0, -10.2],
+      [4.3, 0, -10.2],
+      [-4.3, 0, -4.8],
+      [4.3, 0, -4.8]
+    ]
   }
 }

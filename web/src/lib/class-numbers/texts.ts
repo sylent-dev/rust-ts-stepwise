@@ -8,6 +8,7 @@ import type { Section } from '#lib/manual/manual.ts';
 import type { ManualPlace } from '#lib/manual/manual-link.ts';
 import type { Inline } from '#lib/manual/manual-section.ts';
 import type { ClassPoint, CountedPoint, PointName } from './class-points.ts';
+import type { ANSWERED_WORDS, Word } from './inspection.ts';
 
 /** The name of the message that says why files are left out: `class-left-out-changed`. */
 export function leftOutMessage(reason: LeftOut): string {
@@ -22,6 +23,16 @@ export function partMessage(name: PointName): string {
 /** The name of the message of what a point counts: `class-count-steps`. */
 export function countMessage(name: CountedPoint): string {
 	return `class-count-${name}`;
+}
+
+/** The name of the message of what the robot says at the end: `class-says-thanks`. */
+export function speechMessage(word: Word): string {
+	return `class-says-${word}`;
+}
+
+/** The name of the message of what the class answers to it: `class-reply-thanks`. */
+export function replyMessage(word: (typeof ANSWERED_WORDS)[number]): string {
+	return `class-reply-${word}`;
 }
 
 /** What a point answers once inspected: what its number counts, or the name that it is about. */
