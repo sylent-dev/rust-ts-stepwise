@@ -8,6 +8,10 @@ import type { Locator, Page } from '@playwright/test';
 import { type ClassFile, fileOf, journalFile } from './class-support.ts';
 import { codeOf, downloadFrom, expect, test } from './test-support.ts';
 
+// The garage is drawn without a graphics card here: the screen of WebKit, twice as fine as the others,
+// would ask for four times as many pixels, and the film would last more than twenty seconds in the CI.
+test.use({ deviceScaleFactor: 1 });
+
 /** What the card says. */
 function cardOf(page: Page): Locator {
 	return page.getByRole('main').getByRole('status');
@@ -169,6 +173,8 @@ test('The inspection shows each number, then what it counts, the report and the 
 });
 
 test('The film plays once the card has gone, then brings the first point', async ({ page }) => {
+	// It plays to its end, more slowly where an image takes long to draw.
+	test.slow();
 	await openClass(page);
 	const closed = await pictureOf(page);
 	await button(page, 'Start').click();
@@ -176,7 +182,7 @@ test('The film plays once the card has gone, then brings the first point', async
 	await expect.poll(() => pictureOf(page)).not.toBe(closed);
 
 	// The film lasts five seconds and a half, more when the computer is busy.
-	await expect(button(page, 'Inspect')).toBeFocused({ timeout: 20_000 });
+	await expect(button(page, 'Inspect')).toBeFocused({ timeout: 40_000 });
 	await expect(button(page, 'Skip the video')).toHaveCount(0);
 	await expect(cardOf(page)).toHaveText(pointText(1, false));
 	// Its button came up from under the window, which must not have scrolled to it.
