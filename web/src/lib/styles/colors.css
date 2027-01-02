@@ -91,6 +91,16 @@
 	--stage-here: #22293573;
 	--stage-shadow-near: #3a557033;
 	--stage-shadow-far: #3a55704d;
+	/* The garage of the film projected there, drawn on a canvas in its light: its wall, its
+	   shutter, the slab of the map that it stands on and its lines, the floor in the sun and what
+	   the sun leaves dark, and the shadow of the slab on the white. */
+	--garage-wall: #e3e8ee;
+	--garage-shutter: #d5dbe3;
+	--garage-slab: #f4f6f8;
+	--garage-line: #d0d8e2;
+	--garage-sun: #fffcf2;
+	--garage-shade: #1f54b8;
+	--garage-shadow: #3a5570;
 }
 
 :root[data-theme='night-desk'] {

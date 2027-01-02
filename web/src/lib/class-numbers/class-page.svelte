@@ -1,7 +1,7 @@
 <!-- The page of the numbers of the class, at `/journal/class`, which no screen names (see Numbers of
      the class in specs.md): the teacher gives the files of the session journals, dropped anywhere on
      the window or chosen with the button of the card, shows the class its numbers, the technical
-     inspection of the robot, then reads where the game blocked the class, in a table. The files are
+     inspection of the robot, which starts with a film, then reads where the game blocked the class, in a table. The files are
      read here, in the browser, and go with the page. -->
 <script lang="ts">
 	import { tick } from 'svelte';
@@ -11,7 +11,8 @@
 	import Header from '#lib/shell/header.svelte';
 	import { type ClassFiles, NO_FILES, readFiles, withFiles } from './class-files.ts';
 	import { classPoints } from './class-points.ts';
-	import { FILES_STEP, FIRST_POINT, type InspectionStep } from './inspection.ts';
+	import { isStill } from './card-motion.ts';
+	import { FILES_STEP, FIRST_POINT, firstStep, type InspectionStep } from './inspection.ts';
 	import Inspection from './inspection.svelte';
 	import { classLevels } from './level-numbers.ts';
 	import LevelsTable from './levels-table.svelte';
@@ -51,11 +52,17 @@
 	);
 	const points = $derived(classPoints(files.journals, numbers.levels));
 
+	/** Gives the keyboard to the button of the card, which may still be on its way up. */
+	function focusCard() {
+		cardButton?.focus({ preventScroll: true });
+	}
+
 	/** Shows the table of the levels or the card, the keyboard following on what has come. */
 	async function show(levelsShown: boolean): Promise<void> {
 		reading = levelsShown;
 		await tick();
-		(levelsShown ? levelsBlock : cardButton)?.focus();
+		if (levelsShown) levelsBlock?.focus();
+		else focusCard();
 	}
 
 	/**
@@ -71,10 +78,17 @@
 		await show(false);
 	}
 
-	/** Shows the points again from the first. */
-	function startOver() {
+	/** Shows the first point, once the film has played or is left: the keyboard goes on from there. */
+	async function showFirstPoint(): Promise<void> {
 		step = FIRST_POINT;
-		cardButton?.focus();
+		await tick();
+		focusCard();
+	}
+
+	/** Plays the inspection again from its film. */
+	async function startOver(): Promise<void> {
+		if (isStill()) await showFirstPoint();
+		else step = firstStep(false);
 	}
 
 	/** Whether what is dragged over the window is files: a text is left to the browser. */
@@ -122,12 +136,21 @@
 		hidden={reading}
 		bind:button={cardButton}
 		onchoose={() => chooser?.click()}
+		onparked={() => void showFirstPoint()}
 	/>
 </main>
 <footer>
 	<p>{count === 0 ? t('class-no-files') : t('class-files', { count })}</p>
 	{#if step.kind !== 'files' && !reading}
-		<button type="button" class="button" onclick={startOver}>{t('class-again')}</button>
+		<!-- On the left of the others, which stay where they are once it is gone: a second click on it
+		     falls on nothing. -->
+		{#if step.kind === 'film'}
+			<button type="button" class="button" onclick={() => void showFirstPoint()}>
+				{t('class-skip')}
+			</button>
+		{/if}
+		<button type="button" class="button" onclick={() => void startOver()}>{t('class-again')}</button
+		>
 	{/if}
 	{#if ready}
 		<!-- It keeps its size, whichever of its two names it says. -->

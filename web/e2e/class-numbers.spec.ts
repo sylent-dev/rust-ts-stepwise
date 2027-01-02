@@ -1,7 +1,8 @@
 // The page of the numbers of the class, at /journal/class (see Numbers of the class in specs.md): the
 // files of the journals given to it, chosen or dropped, why some are left out, the inspection that
-// shows the class its numbers, then the table of the levels. How the numbers are counted is in
+// shows the class its numbers, its film and its last words, then the table of the levels. How the numbers are counted is in
 // class-points.spec.ts and level-numbers.spec.ts.
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import type { Locator, Page } from '@playwright/test';
 import { type ClassFile, fileOf, journalFile } from './class-support.ts';
@@ -66,6 +67,20 @@ async function openClass(page: Page): Promise<void> {
 	await expect(button(page, 'Start')).toBeFocused();
 }
 
+/** Starts the inspection, its film left for the first point. */
+async function startInspection(page: Page): Promise<void> {
+	await button(page, 'Start').click();
+	await button(page, 'Skip the video').click();
+	await expect(button(page, 'Inspect')).toBeFocused();
+}
+
+/** What the garage shows, as a short text that changes with any of its pixels. */
+async function pictureOf(page: Page): Promise<string> {
+	const canvas = page.locator('canvas');
+	const picture = await canvas.evaluate((drawn: HTMLCanvasElement) => drawn.toDataURL());
+	return createHash('sha256').update(picture).digest('hex');
+}
+
 /** The points of the small class, as its cards say them: the clue, the number, the answer. */
 const POINTS = [
 	['Engine', '48', 'programs run'],
@@ -86,7 +101,11 @@ function pointText(point: number, inspected: boolean): RegExp {
 	return new RegExp(String.raw`^\s*${said.join(String.raw`\s*`)}\s*$`);
 }
 
-test('The inspection shows each number, then what it counts, then the report', async ({ page }) => {
+test('The inspection shows each number, then what it counts, the report and the last words', async ({
+	page
+}) => {
+	// The film and the moves of the card have their own tests.
+	await page.emulateMedia({ reducedMotion: 'reduce' });
 	await openClass(page);
 	const foot = async () => {
 		const box = await page.getByRole('main').getByRole('button').boundingBox();
@@ -114,14 +133,62 @@ test('The inspection shows each number, then what it counts, then the report', a
 		'SyntaxError'
 	]);
 	await button(page, 'End the inspection').click();
-	await expect(cardOf(page)).toHaveText(/4\s*journals ready\s*$/);
+	await expect(cardOf(page)).toHaveText('Thank you all for your attention!');
+	await button(page, 'Thank you!').click();
+	await expect(cardOf(page)).toHaveText('Next time, take better care of me!');
+	await button(page, 'We promise!').click();
+	await expect(cardOf(page)).toHaveText('See you soon!');
+	await expect(page.getByRole('main').getByRole('button')).toHaveCount(0);
+
+	await button(page, 'Replay from the start').click();
+	await expect(cardOf(page)).toHaveText(pointText(1, false));
+	await expect(button(page, 'Inspect')).toBeFocused();
+});
+
+test('The film plays once the card has gone, then brings the first point', async ({ page }) => {
+	await openClass(page);
+	const closed = await pictureOf(page);
+	await button(page, 'Start').click();
+	await expect(cardOf(page)).toHaveCount(0);
+	await expect.poll(() => pictureOf(page)).not.toBe(closed);
+
+	// The film lasts five seconds and a half, more when the computer is busy.
+	await expect(button(page, 'Inspect')).toBeFocused({ timeout: 20_000 });
+	await expect(button(page, 'Skip the video')).toHaveCount(0);
+	await expect(cardOf(page)).toHaveText(pointText(1, false));
+	// Its button came up from under the window, which must not have scrolled to it.
+	const scrolled = await page.locator('.stage').evaluate((stage) => stage.scrollTop);
+	expect(scrolled).toBe(0);
+});
+
+test('The table stops the film where it is, and new files leave it', async ({ page }) => {
+	await page.clock.install({ time: '2027-01-21T15:00:00Z' });
+	await openClass(page);
+	// From here on, the time of the page only goes on when it is told to.
+	await page.clock.pauseAt('2027-01-21T16:00:00Z');
+	await button(page, 'Start').click();
+	await page.clock.runFor(600);
+	const before = await pictureOf(page);
+	await button(page, 'Progress and statistics').click();
+	await page.clock.runFor(10_000);
+	await button(page, 'Back to the inspection').click();
+	await expect(button(page, 'Skip the video')).toBeVisible();
+	expect(await pictureOf(page)).toBe(before);
+	await page.clock.runFor(200);
+	expect(await pictureOf(page)).not.toBe(before);
+
+	await drag(page, 'drop', [await journalFile(5, [])]);
+	await expect(cardOf(page)).toHaveText(/5\s*journals ready\s*$/);
 	await expect(button(page, 'Start')).toBeFocused();
 });
 
 test('A double click and Enter held down go on by one card', async ({ page }) => {
 	await openClass(page);
 	await button(page, 'Start').dblclick();
+	await expect(cardOf(page)).toHaveCount(0);
+	await button(page, 'Skip the video').dblclick();
 	await expect(cardOf(page)).toHaveText(pointText(1, false));
+	await button(page, 'Inspect').focus();
 	await page.keyboard.down('Enter');
 	await page.keyboard.down('Enter');
 	await page.keyboard.down('Enter');
@@ -133,18 +200,19 @@ test('The table leaves the inspection where it stands, which starts over or take
 	page
 }) => {
 	await openClass(page);
-	await expect(button(page, 'Back to the first point')).toHaveCount(0);
-	await button(page, 'Start').click();
+	await expect(button(page, 'Replay from the start')).toHaveCount(0);
+	await startInspection(page);
 	await button(page, 'Inspect').click();
 	await button(page, 'Next point').click();
 	await button(page, 'Progress and statistics').click();
 	await expect(cardOf(page)).toBeHidden();
-	await expect(button(page, 'Back to the first point')).toHaveCount(0);
+	await expect(button(page, 'Replay from the start')).toHaveCount(0);
 	await button(page, 'Back to the inspection').click();
 	await expect(button(page, 'Inspect')).toBeFocused();
 	await expect(cardOf(page)).toHaveText(pointText(2, false));
 
-	await button(page, 'Back to the first point').click();
+	await button(page, 'Replay from the start').click();
+	await button(page, 'Skip the video').click();
 	await expect(button(page, 'Inspect')).toBeFocused();
 	await expect(cardOf(page)).toHaveText(pointText(1, false));
 
@@ -156,8 +224,7 @@ test('The card moves from the size that it had, and its strokes stay from a poin
 	page
 }) => {
 	await openClass(page);
-	await button(page, 'Start').click();
-	await expect(cardOf(page)).toHaveText(pointText(1, false));
+	await startInspection(page);
 	const heights = await button(page, 'Inspect').evaluate(async (inspect: HTMLElement) => {
 		const card = inspect.closest('section');
 		inspect.click();
@@ -175,6 +242,19 @@ test('The card moves from the size that it had, and its strokes stay from a poin
 	await expect(cardOf(page)).toHaveText(pointText(2, false));
 	expect(await stroke.evaluate((element) => element.isConnected)).toBe(true);
 });
+
+/** How many lines of the card go past its sides. */
+function linesOutside(page: Page): Promise<number> {
+	return cardOf(page).evaluate((card) => {
+		const room = card.getBoundingClientRect();
+		return [...card.querySelectorAll('[data-line]')].filter((line) => {
+			const text = document.createRange();
+			text.selectNodeContents(line);
+			const { left, right } = text.getBoundingClientRect();
+			return left < room.left || right > room.right;
+		}).length;
+	});
+}
 
 /** The shapes of a window or of a projector, from wide to almost square. */
 const SHAPES = [
@@ -195,16 +275,7 @@ test('The longest texts hold in the card, whatever the shape of the window', asy
 	await button(page, 'Inspect').click();
 	for (const [width, height] of SHAPES) {
 		await page.setViewportSize({ width, height });
-		const outside = await cardOf(page).evaluate((card) => {
-			const room = card.getBoundingClientRect();
-			return [...card.querySelectorAll('[data-line]')].filter((line) => {
-				const text = document.createRange();
-				text.selectNodeContents(line);
-				const { left, right } = text.getBoundingClientRect();
-				return left < room.left || right > room.right;
-			}).length;
-		});
-		expect(outside, `${width} × ${height}`).toBe(0);
+		expect(await linesOutside(page), `${width} × ${height}`).toBe(0);
 	}
 
 	await button(page, 'See the report').click();
@@ -219,16 +290,34 @@ test('The longest texts hold in the card, whatever the shape of the window', asy
 		const gap = after.x - before.x - before.width;
 		expect(gap, `${width} × ${height}`).toBeGreaterThan(10);
 	}
+
+	for (const answer of ['End the inspection', 'Thank you!', 'We promise!']) {
+		await button(page, answer).click();
+		for (const [width, height] of SHAPES) {
+			await page.setViewportSize({ width, height });
+			expect(await linesOutside(page), `${answer} ${width} × ${height}`).toBe(0);
+		}
+	}
 });
 
-test('Nothing moves with less motion, the number being there at once', async ({ page }) => {
+test('Nothing moves with less motion, the number being there at once, and the film left out', async ({
+	page
+}) => {
 	await page.emulateMedia({ reducedMotion: 'reduce' });
 	await openClass(page);
+	const closed = await pictureOf(page);
 	for (const name of ['Start', 'Inspect', 'Next point']) {
 		await button(page, name).click();
 		expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
 	}
 	expect(await cardOf(page).textContent()).toMatch(pointText(2, false));
+	const parked = await pictureOf(page);
+	expect(parked).not.toBe(closed);
+
+	await button(page, 'Replay from the start').click();
+	expect(await cardOf(page).textContent()).toMatch(pointText(1, false));
+	await expect(button(page, 'Inspect')).toBeFocused();
+	expect(await pictureOf(page)).toBe(parked);
 });
 
 test('The files chosen give the levels of the class, and the way back to the card', async ({
