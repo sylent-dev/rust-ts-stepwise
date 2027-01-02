@@ -154,9 +154,12 @@ export function travels(
 ): (options?: { readonly direction: 'in' | 'out' }) => TransitionConfig {
 	const css = (_shown: number, hidden: number) => below(hidden);
 	return (options) => {
-		if (isStill()) return { duration: 0 };
+		const turnsRound = holder.getAnimations().length > 0;
+		// Without a duration, Svelte would let the other way go on to its end, under the window.
+		if (isStill()) return { duration: turnsRound ? 1 : 0 };
 		if (options?.direction === 'out') return { duration: CARD_LEAVES * 1000, easing: cubicIn, css };
-		bringLines(linesOf(holder), LINES_COME_UP);
+		// The lines that it still shows stay; `moveCard` brings the others.
+		if (!turnsRound) bringLines(linesOf(holder), LINES_COME_UP);
 		return { duration: COMES_UP, easing: pop, css };
 	};
 }

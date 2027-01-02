@@ -213,45 +213,77 @@ test('Less motion asked in the middle of the film ends it, and the robot stays s
 });
 
 /**
- * The fastest that the card goes, in pixels for each millisecond, in the frames that follow a click
- * on the button `second`, `wait` milliseconds after one on the button `first`.
+ * Presses a button that sends the card on its way, and stops it there, `time` milliseconds after its
+ * start, however slow the computer is: how high the card stands then, in pixels.
  */
-function speedAfter(page: Page, first: string, wait: number, second: string): Promise<number> {
+function pressAndStop(page: Page, name: string, time: number): Promise<number> {
 	return page.evaluate(
-		async ([start, delay, next]) => {
-			const press = (text: string) => {
-				const all = [...document.querySelectorAll('button')];
-				all.find(({ textContent }) => textContent.trim() === text)?.click();
-			};
-			const frame = () => new Promise<number>(requestAnimationFrame);
-			const top = () => document.querySelector('main section')?.getBoundingClientRect().top ?? 0;
-			press(start);
-			const started = await frame();
-			while ((await frame()) - started < delay);
-			let at = await frame();
-			let before = top();
-			press(next);
-			let fastest = 0;
-			for (let count = 0; count < 6; count += 1) {
-				const now = await frame();
-				fastest = Math.max(fastest, Math.abs(top() - before) / (now - at));
-				[before, at] = [top(), now];
+		async ([text, at]) => {
+			const waysOfCard = () => document.querySelector('.beside')?.getAnimations() ?? [];
+			const before = waysOfCard();
+			const buttons = [...document.querySelectorAll('button')];
+			buttons.find(({ textContent }) => textContent.trim() === text)?.click();
+			for (;;) {
+				// Svelte first holds the card with an animation that lasts no time.
+				const way = waysOfCard().find(
+					(one) => !before.includes(one) && Number(one.effect?.getTiming().duration) > 0
+				);
+				if (way) {
+					way.pause();
+					way.currentTime = at;
+					return document.querySelector('main section')?.getBoundingClientRect().top ?? 0;
+				}
+				await new Promise(requestAnimationFrame);
 			}
-			return fastest;
 		},
-		[first, wait, second] as const
+		[name, time] as const
 	);
+}
+
+/** Lets the card stopped on its way go on. */
+async function letGo(page: Page): Promise<void> {
+	await page.locator('.beside').evaluate((holder) => {
+		for (const way of holder.getAnimations()) way.play();
+	});
 }
 
 test('The card asked back on its way turns round where it is', async ({ page }) => {
 	await openClass(page);
-	// At its fastest, as it leaves, it goes by 5 pixels for each millisecond; a jump, by 9 at least.
-	expect(await speedAfter(page, 'Start', 200, 'Skip the video')).toBeLessThan(5);
+	// It takes its new height at the same time, from its foot: a few pixels, where a jump has 200.
+	const leaves = await pressAndStop(page, 'Start', 260);
+	const comesBack = await pressAndStop(page, 'Skip the video', 0);
+	expect(Math.abs(comesBack - leaves)).toBeLessThan(60);
+	await letGo(page);
 	await expect(button(page, 'Inspect')).toBeFocused();
+
 	await button(page, 'Replay from the start').click();
 	await expect(cardOf(page)).toHaveCount(0);
-	expect(await speedAfter(page, 'Skip the video', 100, 'Replay from the start')).toBeLessThan(5);
+	const comes = await pressAndStop(page, 'Skip the video', 100);
+	const leavesAgain = await pressAndStop(page, 'Replay from the start', 0);
+	expect(Math.abs(leavesAgain - comes)).toBeLessThan(60);
+	await letGo(page);
 	await expect(cardOf(page)).toHaveCount(0);
+});
+
+test('The card that turns round keeps the lines that it shows', async ({ page }) => {
+	await openClass(page);
+	await startInspection(page);
+	await expect.poll(() => page.evaluate(() => document.getAnimations().length)).toBe(0);
+	await pressAndStop(page, 'Replay from the start', 200);
+	await pressAndStop(page, 'Skip the video', 0);
+	const moving = await cardOf(page).evaluate(
+		(card) => card.getAnimations({ subtree: true }).length
+	);
+	expect(moving).toBe(0);
+});
+
+test('Less motion asked as the card leaves brings it back in the window', async ({ page }) => {
+	await openClass(page);
+	await pressAndStop(page, 'Start', 300);
+	await page.emulateMedia({ reducedMotion: 'reduce' });
+	await expect(button(page, 'Inspect')).toBeFocused();
+	await expect.poll(() => page.evaluate(() => document.getAnimations().length)).toBe(0);
+	await expect(cardOf(page)).toBeInViewport({ ratio: 1 });
 });
 
 test('The table stops the film where it is, and new files leave it', async ({ page }) => {
