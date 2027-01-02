@@ -1,5 +1,4 @@
-// Section: the card of a point of the inspection (step 27k4), open: its settings beside it.
-SECTIONS.push(["The card of a point, and its settings", () => `
-  <div class="card-desk"><div class="card-settings">${[["Border and fonts", "card"], ["Between the lines", "cardspaces"], ["Sizes", "cardsizes"]].map(([title, near]) => `<h4>${title}</h4><div class="page-tabs near-controls">${controls(near)}</div>`).join("")}</div>
-  ${cardStates()}</div>
-  <p class="motion-intro">The film and its report follow these settings too.</p>`]);
+// Section: the numbers of the class (step 27k4, decided on 2027-01-01): the card of a point, alone, in its states.
+SECTIONS.push(["Numbers of the class: the card of a point", () => `
+  <p class="motion-intro">The part of the robot is the clue of its number; once inspected, the card grows with what was counted, or with the name that the number is about.</p>
+  <div class="page-slot">${cardStates()}</div>`]);

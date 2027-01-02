@@ -61,11 +61,6 @@ function drawParkNow() {
   bar.querySelector("output").value = `${Math.min(time, PARK.ends).toFixed(1)} s`;
   bar.querySelector("button").textContent = parkLive.isPlaying ? "Pause" : "Play";
 }
-// The sliders of the scene, on every picture of it at once.
-function redrawPark() {
-  drawParkNow();
-  paintStarts();
-}
 // It only runs while the window is on the screen.
 function runPark(now) {
   const screen = parkScreen();
@@ -76,7 +71,7 @@ function runPark(now) {
   parkLive.last = now;
   if (bottom < 0 || top > innerHeight || !parkLive.isPlaying || parkLive.isReading) return;
   const before = parkLive.time;
-  parkLive.time += gone * (before < PARK.ends ? Number(chosen.filmpace) : 1);
+  parkLive.time += gone;
   drawParkNow();
   if (before < PARK.ends && parkLive.time >= PARK.ends) focusCheck();
 }

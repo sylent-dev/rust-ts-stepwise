@@ -5,6 +5,10 @@ const PARK_WIDTH = 400;
 const PARK_PAINT = { wall: "#e3e8ee", slats: "#d5dbe3", slab: "#f4f6f8", lines: "#d0d8e2", sun: "#fffcf2", shade: "#1f54b8" };
 const PARK_GARAGE = { z: -38, half: 29, top: 35, high: 56, left: 62, deep: 4 };
 const BOARD = { size: [136, 116], middle: [0, 4], radius: 7 };
+const BOARD_THICK = 6;
+// The softness of its shadow on the table, and the ink around it and around the garage; the robot has none.
+const BOARD_SOFT = 14;
+const PARK_BORDERS = { board: 2.5, garage: 1 };
 const BOARD_CELLS = Array.from({ length: 9 }, (_, index) => (index - 4) * 16);
 // The way in, behind the garage: as wide as three cells and a half.
 const PARK_WAY = { size: [58, 74], middle: [0, -88], radius: 4 };
@@ -24,7 +28,7 @@ const cutAt = (points, plane) => points.flatMap((point, index) => {
 
 // The strokes of the scene, painted one over the other. `border` is the ink around the solids, `move` places what is
 // drawn, and only what is in front of `plane` shows.
-function parkView(context, camera, { border, move = point => point, plane }) {
+function parkView(context, camera, { border = 0, move = point => point, plane }) {
   const cut = points => plane === undefined ? points : cutAt(points, plane);
   const trace = (points, isClosed = true) => {
     points.forEach((point, index) => { const [x, y] = camera.project(point); if (index) context.lineTo(x, y); else context.moveTo(x, y); });
@@ -69,7 +73,7 @@ function parkView(context, camera, { border, move = point => point, plane }) {
 }
 
 // The wall, its door and its shutter, which stops at `low`.
-function drawParkWall(view, camera, { low, border, lineScale }) {
+function drawParkWall(view, camera, { low, border }) {
   const { z, half, top, high, left, deep } = PARK_GARAGE;
   const { wall, slats } = PARK_PAINT;
   const back = z - deep;
@@ -78,7 +82,7 @@ function drawParkWall(view, camera, { low, border, lineScale }) {
   side(half, top, -1);
   slatsFrom(low, top).forEach((y, index) => {
     const up = Math.min(top, y + SHUTTER.slat);
-    view.face([[-half, y, z - 2], [half, y, z - 2], [half, up, z - 2], [-half, up, z - 2]], litPaint(slats, index % 2 ? .6 : .3), { line: Math.min(border, 1.5 * lineScale) });
+    view.face([[-half, y, z - 2], [half, y, z - 2], [half, up, z - 2], [-half, up, z - 2]], litPaint(slats, index % 2 ? .6 : .3), { line: border });
   });
   side(left, high, 1);
   side(-left, high, -1);
@@ -89,20 +93,19 @@ function drawParkWall(view, camera, { low, border, lineScale }) {
 // The table: the shadow of the board, a tight one and a wide one. A canvas only fades the shadow of what it draws:
 // the board is drawn far out of the picture, and its shadow alone falls in it.
 function drawParkTable(context, view, width) {
-  const thick = Number(chosen.boardthick);
   const unit = context.getTransform().a;
   const away = 4 * width;
-  const under = (grow, [x, z]) => [BOARD, PARK_WAY].map(outline => roundedOutline({ ...outline, size: outline.size.map(value => value + grow) }).map(([a, b]) => [a + x, -thick, b + z]));
+  const under = (grow, [x, z]) => [BOARD, PARK_WAY].map(outline => roundedOutline({ ...outline, size: outline.size.map(value => value + grow) }).map(([a, b]) => [a + x, -BOARD_THICK, b + z]));
   context.save();
   context.translate(-away, 0);
   context.shadowOffsetX = away * unit;
   for (const [grow, aside, blur, dark] of [[0, [2, 3], .45, .22], [6, [7, 9], 1.6, .3]]) {
-    context.shadowBlur = Number(chosen.boardsoft) * view.zoom * .5 * unit * blur;
+    context.shadowBlur = BOARD_SOFT * view.zoom * .5 * unit * blur;
     context.shadowColor = `rgb(58 85 112 / ${dark})`;
     view.paint(under(grow, aside), "#000");
   }
   context.restore();
-  for (const outline of [PARK_WAY, BOARD]) view.solid({ axis: "y", from: -.2 - thick, to: -.2, outline, color: PARK_PAINT.slab });
+  for (const outline of [PARK_WAY, BOARD]) view.solid({ axis: "y", from: -.2 - BOARD_THICK, to: -.2, outline, color: PARK_PAINT.slab });
 }
 // The floor, in the sun, then what the sun leaves dark. `placed` puts the robot where it is.
 function drawParkFloor(context, view, { low, lineScale, placed }) {
@@ -132,12 +135,11 @@ function drawPark(context, size, { camera: shot, low, robot }) {
   const camera = cameraOf({ ...shot, middle: [size[0] / 2 + shot.side, size[1] / 2] });
   // From afar the ink is thinner, or it would fill the robot.
   const lineScale = Math.min(1, .34 + shot.zoom * .22);
-  const [boardBorder, robotBorder, garageBorder] = ["boardline", "robotline", "garageline"].map(key => Number(chosen[key]) * lineScale);
-  const scene = parkView(context, camera, { border: boardBorder });
+  const scene = parkView(context, camera, { border: PARK_BORDERS.board * lineScale });
   const placed = ([x, y, z]) => [x, y + robot.up, z + robot.z];
   const lean = robot.lean * Math.PI / 180;
   const leaning = ([x, y, z]) => placed([x, 6 + (y - 6) * Math.cos(lean) - z * Math.sin(lean), z * Math.cos(lean) + (y - 6) * Math.sin(lean)]);
-  const robotFrom = plane => drawParkRobot(...[placed, leaning].map(move => parkView(context, camera, { border: robotBorder, move, plane })), robot);
+  const robotFrom = plane => drawParkRobot(...[placed, leaning].map(move => parkView(context, camera, { move, plane })), robot);
 
   context.clearRect(0, 0, ...size);
   context.lineJoin = "round";
@@ -148,7 +150,7 @@ function drawPark(context, size, { camera: shot, low, robot }) {
   const { z, half } = PARK_GARAGE;
   const isThrough = robot.z - 21 > z;
   if (!isThrough) robotFrom();
-  drawParkWall(scene, camera, { low, border: garageBorder, lineScale });
+  drawParkWall(scene, camera, { low, border: PARK_BORDERS.garage * lineScale });
   if (isThrough) { robotFrom(); return; }
   context.save();
   context.beginPath();

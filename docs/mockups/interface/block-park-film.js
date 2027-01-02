@@ -8,8 +8,9 @@ const partAt = (time, [from, to]) => Math.min(Math.max((time - from) / (to - fro
 
 // Where the robot says its last words from: its eyes, face to face with the class.
 const parkFace = () => ({ ...parkClose(), turn: -17, tilt: 9, zoom: 4.3, at: [0, 15, 12] });
-// Where the film ends: near the robot, in the middle of the room that the card leaves.
-const parkClose = () => ({ turn: -30, tilt: 32, zoom: 3, at: [0, 17, -2], far: 420, side: -2 * (Number(chosen.cardwidth) + 3) });
+// Where the film ends: near the robot, in the middle of the room that the card leaves, 33 hundredths of the width and its
+// margin of 3.
+const parkClose = () => ({ turn: -30, tilt: 32, zoom: 3, at: [0, 17, -2], far: 420, side: -72 });
 // Low, in front of the door (58): the shutter goes up, the light comes in, and the robot comes toward the viewer.
 const PARK_SHOTS = [[0, { turn: -7, tilt: 9, zoom: 1.3, at: [0, 17, -20], far: 330 }], [3.3, { turn: -13, tilt: 11, zoom: 1.95, at: [0, 18, -6], far: 330 }]];
 // A value that goes through its keys without a jerk, and never past them.
