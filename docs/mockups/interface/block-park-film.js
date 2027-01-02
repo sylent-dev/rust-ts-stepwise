@@ -37,15 +37,19 @@ function parkCamera(time) {
 }
 
 const mixed = (from, to, part) => Array.isArray(from) ? from.map((value, index) => mixed(value, to[index], part)) : from + (to - from) * part;
+// The robot comes in at an even speed until this part of its time, for this part of its way, then brakes: `out` starts at
+// three times an even speed, so that this way is the one where its speed doesn't jump.
+const PARK_EVEN = .55;
+const PARK_EVEN_WAY = 3 * PARK_EVEN / (1 + 2 * PARK_EVEN);
+
 // A moment of the film. `checked` is how long ago its point was checked. Once parked, the robot stays still, as in any
 // inspection: only its eyes live. `talked` is how long ago its last words started: its hood closes, and it looks at
 // the class, face to face.
 function parkAt(time, checked = Infinity, { talked = 0, isHappy = false } = {}) {
   const { move, out, pop } = PARK_EASE;
   const [from, to] = PARK.drives;
-  // It comes in at an even speed, then brakes.
   const drive = partAt(time, PARK.drives);
-  const gone = drive < .55 ? drive / .55 * .72 : .72 + .28 * out((drive - .55) / .45);
+  const gone = drive < PARK_EVEN ? drive / PARK_EVEN * PARK_EVEN_WAY : PARK_EVEN_WAY + (1 - PARK_EVEN_WAY) * out((drive - PARK_EVEN) / (1 - PARK_EVEN));
   const z = PARK_START * (1 - gone);
   const isDriving = time > from && drive < .92;
   // Its nose goes down while it brakes, then it swings back on its tracks.

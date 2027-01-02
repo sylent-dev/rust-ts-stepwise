@@ -1,6 +1,6 @@
 /* The words of the robot (step 27k4): the card becomes its speech bubble, its tail toward the eyes of the robot. */
 .card-words, .card-tail, .is-talking :is(.card-lines, .check-cells), .is-talking.is-last .check-go { display: none; }
-.park-stage .is-talking .card-words { display: block; margin: auto 0; padding: 4.6cqh 1.8cqw 5cqh; text-align: center; text-wrap: balance; font: 800 min(6.8cqh, 4.2cqw)/1.18 Nunito, var(--font-name); }
+.park-stage .is-talking .card-words { display: block; margin: auto 0; padding: 4.6cqh 1.8cqw 5cqh; text-align: center; text-wrap: balance; font: 800 min(6.8cqh, 3.7cqw)/1.18 Nunito, var(--font-name); }
 .park-stage .is-talking .card-tail { display: block; position: absolute; z-index: -1; right: calc(100% - 1px); top: 3.4cqh; width: 4.4cqw; height: 7cqh; filter: drop-shadow(0 .8cqh 1cqh rgb(58 85 112 / .3)); }
 .card-tail::before { content: ""; position: absolute; inset: 0; background: #fff; clip-path: polygon(100% 0, 0 38%, 100% 100%); }
 /* Its last word has no button: the bubble goes up to its eyes. */

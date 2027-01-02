@@ -87,4 +87,37 @@ describe('the film when nothing moves', () => {
 		expect(talks.moment).toEqual(momentAt({ time: FILM.ends, talks: Infinity }));
 		expect(playOf(['talks', 'smiles'], 9, true).moment.robot.eyes.mood).toBe('happy');
 	});
+
+	it('parks the robot at once, so that the first point comes', () => {
+		const play = playOf(['parks'], 0, true);
+		expect(play.hasParked).toBe(true);
+		expect(play.moment).toEqual(momentAt({ time: FILM.ends }));
+	});
+
+	it('ends an act in the middle of it, its eyes open, and the next one goes on from there', () => {
+		const atEnd = momentAt({ time: FILM.ends });
+		const film = playOf(['parks'], 2);
+		film.rest();
+		expect(film.moves).toBe(false);
+		expect(film.hasParked).toBe(true);
+		expect(film.moment).toEqual(atEnd);
+
+		// 8.2 seconds after the start of the film, its eyes are closed: it blinks.
+		const blinks = playOf(['parks'], CARD_LEAVES + 8.2);
+		expect(blinks.moment.robot.eyes.closed).toBeGreaterThan(0);
+		blinks.rest();
+		expect(blinks.moment).toEqual(atEnd);
+
+		const talks = playOf(['parked', 'talks'], 0.3);
+		talks.rest();
+		const facing = momentAt({ time: FILM.ends, talks: Infinity });
+		expect(talks.moment).toEqual(facing);
+		talks.show({ act: 'talks' }, false);
+		expect(talks.moves).toBe(true);
+		expect(talks.moment).toEqual(facing);
+
+		const waits = playOf(['waits']);
+		waits.rest();
+		expect(waits.moment).toEqual(momentAt({ time: 0 }));
+	});
 });

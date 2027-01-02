@@ -10,6 +10,7 @@
 	import Icon from '#lib/icon.svelte';
 	import { currentPlatform } from '#lib/platform.ts';
 	import { type Shortcut, spokenShortcut } from './commands.ts';
+	import { ignoreHeldEnter } from './held-enter.ts';
 	import ShortcutKeys from './shortcut-keys.svelte';
 
 	/**
@@ -121,13 +122,9 @@
 	/** The sentence of the tip, for a screen reader, which reads it after the name. */
 	const helpId = `${id}-help`;
 
-	/**
-	 * The browser presses a button again at each repeat of Enter held down: a button that opens
-	 * and closes, or runs and pauses, would do both many times a second. Space presses once by
-	 * itself, as it is let go.
-	 */
+	/** A button that opens and closes, or runs and pauses, would do both many times a second. */
 	const onkeydown: ButtonAttributes['onkeydown'] = (event) => {
-		if (event.repeat && event.key === 'Enter') event.preventDefault();
+		ignoreHeldEnter(event);
 		attributes.onkeydown?.(event);
 	};
 

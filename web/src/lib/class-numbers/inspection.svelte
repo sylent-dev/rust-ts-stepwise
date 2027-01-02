@@ -91,7 +91,7 @@
 	<div class="garage"><GarageFilm cue={cueOf(step)} paused={hidden} {onparked} /></div>
 	{#if step.kind !== 'film'}
 		<!-- As it goes, the card says what it said. -->
-		<div class="beside" in:travels={'up'} out:travels={'down'}>
+		<div class="beside" transition:travels>
 			<ClassCard
 				bind:button
 				{action}

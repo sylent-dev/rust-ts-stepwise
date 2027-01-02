@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { SHUTTER } from './building.ts';
 import { FILM, momentAt } from './film.ts';
+import { blend } from './timeline.ts';
 
 /** The moments of the film, sixty for a second, until this time. */
 function framesUntil(seconds: number) {
@@ -44,6 +45,21 @@ describe('the film', () => {
 		expect(largestStep(frames.map(({ robot }) => robot.z))).toBeLessThan(1.5);
 		expect(largestStep(frames.map(({ robot }) => robot.lean))).toBeLessThan(0.9);
 		expect(largestStep(frames.map(({ shutter }) => shutter))).toBeLessThan(1.6);
+	});
+
+	it('brings the robot in at an even speed, then slows it down, without a jump between the two', () => {
+		const [from, to] = FILM.drives;
+		const ways = Array.from({ length: 200 }, (_, index) => {
+			const at = (part: number) => momentAt({ time: blend(from, to, part / 200) }).robot.z;
+			return at(index + 1) - at(index);
+		});
+		const fastest = Math.max(...ways);
+		expect(ways[0]).toBeCloseTo(fastest, 5);
+		for (const [index, way] of ways.entries()) {
+			expect(way).toBeLessThanOrEqual((ways[index - 1] ?? way) + 1e-9);
+			// It slows down little by little.
+			expect((ways[index - 1] ?? way) - way).toBeLessThan(fastest / 20);
+		}
 	});
 
 	it('leaves only the eyes alive at its end, which blink again and again', () => {

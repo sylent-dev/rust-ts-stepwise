@@ -1044,15 +1044,15 @@ class-count-walls = { $count ->
 class-see-report = See the report
 class-report = Inspection report
 class-end = End the inspection
-# What the robot says to the class once the inspection has ended, in its bubble, its eyes to the
+# What the robot says to the class once the inspection has ended, in its bubble, looking at the
 # class, and the button under it: what the class answers, all together. The last one has no button.
 class-says-thanks = Thank you all for your attention!
 class-reply-thanks = Thank you!
 class-says-care = Next time, take better care of me!
 class-reply-care = We promise!
 class-says-goodbye = See you soon!
-# At the bottom of the window, while the robot comes into its garage and parks, a short film: the
-# button that leaves it for the first point.
+# At the bottom of the window, during the short film of the robot that comes into its garage and
+# parks: the button that leaves the film for the first point.
 class-skip = Skip the video
 # At the bottom of the window: the inspection again, from its film.
 class-again = Replay from the start

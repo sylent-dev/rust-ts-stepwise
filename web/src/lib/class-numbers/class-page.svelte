@@ -9,6 +9,7 @@
 	import type { LevelEntry } from '#lib/levels/levels.ts';
 	import type { Section } from '#lib/manual/manual.ts';
 	import Header from '#lib/shell/header.svelte';
+	import { ignoreHeldEnter } from '#lib/shell/held-enter.ts';
 	import { type ClassFiles, NO_FILES, readFiles, withFiles } from './class-files.ts';
 	import { classPoints } from './class-points.ts';
 	import { isStill } from './card-motion.ts';
@@ -85,10 +86,16 @@
 		focusCard();
 	}
 
-	/** Plays the inspection again from its film. */
+	/** Plays the inspection again from its start. */
 	async function startOver(): Promise<void> {
-		if (isStill()) await showFirstPoint();
-		else step = firstStep(false);
+		const first = firstStep(isStill());
+		if (first.kind === 'film') step = first;
+		else await showFirstPoint();
+	}
+
+	/** Gives the keyboard to the button that leaves the film, the only one that the film has. */
+	function takeKeyboard(skip: HTMLButtonElement) {
+		skip.focus({ preventScroll: true });
 	}
 
 	/** Whether what is dragged over the window is files: a text is left to the browser. */
@@ -145,7 +152,13 @@
 		<!-- On the left of the others, which stay where they are once it is gone: a second click on it
 		     falls on nothing. -->
 		{#if step.kind === 'film'}
-			<button type="button" class="button" onclick={() => void showFirstPoint()}>
+			<button
+				type="button"
+				class="button"
+				onclick={() => void showFirstPoint()}
+				onkeydown={ignoreHeldEnter}
+				{@attach takeKeyboard}
+			>
 				{t('class-skip')}
 			</button>
 		{/if}

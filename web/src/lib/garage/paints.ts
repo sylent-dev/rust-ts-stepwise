@@ -48,10 +48,19 @@ function mixed(color: string, other: string, part: number): string {
 	return `#${channels.map((value) => value.toString(16).padStart(2, '0')).join('')}`;
 }
 
+/** The tones of a face in the light: above how much light each starts, and how much ink darkens it. */
+const TONES = [
+	{ above: 0.55, ink: 0 },
+	{ above: 0.1, ink: 0.12 }
+] as const;
+
+/** How much ink darkens a face with less light than that. */
+const DARKEST = 0.26;
+
 /**
  * A color in the light, from -1 in its back to 1 in front of it, in three flat tones, as the
  * drawings of the game.
  */
 export function inLight(color: string, light: number, ink: string): string {
-	return mixed(color, ink, light > 0.55 ? 0 : light > 0.1 ? 0.12 : 0.26);
+	return mixed(color, ink, TONES.find(({ above }) => light > above)?.ink ?? DARKEST);
 }

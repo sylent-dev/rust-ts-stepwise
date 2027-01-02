@@ -47,6 +47,18 @@ export const PICTURE_WIDTH = 400;
 /** The ink around the slab and the wall, in units of the picture, seen from near. */
 const INK_LINES = { slab: 2.5, wall: 1 } as const;
 
+/** How thin the ink gets from afar: what is left of it at a zoom of 0, and what each zoom gives back. */
+const THIN = { least: 0.34, zoom: 0.22 } as const;
+
+/** The top of the slab, a little under the ground, so that the floor covers its edge. */
+const SLAB_TOP = -0.2;
+
+/** The lines of the map, in units of the picture, and how far apart the thicker ones are. */
+const MAP_LINES = { fine: 1, thick: 2, apart: 4 * CELL } as const;
+
+/** How far the lines go from the middle of the slab, then, along the way in, from its last line. */
+const LINES_REACH = 4 * CELL;
+
 /** What the sun leaves dark, from 0 to 1. */
 const SHADE = 0.13;
 
@@ -56,6 +68,9 @@ const SLAT_LIGHT = { even: 0.3, odd: 0.6 } as const;
 
 /** How far behind the front of the wall the shutter hangs. */
 const SHUTTER_DEEP = 2;
+
+/** How far inside the door what is already drawn there is kept, clear of the ink on its sides. */
+const OPENING_INSET = 1;
 
 /**
  * The two shadows of the slab on the table, a tight one and a wide one: how much larger than it each
@@ -133,18 +148,15 @@ function drawTable({ context, size: [width], camera, paints, thin }: Stage): voi
 	context.restore();
 
 	const brush = new Brush(context, camera, { ink: paints.ink, border: INK_LINES.slab * thin });
-	// A little under the ground, so that the floor covers its edge.
-	const top = -0.2;
-	for (const outline of [WAY, SLAB]) {
-		brush.solid({ axis: 'y', from: top - SLAB_DEEP, to: top, outline, color: paints.slab });
-	}
+	const slab = { axis: 'y', from: SLAB_TOP - SLAB_DEEP, to: SLAB_TOP, color: paints.slab } as const;
+	for (const outline of [WAY, SLAB]) brush.solid({ ...slab, outline });
 }
 
-/** The lines of the map, on the floor: thicker every four cells. */
+/** The lines of the map, on the floor, one in four thicker. */
 function drawLines(brush: Brush, color: string, thin: number): void {
 	const [slab, way] = [edges(SLAB), edges(WAY)];
-	for (const at of everyCell(-4 * CELL, 4 * CELL)) {
-		const width = (at % (4 * CELL) === 0 ? 2 : 1) * thin;
+	for (const at of everyCell(-LINES_REACH, LINES_REACH)) {
+		const width = (at % MAP_LINES.apart === 0 ? MAP_LINES.thick : MAP_LINES.fine) * thin;
 		const across = at + SLAB.middle[1];
 		brush.line(
 			[
@@ -165,15 +177,15 @@ function drawLines(brush: Brush, color: string, thin: number): void {
 		);
 	}
 	// From the last line of the slab, back along the way in.
-	const last = SLAB.middle[1] - 4 * CELL;
-	for (const at of everyCell(last - 4 * CELL, last)) {
+	const last = SLAB.middle[1] - LINES_REACH;
+	for (const at of everyCell(last - LINES_REACH, last)) {
 		brush.line(
 			[
 				[way.left, 0, at],
 				[way.right, 0, at]
 			],
 			color,
-			thin
+			MAP_LINES.fine * thin
 		);
 	}
 }
@@ -294,7 +306,7 @@ export function drawScene(
 		size,
 		camera,
 		paints,
-		thin: Math.min(1, 0.34 + shot.zoom * 0.22),
+		thin: Math.min(1, THIN.least + shot.zoom * THIN.zoom),
 		parked: ([x, y, z]) => [x, y + robot.up, z + robot.z]
 	};
 	context.clearRect(0, 0, width, height);
@@ -312,12 +324,12 @@ export function drawScene(
 		return;
 	}
 	// Under the shutter, the door is open: what is drawn there already stays as it is.
-	const { half } = DOOR;
+	const half = DOOR.half - OPENING_INSET;
 	const opening: Point[] = [
-		[-half + 1, 0, WALL.front],
-		[half - 1, 0, WALL.front],
-		[half - 1, shutter, WALL.front],
-		[-half + 1, shutter, WALL.front]
+		[-half, 0, WALL.front],
+		[half, 0, WALL.front],
+		[half, shutter, WALL.front],
+		[-half, shutter, WALL.front]
 	];
 	new Brush(context, camera, { ink: paints.ink }).outside(opening, size, () => {
 		drawParkedRobot(stage, robot, WALL.front);

@@ -1,7 +1,7 @@
 // The page of the numbers of the class, at /journal/class (see Numbers of the class in specs.md): the
 // files of the journals given to it, chosen or dropped, why some are left out, the inspection that
-// shows the class its numbers, its film and its last words, then the table of the levels. How the numbers are counted is in
-// class-points.spec.ts and level-numbers.spec.ts.
+// shows the class its numbers, its film and its last words, then the table of the levels. How the
+// numbers are counted is in class-points.spec.ts and level-numbers.spec.ts.
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import type { Locator, Page } from '@playwright/test';
@@ -81,6 +81,26 @@ async function pictureOf(page: Page): Promise<string> {
 	return createHash('sha256').update(picture).digest('hex');
 }
 
+/**
+ * How many pixels of the garage have the amber of the engine, which only shows once the robot is in
+ * front of the wall, its hood open.
+ */
+function enginePixels(page: Page): Promise<number> {
+	return page.locator('canvas').evaluate((drawn: HTMLCanvasElement) => {
+		// Read from a copy: the browser would rather be told of a canvas that is read.
+		const copy = new OffscreenCanvas(drawn.width, drawn.height);
+		const context = copy.getContext('2d', { willReadFrequently: true });
+		if (!context) throw new Error('A canvas can be copied.');
+		context.drawImage(drawn, 0, 0);
+		const { data } = context.getImageData(0, 0, copy.width, copy.height);
+		let count = 0;
+		for (let at = 0; at < data.length; at += 4) {
+			if (data[at] === 0xff && data[at + 1] === 0xb3 && data[at + 2] === 0) count += 1;
+		}
+		return count;
+	});
+}
+
 /** The points of the small class, as its cards say them: the clue, the number, the answer. */
 const POINTS = [
 	['Engine', '48', 'programs run'],
@@ -112,9 +132,11 @@ test('The inspection shows each number, then what it counts, the report and the 
 		return box && Math.round(box.y + box.height);
 	};
 	const atStart = await foot();
+	expect(await enginePixels(page)).toBe(0);
 	await page.keyboard.press('Enter');
 	for (let point = 1; point <= POINTS.length; point += 1) {
 		await expect(cardOf(page)).toHaveText(pointText(point, false));
+		if (point === 1) expect(await enginePixels(page)).toBeGreaterThan(1000);
 		await button(page, 'Inspect').click();
 		await expect(cardOf(page)).toHaveText(pointText(point, true));
 		expect(await foot()).toBe(atStart);
@@ -139,6 +161,7 @@ test('The inspection shows each number, then what it counts, the report and the 
 	await button(page, 'We promise!').click();
 	await expect(cardOf(page)).toHaveText('See you soon!');
 	await expect(page.getByRole('main').getByRole('button')).toHaveCount(0);
+	expect(await enginePixels(page)).toBe(0);
 
 	await button(page, 'Replay from the start').click();
 	await expect(cardOf(page)).toHaveText(pointText(1, false));
@@ -159,6 +182,76 @@ test('The film plays once the card has gone, then brings the first point', async
 	// Its button came up from under the window, which must not have scrolled to it.
 	const scrolled = await page.locator('.stage').evaluate((stage) => stage.scrollTop);
 	expect(scrolled).toBe(0);
+});
+
+test('Enter starts the film, never leaves it held down, then leaves it', async ({ page }) => {
+	await openClass(page);
+	await page.keyboard.down('Enter');
+	await expect(button(page, 'Skip the video')).toBeFocused();
+	await page.keyboard.down('Enter');
+	await page.keyboard.up('Enter');
+	await expect(cardOf(page)).toHaveCount(0);
+	await page.keyboard.press('Enter');
+	await expect(button(page, 'Inspect')).toBeFocused();
+	await expect(cardOf(page)).toHaveText(pointText(1, false));
+});
+
+test('Less motion asked in the middle of the film ends it, and the robot stays still', async ({
+	page
+}) => {
+	await openClass(page);
+	await button(page, 'Start').click();
+	await expect(cardOf(page)).toHaveCount(0);
+	await page.emulateMedia({ reducedMotion: 'reduce' });
+	// Long before the film would end by itself.
+	await expect(button(page, 'Inspect')).toBeFocused({ timeout: 3000 });
+	expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
+	const parked = await pictureOf(page);
+	await button(page, 'Replay from the start').click();
+	await expect(button(page, 'Inspect')).toBeFocused();
+	expect(await pictureOf(page)).toBe(parked);
+});
+
+/**
+ * The fastest that the card goes, in pixels for each millisecond, in the frames that follow a click
+ * on the button `second`, `wait` milliseconds after one on the button `first`.
+ */
+function speedAfter(page: Page, first: string, wait: number, second: string): Promise<number> {
+	return page.evaluate(
+		async ([start, delay, next]) => {
+			const press = (text: string) => {
+				const all = [...document.querySelectorAll('button')];
+				all.find(({ textContent }) => textContent.trim() === text)?.click();
+			};
+			const frame = () => new Promise<number>(requestAnimationFrame);
+			const top = () => document.querySelector('main section')?.getBoundingClientRect().top ?? 0;
+			press(start);
+			const started = await frame();
+			while ((await frame()) - started < delay);
+			let at = await frame();
+			let before = top();
+			press(next);
+			let fastest = 0;
+			for (let count = 0; count < 6; count += 1) {
+				const now = await frame();
+				fastest = Math.max(fastest, Math.abs(top() - before) / (now - at));
+				[before, at] = [top(), now];
+			}
+			return fastest;
+		},
+		[first, wait, second] as const
+	);
+}
+
+test('The card asked back on its way turns round where it is', async ({ page }) => {
+	await openClass(page);
+	// At its fastest, as it leaves, it goes by 5 pixels for each millisecond; a jump, by 9 at least.
+	expect(await speedAfter(page, 'Start', 200, 'Skip the video')).toBeLessThan(5);
+	await expect(button(page, 'Inspect')).toBeFocused();
+	await button(page, 'Replay from the start').click();
+	await expect(cardOf(page)).toHaveCount(0);
+	expect(await speedAfter(page, 'Skip the video', 100, 'Replay from the start')).toBeLessThan(5);
+	await expect(cardOf(page)).toHaveCount(0);
 });
 
 test('The table stops the film where it is, and new files leave it', async ({ page }) => {

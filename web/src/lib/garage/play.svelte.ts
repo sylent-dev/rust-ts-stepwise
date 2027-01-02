@@ -27,7 +27,7 @@ const LONGEST_FRAME = 0.1;
 
 export class GaragePlay {
 	#act = $state.raw<Act>('waits');
-	/** Whether nothing moves: each act is there at once, as it ends. */
+	/** Whether the act is at its end, where nothing moves. */
 	#still = $state.raw(false);
 	/** The time of the film, in seconds. */
 	#time = $state.raw(0);
@@ -36,18 +36,31 @@ export class GaragePlay {
 	#talks = $state.raw<number | undefined>();
 	#smiles = $state.raw<number | undefined>();
 
-	/** Plays an act from its start. */
+	/** Plays an act from its start; when nothing moves (`still`), it is there at once, as it ends. */
 	show({ act }: Cue, still: boolean): void {
 		this.#act = act;
-		this.#still = still;
+		this.#still = false;
 		if (act === 'waits') this.#time = 0;
 		else if (act === 'parks') this.#time = -CARD_LEAVES;
 		// The film is left before its end.
-		else if (still || this.#time < FILM.card) this.#time = FILM.ends;
+		else if (this.#time < FILM.card) this.#time = FILM.ends;
 		const isTalking = act === 'talks' || act === 'smiles';
 		this.#answered = act === 'answers' ? this.#time : undefined;
 		this.#talks = isTalking ? (this.#talks ?? this.#time) : undefined;
 		this.#smiles = act === 'smiles' ? this.#time : undefined;
+		if (still) this.rest();
+	}
+
+	/**
+	 * Goes to the end of the act at once, and stays there until the next one: no eye closes any more,
+	 * nor opens wide, and a smile stays.
+	 */
+	rest(): void {
+		this.#still = true;
+		if (this.#act !== 'waits') this.#time = FILM.ends;
+		this.#answered = undefined;
+		if (this.#talks !== undefined) this.#talks = -Infinity;
+		if (this.#smiles !== undefined) this.#smiles = this.#time;
 	}
 
 	/** Goes on by this time, in seconds. */
@@ -68,11 +81,6 @@ export class GaragePlay {
 	/** What the scene shows now. */
 	get moment(): Moment {
 		const time = this.#time;
-		if (this.#still) {
-			const isTalking = this.#talks !== undefined;
-			const smiles = this.#smiles === undefined ? undefined : 0;
-			return momentAt({ time, talks: isTalking ? Infinity : 0, smiles });
-		}
 		const since = (at: number | undefined) => (at === undefined ? undefined : time - at);
 		return momentAt({
 			time,

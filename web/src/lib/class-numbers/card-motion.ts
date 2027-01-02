@@ -6,6 +6,7 @@
 
 import { cubicIn } from 'svelte/easing';
 import type { TransitionConfig } from 'svelte/transition';
+import { FILM } from '#lib/garage/film.ts';
 import { CARD_LEAVES } from '#lib/garage/play.svelte.ts';
 import { pop } from '#lib/garage/timeline.ts';
 
@@ -70,8 +71,10 @@ const MOVES = {
 	}
 } satisfies Record<CardMove, Timing>;
 
-/** How long the card takes to come up after the film, and how its lines come in with it. */
-const COMES_UP = 650;
+/** How long the card takes to come up after the film: as long as the hood of the robot takes to open. */
+const COMES_UP = (FILM.hood[1] - FILM.hood[0]) * 1000;
+
+/** How its lines come in with it. */
 const LINES_COME_UP: LinesTiming = {
 	line: [
 		{ opacity: 0, transform: 'translateY(2.8cqh)' },
@@ -143,12 +146,17 @@ function below(part: number): string {
 
 /**
  * The transition of what holds the card, before the film and after it: it goes down, or it comes up,
- * a little past its place, its lines following.
+ * a little past its place, its lines following. One transition for both ways, so that a card asked
+ * back on its way turns round where it is.
  */
-export function travels(holder: Element, way: 'up' | 'down'): TransitionConfig {
-	if (isStill()) return { duration: 0 };
+export function travels(
+	holder: Element
+): (options?: { readonly direction: 'in' | 'out' }) => TransitionConfig {
 	const css = (_shown: number, hidden: number) => below(hidden);
-	if (way === 'down') return { duration: CARD_LEAVES * 1000, easing: cubicIn, css };
-	bringLines(linesOf(holder), LINES_COME_UP);
-	return { duration: COMES_UP, easing: pop, css };
+	return (options) => {
+		if (isStill()) return { duration: 0 };
+		if (options?.direction === 'out') return { duration: CARD_LEAVES * 1000, easing: cubicIn, css };
+		bringLines(linesOf(holder), LINES_COME_UP);
+		return { duration: COMES_UP, easing: pop, css };
+	};
 }

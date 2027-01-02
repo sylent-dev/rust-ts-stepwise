@@ -19,7 +19,7 @@
 	p {
 		margin: 0;
 		padding: 4.6cqh 1.8cqw 5cqh;
-		font: var(--weight-projected) min(6.8cqh, 4.2cqw) / 1.18 var(--font-projected);
+		font: var(--weight-projected) min(6.8cqh, 3.7cqw) / 1.18 var(--font-projected);
 		text-align: center;
 		text-wrap: balance;
 	}

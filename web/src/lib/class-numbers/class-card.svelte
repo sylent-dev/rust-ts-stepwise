@@ -2,14 +2,14 @@
      specs.md): a white sheet, the same in both themes, as high as what it says, its button along its
      bottom. It is the same card from the first point to the last words of the robot, whose bubble it
      becomes: it moves from what it said to what it says (card-motion.ts), so that its button keeps
-     the keyboard. Its sizes follow the window, so
-     that it is read from the back of a classroom: `cqw` and `cqh` are a hundredth of the width and
-     of the height of the stage that holds it, which is a container. They were tuned by eye by the
-     owner on the mock-up, and aren't on the scale of the design system (see Exceptions in
-     docs/design-system.md). -->
+     the keyboard. Its sizes follow the window, so that it is read from the back of a classroom:
+     `cqw` and `cqh` are a hundredth of the width and of the height of the stage that holds it, which
+     is a container. They were tuned by eye by the owner on the mock-up, and aren't on the scale of
+     the design system (see Exceptions in docs/design-system.md). -->
 <script lang="ts">
 	import { type Snippet, tick, untrack } from 'svelte';
 	import BarButton from '#lib/shell/bar-button.svelte';
+	import { ignoreHeldEnter } from '#lib/shell/held-enter.ts';
 	import { type CardMove, lookOf, moveCard } from './card-motion.ts';
 
 	interface Props {
@@ -57,14 +57,9 @@
 		});
 	});
 
-	/** A double click goes on by one card, as a click: the class has to read each. */
+	/** A double click goes on by one card, as Enter held down: the class has to read each. */
 	function onclick({ detail }: MouseEvent) {
 		if (detail <= 1) onaction();
-	}
-
-	/** So does Enter held down, which would click again at each of its repeats. */
-	function onkeydown(event: KeyboardEvent) {
-		if (event.repeat && event.key === 'Enter') event.preventDefault();
 	}
 </script>
 
@@ -74,13 +69,14 @@
 	<div class="says" role="status">{@render children()}</div>
 	{#if action !== undefined}
 		<div class="foot">
-			<BarButton bind:element={button} {onclick} {onkeydown}>{action}</BarButton>
+			<BarButton bind:element={button} {onclick} onkeydown={ignoreHeldEnter}>{action}</BarButton>
 		</div>
 	{/if}
 </section>
 
 <style>
 	.card {
+		/* The film leaves this place to it (BESIDE_CARD in garage/film.ts). */
 		--card-width: 33cqw;
 		--round: 1cqh;
 		--line: 0.176cqw;

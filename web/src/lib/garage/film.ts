@@ -33,8 +33,13 @@ const SHUTTER_UP = 31;
 /** How far behind its place the robot starts. */
 const ROBOT_START = -98;
 
-/** It comes in at an even speed until this part of its time, for this part of its way, then brakes. */
-const EVEN = { time: 0.55, way: 0.72 } as const;
+/**
+ * It comes in at an even speed until this part of its time, for this part of its way, then brakes:
+ * `cubicOut` starts at three times an even speed, so that this way is the one where its speed
+ * doesn't jump.
+ */
+const EVEN_TIME = 0.55;
+const EVEN_WAY = (3 * EVEN_TIME) / (1 + 2 * EVEN_TIME);
 
 /** Its tracks stop bouncing once this part of its time is gone. */
 const ROLLS = 0.92;
@@ -88,8 +93,8 @@ const GAZE_AT_CLASS = [0.35, 0] as const;
 
 /**
  * How far to the left the scene goes to leave its place to the card, in units of the picture, 400
- * wide: half of what the card takes, 33 hundredths of the width and its margin of 3
- * (class-numbers/inspection.svelte).
+ * wide: half of what the card takes, 33 hundredths of the width (`--card-width` in
+ * class-numbers/class-card.svelte) and its margin of 3 (`.beside` in inspection.svelte).
  */
 const BESIDE_CARD = -72;
 
@@ -177,9 +182,9 @@ function leanAt(time: number): number {
 function driveAt(time: number): Pick<RobotPose, 'z' | 'up'> {
 	const part = partOf(FILM.drives, time);
 	const gone =
-		part < EVEN.time
-			? (part / EVEN.time) * EVEN.way
-			: blend(EVEN.way, 1, cubicOut((part - EVEN.time) / (1 - EVEN.time)));
+		part < EVEN_TIME
+			? (part / EVEN_TIME) * EVEN_WAY
+			: blend(EVEN_WAY, 1, cubicOut((part - EVEN_TIME) / (1 - EVEN_TIME)));
 	const z = ROBOT_START * (1 - gone);
 	const rolls = part > 0 && part < ROLLS;
 	return { z, up: rolls ? BOUNCE.high * Math.abs(Math.sin(z * BOUNCE.often)) : 0 };

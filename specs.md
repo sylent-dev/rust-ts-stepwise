@@ -499,7 +499,7 @@ At `/journal/class`, the owner gives the files of the [session journals](#sessio
 
   The sandbox counts in all of them but the level. A card without a name to give is left out: a class that met no error. A report then lists them.
 - **The robot has the last word**: its hood closes, it looks at the class, face to face, and the card becomes its bubble, whose button is what the class answers, all together: *Thank you all for your attention!*, **Thank you!**; *Next time, take better care of me!*, **We promise!**; *See you soon!*, which has no button, and the robot smiles. The page stays there.
-- Files given in the middle of the inspection lead back to their card, the garage closed, and **Replay from the start**, in the status bar, plays it again from its film. Less motion asked, the film is left out, the robot is parked from the first point, and each card is there at once.
+- Files given in the middle of the inspection lead back to their card, the garage closed, and **Replay from the start**, in the status bar, plays it again from its film. Less motion asked, before the film or in the middle of it, the film is left out, the robot is parked from the first point, and each card is there at once.
 - **Progress and statistics**, a table for the owner, opened by a button of the status bar and never by itself, the show waiting where it stands: for each level, in the order of the path,
   - how many journals finished it, of those that opened it, as a bar and as `16 / 19`. A level counts as opened by a journal that holds any event of it, since one already on the screen as the journal started has no `level-opened`;
   - the programs run for each journal that opened it, in amber for the three levels that took the most;
