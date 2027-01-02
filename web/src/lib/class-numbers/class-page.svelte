@@ -1,8 +1,8 @@
 <!-- The page of the numbers of the class, at `/journal/class`, which no screen names (see Numbers of
      the class in specs.md): the teacher gives the files of the session journals, dropped anywhere on
      the window or chosen with the button of the card, shows the class its numbers, the technical
-     inspection of the robot, which starts with a film, then reads where the game blocked the class, in a table. The files are
-     read here, in the browser, and go with the page. -->
+     inspection of the robot, which starts with a film, then reads where the game blocked the class,
+     in a table. The files are read here, in the browser, and go with the page. -->
 <script lang="ts">
 	import { tick } from 'svelte';
 	import { t } from '#lib/i18n.ts';
