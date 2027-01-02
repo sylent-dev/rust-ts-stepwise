@@ -219,30 +219,39 @@ test('Less motion asked in the middle of the film ends it, and the robot stays s
 });
 
 /**
- * Presses a button that sends the card on its way, and stops it there, `time` milliseconds after its
- * start, however slow the computer is: how high the card stands then, in pixels.
+ * Presses a button that moves the card (`.card`) or what holds it (`.beside`), and stops this move as
+ * soon as it is made, `time` milliseconds after its start: how low the foot of the card stands then,
+ * in pixels. A move looked for at the next frame would be over already on a slow computer.
  */
-function pressAndStop(page: Page, name: string, time: number): Promise<number> {
+function pressAndStop(
+	page: Page,
+	name: string,
+	time: number,
+	moved: '.beside' | '.card' = '.beside'
+): Promise<number> {
 	return page.evaluate(
-		async ([text, at]) => {
-			const waysOfCard = () => document.querySelector('.beside')?.getAnimations() ?? [];
-			const before = waysOfCard();
+		async ([text, at, selector]) => {
+			// eslint-disable-next-line @typescript-eslint/unbound-method -- called below on its element
+			const { animate } = Element.prototype;
+			const stopped = new Promise<void>((resolve) => {
+				Element.prototype.animate = function (this: Element, ...given) {
+					const move = animate.apply(this, given);
+					// Svelte first holds the card with an animation that lasts no time.
+					if (this.matches(selector) && Number(move.effect?.getTiming().duration) > 0) {
+						Element.prototype.animate = animate;
+						move.pause();
+						move.currentTime = at;
+						resolve();
+					}
+					return move;
+				};
+			});
 			const buttons = [...document.querySelectorAll('button')];
 			buttons.find(({ textContent }) => textContent.trim() === text)?.click();
-			for (;;) {
-				// Svelte first holds the card with an animation that lasts no time.
-				const way = waysOfCard().find(
-					(one) => !before.includes(one) && Number(one.effect?.getTiming().duration) > 0
-				);
-				if (way) {
-					way.pause();
-					way.currentTime = at;
-					return document.querySelector('main section')?.getBoundingClientRect().top ?? 0;
-				}
-				await new Promise(requestAnimationFrame);
-			}
+			await stopped;
+			return document.querySelector('.card')?.getBoundingClientRect().bottom ?? 0;
 		},
-		[name, time] as const
+		[name, time, moved] as const
 	);
 }
 
@@ -255,7 +264,7 @@ async function letGo(page: Page): Promise<void> {
 
 test('The card asked back on its way turns round where it is', async ({ page }) => {
 	await openClass(page);
-	// It takes its new height at the same time, from its foot: a few pixels, where a jump has 200.
+	// It takes its new height at the same time: a few pixels, where a jump has more than a hundred.
 	const leaves = await pressAndStop(page, 'Start', 260);
 	const comesBack = await pressAndStop(page, 'Skip the video', 0);
 	expect(Math.abs(comesBack - leaves)).toBeLessThan(60);
@@ -356,11 +365,9 @@ test('The card moves from the size that it had, and its strokes stay from a poin
 }) => {
 	await openClass(page);
 	await startInspection(page);
-	const heights = await button(page, 'Inspect').evaluate(async (inspect: HTMLElement) => {
-		const card = inspect.closest('section');
-		inspect.click();
-		await new Promise(requestAnimationFrame);
-		const effect = card?.getAnimations()[0]?.effect;
+	await pressAndStop(page, 'Inspect', 0, '.card');
+	const heights = await page.locator('.card').evaluate((card) => {
+		const effect = card.getAnimations()[0]?.effect;
 		const frames = effect instanceof KeyframeEffect ? effect.getKeyframes() : [];
 		return frames.map(({ height }) => Number.parseFloat(String(height)));
 	});
